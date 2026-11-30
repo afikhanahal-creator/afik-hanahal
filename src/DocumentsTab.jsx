@@ -8,12 +8,12 @@ import { adminToken } from './adminAuth.js'
 // Everything here uses the admin tokens (T.* / var(--au-*)) and works in light / dark, RTL and on a phone.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { X, FileSignature, Plus, Search, Send, RefreshCw, Download, Link2, XCircle, Settings, Eye, Copy, Check, AlertTriangle, ChevronLeft, ChevronRight, FileText, Trash2, Upload, Clock, CheckCircle2, PenLine, Mail, MessageCircle, FolderKanban, Cloud, Bell, Users, ExternalLink, Building2, Zap, UserRound, Star } from 'lucide-react'
+import { X, FileSignature, Plus, Search, Send, RefreshCw, Download, Link2, XCircle, Settings, Eye, Copy, Check, AlertTriangle, ChevronLeft, ChevronRight, FileText, Trash2, Upload, Clock, CheckCircle2, PenLine, Undo2, Mail, MessageCircle, FolderKanban, Cloud, Bell, Users, ExternalLink, Building2, Zap, UserRound, Star } from 'lucide-react'
 import { T, Button, IconButton, StatTile, FilterChip, Badge, EmptyState, Field, inputStyle, Modal, Drawer, useToasts, SectionHead } from './automationsUI.jsx'
 import { autoApi } from './AutomationsApi.jsx'
 import DocSheet, { DOC_CSS } from './DocPreview.jsx'
 import { onSync } from './lib/syncBus.js'
-import { canRevise, clauseSet, agentOfDoc, docAgent, defaultAgent, agentsFromSettings, clientLegalIssues, SIGN_MESSAGES, SIGN_MESSAGE_IDS, signMessage, signMessageList, signMessageCtx, renderWording, WORDING_GROUPS, WORDING_VARS, signMessagePreview, suggestSignMessage, docFunnel, fmtHours, docMonthKey, verifyLabel, computeFees, renderClauses, cleanDocInput, DEFAULT_CLAUSES, DOC_TYPES, CLIENT_ROLES, DEAL_TYPES, FEE_MODES, STATUS_HE, EVENT_HE, DEFAULT_VAT, docStats, effectiveStatus, fmtMoney, fmtPct, whenHe, todayHe, placeholderValues, PLACEHOLDERS, SIGNER_ROLES, MAX_SIGNERS, signerProgressText, signerInfo, DEFAULT_REMINDERS, DEFAULT_NOTIFY_ON, propertyToDoc, cleanNote, feeShare, REMIND_MESSAGES, REMIND_GROUPS, remindMessageList, reminderPreview, suggestReminder, shortWhenHe } from '../lib/documents.js'
+import { canRevise, canRestore, clauseSet, agentOfDoc, docAgent, defaultAgent, agentsFromSettings, clientLegalIssues, SIGN_MESSAGES, SIGN_MESSAGE_IDS, signMessage, signMessageList, signMessageCtx, renderWording, WORDING_GROUPS, WORDING_VARS, signMessagePreview, suggestSignMessage, docFunnel, fmtHours, docMonthKey, verifyLabel, computeFees, renderClauses, cleanDocInput, DEFAULT_CLAUSES, DOC_TYPES, CLIENT_ROLES, DEAL_TYPES, FEE_MODES, STATUS_HE, EVENT_HE, DEFAULT_VAT, docStats, effectiveStatus, fmtMoney, fmtPct, whenHe, todayHe, placeholderValues, PLACEHOLDERS, SIGNER_ROLES, MAX_SIGNERS, signerProgressText, signerInfo, DEFAULT_REMINDERS, DEFAULT_NOTIFY_ON, propertyToDoc, cleanNote, feeShare, REMIND_MESSAGES, REMIND_GROUPS, remindMessageList, reminderPreview, suggestReminder, shortWhenHe } from '../lib/documents.js'
 import { leadProperty } from '../lib/automations-shared.js'
 import { useProjects } from './lib/projectsStore.js'
 import { projectOfLead } from '../lib/projects.js'
@@ -43,7 +43,7 @@ const TR = {
     logo: { title: 'לוגו ומיתוג', show: 'הצגת הלוגו', size: 'גודל', align: 'מיקום', sizes: { s: 'קטן', m: 'בינוני', l: 'גדול' }, aligns: { right: 'ימין', center: 'מרכז', left: 'שמאל' }, upload: 'החלפת לוגו (PNG / JPG)', reset: 'הלוגו של אפיק הנחל', uploading: 'מעלה…' },
     preview: 'תצוגה מקדימה', previewHint: 'כל שינוי בטופס מתעדכן כאן מיד. ה-PDF שיישלח נראה בדיוק כך.', openPdf: 'פתיחת ה-PDF', downloadWord: 'הורדה כ-Word',
     send: { title: 'שליחה לחתימה', via: 'איך לשלוח', wa: 'וואטסאפ', email: 'אימייל', both: 'גם וגם', to: 'אל', personal: 'משפט אישי (לא חובה)', personalPh: 'כמו שדיברנו, הטופס לדירה בזרובבל…', expiry: 'הקישור בתוקף', days: 'ימים', note: 'הלקוח מקבל קישור אישי, קורא את המסמך וחותם בטלפון או במחשב. אחרי החתימה שני הצדדים מקבלים עותק חתום, המשרד מקבל הודעה, והכל נרשם בכרטיס הליד.', missing: 'ללקוח אין טלפון ואין אימייל — חזרו לשלב הלקוח.' },
-    sentOk: 'נשלח לחתימה ✓', sentPart: 'נשלח חלקית', sentFail: 'השליחה נכשלה', linkReady: 'קישור חדש מוכן — העתיקו ושלחו בכל דרך', cancelled: 'המסמך בוטל', cancelAsk: 'לבטל את המסמך? הקישור ללקוח יפסיק לעבוד.', revise: 'עריכה ותיקון', reviseAsk: 'לפתוח את המסמך לתיקון?\nהקישור שהלקוח קיבל יפסיק לעבוד (מי שיפתח אותו יראה שנשלחה גרסה מתוקנת). אחרי העריכה שולחים לו את הגרסה המתוקנת בקישור חדש.',
+    sentOk: 'נשלח לחתימה ✓', sentPart: 'נשלח חלקית', sentFail: 'השליחה נכשלה', linkReady: 'קישור חדש מוכן — העתיקו ושלחו בכל דרך', cancelled: 'המסמך בוטל', cancelAsk: 'לבטל את המסמך? הקישור ללקוח יפסיק לעבוד.', revise: 'עריכה ותיקון', reviseAsk: 'לפתוח את המסמך לתיקון?\nהקישור שהלקוח קיבל יפסיק לעבוד מיד, עד שתשלחו את הגרסה המתוקנת.\nאם תתחרטו, "ביטול העריכה" מחזיר את הקישור הקודם.',
     drawer: { files: 'קבצים', events: 'תיעוד (שרשרת אירועים)', chainOk: 'שרשרת התיעוד שלמה', chainBad: 'שרשרת התיעוד לא תקינה!', sendLog: 'שליחות', signature: 'פרטי החתימה', none: '—', lead: 'כרטיס הליד', noLead: 'לא מקושר לליד', hash: 'SHA-256' },
     st: STATUS_HE,
     signers: { title: 'חותמים נוספים', hint: 'בן/בת זוג, שותף או ערב שחותמים אחרי הלקוח, לפי הסדר: כל אחד מקבל את הקישור רק אחרי שהקודם חתם.', add: 'חותם נוסף', name: 'שם מלא', role: 'תפקיד', remove: 'הסרה', progress: 'חתמו', waiting: 'ממתין', sent: 'הקישור נשלח', opened: 'פתח', signed: 'חתם', current: 'תורו עכשיו' },
@@ -82,6 +82,10 @@ export const DOCS_CSS = `
 .dt-table tr:last-child td{border-bottom:none}
 .dt-table tbody tr{cursor:pointer}.dt-table tbody tr:hover td{background:rgba(var(--ov),.035)}
 .dt-num{font-variant-numeric:tabular-nums;direction:ltr;display:inline-block;color:var(--au-text2)}
+.dt-linkdown{display:inline-flex;align-items:center;gap:4px;margin-inline-start:6px;border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:600;white-space:nowrap;color:#C2362B;background:rgba(194,54,43,.1)}
+.dt-linkdown-row{justify-content:flex-start!important;gap:6px;font-size:12.5px;font-weight:600;color:#C2362B}
+.dt-alert{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid rgba(194,54,43,.35);background:rgba(194,54,43,.07);color:var(--au-text);font-size:13.5px;line-height:1.5}
+.dt-alert b{color:#C2362B}.dt-alert .dt-alert-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .dt-st{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px 3px 8px;font-size:12px;font-weight:600;white-space:nowrap}
 .dt-st i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .dt-acts{display:flex;gap:4px;justify-content:flex-end}
@@ -388,6 +392,13 @@ export default function DocumentsTab({ lang = 'he', leads = [], properties = [],
     setEditBusy(d.id)
     try { const r = await api.post('docs-reopen', { id: d.id }); if (r.error) throw new Error(r.error); setOpen(null); load(); setWizard({ doc: r.doc }) } catch (e) { push(e.message) } finally { setEditBusy('') }
   }
+  // undo a reopen that wasn't sent again: the client's old link works again (docs-restore)
+  const restoreDoc = async d => {
+    if (!window.confirm(`לבטל את העריכה של ${d.number}?\nהמסמך יחזור בדיוק למה שנשלח ללקוח, והקישור שיש לו יעבוד שוב. שינויים שנעשו מאז הפתיחה לתיקון יימחקו. לא נשלחת הודעה.`)) return
+    setEditBusy(d.id)
+    try { const r = await api.post('docs-restore', { id: d.id }); if (r.error) throw new Error(r.error); push(`${d.number}: הקישור שהלקוח קיבל פעיל שוב`); load() } catch (e) { push(e.message) } finally { setEditBusy('') }
+  }
+  const linkDown = docs.filter(d => canRestore(d))
   const cur = docs.find(d => d.id === open) || null
   return (
     <div className="dt">
@@ -401,6 +412,13 @@ export default function DocumentsTab({ lang = 'he', leads = [], properties = [],
           <Button variant="solid" icon={<Plus size={15}/>} onClick={() => setWizard({ projectId: project || '' })} className="dt-new">{t.newDoc}</Button>
         </div>
       </div>
+      {linkDown.length > 0 && <div className="dt-alert" role="alert"><AlertTriangle size={18} style={{ color: '#C2362B', flexShrink: 0, marginTop: 2 }}/>
+        <div style={{ minWidth: 0 }}><b>{linkDown.length === 1 ? 'מסמך אחד נפתח לתיקון ולא נשלח שוב' : `${linkDown.length} מסמכים נפתחו לתיקון ולא נשלחו שוב`}</b> — הקישור שהלקוח קיבל לא עובד עד שתשלחו את הגרסה המתוקנת, או תבטלו את העריכה והקישור הקודם יחזור לעבוד.
+          <div className="dt-alert-acts">{linkDown.slice(0, 4).map(d => <span key={d.id} style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', minWidth: 0 }}>
+            <Button size="sm" variant="ghost" icon={<Undo2 size={12}/>} loading={editBusy === d.id} onClick={() => restoreDoc(d)}>ביטול העריכה · {d.client_name || d.number}</Button>
+            <Button size="sm" variant="brand" icon={<Send size={12}/>} onClick={() => setWizard({ doc: d })}>שליחת הגרסה המתוקנת</Button>
+          </span>)}</div></div>
+      </div>}
       <div className="dt-areas" role="tablist">{Object.entries(t.areas).map(([k, v]) => <button key={k} type="button" role="tab" aria-selected={area === k} className={`dt-area${area === k ? ' on' : ''}`} onClick={() => { if (k === 'settings') setSettingsOpen(true); else setArea(k) }}>{v}{k === 'templates' && templates.length ? <span className="dt-area-n">{templates.length + 1}</span> : null}{k === 'docs' ? <span className="dt-area-n">{scoped.length}</span> : null}</button>)}</div>
       {projectRow && <div className="dt-proj">
         <span className="lp-dot" style={{ background: projectRow.color }}/><b>{t.projectDocs}: {projectRow.name}</b>{projectRow.town && <span style={{ color: 'var(--au-text3)' }}>· {projectRow.town}</span>}
@@ -466,11 +484,12 @@ export default function DocumentsTab({ lang = 'he', leads = [], properties = [],
                 <td><span className="dt-num">{d.sent_at ? todayHe(d.sent_at) : '—'}</span></td>
                 <td style={{ fontSize: 12 }}>{via.map(v => v === 'whatsapp' ? 'וואטסאפ' : 'אימייל').join(' + ') || '—'}</td>
                 <td style={{ fontSize: 12 }}>{d.opened_at ? <span className="dt-opened" title={`נפתח לראשונה ${whenHe(d.opened_at)}`}><Eye size={12}/> {shortWhenHe(d.opened_at)}</span> : st === 'opened' || st === 'signed' ? <span style={{ color: 'var(--au-green-text)' }}>נפתח</span> : d.sent_at ? <span style={{ color: 'var(--au-text3)' }}>לא נפתח</span> : '—'}</td>
-                <td><span className="dt-st" style={{ background: `${TONE[st]}1F`, color: st === 'draft' || st === 'cancelled' ? 'var(--au-text2)' : TONE[st] }}><Ic size={12}/>{t.st[st]}</span>{signerProgressText(d) && <span className="dt-sg" title={t.signers.progress}>{signerProgressText(d)}</span>}</td>
+                <td><span className="dt-st" style={{ background: `${TONE[st]}1F`, color: st === 'draft' || st === 'cancelled' ? 'var(--au-text2)' : TONE[st] }}><Ic size={12}/>{t.st[st]}</span>{canRestore(d) && <span className="dt-linkdown" title="המסמך נפתח לתיקון ולא נשלח שוב — הקישור שהלקוח קיבל לא עובד"><AlertTriangle size={11}/> הקישור ללקוח כבוי</span>}{signerProgressText(d) && <span className="dt-sg" title={t.signers.progress}>{signerProgressText(d)}</span>}</td>
                 <td onClick={e => e.stopPropagation()}><DriveMark t={t} doc={d}/></td>
                 <td><span className="dt-num">{d.signed_at ? whenHe(d.signed_at) : '—'}</span></td>
                 <td onClick={e => e.stopPropagation()}><div className="dt-acts">
                   <button type="button" className="dt-ib" title={st === 'signed' ? 'צפייה במסמך החתום והורדה' : 'צפייה במסמך והורדה'} aria-label={`צפייה ב-${d.number}`} onClick={() => setViewFile({ id: d.id, number: d.number, title: d.data?.title, signed: st === 'signed' })}><FileText size={14}/></button>
+                  {canRestore(d) && <button type="button" className="dt-ib" title="ביטול העריכה — הקישור שהלקוח קיבל יעבוד שוב" aria-label={`ביטול העריכה ${d.number}`} disabled={editBusy === d.id} onClick={() => restoreDoc(d)}><Undo2 size={14}/></button>}
                   {editable(d) && <button type="button" className="dt-ib" title={d.status === 'draft' ? 'עריכה' : t.revise} aria-label={`עריכה ${d.number}`} disabled={editBusy === d.id} onClick={() => editDoc(d)}><PenLine size={14}/></button>}
                   {['sent', 'opened', 'expired', 'failed', 'draft'].includes(st) && <button type="button" className="dt-ib" title={t.resend} aria-label={t.resend} onClick={() => setOpen(d.id)}><Send size={14}/></button>}
                   <button type="button" className="dt-ib" title={t.open} aria-label={t.open} onClick={() => openDoc(d)}><Eye size={14}/></button>
@@ -484,6 +503,10 @@ export default function DocumentsTab({ lang = 'he', leads = [], properties = [],
               <div className="r" style={{ fontSize: 12.5, color: 'var(--au-text3)' }}><span>{propLine(d.data) || d.number}</span><span className="dt-num">{fmtMoney(f.total)}</span></div>
               <div className="r" style={{ fontSize: 12, color: 'var(--au-text3)' }}><span className="dt-num">{d.number}{d.project_name ? ` · ${d.project_name}` : ''}</span><span className="dt-del-row"><span className="dt-num">{todayHe(d.created_at)}</span><button type="button" className="dt-ib" aria-label={`צפייה ב-${d.number}`} title="צפייה במסמך והורדה" onClick={e => { e.stopPropagation(); setViewFile({ id: d.id, number: d.number, title: d.data?.title, signed: st === 'signed' }) }}><FileText size={13}/></button><button type="button" className="dt-ib dt-ib-del" aria-label={`מחיקה ${d.number}`} onClick={e => { e.stopPropagation(); deleteDoc(d) }}><Trash2 size={13}/></button></span></div>
               {d.sent_at && <div className="r dt-card-open">{d.opened_at ? <span className="dt-opened"><Eye size={12}/> נפתח {shortWhenHe(d.opened_at)}</span> : st === 'signed' || st === 'opened' ? <span className="dt-opened"><Eye size={12}/> נפתח</span> : <span>עוד לא נפתח</span>}<span>נשלח {shortWhenHe(d.sent_at)}</span></div>}
+              {canRestore(d) && <div className="r dt-linkdown-row"><AlertTriangle size={13}/> נפתח לתיקון ולא נשלח שוב · הקישור ללקוח כבוי</div>}
+              {canRestore(d) && <div className="dt-card-acts" onClick={e => e.stopPropagation()}>
+                <button type="button" className="dt-card-btn" disabled={editBusy === d.id} onClick={() => restoreDoc(d)}><Undo2 size={14}/>ביטול העריכה</button>
+              </div>}
               {editable(d) && <div className="dt-card-acts" onClick={e => e.stopPropagation()}>
                 <button type="button" className="dt-card-btn" disabled={editBusy === d.id} onClick={() => editDoc(d)}><PenLine size={14}/>{editBusy === d.id ? 'פותח…' : d.status === 'draft' || d.status === 'failed' ? 'עריכה' : t.revise}</button>
                 <button type="button" className="dt-card-btn" onClick={() => openDoc(d)}><Send size={14}/>{d.status === 'draft' ? 'שליחה' : t.resend}</button>
@@ -1534,6 +1557,7 @@ function DocDrawer({ t, doc, onClose, onChanged, push, onOpenLead, leads, onEdit
           </div>}
           {canResend && <Button size="sm" variant="ghost" icon={<Link2 size={12}/>} loading={busy === 'docs-link'} onClick={() => act('docs-link', {}, t.linkReady)}>{t.link}</Button>}
           {st === 'draft' && <Button size="sm" variant="ghost" icon={<PenLine size={12}/>} onClick={() => onEdit(doc)}>עריכה</Button>}
+          {canRestore(doc) && <Button size="sm" variant="brand" icon={<Undo2 size={12}/>} loading={busy === 'docs-restore'} title="המסמך חוזר בדיוק למה שנשלח, והקישור שהלקוח קיבל עובד שוב. לא נשלחת הודעה." onClick={() => { if (window.confirm('לבטל את העריכה? המסמך יחזור למה שנשלח ללקוח, הקישור שיש לו יעבוד שוב, ושינויים מאז הפתיחה לתיקון יימחקו.')) act('docs-restore', {}, 'הקישור שהלקוח קיבל פעיל שוב') }}>ביטול העריכה · החזרת הקישור</Button>}
           {canRevise(doc) && <Button size="sm" variant="brand" icon={<PenLine size={12}/>} loading={busy === 'docs-reopen'} title="פותח את המסמך לעריכה; הקישור שנשלח ללקוח מפסיק לעבוד, ואחרי התיקון שולחים לו גרסה מתוקנת" onClick={async () => { if (!window.confirm(t.reviseAsk)) return; const r = await act('docs-reopen', {}, ''); if (r?.doc) onEdit(r.doc) }}>{t.revise}</Button>}
           {['draft', 'sent', 'opened', 'expired', 'failed'].includes(st) && <Button size="sm" variant="danger" icon={<Trash2 size={12}/>} loading={busy === 'docs-cancel'} onClick={() => { if (window.confirm(t.cancelAsk)) act('docs-cancel', {}, t.cancelled) }}>{t.cancel}</Button>}
           <Button size="sm" variant="ghost" icon={<Trash2 size={12}/>} loading={busy === 'docs-delete'} title="מחיקה לצמיתות — גם מסמך חתום" onClick={async () => { setBusy('docs-delete'); try { if (await onDelete(doc)) onClose() } finally { setBusy('') } }}>מחיקה לצמיתות</Button>
