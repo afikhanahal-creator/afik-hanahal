@@ -13,7 +13,7 @@ import { T, Button, IconButton, StatTile, FilterChip, Badge, EmptyState, Field, 
 import { autoApi } from './AutomationsApi.jsx'
 import DocSheet, { DOC_CSS } from './DocPreview.jsx'
 import { onSync } from './lib/syncBus.js'
-import { canRevise, canRestore, clauseSet, agentOfDoc, docAgent, defaultAgent, agentsFromSettings, clientLegalIssues, SIGN_MESSAGES, SIGN_MESSAGE_IDS, signMessage, signMessageList, signMessageCtx, renderWording, WORDING_GROUPS, WORDING_VARS, signMessagePreview, suggestSignMessage, docFunnel, fmtHours, docMonthKey, verifyLabel, computeFees, renderClauses, cleanDocInput, DEFAULT_CLAUSES, DOC_TYPES, CLIENT_ROLES, DEAL_TYPES, FEE_MODES, STATUS_HE, EVENT_HE, DEFAULT_VAT, docStats, effectiveStatus, fmtMoney, fmtPct, whenHe, todayHe, placeholderValues, PLACEHOLDERS, SIGNER_ROLES, MAX_SIGNERS, signerProgressText, signerInfo, DEFAULT_REMINDERS, DEFAULT_NOTIFY_ON, propertyToDoc, cleanNote, feeShare, REMIND_MESSAGES, REMIND_GROUPS, remindMessageList, reminderPreview, suggestReminder, shortWhenHe } from '../lib/documents.js'
+import { canRevise, canRestore, amountKnown, clauseSet, agentOfDoc, docAgent, defaultAgent, agentsFromSettings, clientLegalIssues, SIGN_MESSAGES, SIGN_MESSAGE_IDS, signMessage, signMessageList, signMessageCtx, renderWording, WORDING_GROUPS, WORDING_VARS, signMessagePreview, suggestSignMessage, docFunnel, fmtHours, docMonthKey, verifyLabel, computeFees, renderClauses, cleanDocInput, DEFAULT_CLAUSES, DOC_TYPES, CLIENT_ROLES, DEAL_TYPES, FEE_MODES, STATUS_HE, EVENT_HE, DEFAULT_VAT, docStats, effectiveStatus, fmtMoney, fmtPct, whenHe, todayHe, placeholderValues, PLACEHOLDERS, SIGNER_ROLES, MAX_SIGNERS, signerProgressText, signerInfo, DEFAULT_REMINDERS, DEFAULT_NOTIFY_ON, propertyToDoc, cleanNote, feeShare, REMIND_MESSAGES, REMIND_GROUPS, remindMessageList, reminderPreview, suggestReminder, shortWhenHe } from '../lib/documents.js'
 import { leadProperty } from '../lib/automations-shared.js'
 import { useProjects } from './lib/projectsStore.js'
 import { projectOfLead } from '../lib/projects.js'
@@ -38,7 +38,7 @@ const TR = {
     steps: ['תבנית', 'לקוח ופרויקט', 'נכס', 'תנאי התיווך', 'פרטי המסמך', 'תצוגה מקדימה', 'שליחה'], next: 'הבא', back: 'חזרה', saveDraft: 'שמירת טיוטה', sendNow: 'שליחה לחתימה', saving: 'שומר…', sending: 'שולח…',
     pickLead: 'בחירת ליד מהמערכת', leadPh: 'חיפוש לפי שם או טלפון…', noLead: 'ללא ליד (לקוח חדש)', leadNote: 'המסמך יישמר בכרטיס הליד. לקוח שעדיין לא במערכת — מספיק טלפון או אימייל.',
     client: { first: 'שם פרטי', last: 'שם משפחה', name: 'שם מלא', id: 'ת.ז.', phone: 'טלפון', email: 'אימייל', address: 'כתובת מגורים', role: 'הלקוח בעסקה' },
-    pickProp: 'בחירת נכס מהמערכת', propPh: 'חיפוש נכס…', noProp: 'נכס שלא במערכת', property: { address: 'כתובת הנכס', city: 'עיר', desc: 'תיאור הנכס', type: 'סוג הנכס', dealType: 'סוג העסקה', price: 'מחיר העסקה לפני מע"מ (₪)', notes: 'הערות', link: 'קישור לנכס' },
+    pickProp: 'בחירת נכס מהמערכת', propPh: 'חיפוש נכס…', noProp: 'נכס שלא במערכת', property: { address: 'כתובת הנכס', city: 'עיר', desc: 'תיאור הנכס', type: 'סוג הנכס', dealType: 'סוג העסקה', price: 'מחיר העסקה לפני מע"מ (₪, לא חובה)', notes: 'הערות', link: 'קישור לנכס' },
     fees: { mode: 'בסיס דמי התיווך', pct: 'אחוז דמי התיווך', quick: 'מהיר:', custom: 'אחר', fixed: 'סכום קבוע (₪, לפני מע"מ)', months: 'חודשי שכירות', vat: 'שיעור מע"מ (%)', terms: 'תנאים מסחריים נוספים (נכנסים לסעיף 6)', agent: 'הסוכן', agentName: 'שם הסוכן', license: 'מספר רישיון', agentPhone: 'טלפון', agentEmail: 'אימייל', expiry: 'תוקף הקישור (ימים)', summary: 'חישוב' },
     logo: { title: 'לוגו ומיתוג', show: 'הצגת הלוגו', size: 'גודל', align: 'מיקום', sizes: { s: 'קטן', m: 'בינוני', l: 'גדול' }, aligns: { right: 'ימין', center: 'מרכז', left: 'שמאל' }, upload: 'החלפת לוגו (PNG / JPG)', reset: 'הלוגו של אפיק הנחל', uploading: 'מעלה…' },
     preview: 'תצוגה מקדימה', previewHint: 'כל שינוי בטופס מתעדכן כאן מיד. ה-PDF שיישלח נראה בדיוק כך.', openPdf: 'פתיחת ה-PDF', downloadWord: 'הורדה כ-Word',
@@ -479,7 +479,7 @@ export default function DocumentsTab({ lang = 'he', leads = [], properties = [],
                 <td>{d.project_name ? <button type="button" className="dt-link" onClick={e => { e.stopPropagation(); setProject(d.project_id || ''); setArea('docs') }}>{d.project_name}</button> : '—'}</td>
                 <td>{propLine(d.data) || '—'}</td>
                 <td style={{ fontSize: 12.5 }}>{d.agent_name || d.data?.agent?.name || '—'}</td>
-                <td>{d.type === 'custom' && !f.price ? '—' : <><span className="dt-num">{f.mode === 'percent' ? fmtPct(f.pct) : f.basis}</span> · <span className="dt-num">{fmtMoney(f.total)}</span></>}</td>
+                <td>{d.type === 'custom' && !f.price ? '—' : <><span className="dt-num">{f.mode === 'percent' ? fmtPct(f.pct) : f.basis}</span>{amountKnown(f) && <> · <span className="dt-num">{fmtMoney(f.total)}</span></>}</>}</td>
                 <td><span className="dt-num">{todayHe(d.created_at)}</span></td>
                 <td><span className="dt-num">{d.sent_at ? todayHe(d.sent_at) : '—'}</span></td>
                 <td style={{ fontSize: 12 }}>{via.map(v => v === 'whatsapp' ? 'וואטסאפ' : 'אימייל').join(' + ') || '—'}</td>
@@ -500,7 +500,7 @@ export default function DocumentsTab({ lang = 'he', leads = [], properties = [],
           <div className="dt-cards">{list.map(d => { const st = effectiveStatus(d), f = computeFees(d.data?.fees || {}); return (
             <div key={d.id} className="dt-card" onClick={() => openDoc(d)} role="button" tabIndex={0}>
               <div className="r"><b style={{ fontWeight: 600 }}>{d.client_name || '—'}</b><span className="dt-st" style={{ background: `${TONE[st]}1F`, color: TONE[st] }}>{t.st[st]}</span></div>
-              <div className="r" style={{ fontSize: 12.5, color: 'var(--au-text3)' }}><span>{propLine(d.data) || d.number}</span><span className="dt-num">{fmtMoney(f.total)}</span></div>
+              <div className="r" style={{ fontSize: 12.5, color: 'var(--au-text3)' }}><span>{propLine(d.data) || d.number}</span><span className="dt-num">{amountKnown(f) ? fmtMoney(f.total) : f.mode === 'percent' ? fmtPct(f.pct) : ''}</span></div>
               <div className="r" style={{ fontSize: 12, color: 'var(--au-text3)' }}><span className="dt-num">{d.number}{d.project_name ? ` · ${d.project_name}` : ''}</span><span className="dt-del-row"><span className="dt-num">{todayHe(d.created_at)}</span><button type="button" className="dt-ib" aria-label={`צפייה ב-${d.number}`} title="צפייה במסמך והורדה" onClick={e => { e.stopPropagation(); setViewFile({ id: d.id, number: d.number, title: d.data?.title, signed: st === 'signed' }) }}><FileText size={13}/></button><button type="button" className="dt-ib dt-ib-del" aria-label={`מחיקה ${d.number}`} onClick={e => { e.stopPropagation(); deleteDoc(d) }}><Trash2 size={13}/></button></span></div>
               {d.sent_at && <div className="r dt-card-open">{d.opened_at ? <span className="dt-opened"><Eye size={12}/> נפתח {shortWhenHe(d.opened_at)}</span> : st === 'signed' || st === 'opened' ? <span className="dt-opened"><Eye size={12}/> נפתח</span> : <span>עוד לא נפתח</span>}<span>נשלח {shortWhenHe(d.sent_at)}</span></div>}
               {canRestore(d) && <div className="r dt-linkdown-row"><AlertTriangle size={13}/> נפתח לתיקון ולא נשלח שוב · הקישור ללקוח כבוי</div>}
@@ -1120,9 +1120,11 @@ function DocWizard({ t, leads, properties, projects = [], templates = [], settin
       </div>
       <div className="dw-sum" aria-label={t.fees.summary}>
         {fees.price > 0 ? <><span>{fees.basis}</span><b>{fmtMoney(fees.price)}</b></> : <><span>{fees.basis}</span><b>—</b></>}
-        <span>דמי תיווך לפני מע"מ</span><b>{fmtMoney(fees.commission)}</b>
-        <span>מע"מ {fmtPct(fees.vatRate)}</span><b>{fmtMoney(fees.vat)}</b>
-        <div className="t"><span>סה"כ כולל מע"מ</span><b>{fmtMoney(fees.total)}</b></div>
+        {amountKnown(fees) ? <>
+          <span>דמי תיווך לפני מע"מ</span><b>{fmtMoney(fees.commission)}</b>
+          <span>מע"מ {fmtPct(fees.vatRate)}</span><b>{fmtMoney(fees.vat)}</b>
+          <div className="t"><span>סה"כ כולל מע"מ</span><b>{fmtMoney(fees.total)}</b></div>
+        </> : <div className="t"><span>בלי מחיר עסקה: במסמך יופיע {fees.basis} + מע"מ, בלי סכומים</span><b>—</b></div>}
       </div>
       <DealNoteField value={form.note} onChange={v => set('note', v)}/>
       <Field label={t.fees.terms}><textarea className="dt-input" value={form.terms} aria-label={t.fees.terms} onChange={e => set('terms', e.target.value)}/></Field>
@@ -1415,7 +1417,7 @@ function QuickDoc({ t, leads, properties, projects = [], templates = [], setting
                 <Field label="כתובת הנכס *"><input className="dt-input" value={form.property.address} aria-label="כתובת הנכס" placeholder="רחוב ומספר" onChange={e => set('property.address', e.target.value)}/></Field>
                 <Field label="עיר"><input className="dt-input" value={form.property.city} aria-label="עיר" onChange={e => set('property.city', e.target.value)}/></Field>
                 <Field label="סוג העסקה"><select className="dt-input" value={form.property.dealType} aria-label="סוג העסקה" onChange={e => { set('property.dealType', e.target.value); if (e.target.value === 'rent' && form.fees.mode === 'percent') set('fees.mode', 'months') }}>{Object.entries(DEAL_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
-                <Field label={form.property.dealType === 'rent' ? 'שכר דירה חודשי (₪)' : form.fees.mode === 'fixed' ? 'מחיר העסקה לפני מע"מ (₪, לא חובה)' : 'מחיר העסקה לפני מע"מ (₪)'}><input className="dt-input" dir="ltr" inputMode="numeric" value={form.property.price} aria-label="מחיר העסקה" onChange={e => set('property.price', e.target.value.replace(/[^\d]/g, ''))}/></Field>
+                <Field label={form.property.dealType === 'rent' ? 'שכר דירה חודשי (₪, לא חובה)' : 'מחיר העסקה לפני מע"מ (₪, לא חובה)'}><input className="dt-input" dir="ltr" inputMode="numeric" value={form.property.price} aria-label="מחיר העסקה" onChange={e => set('property.price', e.target.value.replace(/[^\d]/g, ''))}/></Field>
                 <div className="full"><Field label="פרטי העסקה / תיאור הנכס"><input className="dt-input" value={form.property.desc} aria-label="תיאור הנכס" placeholder="דירת 4 חדרים, קומה 3, חניה ומחסן…" onChange={e => set('property.desc', e.target.value)}/></Field></div>
               </div>
             </div>}
@@ -1440,9 +1442,9 @@ function QuickDoc({ t, leads, properties, projects = [], templates = [], setting
                 {form.fees.mode === 'percent' && <Field label="אחוז"><div className="dw-chips">{QD_PCT.map(p => <button type="button" key={p} className={`dw-chip${Number(form.fees.pct) === p ? ' on' : ''}`} onClick={() => set('fees.pct', p)}>{fmtPct(p)}</button>)}<input className="dt-input" style={{ width: 80, height: 32 }} dir="ltr" inputMode="decimal" value={form.fees.pct} aria-label="אחוז אחר" onChange={e => set('fees.pct', e.target.value.replace(/[^\d.]/g, ''))}/></div></Field>}
                 {form.fees.mode === 'months' && <Field label="חודשי שכירות"><input className="dt-input" dir="ltr" inputMode="decimal" value={form.fees.months} aria-label="חודשי שכירות" onChange={e => set('fees.months', e.target.value.replace(/[^\d.]/g, ''))}/></Field>}
                 {form.fees.mode !== 'months' && <FeeShekels fees={fees} form={form} set={set}/>}
-                {!manual && <Field label={form.fees.mode === 'months' ? 'שכר דירה חודשי (₪)' : form.fees.mode === 'fixed' ? 'מחיר העסקה לפני מע"מ (₪, לא חובה)' : 'מחיר העסקה לפני מע"מ (₪)'}><input className="dt-input" dir="ltr" inputMode="numeric" value={form.property.price} aria-label="מחיר העסקה" onChange={e => set('property.price', e.target.value.replace(/[^\d]/g, ''))}/></Field>}
+                {!manual && <Field label={form.fees.mode === 'months' ? 'שכר דירה חודשי (₪, לא חובה)' : 'מחיר העסקה לפני מע"מ (₪, לא חובה)'}><input className="dt-input" dir="ltr" inputMode="numeric" value={form.property.price} aria-label="מחיר העסקה" onChange={e => set('property.price', e.target.value.replace(/[^\d]/g, ''))}/></Field>}
               </div>
-              <div className="qd-sum">{fees.mode === 'fixed' ? 'סכום בשקלים' : fees.basis} · דמי תיווך <b>{fmtMoney(fees.commission)}</b> + מע"מ {fmtMoney(fees.vat)} = <b>{fmtMoney(fees.total)}</b></div>
+              <div className="qd-sum">{amountKnown(fees) ? <>{fees.mode === 'fixed' ? 'סכום בשקלים' : fees.basis} · דמי תיווך <b>{fmtMoney(fees.commission)}</b> + מע"מ {fmtMoney(fees.vat)} = <b>{fmtMoney(fees.total)}</b></> : <>בלי מחיר עסקה: במסמך יופיע <b>{fees.basis} + מע"מ</b>, בלי סכומים</>}</div>
               <DealNoteField value={form.note} onChange={v => set('note', v)}/>
               <Field label="תוקף הקישור לחתימה (ימים)"><div className="dw-chips">{[7, 14, 30].map(d => <button type="button" key={d} className={`dw-chip${Number(form.expiryDays) === d ? ' on' : ''}`} onClick={() => set('expiryDays', d)}>{d} ימים</button>)}<input className="dt-input" style={{ width: 80, height: 32 }} dir="ltr" inputMode="numeric" value={form.expiryDays} aria-label="תוקף הקישור" onChange={e => set('expiryDays', e.target.value.replace(/\D/g, ''))}/></div></Field>
             </div>}
@@ -1531,7 +1533,7 @@ function DocDrawer({ t, doc, onClose, onChanged, push, onOpenLead, leads, onEdit
           <span>לקוח</span><b>{d.client?.name}{d.client?.idNumber ? ` · ת.ז. ${d.client.idNumber}` : ''}</b>
           <span>טלפון / אימייל</span><b dir="ltr" style={{ textAlign: 'right' }}>{[localPhone(d.client?.phone), d.client?.email].filter(Boolean).join(' · ')}</b>
           <span>נכס</span><b>{propLine(d)}{d.property?.desc ? ` · ${d.property.desc}` : ''}</b>
-          <span>דמי תיווך</span><b>{f.basis} · {fmtMoney(f.commission)} + מע"מ = {fmtMoney(f.total)}</b>
+          <span>דמי תיווך</span><b>{amountKnown(f) ? <>{f.basis} · {fmtMoney(f.commission)} + מע"מ = {fmtMoney(f.total)}</> : <>{f.basis} + מע"מ · בלי מחיר עסקה</>}</b>
           {d.revision > 0 && <><span>גרסה</span><b>מתוקנת{d.revision > 1 ? ` (${d.revision})` : ''}{d.revisedAt ? ` · ${whenHe(d.revisedAt)}` : ''}</b></>}
           <span>נוצר</span><b>{whenHe(doc.created_at)}</b>
           {doc.sent_at && <><span>נשלח</span><b>{whenHe(doc.sent_at)}</b></>}
