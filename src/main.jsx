@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
 import AccessibilityPage from './AccessibilityPage.jsx'
 import { reloadOnce } from './lib/appVersion.js'
+import { isAppPath } from '../lib/site-routes.js'
 
 // Older browsers (Safari < 16, iOS 15): every admin fetch uses AbortSignal.timeout — give it to them
 if (typeof AbortSignal !== 'undefined' && !AbortSignal.timeout) {
@@ -81,6 +82,13 @@ if (isSellerForm || summaryToken || isBooking || signToken) {
   let m = document.querySelector('meta[name="robots"]')
   if (!m) { m = document.createElement('meta'); m.name = 'robots'; document.head.appendChild(m) }
   m.content = 'noindex, nofollow'
+  document.querySelector('link[rel="canonical"]')?.remove()
+} else if (!isAppPath(window.location.pathname)) {
+  // An address the site doesn't have (a typo, an old link) still shows the homepage, but is never indexed as it — it used to
+  // answer "index, follow" with the home's canonical, a soft 404 in Search Console (lib/site-routes.js isAppPath).
+  let m = document.querySelector('meta[name="robots"]')
+  if (!m) { m = document.createElement('meta'); m.name = 'robots'; document.head.appendChild(m) }
+  m.content = 'noindex, follow'
   document.querySelector('link[rel="canonical"]')?.remove()
 }
 
