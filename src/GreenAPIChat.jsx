@@ -5,7 +5,7 @@ import { adminToken } from './adminAuth.js'
  */
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, memo } from 'react'
 import { WAText } from './waFormat.jsx'
-import ChatTemplatePicker, { ChatTemplateMenu, ChatQuickChips } from './ChatTemplatePicker.jsx'
+import ChatTemplatePicker, { ChatQuickChips } from './ChatTemplatePicker.jsx'
 import ChatComposer from './ChatComposer.jsx'
 import { useAttachments, useFileDrop, DropOverlay } from './ChatAttachments.jsx'
 import { CHAT_ACCEPT, sendFiles, sendGroupRequest, mediaFirst, templateAttachments, fileKind, MAX_FILES } from './lib/chatFiles.js'
@@ -24,8 +24,8 @@ import { NotesButton, FollowUpButton } from './FollowUpTask.jsx'
 import { StageMenu, AiNoteButton, ChatNameEdit } from './ChatLeadTools.jsx'
 import { leadProject } from './lib/leadFields.js'
 import { useProjects } from './lib/projectsStore.js'
-import { ProjectChip, ProjectPicker, LP_CSS } from './LeadProjects.jsx'
-import { Plus } from 'lucide-react'
+import { ProjectChip, LP_CSS } from './LeadProjects.jsx'
+import ChatNoLeadBar, { createChatLead } from './ChatAddLead.jsx'
 import { leadFormCard } from './lib/leadHistory.js'
 import { onWaLive, waLiveUp, mergeLive } from './lib/waLive.js'
 import { setViewing, desktopPermission } from './lib/waNotify.js'
@@ -173,45 +173,6 @@ function Avatar({ c, size = 40, lang }) {
 
 
 // ─── Component ────────────────────────────────────────────────────────────────
-/** "שיוך לפרויקט" on a chat that isn't a lead yet: the project picker (search, or type a new name → created), then the chat is
- *  saved as a CRM lead in that project with its last messages as the first note (POST social-wa-lead); the admin's lead list
- *  follows through the change bus, so the header turns into the lead's tools by itself. */
-function ChatProjectJoin({ phone, name, projects, lang, WA, suggest = null }) {
-  const [open, setOpen] = useState(null)
-  const [st, setSt] = useState(null)       // null | 'busy' | { ok, msg }
-  useEffect(() => { setSt(null); setOpen(null) }, [phone])
-  const he = lang !== 'en'
-  const pick = async p => {
-    setOpen(null)
-    if (!p) return
-    setSt('busy')
-    try {
-      const r = await fetch('/api/meta/social-wa-lead', { method: 'POST', headers: { 'Content-Type': 'application/json', get Authorization() { return `Bearer ${adminToken()}` } },
-        body: JSON.stringify({ phone, name, projectId: p.id, projectName: p.name, leadStatus: 'new' }), signal: AbortSignal.timeout(25000) })
-      const d = await r.json().catch(() => ({}))
-      if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`)
-      setSt({ ok: true, msg: d.existing ? (he ? 'כבר ליד במערכת' : 'Already a lead') : (he ? `נשמר כליד בפרויקט ${p.name} ✓` : `Saved as a lead in ${p.name} ✓`) })
-    } catch (e) { setSt({ ok: false, msg: (he ? 'לא נשמר: ' : 'Not saved: ') + e.message }) }
-  }
-  return (
-    <span style={{ display:'inline-flex', alignItems:'center', gap:6, flexShrink:0, minWidth:0 }}>
-      <button type="button" className="lp-chip lp-chip--sm is-empty wa-proj-join" disabled={st === 'busy'} title={he ? 'שיוך לפרויקט — השיחה תישמר כליד חדש בפרויקט' : 'Assign to a project — the chat is saved as a new lead in it'}
-        onClick={e => setOpen(e.currentTarget.getBoundingClientRect())}>
-        <Plus size={11}/>{st === 'busy' ? (he ? 'שומר…' : 'Saving…') : (he ? 'שיוך לפרויקט' : 'Project')}
-      </button>
-      {/* the conversation names one project clearly (lib/project-chat.js): one click saves the chat as a lead in it */}
-      {suggest && !st && (
-        <button type="button" className="lp-chip lp-chip--sm wa-proj-suggest" style={{ fontWeight: 600 }} title={(he ? 'לפי השיחה: ' : 'From the conversation: ') + (suggest.quote || '')}
-          onClick={() => pick(suggest.project)}>
-          <span className="lp-dot" style={{ background: suggest.project.color }}/>{he ? `לשייך ל${suggest.project.name}?` : `Add to ${suggest.project.name}?`}
-        </button>
-      )}
-      {st && st !== 'busy' && <span role="status" style={{ fontSize: 11.5, fontWeight: 600, color: st.ok ? WA.green : '#E5484D', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', maxWidth: 220 }}>{st.msg}</span>}
-      {open && <ProjectPicker rect={open} projects={projects} current={null} lang={lang} onClose={() => setOpen(null)} onPick={pick}/>}
-    </span>
-  )
-}
-
 // One row of the chat list. A memo component: typing in the message box, the 30-second clock or a live message in another
 // chat used to re-render all ~300 rows (each with a WaFace and its observer); now a row re-renders only when its own facts change.
 const rowEq = (a, b) => a.lead === b.lead && a.lastMsg === b.lastMsg && a.isActive === b.isActive && a.isRowLoading === b.isRowLoading && a.unread === b.unread
@@ -287,7 +248,7 @@ const ChatRow = memo(function ChatRow({ lead, lastMsg, isActive, isRowLoading, u
 
 const PAGE_MSGS = 60
 
-export default function GreenAPIChat({ leads = [], lang = 'he', initialContact = null, onOpenLead, onUpdateLead, onUpdateStatus, stageLabels = {}, onDeleteLead, onNewMessage, onSentMessage, onReadChange, autoConfig = null, onAutoConfigSaved }) {
+export default function GreenAPIChat({ leads = [], lang = 'he', initialContact = null, onOpenLead, onUpdateLead, onUpdateStatus, stageLabels = {}, onDeleteLead, onNewMessage, onSentMessage, onReadChange, autoConfig = null, onAutoConfigSaved, onLeadAdded }) {
 
   // ── Theme ─────────────────────────────────────────────────────────────────
   const [isDark, setIsDark] = useState(() => { try { return localStorage.getItem('whatsapp_theme_v2') === 'dark' } catch { return false } })
@@ -1175,6 +1136,10 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
         .wa-wb-btn:hover:not(:disabled) { background:${WA.hoverRow}; }
         .wa-wb-btn.pri { background:${WA.green}; border-color:${WA.green}; color:#fff; }
         .wa-wb-btn:disabled { opacity:.45; cursor:default; }
+        .wa-ibtn { width:34px; height:34px; min-width:0; min-height:0; padding:0; border-radius:50%; background:transparent; border:none; color:${WA.subText}; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; transition:background .12s, color .12s; }
+        .wa-ibtn:hover:not(:disabled) { background:${WA.hoverRow}; color:${WA.bodyText}; }
+        .wa-ibtn:disabled { opacity:.35; cursor:default; }
+        .wa-ibtn:focus-visible, .wa-wb-btn:focus-visible { outline:2px solid ${WA.green}; outline-offset:2px; }
         .wa-bub-emo { transition: transform .12s; } .wa-bub-emo:hover { transform: scale(1.22); }
         ${SPLITTER_CSS}
         /* Phone: one pane at a time, like the WhatsApp app — the chat list, then the open chat with a back arrow */
@@ -1378,57 +1343,63 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
                     {contactView?.waName && contactView.waName !== nameOf(contactView, lang) && <span style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>· ~{contactView.waName}</span>}
                   </div>
                 </div>
-                {/* desktop: these sit in the header's one row (display:contents); a phone: a second row that scrolls sideways */}
+                {/* desktop: one row next to the name that scrolls sideways when narrow (the name keeps its room); a phone: a second
+                    row that scrolls sideways. Order = what the office does most: get back to them, the stage, the project, notes */}
                 <div className="wa-head-tools">
-                <ChatTemplateMenu WA={WA} lang={lang} lead={chatLead} msgs={msgs} autoConfig={cfgEff}
-                  onSend={(text, o) => sendMsg(text, o)}
-                  onInsert={putInBox} onEdit={openEdit}
-                  onOpenPanel={() => { setQuickOpen(true); setEmoji(false) }}/>
-                {(() => { const w = waitOf(contactView || contact); return w.waiting ? (
-                  <button type="button" className="wa-wb-btn" onClick={() => markDone([contactView || contact])} title="להוריד מ״ממתינים לתשובה״ (יחזור אם יכתבו שוב)"
-                    style={{ height:32, flexShrink:0, color: WA.green, borderColor: `${WA.green}66` }}>✓ טופל · {fmtWait(w.mins)}</button>
-                ) : null })()}
-                {/* the project: a lead → the chip (pick, search or create — crm_data.projectId / projectName, so {property} and the
-                    name's "+ הוספת הפרויקט" follow); a chat that isn't a lead → saved as a new lead in that project (social-wa-lead) */}
+                {!contactView?.office && !contactView?.self && (crmRow ? onUpdateLead : true) && (
+                  // "לחזור אליהם": one click on a time = a follow-up task + a WhatsApp reminder; a chat that isn't a lead is
+                  // saved as one with the task (social-wa-lead), so a callback never waits for "add as a lead" first
+                  <FollowUpButton quick size="sm" lang={lang} label={lang === 'en' ? 'Get back to them' : 'לחזור אליהם'}
+                    lead={crmRow || { name: hasName(contactView) ? nameOf(contactView, lang) : (contactView?.waName || ''), tasks: [] }}
+                    onSave={crmRow ? (p => onUpdateLead(crmRow.id, p))
+                      : ((p, task) => createChatLead({ phone: contact.phone, name: hasName(contactView) ? nameOf(contactView, lang) : (contactView?.waName || ''), leadStatus: 'new', task })
+                        .then(d => { if (d.lead) onLeadAdded?.(d.lead); return true }))}/>
+                )}
                 <style>{LP_CSS}</style>
-                {!contactView?.office && !contactView?.self && (crmRow ? (onUpdateLead && <ProjectChip lead={crmRow} projects={projects} lang={lang} onAssign={patch => onUpdateLead(crmRow.id, patch)}/>)
-                  : <ChatProjectJoin phone={contact.phone} name={hasName(contactView) ? nameOf(contactView, lang) : ''} projects={projects} lang={lang} WA={WA} suggest={chatProjectHint}/>)}
-                {crmRow && onUpdateLead && <span style={{ display:'inline-flex', gap:6, flexShrink:0, alignItems:'center' }}>
+                {crmRow && onUpdateLead && <>
                   {onUpdateStatus && <StageMenu lead={crmRow} lang={lang} stageLabels={stageLabels} WA={WA} onChange={st => onUpdateStatus(crmRow, st)}/>}
-                  <AiNoteButton lead={crmRow} lang={lang} stageLabels={stageLabels} WA={WA} onUpdateLead={onUpdateLead} onStage={st => onUpdateStatus?.(crmRow, st)}/>
+                  <ProjectChip lead={crmRow} projects={projects} lang={lang} onAssign={patch => onUpdateLead(crmRow.id, patch)}/>
                   <NotesButton lead={crmRow} lang={lang} size="sm" onSave={p => onUpdateLead(crmRow.id, p)}/>
-                  <FollowUpButton lead={crmRow} lang={lang} size="sm" onSave={p => onUpdateLead(crmRow.id, p)}/>
-                </span>}
-                {onOpenLead && leads.find(l=>l.id===contact.id) && (
-                  <button onClick={()=>onOpenLead(contact)}
-                    style={{ padding:'5px 12px', background: WA.inputBg, border:`1px solid ${WA.border}`, borderRadius:8, color: WA.subText, fontSize:12, fontWeight:600, cursor:'pointer', fontFamily:'inherit', flexShrink:0, whiteSpace:'nowrap', transition:'all .15s' }}
-                    onMouseEnter={e=>{ e.currentTarget.style.borderColor=WA.green; e.currentTarget.style.color=WA.green }}
-                    onMouseLeave={e=>{ e.currentTarget.style.borderColor=WA.border; e.currentTarget.style.color=WA.subText }}>
-                    צפה בליד ↗
+                  <AiNoteButton lead={crmRow} lang={lang} stageLabels={stageLabels} WA={WA} onUpdateLead={onUpdateLead} onStage={st => onUpdateStatus?.(crmRow, st)}/>
+                </>}
+                {(() => { const w = waitOf(contactView || contact); return w.waiting ? (
+                  <button type="button" className="wa-wb-btn" onClick={() => markDone([contactView || contact])} title={`ממתינים ${fmtWait(w.mins)} · להוריד מ״ממתינים לתשובה״ (יחזור אם יכתבו שוב)`}
+                    style={{ height:32, flexShrink:0, color: WA.green, borderColor: `${WA.green}66` }}>✓ טופל</button>
+                ) : null })()}
+                {/* the templates live in the message box ("תבניות", the suggestions strip) — a third copy here only pushed the
+                    lead's tools out of sight */}
+                {onOpenLead && crmRow && (
+                  <button type="button" className="wa-ibtn wa-card-btn" onClick={() => onOpenLead(crmRow)} title={lang === 'en' ? "Open the lead's card" : 'פתיחת כרטיס הליד'} aria-label={lang === 'en' ? "Open the lead's card" : 'פתיחת כרטיס הליד'}
+                    style={{ border:`1px solid ${WA.border}` }}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h3M15 12h3M6 16h12"/></svg>
                   </button>
                 )}
                 </div>
                 {[
                   // a chat that isn't in the list (or the only one) has nowhere to go — the arrows used to look live and do nothing;
                   // in Hebrew "previous" points right
-                  { delta:-1, disabled:contactIdx<=0,                                       label: lang === 'en' ? '‹' : '›', title:'ליד קודם' },
-                  { delta:+1, disabled:contactIdx<0 || contactIdx>=contactList.length-1,    label: lang === 'en' ? '›' : '‹', title:'ליד הבא'  },
-                ].map(({ delta, disabled, label, title }) => (
-                  <button key={delta} type="button" title={title} aria-label={title} disabled={disabled} className="wa-nav"
-                    onClick={()=>!disabled&&selectContact(contactList[contactIdx+delta])}
-                    style={{ width:32, height:32, borderRadius:'50%', background:'transparent', border:'none', color:disabled?WA.border:WA.subText, cursor:disabled?'default':'pointer', display:'flex', alignItems:'center', justifyContent:'center', fontSize:22, flexShrink:0, lineHeight:1 }}>
-                    {label}
+                  { delta:-1, disabled:contactIdx<=0,                                    d: lang === 'en' ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6', title: lang === 'en' ? 'Previous chat' : 'השיחה הקודמת ברשימה' },
+                  { delta:+1, disabled:contactIdx<0 || contactIdx>=contactList.length-1, d: lang === 'en' ? 'm9 18 6-6-6-6' : 'm15 18-6-6 6-6', title: lang === 'en' ? 'Next chat' : 'השיחה הבאה ברשימה' },
+                ].map(({ delta, disabled, d, title }) => (
+                  <button key={delta} type="button" title={title} aria-label={title} disabled={disabled} className="wa-nav wa-ibtn"
+                    onClick={()=>!disabled&&selectContact(contactList[contactIdx+delta])}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d}/></svg>
                   </button>
                 ))}
-                <button type="button" className="wa-nav" onClick={()=>fetchMsgs(contact.phone)} title="רענן" aria-label="רענון השיחה"
-                  style={{ width:32, height:32, borderRadius:'50%', background:'transparent', border:'none', color: WA.subText, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', fontSize:18, flexShrink:0 }}
-                  onMouseEnter={e=>e.currentTarget.style.background=WA.border}
-                  onMouseLeave={e=>e.currentTarget.style.background='transparent'}>↻</button>
-                <button type="button" className="wa-nav" onClick={()=>setContact(null)} title="סגור" aria-label="סגירת השיחה"
-                  style={{ width:32, height:32, borderRadius:'50%', background:'transparent', border:'none', color: WA.subText, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', fontSize:18, flexShrink:0 }}
-                  onMouseEnter={e=>e.currentTarget.style.background=WA.border}
-                  onMouseLeave={e=>e.currentTarget.style.background='transparent'}>✕</button>
+                <button type="button" className="wa-nav wa-ibtn" onClick={()=>fetchMsgs(contact.phone)} title={lang === 'en' ? 'Reload the conversation' : 'רענון השיחה'} aria-label={lang === 'en' ? 'Reload the conversation' : 'רענון השיחה'}>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+                </button>
+                <button type="button" className="wa-nav wa-ibtn" onClick={()=>setContact(null)} title={lang === 'en' ? 'Close the conversation' : 'סגירת השיחה'} aria-label={lang === 'en' ? 'Close the conversation' : 'סגירת השיחה'}>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
               </div>
+
+              {/* a chat that isn't a lead: "עוד לא ליד" + "הוספה כליד" (name, project, stage, get back to them, note) and the
+                  conversation's project in one click (src/ChatAddLead.jsx) */}
+              {!crmRow && !contactView?.office && !contactView?.self && (
+                <ChatNoLeadBar key={chatPhone} phone={contact.phone} name={hasName(contactView) ? nameOf(contactView, lang) : (contactView?.waName || '')}
+                  projects={projects} suggest={chatProjectHint} lang={lang} stageLabels={stageLabels} WA={WA} isDark={isDark} onCreated={row => onLeadAdded?.(row)}/>
+              )}
 
               {/* ── Messages Area (flex: 1 1 auto, ISOLATED SCROLL) ── */}
               <div ref={scrollRef}

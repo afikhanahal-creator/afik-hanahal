@@ -2683,6 +2683,20 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
     )
   }
 
+  // A lead the server just made or updated (the chats tab's "הוספה כליד" / "לחזור אליהם" → social-wa-lead): into the list at
+  // once, in the same shape the sync gives (the change bus brings the same row a moment later)
+  const addServerLead = s => {
+    if (!s?.id) return
+    const lead = { id: String(s.id), name: s.name || '', phone: s.phone || '', email: s.email || '', msg: s.message || '', propTitle: s.prop_title || '',
+      propLocation: s.prop_location || '', source: s.source || 'whatsapp', ts: new Date(s.created_at || Date.now()).getTime(), ...(s.crm_data || {}) }
+    setLeads(prev => {
+      const has = prev.some(l => String(l.id) === lead.id)
+      const next = has ? prev.map(l => (String(l.id) === lead.id ? { ...l, ...lead, id: l.id } : l)) : [lead, ...prev]
+      try { localStorage.setItem(LEADS_STORE, JSON.stringify(next)) } catch {}
+      return next
+    })
+  }
+
   // A Meta lead's CRM copy (the server makes one for every Meta lead; this makes sure it exists now)
   const ensureCrmCopy = async (metaLead, crmLead) => {
     if (crmLead) return crmLead
@@ -3745,14 +3759,12 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
               leads={leads}
               lang={lang}
               initialContact={initialChatLead}
-              onOpenLead={lead => {
-                // opens the lead's card on the board (LeadsBoard reads ?lead=)
-                try { const u = new URL(window.location.href); u.searchParams.set('lead', String(lead.id)); window.history.replaceState(window.history.state, '', u) } catch {}
-                setInitialChatLead(null); setTab('leads')
-              }}
+              // the lead's card over the chats (the conversation stays where it was, like the inbox)
+              onOpenLead={lead => setReminderCardId(String(lead.id))}
               onUpdateLead={updateLead}
               onUpdateStatus={updateLeadStatus}
               stageLabels={stageLabels}
+              onLeadAdded={addServerLead}
               onDeleteLead={id => deleteLead(id)}
               onNewMessage={({ contactName, message, phone, id, ts }) => notifyIncoming({ id, phone, text: message || '📎', senderName: contactName, ts })}
               onReadChange={handleChatsRead}

@@ -366,6 +366,25 @@ create → `onUpdateLead(id, { projectId, projectName })`); a chat that isn't a 
 `src/GreenAPIChat.jsx`) — the same picker, then `POST /api/meta/social-wa-lead { phone, name, projectId, projectName }` saves the
 chat as a new lead in that project (its last messages as the first note), and the header turns into the lead's tools once the
 change bus brings the lead. `LP_CSS` is exported from `src/LeadProjects.jsx` for screens without the projects bar.
+**A chat that isn't a lead, and "לחזור אליהם" in one click** (2026-11-30 — the office: "let me make a lead from someone who
+isn't one, and a task to get back to someone with a reminder in one click"): a chat whose number isn't a CRM lead has a slim bar
+under the header (`src/ChatAddLead.jsx` `ChatNoLeadBar`): "<name> עוד לא ליד במערכת", **"הוספה כליד"** (an inline form — name,
+project (`ProjectSelect`: pick, search or create), stage chips, "לחזור אליהם?" (בלי / one-click times) and a note) and, when the
+conversation names one project clearly, "ליד ב<project>" in one click (it replaced the header's "שיוך לפרויקט"). The header's first
+tool, on every chat, is **"לחזור אליהם"** (`FollowUpButton quick` in `src/FollowUpTask.jsx`): a grid of times (בעוד שעה · 3 שעות ·
+היום 17:00 · מחר 9:00 / 14:00 · יומיים · שבוע, the day and time under each) — one click saves "לחזור ל<first name>" with a WhatsApp
+reminder to the office (`QuickFollowUp` → `addFollowUp`), says so and closes; "משימה אחרת, תאריך אחר או בלי תזכורת…" opens the full
+composer. On a chat that isn't a lead the same click saves it as a lead with the task. Both go through `POST social-wa-lead {
+phone, name, projectId, projectName, leadStatus, note, task }` — `cleanTask()` / `withTask()` in `lib/manual-lead.js` (tested:
+`followUp` follows the earliest open task; a Latin name's "לחזור לInas" becomes the Hebrew name's; an existing lead gets the task
+added); the row comes back to the screen at once (`onLeadAdded` → the admin's `addServerLead`), so the header turns into the lead's
+tools without waiting for the change bus. **The header, tidied:** get back · stage · project · notes · AI · ✓ טופל (the wait in the
+tooltip) · the lead card (a round icon — it opens the card over the chats, `reminderCardId`, instead of jumping to the board); the
+templates menu left the header (the message box has "תבניות" and the suggestions strip); ‹ › ↻ ✕ are icons with clear titles; on
+a desktop the tools scroll sideways when the pane is narrow instead of squeezing the name. The empty message box is right-to-left
+(`dir="auto"` read an empty box as LTR, so "הודעה לInas…" came out scrambled; a Latin name now reads "הודעה ל-Inas…"), and the
+suggestions strip fades at its end and scrolls with the mouse wheel. QA: `npm run qa:chats` (now with a session token —
+`afik_admin_token` — and the one-click check) and the scratchpad's `chats2/qa-nolead.cjs` (desktop + iPhone 13).
 **The project a conversation is about** (2026-11-08, `lib/project-chat.js`, tested; the office: "a lead we talked to goes into the
 right project"): a project is recognised in a WhatsApp message by its street (the words before its number — "זרובבל 15" →
 "זרובבל", quotes / prefixes ב·ל·ה… forgiven, "רמח"ל" = "רמחל") with its number after it, or by the street alone when no other

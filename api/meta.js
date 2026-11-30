@@ -40,7 +40,7 @@ import { cleanCampaignCfg, applyCampaignOps, campaignLabel } from '../lib/campai
 import { cleanEmailRoutes, routeRecipients, maskEmail } from '../lib/lead-email-routes.js'
 import { cleanFolders, applyFolderOps, galleryStoragePaths } from '../lib/gallery-folders.js'
 import { parseSocialHook, threadId, parseThreadId, previewText, leadBodyFromThread, cleanSocialPages, inboxPageIds, accountLabels, conversationEvents, threadRowFrom, importJobs } from '../lib/social-hook.js'
-import { manualLeadRow } from '../lib/manual-lead.js'
+import { manualLeadRow, cleanTask, withTask } from '../lib/manual-lead.js'
 import * as Docs from '../lib/documents-server.js'
 
 const SUPERMETRICS_API_KEY    = process.env.SUPERMETRICS_API_KEY    || ''
@@ -422,7 +422,16 @@ async function handleSocial(req, res, action) {
       if (!p) return res.status(400).json({ error: 'מספר הטלפון לא תקין' })
       _leadPhones.at = 0
       const had = (await leadIdsByPhone()).get(tail9(p))
-      if (had) return res.status(200).json({ ok: true, existing: true, lead: { id: had.id, name: had.name } })
+      if (had) {
+        // already a lead: a task sent along ("לחזור אליהם" on a chat the screen didn't know yet) is added to that lead
+        const task = cleanTask(b.task)
+        if (!task) return res.status(200).json({ ok: true, existing: true, lead: { id: had.id, name: had.name } })
+        const { data: cur, error: re } = await client.from('contacts').select('id,crm_data').eq('id', had.id).maybeSingle()
+        if (re || !cur) return res.status(502).json({ error: re?.message || 'הליד לא נמצא' })
+        const up = await client.from('contacts').update({ crm_data: withTask(cur.crm_data, task) }).eq('id', had.id).select('*').single()
+        if (up.error) return res.status(502).json({ error: up.error.message })
+        return res.status(200).json({ ok: true, existing: true, task, lead: up.data })
+      }
       const r = manualLeadRow({ ...b, phone: p, channel: 'whatsapp', social: null }, await properHebrewName(b.name || ''))
       if (r.error) return res.status(400).json({ error: r.error })
       const { data: msgs } = await client.from('wa_messages').select('direction,body,type,ts').eq('phone', p).order('ts', { ascending: false }).limit(8)
@@ -431,7 +440,7 @@ async function handleSocial(req, res, action) {
       const ins = await client.from('contacts').insert(r.row).select('*').single()
       if (ins.error) return res.status(502).json({ error: ins.error.message })
       _leadPhones.at = 0
-      return res.status(201).json({ ok: true, lead: ins.data })
+      return res.status(201).json({ ok: true, lead: ins.data, task: (ins.data.crm_data?.tasks || []).slice(-1)[0] || null })
     }
     if (action === 'social-thread') {
       const id = String(req.query.id || '')

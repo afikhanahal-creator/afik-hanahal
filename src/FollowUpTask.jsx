@@ -5,7 +5,7 @@
 import { useRef, useState } from 'react'
 import DateTimePicker from './DateTimePicker.jsx'
 import { Popover } from './automationsUI.jsx'
-import { addFollowUp, followUpPresets, defaultFollowUpText, describeDue, dueIso, updateTasks, openFollowUps, dueFromNow, dueParts } from '../lib/follow-up.js'
+import { addFollowUp, followUpPresets, defaultFollowUpText, describeDue, dueIso, updateTasks, openFollowUps, dueFromNow, dueParts, israelLocal } from '../lib/follow-up.js'
 import { leadNotes, addNote } from './lib/leadNotes.js'
 import TaskPresetInput, { rememberTaskText } from './TaskPresetInput.jsx'
 import SmartVoiceInput from './SmartVoiceInput.jsx'
@@ -91,7 +91,24 @@ export const FU_CSS = `
 .fu-open .n{min-width:18px;height:18px;border-radius:9px;background:var(--au-brand);color:#fff;font-size:10.5px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
 .fu-open.over{border-color:rgba(224,82,82,.5);background:rgba(224,82,82,.1);color:var(--au-red-text)}
 .fu-open.over .n{background:#E05252}
-@media (max-width:640px){.fu-open.sm .lbl{display:none}.fu-open.sm{padding:0 9px}}
+@media (max-width:640px){.fu-open.sm:not(.cb) .lbl{display:none}.fu-open.sm:not(.cb){padding:0 9px}}
+.fu-quick{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;background:rgba(37,211,102,.07);border:1px solid rgba(37,211,102,.3)}
+.fu-quick-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--au-text)}
+.fu-quick-h small{font-weight:500;font-size:11.5px;color:var(--au-text3);margin-inline-start:auto}
+.fu-quick-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
+.fu-qb{min-height:0;height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--au-s3-line);background:var(--au-card-solid,var(--au-pop));color:var(--au-text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;transition:border-color .12s,background .12s,transform .06s;-webkit-tap-highlight-color:transparent}
+.fu-qb small{font-size:10.5px;font-weight:500;color:var(--au-text3);font-feature-settings:'tnum'}
+.fu-qb:hover:not(:disabled){border-color:#25D366;background:rgba(37,211,102,.1)}
+.fu-qb:active:not(:disabled){transform:translateY(1px)}
+.fu-qb:disabled{opacity:.5;cursor:default}
+.fu-qb:focus-visible{outline:2px solid #25D366;outline-offset:2px}
+.fu-qdone{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:rgba(37,211,102,.12);color:var(--au-green-text);font-size:13px;font-weight:600;line-height:1.4}
+.fu-qdone svg{flex:none}
+.fu-more{min-height:0;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 4px;border:none;background:transparent;color:var(--au-brand-text);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.fu-more:hover{text-decoration:underline}
+.fu-open.cb{border-color:rgba(37,211,102,.55);background:rgba(37,211,102,.1);color:var(--au-green-text)}
+.fu-open.cb:hover{background:rgba(37,211,102,.18)}
+.fu-open.cb .n{background:#16A34A}
 `
 let cssIn = false
 export const ensureFuCss = () => useCss()
@@ -213,25 +230,85 @@ export function FollowUpList({ lead, lang = 'he', onSave, showDone = false }) {
 }
 
 /** A compact button ("⏰ פולו אפ" + the count of open ones) that opens the composer and the list in a popover */
-export function FollowUpButton({ lead, lang = 'he', onSave, size }) {
+// the one-click times of the "לחזור אליהם" box (the composer under them has every time, plus any date)
+const QUICK_IDS = ['1h', '3h', 'today17', 'tom9', 'tom14', '2d', '1w']
+
+/** "לחזור אליהם" in one click: a grid of times — a click saves a follow-up "לחזור ל<first name>" with a WhatsApp reminder
+ *  to the office (addFollowUp → onSave(patch, task)), says so, and closes the box after a moment */
+export function QuickFollowUp({ lead, lang = 'he', onSave, onDone }) {
+  useCss()
+  const [busy, setBusy] = useState('')
+  const [done, setDone] = useState(null)
+  const [err, setErr] = useState('')
+  const presets = followUpPresets(Date.now(), lang).filter(p => QUICK_IDS.includes(p.id))
+  const go = async p => {
+    if (busy) return
+    const r = addFollowUp(lead, { due: p.at, remind: true, text: defaultFollowUpText(lead, lang) })
+    if (!r) return
+    setBusy(p.id); setErr('')
+    try {
+      const res = await onSave(r.patch, r.task)
+      if (res === false || res?.ok === false) throw new Error('save')
+      setDone(r.task)
+      setTimeout(() => onDone?.(r.task), 1400)
+    } catch { setErr(L(lang, 'השמירה נכשלה, נסו שוב', 'Could not save, try again')) }
+    setBusy('')
+  }
+  if (done) return (
+    <div className="fu-qdone" role="status">
+      <CheckIcon/>
+      <span>{L(lang, `נקבע: ${describeDue(done.due, { lang })}. בזמן הזה תגיע תזכורת בוואטסאפ למספר המשרד, והמשימה מופיעה בפולו אפים.`,
+        `Set for ${describeDue(done.due, { lang })}. A WhatsApp reminder goes to the office number then, and it is in the follow-ups list.`)}</span>
+    </div>
+  )
+  return (
+    <div className="fu-quick">
+      <div className="fu-quick-h"><BellIcon/>{L(lang, 'לחזור אליהם', 'Get back to them')}<small>{L(lang, 'לחיצה אחת = משימה + תזכורת בוואטסאפ', 'One click = a task + a WhatsApp reminder')}</small></div>
+      <div className="fu-quick-g" role="group" aria-label={L(lang, 'מתי לחזור אליהם', 'When to get back')}>
+        {presets.map(p => {
+          const parts = dueParts(p.at, lang), loc = israelLocal(p.at)
+          return (
+            <button key={p.id} type="button" className="fu-qb" disabled={!!busy} onClick={() => go(p)}
+              aria-label={`${L(lang, 'לחזור אליהם', 'Get back to them')}: ${p.label}`}>
+              <span>{busy === p.id ? '…' : p.label}</span>
+              {parts && loc && <small>{lang === 'en' ? '' : 'יום '}{parts.wd} {+loc.slice(8, 10)}.{+loc.slice(5, 7)} · {parts.time}</small>}
+            </button>
+          )
+        })}
+      </div>
+      {err && <div role="alert" className="fu-err">{err}</div>}
+    </div>
+  )
+}
+
+/** The follow-up button: the next one on its face; opens the box — in `quick` mode a grid of one-click times on top
+ *  ("לחזור אליהם", the chats tab) with the full composer folded under it */
+export function FollowUpButton({ lead, lang = 'he', onSave, size, quick = false, label }) {
   useCss()
   const ref = useRef(null)
   const [open, setOpen] = useState(false)
+  const [more, setMore] = useState(false)
   const open1 = openFollowUps(lead?.tasks)
   const over = open1.some(t => Date.parse(dueIso(t.due)) < Date.now())
   const next = open1.map(t => dueIso(t.due)).sort()[0]
+  const name = String(lead?.name || '').trim()
+  const close = () => { setOpen(false); setMore(false) }
   return (
     <>
-      <button type="button" ref={ref} className={`fu-open${over ? ' over' : ''}${size === 'sm' ? ' sm' : ''}`} onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label={next ? `${L(lang, "פולו אפ", "Follow-up")}: ${describeDue(next, { lang })}` : L(lang, "פולו אפ", "Follow-up")}
-        title={next ? `${L(lang, 'הפולו אפ הבא', 'Next follow-up')}: ${describeDue(next, { lang })}` : L(lang, 'קביעת פולו אפ עם תזכורת', 'Set a follow-up with a reminder')}
-        style={size === 'sm' ? { height: 28, fontSize: 12 } : undefined}>
-        <BellIcon/><span className="lbl">{next ? describeDue(next, { lang }) : L(lang, 'פולו אפ', 'Follow-up')}</span>
+      <button type="button" ref={ref} className={`fu-open${quick ? ' cb' : ''}${over ? ' over' : ''}${size === 'sm' ? ' sm' : ''}`} onClick={() => setOpen(o => !o)} aria-expanded={open}
+        aria-label={next ? `${L(lang, "פולו אפ", "Follow-up")}: ${describeDue(next, { lang })}` : (label || L(lang, "פולו אפ", "Follow-up"))}
+        title={next ? `${L(lang, 'הפולו אפ הבא', 'Next follow-up')}: ${describeDue(next, { lang })}` : L(lang, 'משימה לחזור אליהם, עם תזכורת בוואטסאפ', 'A task to get back to them, with a WhatsApp reminder')}
+        style={size === 'sm' ? { height: quick ? 32 : 28, fontSize: 12 } : undefined}>
+        <BellIcon/><span className="lbl">{next ? describeDue(next, { lang }) : (label || L(lang, 'פולו אפ', 'Follow-up'))}</span>
         {open1.length > 1 && <span className="n">{open1.length}</span>}
       </button>
-      <Popover anchor={ref} open={open} onClose={() => setOpen(false)} width={420} maxHeight={520} dir={lang === 'en' ? 'ltr' : 'rtl'} label={L(lang, 'פולו אפ', 'Follow-up')}>
+      <Popover anchor={ref} open={open} onClose={close} width={420} maxHeight={quick ? 620 : 520} dir={lang === 'en' ? 'ltr' : 'rtl'} label={label || L(lang, 'פולו אפ', 'Follow-up')}>
         <div style={{ padding: 8, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ fontSize: 13.5, fontWeight: 700 }}>{L(lang, `פולו אפ ל${lead?.name || 'ליד'}`, `Follow-up with ${lead?.name || 'the lead'}`)}</div>
-          <FollowUpComposer lead={lead} lang={lang} onSave={onSave} autoFocus/>
+          <div style={{ fontSize: 13.5, fontWeight: 700 }}>{L(lang, 'פולו אפ', 'Follow-up')} · <bdi>{name || L(lang, 'ליד', 'the lead')}</bdi></div>
+          {quick && <QuickFollowUp lead={lead} lang={lang} onSave={onSave} onDone={close}/>}
+          {quick && !more
+            ? <button type="button" className="fu-more" onClick={() => setMore(true)}><TaskIcon/>{L(lang, 'משימה אחרת, תאריך אחר או בלי תזכורת…', 'Another task, another date or no reminder…')}</button>
+            : <FollowUpComposer lead={lead} lang={lang} onSave={onSave} onDone={quick ? close : undefined} autoFocus={!quick}/>}
           <FollowUpList lead={lead} lang={lang} onSave={onSave}/>
         </div>
       </Popover>
