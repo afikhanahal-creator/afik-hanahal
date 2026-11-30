@@ -431,6 +431,35 @@ if (ACTIONS.includes('seo')) {
   }
 }
 
+// canon — "Alternate page with proper canonical tag" (Search Console): for a property page and the addresses around it, the
+// canonical in the HTML as served and the one after the site's JavaScript ran (what Google renders), with the title. A property
+// page whose rendered canonical is not its own /p/<id> is dropped from the index as an alternate. Reads only.
+if (ACTIONS.includes('canon')) {
+  const list = await fetch(`${SITE}/properties.json`).then(r => r.json()).catch(() => [])
+  const ids = (Array.isArray(list) ? list : []).map(x => x.id).filter(Boolean).slice(0, 2)
+  const urls = [...ids.flatMap(id => [`/p/${id}`, `/properties/?p=${id}`, `/?p=${id}`]), '/', '/properties/', '/properties', '/our-services/', '/questions/', '/en/', '/?lang=en', '/no-such-page-xyz/']
+  const raw = async (u) => { try { const r = await fetch(SITE + u, { redirect: 'manual', signal: AbortSignal.timeout(15000) }); const h = r.status === 200 ? await r.text() : ''; return { status: r.status, location: r.headers.get('location') || undefined, canonical: (h.match(/<link rel="canonical" href="([^"]+)"/i) || [])[1] || '', robots: (h.match(/<meta name="robots" content="([^"]+)"/i) || [])[1] || '' } } catch (e) { return { error: e.message } } }
+  let b = null
+  try { const { chromium } = await import('playwright'); b = await chromium.launch() } catch (e) { show('canon browser', { error: e.message }) }
+  for (const u of urls) {
+    const r = await raw(u)
+    let rendered = null
+    if (b && r.status === 200) {
+      try {
+        const page = await b.newPage({ viewport: { width: 412, height: 900 }, userAgent: 'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36 (compatible; probe)' })
+        await page.route(/\.(mp4|webm|mov)(\?|$)|googletagmanager|google-analytics|facebook\.net/, x => x.abort())
+        await page.goto(SITE + u + (u.includes('?') ? '&' : '?') + 'notrack=1', { waitUntil: 'domcontentloaded', timeout: 45000 })
+        await page.waitForTimeout(7000)
+        rendered = await page.evaluate(() => ({ canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href') || '', title: document.title.slice(0, 70), robots: document.querySelector('meta[name="robots"]')?.getAttribute('content') || '', address: location.pathname + location.search.replace(/[?&]notrack=1/, '') }))
+        await page.close()
+      } catch (e) { rendered = { error: e.message.slice(0, 120) } }
+    }
+    const id = (u.match(/\/p\/([^/?]+)/) || [])[1]
+    show(`canon ${u}`, { status: r.status, location: r.location, raw: r.canonical, robots: r.robots || undefined, rendered, ...(id ? { ok: !!rendered && rendered.canonical === `${SITE}/p/${id}` } : {}) })
+  }
+  if (b) await b.close()
+}
+
 // spotify — is the homepage playlist (content/home.json → playlist.url) playable? Spotify's oEmbed answers 200 with the title for a
 // public playlist and 404 for a private / deleted one ("Page not available" in the embed).
 if (ACTIONS.includes('spotify') || ACTIONS.includes('seo')) {
