@@ -19,6 +19,7 @@ html,body{margin:0;background:#EFEBE3;color:#17172B;font-family:Rubik,Heebo,Aria
 .sg-dl:hover{border-color:#3F4EB0;color:#3F4EB0}.sg-dl svg{width:15px;height:15px}
 .sg-zoom{display:flex;gap:4px;margin-inline-start:6px}.sg-zoom button{width:36px;height:36px;border-radius:10px;border:1px solid #D9D3C7;background:#fff;font:inherit;font-size:16px;cursor:pointer;color:#17172B}
 .sg-intro{display:none}
+.sg-office{margin:12px auto 0;max-width:1180px;width:calc(100% - 28px);box-sizing:border-box;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:600;color:#5b4a00;background:#fff6d6;border:1px solid #f0dc8c;text-align:center}
 .sg-intro-dl{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center;font-size:13px;color:#5E5B6E;margin-top:4px}.sg-intro-dl a{color:#3F4EB0;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:4px}.sg-intro-dl svg{width:14px;height:14px}
 .sg-wrap{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;padding:20px;max-width:1240px;width:100%;margin:0 auto;align-items:start}
 .sg-doc{overflow:auto;padding:4px 0 20px}
@@ -227,9 +228,12 @@ export default function SignPage() {
   useEffect(() => { document.title = 'חתימה על מסמך · אפיק הנחל' }, [])
   useEffect(() => {
     if (!token) { setSt({ blocked: 'הקישור לא תקין' }); return }
-    api('sign-open', `?t=${encodeURIComponent(token)}`).then(r => {
+    // the office checking its own link (a browser with the admin's session / the office's device mark): shown, never recorded
+    let adm = '', office = false
+    try { adm = localStorage.getItem('afik_admin_token') || ''; office = !!adm || localStorage.getItem('afik_office_device') === '1' } catch {}
+    api('sign-open', `?t=${encodeURIComponent(token)}${office ? '&office=1' : ''}`, adm ? { headers: { Authorization: `Bearer ${adm}` } } : {}).then(r => {
       if (r.error) setSt({ blocked: r.error })
-      else { setSt({ view: r.view, blocked: r.blocked, signed: r.signed, expired: r.expired }); setForm(f => ({ ...f, name: r.view?.signer?.name || r.view?.client?.name || '', idNumber: r.view?.signer?.index ? '' : r.view?.client?.idNumber || '', address: r.view?.signer?.index ? '' : r.view?.client?.address || '' })) }
+      else { setSt({ view: r.view, blocked: r.blocked, signed: r.signed, expired: r.expired, office: !!r.office }); setForm(f => ({ ...f, name: r.view?.signer?.name || r.view?.client?.name || '', idNumber: r.view?.signer?.index ? '' : r.view?.client?.idNumber || '', address: r.view?.signer?.index ? '' : r.view?.client?.address || '' })) }
     }).catch(() => setSt({ blocked: 'לא הצלחנו לטעון את המסמך. נסו שוב בעוד רגע.' }))
   }, [token])
   useEffect(() => {
@@ -333,6 +337,7 @@ export default function SignPage() {
         </div>}
       </header>
       {st.loading ? <div className="sg-blocked">טוען את המסמך…</div> : !v ? <div className="sg-blocked"><h2>{st.blocked}</h2><a className="sg-btn ghost" href="https://wa.me/972559811814" style={{ marginTop: 12 }}>לפנות למשרד בוואטסאפ</a></div> : (<>
+        {st.office && <div className="sg-office" role="note">תצוגת משרד · הפתיחה הזו לא נרשמת, והמסמך לא יסומן כ״נפתח״ אצל הלקוח</div>}
         {!isSigned && !st.blocked && !done && <div className="sg-intro">
           <small>מסמך לחתימה{v.number ? <> · <span dir="ltr">{v.number}</span></> : null}</small>
           <h1>{v.title}</h1>

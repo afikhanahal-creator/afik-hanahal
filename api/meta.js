@@ -2494,7 +2494,7 @@ async function handleDocs(req, res, action) {
   try {
     if (pub) {
       const t = String(req.query?.t || b.t || '')
-      if (action === 'sign-open') { const r = await Docs.openByToken(t, req); return res.status(r.code || 200).json(r) }
+      if (action === 'sign-open') { const office = isAdminReq(req) || req.query?.office === '1'; const r = await Docs.openByToken(t, req, { office }); return res.status(r.code || 200).json(r) }
       if (action === 'sign-otp') { const r = await Docs.sendOtp(t, b.via, req); return res.status(r.code || 200).json(r) }
       if (action === 'sign-submit') { const r = await Docs.submitSignature(t, b, req); return res.status(r.code || 200).json(r) }
       if (action === 'sign-file') return sendFile(await Docs.signedFileByToken(t, ['signed', 'signature', 'docx', 'agent'].includes(req.query?.kind) ? req.query.kind : 'original'))

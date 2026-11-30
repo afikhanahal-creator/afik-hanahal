@@ -1425,6 +1425,13 @@ The tab shows the state everywhere: a red banner on top ("N מסמכים נפת�
 drawer. The old link no longer claims a corrected version was sent while it wasn't: `retiredToken()` returns `{ pending }` and the
 page reads "המסמך נמצא בעדכון אצלנו ועוד לא נשלח מחדש…". The reopen confirm says the link stops at once and how to undo it.
 Tested in `lib/documents.test.mjs`; QA: the scratchpad's `qa-restore.cjs` (1440 + 390).
+**The office opening a client's link never counts as "opened" (2026-11-30 — the office: "if I open the document to check it,
+don't mark it opened — that's a mistake"):** the signing page (`src/SignPage.jsx`) sends `sign-open` the admin's session (`Authorization`
+from `localStorage.afik_admin_token`) and `office=1` when this browser is the office's (that session, or `localStorage.afik_office_device`,
+set by `AdminPanel` on every load — it stays after the session ends); `api/meta.js` treats `isAdminReq(req)` or `office=1` as the office
+and `openByToken(…, { office: true })` returns the page with `office: true` and records nothing (no status / `opened_at`, no "opened"
+event, no note on the lead, no "נפתח" notice to the office). The page shows a quiet "תצוגת משרד · הפתיחה הזו לא נרשמת…" note
+(`.sg-office`); signing itself still works (a client may sign on the office's tablet). QA: the scratchpad's `qa-office-open.cjs`.
 **Follow-up reminders + the open time (2026-11-10):** the list's "נפתח" column shows when the document was first opened
 (`shortWhenHe()` in `lib/documents.js`, tested: "היום 14:32" / "אתמול 09:05" / "08.11 · 14:32", the full time in the tooltip), the
 phone card has "נפתח … · נשלח …" (or "עוד לא נפתח"), the drawer a "נפתח" row and each signer's open time. **Ready follow-up

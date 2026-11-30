@@ -522,6 +522,8 @@ function MetaGraphLive({ tab }) {
   }
 
   useEffect(() => { loadData() }, [token])
+  // this browser is the office's: opening a client's signing link here never marks the document "opened" (SignPage → sign-open)
+  useEffect(() => { try { localStorage.setItem('afik_office_device', '1') } catch {} }, [])
 
   const saveToken = () => {
     const t = tokenInput.trim()
