@@ -32,7 +32,7 @@ const log = (ok, what, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'P
 ;(async () => {
   const b = await chromium.launch()
   const ctx = await b.newContext({ viewport: { width: 1600, height: 950 }, locale: 'he-IL' })
-  await ctx.addInitScript(() => { sessionStorage.setItem('afik_admin_session', '1'); localStorage.setItem('afik_admin_theme', 'light'); localStorage.setItem('afik_no_track', '1') })
+  await ctx.addInitScript(() => { sessionStorage.setItem('afik_admin_session', '1'); localStorage.setItem('afik_admin_token', 'qa-session'); localStorage.setItem('afik_admin_theme', 'light'); localStorage.setItem('afik_no_track', '1') })
   // storage uploads (signed URLs) are cross-origin PUTs: answer the preflight like Supabase does
   await ctx.route(/onrender\.com|supabase\.co/, r => r.fulfill({ json: [], headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,PUT,OPTIONS' } }))
   await ctx.route(/\/api\/properties/, r => r.fulfill({ json: [] }))
@@ -86,16 +86,27 @@ const log = (ok, what, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'P
     await p.screenshot({ path: `${S}/bk/qa-2-notes.png` })
     await p.keyboard.press('Escape'); await p.waitForTimeout(300)
   } catch (e) { log(false, 'Notes', e.message.split('\n')[0]) }
-  // 2. Follow-up
+  // 2. "לחזור אליהם": one click on a time = a follow-up with a reminder; "משימה אחרת…" opens the full composer
   try {
-    await p.getByRole('button', { name: /פולו אפ/ }).first().click(); await p.waitForTimeout(300)
+    const fuBtn = p.getByRole('button', { name: /לחזור אליהם|פולו אפ/ }).first()
+    await fuBtn.click(); await p.waitForTimeout(300)
+    log(await p.locator('.fu-qb').first().isVisible(), 'Get back: the one-click times show')
+    await p.screenshot({ path: `${S}/bk/qa-3a-quick.png` })
+    let before = calls.length
+    await p.locator('.fu-qb').nth(3).click(); await p.waitForTimeout(600)
+    log(calls.slice(before).some(c => c.api === 'contacts' && c.m === 'PATCH' && /followup/.test(c.body || '') && /"remind":true/.test(c.body || '')), 'Get back: one click saves a follow-up with a reminder')
+    log(await p.locator('.fu-qdone').isVisible().catch(() => false), 'Get back: says what was set')
+    await p.waitForTimeout(1700)
+    log(!(await p.locator('.fu-qdone').isVisible().catch(() => false)), 'Get back: the box closes by itself')
+    await p.getByRole('button', { name: /לחזור אליהם|פולו אפ/ }).first().click(); await p.waitForTimeout(300)
+    await p.locator('.fu-more').first().click(); await p.waitForTimeout(200)
     const inp = p.locator('.tpi input').first()
     await typeCheck(inp, 'להתקשר לתאם פגישה', 'Follow-up text')
     await p.keyboard.press('Escape')   // closes the presets list only
     await p.waitForTimeout(200)
     const still = await inp.isVisible().catch(() => false)
     log(still, 'Follow-up: Esc closes the presets list, not the window')
-    const before = calls.length
+    before = calls.length
     const save = p.locator('.fu-save').first()
     log(await save.isEnabled(), 'Follow-up: save enabled')
     await save.click(); await p.waitForTimeout(600)
@@ -121,18 +132,10 @@ const log = (ok, what, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'P
     await p.screenshot({ path: `${S}/bk/qa-5-ai.png` })
     await p.keyboard.press('Escape'); await p.mouse.click(5, 500); await p.waitForTimeout(300)
   } catch (e) { log(false, 'AI summary', e.message.split('\n')[0]) }
-  // 5. Templates menu in the header
-  try {
-    await p.getByRole('button', { name: /^תבניות/ }).first().click(); await p.waitForTimeout(400)
-    const s = p.locator('input[type=search], input[placeholder*="חיפוש"]').last()
-    await typeCheck(s, 'פגישה', 'Templates menu search')
-    await p.screenshot({ path: `${S}/bk/qa-6-tpl.png` })
-    await p.keyboard.press('Escape'); await p.waitForTimeout(300)
-    log(!(await p.locator('div.ctp-in[role=dialog]').isVisible().catch(() => false)), 'Templates menu closes with Esc')
-  } catch (e) { log(false, 'Templates menu', e.message.split('\n')[0]) }
+  // (the header's templates menu is gone — the message box has "תבניות" and the suggestions strip, tested below)
   // ✓ handled (before we send — our message ends the wait by itself)
   try {
-    const handled = p.locator('.wa-wb-btn').first()
+    const handled = p.locator('.wa-wb-btn', { hasText: 'טופל' }).first()
     const before = calls.length
     await handled.click(); await p.waitForTimeout(500)
     log(calls.slice(before).some(c => c.api === 'chat-waiting-done'), '"✓ טופל" saves')
@@ -211,9 +214,9 @@ const log = (ok, what, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'P
   } catch (e) { log(false, 'Chips', e.message.split('\n')[0]) }
   // header buttons
   try {
-    for (const name of ['ליד הבא', 'ליד קודם']) log(await p.locator(`button[title="${name}"]`).first().isDisabled(), `"${name}" is disabled with one chat`)
+    for (const name of ['השיחה הבאה ברשימה', 'השיחה הקודמת ברשימה']) log(await p.locator(`button[title="${name}"]`).first().isDisabled(), `"${name}" is disabled with one chat`)
     const before = calls.length
-    await p.locator('button[title="רענן"]').first().click(); await p.waitForTimeout(500)
+    await p.locator('button[title="רענון השיחה"]').first().click(); await p.waitForTimeout(500)
     log(calls.slice(before).some(c => c.api === 'chat-history'), 'Refresh reloads the chat')
     const heads = await p.locator('button').evaluateAll(bs => bs.filter(b => b.offsetParent && b.getBoundingClientRect().top < 320 && b.getBoundingClientRect().top > 230).map(b => (b.getAttribute('aria-label') || b.title || b.textContent || '').trim().slice(0, 30)))
     console.log('HEADER BUTTONS:', JSON.stringify(heads))
@@ -227,7 +230,7 @@ const log = (ok, what, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'P
     await p.keyboard.press('Escape'); await p.waitForTimeout(200)
   } catch (e) { log(false, 'Rename', e.message.split('\n')[0]) }
   try {
-    await p.locator('button[title="סגור"]').first().click(); await p.waitForTimeout(300)
+    await p.locator('button[title="סגירת השיחה"]').first().click(); await p.waitForTimeout(300)
     log(!(await p.locator('.ccm-send').isVisible().catch(() => false)), 'Close (✕) closes the chat')
     for (const f of ['ממתינים לתשובה', 'לא נקראו', 'הכל']) { await p.getByText(f, { exact: false }).first().click({ timeout: 5000 }); await p.waitForTimeout(200) }
     log(true, 'List filters click')

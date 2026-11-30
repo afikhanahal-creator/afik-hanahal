@@ -12,12 +12,12 @@ import { imageThumb } from './lib/templateImage.js'
 
 const TR = {
   he: {
-    ph: n => (n ? `הודעה ל${n}…` : 'כתבו הודעה…'), send: 'שלח', sendImg: 'שלח עם תמונה', sendFiles: n => (n === 1 ? 'שלח קובץ' : `שלח ${n} קבצים`), sending: 'שולח…', emoji: 'אימוג׳י', book: 'קישור לקביעת שיחה', bookTip: 'הוספת קישור לעמוד קביעת השיחה עם אפיק הנחל', gallery: 'גלריה', galleryTip: 'גלריית הנכסים: לבחור תמונות של נכסים מהאתר ולשלוח אותן', attach: 'צירוף קבצים: תמונות, סרטונים, PDF, Word, Excel (אפשר גם לגרור או להדביק)', templates: 'תבניות',
+    ph: n => (n ? `הודעה ל${/^[A-Za-z]/.test(n) ? '-' : ''}\u2068${n}\u2069…` : 'כתבו הודעה…'), send: 'שלח', sendImg: 'שלח עם תמונה', sendFiles: n => (n === 1 ? 'שלח קובץ' : `שלח ${n} קבצים`), sending: 'שולח…', emoji: 'אימוג׳י', book: 'קישור לקביעת שיחה', bookTip: 'הוספת קישור לעמוד קביעת השיחה עם אפיק הנחל', gallery: 'גלריה', galleryTip: 'גלריית הנכסים: לבחור תמונות של נכסים מהאתר ולשלוח אותן', attach: 'צירוף קבצים: תמונות, סרטונים, PDF, Word, Excel (אפשר גם לגרור או להדביק)', templates: 'תבניות',
     hint: 'Enter שליחה · Shift+Enter שורה חדשה', from: 'מתבנית', edited: 'נערך', saveTpl: 'שמירה בתבנית', saveTip: 'שמירת הנוסח הזה במקום התבנית, כדי שהלידים הבאים יקבלו אותו',
     clear: 'ניקוי ההודעה', remove: 'הסרה', tplPic: 'תמונה מהתבנית', caption: 'הטקסט יופיע מתחתיה', image: 'תמונה', doc: 'מסמך',
   },
   en: {
-    ph: n => (n ? `Message ${n}…` : 'Write a message…'), send: 'Send', sendImg: 'Send with picture', sendFiles: n => (n === 1 ? 'Send file' : `Send ${n} files`), sending: 'Sending…', emoji: 'Emoji', book: 'Booking link', bookTip: 'Add the link to book a call with Afik Hanahal', gallery: 'Gallery', galleryTip: 'Property gallery: pick photos of the properties on the site and send them', attach: 'Attach files: photos, videos, PDF, Word, Excel (or drag / paste them)', templates: 'Templates',
+    ph: n => (n ? `Message \u2068${n}\u2069…` : 'Write a message…'), send: 'Send', sendImg: 'Send with picture', sendFiles: n => (n === 1 ? 'Send file' : `Send ${n} files`), sending: 'Sending…', emoji: 'Emoji', book: 'Booking link', bookTip: 'Add the link to book a call with Afik Hanahal', gallery: 'Gallery', galleryTip: 'Property gallery: pick photos of the properties on the site and send them', attach: 'Attach files: photos, videos, PDF, Word, Excel (or drag / paste them)', templates: 'Templates',
     hint: 'Enter to send · Shift+Enter new line', from: 'From template', edited: 'edited', saveTpl: 'Save to template', saveTip: 'Save this wording in place of the template, so the next leads get it',
     clear: 'Clear the message', remove: 'Remove', tplPic: 'Picture from the template', caption: 'The text goes under it', image: 'Picture', doc: 'Document',
   },
@@ -110,7 +110,7 @@ export default function ChatComposer({
             <button type="button" className="ccm-ib" onClick={onRemoveTplImg} aria-label={t.remove} title={t.remove}><Icon name="x" size={16}/></button>
           </div>
         )}
-        <textarea ref={inputRef} rows={1} value={input} onChange={e => setInput(e.target.value)} dir="auto" autoComplete="off"
+        <textarea ref={inputRef} rows={1} value={input} onChange={e => setInput(e.target.value)} dir={input ? 'auto' : (lang === 'en' ? 'ltr' : 'rtl')} autoComplete="off"
           placeholder={t.ph(leadName)} aria-label={t.ph(leadName)} disabled={sending} onPaste={onAddFiles ? pasteFiles(onAddFiles) : undefined}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); onSend() } }}/>
         <div className="ccm-bar">

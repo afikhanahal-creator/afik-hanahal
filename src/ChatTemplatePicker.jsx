@@ -121,6 +121,8 @@ const CSS = `
 .ctp-acts{display:flex;flex-direction:column;gap:8px;padding:12px 14px 14px;border-top:1px solid var(--ctp-line);background:var(--ctp-panel)}
 .ctp-chipsrow{display:flex;align-items:center;gap:8px;padding:8px 12px;overflow-x:auto;scrollbar-width:none}
 .ctp-chipsrow::-webkit-scrollbar{display:none}
+.ctp-chipsrow{padding-inline-end:32px;-webkit-mask-image:linear-gradient(to left,transparent 0,#000 28px);mask-image:linear-gradient(to left,transparent 0,#000 28px)}
+.ctp-chipsrow[dir=rtl]{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 28px);mask-image:linear-gradient(to right,transparent 0,#000 28px)}
 .ctp-chip{flex:none;display:inline-flex;align-items:center;gap:2px;height:34px;padding:0 3px;padding-inline-start:4px;border-radius:999px;border:1px solid var(--ctp-line);background:var(--ctp-field);max-width:280px;transition:border-color .15s ease,box-shadow .15s ease}
 .ctp-chip:hover{border-color:rgba(0,168,132,.55);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .ctp-chip .pick{display:inline-flex;align-items:center;gap:7px;height:100%;padding:0 8px 0 4px;border:none;background:transparent;color:var(--ctp-text);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;min-width:0;min-height:0}
@@ -378,7 +380,7 @@ export function ChatQuickChips({ WA, lead, msgs = [], autoConfig, lang = 'he', o
   for (const x of propTpls) { const g = groups.find(g => sameProject(g.project, x.project)); if (g) g.items.push(x); else groups.push({ project: String(x.project).trim(), items: [x] }) }
   const thumb = x => x.image ? <img className="ctp-thumb" src={imageThumb(x.image, 56)} alt="" width={26} height={26} style={{ borderRadius: '50%' }}/> : <CatTile cat={x.cat} color={catOf(x.cat)?.color} size={26} radius={13}/>
   return (
-    <div className="ctp ctp-chipsrow" dir={rtl ? 'rtl' : 'ltr'} style={{ ...vars(WA), flexShrink: 0, background: 'var(--ctp-soft)', borderTop: '1px solid var(--ctp-line)' }}>
+    <div className="ctp ctp-chipsrow" dir={rtl ? 'rtl' : 'ltr'} onWheel={e => { const el = e.currentTarget; if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) el.scrollLeft += rtl ? -e.deltaY : e.deltaY }} style={{ ...vars(WA), flexShrink: 0, background: 'var(--ctp-soft)', borderTop: '1px solid var(--ctp-line)' }}>
       <span style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 600, color: 'var(--ctp-sub)' }}><Icon name="bolt" size={14}/>{t.label}</span>
       {/* "כל התבניות" first, right next to the label (on the right in Hebrew) — always in reach, never pushed to the far end */}
       {onMore && <button type="button" className="ctp-btn ghost sm" style={{ flex: 'none', color: 'var(--ctp-green)', fontWeight: 700, border: '1px solid rgba(0,168,132,.35)', background: 'rgba(0,168,132,.08)' }} onClick={onMore}><Icon name="file" size={14}/>{t.more}<Icon name={rtl ? 'chevronLeft' : 'chevronRight'} size={14}/></button>}

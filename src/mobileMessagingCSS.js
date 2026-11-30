@@ -33,7 +33,12 @@ export const MOBILE_MSG_CSS = `
   /* bubbles: wide like the WhatsApp app, one radius, comfortable text */
   :root .wa-root .wa-bubble { max-width: 84% !important; min-width: 72px !important; font-size: 15px !important; line-height: 1.45 !important; border-radius: 12px !important; }
 }
-@media (min-width: 761px) { :root .wa-head-tools { display: contents; } }
+/* desktop: the tools are one row next to the name — when the pane is narrow it scrolls sideways instead of squeezing the name */
+@media (min-width: 761px) {
+  :root .wa-head-tools { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding: 4px 2px; }
+  :root .wa-head-tools::-webkit-scrollbar { display: none; }
+  :root .wa-head-tools > * { flex: none; }
+}
 /* ── iPhone / Android, keyboard open (html.kb-open, useKeyboardViewport): only the name row stays above the conversation — the
    tools strips (project, stage, AI, follow-up…) step aside while typing, like WhatsApp, so a 375 px phone keeps room for the
    messages (about 330 px are left above the keyboard) ── */
