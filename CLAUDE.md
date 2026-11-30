@@ -171,6 +171,20 @@ the project → Domains, the bare domain's redirect should be **308 (permanent)*
 redirect, robots.txt, the sitemap's size and hosts, every section address's status / title / canonical). QA: the scratchpad's
 `routes/qa-routes.cjs` (`PHONE=1` = iPhone 13; build with `routes/fake-props.cjs` + `PROPS_SNAPSHOT=1 SITE_ORIGIN=http://127.0.0.1:4799`).
 
+**A property keeps its own head (2026-11-30 — Search Console: "דף חלופי עם תג קנוני תקין"):** the instant page `/p/<id>` is served
+with its own canonical, but its script moves the address to `/properties/?p=<id>` and the app's `applyRouteMeta` then rewrote the
+canonical and title to the properties section's — so the page Google rendered pointed at `/properties/` and every property was
+dropped as an alternate of the list. Now, while a property is open, the head is the property's: `propertyHead(p, lang)`
+(`lib/site-routes.js`, tested against `propertyMeta()`: canonical `/p/<id>`, the landing page's title) → `applyPropertyMeta()` in
+`App.jsx` (the mount route effect leaves the head alone when the address has `?p=`; the `[selectedProp, lang]` effect sets it and
+gives the section's head back when the window closes). `/properties/?p=<id>` and `/?p=<id>` therefore point at `/p/<id>` too.
+**Published property pages are indexable** (`renderLanding`: `index, follow, max-image-preview:large` — they were `noindex, follow`
+while listed in the sitemap); the crawler preview of a hidden / missing property stays `X-Robots-Tag: noindex`. Expected alternates
+that need no fix: `/our-services/` → `/services/`, `/questions/` → `/faq/`, `/?lang=en` → `/en/`, any address with `utm_*` /
+`fbclid`. Probe action **`canon`** (live: for two properties and the addresses around them, the canonical as served and as rendered
+by Chromium, title, robots; `ok` = the rendered canonical is the property's own and nothing says noindex). QA: the scratchpad's
+`canon/qa-canon.cjs`.
+
 ## WhatsApp automations (admin tab "אוטומציות")
 
 Ready-made WhatsApp messages for every lead, sent through Green API (`WA_GREENAPI_INSTANCE` / `WA_GREENAPI_TOKEN` in Vercel):

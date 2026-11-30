@@ -47,7 +47,7 @@ import { FaChevronLeft, FaChevronRight, FaEnvelope, FaFacebookF, FaInstagram, Fa
 import { photoUrl } from '../lib/img-url.js'
 import HOME from '../content/home.json'
 import { homeLegacy } from '../lib/home-content.js'
-import { routeForPath, sectionPath, switchLangPath, routeMeta } from '../lib/site-routes.js'
+import { routeForPath, sectionPath, switchLangPath, routeMeta, propertyHead } from '../lib/site-routes.js'
 import { notifyPropertiesChanged, pushSnapshot, mirrorProperty } from './siteRebuild.js'
 import { externalizeInlinePhotos } from './inlinePhotos.js'
 
@@ -1117,6 +1117,18 @@ function applyRouteMeta(id, lang) {
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', m.canonical)
   } catch { /* never block navigation */ }
 }
+// A property open on the page: the head is the property's own (canonical /p/<id>, its title), never the section's under it —
+// Google reads the head after the JavaScript ran, and a property page that pointed at /properties/ was left out of the index
+function applyPropertyMeta(p, lang) {
+  try {
+    const h = propertyHead(p, lang)
+    if (!h) return false
+    document.title = h.title
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', h.canonical)
+    return true
+  } catch { return false }
+}
+const propInAddress = () => { try { return !!new URLSearchParams(window.location.search).get('p') } catch { return false } }
 // Scroll to a section that may not be drawn yet (lazy sections, photos above it still loading): wait for it, then correct twice
 // as the page above settles — unless the reader has started scrolling by themselves
 function scrollToSection(id, { smooth = false } = {}) {
@@ -5677,7 +5689,7 @@ export default function App() {
     const go = (smooth) => {
       const rt = routeForPath(window.location.pathname)
       if (!rt) return
-      applyRouteMeta(rt.id, rt.lang)
+      if (!propInAddress()) applyRouteMeta(rt.id, rt.lang)   // a property's address keeps the property's head (the effect below)
       if (rt.id === 'home') { if (smooth) window.scrollTo({ top: 0, behavior: 'smooth' }); return }
       scrollToSection(rt.id, { smooth })
     }
@@ -5694,8 +5706,18 @@ export default function App() {
     const q = new URLSearchParams(window.location.search); q.delete('lang')
     const qs = q.toString()
     try { window.history.replaceState(null, '', switchLangPath(window.location.pathname, lang) + (qs ? '?' + qs : '') + window.location.hash) } catch {}
-    applyRouteMeta(rt.id, lang)
+    if (!(selectedProp && applyPropertyMeta(selectedProp, lang))) applyRouteMeta(rt.id, lang)
   }, [lang])
+  // the head follows the open property, and goes back to the section's when it closes
+  const propHead = useRef(false)
+  useEffect(() => {
+    if (CMS_PREVIEW || DASHBOARD_MODE) return
+    if (selectedProp) { propHead.current = applyPropertyMeta(selectedProp, lang); return }
+    if (!propHead.current) return
+    propHead.current = false
+    const rt = routeForPath(window.location.pathname)
+    if (rt) applyRouteMeta(rt.id, rt.lang)
+  }, [selectedProp, lang])
 
   const priceNum = p => Number(String(p?.price || '').replace(/[^\d]/g, '')) || 0
   const filteredBase = sortByOrder(properties).filter(p =>
