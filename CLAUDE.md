@@ -1403,6 +1403,17 @@ the next send, `data.revision` + 1, `revisedAt`, Drive's `original` cleared so t
 "גרסה מתוקנת של … נשלחה לחתימה". The drawer shows "גרסה: מתוקנת". QA: the scratchpad's `qa-revise.cjs` **From the list too, phones first:** every table row has a ✏️ and every phone card a row of two buttons —
 "עריכה ותיקון" (`editDoc()`: a draft opens the wizard, a sent unsigned one is confirmed → `docs-reopen` → the wizard) and "שליחה חוזרת"
 (the drawer) — only where `editable()` (draft / failed / `canRevise`). QA: `qa-revise-phone.cjs` (iPhone 13).
+**Undo a correction that wasn't sent (2026-11-30 — a client couldn't open her document: it was sent at 09:04, delivered, then
+"עריכה ותיקון" was pressed at 09:06 and nothing was sent again, so her link stayed dead; WhatsApp was not the cause):** `reopenDoc()`
+now keeps `data.reopened` = `reopenSnapshot(doc)` (the status, the link's hash and the data before the reopen); while the draft wasn't
+sent again and the old link hasn't expired (`canRestore()`), **"ביטול העריכה"** → `POST docs-restore {id}` → `restoreDoc()` puts the
+row back exactly as it was (`restoredData()`: the snapshot, the hash taken off `retired`) — the client's own link works again,
+nothing is sent, event `restored`, a ↩️ note on the lead. `sendDoc` drops the snapshot (`withoutSnapshot`) once a new link goes out.
+The tab shows the state everywhere: a red banner on top ("N מסמכים נפתחו לתיקון ולא נשלחו שוב", with "ביטול העריכה" / "שליחת הגרסה
+המתוקנת" per document), "הקישור ללקוח כבוי" next to the row's status, a red line + button on the phone card, and the button in the
+drawer. The old link no longer claims a corrected version was sent while it wasn't: `retiredToken()` returns `{ pending }` and the
+page reads "המסמך נמצא בעדכון אצלנו ועוד לא נשלח מחדש…". The reopen confirm says the link stops at once and how to undo it.
+Tested in `lib/documents.test.mjs`; QA: the scratchpad's `qa-restore.cjs` (1440 + 390).
 **Follow-up reminders + the open time (2026-11-10):** the list's "נפתח" column shows when the document was first opened
 (`shortWhenHe()` in `lib/documents.js`, tested: "היום 14:32" / "אתמול 09:05" / "08.11 · 14:32", the full time in the tooltip), the
 phone card has "נפתח … · נשלח …" (or "עוד לא נפתח"), the drawer a "נפתח" row and each signer's open time. **Ready follow-up
