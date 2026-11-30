@@ -1403,6 +1403,17 @@ the next send, `data.revision` + 1, `revisedAt`, Drive's `original` cleared so t
 "גרסה מתוקנת של … נשלחה לחתימה". The drawer shows "גרסה: מתוקנת". QA: the scratchpad's `qa-revise.cjs` **From the list too, phones first:** every table row has a ✏️ and every phone card a row of two buttons —
 "עריכה ותיקון" (`editDoc()`: a draft opens the wizard, a sent unsigned one is confirmed → `docs-reopen` → the wizard) and "שליחה חוזרת"
 (the drawer) — only where `editable()` (draft / failed / `canRevise`). QA: `qa-revise-phone.cjs` (iPhone 13).
+**No deal price needed for any fee (2026-11-30 — the office: "let me send documents without a price, it shouldn't be mandatory"):**
+`cleanDocInput` no longer asks for the price (it was required for percent / months of rent). `amountKnown(f)` (`lib/documents.js`,
+tested: a sum in shekels always, a percent / months only with the price) decides whether amounts are printed: without them
+`placeholderValues()` / `templateValues()` (`lib/doc-templates.js`) leave `commission` / `vat` / `total` empty, so clause 6 (and the
+broker's clause 6) reads "דמי תיווך של 2% ממחיר העסקה לפני מע"מ. לסכום זה יתווסף מע"מ כדין בשיעור 18%." — the amounts are `[[ … ]]`
+parts, and `optionalParts()` / `optionalBlockParts()` bracket ", בסך {commission}" / ", בסך {vat}" / a line with the total in a clause
+written without brackets (a frozen one, the office's own); a line left empty is dropped. `feeRows()` without amounts = basis · "לפי מחיר
+העסקה בפועל" · VAT %, the sheet (`DocPreview` now draws `feeRows`), PDF and Word follow; `feeSummary()`; the office's / client's signed
+texts read "<basis> + מע"מ". UI: every price field says "(לא חובה)", the wizard / quick document's sum line says "בלי מחיר עסקה: במסמך
+יופיע … + מע"מ, בלי סכומים", the list shows the percent instead of ₪0. Tests in `lib/documents.test.mjs` (both engines); QA: the
+scratchpad's `qa-noprice.cjs` (1440 + 390).
 **Undo a correction that wasn't sent (2026-11-30 — a client couldn't open her document: it was sent at 09:04, delivered, then
 "עריכה ותיקון" was pressed at 09:06 and nothing was sent again, so her link stayed dead; WhatsApp was not the cause):** `reopenDoc()`
 now keeps `data.reopened` = `reopenSnapshot(doc)` (the status, the link's hash and the data before the reopen); while the draft wasn't

@@ -2,7 +2,7 @@
 // signing page (/sign/<token>). One component, one look, fed by a `view` (lib/documents.js publicView(): number, title, client,
 // property, fees, agent, logo, terms, clauses, signature). Pure RTL HTML, so it reads right on any phone; the PDF (lib/doc-pdf.js)
 // follows the same order and sections.
-import { COMPANY, CLIENT_ROLES, DEAL_TYPES, fmtMoney, fmtPct, fmtPhone, todayHe, whenHe } from '../lib/documents.js'
+import { COMPANY, CLIENT_ROLES, DEAL_TYPES, fmtMoney, fmtPct, fmtPhone, todayHe, whenHe, feeRows, amountKnown } from '../lib/documents.js'
 
 export const DOC_CSS = `
 .dsh{--dsh-ink:#17172B;--dsh-mute:#5E5B6E;--dsh-line:#E6E1D6;--dsh-soft:#F6F3EE;--dsh-brand:#3F4EB0;background:#fff;color:var(--dsh-ink);direction:rtl;font-family:Rubik,Heebo,Arial,sans-serif;width:210mm;max-width:100%;min-height:297mm;box-sizing:border-box;padding:18mm 17mm 20mm;margin:0 auto;box-shadow:0 8px 40px rgba(0,0,0,.14);border-radius:4px;font-size:10.6pt;line-height:1.6;position:relative}
@@ -78,11 +78,7 @@ export default function DocSheet({ view, signatureUrl = '', logoSrc = '/logo-bla
       {blocks.map((b, i) => b.t === 'h' ? <h2 key={i} className="dsh-h">{b.text}</h2> : b.t === 'clause' ? <div className="dsh-cl" key={i}><b>{b.n}. {b.title}</b><p>{hl(b.text)}</p></div> : <p className="dsh-p" key={i}>{hl(b.text)}</p>)}
       {sec.fees && <><h2>{c.role === 'broker' ? 'התשלום למתווך מהעסקה' : 'דמי התיווך'}</h2>
       <table className="dsh-fees"><tbody>
-        <tr><td>בסיס החישוב</td><td dir="rtl" style={{ textAlign: 'left' }}>{f.basis}</td></tr>
-        {f.price > 0 && <tr><td>מחיר העסקה לפני מע"מ</td><td>{fmtMoney(f.price)}</td></tr>}
-        <tr><td>{c.role === 'broker' ? 'התשלום ללקוח (מתווך) לפני מע"מ' : 'דמי תיווך לפני מע"מ'}</td><td>{fmtMoney(f.commission || 0)}</td></tr>
-        <tr><td>מע"מ {fmtPct(f.vatRate ?? 18)}</td><td>{fmtMoney(f.vat || 0)}</td></tr>
-        <tr className="t"><td>{c.role === 'broker' ? 'סה"כ לתשלום ללקוח כולל מע"מ' : 'סה"כ לתשלום כולל מע"מ'}</td><td>{fmtMoney(f.total || 0)}</td></tr>
+        {feeRows(f, { client: c }).map(([k, v], i, all) => <tr key={i} className={i === all.length - 1 && amountKnown(f) ? 't' : undefined}><td>{k}</td><td dir="rtl" style={{ textAlign: 'left' }}>{v}</td></tr>)}
       </tbody></table>
       {view.terms && <><h2>תנאים נוספים</h2><p style={{ margin: '0 0 8px', whiteSpace: 'pre-wrap' }}>{view.terms}</p></>}</>}
       {view.note && <div className="dsh-note"><b>הערה לתנאי העסקה</b><p>{view.note}</p></div>}
