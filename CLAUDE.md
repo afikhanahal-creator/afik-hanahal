@@ -184,6 +184,13 @@ that need no fix: `/our-services/` → `/services/`, `/questions/` → `/faq/`, 
 `fbclid`. Probe action **`canon`** (live: for two properties and the addresses around them, the canonical as served and as rendered
 by Chromium, title, robots; `ok` = the rendered canonical is the property's own and nothing says noindex). QA: the scratchpad's
 `canon/qa-canon.cjs`.
+**An address the site doesn't have is never indexed as the homepage (2026-11-30):** Vercel's catch-all rewrite answers any path
+with `index.html` (status 200, "index, follow", the home's canonical) — a soft 404. `isAppPath()` (`lib/site-routes.js`, tested)
+lists what the SPA really answers (`/`, every section address with or without its slash, `/admin-panel` · `/dashboard`, `/privacy`,
+`/accessibility`, `/newproperty` · `/sell`, `/book` · `/booking` · `/meet`, `/s/<code>` · `/sign/<token>`, `/p/<id>`); for anything
+else `src/main.jsx` sets `noindex, follow` and drops the canonical (the visitor still sees the homepage). The status stays 200 on
+purpose — a route list in `vercel.json` would 404 a signing link or an admin address the list forgot. A new SPA route goes into
+`APP_PATHS` and the test. Probe `canon` checks `/no-such-page-xyz/` (`ok` = noindex, no canonical). QA: `canon/qa-404.cjs`.
 
 ## WhatsApp automations (admin tab "אוטומציות")
 
