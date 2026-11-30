@@ -455,7 +455,7 @@ if (ACTIONS.includes('canon')) {
       } catch (e) { rendered = { error: e.message.slice(0, 120) } }
     }
     const id = (u.match(/\/p\/([^/?]+)/) || [])[1]
-    show(`canon ${u}`, { status: r.status, location: r.location, raw: r.canonical, robots: r.robots || undefined, rendered, ...(id ? { ok: !!rendered && rendered.canonical === `${SITE}/p/${id}` } : {}) })
+    show(`canon ${u}`, { status: r.status, location: r.location, raw: r.canonical, robots: r.robots || undefined, rendered, ...(id ? { ok: !!rendered && rendered.canonical === `${SITE}/p/${id}` && !/noindex/i.test(`${r.robots || ''} ${rendered.robots || ''}`) } : {}) })
   }
   if (b) await b.close()
 }
