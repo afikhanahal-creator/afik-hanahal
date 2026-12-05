@@ -3,7 +3,7 @@ const U = '2026-09-16'
 export const SERVICES = [
   {
     slug: 'land-brokerage', cta: 'land', updated: U,
-    related: { services: ['land-investment', 'real-estate-development'], areas: ['sharon-region', 'hod-hasharon', 'kfar-saba'], guides: ['land-due-diligence-checklist', 'rezoning-process', 'agricultural-land-investment'], glossary: ['taba', 'building-rights', 'tabu', 'private-land', 'betterment-levy'] },
+    related: { services: ['land-for-sale', 'land-investment', 'real-estate-development'], areas: ['sharon-region', 'hod-hasharon', 'kfar-saba'], guides: ['how-to-check-building-rights', 'plot-price-components', 'land-due-diligence-checklist', 'rezoning-process', 'agricultural-land-investment'], glossary: ['taba', 'building-rights', 'tabu', 'private-land', 'betterment-levy'] },
     he: {
       h1: 'שיווק ותיווך קרקעות ומגרשים בשרון ובמרכז', cardTitle: 'שיווק ותיווך קרקעות', serviceType: 'תיווך קרקעות',
       metaTitle: 'תיווך ושיווק קרקעות ומגרשים בשרון | אפיק הנחל',
@@ -206,7 +206,7 @@ export const SERVICES = [
   },
   {
     slug: 'land-investment', cta: 'buy', updated: U,
-    related: { services: ['land-brokerage', 'real-estate-development'], areas: ['sharon-region', 'hod-hasharon'], guides: ['agricultural-land-investment', 'land-due-diligence-checklist', 'rezoning-process'], glossary: ['agricultural-land', 'private-land', 'rezoning', 'purchase-tax', 'yield', 'district-committee'] },
+    related: { services: ['land-for-sale', 'land-brokerage', 'real-estate-development'], areas: ['sharon-region', 'hod-hasharon'], guides: ['land-investment-red-flags', 'agricultural-vs-residential-land', 'agricultural-land-investment', 'land-due-diligence-checklist', 'rezoning-process'], glossary: ['agricultural-land', 'private-land', 'rezoning', 'purchase-tax', 'yield', 'district-committee'] },
     he: {
       h1: 'השקעה בקרקע בשרון — ליווי משקיעים בקרקעות עם פוטנציאל', cardTitle: 'השקעה בקרקעות', serviceType: 'ליווי השקעות בקרקע',
       metaTitle: 'קרקע להשקעה בשרון: איתור, בדיקה וליווי משקיעים | אפיק הנחל',
@@ -353,6 +353,63 @@ export const SERVICES = [
         { q: 'How much does project management and supervision cost?', a: 'Pricing depends on project scope and the stages covered - a percentage of construction cost, a monthly fee or a fixed sum per stage. We define it in a written proposal after reviewing the project.' },
         { q: 'Are you also the building contractor?', a: 'Execution is carried out by registered contractors selected by tender for each project. We manage and supervise on your behalf, so our interest is yours - not the contractor\'s.' },
         { q: 'Which areas do you manage projects in?', a: 'Mainly the Sharon cities - Hod Hasharon, Kfar Saba, Ra\'anana, Herzliya and Ramat Hasharon - and Central Israel.' },
+      ],
+    },
+  },
+  // ── land for sale — published 2026-12-05 (written for the land / plots search demand) ──
+  {
+    slug: 'land-for-sale', cta: 'buy', updated: '2026-12-05', listings: true,
+    related: { services: ['land-brokerage', 'land-investment'], areas: ['sharon-region', 'hod-hasharon', 'central-israel'], guides: ['land-due-diligence-checklist', 'agricultural-land-investment'], glossary: ['private-land', 'agricultural-land', 'taba', 'building-rights', 'tabu'], tools: ['purchase-tax-calculator'] },
+    he: {
+      h1: 'מגרשים וקרקעות למכירה בשרון ובמרכז', cardTitle: 'מגרשים וקרקעות למכירה',
+      metaTitle: 'מגרשים וקרקעות למכירה בשרון ובמרכז | אפיק הנחל',
+      description: 'מגרשים וקרקעות פרטיות למכירה בשרון ובמרכז: ההיצע שאנחנו משווקים כרגע, מה בודקים לפני שקונים מגרש, ואיך מקבלים התראה על מגרש שמתאים לכם.',
+      summary: 'אנחנו משווקים מגרשים וקרקעות פרטיות בשרון ובמרכז מטעם הבעלים, ובודקים כל קרקע **לפני** שהיא מוצעת: בעלות בטאבו, ייעוד לפי התב"ע וזכויות בנייה. כאן מופיע ההיצע העדכני; כשאין מגרש שמתאים לכם, משאירים פרטים ואנחנו חוזרים כשמגיע אחד.',
+      sections: [
+        { h2: 'מה מוצע עכשיו', html: '<div id="land-now" data-lang="he"><p><a href="/properties/">לכל הנכסים שבשיווק →</a></p></div>' },
+        { h2: 'איזה מגרש אתם מחפשים?', bullets: [
+          '**מגרש לבית פרטי** — מגרש בייעוד מגורים עם זכויות בנייה מאושרות, שאפשר להגיש עליו בקשה להיתר.',
+          '**קרקע להשקעה** — קרקע שייעודה עוד לא מגורים. יכולה להשתלם, אבל רק כשיש תוכנית מאושרת או מקודמת שאפשר לבדוק במסמכים. [מה חשוב לדעת](/guides/agricultural-land-investment/).',
+          '**קרקע לפרויקט** — לחברות ולקבוצות: קרקע עם זכויות לבנייה רוויה, או בעלי קרקע שמחפשים שותף.',
+        ] },
+        { h2: 'מה אנחנו בודקים לפני שמגרש מוצע', steps: [
+          '**בעלות** — נסח טאבו עדכני, שעבודים והערות אזהרה, ומבנה הבעלות (חלקה נפרדת או מושע).',
+          '**ייעוד וזכויות** — התב"ע שחלה על החלקה, מה מותר לבנות, וכמה.',
+          '**מגבלות** — דרכים, תשתיות, שימור וכל מה שיכול לשנות את השווי.',
+          '**מחיר** — השוואה לעסקאות דומות, לא "מחיר לפי פוטנציאל".',
+        ], paras: ['את הבדיקות האלה כדאי לעשות גם בעצמכם, עם עורך דין מקרקעין. [הצ\'קליסט המלא](/guides/land-due-diligence-checklist/).'] },
+        { h2: 'כמה זה עולה מעבר למחיר', paras: ['למחיר הקרקע מתווספים מס רכישה (על קרקע — 6% מהמחיר, [מחשבון](/tools/purchase-tax-calculator/)), שכר עורך דין, ולעיתים היטלי פיתוח והיטל השבחה. בקרקע שאינה בייעוד מגורים, מימון בנקאי קשה יותר להשגה.'] },
+      ],
+      faq: [
+        { q: 'איפה אפשר למצוא מגרשים למכירה בשרון?', a: 'אצל משווקי קרקעות מטעם בעלים, באתרי מודעות, ובמכרזים של רשות מקרקעי ישראל (לקרקע מדינה). אנחנו משווקים מגרשים וקרקעות פרטיות בשרון ובמרכז, ומעדכנים מי שהשאיר פרטים כשמגיע מגרש שמתאים לו.' },
+        { q: 'מה ההבדל בין מגרש לבנייה לקרקע להשקעה?', a: 'מגרש לבנייה הוא בייעוד מגורים עם זכויות בנייה מאושרות. קרקע להשקעה היא בדרך כלל קרקע שייעודה עדיין לא מגורים (למשל חקלאית), והשווי שלה תלוי בשינוי ייעוד שלא בטוח שיקרה. [ההשוואה המלאה](/guides/agricultural-vs-residential-land/).' },
+        { q: 'האם אתם גובים דמי תיווך מהקונה?', a: 'בכל עסקה חותמים על הזמנת שירותי תיווך בכתב לפני שמציגים את הנכס, ושם מופיעים התנאים. אפשר לשאול אותנו מראש.' },
+      ],
+    },
+    en: {
+      h1: 'Plots and land for sale in the Sharon region and Central Israel', cardTitle: 'Plots and land for sale',
+      metaTitle: 'Plots and Land for Sale in the Sharon and Central Israel | Afik Hanahal',
+      description: 'Private plots and land for sale in the Sharon region and Central Israel: what we are marketing now, what to check before buying a plot, and how to hear first when a matching plot comes up.',
+      summary: 'We market private plots and land in the Sharon region and Central Israel on behalf of the owners, and check every property **before** it is offered: Tabu ownership, zoning designation and building rights. Current listings are below; if nothing fits yet, leave your details and we will get back to you when one does.',
+      sections: [
+        { h2: 'Available now', html: '<div id="land-now" data-lang="en"><p><a href="/en/properties/">All listings →</a></p></div>' },
+        { h2: 'What kind of plot are you looking for?', bullets: [
+          '**A plot for a private home** — residential designation with approved building rights, ready for a permit application.',
+          '**Land as an investment** — land not yet designated for housing. It can pay off, but only where an approved or advancing plan can be checked in documents. [What to know](/en/guides/agricultural-land-investment/).',
+          '**Land for a project** — for companies and groups: land with rights for multi-unit building, or owners looking for a partner.',
+        ] },
+        { h2: 'What we check before a plot is offered', steps: [
+          '**Ownership** — a current Tabu extract, liens and caveats, and the ownership structure (a separate parcel or undivided shares).',
+          '**Designation and rights** — the zoning plan that applies, what may be built and how much.',
+          '**Constraints** — roads, infrastructure, conservation and anything else that changes value.',
+          '**Price** — comparable deals, not "price by potential".',
+        ], paras: ['Do these checks yourself too, with a real estate lawyer. [The full checklist](/en/guides/land-due-diligence-checklist/).'] },
+        { h2: 'What it costs beyond the price', paras: ['On top of the price: purchase tax (on land, 6% of the price — [calculator](/en/tools/purchase-tax-calculator/)), legal fees, and sometimes development levies and a betterment levy. Bank financing is harder to obtain for land not designated for housing.'] },
+      ],
+      faq: [
+        { q: 'Where can I find plots for sale in the Sharon region?', a: 'Through land marketers acting for owners, listing sites, and Israel Land Authority tenders (for state land). We market private plots and land in the Sharon and Central Israel and update people who left their details when a matching plot comes up.' },
+        { q: 'What is the difference between a building plot and investment land?', a: 'A building plot is designated for housing with approved building rights. Investment land is usually land not yet designated for housing (for example agricultural), and its value depends on a rezoning that may not happen.' },
+        { q: 'Do buyers pay a brokerage fee?', a: 'Every deal starts with a written brokerage order signed before a property is shown, which states the terms. Ask us in advance.' },
       ],
     },
   },

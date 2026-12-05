@@ -222,7 +222,7 @@ FAQPage JSON-LD stays (it describes the visible FAQ), but expect no rich result 
 `/properties.json`), how to check building rights, agricultural vs building land (table), red flags in land-investment offers, ILA tenders vs
 private land, what a plot's price is made of. Built at `/drafts/<hub>/<slug>/` with `noindex, nofollow` (+ the `X-Robots-Tag` header in
 `vercel.json`, + `Disallow: /drafts/`), never in the sitemap, hubs or llms.txt; `dist/drafts/index.json` lists them for the screen. Links between
-drafts use the final addresses and the build points them at the previews. **Publishing one = the office's approval**, then move its object to
+drafts use the final addresses and the build points them at the previews. **All six were published on 2026-12-05 with the office's approval** (`/services/land-for-sale/` + five guides; linked from the land brokerage / investment services, the due-diligence / rezoning / agricultural guides, the Sharon / Hod HaSharon / Central Israel areas and the app footer's "מגרשים למכירה"); `DRAFTS` is empty and the build still writes an empty `dist/drafts/index.json`. For the next draft: **publishing one = the office's approval**, then move its object to
 `guides.mjs` / `services.mjs` (drop `draft` / `target` / `why`); the build fails if a slug is both published and a draft, and if a published
 page links to a draft. **Fixed by the first crawl (2026-12-05):** the static first screen's "נכסים" / "לכל הנכסים" buttons were
 `href="[object Object]"` (`${{propsHref}}` in `lib/home-page.js`, test added) and `/accessibility` (the SPA shell with the home canonical)
