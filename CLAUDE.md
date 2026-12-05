@@ -228,7 +228,7 @@ page links to a draft. **Fixed by the first crawl (2026-12-05):** the static fir
 `href="[object Object]"` (`${{propsHref}}` in `lib/home-page.js`, test added) and `/accessibility` (the SPA shell with the home canonical)
 left the sitemap. The SPA section pages are not judged by HTML word count or their two h1s (the static layer is `aria-hidden`; `#root`'s
 fallback h1 is what a screen reader gets). 53 long titles / 68 long descriptions stay P3 until Search Console shows their CTR — never rewrite
-ranking titles without that evidence. **Setup left to the office:** Search Console → the property → Users and permissions → add the GA4
+ranking titles without that evidence. **First Analytics snapshot (2026-12-05, 28 days):** organic search 51 sessions (56 before), 2 contacts; the Hebrew land money pages got ~0 of them (the English guides and glossary got most); AI assistants 3 sessions → 2 contacts (gemini, chatgpt). So every page of the app now links the land pages straight from the footer (`LAND_LINKS` in `App.jsx`, "קרקעות ומגרשים" / "Land & plots") — the homepage carries the most weight. **Setup left to the office:** Search Console → the property → Users and permissions → add the GA4
 service account's email (Restricted); Bing Webmaster Tools (verify, submit the sitemap); Google Business Profile. QA: the scratchpad's
 `seo/serve-and-crawl.mjs` (the agent against a local build, twice — the diff) and `seo/qa-tab.cjs` (the screen, 1440 + iPhone 13, every view).
 
