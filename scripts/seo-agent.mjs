@@ -72,7 +72,7 @@ console.log(`score ${summary.score} · P0 ${result.counts.P0} · P1 ${result.cou
 
 // 5. store it; the server answers what changed since the last run
 const api = (action, body, timeout = 60000) => fetch(`${ORIGIN}/api/meta/${action}`, {
-  method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(timeout),
+  method: 'POST', headers: { 'content-type': 'application/json', ...(KEY ? { authorization: `Bearer ${KEY}` } : {}) }, body: JSON.stringify(body), signal: AbortSignal.timeout(timeout),
 }).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }), e => ({ status: 0, body: { error: e.message } }))
 
 const saved = await api('seo-report', { kind: 'crawl', summary, pages: pages.map(pageRow), issues: result.issues })
