@@ -13,6 +13,7 @@
 //        `wa-send` also sends one test text through chat-send to the office's own notification number
 //   chat-perf — every leg of the WhatsApp chat timed live (API calls N times, then PERF_ROUNDS test texts to the office
 //        number: Green accepting, the webhook storing, a real browser getting it through the change bus, the status back)
+//   seo-ga — 90 days of traffic by channel / source / landing page and where the contacts came from (our paths, counts)
 //   ga4 — the analytics dashboard's connection: test, a 30-day dashboard (totals / row counts only) and realtime
 //   booking — the booking page's calendar connection (OAuth keys set in Vercel? calendar connected? which account's domain)
 //             and the last bookings' confirmation status (counts only)
@@ -337,6 +338,18 @@ if (ACTIONS.includes('chat-perf')) {
   if (browser) await browser.close()
 }
 
+if (ACTIONS.includes('seo-ga')) {
+  // traffic by channel / source / landing page over 90 days — paths of our own site and aggregate counts only
+  const end = new Date().toISOString().slice(0, 10), s = new Date(Date.now() - 89 * 864e5).toISOString().slice(0, 10)
+  const r = await fetch(`${SITE}/api/meta/ga4-dash`, { method: 'POST', headers: H, body: JSON.stringify({ type: 'dashboard', start: s, end, fresh: true }), signal: AbortSignal.timeout(58000) })
+  const d = await r.json().catch(() => ({}))
+  const R = d.reports || {}
+  const rows = (k, n = 40) => (R[k]?.rows || []).slice(0, n).map(x => [...(x.dimensionValues || []).map(v => v.value), ...(x.metricValues || []).map(v => Math.round(Number(v.value) * 100) / 100)].join(' | '))
+  console.log(`seo-ga 90d HTTP ${r.status} ${d.error || ''} range ${s}..${end}`)
+  for (const k of ['totals', 'channels', 'channelsPrev', 'sources', 'landing', 'convChannels', 'convSources', 'convLanding', 'pages', 'countries', 'devices']) {
+    console.log(`--- ${k}`); for (const l of rows(k)) console.log(l)
+  }
+}
 if (ACTIONS.includes('ga4')) {
   const post = async (body, path = 'ga4-dash') => {
     const t = Date.now()

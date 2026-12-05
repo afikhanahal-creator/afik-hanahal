@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'daily (crawl) or weekly (crawl + AI visibility + Search Console)'
+        description: 'daily (crawl), weekly (crawl + AI visibility + Analytics + Search Console) or ga (the same as weekly, any day)'
         default: 'daily'
 concurrency:
   group: seo-agent

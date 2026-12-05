@@ -89,8 +89,8 @@ if (toPing.length && ORIGIN === PROD) {
   console.log(`IndexNow: ${toPing.length} addresses → HTTP ${r.status}`)
 }
 
-// 7. weekly: what AI answer engines say (one question per call — each one is a web search) + a Search Console snapshot
-if (MODE === 'weekly') {
+// 7. weekly (MODE=ga: the Analytics snapshot and the rest of the weekly step without waiting for Sunday): what AI answer engines say (one question per call — each one is a web search) + a Search Console snapshot
+if (MODE === 'weekly' || MODE === 'ga') {
   const q = await api('seo-ai-check', { list: true })
   const ids = (q.body.questions || []).map(x => x.id)
   let seen = 0, cited = 0
@@ -101,6 +101,8 @@ if (MODE === 'weekly') {
     if (r.status !== 200) console.log(`AI check ${id}: HTTP ${r.status} ${r.body.error || ''}`)
   }
   console.log(`AI visibility: ${ids.length} questions · mentioned ${seen} · our site cited ${cited}`)
+  const a = await api('seo-ga', { snapshot: true }, 60000)
+  console.log(`Analytics: HTTP ${a.status}${a.body.error ? ' · ' + a.body.error : ''}${a.body.ok ? ` · organic sessions ${a.body.organic?.sessions} (before ${a.body.organic?.prevSessions}) · AI-assistant sessions ${a.body.aiTotal?.sessions} · landing pages ${a.body.landing}` : ''}`)
   const g = await api('seo-gsc', { snapshot: true })
   console.log(`Search Console: HTTP ${g.status}${g.body.setup ? ' · not connected yet' : ''}${g.body.error ? ' · ' + g.body.error : ''}`)
 }
