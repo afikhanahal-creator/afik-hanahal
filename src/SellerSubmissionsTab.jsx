@@ -572,7 +572,7 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
         {/* Status chips: one horizontally scrollable row (never wraps into a wall of buttons) */}
         <div className="admin-cat-filter" style={{ display: 'flex', gap: 5, flexWrap: 'nowrap', overflowX: 'auto', paddingBottom: 2 }}>
           {[{ v: 'all', l: 'הכל' }, ...(counts.backup ? [{ v: 'backup', l: 'גיבוי', color: '#F5A623' }] : []), ...INTAKE_STATUSES.filter(x => x.v !== 'draft'), { v: 'unverified', l: 'ממתין לאימות', color: '#F5A623' }].map(x => (
-            <button key={x.v} onClick={() => pickFilter(x.v)} style={{ padding: '5px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', flexShrink: 0, minHeight: 0, minWidth: 0, border: `1px solid ${filter === x.v ? (x.color || purple) : 'rgba(var(--brand-rgb),.2)'}`, background: filter === x.v ? `${x.color || purple}22` : 'transparent', color: filter === x.v ? (x.color || purple) : 'rgba(var(--ink),.6)' }}>
+            <button key={x.v} type="button" aria-pressed={filter === x.v} onClick={() => pickFilter(x.v)} style={{ padding: '7px 12px', minHeight: 34, borderRadius: 20, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', flexShrink: 0, minWidth: 0, border: `1px solid ${filter === x.v ? (x.color || purple) : 'rgba(var(--brand-rgb),.2)'}`, background: filter === x.v ? `${x.color || purple}22` : 'transparent', color: filter === x.v ? (x.color || purple) : 'rgba(var(--ink),.6)' }}>
               {x.l}{x.v !== 'all' && counts[x.v] ? ` · ${counts[x.v]}` : ''}
             </button>
           ))}

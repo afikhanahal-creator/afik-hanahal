@@ -10,6 +10,26 @@ if (typeof AbortSignal !== 'undefined' && !AbortSignal.timeout) {
   AbortSignal.timeout = ms => { const c = new AbortController(); setTimeout(() => c.abort(new DOMException('The operation timed out.', 'TimeoutError')), ms); return c.signal }
 }
 
+// The admin can be installed as an app (its own addresses only — the public site is a website, not an app): the manifest,
+// the phone's "app" meta tags, viewport-fit=cover (so env(safe-area-inset-*) works for the bottom bar on an iPhone) and the
+// browser's install event, kept for the "עוד" sheet's "התקנת האפליקציה". No service worker: nothing is cached offline.
+if (/^\/(admin-panel|dashboard)(\/|$)/.test(location.pathname)) {
+  try {
+    const head = document.head
+    const add = (tag, attrs) => { const el = document.createElement(tag); for (const k in attrs) el.setAttribute(k, attrs[k]); head.appendChild(el) }
+    add('link', { rel: 'manifest', href: '/admin.webmanifest' })
+    add('meta', { name: 'mobile-web-app-capable', content: 'yes' })
+    add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' })
+    add('meta', { name: 'apple-mobile-web-app-title', content: 'אפיק הנחל' })
+    add('meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'default' })
+    const touch = head.querySelector('link[rel="apple-touch-icon"]'); if (touch) touch.href = '/img/admin-icon-180.png'
+    const vp = head.querySelector('meta[name="viewport"]'); if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover'
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__afikInstall = e; window.dispatchEvent(new Event('afik:installable')) })
+    const sa = window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true
+    if (sa) document.documentElement.classList.add('is-standalone')
+  } catch {}
+}
+
 // A preloaded file of an older deploy is gone (a tab left open across a deploy): load the new build instead of failing
 window.addEventListener('vite:preloadError', e => { if (reloadOnce('preload')) e.preventDefault() })
 
