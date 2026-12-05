@@ -13,7 +13,7 @@ import { setSharedLeads } from './lib/leadsStore.js'
 import { setSharedProperties } from './lib/propertiesStore.js'
 import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react'
 import { LAYERS_DEF as GM_LAYERS, BG_OPTIONS as GM_BG_OPTIONS, LAYER_CATS_DEF as GM_LAYER_CATS } from './govmapLayers.js'
-import { FaFileSignature } from 'react-icons/fa'
+import { FaFileSignature, FaChevronLeft, FaChevronRight } from 'react-icons/fa'
 import { FaSun, FaMoon, FaPlus, FaEnvelope, FaFacebookF, FaInstagram, FaBed, FaRulerCombined, FaBuilding, FaTools, FaMapMarkerAlt, FaPhone, FaLeaf, FaCalendarAlt, FaTimes, FaWhatsapp, FaFileAlt, FaHome, FaSearch, FaBalanceScale, FaHandshake, FaLock, FaKey, FaGlobe, FaBolt, FaChartLine, FaEye, FaPlay, FaFire, FaShareAlt, FaHeart, FaCamera, FaUser, FaUsers, FaDesktop, FaMobileAlt, FaTabletAlt, FaRobot, FaExclamationTriangle, FaChartBar, FaThumbsUp, FaImage, FaPencilAlt, FaCrown, FaMousePointer, FaDollarSign, FaVideo, FaLink, FaCheckCircle, FaTrash, FaClipboardList } from 'react-icons/fa'
 // Seller intake submissions (from the public /sell form) — lazy, admin-only
 const SellerSubmissionsTab = lazy(() => import('./SellerSubmissionsTab.jsx'))
@@ -40,6 +40,7 @@ function warmTabs() {
 import PropertyGallery, { PropertiesHeader, QuickFormDrawer, FormSection } from './PropertyGallery.jsx'
 import { autoApi, StageSendPrompt } from './AutomationsApi.jsx'
 import { useAdminTheme, ADMIN_THEME_CSS } from './adminTheme.js'
+import { AdminBottomNav, MoreSheet, OfflineBar, MOBILE_NAV_CSS, BOTTOM_IDS } from './AdminMobileNav.jsx'
 import { mergeBrief } from '../lib/lead-intel.js'
 import CommandPalette, { useCommandHotkey } from './CommandPalette.jsx'
 import { onWaLive } from './lib/waLive.js'
@@ -59,8 +60,6 @@ const ADMIN_PATH_TO_TAB = Object.fromEntries(Object.entries(ADMIN_TAB_TO_PATH).m
 // Screens that own the whole content area (their own scrolling, a pinned composer) — no page padding / page scroll around them
 const FULL_TABS = new Set(['chats', 'leads', 'meta', 'content', 'social'])
 // short labels for the phone's bottom bar (the drawer and the top bar keep the full names)
-const NAV_SHORT = { overview: 'ראשי', leads: 'לידים', chats: 'צ׳אטים', meta: 'מרכז לידים', props: 'נכסים' }
-const NAV_SHORT_EN = { overview: 'Home', leads: 'Leads', chats: 'Chats', meta: 'Lead Center', props: 'Properties' }
 // Phones: the soft keyboard. The shell follows the visual viewport (iOS keeps the layout viewport and slides the page
 // under the keyboard, so a 100dvh shell put the composer behind it), and while typing the bottom bar steps aside.
 function useKeyboardViewport(on) {
@@ -983,9 +982,9 @@ function AnalyticsDashboard({ leads }) {
         : analyticsTab === 'marketing'
         ? <MetaMarketingLive/>
         : analyticsTab === 'ga4'
-        ? <Suspense fallback={null}><GA4Tab token={adminToken()} lang={lang} leads={leads}/></Suspense>
+        ? <Suspense fallback={<AdminTabLoader label="טוען את Google Analytics…"/>}><GA4Tab token={adminToken()} lang={lang} leads={leads}/></Suspense>
         : analyticsTab === 'site'
-        ? <Suspense fallback={null}><SiteLocalTab storageKey={ANALYTICS_KEY} lang={lang} leads={leads}/></Suspense>
+        ? <Suspense fallback={<AdminTabLoader label="טוען את נתוני האתר…"/>}><SiteLocalTab storageKey={ANALYTICS_KEY} lang={lang} leads={leads}/></Suspense>
         : <PlatformSection tab={analyticsTab} C={C} isDark={isDark}/>}
     </div>
   )
@@ -1174,12 +1173,21 @@ function TeamTab({ C, isDark }) {
 }
 
 // ─── TEAM TOKEN CHECK ─────────────────────────────────────────────────────────
+// A screen still loading: the shape of a page (a header, a row of tiles, cards) instead of a spinner, so nothing jumps when
+// the screen arrives. The label is for screen readers. The shimmer stops for people who asked for less motion.
 function AdminTabLoader({ label = 'טוען...' }) {
+  const bar = (w, h, r = 8, mt = 0) => <div className="atl-sk" style={{ width:w, height:h, borderRadius:r, marginTop:mt }}/>
   return (
-    <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', flexDirection:'column', gap:16, color:'rgba(var(--ink),.4)', minHeight:300 }}>
-      <div style={{ width:36, height:36, border:'3px solid rgba(var(--brand-rgb),.2)', borderTopColor:'var(--au-brand)', borderRadius:'50%', animation:'spin 0.7s linear infinite' }}/>
-      <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
-      <span style={{ fontSize:13, fontFamily:'Rubik,sans-serif' }}>טוען {label}...</span>
+    <div role="status" aria-live="polite" style={{ flex:1, minHeight:300, display:'flex', flexDirection:'column', gap:14, padding:'4px 0' }}>
+      <style>{`.atl-sk{background:linear-gradient(90deg,rgba(var(--ov),.05) 0%,rgba(var(--ov),.11) 50%,rgba(var(--ov),.05) 100%);background-size:200% 100%;animation:atl-sh 1.3s ease-in-out infinite}
+        @keyframes atl-sh{0%{background-position:100% 0}100%{background-position:-100% 0}}
+        @media (prefers-reduced-motion: reduce){.atl-sk{animation:none}}
+        .atl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}`}</style>
+      <span style={{ position:'absolute', width:1, height:1, overflow:'hidden', clip:'rect(0 0 0 0)', whiteSpace:'nowrap' }}>{label.startsWith('טוען') ? label : `טוען ${label}`}</span>
+      {bar('38%', 22, 8)}
+      {bar('62%', 12, 6)}
+      <div className="atl-grid">{[0,1,2,3].map(i => <div key={i} className="atl-sk" style={{ height:84, borderRadius:14 }}/>)}</div>
+      {[0,1,2].map(i => <div key={i} className="atl-sk" style={{ height:96, borderRadius:14 }}/>)}
     </div>
   )
 }
@@ -1423,6 +1431,13 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
   const { lang, logoNavSize, setLogoNavSize, C, isDark } = useTheme()
   const adminTheme = useAdminTheme()
   useKeyboardViewport(true)
+  // the phone's status bar / the installed app's title bar take the admin theme's page colour
+  useEffect(() => {
+    if (!standalone) return
+    let m = document.querySelector('meta[name="theme-color"]')
+    if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m) }
+    m.content = adminTheme.isDark ? '#07070F' : '#F4F5F9'
+  }, [standalone, adminTheme.isDark])
   const [cmdOpen, setCmdOpen] = useState(false)
   useCommandHotkey(setCmdOpen)
   const initForm = () => {
@@ -1440,6 +1455,10 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
     return t === 'overview' && !standalone ? 'meta' : t      // the modal has no overview page
   })
   const [adminNavOpen, setAdminNavOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
+  // desktop: the sidebar folds to icons (kept in this browser)
+  const [sideMini, setSideMini] = useState(() => { try { return localStorage.getItem('afik_admin_side_mini') === '1' } catch { return false } })
+  const toggleSideMini = () => setSideMini(v => { try { localStorage.setItem('afik_admin_side_mini', v ? '0' : '1') } catch {}; return !v })
   useEffect(() => { const x = setTimeout(warmTabs, 2000); return () => clearTimeout(x) }, [])
   // In the modal, the Lead Center gets the whole height: the title and the row of tabs fold into one slim bar with a
   // screen dropdown ("כל המסכים" opens the full row again; the choice is kept)
@@ -3006,7 +3025,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
     <div className="admin-shell admin-scroll" style={standalone
       ? { position:'fixed', inset:0, zIndex:1000, display:'flex', background:'var(--au-page)', color:'var(--au-text)', direction:'rtl', fontFamily:'Rubik, sans-serif' }
       : { position:'fixed', inset:0, background:'var(--au-page)', zIndex:1000, display:'flex', alignItems:'stretch', justifyContent:'center', padding:0, overflow:'hidden', overscrollBehavior:'contain' }}>
-      <style>{ADMIN_THEME_CSS + MOBILE_MSG_CSS}</style>
+      <style>{ADMIN_THEME_CSS + MOBILE_MSG_CSS + MOBILE_NAV_CSS}</style>
       <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} lang={lang}
         tabs={DASH_TABS.filter(x => standalone || x.id !== 'overview')} leads={leads} properties={properties}
         actions={[
@@ -3026,36 +3045,39 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
 
       {/* ── SIDEBAR — standalone only ─────────────────────────────────── */}
       {standalone && (
-        <aside className={`admin-sidebar admin-vh${adminNavOpen ? ' open' : ''}`} style={{ width:248, background:'var(--au-sidebar)', borderLeft:'1px solid var(--au-line)', display:'flex', flexDirection:'column', flexShrink:0 }}>
+        <aside className={`admin-sidebar admin-vh${adminNavOpen ? ' open' : ''}${sideMini ? ' mini' : ''}`} style={{ width:248, background:'var(--au-sidebar)', borderLeft:'1px solid var(--au-line)', display:'flex', flexDirection:'column', flexShrink:0 }}>
           {/* Brand */}
-          <div style={{ padding:'20px 18px 16px', display:'flex', alignItems:'center', gap:12 }}>
+          <div className="asb-brand" style={{ padding:'20px 18px 16px', display:'flex', alignItems:'center', gap:12 }}>
             <div style={{ width:40, height:40, borderRadius:12, background:'linear-gradient(135deg,rgba(var(--brand-rgb),.28),rgba(var(--brand-rgb),.08))', border:'1px solid rgba(var(--brand-rgb),.3)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
               <img src={isDark ? '/logo.svg' : '/logo-black.svg'} alt="" style={{ height:22, opacity:.95 }} onError={e => { e.currentTarget.style.display='none' }}/>
             </div>
-            <div style={{ minWidth:0 }}>
+            <div className="asb-brand-text" style={{ minWidth:0 }}>
               <div style={{ fontSize:14, fontWeight:800, color:'var(--au-text)', letterSpacing:'-.005em' }}>{lang === 'en' ? 'Afik Hanahal' : 'אפיק הנחל'}</div>
               <div style={{ display:'flex', alignItems:'center', gap:6, marginTop:2 }}>
                 <span style={{ width:6, height:6, borderRadius:'50%', background:'#22C55E', boxShadow:'0 0 8px rgba(34,197,94,.7)' }}/>
                 <span style={{ fontSize:11, color:'rgba(var(--ink),.5)', fontWeight:600 }}>{lang === 'en' ? 'Management system' : 'מערכת ניהול'}</span>
               </div>
             </div>
+            <button type="button" className="asb-fold" onClick={toggleSideMini} aria-pressed={sideMini}
+              aria-label={sideMini ? (lang === 'en' ? 'Expand the menu' : 'הרחבת התפריט') : (lang === 'en' ? 'Collapse the menu to icons' : 'קיפול התפריט לסמלים')}
+              title={sideMini ? (lang === 'en' ? 'Expand the menu' : 'הרחבת התפריט') : (lang === 'en' ? 'Collapse the menu' : 'קיפול התפריט')}>{sideMini ? <FaChevronLeft size={11} aria-hidden="true"/> : <FaChevronRight size={11} aria-hidden="true"/>}</button>
           </div>
           {/* Nav */}
           <nav aria-label={lang === 'en' ? 'Admin sections' : 'אזורי המערכת'} style={{ flex:1, overflowY:'auto', padding:'4px 12px 12px' }}>
             {DASH_GROUPS.map(g => (
-              <div key={g.id} style={{ marginBottom:10 }}>
-                <div style={{ fontSize:10.5, fontWeight:800, color:'rgba(var(--ink),.34)', letterSpacing:'.06em', padding:'10px 10px 6px' }}>{lang === 'en' ? g.en : g.he}</div>
+              <div key={g.id} className="asb-group" style={{ marginBottom:10 }}>
+                <div className="asb-group-title" style={{ fontSize:10.5, fontWeight:800, color:'rgba(var(--ink),.34)', letterSpacing:'.06em', padding:'10px 10px 6px' }}>{lang === 'en' ? g.en : g.he}</div>
                 {DASH_TABS.filter(item => g.ids.includes(item.id)).map(item => {
                   const isLive = item.id === 'live'
                   const isActive = isLive ? (tab==='props' && listTab==='published') : tab===item.id
                   const accent = isLive ? '#22C55E' : C.purple
                   return (
-                    <button key={item.id} className="admin-nav-item" aria-current={isActive ? 'page' : undefined} onClick={() => { if (isLive) { goToLiveProps() } else { setTab(item.id) }; setAdminNavOpen(false) }}
+                    <button key={item.id} className="admin-nav-item" aria-current={isActive ? 'page' : undefined} title={sideMini ? item.label : undefined} aria-label={sideMini ? [item.label, item.badge ? String(item.badge) : ''].filter(Boolean).join(' · ') : undefined} onClick={() => { if (isLive) { goToLiveProps() } else { setTab(item.id) }; setAdminNavOpen(false) }}
                       style={{ width:'100%', display:'flex', alignItems:'center', gap:11, height:38, padding:'0 10px', border:'none', borderRadius:10, background: isActive ? `linear-gradient(90deg,${accent}10,${accent}26)` : 'transparent', boxShadow: isActive ? `inset -2px 0 0 ${accent}` : 'none', color: isActive ? 'var(--au-text)' : 'rgba(var(--ink),.62)', cursor:'pointer', fontFamily:'inherit', fontSize:13, fontWeight: isActive ? 700 : 500, marginBottom:2, textAlign:'start', transition:'background .15s,color .15s', minHeight:0 }}>
                       <span style={{ width:26, height:26, borderRadius:8, display:'inline-flex', alignItems:'center', justifyContent:'center', flexShrink:0, background: isActive ? `${accent}26` : 'transparent', color: isActive ? accent : 'rgba(var(--ink),.5)' }}><item.Icon size={13}/></span>
-                      <span style={{ flex:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{item.label}</span>
-                      {!!item.waiting && <span title={`${item.waiting} ממתינים לתשובה`} aria-label={`${item.waiting} ממתינים לתשובה`} style={{ minWidth:20, height:20, padding:'0 6px', borderRadius:10, display:'inline-flex', alignItems:'center', justifyContent:'center', fontSize:10.5, fontWeight:800, fontVariantNumeric:'tabular-nums', background:'rgba(245,158,11,.18)', color:'var(--au-amber-text)' }}>⏱ {item.waiting}</span>}
-                      {!!item.badge && <span style={{ minWidth:20, height:20, padding:'0 6px', borderRadius:10, display:'inline-flex', alignItems:'center', justifyContent:'center', fontSize:10.5, fontWeight:800, fontVariantNumeric:'tabular-nums', background: isLive ? 'rgba(34,197,94,.16)' : item.id==='chats' ? '#25D366' : item.id==='meta' || item.id==='automations' ? '#E05252' : 'rgba(var(--brand-rgb),.2)', color: isLive ? '#22C55E' : item.id==='chats' ? '#062E16' : item.id==='meta' || item.id==='automations' ? '#fff' : 'var(--au-brand-text)' }}>{item.badge}</span>}
+                      <span className="asb-label" style={{ flex:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{item.label}</span>
+                      {!!item.waiting && <span className="asb-wait" title={`${item.waiting} ממתינים לתשובה`} aria-label={`${item.waiting} ממתינים לתשובה`} style={{ minWidth:20, height:20, padding:'0 6px', borderRadius:10, display:'inline-flex', alignItems:'center', justifyContent:'center', fontSize:10.5, fontWeight:800, fontVariantNumeric:'tabular-nums', background:'rgba(245,158,11,.18)', color:'var(--au-amber-text)' }}>⏱ {item.waiting}</span>}
+                      {!!item.badge && <span className="asb-badge" style={{ minWidth:20, height:20, padding:'0 6px', borderRadius:10, display:'inline-flex', alignItems:'center', justifyContent:'center', fontSize:10.5, fontWeight:800, fontVariantNumeric:'tabular-nums', background: isLive ? 'rgba(34,197,94,.16)' : item.id==='chats' ? '#25D366' : item.id==='meta' || item.id==='automations' ? '#E05252' : 'rgba(var(--brand-rgb),.2)', color: isLive ? '#22C55E' : item.id==='chats' ? '#062E16' : item.id==='meta' || item.id==='automations' ? '#fff' : 'var(--au-brand-text)' }}>{item.badge}</span>}
                     </button>
                   )
                 })}
@@ -3064,20 +3086,20 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
           </nav>
           {/* Footer — account + quick actions */}
           <div style={{ padding:'12px 12px 16px', borderTop:'1px solid rgba(var(--brand-rgb),.08)' }}>
-            <div style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 8px 10px' }}>
+            <div className="asb-account" style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 8px 10px' }}>
               <div style={{ width:34, height:34, borderRadius:'50%', background:'linear-gradient(135deg,var(--au-brand),var(--au-brand-deep))', display:'flex', alignItems:'center', justifyContent:'center', color:'#fff', fontSize:12, fontWeight:800, flexShrink:0 }}>AH</div>
-              <div style={{ flex:1, minWidth:0 }}>
+              <div className="asb-account-text" style={{ flex:1, minWidth:0 }}>
                 <div style={{ fontSize:12.5, fontWeight:700, color:'var(--au-text)' }}>{lang === 'en' ? 'Main admin' : 'מנהל ראשי'}</div>
                 <div style={{ fontSize:11, color:'rgba(var(--ink),.42)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>afikhanahal.co.il</div>
               </div>
             </div>
-            <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:6 }}>
+            <div className="asb-foot-grid" style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:6 }}>
               {[
                 { key:'site', Icon:FaGlobe, label: lang === 'en' ? 'Site' : 'לאתר', onClick: () => window.open('/', '_blank') },
                 { key:'share', Icon: shareCopied ? FaCheckCircle : FaShareAlt, label: shareCopied ? (lang === 'en' ? 'Copied' : 'הועתק') : (lang === 'en' ? 'Share' : 'שתף'), onClick: copyDashLink, on: shareCopied },
                 { key:'out', Icon:FaTimes, label: lang === 'en' ? 'Log out' : 'יציאה', onClick: onClose, danger: true },
               ].map(b => (
-                <button key={b.key} onClick={b.onClick} className="admin-foot-btn" title={b.label}
+                <button key={b.key} onClick={b.onClick} className="admin-foot-btn" title={b.label} aria-label={b.label}
                   style={{ height:52, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:5, borderRadius:10, border:`1px solid ${b.on ? 'rgba(34,197,94,.4)' : b.danger ? 'rgba(224,82,82,.22)' : 'rgba(var(--brand-rgb),.16)'}`, background: b.on ? 'rgba(34,197,94,.1)' : b.danger ? 'rgba(224,82,82,.06)' : 'rgba(var(--ov),.02)', color: b.on ? '#22C55E' : b.danger ? 'rgba(240,138,138,.85)' : 'rgba(var(--ink),.62)', cursor:'pointer', fontFamily:'inherit', fontSize:11, fontWeight:700, transition:'all .15s', minHeight:0, minWidth:0, padding:0 }}>
                   <b.Icon size={12}/>{b.label}
                 </button>
@@ -3096,34 +3118,31 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
         {/* ── MOBILE TOP BAR — inside main pane ──────────────────────── */}
         {standalone && (
           <div className="admin-mobile-topbar">
-            <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-              <button onClick={() => setAdminNavOpen(v => !v)}
-                style={{ background:'none', border:`1px solid rgba(var(--brand-rgb),.25)`, borderRadius:8, width:36, height:36, color:'rgba(var(--ink),.7)', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', flexDirection:'column', gap:4 }}>
-                <div style={{ width:16, height:1.5, background:'currentColor', borderRadius:1 }}/>
-                <div style={{ width:16, height:1.5, background:'currentColor', borderRadius:1 }}/>
-                <div style={{ width:16, height:1.5, background:'currentColor', borderRadius:1 }}/>
-              </button>
-            </div>
-            <div style={{ fontSize:13, fontWeight:700, color:'rgba(var(--ink),.75)' }}>
-              {DASH_TABS.find(t => t.id === tab)?.label || 'ניהול'}
+            {/* tablets (641–900 px) open the side menu; phones have "עוד" in the bottom bar instead */}
+            <button type="button" className="amt-btn amt-tablet" onClick={() => setAdminNavOpen(v => !v)} aria-label={lang === 'en' ? 'Menu' : 'תפריט'} aria-expanded={adminNavOpen ? 'true' : 'false'}
+              style={{ flexDirection:'column', gap:4 }}>
+              <span style={{ width:16, height:1.5, background:'currentColor', borderRadius:1 }}/>
+              <span style={{ width:16, height:1.5, background:'currentColor', borderRadius:1 }}/>
+              <span style={{ width:16, height:1.5, background:'currentColor', borderRadius:1 }}/>
+            </button>
+            <div className="amt-title">
+              <span className="amt-logo" aria-hidden="true"><img src={isDark ? '/logo.svg' : '/logo-black.svg'} alt=""/></span>
+              <b role="heading" aria-level={1}>{DASH_TABS.find(t => t.id === tab)?.label || (lang === 'en' ? 'Admin' : 'ניהול')}</b>
+              {saved && <span style={{ fontSize:10.5, color:'#16A34A', fontWeight:700, background:'rgba(34,197,94,.12)', padding:'2px 8px', borderRadius:10, flexShrink:0 }}>{lang === 'en' ? 'Saved' : 'נשמר'}</span>}
             </div>
             <div style={{ display:'flex', alignItems:'center', gap:6 }}>
-              {saved && <span style={{ fontSize:10, color:'#22C55E', fontWeight:700, background:'rgba(34,197,94,.12)', padding:'2px 8px', borderRadius:10 }}>נשמר</span>}
-              <button onClick={() => setCmdOpen(true)} aria-label={lang === 'en' ? 'Quick search' : 'חיפוש מהיר'}
-                style={{ background:'rgba(var(--brand-rgb),.1)', border:'1px solid rgba(var(--brand-rgb),.28)', borderRadius:8, width:34, height:34, color:C.purple, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', minHeight:0, minWidth:0 }}>
-                <FaSearch size={12}/>
+              <button type="button" className="amt-btn" onClick={() => setCmdOpen(true)} aria-label={lang === 'en' ? 'Quick search' : 'חיפוש מהיר'} title={lang === 'en' ? 'Quick search' : 'חיפוש מהיר'}>
+                <FaSearch size={14}/>
               </button>
-              <button onClick={adminTheme.toggle} aria-label={adminTheme.isDark ? (lang === 'en' ? 'Light mode' : 'מצב בהיר') : (lang === 'en' ? 'Dark mode' : 'מצב כהה')} title={adminTheme.isDark ? (lang === 'en' ? 'Light mode' : 'מצב בהיר') : (lang === 'en' ? 'Dark mode' : 'מצב כהה')}
-                style={{ background:'rgba(var(--brand-rgb),.1)', border:'1px solid rgba(var(--brand-rgb),.28)', borderRadius:8, width:34, height:34, color:C.purple, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', minHeight:0, minWidth:0 }}>
-                {adminTheme.isDark ? <FaSun size={12}/> : <FaMoon size={12}/>}
+              <button type="button" className="amt-btn amt-tablet" onClick={adminTheme.toggle} aria-label={adminTheme.isDark ? (lang === 'en' ? 'Light mode' : 'מצב בהיר') : (lang === 'en' ? 'Dark mode' : 'מצב כהה')} title={adminTheme.isDark ? (lang === 'en' ? 'Light mode' : 'מצב בהיר') : (lang === 'en' ? 'Dark mode' : 'מצב כהה')}>
+                {adminTheme.isDark ? <FaSun size={14}/> : <FaMoon size={14}/>}
               </button>
-              <button onClick={copyDashLink} title="שתף קישור למערכת"
-                style={{ background: shareCopied ? 'rgba(34,197,94,.12)' : 'rgba(var(--brand-rgb),.1)', border:`1px solid ${shareCopied ? 'rgba(34,197,94,.35)' : 'rgba(var(--brand-rgb),.28)'}`, borderRadius:8, width:34, height:34, color: shareCopied ? '#22C55E' : C.purple, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'all .2s' }}>
-                <FaShareAlt size={11}/>
+              <button type="button" className="amt-btn amt-tablet" onClick={copyDashLink} aria-label={lang === 'en' ? 'Copy a link to the system' : 'שיתוף קישור למערכת'} title={lang === 'en' ? 'Copy a link to the system' : 'שיתוף קישור למערכת'}
+                style={shareCopied ? { color:'#16A34A', background:'rgba(34,197,94,.12)' } : undefined}>
+                {shareCopied ? <FaCheckCircle size={14}/> : <FaShareAlt size={13}/>}
               </button>
-              <button onClick={onClose}
-                style={{ background:'rgba(224,82,82,.08)', border:'1px solid rgba(224,82,82,.22)', borderRadius:8, width:34, height:34, color:'rgba(224,82,82,.7)', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' }}>
-                <FaTimes size={11}/>
+              <button type="button" className="amt-btn amt-tablet" onClick={onClose} aria-label={lang === 'en' ? 'Log out' : 'יציאה'} title={lang === 'en' ? 'Log out' : 'יציאה'} style={{ color:'var(--au-red-text)', background:'rgba(224,82,82,.08)' }}>
+                <FaTimes size={13}/>
               </button>
             </div>
           </div>
@@ -3202,6 +3221,8 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
             </div>
           </div>
         )}
+
+        <OfflineBar lang={lang}/>
 
         {newBuild && (
           <div role="status" className="admin-notice" style={{ background:'rgba(var(--brand-rgb),.07)', border:'1px solid rgba(var(--brand-rgb),.25)', borderRadius:12, padding:'8px 14px', margin: standalone ? '14px 28px 0' : '0 0 14px', display:'flex', alignItems:'center', gap:10, direction:'rtl', flexShrink:0 }}>
@@ -3283,7 +3304,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
 
         {/* Overview tab — standalone only */}
         {tab==='overview' && standalone && (
-          <Suspense fallback={null}>
+          <Suspense fallback={<AdminTabLoader label="טוען את מסך הבית…"/>}>
             <AdminHome properties={properties} leads={leads} setTab={setTab} autoCfg={autoCfg} chatsUnread={chatsUnread} intakeNew={intakeStats?.new || 0}
               token={adminToken()} lang={lang} thumbImg={thumbImg} imgFallback={imgFallback}
               onNewProperty={() => { try { localStorage.removeItem('afik_wizard_draft') } catch {}; setWizardOpen(true) }}/>
@@ -4745,17 +4766,16 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
 
       {stagePrompt && <StageSendPrompt lang={lang} prompt={{ ...stagePrompt, stageName: stageLabels?.[stagePrompt.stage]?.label }} onClose={() => setStagePrompt(null)} onSent={() => runAutomations()}/>}
 
-      {/* ── Mobile bottom tab bar — standalone only ──────────────────── */}
+      {/* ── Phone: the bottom bar (the five screens used most + "עוד") and the "עוד" sheet with every screen ── */}
       {standalone && (
-        <nav className="admin-bottom-nav">
-          {/* the five screens used most on a phone ("באוויר" is a filter of the property list, not a screen) */}
-          {['overview', 'leads', 'chats', 'meta', 'props'].map(id => DASH_TABS.find(t => t.id === id)).filter(Boolean).map(item => (
-            <button key={item.id} type="button" className="abn-item" onClick={() => setTab(item.id)} aria-current={tab===item.id ? 'page' : undefined} aria-label={item.badge ? `${item.label} · ${item.badge}` : item.label}>
-              <span className="abn-ico"><item.Icon size={19}/>{!!item.badge && <span className={`abn-badge${item.id === 'chats' ? ' is-wa' : ''}`}>{item.badge}</span>}</span>
-              <span className="abn-lbl">{(lang === 'en' ? NAV_SHORT_EN : NAV_SHORT)[item.id] || item.label}</span>
-            </button>
-          ))}
-        </nav>
+        <AdminBottomNav tabs={DASH_TABS} tab={tab === 'props' && listTab === 'published' ? 'props' : tab} lang={lang} moreOpen={moreOpen}
+          onTab={id => { setMoreOpen(false); setTab(id) }} onMore={() => setMoreOpen(v => !v)}
+          moreBadge={DASH_TABS.filter(x => !BOTTOM_IDS.includes(x.id) && !x.live && x.id !== 'leads').reduce((n, x) => n + (Number(x.badge) || 0), 0)}/>
+      )}
+      {standalone && (
+        <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} tabs={DASH_TABS} groups={DASH_GROUPS} tab={tab === 'props' && listTab === 'published' ? 'live' : tab}
+          onTab={id => { if (id === 'live') goToLiveProps(); else setTab(id) }} lang={lang} isDark={adminTheme.isDark} onToggleTheme={adminTheme.toggle}
+          onSearch={() => setCmdOpen(true)} onShare={copyDashLink} shareCopied={shareCopied} onLogout={onClose}/>
       )}
     </div>
   )
@@ -4833,7 +4853,7 @@ function MetaWABotCard({ C, isDark }) {
 
       {/* Credentials block */}
       <div style={{ background:`${C.purple}0A`, border:`1px solid ${C.purple}22`, borderRadius:8, padding:'12px 14px', marginBottom:14, fontSize:12, color:`${C.cream}99`, lineHeight:2 }}>
-        <div style={{ display:'grid', gridTemplateColumns:'auto 1fr', gap:'0 12px', alignItems:'center' }}>
+        <div style={{ display:'grid', gridTemplateColumns:'auto minmax(0,1fr)', gap:'0 12px', alignItems:'center', overflowWrap:'anywhere' }}>
           <span style={{ color:`${C.cream}55`, fontWeight:600 }}>Phone Number ID</span>
           <span style={{ fontFamily:'monospace', color:C.green }}>{PHONE_NUMBER_ID}</span>
           <span style={{ color:`${C.cream}55`, fontWeight:600 }}>WABA ID</span>

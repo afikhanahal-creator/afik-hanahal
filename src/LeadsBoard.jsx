@@ -86,8 +86,8 @@ function StageTitle({ group, lang, color, onRename, size = 13 }) {
       style={{ flex: 1, minWidth: 0, display: 'inline-flex', alignItems: 'center', gap: 6, cursor: onRename ? 'text' : 'default' }}>
       <span style={{ fontSize: size, fontWeight: 800, color, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>
       {onRename && (
-        <button onClick={start} onPointerDown={e => e.stopPropagation()} aria-label={lang === 'en' ? 'Rename stage' : 'שינוי שם השלב'}
-          style={{ opacity: hover ? .9 : .35, transition: 'opacity .15s', background: 'none', border: 'none', padding: 2, cursor: 'pointer', color, display: 'inline-flex', minWidth: 0, minHeight: 0 }}>
+        <button type="button" className="lb-stage-edit" onClick={start} onPointerDown={e => e.stopPropagation()} aria-label={lang === 'en' ? 'Rename stage' : 'שינוי שם השלב'}
+          style={{ opacity: hover ? .9 : .35, transition: 'opacity .15s', background: 'none', border: 'none', padding: 4, cursor: 'pointer', color, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, minWidth: 22, minHeight: 22, borderRadius: 6 }}>
           <Pencil size={11}/>
         </button>
       )}

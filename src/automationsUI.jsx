@@ -168,7 +168,7 @@ export function ModeBadge({ mode, labels }) {
 // ── C3 Toggle ──────────────────────────────────────────────────────────────────
 export function Toggle({ checked, onChange, label, children, disabled }) {
   const sw = (
-    <button type="button" role="switch" aria-checked={!!checked} aria-label={children ? undefined : label} disabled={disabled} onClick={() => onChange(!checked)}
+    <button type="button" role="switch" className="au-switch" aria-checked={!!checked} aria-label={children ? undefined : label} disabled={disabled} onClick={() => onChange(!checked)}
       style={{ width: 40, height: 22, borderRadius: 11, border: 'none', padding: 0, position: 'relative', background: checked ? T.green : 'rgba(var(--ov),.16)', cursor: disabled ? 'not-allowed' : 'pointer', flexShrink: 0, minHeight: 0, minWidth: 0, transition: 'background .18s', opacity: disabled ? .5 : 1 }}>
       <span style={{ position: 'absolute', top: 2, insetInlineStart: checked ? 20 : 2, width: 18, height: 18, borderRadius: '50%', background: '#fff', transition: 'inset-inline-start .18s', boxShadow: '0 1px 3px rgba(0,0,0,.35)' }}/>
     </button>

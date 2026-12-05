@@ -1614,6 +1614,32 @@ one pane at a time in the chats (`.wa-has-contact`, the status strip hidden) and
 "לכל הנכסים" back button). The property wizard is mounted in both modes (`wizardEl` in `App.jsx`), so "ערוך" in the
 dashboard opens it (it used to log out); a wizard save merges over the stored property, keeping `sortOrder` and the
 quick-form-only fields.
+**The admin as an app on a phone (2026-12-05 — the office: "make the system as easy as possible to run on a phone", HubSpot-app
+style):** `src/AdminMobileNav.jsx` (`AdminBottomNav`, `MoreSheet`, `OfflineBar`, `useInstallPrompt`, `MOBILE_NAV_CSS` — injected by
+`AdminPanel` after `ADMIN_THEME_CSS` / `MOBILE_MSG_CSS`). **The bottom bar** (≤ 640 px) = `BOTTOM_IDS` (ראשי · לידים · צ׳אטים · מרכז
+לידים · נכסים) + **"עוד"**: a bottom sheet (`role="dialog"`, focus kept inside, Esc / the backdrop / dragging the handle down closes
+it, the focus returns to the button) with quick actions (search = the command palette, light / dark, the site, share link), "התקנת
+האפליקציה" (Android / desktop Chrome: the browser's own prompt; iPhone: the Share → Add to Home Screen steps), **every screen** in
+the sidebar's groups (`DASH_GROUPS`) as 46 px tiles with their badges, and "יציאה מהמערכת"; "עוד" carries the sum of the badges of
+the screens it holds and is marked while one of them is open. **The phone's top bar** is the screen's name + search (the hamburger,
+theme, share and close moved into "עוד"; tablets 641–900 px keep them — they have no bottom bar), 54 px + the safe area. **A closed
+drawer is `visibility: hidden`** (≤ 900 px) — it used to stay in the Tab order and the screen reader's tree. **Desktop:** the sidebar
+folds to 72 px icons (`.asb-fold`, `localStorage.afik_admin_side_mini`; titles / aria-labels on the icons, badges on the corner).
+**Loading:** `AdminTabLoader` is a skeleton of a page (header, tiles, cards; `role="status"`, the shimmer stops under
+`prefers-reduced-motion`) — every lazy screen uses it (the home and Google Analytics had no fallback; the old loader printed "טוען
+טוען …"). **Offline:** `OfflineBar` (amber "אין חיבור לאינטרנט…", then "החיבור חזר" for 3.5 s). **Installable (PWA):**
+`public/admin.webmanifest` (id / scope `/admin-panel`, `start_url` `/admin-panel?source=app`, standalone, RTL, shortcuts to the Lead
+Center / leads / chats / properties) and `public/img/admin-icon-{180,192,512,maskable-512}.png` (the AH mark on the brand blue; rebuilt
+by rendering `logo-mark-black.svg` white on `#3F4EB0`); `src/main.jsx` adds the manifest link, `apple-mobile-web-app-*` /
+`mobile-web-app-capable`, the admin's apple-touch-icon, **`viewport-fit=cover`** (without it `env(safe-area-inset-*)` is 0 and the bottom
+bar's home-indicator padding did nothing) and keeps `beforeinstallprompt` in `window.__afikInstall` — **only on `/admin-panel` ·
+`/dashboard`**, so the public site never becomes an "app"; `theme-color` follows the admin theme. **No service worker** on purpose: no
+offline caching of private data, and `watchBuild()` stays the way a tab moves to a new deploy. Touch targets: the intake's status
+chips 34 px, notices' ✕ 32 px (≤ 900 px), on a touch screen the switch (`.au-switch`) and the stage-rename pencil get a bigger hit area
+and the small project chip is 30 px; long values in Settings wrap. QA: the scratchpad's `mob2/audit.cjs [tabs|all] [widths]` (every
+admin screen at 320 / 375 / 390 / 430 / 768 / 1024 / 1440 with fake data: sideways overflow, controls off-screen, targets under
+24 × 28 px, page errors; screenshots) and `mob2/nav.cjs` (the bottom bar, the sheet — dialog, every screen, ≥ 40 px, Esc, a tile opens
+its screen —, offline / online, the manifest on the admin only, the desktop fold remembered).
 
 | Piece | Where |
 |---|---|
