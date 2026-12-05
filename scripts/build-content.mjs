@@ -382,6 +382,7 @@ for (const p of TOOLS) buildPage({ ...p, type: 'tool' })
 DRAFT_MODE = true
 for (const p of DRAFTS) buildPage(p, { draft: true })
 DRAFT_MODE = false
+fs.mkdirSync(path.join(DIST, 'drafts'), { recursive: true })   // no drafts waiting → an empty list
 fs.writeFileSync(path.join(DIST, 'drafts', 'index.json'), JSON.stringify({ at: TODAY, drafts: DRAFTS.map(p => ({
   type: p.type, slug: p.slug, target: p.target, why: p.why,
   he: { h1: p.he.h1, description: p.he.description, path: '/drafts' + pagePath(p.type, p.slug, 'he'), final: pagePath(p.type, p.slug, 'he') },

@@ -4,23 +4,23 @@
 // otherwise. status: live (a page answers it) · draft (written, waiting for approval in /drafts/) · gap (no page yet).
 export const KEYWORDS = [
   // commercial — people about to buy / sell land
-  { kw: 'מגרשים למכירה', cluster: 'רכישה', intent: 'מסחרי', url: '/services/land-for-sale/', status: 'draft', pr: 'P1', conv: 'גבוה' },
-  { kw: 'קרקעות למכירה', cluster: 'רכישה', intent: 'מסחרי', url: '/services/land-for-sale/', status: 'draft', pr: 'P1', conv: 'גבוה' },
-  { kw: 'מגרשים למכירה בשרון', cluster: 'אזורי', intent: 'מסחרי-מקומי', url: '/services/land-for-sale/', status: 'draft', pr: 'P1', conv: 'גבוה' },
+  { kw: 'מגרשים למכירה', cluster: 'רכישה', intent: 'מסחרי', url: '/services/land-for-sale/', status: 'live', pr: 'P1', conv: 'גבוה' },
+  { kw: 'קרקעות למכירה', cluster: 'רכישה', intent: 'מסחרי', url: '/services/land-for-sale/', status: 'live', pr: 'P1', conv: 'גבוה' },
+  { kw: 'מגרשים למכירה בשרון', cluster: 'אזורי', intent: 'מסחרי-מקומי', url: '/services/land-for-sale/', status: 'live', pr: 'P1', conv: 'גבוה' },
   { kw: 'מגרשים למכירה בהוד השרון', cluster: 'אזורי', intent: 'מסחרי-מקומי', url: '/areas/hod-hasharon/', status: 'live', pr: 'P1', conv: 'גבוה', note: 'העמוד כללי — כדאי עמוד קרקעות ייעודי לעיר', noteEn: 'The page is general — a land page for the city would fit better' },
   { kw: 'קרקעות למכירה במרכז', cluster: 'אזורי', intent: 'מסחרי-מקומי', url: '/areas/central-israel/', status: 'live', pr: 'P1', conv: 'גבוה' },
-  { kw: 'מגרש לבית פרטי', cluster: 'רכישה', intent: 'מסחרי', url: '/services/land-for-sale/', status: 'draft', pr: 'P1', conv: 'גבוה' },
+  { kw: 'מגרש לבית פרטי', cluster: 'רכישה', intent: 'מסחרי', url: '/services/land-for-sale/', status: 'live', pr: 'P1', conv: 'גבוה' },
   { kw: 'קרקעות להשקעה', cluster: 'השקעה', intent: 'מסחרי', url: '/services/land-investment/', status: 'live', pr: 'P1', conv: 'בינוני' },
   { kw: 'מכירת קרקע / יש לי קרקע למכירה', cluster: 'בעלי קרקע', intent: 'מסחרי', url: '/services/land-brokerage/', status: 'live', pr: 'P1', conv: 'גבוה' },
   { kw: 'מתווך קרקעות בשרון', cluster: 'בעלי קרקע', intent: 'מסחרי-מקומי', url: '/services/land-brokerage/', status: 'live', pr: 'P1', conv: 'גבוה' },
   // questions people ask before buying
   { kw: 'מה לבדוק לפני קניית מגרש', cluster: 'רכישה', intent: 'מידע', url: '/guides/land-due-diligence-checklist/', status: 'live', pr: 'P2', conv: 'בינוני' },
-  { kw: 'איך בודקים זכויות בנייה במגרש', cluster: 'תכנון', intent: 'מידע', url: '/guides/how-to-check-building-rights/', status: 'draft', pr: 'P2', conv: 'בינוני' },
-  { kw: 'מה ההבדל בין קרקע חקלאית לקרקע לבנייה', cluster: 'תכנון', intent: 'מידע', url: '/guides/agricultural-vs-residential-land/', status: 'draft', pr: 'P2', conv: 'בינוני' },
+  { kw: 'איך בודקים זכויות בנייה במגרש', cluster: 'תכנון', intent: 'מידע', url: '/guides/how-to-check-building-rights/', status: 'live', pr: 'P2', conv: 'בינוני' },
+  { kw: 'מה ההבדל בין קרקע חקלאית לקרקע לבנייה', cluster: 'תכנון', intent: 'מידע', url: '/guides/agricultural-vs-residential-land/', status: 'live', pr: 'P2', conv: 'בינוני' },
   { kw: 'קרקע בהפשרה', cluster: 'השקעה', intent: 'מידע', url: '/guides/rezoning-process/', status: 'live', pr: 'P2', conv: 'בינוני', note: 'להוסיף טבלת שלבים וזמנים', noteEn: 'Add a table of stages and timings' },
-  { kw: 'השקעה בקרקע חקלאית סיכונים', cluster: 'השקעה', intent: 'מידע', url: '/guides/land-investment-red-flags/', status: 'draft', pr: 'P2', conv: 'בינוני' },
-  { kw: 'כמה עולה מגרש', cluster: 'רכישה', intent: 'מידע', url: '/guides/plot-price-components/', status: 'draft', pr: 'P2', conv: 'בינוני' },
-  { kw: 'מכרזי רמ"י מגרשים / בנה ביתך', cluster: 'רכישה', intent: 'מידע', url: '/guides/rmi-tenders-and-private-land/', status: 'draft', pr: 'P2', conv: 'בינוני' },
+  { kw: 'השקעה בקרקע חקלאית סיכונים', cluster: 'השקעה', intent: 'מידע', url: '/guides/land-investment-red-flags/', status: 'live', pr: 'P2', conv: 'בינוני' },
+  { kw: 'כמה עולה מגרש', cluster: 'רכישה', intent: 'מידע', url: '/guides/plot-price-components/', status: 'live', pr: 'P2', conv: 'בינוני' },
+  { kw: 'מכרזי רמ"י מגרשים / בנה ביתך', cluster: 'רכישה', intent: 'מידע', url: '/guides/rmi-tenders-and-private-land/', status: 'live', pr: 'P2', conv: 'בינוני' },
   { kw: 'מס רכישה על קרקע', cluster: 'מיסוי', intent: 'מידע', url: '/tools/purchase-tax-calculator/', status: 'live', pr: 'P2', conv: 'נמוך' },
   { kw: 'היטל השבחה מי משלם', cluster: 'מיסוי', intent: 'מידע', url: '/glossary/betterment-levy/', status: 'live', pr: 'P3', conv: 'נמוך', note: 'הרחבה למדריך מלא', noteEn: 'Expand into a full guide' },
   { kw: 'מגרש במושע', cluster: 'תכנון', intent: 'מידע', url: '', status: 'gap', pr: 'P3', conv: 'נמוך' },
@@ -28,7 +28,7 @@ export const KEYWORDS = [
   { kw: 'נחלה למכירה בשרון', cluster: 'אזורי', intent: 'מסחרי-מקומי', url: '', status: 'gap', pr: 'P3', conv: 'גבוה' },
   { kw: 'מגרשים למכירה בכפר סבא / ברעננה / ברמת השרון', cluster: 'אזורי', intent: 'מסחרי-מקומי', url: '', status: 'gap', pr: 'P2', conv: 'גבוה', note: 'רק אם יש היצע אמיתי בעיר', noteEn: 'Only with real supply in the city' },
   // English
-  { kw: 'land for sale Israel / buy plot Israel', cluster: 'English', intent: 'commercial', url: '/en/services/land-for-sale/', status: 'draft', pr: 'P2', conv: 'בינוני' },
+  { kw: 'land for sale Israel / buy plot Israel', cluster: 'English', intent: 'commercial', url: '/en/services/land-for-sale/', status: 'live', pr: 'P2', conv: 'בינוני' },
   { kw: 'buying land in Israel as a foreigner', cluster: 'English', intent: 'informational', url: '', status: 'gap', pr: 'P3', conv: 'בינוני' },
   // brand
   { kw: 'אפיק הנחל', cluster: 'מותג', intent: 'מותג', url: '/', status: 'live', pr: 'P1', conv: 'גבוה' },
