@@ -1,3 +1,55 @@
+# Afik Hanahal — search engines and AI answer engines are welcome on every public page.
+# A bot that matches a named group ignores the "*" group, so every group repeats the private paths.
+
+# Search engines and AI search / answer engines (index + citations)
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Applebot
+User-agent: DuckDuckBot
+User-agent: OAI-SearchBot
+User-agent: PerplexityBot
+User-agent: Claude-SearchBot
+User-agent: Amzn-SearchBot
+User-agent: meta-webindexer
+User-agent: MistralAI-Index
+User-agent: DuckAssistBot
+# Pages a person asked an AI assistant to open
+User-agent: ChatGPT-User
+User-agent: Perplexity-User
+User-agent: Claude-User
+User-agent: meta-externalfetcher
+User-agent: Amzn-User
+User-agent: MistralAI-User
+# Link previews (WhatsApp / Facebook / Instagram cards for /p/<id>)
+User-agent: facebookexternalhit
+Allow: /
+Disallow: /newproperty
+Disallow: /sell
+Disallow: /seller-form
+Disallow: /admin-panel
+Disallow: /dashboard
+Disallow: /api/
+Disallow: /drafts/
+
+# Model-training crawlers: allowed (public marketing content). Google-Extended also decides whether Gemini may use
+# the pages in its answers, so it stays allowed. To opt out of training only, give GPTBot / ClaudeBot / CCBot /
+# meta-externalagent / Amazonbot / Applebot-Extended their own group with "Disallow: /".
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: Amazonbot
+User-agent: CCBot
+User-agent: Google-Extended
+Allow: /
+Disallow: /newproperty
+Disallow: /sell
+Disallow: /seller-form
+Disallow: /admin-panel
+Disallow: /dashboard
+Disallow: /api/
+Disallow: /drafts/
+
 User-agent: *
 Allow: /
 Disallow: /newproperty
@@ -6,5 +58,6 @@ Disallow: /seller-form
 Disallow: /admin-panel
 Disallow: /dashboard
 Disallow: /api/
+Disallow: /drafts/
 
 Sitemap: https://www.afikhanahal.co.il/sitemap.xml

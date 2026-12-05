@@ -17,6 +17,7 @@ import { GUIDES } from '../content/guides.mjs'
 import { GLOSSARY } from '../content/glossary.mjs'
 import { COMPANY } from '../content/company.mjs'
 import { TOOLS } from '../content/tools.mjs'
+import { DRAFTS } from '../content/drafts.mjs'
 import { validateHome } from '../lib/home-content.js'
 import { SECTION_ROUTES, sectionPath, sitemapEntries, applyRouteHead } from '../lib/site-routes.js'
 import { renderHome } from '../lib/home-page.js'
@@ -46,7 +47,11 @@ const ALL = [
   ...TOOLS.map(p => ({ ...p, type: 'tool' })),
 ]
 const byKey = new Map(ALL.map(p => [`${p.type}:${p.slug}`, p]))
-function ref(type, slug) { const p = byKey.get(`${type}:${slug}`); if (!p) throw new Error(`broken related link ${type}:${slug}`); return p }
+// drafts (content/drafts.mjs) may link to each other while they wait for approval; a published page may not link to a draft
+const draftKey = new Map(DRAFTS.map(p => [`${p.type}:${p.slug}`, p]))
+for (const d of DRAFTS) if (byKey.has(`${d.type}:${d.slug}`)) throw new Error(`draft ${d.type}:${d.slug} is also published — remove it from content/drafts.mjs`)
+let DRAFT_MODE = false
+function ref(type, slug) { const p = byKey.get(`${type}:${slug}`) || (DRAFT_MODE && draftKey.get(`${type}:${slug}`)); if (!p) throw new Error(`broken related link ${type}:${slug}`); return p }
 
 // ── Inline CSS (dark brand theme, mobile-first, both directions) ─────────────
 const CSS = `
@@ -65,6 +70,7 @@ nav.main{display:flex;gap:4px;flex-wrap:wrap}nav.main a{color:var(--muted);text-
 @media(max-width:820px){nav.main{display:none}.topcta .btn-o{display:none}}
 main{padding:36px 0 40px}.crumbs{font-size:13px;color:var(--dim);margin-bottom:18px}.crumbs a{color:var(--muted);text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:6px 0}.crumbs span{margin:0 6px}
 h1{font-size:clamp(28px,4.4vw,44px);line-height:1.2;margin:0 0 14px;font-weight:900;letter-spacing:-.01em}
+.draftnote{background:#3a2a0a;border:1px solid #f5c26b;color:#f5c26b;border-radius:10px;padding:8px 14px;font-weight:700;font-size:15px}
 .lead{font-size:19px;color:var(--cream);background:linear-gradient(135deg,rgba(132,144,216,.14),rgba(130,246,127,.06));border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin:18px 0 26px}
 .lead b{color:var(--green)}.meta{font-size:13px;color:var(--dim);margin-bottom:10px;display:flex;gap:14px;flex-wrap:wrap}
 article h2{font-size:26px;margin:38px 0 12px;font-weight:800;color:var(--cream)}article h3{font-size:20px;margin:26px 0 8px;font-weight:700;color:#d9d5f5}
@@ -235,7 +241,7 @@ function trustBlock(lang) {
 <p style="margin:12px 0 0;font-size:14px;color:var(--muted)"><a href="${pagePath('company', '', lang)}">${esc(u.nav.company)} →</a></p></aside>`
 }
 
-function shell({ lang, page, url, altUrl, crumbs, body, title, description, ogType = 'website', noindex = false, schema }) {
+function shell({ lang, page, url, altUrl, crumbs, body, title, description, ogType = 'website', noindex = false, robots = '', schema }) {
   const u = UI[lang], dir = rtl(lang) ? 'rtl' : 'ltr'
   const NAV_TYPE = { services: 'service', areas: 'area', guides: 'guide', glossary: 'glossary', tools: 'tool', faq: 'faq', company: 'company' }
   const nav = Object.keys(NAV_TYPE).map(k => `<a href="${pagePath(NAV_TYPE[k], '', lang)}"${page.type === NAV_TYPE[k] ? ' aria-current="page"' : ''}>${esc(u.nav[k])}</a>`).join('')
@@ -247,7 +253,7 @@ function shell({ lang, page, url, altUrl, crumbs, body, title, description, ogTy
 <title>${esc(title)}</title>
 <meta name="description" content="${attr(description)}">
 <link rel="canonical" href="${url}">
-${noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">'}
+${robots ? `<meta name="robots" content="${robots}">` : noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">'}
 <link rel="alternate" hreflang="he" href="${lang === 'he' ? url : altUrl}"><link rel="alternate" hreflang="en" href="${lang === 'en' ? url : altUrl}"><link rel="alternate" hreflang="x-default" href="${lang === 'he' ? url : altUrl}">
 <meta property="og:type" content="${ogType}"><meta property="og:title" content="${attr(title)}"><meta property="og:description" content="${attr(description)}"><meta property="og:url" content="${url}"><meta property="og:site_name" content="${attr(SITE.brand[lang])}"><meta property="og:locale" content="${lang === 'en' ? 'en_US' : 'he_IL'}"><meta property="og:image" content="${abs(page.image || SITE.ogImage)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${attr(title)}"><meta name="twitter:description" content="${attr(description)}"><meta name="twitter:image" content="${abs(page.image || SITE.ogImage)}">
@@ -276,13 +282,21 @@ ${body}
 </body></html>`
 }
 
+// The plots page shows the land we market now, from the deploy's /properties.json (written after this script by
+// build-properties.mjs, refreshed on every property change) — drawn in the browser; the link to the listings stays for crawlers.
+function landListingsScript(lang) {
+  const t = lang === 'en' ? { none: 'No plots are listed right now. Leave your details and we will tell you when one comes up.', open: 'Details' } : { none: 'כרגע אין מגרש פנוי בשיווק. השאירו פרטים ונעדכן כשיגיע מגרש שמתאים לכם.', open: 'לפרטים' }
+  return `<script>(function(){var el=document.getElementById('land-now');if(!el)return;fetch('/properties.json').then(function(r){return r.ok?r.json():[]}).then(function(d){var list=(Array.isArray(d)?d:d.properties||[]).filter(function(p){return p&&p.category==='land'&&!/נמכר|הושכר|sold/i.test(p.status||'')});var h='';if(!list.length){h='<p>'+${JSON.stringify(t.none)}+'</p>'}else{h='<div class="grid">'+list.slice(0,12).map(function(p){var e=function(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};return '<a class="card" href="'+'/p/'+e(p.id)+'${lang === 'en' ? '?lang=en' : ''}"><b>'+e(p.title)+'</b><span>'+e(p.location||'')+(p.price?' · '+e(p.price):'')+'</span><small>'+${JSON.stringify(t.open)}+' →</small></a>'}).join('')+'</div>'}el.insertAdjacentHTML('afterbegin',h)}).catch(function(){})})();</script>`
+}
+
 // ── Page builders ────────────────────────────────────────────────────────────
 const written = []
 function write(relPath, html) { const f = path.join(DIST, relPath, 'index.html'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); written.push(relPath) }
 const sitemap = []  // { he: url, en: url, lastmod }
 
-function buildPage(page) {
-  const urls = { he: abs(pagePath(page.type, page.slug, 'he')), en: abs(pagePath(page.type, page.slug, 'en')) }
+function buildPage(page, { draft = false } = {}) {
+  const pre = draft ? '/drafts' : ''
+  const urls = { he: abs(pre + pagePath(page.type, page.slug, 'he')), en: abs(pre + pagePath(page.type, page.slug, 'en')) }
   for (const lang of LANGS) {
     const t = page[lang]; const u = UI[lang]
     const hubName = u.hubs[HUBS[page.type]]?.title || u.nav[HUBS[page.type]]
@@ -290,6 +304,7 @@ function buildPage(page) {
     const updated = page.updated || TODAY
     const body = `<article>
 <div class="meta"><span class="updated">${esc(u.updated)}: ${esc(monthName(updated, lang))}</span>${page.type === 'guide' ? `<span>${esc(lang === 'en' ? 'By' : 'מאת')} ${esc(SITE.brand[lang])}</span>` : ''}</div>
+${draft ? `<p class="draftnote" role="note">${lang === 'en' ? 'Draft for approval — not published, not indexed.' : 'טיוטה לאישור — לא מפורסם ולא נסרק בגוגל.'}</p>` : ''}
 <h1>${esc(t.h1)}</h1>
 <div class="lead"><b>${esc(u.inShort)}:</b> ${inline(t.summary)}</div>
 ${renderBody(t.sections)}
@@ -299,9 +314,12 @@ ${relatedBlock(page, lang)}
 </article>
 ${ctaBlock(page, lang)}
 ${trustBlock(lang)}`
-    const html = shell({ lang, page: { ...page, h1: t.h1 }, url: urls[lang], altUrl: urls[lang === 'he' ? 'en' : 'he'], crumbs, body, title: t.metaTitle || `${t.h1} | ${SITE.brand[lang]}`, description: t.description, ogType: page.type === 'guide' ? 'article' : 'website', schema: graphFor(page, lang, urls[lang], crumbs) })
-    write(pagePath(page.type, page.slug, lang).replace(/\/$/, ''), html)
+    let html = shell({ lang, page: { ...page, h1: t.h1 }, url: urls[lang], altUrl: urls[lang === 'he' ? 'en' : 'he'], crumbs, body: body + (page.listings ? landListingsScript(lang) : ''), title: t.metaTitle || `${t.h1} | ${SITE.brand[lang]}`, description: t.description, ogType: page.type === 'guide' ? 'article' : 'website', schema: graphFor(page, lang, urls[lang], crumbs), robots: draft ? 'noindex, nofollow' : '' })
+    // in a draft, every link to another draft's final address opens that draft's preview
+    if (draft) for (const d of DRAFTS) for (const l of LANGS) { const f = pagePath(d.type, d.slug, l); html = html.split(`href="${f}"`).join(`href="/drafts${f}"`) }
+    write(pre + pagePath(page.type, page.slug, lang).replace(/\/$/, ''), html)
   }
+  if (draft) return
   sitemap.push({ ...urls, lastmod: page.updated || TODAY, priority: page.type === 'service' ? '0.9' : page.type === 'area' ? '0.8' : '0.7' })
 }
 
@@ -359,6 +377,16 @@ for (const p of AREAS) buildPage({ ...p, type: 'area' })
 for (const p of GUIDES) buildPage({ ...p, type: 'guide' })
 for (const p of GLOSSARY) buildPage({ ...p, type: 'glossary' })
 for (const p of TOOLS) buildPage({ ...p, type: 'tool' })
+// drafts: /drafts/<hub>/<slug>/, noindex + nofollow, outside the sitemap / hubs / llms.txt; dist/drafts/index.json lists them
+// for the admin's "SEO וחשיפה" screen (it reads the live file — the content is public anyway, only not indexed)
+DRAFT_MODE = true
+for (const p of DRAFTS) buildPage(p, { draft: true })
+DRAFT_MODE = false
+fs.writeFileSync(path.join(DIST, 'drafts', 'index.json'), JSON.stringify({ at: TODAY, drafts: DRAFTS.map(p => ({
+  type: p.type, slug: p.slug, target: p.target, why: p.why,
+  he: { h1: p.he.h1, description: p.he.description, path: '/drafts' + pagePath(p.type, p.slug, 'he'), final: pagePath(p.type, p.slug, 'he') },
+  en: { h1: p.en.h1, path: '/drafts' + pagePath(p.type, p.slug, 'en'), final: pagePath(p.type, p.slug, 'en') },
+})) }))
 buildHub('service', SERVICES, { cta: 'consult' })
 buildHub('area', AREAS, { cta: 'land' })
 buildHub('guide', GUIDES, { cta: 'consult' })
@@ -394,7 +422,8 @@ for (const r of SECTION_ROUTES) for (const lang of LANGS) {
   const f = path.join(DIST, p, 'index.html'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); sectionPages++
 }
 console.log(`[content] ${sectionPages} section pages (${SECTION_ROUTES.length} sections × ${LANGS.length} languages, the Hebrew home is index.html)`)
-const spa = [...sitemapEntries(TODAY, ORIGIN), { he: ORIGIN + '/accessibility', lastmod: TODAY, priority: '0.2' }]
+// (/accessibility is left out: it is the SPA shell with the homepage's canonical — the SEO agent flagged it; it needs no ranking)
+const spa = [...sitemapEntries(TODAY, ORIGIN)]
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${[...spa, ...sitemap].map(e => LANGS.filter(l => e[l]).map(l => `  <url><loc>${e[l]}</loc><lastmod>${e.lastmod}</lastmod><priority>${e.priority}</priority>${e.en ? `<xhtml:link rel="alternate" hreflang="he" href="${e.he}"/><xhtml:link rel="alternate" hreflang="en" href="${e.en}"/><xhtml:link rel="alternate" hreflang="x-default" href="${e.he}"/>` : ''}</url>`).join('\n')).join('\n')}

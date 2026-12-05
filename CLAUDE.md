@@ -192,6 +192,45 @@ else `src/main.jsx` sets `noindex, follow` and drops the canonical (the visitor 
 purpose — a route list in `vercel.json` would 404 a signing link or an admin address the list forgot. A new SPA route goes into
 `APP_PATHS` and the test. Probe `canon` checks `/no-such-page-xyz/` (`ok` = noindex, no canonical). QA: `canon/qa-404.cjs`.
 
+## SEO agent & AI-search visibility (admin "SEO וחשיפה", `/admin-panel/seo`)
+
+(2026-12-05 — the office: "more exposure and more leads from everyone looking for plots and land in Israel; research and build an agent
+that improves visibility on Google and every AI engine".) Research notes (competitors, queries, crawler rules) were gathered that day;
+the conclusions live in the code below. **Nothing is guessed:** no keyword tool is connected (Supermetrics has no Google Ads account; its
+Search Console link is the Kurkoos site only), so volumes read "לא נמדד" until Search Console is connected here.
+
+| Piece | Where |
+|---|---|
+| Audit rules (pure, tested): `pageFacts()` (title, description, h1s, canonical, robots, hreflang, JSON-LD types, images, words, links, `spa`), `auditPage()` / `auditSite()` → issues P0–P3 with Hebrew + English reason and fix (`RULES`), `robotsAllows()` (the AI search bots in `AI_SEARCH_BOTS` must stay allowed), `siteScore()`, `diffRuns()`, `pageRow()`, `sitemapUrls()` | `lib/seo-audit.js` |
+| The agent (GitHub Actions, daily 03:23 UTC; Sundays = weekly): robots / sitemap / llms, every sitemap page, every internal link it finds (4xx / 5xx and soft 404s — `isAppPath()` + the home canonical), the rules, `POST seo-report`, then IndexNow for new / changed addresses (first run: the whole sitemap); weekly also `seo-ai-check` per question and a `seo-gsc` snapshot. Logs counts only. `SITE=<url>` crawls another copy (QA) | `scripts/seo-agent.mjs`, `.github/workflows/seo-agent.yml` |
+| API `/api/meta/seo-*` (`seo-report` key / admin · `seo-runs` admin · `seo-ai-check` · `seo-gsc`) — `indexNowList()` tested | `lib/seo-server.js` (routed from `api/meta.js`) |
+| Storage: `seo_runs` (kind crawl / ai / gsc; RLS on, service key; pruned to 400 / 2000 / 200; applied 2026-12-05) | `server/seo-migration.sql` |
+| Search Console (Search Analytics, `webmasters.readonly`, the GA4 service account — `signJwt` takes a scope now): totals vs the previous period, land queries (`LAND_RE`), near page one (position 8–20), low CTR, top queries / pages; no access → `{ setup }` with the service account's email | `lib/gsc.js` |
+| AI visibility: Claude (`claude-opus-5-5`, `web_search_20260318`, effort low, `fallbacks: 'default'`) answers each tracked question like an AI assistant; `readAnswer()` records mentioned / cited / the other cited domains. ONE engine — the screen says so. Questions: `app_settings.seo_ai_queries` (editable) else `DEFAULT_AI_QUERIES` | `lib/seo-ai.js` |
+| Keyword map (status live / draft / gap, target page, priority, lead potential) + link and mention opportunities + an outreach draft (never sent without approval) | `src/lib/seoPlan.js` |
+| Lead sources: organic search / AI engines / paid / social / referral / direct from `crm_data.origin` (referrer, utm) and the landing page | `src/lib/seoLeads.js` (tested) |
+| The screen: overview (score, P0–P1, broken links, response time, drafts, score history, fix-first, AI and Google summary), issues by rule, pages table, changes since the last run, Google, AI visibility (+ edit the questions), keywords, content for approval, links, site inquiries | `src/SeoTab.jsx` |
+
+**robots.txt** (`public/robots.txt`, tested in `lib/seo-audit.test.mjs`): search and AI-answer crawlers (Googlebot, Bingbot, Applebot,
+OAI-SearchBot, PerplexityBot, Claude-SearchBot, DuckAssistBot …), user-triggered fetchers (ChatGPT-User, Perplexity-User, Claude-User …)
+and link previews in one group; training crawlers (GPTBot, ClaudeBot, CCBot, Google-Extended …) in their own group, allowed (Google-Extended
+also decides Gemini answers — keep it allowed); **every named group repeats the private Disallow lines** (a named group ignores `*`).
+IndexNow key: `/25588e4fb4230fc5a6c1a9e793bb63d9.txt` (public by design). FAQ rich results stopped showing in Google on 2026-05-07 — the
+FAQPage JSON-LD stays (it describes the visible FAQ), but expect no rich result from it; Google ignores llms.txt (kept for other readers).
+**Content drafts** (`content/drafts.mjs`): pages written for the land demand — plots for sale (the land listings drawn in the browser from
+`/properties.json`), how to check building rights, agricultural vs building land (table), red flags in land-investment offers, ILA tenders vs
+private land, what a plot's price is made of. Built at `/drafts/<hub>/<slug>/` with `noindex, nofollow` (+ the `X-Robots-Tag` header in
+`vercel.json`, + `Disallow: /drafts/`), never in the sitemap, hubs or llms.txt; `dist/drafts/index.json` lists them for the screen. Links between
+drafts use the final addresses and the build points them at the previews. **Publishing one = the office's approval**, then move its object to
+`guides.mjs` / `services.mjs` (drop `draft` / `target` / `why`); the build fails if a slug is both published and a draft, and if a published
+page links to a draft. **Fixed by the first crawl (2026-12-05):** the static first screen's "נכסים" / "לכל הנכסים" buttons were
+`href="[object Object]"` (`${{propsHref}}` in `lib/home-page.js`, test added) and `/accessibility` (the SPA shell with the home canonical)
+left the sitemap. The SPA section pages are not judged by HTML word count or their two h1s (the static layer is `aria-hidden`; `#root`'s
+fallback h1 is what a screen reader gets). 53 long titles / 68 long descriptions stay P3 until Search Console shows their CTR — never rewrite
+ranking titles without that evidence. **Setup left to the office:** Search Console → the property → Users and permissions → add the GA4
+service account's email (Restricted); Bing Webmaster Tools (verify, submit the sitemap); Google Business Profile. QA: the scratchpad's
+`seo/serve-and-crawl.mjs` (the agent against a local build, twice — the diff) and `seo/qa-tab.cjs` (the screen, 1440 + iPhone 13, every view).
+
 ## WhatsApp automations (admin tab "אוטומציות")
 
 Ready-made WhatsApp messages for every lead, sent through Green API (`WA_GREENAPI_INSTANCE` / `WA_GREENAPI_TOKEN` in Vercel):

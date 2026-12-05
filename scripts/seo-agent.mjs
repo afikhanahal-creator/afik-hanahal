@@ -1,0 +1,107 @@
+// The SEO agent (GitHub Actions, .github/workflows/seo-agent.yml — the runner reaches the live site; Vercel functions are too
+// short for a full crawl). Every day: robots.txt, sitemap.xml, llms.txt, every sitemap address (status, time, title,
+// description, h1, canonical, robots, hreflang, JSON-LD, images, words, links), every internal link found on them (a 4xx / 5xx,
+// or a soft 404 — the SPA answering an address it doesn't have), then the rules of lib/seo-audit.js. The run is stored through
+// POST /api/meta/seo-report (key = AUTOMATION_KEY); the server compares it with the run before and answers which addresses are
+// new or changed — those go to IndexNow (Bing, Yandex, Naver, Seznam…; Google doesn't take part). Weekly (MODE=weekly, or on
+// Sundays): also the AI-visibility questions (seo-ai-check, one question per call) and a Search Console snapshot (seo-gsc).
+// The repository is public: the log prints counts and addresses of our own site only.
+import { pageFacts, auditSite, pageRow, sitemapUrls, normUrl } from '../lib/seo-audit.js'
+import { isAppPath } from '../lib/site-routes.js'
+
+const PROD = 'https://www.afikhanahal.co.il'
+// SITE = another copy of the site to crawl (QA against a local build); its pages still name the production addresses
+const ORIGIN = (process.env.SITE || PROD).replace(/\/$/, '')
+const local = u => (ORIGIN === PROD ? u : String(u).replace(PROD, ORIGIN))
+const KEY = process.env.AUTOMATION_KEY || ''
+const MODE = process.env.MODE || (new Date().getUTCDay() === 0 ? 'weekly' : 'daily')
+const INDEXNOW_KEY = process.env.INDEXNOW_KEY || '25588e4fb4230fc5a6c1a9e793bb63d9'   // public by design: /<key>.txt on the site
+const UA = 'Mozilla/5.0 (compatible; AfikSeoAgent/1.0; +https://www.afikhanahal.co.il/)'
+const t0 = Date.now()
+
+async function get(url, { method = 'GET', timeout = 20000 } = {}) {
+  const s = Date.now()
+  try {
+    const r = await fetch(local(url), { method, redirect: 'follow', headers: { 'user-agent': UA, accept: 'text/html,application/xml;q=0.9,*/*;q=0.8' }, signal: AbortSignal.timeout(timeout) })
+    const ms = Date.now() - s
+    const text = method === 'HEAD' ? '' : Buffer.from(await r.arrayBuffer()).toString('utf8')   // decoded once, whole
+    return { status: r.status, finalUrl: ORIGIN === PROD ? r.url : String(r.url).replace(ORIGIN, PROD), ms, text, type: r.headers.get('content-type') || '' }
+  } catch (e) { return { status: 0, error: e.name === 'TimeoutError' ? 'timeout' : e.message, ms: Date.now() - s, text: '' } }
+}
+async function pool(items, n, fn) {
+  const out = new Array(items.length); let i = 0
+  await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k], k) } }))
+  return out
+}
+const pathOf = u => { try { return new URL(u).pathname } catch { return '' } }
+
+// 1. the site's own files
+const [robots, sitemap, llms] = await Promise.all([get(`${ORIGIN}/robots.txt`), get(`${ORIGIN}/sitemap.xml`), get(`${ORIGIN}/llms.txt`)])
+const listed = sitemap.status === 200 ? [...new Set(sitemapUrls(sitemap.text).map(u => normUrl(u)))] : []
+const inSitemap = new Set(listed)
+console.log(`robots ${robots.status} · sitemap ${sitemap.status} (${listed.length} addresses) · llms ${llms.status} · mode ${MODE}`)
+
+// 2. every sitemap address, read whole
+const pages = await pool(listed, 5, async url => {
+  const r = await get(url)
+  const facts = r.status && r.status < 400 && /html/.test(r.type) ? pageFacts(r.text, url, PROD) : null
+  return { url, status: r.status, finalUrl: r.finalUrl || url, ms: r.ms, error: r.error, inSitemap: true, facts }
+})
+
+// 3. the internal links the pages point at that the sitemap doesn't list
+const linkFrom = new Map()
+for (const p of pages) for (const l of p.facts?.links || []) if (!inSitemap.has(l)) linkFrom.set(l, [...(linkFrom.get(l) || []), p.url].slice(0, 5))
+const extra = [...linkFrom.keys()].slice(0, 300)
+const brokenLinks = []
+await pool(extra, 6, async url => {
+  const r = await get(url)
+  const facts = r.status < 400 && /html/.test(r.type) ? pageFacts(r.text, url, PROD) : null
+  // the SPA answers any address with the homepage (status 200): an address it doesn't know is a soft 404
+  const soft = r.status === 200 && facts && pathOf(url) !== '/' && !isAppPath(pathOf(url)) && normUrl(facts.canonical) === `${PROD}/`
+  if (!r.status || r.status >= 400 || soft) brokenLinks.push({ url, status: soft ? 'soft-404' : r.status || r.error, from: linkFrom.get(url) })
+})
+
+// 4. the rules
+const result = auditSite({ pages, robots: robots.status === 200 ? robots.text : '', sitemapOk: sitemap.status === 200 && listed.length > 0, llmsOk: llms.status === 200, brokenLinks })
+const summary = {
+  mode: MODE, score: result.score, counts: result.counts, pages: pages.length, links: extra.length, broken: brokenLinks.length,
+  avgMs: Math.round(pages.reduce((s, p) => s + (p.ms || 0), 0) / Math.max(1, pages.length)), tookMs: Date.now() - t0,
+  robots: robots.status, sitemap: sitemap.status, llms: llms.status,
+}
+console.log(`score ${summary.score} · P0 ${result.counts.P0} · P1 ${result.counts.P1} · P2 ${result.counts.P2} · P3 ${result.counts.P3} · broken links ${brokenLinks.length} · avg ${summary.avgMs} ms`)
+
+// 5. store it; the server answers what changed since the last run
+const api = (action, body, timeout = 60000) => fetch(`${ORIGIN}/api/meta/${action}`, {
+  method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(timeout),
+}).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }), e => ({ status: 0, body: { error: e.message } }))
+
+const saved = await api('seo-report', { kind: 'crawl', summary, pages: pages.map(pageRow), issues: result.issues })
+console.log(`stored: HTTP ${saved.status}${saved.body.error ? ' · ' + saved.body.error : ''} · changes ${saved.body.changes ?? '-'} · new issues ${saved.body.newIssues ?? '-'} · fixed ${saved.body.fixed ?? '-'}`)
+
+// 6. IndexNow: the addresses that are new or changed (the first run sends the whole sitemap once)
+const toPing = (saved.body.indexNow || []).filter(u => u.startsWith(PROD)).slice(0, 1000)
+if (toPing.length && ORIGIN === PROD) {
+  const r = await fetch('https://api.indexnow.org/indexnow', {
+    method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' },
+    body: JSON.stringify({ host: new URL(PROD).host, key: INDEXNOW_KEY, keyLocation: `${PROD}/${INDEXNOW_KEY}.txt`, urlList: toPing }),
+    signal: AbortSignal.timeout(20000),
+  }).catch(e => ({ status: 0, statusText: e.message }))
+  console.log(`IndexNow: ${toPing.length} addresses → HTTP ${r.status}`)
+}
+
+// 7. weekly: what AI answer engines say (one question per call — each one is a web search) + a Search Console snapshot
+if (MODE === 'weekly') {
+  const q = await api('seo-ai-check', { list: true })
+  const ids = (q.body.questions || []).map(x => x.id)
+  let seen = 0, cited = 0
+  for (const id of ids) {
+    const r = await api('seo-ai-check', { id }, 70000)
+    if (r.body.mentioned) seen++
+    if (r.body.cited) cited++
+    if (r.status !== 200) console.log(`AI check ${id}: HTTP ${r.status} ${r.body.error || ''}`)
+  }
+  console.log(`AI visibility: ${ids.length} questions · mentioned ${seen} · our site cited ${cited}`)
+  const g = await api('seo-gsc', { snapshot: true })
+  console.log(`Search Console: HTTP ${g.status}${g.body.setup ? ' · not connected yet' : ''}${g.body.error ? ' · ' + g.body.error : ''}`)
+}
+if (saved.status !== 200) process.exit(1)
