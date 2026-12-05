@@ -1,3 +1,4 @@
+import { BIcon, Glyph, IconText, BrandEmpty } from './brandIcons.jsx'
 import { adminToken } from './adminAuth.js'
 // MetaKanban.jsx — Pipeline / Table view for Meta Lead Center
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
@@ -39,11 +40,11 @@ const T = {
 
 const DEFAULT_STAGES = [
   { id: 'new',          label: 'Intake',                   color: '#1877F2' },
-  { id: 'contacted',    label: 'רציניים',                  color: '#F59E0B' },
-  { id: 'scheduled',    label: 'פחות רציניים (דיברנו)',    color: '#8B5CF6' },
+  { id: 'contacted',    label: 'רציניים',                  color: '#B98128' },
+  { id: 'scheduled',    label: 'פחות רציניים (דיברנו)',    color: '#6E63B5' },
   { id: 'follow_up',    label: 'לא ענו/לדבר בהמשך',       color: '#6B7280' },
-  { id: 'qualified',    label: 'Qualified',                color: '#22C55E' },
-  { id: 'saved_to_crm', label: 'Converted',                color: '#06B6D4' },
+  { id: 'qualified',    label: 'Qualified',                color: '#2F8A5F' },
+  { id: 'saved_to_crm', label: 'Converted',                color: '#3E8E9C' },
 ]
 
 const STAGE_DESC = {
@@ -61,7 +62,7 @@ function initials(name) {
   const p = name.trim().split(/\s+/)
   return p.length >= 2 ? (p[0][0] + p[1][0]).toUpperCase() : name.slice(0, 2).toUpperCase()
 }
-const AV = ['#1877F2','#E05252','#22C55E','#F59E0B','#8B5CF6','#EC4899','#06B6D4','#F97316']
+const AV = ['#1877F2','#B4453F','#2F8A5F','#B98128','#6E63B5','#B0567F','#3E8E9C','#B8693A']
 const avatarBg = n => AV[(n?.charCodeAt(0) || 65) % AV.length]
 
 function fmtPhone(p) {
@@ -83,11 +84,11 @@ function timeAgo(str) {
 function MenuItem({ icon, label, onClick, danger, sub }) {
   return (
     <button onClick={onClick}
-      style={{ width: '100%', padding: sub ? '6px 12px 6px 24px' : '8px 12px', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'right', fontSize: sub ? 12 : 13, color: danger ? '#E05252' : T.text, display: 'flex', alignItems: 'center', gap: 8, direction: 'rtl' }}
-      onMouseEnter={e => { e.currentTarget.style.background = danger ? 'rgba(224,82,82,.12)' : T.surfHov }}
+      style={{ width: '100%', padding: sub ? '6px 12px 6px 24px' : '8px 12px', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'right', fontSize: sub ? 12 : 13, color: danger ? '#B4453F' : T.text, display: 'flex', alignItems: 'center', gap: 8, direction: 'rtl' }}
+      onMouseEnter={e => { e.currentTarget.style.background = danger ? 'rgba(180,69,63,.12)' : T.surfHov }}
       onMouseLeave={e => { e.currentTarget.style.background = 'none' }}
     >
-      {icon && <span style={{ fontSize: 13 }}>{icon}</span>}
+      {icon && <Glyph icon={icon} size={15}/>}
       <span style={{ flex: 1 }}>{label}</span>
     </button>
   )
@@ -568,7 +569,7 @@ function LeadDrawer({ lead, stages, onClose, onMoveStage, onDelete }) {
             { label: 'Received', value: lead.created_at ? new Date(lead.created_at).toLocaleString('he-IL') : '—', icon: '🕐' },
           ].map(row => (
             <div key={row.label} style={{ display: 'flex', gap: 10, marginBottom: 14, paddingBottom: 14, borderBottom: `1px solid ${T.divider}` }}>
-              <span style={{ fontSize: 14, flexShrink: 0, marginTop: 2 }}>{row.icon}</span>
+              <span style={{ flexShrink: 0, marginTop: 2, color: T.sub }}><Glyph icon={row.icon} size={16}/></span>
               <div>
                 <div style={{ fontSize: 10, color: T.dim, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: 2 }}>{row.label}</div>
                 <div style={{ fontSize: 13, color: T.text, direction: 'rtl' }}>{row.value}</div>
@@ -598,14 +599,14 @@ function LeadDrawer({ lead, stages, onClose, onMoveStage, onDelete }) {
           {lead.phone && (
             <a href={`https://wa.me/${lead.phone}`} target="_blank" rel="noopener noreferrer"
               style={{ flex: 1, padding: '8px 12px', background: '#25D366', border: 'none', borderRadius: 7, color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer', textDecoration: 'none', textAlign: 'center', display: 'block' }}>
-              💬 WhatsApp
+              <IconText text="💬 WhatsApp" size={15}/>
             </a>
           )}
           <button onClick={() => onDelete(lead)}
-            style={{ padding: '8px 14px', border: `1px solid ${T.border}`, borderRadius: 7, background: T.surf, color: '#E05252', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = '#E05252'; e.currentTarget.style.background = 'rgba(224,82,82,.12)' }}
+            style={{ padding: '8px 14px', border: `1px solid ${T.border}`, borderRadius: 7, background: T.surf, color: '#B4453F', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
+            onMouseEnter={e => { e.currentTarget.style.borderColor = '#B4453F'; e.currentTarget.style.background = 'rgba(180,69,63,.12)' }}
             onMouseLeave={e => { e.currentTarget.style.borderColor = T.border; e.currentTarget.style.background = T.surf }}
-          >🗑 Delete</button>
+          ><IconText text="🗑 Delete" size={15}/></button>
         </div>
       </div>
     </>
@@ -794,7 +795,7 @@ export default function MetaKanban({ leads: propLeads = [], onUpdateLead, onDele
   const addStage = () => {
     if (!newStageName.trim()) return
     const id = 'custom_' + Date.now()
-    const COLORS = ['#8B5CF6','#EC4899','#F97316','#14B8A6','#84CC16','#EF4444']
+    const COLORS = ['#6E63B5','#B0567F','#B8693A','#14B8A6','#84CC16','#B9463F']
     setStages(prev => [...prev, { id, label: newStageName.trim(), color: COLORS[prev.length % COLORS.length] }])
     setLeadsByStage(prev => ({ ...prev, [id]: [] }))
     setNewStageName('')
@@ -849,7 +850,7 @@ export default function MetaKanban({ leads: propLeads = [], onUpdateLead, onDele
           {[{ id: 'pipeline', icon: '⠿', label: 'Pipeline view' }, { id: 'table', icon: '≡', label: 'Table view' }].map(v => (
             <button key={v.id} onClick={() => setViewMode(v.id)}
               style={{ padding: '5px 11px', border: 'none', borderRadius: 6, background: viewMode === v.id ? T.card : 'transparent', color: viewMode === v.id ? T.accent : T.sub, fontSize: 12, fontWeight: viewMode === v.id ? 700 : 500, cursor: 'pointer', boxShadow: viewMode === v.id ? '0 1px 6px rgba(0,0,0,.35)' : 'none', transition: 'all .15s', display: 'flex', alignItems: 'center', gap: 4 }}>
-              <span style={{ fontSize: 13 }}>{v.icon}</span><span>{v.label}</span>
+              <BIcon name={v.id === 'table' ? 'table' : 'layout'} size={14}/><span>{v.label}</span>
             </button>
           ))}
         </div>
@@ -869,8 +870,8 @@ export default function MetaKanban({ leads: propLeads = [], onUpdateLead, onDele
         </button>
         {bulkMode && selectedCards.size > 0 && (
           <button onClick={() => { selectedCards.forEach(id => { const l = allLeads.find(x => x.id === id); if (l) handleDeleteLead(l) }); setSelectedCards(new Set()); setBulkMode(false) }}
-            style={{ padding: '5px 11px', border: '1px solid #E05252', borderRadius: 7, background: 'rgba(224,82,82,.12)', color: '#E05252', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-            🗑 Delete selected ({selectedCards.size})
+            style={{ padding: '5px 11px', border: '1px solid #B4453F', borderRadius: 7, background: 'rgba(180,69,63,.12)', color: '#B4453F', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
+            <IconText text={`🗑 Delete selected (${selectedCards.size})`} size={15}/>
           </button>
         )}
         <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="+ חיפוש לידים..."
@@ -894,9 +895,9 @@ export default function MetaKanban({ leads: propLeads = [], onUpdateLead, onDele
       {/* STATS BAR */}
       <div style={{ padding: '8px 16px', borderBottom: `1px solid ${T.border}`, display: 'flex', gap: 6, flexShrink: 0, background: T.bg, alignItems: 'center', flexWrap: 'wrap' }}>
         {[
-          { label: 'Intake', val: stats.intake, sub: 'this week', color: '#22C55E', icon: '↑' },
+          { label: 'Intake', val: stats.intake, sub: 'this week', color: '#2F8A5F', icon: '↑' },
           { label: 'Converted', val: stats.converted, sub: 'total', color: T.accent, icon: '✓' },
-          { label: 'Rate', val: `${stats.rate}%`, sub: 'conversion', color: stats.rate >= 10 ? '#22C55E' : '#F97316', icon: '%' },
+          { label: 'Rate', val: `${stats.rate}%`, sub: 'conversion', color: stats.rate >= 10 ? '#2F8A5F' : '#B8693A', icon: '%' },
         ].map(s => (
           <div key={s.label} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(255,255,255,.04)', border: `1px solid ${T.borderL}`, borderRadius: 8, padding: '4px 10px' }}>
             <span style={{ fontSize: 16, fontWeight: 800, color: s.color, lineHeight: 1 }}>{s.val}</span>

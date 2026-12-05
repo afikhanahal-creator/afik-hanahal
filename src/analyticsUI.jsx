@@ -60,12 +60,12 @@ export const InfoIcon = () => (
 )
 
 export const AN_CSS = `
-.an{--an-accent:#2a78d6;--an-accent-2:#eb6834;--an-good:#1d7f45;--an-bad:#c0392b;--an-warn:#9a5b00;
+.an{--an-accent:#2a78d6;--an-accent-2:#eb6834;--an-good:#1d7f45;--an-bad:#9E3A33;--an-warn:#9a5b00;
   --an-line:var(--au-line,rgba(28,36,90,.1));--an-line-2:var(--au-line2,rgba(28,36,90,.18));--an-muted:var(--au-text3,#6b7480);--an-ink-2:var(--au-text2,#3a3f55);--an-ink:var(--au-text,#16202e);
   --an-surface:var(--au-s2,#fff);--an-surface-2:rgba(var(--ov,0,0,0),.035);--an-empty:rgba(var(--ov,0,0,0),.06);--an-tip-bg:#1d1d1f;--an-tip-ink:#f5f5f7;--an-seg-on:#fff;
   --an-r:12px;
   display:flex;flex-direction:column;gap:14px;width:100%;min-width:0;font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums;color:var(--an-ink);-webkit-font-smoothing:antialiased}
-html[data-admin-theme="dark"] .an{--an-accent:#3987e5;--an-accent-2:#d95926;--an-good:#4ade80;--an-bad:#f08a8a;--an-warn:#f5c26b;--an-tip-bg:#2c2c2e;--an-tip-ink:#f5f5f7;--an-seg-on:rgba(255,255,255,.12)}
+html[data-admin-theme="dark"] .an{--an-accent:#3987e5;--an-accent-2:#d95926;--an-good:#74C69A;--an-bad:#E3958F;--an-warn:#E3B566;--an-tip-bg:#2c2c2e;--an-tip-ink:#f5f5f7;--an-seg-on:rgba(255,255,255,.12)}
 .an *{box-sizing:border-box}
 .an h3,.an h4{font-weight:600;letter-spacing:-.005em}
 .an-skeleton{padding:3rem 1rem;text-align:center;color:var(--an-muted);border:1px dashed var(--an-line-2);border-radius:var(--an-r);background:var(--an-surface)}

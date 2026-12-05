@@ -1,3 +1,4 @@
+import { BIcon, Glyph, IconText } from './brandIcons.jsx'
 import { adminToken } from './adminAuth.js'
 // ─── ADMIN: property intake ("נכסים שנקלטו") ─────────────────────────────────
 // Every property that came in through /newproperty. Completely separate from
@@ -9,14 +10,15 @@ import { adminToken } from './adminAuth.js'
 // "פרסם באתר" builds a property for the existing property generator (server
 // side) and it appears on the live site; "הסר מהאתר" hides it without deleting.
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
-import { FaWhatsapp, FaPhone, FaEnvelope, FaTrash, FaSearch, FaCopy, FaDownload, FaFileAlt, FaVideo, FaSyncAlt, FaExternalLinkAlt, FaCheck, FaGlobe, FaEyeSlash, FaLink, FaShieldAlt, FaHistory, FaImage, FaBullhorn, FaBalanceScale, FaMoneyBill, FaInfoCircle, FaSave, FaPlus, FaTimes, FaExclamationTriangle, FaUserPlus, FaMobileAlt, FaDesktop, FaBell, FaRoute } from 'react-icons/fa'
+import { FaWhatsapp, FaBalanceScale, FaMoneyBill, FaMobileAlt } from 'react-icons/fa'
+import { FaPhone, FaEnvelope, FaTrash, FaSearch, FaCopy, FaDownload, FaFileAlt, FaVideo, FaSyncAlt, FaExternalLinkAlt, FaCheck, FaGlobe, FaEyeSlash, FaLink, FaShieldAlt, FaHistory, FaImage, FaBullhorn, FaInfoCircle, FaSave, FaPlus, FaTimes, FaExclamationTriangle, FaUserPlus, FaDesktop, FaBell, FaRoute } from './brandIconAdapters.jsx'
 import SmartVoiceInput from './SmartVoiceInput.jsx'
 import { buildSummary, headline, PROPERTY_TYPE_LABEL, DOC_TAG_LABEL, fmtNum, INTAKE_STATUSES, marketingTexts, AI_CHANNELS, AI_TONES, AI_SYSTEM, aiBrief, yad2Fields } from './sellerFormSchema.js'
 
 const API = '/api/seller-form'
 const H = { Authorization: `Bearer ${adminToken()}` }
 export const SELLER_STATUSES = INTAKE_STATUSES
-const BACKUP_STATUS = { v: 'backup', l: 'גיבוי · לא בסופאבייס', color: '#F5A623' }
+const BACKUP_STATUS = { v: 'backup', l: 'גיבוי · לא בסופאבייס', color: '#C08A2E' }
 const statusOf = v => v === 'backup' ? BACKUP_STATUS : (INTAKE_STATUSES.find(s => s.v === v) || INTAKE_STATUSES[1])
 const KIND_LABEL = { photos: 'תמונות', videos: 'סרטונים', plan: 'תוכנית', docs: 'מסמכים' }
 const fmtDate = iso => { if (!iso) return ''; try { return new Date(iso).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) } catch { return '' } }
@@ -33,12 +35,12 @@ const AI_MODEL = 'claude-opus-5'
 
 // ── Journey (funnel) labels: where a person is between "got the link" and "sent the form" ──
 const STAGES = [
-  { v: 'invited',     l: 'הוזמנו ולא פתחו',   color: '#9A9AA8' },
-  { v: 'opened',      l: 'פתחו ולא התחילו',   color: '#F5A623' },
-  { v: 'started',     l: 'התחילו',            color: '#60D4F7' },
-  { v: 'in_progress', l: 'באמצע',             color: '#8490D8' },
-  { v: 'review',      l: 'הגיעו לסיכום',      color: '#C084FC' },
-  { v: 'submitted',   l: 'שלחו',              color: '#22C55E' },
+  { v: 'invited',     l: 'הוזמנו ולא פתחו',   color: '#8E8A80' },
+  { v: 'opened',      l: 'פתחו ולא התחילו',   color: '#C08A2E' },
+  { v: 'started',     l: 'התחילו',            color: '#4C8FAE' },
+  { v: 'in_progress', l: 'באמצע',             color: '#7C87D6' },
+  { v: 'review',      l: 'הגיעו לסיכום',      color: '#9C83C6' },
+  { v: 'submitted',   l: 'שלחו',              color: '#2F8A5F' },
 ]
 const stageOf = v => STAGES.find(x => x.v === v) || STAGES[2]
 const relTime = iso => {
@@ -63,7 +65,7 @@ function JourneyLine({ j, compact }) {
     <div style={{ marginTop: compact ? 7 : 0 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 11, marginBottom: 4 }}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: st.color, fontWeight: 700 }}>
-          <span style={{ width: 7, height: 7, borderRadius: '50%', background: st.color, display: 'inline-block' }}/>{st.l}{j.stalled && j.stage !== 'submitted' ? <span style={{ color: '#E05252', fontWeight: 700 }}> · נעצרו</span> : ''}
+          <span style={{ width: 7, height: 7, borderRadius: '50%', background: st.color, display: 'inline-block' }}/>{st.l}{j.stalled && j.stage !== 'submitted' ? <span style={{ color: '#B4453F', fontWeight: 700 }}> · נעצרו</span> : ''}
         </span>
         <span style={{ color: 'rgba(var(--ink),.5)', whiteSpace: 'nowrap' }}>{j.progress_pct}% {j.total_steps ? `· שלב ${Math.min(j.total_steps, (j.step_index || 0) + 1)} מתוך ${j.total_steps}` : ''}</span>
       </div>
@@ -115,9 +117,9 @@ function AiStudio({ detail, ov, setOv, onSave, saving, copyText, say, styles }) 
   const wa = `https://wa.me/?text=${encodeURIComponent(text)}`
   const ch = AI_CHANNELS.find(c => c.v === channel)
   return (
-    <div style={{ ...card, padding: '14px 16px', marginBottom: 10, borderColor: 'rgba(var(--brand-rgb),.45)', background: 'linear-gradient(135deg, rgba(63,78,176,.12), rgba(var(--ov),.02))' }}>
+    <div style={{ ...card, padding: '14px 16px', marginBottom: 10, borderColor: 'rgba(var(--brand-rgb),.45)', background: 'linear-gradient(135deg, rgba(47,58,143,.12), rgba(var(--ov),.02))' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
-        <h3 style={{ fontSize: 12, letterSpacing: '.12em', color: purple, margin: 0, fontWeight: 700 }}>✨ סטודיו AI לשיווק</h3>
+        <h3 style={{ fontSize: 12, letterSpacing: '.12em', color: purple, margin: 0, fontWeight: 700 }}><IconText text="✨ סטודיו AI לשיווק" size={14} gap={6}/></h3>
         <span style={{ fontSize: 11.5, color: 'rgba(var(--ink),.55)' }}>הטקסט נבנה מהגרסה הציבורית של התיק בלבד — נתונים פנימיים לא נחשפים</span>
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
@@ -126,9 +128,9 @@ function AiStudio({ detail, ov, setOv, onSave, saving, copyText, say, styles }) 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginBottom: 10 }}>
         <span style={{ fontSize: 11.5, color: 'rgba(var(--ink),.55)' }}>טון:</span>
         {AI_TONES.map(t => <button key={t.v} onClick={() => setTone(t.v)} title={t.hint} style={{ ...btn(), opacity: t.v === tone ? 1 : .55, borderColor: t.v === tone ? purple : undefined }}>{t.l}</button>)}
-        <button onClick={generate} disabled={busy} style={{ ...btn(), marginInlineStart: 'auto', background: '#22C55E', borderColor: '#22C55E', color: '#0B1F12', fontWeight: 800 }}>{busy ? '✨ כותב…' : text ? '✨ ניסוח מחדש' : `✨ צור ${ch.l}`}</button>
+        <button onClick={generate} disabled={busy} style={{ ...btn(), marginInlineStart: 'auto', background: '#2F8A5F', borderColor: '#2F8A5F', color: '#0B1F12', fontWeight: 800 }}><IconText text={busy ? '✨ כותב…' : text ? '✨ ניסוח מחדש' : `✨ צור ${ch.l}`} size={14} gap={6}/></button>
       </div>
-      {err && <div style={{ color: '#F87171', fontSize: 12.5, marginBottom: 8 }}>{err}</div>}
+      {err && <div style={{ color: '#D98580', fontSize: 12.5, marginBottom: 8 }}>{err}</div>}
       <textarea value={text} onChange={e => setText(e.target.value)} rows={ch.v === 'website' ? 9 : 7} placeholder={`לחצו "צור ${ch.l}" — ואפשר לערוך את התוצאה כאן לפני השמירה`} dir="rtl"
         style={{ width: '100%', boxSizing: 'border-box', background: 'var(--au-input)', color: 'var(--au-text)', border: '1px solid rgba(var(--brand-rgb),.25)', borderRadius: 10, padding: '10px 12px', fontFamily: 'inherit', fontSize: 13.5, lineHeight: 1.7, resize: 'vertical' }}/>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
@@ -173,22 +175,22 @@ function VideoCard({ detail, copyText, say, styles }) {
     ['לחצו "Video Overview" והדביקו את ההנחיות', 'בחלון של Video Overview לחצו על "Customize" והדביקו. הסרטון יופק בעברית תוך כמה דקות.', copyBrief, 'העתק הנחיות לסרטון'],
   ]
   return (
-    <div style={{ ...card, padding: '14px 16px', marginBottom: 10, borderColor: 'rgba(96,212,247,.35)' }}>
+    <div style={{ ...card, padding: '14px 16px', marginBottom: 10, borderColor: 'rgba(76,143,174,.35)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, gap: 8, flexWrap: 'wrap' }}>
-        <h3 style={{ fontSize: 12, letterSpacing: '.12em', color: '#60D4F7', margin: 0, fontWeight: 700 }}>🎬 סרטון סיכום בעברית — Google NotebookLM</h3>
+        <h3 style={{ fontSize: 12, letterSpacing: '.12em', color: '#4C8FAE', margin: 0, fontWeight: 700 }}><IconText text="🎬 סרטון סיכום בעברית — Google NotebookLM" size={14} gap={6}/></h3>
         <button onClick={copyScript} disabled={busy} style={btn()} title="תסריט קריינות מוכן, אם תרצו להקליט בעצמכם או להשתמש בכלי אחר"><FaCopy size={11}/> העתק תסריט קריינות</button>
       </div>
-      <div style={{ fontSize: 11.5, color: 'rgba(232,228,216,.55)', marginBottom: 10 }}>שלושה צעדים. הכל נבנה אוטומטית משני דפי הסיכום של הנכס; NotebookLM עושה את הקריינות והעריכה.</div>
+      <div style={{ fontSize: 11.5, color: 'rgba(236,232,222,.55)', marginBottom: 10 }}>שלושה צעדים. הכל נבנה אוטומטית משני דפי הסיכום של הנכס; NotebookLM עושה את הקריינות והעריכה.</div>
       <div style={{ display: 'grid', gap: 8 }}>
         {steps.map(([t, sub, fn, label], i) => (
-          <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'rgba(255,255,255,.03)', border: `1px solid ${step > i ? 'rgba(34,197,94,.4)' : 'rgba(132,144,216,.14)'}`, borderRadius: 10, padding: '9px 12px', flexWrap: 'wrap' }}>
-            <span style={{ width: 24, height: 24, borderRadius: '50%', background: step > i ? '#22C55E' : 'rgba(96,212,247,.18)', color: step > i ? '#0B0B0F' : '#60D4F7', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 800, flexShrink: 0 }}>{step > i ? '✓' : i + 1}</span>
-            <div style={{ flex: 1, minWidth: 180 }}><div style={{ fontSize: 13, fontWeight: 700 }}>{t}</div><div style={{ fontSize: 11.5, color: 'rgba(232,228,216,.55)' }}>{sub}</div></div>
-            <button onClick={fn} disabled={busy} style={btn({ background: 'rgba(96,212,247,.12)', borderColor: 'rgba(96,212,247,.4)', color: '#60D4F7' })}>{i === 1 ? <FaExternalLinkAlt size={10}/> : i === 0 ? <FaDownload size={10}/> : <FaCopy size={10}/>} {label}</button>
+          <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'rgba(255,255,255,.03)', border: `1px solid ${step > i ? 'rgba(47,138,95,.4)' : 'rgba(124,135,214,.14)'}`, borderRadius: 10, padding: '9px 12px', flexWrap: 'wrap' }}>
+            <span style={{ width: 24, height: 24, borderRadius: '50%', background: step > i ? '#2F8A5F' : 'rgba(76,143,174,.18)', color: step > i ? '#0B0B0F' : '#4C8FAE', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 800, flexShrink: 0 }}>{step > i ? '✓' : i + 1}</span>
+            <div style={{ flex: 1, minWidth: 180 }}><div style={{ fontSize: 13, fontWeight: 700 }}>{t}</div><div style={{ fontSize: 11.5, color: 'rgba(236,232,222,.55)' }}>{sub}</div></div>
+            <button onClick={fn} disabled={busy} style={btn({ background: 'rgba(76,143,174,.12)', borderColor: 'rgba(76,143,174,.4)', color: '#4C8FAE' })}>{i === 1 ? <FaExternalLinkAlt size={10}/> : i === 0 ? <FaDownload size={10}/> : <FaCopy size={10}/>} {label}</button>
           </div>
         ))}
       </div>
-      <div style={{ fontSize: 11, color: 'rgba(232,228,216,.45)', marginTop: 8 }}>הסרטון המוכן יורד מ-NotebookLM כקובץ MP4. אפשר להעלות אותו ללשונית "מדיה" של הנכס, לשלוח ללקוח בוואטסאפ או לפרסם ברשתות.</div>
+      <div style={{ fontSize: 11, color: 'rgba(236,232,222,.45)', marginTop: 8 }}>הסרטון המוכן יורד מ-NotebookLM כקובץ MP4. אפשר להעלות אותו ללשונית "מדיה" של הנכס, לשלוח ללקוח בוואטסאפ או לפרסם ברשתות.</div>
     </div>
   )
 }
@@ -198,9 +200,9 @@ function Yad2Card({ detail, ov, copyText, styles }) {
   const rows = yad2Fields(detail.answers || {}, ov)
   const all = rows.map(r => `${r.k}: ${r.v}`).join('\n')
   return (
-    <div style={{ ...card, padding: '14px 16px', marginBottom: 10, borderColor: 'rgba(255,140,0,.35)' }}>
+    <div style={{ ...card, padding: '14px 16px', marginBottom: 10, borderColor: 'rgba(191,115,48,.35)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 8, flexWrap: 'wrap' }}>
-        <h3 style={{ fontSize: 12, letterSpacing: '.12em', color: '#FF8C00', margin: 0, fontWeight: 700 }}>🏷️ פרסום ביד2 — השדות מוכנים להעתקה</h3>
+        <h3 style={{ fontSize: 12, letterSpacing: '.12em', color: '#BF7330', margin: 0, fontWeight: 700 }}><IconText text="🏷️ פרסום ביד2 — השדות מוכנים להעתקה" size={14} gap={6}/></h3>
         <div style={{ display: 'flex', gap: 6 }}>
           <button onClick={() => copyText(all)} style={btn()}><FaCopy size={11}/> העתק הכל</button>
           <a href="https://www.yad2.co.il/realestate/publish" target="_blank" rel="noreferrer" style={{ ...btn(), textDecoration: 'none' }}><FaExternalLinkAlt size={10}/> פתיחת יד2</a>
@@ -443,7 +445,7 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
     return { total: recent.length, invited: has(r => j(r).invited_at), opened: has(r => j(r).opened_at || j(r).started_at || r.submitted_at), started: has(r => j(r).started_at || (j(r).answered > 0) || r.submitted_at), review: has(r => j(r).review_at || r.submitted_at), submitted: has(r => r.submitted_at) }
   }, [rows])
 
-  const purple = C?.purple || '#8490D8'
+  const purple = C?.purple || '#7C87D6'
   const card = { background: 'rgba(var(--ov),.03)', border: '1px solid rgba(var(--brand-rgb),.14)', borderRadius: 12 }
   const btn = (extra = {}) => ({ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 12px', borderRadius: 8, border: '1px solid rgba(var(--brand-rgb),.3)', background: 'rgba(var(--brand-rgb),.1)', color: purple, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', textDecoration: 'none', ...extra })
   const input = { width: '100%', padding: '9px 11px', borderRadius: 8, border: '1px solid rgba(var(--brand-rgb),.2)', background: 'rgba(var(--ov),.04)', color: 'var(--au-text)', fontFamily: 'inherit', fontSize: 13 }
@@ -490,7 +492,7 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
             <div style={{ padding: '6px 8px', fontSize: 11, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.tag ? DOC_TAG_LABEL(f.tag, 'he') : f.name}</div>
             <div style={{ padding: '0 8px 6px', fontSize: 10, color: 'rgba(var(--ink),.45)', display: 'flex', justifyContent: 'space-between' }}><span>{f.size ? `${Math.round(f.size / 1024)}KB` : ''}</span><FaExternalLinkAlt size={9}/></div>
           </a>
-          <button onClick={() => deleteFile(f)} disabled={!!fileBusy} title="מחיקת הקובץ" style={{ position: 'absolute', top: 6, left: 6, width: 24, height: 24, borderRadius: 6, border: 0, background: 'rgba(224,82,82,.85)', color: '#fff', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><FaTimes size={10}/></button>
+          <button onClick={() => deleteFile(f)} disabled={!!fileBusy} title="מחיקת הקובץ" style={{ position: 'absolute', top: 6, left: 6, width: 24, height: 24, borderRadius: 6, border: 0, background: 'rgba(180,69,63,.85)', color: '#fff', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><FaTimes size={10}/></button>
         </div>
       ))}
     </div>
@@ -510,7 +512,7 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <div style={{ fontSize: 17, fontWeight: 700 }}>נכסים שנקלטו <span style={{ fontSize: 12, color: purple, fontWeight: 600 }}>{rows.filter(r => r.status !== 'draft').length}</span></div>
-            <div style={{ fontSize: 11.5, color: 'rgba(var(--ink),.5)' }}>נכסים מהטופס <a href="/newproperty" target="_blank" rel="noreferrer" style={{ color: purple }}>/newproperty</a> · נפרד מהלידים · <span title={backupInfo.enabled ? 'טפסים שמגיעים כשסופאבייס לא זמין נשמרים ב-Vercel Blob ונשלחים במייל ובוואטסאפ' : 'להפעלת מאגר גיבוי: Vercel → Storage → Create → Blob'} style={{ color: backupInfo.enabled ? '#22C55E' : '#F5A623' }}>{backupInfo.enabled ? 'גיבוי פעיל ✓' : 'ללא מאגר גיבוי'}</span> · <a href={backupInfo.archive?.url || 'https://github.com/afikhanahal-creator/afik-hanahal-records'} target="_blank" rel="noreferrer" title={backupInfo.archive?.enabled ? 'כל טופס נשמר גם כקובץ במאגר GitHub פרטי של המשרד' : 'להפעלת הארכיון: צרו מאגר פרטי afik-hanahal-records והוסיפו GITHUB_ARCHIVE_TOKEN ב-Vercel'} style={{ color: backupInfo.archive?.enabled ? '#22C55E' : '#F5A623' }}>{backupInfo.archive?.enabled ? 'ארכיון GitHub פעיל ✓' : 'ארכיון GitHub לא מוגדר'}</a></div>
+            <div style={{ fontSize: 11.5, color: 'rgba(var(--ink),.5)' }}>נכסים מהטופס <a href="/newproperty" target="_blank" rel="noreferrer" style={{ color: purple }}>/newproperty</a> · נפרד מהלידים · <span title={backupInfo.enabled ? 'טפסים שמגיעים כשסופאבייס לא זמין נשמרים ב-Vercel Blob ונשלחים במייל ובוואטסאפ' : 'להפעלת מאגר גיבוי: Vercel → Storage → Create → Blob'} style={{ color: backupInfo.enabled ? '#2F8A5F' : '#C08A2E' }}>{backupInfo.enabled ? 'גיבוי פעיל ✓' : 'ללא מאגר גיבוי'}</span> · <a href={backupInfo.archive?.url || 'https://github.com/afikhanahal-creator/afik-hanahal-records'} target="_blank" rel="noreferrer" title={backupInfo.archive?.enabled ? 'כל טופס נשמר גם כקובץ במאגר GitHub פרטי של המשרד' : 'להפעלת הארכיון: צרו מאגר פרטי afik-hanahal-records והוסיפו GITHUB_ARCHIVE_TOKEN ב-Vercel'} style={{ color: backupInfo.archive?.enabled ? '#2F8A5F' : '#C08A2E' }}>{backupInfo.archive?.enabled ? 'ארכיון GitHub פעיל ✓' : 'ארכיון GitHub לא מוגדר'}</a></div>
           </div>
           <div style={{ display: 'flex', gap: 6 }}>
             <button onClick={() => { setInviteOpen(o => !o); setInviteResult(null) }} title="קישור אישי ללקוח: רואים אם פתח, התחיל ואיפה עצר" style={btn(inviteOpen ? { background: 'rgba(var(--brand-rgb),.25)' } : {})}><FaUserPlus size={11}/> הזמנת לקוח</button>
@@ -536,7 +538,7 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
             </div>
             {inviteResult && (
               <div style={{ marginTop: 10, fontSize: 11.5 }}>
-                <div style={{ color: inviteResult.sent ? '#22C55E' : '#F5A623' }}>{inviteResult.sent ? 'נשלח בוואטסאפ ✓' : invite.send ? `לא נשלח (${inviteResult.error || 'Green API לא מוגדר'}). אפשר להעתיק ולשלוח ידנית:` : 'הקישור מוכן:'}</div>
+                <div style={{ color: inviteResult.sent ? '#2F8A5F' : '#C08A2E' }}>{inviteResult.sent ? 'נשלח בוואטסאפ ✓' : invite.send ? `לא נשלח (${inviteResult.error || 'Green API לא מוגדר'}). אפשר להעתיק ולשלוח ידנית:` : 'הקישור מוכן:'}</div>
                 <div dir="ltr" style={{ fontFamily: 'monospace', fontSize: 11, background: 'rgba(0,0,0,.25)', borderRadius: 6, padding: '6px 8px', marginTop: 4, wordBreak: 'break-all' }}>{inviteResult.url}</div>
                 <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
                   <button onClick={() => copyText(inviteResult.url)} style={btn()}><FaCopy size={10}/> העתק קישור</button>
@@ -552,17 +554,17 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
             <button onClick={() => setFunnelOpen(o => !o)} aria-expanded={funnelOpen} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 6, fontSize: 10.5, color: 'rgba(var(--ink),.6)', letterSpacing: '.06em', background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit', minHeight: 0, textAlign: 'right' }}>
               <FaRoute size={10}/> מסע הלקוח · 30 יום
               <span style={{ marginInlineStart: 'auto', display: 'flex', gap: 8, fontSize: 10.5, letterSpacing: 0 }}>
-                <span style={{ color: '#22C55E', fontWeight: 800 }}>{funnel.submitted} שלחו</span>
-                {counts.j_stalled ? <span style={{ color: '#F5A623' }}>{counts.j_stalled} נעצרו</span> : null}
+                <span style={{ color: '#2F8A5F', fontWeight: 800 }}>{funnel.submitted} שלחו</span>
+                {counts.j_stalled ? <span style={{ color: '#C08A2E' }}>{counts.j_stalled} נעצרו</span> : null}
                 <span style={{ color: 'rgba(var(--ink),.45)' }}>{funnelOpen ? '▴' : '▾'}</span>
               </span>
             </button>
             {funnelOpen && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 4, textAlign: 'center', marginTop: 8 }}>
-              {[['הוזמנו', funnel.invited, '#9A9AA8'], ['פתחו', funnel.opened, '#F5A623'], ['התחילו', funnel.started, '#60D4F7'], ['לסיכום', funnel.review, '#C084FC'], ['שלחו', funnel.submitted, '#22C55E']].map(([l, n, c]) => (
+              {[['הוזמנו', funnel.invited, '#8E8A80'], ['פתחו', funnel.opened, '#C08A2E'], ['התחילו', funnel.started, '#4C8FAE'], ['לסיכום', funnel.review, '#9C83C6'], ['שלחו', funnel.submitted, '#2F8A5F']].map(([l, n, c]) => (
                 <div key={l} style={{ background: 'rgba(var(--ov),.03)', borderRadius: 8, padding: '5px 2px' }}><div style={{ fontSize: 16, fontWeight: 800, color: c }}>{n}</div><div style={{ fontSize: 10, color: 'rgba(var(--ink),.55)' }}>{l}</div></div>
               ))}
             </div>}
-            {funnelOpen && (counts.j_stalled || counts.j_opened) ? <div style={{ fontSize: 11, color: '#F5A623', marginTop: 7 }}>{[counts.j_stalled ? `${counts.j_stalled} נעצרו באמצע` : '', counts.j_opened ? `${counts.j_opened} פתחו ולא התחילו` : ''].filter(Boolean).join(' · ')} — כדאי לשלוח תזכורת.</div> : null}
+            {funnelOpen && (counts.j_stalled || counts.j_opened) ? <div style={{ fontSize: 11, color: '#C08A2E', marginTop: 7 }}>{[counts.j_stalled ? `${counts.j_stalled} נעצרו באמצע` : '', counts.j_opened ? `${counts.j_opened} פתחו ולא התחילו` : ''].filter(Boolean).join(' · ')} — כדאי לשלוח תזכורת.</div> : null}
           </div>
         )}
         <div style={{ position: 'relative' }}>
@@ -571,7 +573,7 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
         </div>
         {/* Status chips: one horizontally scrollable row (never wraps into a wall of buttons) */}
         <div className="admin-cat-filter" style={{ display: 'flex', gap: 5, flexWrap: 'nowrap', overflowX: 'auto', paddingBottom: 2 }}>
-          {[{ v: 'all', l: 'הכל' }, ...(counts.backup ? [{ v: 'backup', l: 'גיבוי', color: '#F5A623' }] : []), ...INTAKE_STATUSES.filter(x => x.v !== 'draft'), { v: 'unverified', l: 'ממתין לאימות', color: '#F5A623' }].map(x => (
+          {[{ v: 'all', l: 'הכל' }, ...(counts.backup ? [{ v: 'backup', l: 'גיבוי', color: '#C08A2E' }] : []), ...INTAKE_STATUSES.filter(x => x.v !== 'draft'), { v: 'unverified', l: 'ממתין לאימות', color: '#C08A2E' }].map(x => (
             <button key={x.v} type="button" aria-pressed={filter === x.v} onClick={() => pickFilter(x.v)} style={{ padding: '7px 12px', minHeight: 34, borderRadius: 20, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', flexShrink: 0, minWidth: 0, border: `1px solid ${filter === x.v ? (x.color || purple) : 'rgba(var(--brand-rgb),.2)'}`, background: filter === x.v ? `${x.color || purple}22` : 'transparent', color: filter === x.v ? (x.color || purple) : 'rgba(var(--ink),.6)' }}>
               {x.l}{x.v !== 'all' && counts[x.v] ? ` · ${counts[x.v]}` : ''}
             </button>
@@ -595,8 +597,8 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
             <option value="all">מכירה והשכרה</option><option value="sale">למכירה</option><option value="rental">להשכרה</option>
           </select>
         </div>
-        {error && <div style={{ fontSize: 12, color: '#E05252', background: 'rgba(224,82,82,.1)', border: '1px solid rgba(224,82,82,.3)', borderRadius: 8, padding: '8px 10px' }}>{error}</div>}
-        {flash && <div style={{ fontSize: 12, color: '#22C55E', background: 'rgba(34,197,94,.1)', border: '1px solid rgba(34,197,94,.3)', borderRadius: 8, padding: '8px 10px' }}>{flash}</div>}
+        {error && <div style={{ fontSize: 12, color: '#B4453F', background: 'rgba(180,69,63,.1)', border: '1px solid rgba(180,69,63,.3)', borderRadius: 8, padding: '8px 10px' }}>{error}</div>}
+        {flash && <div style={{ fontSize: 12, color: '#2F8A5F', background: 'rgba(47,138,95,.1)', border: '1px solid rgba(47,138,95,.3)', borderRadius: 8, padding: '8px 10px' }}>{flash}</div>}
         <div ref={listRef} className="admin-scroll" style={{ flex: 1, minHeight: 260, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8, paddingLeft: 4 }}>
           {loading && !rows.length && <div style={{ color: 'rgba(var(--ink),.5)', fontSize: 13, padding: 20, textAlign: 'center' }}>טוען…</div>}
           {!loading && !filtered.length && <div style={{ color: 'rgba(var(--ink),.5)', fontSize: 13, padding: 20, textAlign: 'center' }}>{rows.length ? 'אין נכסים בסינון הזה' : 'עדיין לא נקלטו נכסים. שלחו למוכרים את הקישור /newproperty.'}</div>}
@@ -605,14 +607,14 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
             return (
               <button key={r.id} onClick={() => open(r.id)} style={{ ...card, textAlign: 'right', padding: '12px 14px', cursor: 'pointer', fontFamily: 'inherit', color: 'inherit', borderColor: on ? purple : 'rgba(var(--brand-rgb),.14)', background: on ? 'rgba(var(--brand-rgb),.12)' : 'rgba(var(--ov),.03)', transition: 'all .15s' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                  <span style={{ fontSize: 14, fontWeight: 700 }}>{r.contact_name || (r.status === 'draft' ? 'טיוטה ללא שם' : '—')} <span style={{ fontSize: 10, fontWeight: 700, color: r.purpose === 'rental' ? '#60D4F7' : purple, background: r.purpose === 'rental' ? 'rgba(96,212,247,.12)' : 'rgba(var(--brand-rgb),.12)', borderRadius: 4, padding: '1px 6px', marginRight: 6 }}>{r.purpose === 'rental' ? 'להשכרה' : 'למכירה'}</span></span>
+                  <span style={{ fontSize: 14, fontWeight: 700 }}>{r.contact_name || (r.status === 'draft' ? 'טיוטה ללא שם' : '—')} <span style={{ fontSize: 10, fontWeight: 700, color: r.purpose === 'rental' ? '#4C8FAE' : purple, background: r.purpose === 'rental' ? 'rgba(76,143,174,.12)' : 'rgba(var(--brand-rgb),.12)', borderRadius: 4, padding: '1px 6px', marginRight: 6 }}>{r.purpose === 'rental' ? 'להשכרה' : 'למכירה'}</span></span>
                   <span style={{ fontSize: 10.5, fontWeight: 700, color: st.color, background: `${st.color}1F`, border: `1px solid ${st.color}55`, borderRadius: 20, padding: '2px 8px', whiteSpace: 'nowrap' }}>{st.l}</span>
                 </div>
                 <div style={{ fontSize: 12.5, color: 'rgba(var(--ink),.75)', marginTop: 3 }}>{[r.property_type_label, [r.address, r.city].filter(Boolean).join(', ')].filter(Boolean).join(' · ') || '—'}</div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 11, color: 'rgba(var(--ink),.45)', gap: 6 }}>
                   <span dir="ltr">{r.ref || ''}</span>
                   <span>{r.asking_price ? `₪${fmtNum(r.asking_price, 'he')}` : ''}{r.photos_count ? ` · ${r.photos_count} תמונות` : ''}</span>
-                  <span>{r.submitted_at && !r.owner_verified_at ? <span style={{ color: '#F5A623' }}>ממתין לאימות</span> : r.owner_verified_at ? <span style={{ color: '#22C55E' }}>אומת ✓</span> : ''}</span>
+                  <span>{r.submitted_at && !r.owner_verified_at ? <span style={{ color: '#C08A2E' }}>ממתין לאימות</span> : r.owner_verified_at ? <span style={{ color: '#2F8A5F' }}>אומת ✓</span> : ''}</span>
                 </div>
                 {r.status === 'draft' && r.journey
                   ? <JourneyLine j={r.journey} compact/>
@@ -636,10 +638,10 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
           return (
             <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, color: 'rgba(var(--ink),.4)', fontSize: 14, padding: 40, textAlign: 'center' }}>
               {fresh.length > 0 && (
-                <div style={{ ...card, borderColor: 'rgba(224,82,82,.5)', background: 'rgba(224,82,82,.08)', padding: '16px 20px', maxWidth: 420, width: '100%', color: 'var(--au-text)' }}>
-                  <div style={{ fontSize: 15, fontWeight: 800, color: '#E05252', marginBottom: 4 }}>🔔 {fresh.length === 1 ? 'נכס חדש ממתין לבדיקה' : `${fresh.length} נכסים חדשים ממתינים לבדיקה`}</div>
+                <div style={{ ...card, borderColor: 'rgba(180,69,63,.5)', background: 'rgba(180,69,63,.08)', padding: '16px 20px', maxWidth: 420, width: '100%', color: 'var(--au-text)' }}>
+                  <div style={{ fontSize: 15, fontWeight: 800, color: '#B4453F', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}><BIcon name="bell" size={16}/>{fresh.length === 1 ? 'נכס חדש ממתין לבדיקה' : `${fresh.length} נכסים חדשים ממתינים לבדיקה`}</div>
                   <div style={{ fontSize: 12.5, color: 'rgba(var(--ink),.75)', marginBottom: 12 }}>{[fresh[0].contact_name, fresh[0].property_type_label, fresh[0].city].filter(Boolean).join(' · ')}</div>
-                  <button onClick={() => { pickFilter('new'); open(fresh[0].id) }} style={btn({ background: 'rgba(224,82,82,.18)', borderColor: 'rgba(224,82,82,.6)', color: '#FF8A8A', padding: '9px 16px', fontSize: 13 })}>פתח את הנכס החדש ←</button>
+                  <button onClick={() => { pickFilter('new'); open(fresh[0].id) }} style={btn({ background: 'rgba(180,69,63,.18)', borderColor: 'rgba(180,69,63,.6)', color: '#FF8A8A', padding: '9px 16px', fontSize: 13 })}>פתח את הנכס החדש ←</button>
                 </div>
               )}
               <div>בחרו נכס מהרשימה כדי לפתוח את כרטיס הנכס</div>
@@ -659,7 +661,7 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
                   {detail.phone && <a href={`https://wa.me/${toIntl(detail.phone)}`} target="_blank" rel="noreferrer" style={btn({ background: 'rgba(37,211,102,.12)', borderColor: 'rgba(37,211,102,.4)', color: '#25D366' })}><FaWhatsapp size={12}/> <span dir="ltr">{detail.phone}</span></a>}
                   {detail.phone && <a href={`tel:${detail.phone}`} style={btn()}><FaPhone size={11}/></a>}
                   {detail.email && <a href={`mailto:${detail.email}`} style={btn()}><FaEnvelope size={11}/> {detail.email}</a>}
-                  <span style={{ fontSize: 11.5, fontWeight: 700, color: detail.owner_verified_at ? '#22C55E' : '#F5A623', background: detail.owner_verified_at ? 'rgba(34,197,94,.12)' : 'rgba(245,166,35,.12)', border: `1px solid ${detail.owner_verified_at ? 'rgba(34,197,94,.4)' : 'rgba(245,166,35,.4)'}`, borderRadius: 20, padding: '3px 10px' }}>
+                  <span style={{ fontSize: 11.5, fontWeight: 700, color: detail.owner_verified_at ? '#2F8A5F' : '#C08A2E', background: detail.owner_verified_at ? 'rgba(47,138,95,.12)' : 'rgba(192,138,46,.12)', border: `1px solid ${detail.owner_verified_at ? 'rgba(47,138,95,.4)' : 'rgba(192,138,46,.4)'}`, borderRadius: 20, padding: '3px 10px' }}>
                     <FaShieldAlt size={10} style={{ marginLeft: 4 }}/>{detail.owner_verified_at ? `אומת על ידי ${(detail.verifications || []).map(v => v.name).join(', ')}` : 'ממתין לאימות בעלים'}
                   </span>
                 </div>
@@ -671,26 +673,26 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
                 </select>}
                 {onOpenWizard && detail.submitted_at && !detail.backup && <button onClick={openInWizard} disabled={!!busy} title="כל השדות, התמונות והסרטונים נטענים לאשף הנכסים — עוברים, מאשרים ומפרסמים" style={btn({ background: 'rgba(var(--brand-rgb),.14)', borderColor: 'rgba(var(--brand-rgb),.5)', color: '#C9CEF5', fontWeight: 700 })}><FaSyncAlt size={11}/> {busy === 'prepare' ? 'מכין…' : 'פתח באשף הנכסים (ממולא)'}</button>}
                 {detail.status === 'published'
-                  ? <><button onClick={() => act('publish')} disabled={!!busy} style={btn({ background: 'rgba(34,197,94,.12)', borderColor: 'rgba(34,197,94,.4)', color: '#22C55E' })}><FaGlobe size={11}/> {busy === 'publish' ? 'מעדכן…' : 'עדכן באתר'}</button>
-                     <button onClick={() => act('unpublish')} disabled={!!busy} style={btn({ color: '#F5A623', borderColor: 'rgba(245,166,35,.4)', background: 'rgba(245,166,35,.08)' })}><FaEyeSlash size={11}/> {busy === 'unpublish' ? 'מסיר…' : 'הסר מהאתר'}</button></>
-                  : <button onClick={() => act('publish')} disabled={!canPublish || !!busy} title={canPublish ? '' : 'אפשר לפרסם רק נכס במצב "מאושר"'} style={btn({ background: canPublish ? 'rgba(34,197,94,.12)' : 'rgba(var(--ov),.04)', borderColor: canPublish ? 'rgba(34,197,94,.4)' : 'rgba(var(--brand-rgb),.15)', color: canPublish ? '#22C55E' : 'rgba(var(--ink),.35)', cursor: canPublish ? 'pointer' : 'not-allowed' })}><FaGlobe size={11}/> {busy === 'publish' ? 'מפרסם…' : 'פרסם באתר'}</button>}
+                  ? <><button onClick={() => act('publish')} disabled={!!busy} style={btn({ background: 'rgba(47,138,95,.12)', borderColor: 'rgba(47,138,95,.4)', color: '#2F8A5F' })}><FaGlobe size={11}/> {busy === 'publish' ? 'מעדכן…' : 'עדכן באתר'}</button>
+                     <button onClick={() => act('unpublish')} disabled={!!busy} style={btn({ color: '#C08A2E', borderColor: 'rgba(192,138,46,.4)', background: 'rgba(192,138,46,.08)' })}><FaEyeSlash size={11}/> {busy === 'unpublish' ? 'מסיר…' : 'הסר מהאתר'}</button></>
+                  : <button onClick={() => act('publish')} disabled={!canPublish || !!busy} title={canPublish ? '' : 'אפשר לפרסם רק נכס במצב "מאושר"'} style={btn({ background: canPublish ? 'rgba(47,138,95,.12)' : 'rgba(var(--ov),.04)', borderColor: canPublish ? 'rgba(47,138,95,.4)' : 'rgba(var(--brand-rgb),.15)', color: canPublish ? '#2F8A5F' : 'rgba(var(--ink),.35)', cursor: canPublish ? 'pointer' : 'not-allowed' })}><FaGlobe size={11}/> {busy === 'publish' ? 'מפרסם…' : 'פרסם באתר'}</button>}
                 {detail.public_url && <a href={detail.public_url} target="_blank" rel="noreferrer" style={btn()}><FaLink size={11}/> דף הסיכום</a>}
                 <button onClick={copySummary} style={btn()}><FaCopy size={11}/></button>
                 <button onClick={exportJson} style={btn()}><FaDownload size={11}/></button>
-                {detail.status !== 'published' && !detail.backup && <button onClick={() => remove(detail.id, false)} style={btn({ color: '#E05252', borderColor: 'rgba(224,82,82,.35)', background: 'rgba(224,82,82,.08)' })}><FaTrash size={11}/></button>}
+                {detail.status !== 'published' && !detail.backup && <button onClick={() => remove(detail.id, false)} style={btn({ color: '#B4453F', borderColor: 'rgba(180,69,63,.35)', background: 'rgba(180,69,63,.08)' })}><FaTrash size={11}/></button>}
               </div>
             </div>
 
             {detail.backup && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 12, fontSize: 12.5, color: '#F5A623', background: 'rgba(245,166,35,.1)', border: '1px solid rgba(245,166,35,.35)', borderRadius: 10, padding: '10px 12px', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 12, fontSize: 12.5, color: '#C08A2E', background: 'rgba(192,138,46,.1)', border: '1px solid rgba(192,138,46,.35)', borderRadius: 10, padding: '10px 12px', flexWrap: 'wrap' }}>
                 <FaExclamationTriangle size={12}/> הטופס הזה הגיע כש-Supabase לא היה זמין{detail.supabase_error ? ` (${detail.supabase_error.slice(0, 80)})` : ''}. הוא שמור במאגר הגיבוי של Vercel עם כל הפרטים והסיכום. כשסופאבייס חוזר לעבוד, שחזרו אותו כדי לפרסם ולנהל כרגיל.
-                <button onClick={restoreBackup} disabled={busy === 'restore'} style={btn({ background: 'rgba(34,197,94,.12)', borderColor: 'rgba(34,197,94,.4)', color: '#22C55E' })}><FaSyncAlt size={11}/> שחזר לסופאבייס</button>
+                <button onClick={restoreBackup} disabled={busy === 'restore'} style={btn({ background: 'rgba(47,138,95,.12)', borderColor: 'rgba(47,138,95,.4)', color: '#2F8A5F' })}><FaSyncAlt size={11}/> שחזר לסופאבייס</button>
               </div>
             )}
             {stale && detail.status === 'published' && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 12, fontSize: 12.5, color: '#F5A623', background: 'rgba(245,166,35,.1)', border: '1px solid rgba(245,166,35,.35)', borderRadius: 8, padding: '8px 12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 12, fontSize: 12.5, color: '#C08A2E', background: 'rgba(192,138,46,.1)', border: '1px solid rgba(192,138,46,.35)', borderRadius: 8, padding: '8px 12px' }}>
                 <FaExclamationTriangle size={12}/> יש שינויים בכרטיס הנכס שעדיין לא פורסמו באתר.
-                <button onClick={() => act('publish')} disabled={!!busy} style={btn({ background: 'rgba(34,197,94,.12)', borderColor: 'rgba(34,197,94,.4)', color: '#22C55E' })}><FaGlobe size={11}/> {busy === 'publish' ? 'מעדכן…' : 'עדכן באתר עכשיו'}</button>
+                <button onClick={() => act('publish')} disabled={!!busy} style={btn({ background: 'rgba(47,138,95,.12)', borderColor: 'rgba(47,138,95,.4)', color: '#2F8A5F' })}><FaGlobe size={11}/> {busy === 'publish' ? 'מעדכן…' : 'עדכן באתר עכשיו'}</button>
               </div>
             )}
 
@@ -746,7 +748,7 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
 
             {tab === 'legal' && (
               <>
-                <div style={{ fontSize: 12, color: '#F5A623', background: 'rgba(245,166,35,.08)', border: '1px solid rgba(245,166,35,.3)', borderRadius: 8, padding: '8px 12px', marginBottom: 10 }}>המידע המשפטי נמסר על ידי המוכר לצורך קליטת הנכס ואינו תחליף לבדיקה משפטית. יש לאמת מול נסח טאבו ומסמכים.</div>
+                <div style={{ fontSize: 12, color: '#C08A2E', background: 'rgba(192,138,46,.08)', border: '1px solid rgba(192,138,46,.3)', borderRadius: 8, padding: '8px 12px', marginBottom: 10 }}>המידע המשפטי נמסר על ידי המוכר לצורך קליטת הנכס ואינו תחליף לבדיקה משפטית. יש לאמת מול נסח טאבו ומסמכים.</div>
                 {summary.filter(s => SECTION_GROUPS.legal.includes(s.section)).map(sec => <Section key={sec.section} sec={sec}/>)}
               </>
             )}
@@ -816,8 +818,8 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
                   </div>
                 )}
                 {(() => { const mk = marketingTexts(detail.answers || {}); return (
-                  <div style={{ ...card, padding: '14px 16px', marginBottom: 10, borderColor: 'rgba(34,197,94,.3)' }}>
-                    <h3 style={{ fontSize: 12, letterSpacing: '.12em', color: '#22C55E', margin: '0 0 4px', fontWeight: 700 }}>טקסטים מוכנים לשיווק</h3>
+                  <div style={{ ...card, padding: '14px 16px', marginBottom: 10, borderColor: 'rgba(47,138,95,.3)' }}>
+                    <h3 style={{ fontSize: 12, letterSpacing: '.12em', color: '#2F8A5F', margin: '0 0 4px', fontWeight: 700 }}>טקסטים מוכנים לשיווק</h3>
                     <div style={{ fontSize: 11.5, color: 'rgba(var(--ink),.5)', marginBottom: 10 }}>נבנים אוטומטית מהתשובות. העתיקו, ערכו אם צריך, ופרסמו.</div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 10 }}>
                       {[['פוסט לפייסבוק / אינסטגרם', mk.post], ['הודעת וואטסאפ', mk.wa], ['שורת מודעה', mk.short]].map(([title, text]) => (
@@ -867,7 +869,7 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
                   נוצר {fmtDate(detail.created_at)}{detail.submitted_at ? ` · נשלח ${fmtDate(detail.submitted_at)}` : ''}{detail.published_at ? ` · פורסם לראשונה ${fmtDate(detail.published_at)}` : ''}
                   {detail.form_url && <> · <a href={detail.form_url} target="_blank" rel="noreferrer" style={{ color: purple }}>קישור הטופס של המוכר</a></>}
                 </div>
-                {detail.status !== 'published' && <div style={{ padding: '6px 0 10px' }}><button onClick={() => remove(detail.id, true)} style={btn({ color: '#E05252', borderColor: 'rgba(224,82,82,.35)', background: 'rgba(224,82,82,.08)' })}><FaTrash size={11}/> מחיקה מלאה כולל מדיה</button></div>}
+                {detail.status !== 'published' && <div style={{ padding: '6px 0 10px' }}><button onClick={() => remove(detail.id, true)} style={btn({ color: '#B4453F', borderColor: 'rgba(180,69,63,.35)', background: 'rgba(180,69,63,.08)' })}><FaTrash size={11}/> מחיקה מלאה כולל מדיה</button></div>}
               </div>
             )}
           </div>

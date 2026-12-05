@@ -129,7 +129,7 @@ export default function ExportDialog({ open, onClose, leads = [], filtered = [],
         )}
 
         {err && <div role="alert" style={{ color: 'var(--au-red-text)', fontSize: 13 }}>{err}</div>}
-        {done && <div role="status" style={{ color: 'var(--au-green-text)', fontSize: 13, background: 'rgba(34,197,94,.08)', borderRadius: 10, padding: '10px 12px' }}>
+        {done && <div role="status" style={{ color: 'var(--au-green-text)', fontSize: 13, background: 'rgba(47,138,95,.08)', borderRadius: 10, padding: '10px 12px' }}>
           ✓ הקובץ ירד, {people(done.n)}.{done.notes.length ? ` (${done.notes.join(' · ')})` : ''}
         </div>}
       </div>

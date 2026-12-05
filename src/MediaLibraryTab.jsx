@@ -99,8 +99,8 @@ const CSS = `
 .mlib input[type=range]{appearance:auto;-webkit-appearance:auto;width:100%;accent-color:var(--au-brand);height:24px}
 .mlib-seg button:disabled{opacity:.35;cursor:default}
 .mlib-ok{background:rgba(52,199,89,.12);border-radius:10px;padding:10px 12px;font-size:13px}
-.mlib-err{background:rgba(224,82,82,.1);color:var(--au-red-text);border-radius:10px;padding:10px 12px;font-size:13px}
-.mlib-setup{background:rgba(245,166,35,.1);border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.7}
+.mlib-err{background:rgba(180,69,63,.1);color:var(--au-red-text);border-radius:10px;padding:10px 12px;font-size:13px}
+.mlib-setup{background:rgba(192,138,46,.1);border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.7}
 .mlib-setup ol{margin:6px 0 0;padding-inline-start:18px}
 @media (max-width:820px){.mlib-dlg{grid-template-columns:1fr}.mlib-side{border-inline-start:none;border-top:1px solid var(--au-s1-line)}.mlib-prev{min-height:220px}}
 `

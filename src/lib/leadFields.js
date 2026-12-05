@@ -3,8 +3,8 @@
 
 // Where a lead came from → short bilingual label (+ colour)
 export const SOURCE_LABELS = {
-  website:       { he: 'אתר',            en: 'Website',        color: '#8490D8' },
-  contact_form:  { he: 'טופס צור קשר',   en: 'Contact form',   color: '#8490D8' },
+  website:       { he: 'אתר',            en: 'Website',        color: '#7C87D6' },
+  contact_form:  { he: 'טופס צור קשר',   en: 'Contact form',   color: '#7C87D6' },
   property_form: { he: 'טופס נכס',       en: 'Property form',  color: '#3BAF7E' },
   pdf_download:  { he: 'הורדת PDF',      en: 'PDF download',   color: '#E08C3A' },
   meta:          { he: 'Meta (פייסבוק)', en: 'Meta (Facebook)', color: '#1877F2' },
@@ -13,10 +13,10 @@ export const SOURCE_LABELS = {
   booking:       { he: 'קביעת שיחה באתר', en: 'Website booking', color: '#7C5CC4' },
   // added by hand on the board ("ליד חדש", lib/manual-lead.js)
   manual_phone:    { he: 'שיחת טלפון',   en: 'Phone call',     color: '#0EA5E9' },
-  manual_referral: { he: 'הפניה',        en: 'Referral',       color: '#16A34A' },
+  manual_referral: { he: 'הפניה',        en: 'Referral',       color: '#2B7D56' },
   'manual_walk-in':{ he: 'הגיע למשרד',   en: 'Walk-in',        color: '#A16207' },
   manual_meta:     { he: 'פייסבוק / אינסטגרם', en: 'Facebook / Instagram', color: '#1877F2' },
-  manual_yad2:     { he: 'יד2',          en: 'Yad2',           color: '#F97316' },
+  manual_yad2:     { he: 'יד2',          en: 'Yad2',           color: '#B8693A' },
   manual_other:    { he: 'הוזן ידנית',   en: 'Added manually', color: '#9AA0B5' },
   // a conversation in the social inbox turned into a lead (src/SocialInboxTab.jsx)
   messenger:       { he: 'מסנג׳ר',       en: 'Messenger',      color: '#0084FF' },

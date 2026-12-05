@@ -1,3 +1,5 @@
+import { BIcon, BRAND_ICON_NAMES } from './brandIcons.jsx'
+
 // One line-icon set for the messaging screens (chat composer, template windows, the templates tab) instead of emoji:
 // 24-unit strokes in currentColor, so every icon follows the text color of light / dark themes. Shapes after Lucide (ISC).
 const SHAPES = {
@@ -44,10 +46,16 @@ const SHAPES = {
 }
 
 /** <Icon name="send" size={18}/> — `flip` mirrors it (a send arrow in a right-to-left screen points left) */
-export function Icon({ name, size = 18, sw = 1.8, flip = false, style, title }) {
+// Afik Hanahal's own icon wherever one exists for the name (brandIcons.jsx); the messaging-only shapes below are drawn in the
+// same style (square ends, thin stroke)
+const BRAND_ALIAS = { video: 'film', arrowBack: 'arrowRight', calendar: 'calendar', followup: 'clock', progress: 'trend', personal: 'person', general: 'chat', welcome: 'chat', closing: 'archive' }
+const BRAND = new Set(BRAND_ICON_NAMES)
+export function Icon({ name, size = 18, sw = 1.6, flip = false, style, title }) {
+  const brand = BRAND_ALIAS[name] || (BRAND.has(name) ? name : null)
+  if (brand) return <BIcon name={brand} size={size} sw={Math.min(sw, 1.8)} title={title} style={flip ? { transform: 'scaleX(-1)', ...style } : style}/>
   const shape = SHAPES[name] || SHAPES.general
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round"
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="square" strokeLinejoin="miter"
       aria-hidden={title ? undefined : true} role={title ? 'img' : undefined} focusable="false"
       style={{ flex: 'none', display: 'block', ...(flip ? { transform: 'scaleX(-1)' } : null), ...style }}>
       {title && <title>{title}</title>}
@@ -57,7 +65,7 @@ export function Icon({ name, size = 18, sw = 1.8, flip = false, style, title }) 
 }
 
 /** A template category's icon on a soft tile of the category's color */
-export function CatTile({ cat, color = '#8490D8', size = 34, radius = 9 }) {
+export function CatTile({ cat, color = '#7C87D6', size = 34, radius = 9 }) {
   return (
     <span aria-hidden style={{ flex: 'none', width: size, height: size, borderRadius: radius, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: `${color}1C`, color }}>
       <Icon name={SHAPES[cat] ? cat : 'general'} size={Math.round(size * 0.5)} sw={1.9}/>

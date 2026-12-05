@@ -2,7 +2,8 @@
 // motion and breakpoints live in AUTO_CSS. Everything bilingual comes in through props.
 import { useState, useEffect, useRef, useCallback, useLayoutEffect, createContext, useContext, forwardRef } from 'react'
 import { createPortal } from 'react-dom'
-import { FaTimes, FaCircleNotch, FaPowerOff, FaUserCheck, FaBolt, FaCheckCircle, FaExclamationTriangle, FaTimesCircle, FaInfoCircle, FaMinusCircle, FaCopy, FaHome } from 'react-icons/fa'
+import { FaCircleNotch } from 'react-icons/fa'
+import { FaTimes, FaPowerOff, FaUserCheck, FaBolt, FaCheckCircle, FaExclamationTriangle, FaTimesCircle, FaInfoCircle, FaMinusCircle, FaCopy, FaHome } from './brandIconAdapters.jsx'
 import { WAText } from './waFormat.jsx'
 
 // ── Tokens ─────────────────────────────────────────────────────────────────────
@@ -13,11 +14,11 @@ export const T = {
   s3: 'var(--au-s3)', s3Line: 'var(--au-s3-line)',
   line: 'var(--au-line)', line2: 'var(--au-line2)', divider: 'var(--au-divider)',
   text: 'var(--au-text)', text2: 'var(--au-text2)', text3: 'var(--au-text3)', textDis: 'var(--au-text-dis)',
-  brand: '#6F7AC7', brandSoft: 'var(--au-brand-soft)', brandText: 'var(--au-brand-text)',
-  green: '#25D366', greenSoft: 'rgba(37,211,102,.14)', greenLine: 'rgba(37,211,102,.5)',
-  amber: '#F5A623', amberSoft: 'rgba(245,166,35,.12)', amberText: 'var(--au-amber-text)',
-  red: '#E05252', redSoft: 'rgba(224,82,82,.12)', redText: 'var(--au-red-text)',
-  blue: '#60A5FA', grey: '#9A9AA8',
+  brand: '#5C67B8', brandSoft: 'var(--au-brand-soft)', brandText: 'var(--au-brand-text)',
+  green: '#3B8F66', greenSoft: 'rgba(59,143,102,.14)', greenLine: 'rgba(59,143,102,.5)',
+  amber: '#C08A2E', amberSoft: 'rgba(192,138,46,.13)', amberText: 'var(--au-amber-text)',
+  red: '#B9463F', redSoft: 'rgba(185,70,63,.12)', redText: 'var(--au-red-text)',
+  blue: '#4A7FB0', grey: '#8E8A80',
   wa: { header: '#202C33', chat: '#0B141A', out: '#005C4B', text: '#E9EDEF', meta: 'rgba(233,237,239,.6)', link: '#53BDEB' },
   shadow2: 'var(--au-shadow2)', shadow3: 'var(--au-shadow3)', cardShadow: 'var(--au-card-shadow)', card: 'var(--au-card)', cardGrad: 'var(--au-card-grad)', pop: 'var(--au-pop)', tooltip: 'var(--au-tooltip)',
 }
@@ -115,7 +116,7 @@ export const Button = forwardRef(function Button({ children, onClick, variant = 
     'soft-green': { bg: T.greenSoft, bd: T.greenLine, fg: T.green },
     brand: { bg: T.brandSoft, bd: 'rgba(var(--brand-rgb),.3)', fg: T.brandText },
     ghost: { bg: 'transparent', bd: 'rgba(var(--ink),.18)', fg: T.text2 },
-    danger: { bg: 'transparent', bd: 'rgba(224,82,82,.4)', fg: T.redText },
+    danger: { bg: 'transparent', bd: 'rgba(180,69,63,.4)', fg: T.redText },
     plain: { bg: 'transparent', bd: 'transparent', fg: T.text2 },
   }[variant]
   return (
@@ -215,7 +216,7 @@ export function EmptyState({ icon: Ic, title, body, action, compact }) {
 export const Skeleton = ({ h = 16, w = '100%', r = 8, style }) => <div className="au-skel" aria-hidden style={{ height: h, width: w, borderRadius: r, ...style }}/>
 export function InlineError({ message, onRetry, retryLabel }) {
   return (
-    <div role="alert" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 12, background: T.redSoft, border: '1px solid rgba(224,82,82,.35)', color: T.redText, fontSize: 13 }}>
+    <div role="alert" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 12, background: T.redSoft, border: '1px solid rgba(180,69,63,.35)', color: T.redText, fontSize: 13 }}>
       <FaExclamationTriangle/><span style={{ flex: 1 }}>{message}</span>{onRetry && <Button size="sm" onClick={onRetry}>{retryLabel}</Button>}
     </div>
   )
@@ -418,7 +419,7 @@ export function SaveBar({ dirty, saving, error, onSave, onDiscard, t, justSaved 
   return (
     <div className="au-in au-savebar" role="region" aria-live="polite"
       style={{ position: 'sticky', bottom: 12, zIndex: 20, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 12, flexWrap: 'wrap',
-        background: ok ? 'color-mix(in srgb, #25D366 12%, var(--au-pop))' : error ? 'color-mix(in srgb, #E05252 12%, var(--au-pop))' : 'color-mix(in srgb, #F5A623 12%, var(--au-pop))', border: `1px solid ${ok ? T.greenLine : error ? 'rgba(224,82,82,.5)' : 'rgba(245,166,35,.5)'}`, boxShadow: T.shadow3 }}>
+        background: ok ? 'color-mix(in srgb, #25D366 12%, var(--au-pop))' : error ? 'color-mix(in srgb, #B4453F 12%, var(--au-pop))' : 'color-mix(in srgb, #C08A2E 12%, var(--au-pop))', border: `1px solid ${ok ? T.greenLine : error ? 'rgba(180,69,63,.5)' : 'rgba(192,138,46,.5)'}`, boxShadow: T.shadow3 }}>
       <span style={{ width: 8, height: 8, borderRadius: '50%', background: ok ? T.green : error ? T.red : T.amber }}/>
       <span style={{ flex: 1, minWidth: 150, fontSize: 13, fontWeight: 700, color: ok ? T.green : error ? T.redText : T.amberText }}>{ok ? t.saved : error ? t.saveError(error) : t.unsaved}</span>
       {!ok && <Button onClick={onDiscard} disabled={saving}>{t.discard}</Button>}
@@ -508,7 +509,7 @@ function StepBubbles({ steps, lang, time, highlight }) {
     const ext = (String(s.fileName || '').match(/\.([a-z0-9]{2,5})$/i)?.[1] || 'file').toUpperCase()
     return bubble(gi, true, (
       <span style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 10px', borderRadius: 8, background: 'rgba(0,0,0,.18)' }}>
-        <span style={{ width: 34, height: 40, borderRadius: 5, flex: 'none', background: g.kind === 'pdf' ? '#E5484D' : ext === 'PPTX' || ext === 'PPT' ? '#D9622B' : '#3B82F6', color: '#fff', fontSize: 9.5, fontWeight: 800, display: 'inline-flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 5 }}>{ext.slice(0, 4)}</span>
+        <span style={{ width: 34, height: 40, borderRadius: 5, flex: 'none', background: g.kind === 'pdf' ? '#B04A45' : ext === 'PPTX' || ext === 'PPT' ? '#D9622B' : '#46769F', color: '#fff', fontSize: 9.5, fontWeight: 800, display: 'inline-flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 5 }}>{ext.slice(0, 4)}</span>
         <span style={{ minWidth: 0, flex: 1 }}>
           <span dir="auto" style={{ display: 'block', fontSize: 13.5, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{String(s.fileName || '').replace(/\.[a-z0-9]{1,6}$/i, '') || s.fileName}</span>
           <span style={{ display: 'block', fontSize: 11.5, color: T.wa.meta, direction: 'ltr', textAlign: 'start' }}>{[fmtKB(s.size), ext].filter(Boolean).join(' · ')}</span>

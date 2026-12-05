@@ -2,7 +2,8 @@
 // server (lib/automations.js jobs), paced: one message at a time with a random gap and a daily cap, so WhatsApp doesn't block the
 // number. The database's scheduler calls the server every minute while a job is due; this tab only nudges it every 30 s.
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
-import { FaBullhorn, FaPlus, FaCalendarAlt, FaUsers, FaPaperPlane, FaMoon, FaCheck, FaTimes, FaSearch, FaEllipsisV, FaCopy, FaBan, FaPen, FaRedo, FaEye, FaChevronDown, FaChevronUp, FaInfoCircle, FaExclamationTriangle, FaArrowLeft, FaArrowRight } from 'react-icons/fa'
+import { FaChevronUp } from 'react-icons/fa'
+import { FaBullhorn, FaPlus, FaCalendarAlt, FaUsers, FaPaperPlane, FaMoon, FaCheck, FaTimes, FaSearch, FaEllipsisV, FaCopy, FaBan, FaPen, FaRedo, FaEye, FaChevronDown, FaInfoCircle, FaExclamationTriangle, FaArrowLeft, FaArrowRight } from './brandIconAdapters.jsx'
 import { T, Button, IconButton, Card, Badge, FilterChip, EmptyState, Skeleton, Modal, MenuButton, MenuItem, ProgressBar, PhonePreview, ModeSwitch, Field, inputStyle, useConfirm } from './automationsUI.jsx'
 import { STAGES, renderTemplate, leadLang, intlPhone, isSendWindow, nextSendWindow, CATEGORIES, templateImage, templateFiles, jobSendSteps, jobFiles, JOB_FILES_MAX, VARIABLES, abSplit, abResults, AB_MAX, AB_MIN_SAMPLE, PACE_GAPS, PACE_CAPS, DEFAULT_PACE, jobPace, paceEstimate, sentTodayCount } from '../lib/automations-shared.js'
 import { autoApi } from './AutomationsApi.jsx'

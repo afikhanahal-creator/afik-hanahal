@@ -1,7 +1,7 @@
 // Sending hours (spec §3.5): status card · what follows the hours · presets · week editor · next windows.
 // One window per day, [start, end) in hours (0.5 steps) or null = closed, Israel time.
 import { useState, useEffect, useRef, useMemo } from 'react'
-import { FaEllipsisV, FaMoon, FaClock } from 'react-icons/fa'
+import { FaEllipsisV, FaMoon, FaClock } from './brandIconAdapters.jsx'
 import { T, Card, Toggle, Button, Popover, MenuItem, MenuButton, FilterChip } from './automationsUI.jsx'
 import { israelNow, nextWindows, fmtHour } from '../lib/automations-shared.js'
 
@@ -91,7 +91,7 @@ export default function HoursTab({ lang = 'he', cfg, setCfg, toast }) {
         {[[t.follow, t.followList, 'amber'], [t.immediate, t.immediateList, 'green']].map(([lbl, list, c]) => (
           <div key={lbl} style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
             <span style={{ color: T.text2, fontWeight: 700, minWidth: 110 }}>{lbl}</span>
-            {list.map(x => <span key={x} style={{ padding: '2px 9px', borderRadius: 20, border: `1px solid ${c === 'amber' ? 'rgba(245,166,35,.4)' : T.greenLine}`, color: c === 'amber' ? T.amberText : T.green, fontSize: 11.5, fontWeight: 700 }}>{x}</span>)}
+            {list.map(x => <span key={x} style={{ padding: '2px 9px', borderRadius: 20, border: `1px solid ${c === 'amber' ? 'rgba(192,138,46,.4)' : T.greenLine}`, color: c === 'amber' ? T.amberText : T.green, fontSize: 11.5, fontWeight: 700 }}>{x}</span>)}
           </div>
         ))}
       </div>

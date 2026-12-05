@@ -4,7 +4,7 @@
 // The matching itself is src/lib/leadSearch.js (pure, tested).
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { MessageCircle, Plus, Search, X } from 'lucide-react'
+import { MessageCircle, Plus, Search, X } from './brandIconAdapters.jsx'
 import WaFace from './WaFace.jsx'
 import { phoneDigits } from './lib/leadSearch.js'
 import { leadCampaign } from './lib/leadFields.js'
@@ -21,7 +21,7 @@ export const LS_CSS = `
   .ls-list{overflow-y:auto;padding:4px;max-height:min(58vh,468px)}
   .ls-row{display:flex;align-items:center;gap:10px;width:100%;min-height:0;padding:8px 10px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}
   .ls-row.on,.ls-row:hover{background:rgba(var(--brand-rgb,63,73,166),.09)}
-  .ls-row:focus-visible{outline:2px solid var(--au-brand,#3F49A6);outline-offset:-2px}
+  .ls-row:focus-visible{outline:2px solid var(--au-brand,#2F3A8F);outline-offset:-2px}
   .ls-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
   .ls-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ls-sub{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--au-text3,rgba(23,26,44,.58));white-space:nowrap;overflow:hidden}
@@ -37,7 +37,7 @@ export const LS_CSS = `
   .ls-none b{color:var(--au-text,#171A2C);font-weight:600}
   .ls-btn{display:inline-flex;align-items:center;gap:6px;height:30px;min-height:0;padding:0 12px;border-radius:9px;border:1px solid var(--au-line2,rgba(28,36,90,.18));background:transparent;color:var(--au-brand-text,#343C92);font:600 12.5px Rubik,sans-serif;cursor:pointer;white-space:nowrap}
   .ls-btn:hover{background:rgba(var(--brand-rgb,63,73,166),.08)}
-  .ls-btn.fill{background:var(--au-brand,#3F49A6);border-color:transparent;color:#fff}
+  .ls-btn.fill{background:var(--au-brand,#2F3A8F);border-color:transparent;color:#fff}
   .ls-btn.fill:hover{background:var(--au-brand-deep,#333B8C)}
   .ls-note{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 20px 0;padding:8px 12px;border-radius:12px;background:var(--au-card,#fff);border:1px solid rgba(var(--brand-rgb,63,73,166),.28);color:var(--au-text2,rgba(23,26,44,.74));font-size:12.5px;font-weight:500;flex-shrink:0}
   .ls-note b{color:var(--au-text,#171A2C);font-weight:600}

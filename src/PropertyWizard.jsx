@@ -1,21 +1,9 @@
+import { BIcon } from './brandIcons.jsx'
 import { adminToken } from './adminAuth.js'
 import { useState, useRef, useCallback, useEffect, lazy, Suspense } from 'react'
 import GovMapWidget from './GovMapWidget.jsx'
-import {
-  FaTimes, FaChevronRight, FaChevronLeft, FaCheck, FaCamera,
-  FaWhatsapp, FaCopy,
-  FaWheelchair, FaSnowflake, FaBuilding, FaCar, FaBox, FaShieldAlt,
-  FaExpand, FaUtensils, FaSun, FaLock, FaDoorOpen, FaCouch,
-  FaTools, FaUserShield, FaWind, FaBolt,
-  FaHome, FaKey, FaHardHat, FaLeaf, FaStore,
-  FaLightbulb, FaExclamationTriangle,
-  FaTag, FaMapMarkerAlt, FaBed, FaRulerCombined, FaMoneyBill,
-  FaCalendarAlt, FaCog, FaFileAlt, FaPhone, FaLayerGroup,
-  FaPlay, FaVideo, FaCloudUploadAlt, FaCircleNotch,
-  FaGlobe, FaSave, FaMagic, FaSyncAlt,
-  FaSwimmingPool, FaWifi, FaUsers, FaBriefcase,
-  FaFire, FaDumbbell, FaTruck, FaBath,
-} from 'react-icons/fa'
+import { FaWhatsapp, FaWheelchair, FaCar, FaBox, FaExpand, FaUtensils, FaDoorOpen, FaCouch, FaWind, FaHardHat, FaLeaf, FaStore, FaBed, FaMoneyBill, FaCircleNotch, FaSwimmingPool, FaWifi, FaBriefcase, FaDumbbell, FaTruck, FaBath } from 'react-icons/fa'
+import { FaTimes, FaChevronRight, FaChevronLeft, FaCheck, FaCamera, FaCopy, FaSnowflake, FaBuilding, FaShieldAlt, FaSun, FaLock, FaTools, FaUserShield, FaBolt, FaHome, FaKey, FaLightbulb, FaExclamationTriangle, FaTag, FaMapMarkerAlt, FaRulerCombined, FaCalendarAlt, FaCog, FaFileAlt, FaPhone, FaLayerGroup, FaPlay, FaVideo, FaCloudUploadAlt, FaGlobe, FaSave, FaMagic, FaSyncAlt, FaUsers, FaFire } from './brandIconAdapters.jsx'
 import SmartVoiceInput from './SmartVoiceInput.jsx'
 
 // ─── Cloudinary config ── fill in your own cloud name + unsigned preset ───────
@@ -457,12 +445,12 @@ export function wizardToProperty(d, isDraft) {
 
 // ─── Theme tokens ─────────────────────────────────────────────────────────────
 
-const P      = '#8490D8'
-const G      = '#82F67F'
+const P      = '#7C87D6'
+const G      = '#74C69A'
 const DARK   = 'rgba(255,255,255,0.05)'
-const BORDER = 'rgba(132,144,216,0.22)'
-const TEXT   = '#E8E4D8'
-const MUTED  = 'rgba(232,228,216,0.5)'
+const BORDER = 'rgba(124,135,214,0.22)'
+const TEXT   = '#ECE8DE'
+const MUTED  = 'rgba(236,232,222,0.5)'
 const BG_CARD = 'rgba(255,255,255,0.04)'
 const FONT   = 'Rubik, Heebo, sans-serif'
 const BG_INNER = 'linear-gradient(160deg,#0c0820,#08061a)'
@@ -910,9 +898,9 @@ function Step1({ d, upd }) {
             return (
               <button key={o.v} onClick={() => upd('publishMode', o.v)}
                 style={{ padding: '16px 12px', borderRadius: 14,
-                  border: `2px solid ${on ? (o.v === 'publish' ? P : '#F7C948') : BORDER}`,
-                  background: on ? (o.v === 'publish' ? P + '18' : '#F7C94812') : DARK,
-                  color: on ? (o.v === 'publish' ? P : '#F7C948') : TEXT,
+                  border: `2px solid ${on ? (o.v === 'publish' ? P : '#C9A54A') : BORDER}`,
+                  background: on ? (o.v === 'publish' ? P + '18' : '#C9A54A12') : DARK,
+                  color: on ? (o.v === 'publish' ? P : '#C9A54A') : TEXT,
                   cursor: 'pointer', transition: 'all .2s', textAlign: 'center', fontFamily: FONT }}>
                 <o.icon size={20} style={{ marginBottom: 8, display: 'block', margin: '0 auto 8px' }} />
                 <div style={{ fontSize: 14, fontWeight: 800 }}>{o.label}</div>
@@ -967,7 +955,7 @@ function Step2({ d, upd, govmapToken }) {
       {/* Gush / Helka / Sub-Helka + GovMap live preview */}
       <div style={{ marginTop: 20, padding: '16px 18px', background: DARK, borderRadius: 12, border: `1px solid ${BORDER}` }}>
         <div style={{ fontSize: 13, fontWeight: 700, color: P, marginBottom: 14, fontFamily: FONT, display: 'flex', alignItems: 'center', gap: 6 }}>
-          🗺️ גוש, חלקה וקישורים
+          <BIcon name="map" size={15} style={{ display:'inline-block', verticalAlign:'-3px', marginInlineEnd:5 }}/>גוש, חלקה וקישורים
           <span style={{ fontSize: 10, fontWeight: 500, color: `${P}88`, background: `${P}15`, borderRadius: 4, padding: '2px 8px' }}>אופציונלי</span>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 0.6fr', gap: 12, marginBottom: 12 }}>
@@ -1008,7 +996,7 @@ function Step2({ d, upd, govmapToken }) {
         {govmapToken ? (
           <div style={{ marginTop: 16 }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: `${P}99`, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#00C875', display: 'inline-block' }}/>
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#3B8F66', display: 'inline-block' }}/>
               מפת GovMap
               {d.gush && <span style={{ fontWeight: 600, color: `${P}77` }}>
                 גוש {d.gush}{d.helka ? ` · חלקה ${d.helka}` : ''}{d.subHelka ? ` · תת ${d.subHelka}` : ''}
@@ -1027,7 +1015,7 @@ function Step2({ d, upd, govmapToken }) {
           </div>
         ) : (
           <div style={{ marginTop: 12, padding: '10px 14px', background: `${P}10`, border: `1px dashed ${P}33`, borderRadius: 8, fontSize: 11, color: `${P}99`, direction: 'rtl' }}>
-            💡 הגדר מפתח GovMap בהגדרות המערכת כדי לראות מפת גוש/חלקה
+            <BIcon name="idea" size={15} style={{ display:'inline-block', verticalAlign:'-3px', marginInlineEnd:5 }}/>הגדר מפתח GovMap בהגדרות המערכת כדי לראות מפת גוש/חלקה
           </div>
         )}
       </div>
@@ -1239,7 +1227,7 @@ function Step5({ d, upd }) {
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
           <SmartVoiceInput value={d.description || ''} onChange={v => upd('description', v)} contextType="property" lang="he" hint={[d.city, d.street].filter(Boolean).join(', ')}/>
           <button onClick={handleAI} disabled={generating}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 16px', background: generating ? `${P}33` : `linear-gradient(135deg,${P},#8b5cf6)`, border: 'none', borderRadius: 8, color: '#fff', fontSize: 12.5, fontWeight: 700, cursor: generating ? 'default' : 'pointer', fontFamily: FONT, whiteSpace: 'nowrap', flexShrink: 0, transition: 'opacity .2s', opacity: generating ? .7 : 1 }}>
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 16px', background: generating ? `${P}33` : `linear-gradient(135deg,${P},#6E63B5)`, border: 'none', borderRadius: 8, color: '#fff', fontSize: 12.5, fontWeight: 700, cursor: generating ? 'default' : 'pointer', fontFamily: FONT, whiteSpace: 'nowrap', flexShrink: 0, transition: 'opacity .2s', opacity: generating ? .7 : 1 }}>
             {generating ? <FaCircleNotch size={12} style={{ animation: 'spin 1s linear infinite' }}/> : <FaMagic size={12}/>}
             {generating ? 'כותב...' : 'AI שכתוב'}
           </button>
@@ -1262,7 +1250,7 @@ function Step5({ d, upd }) {
           <div style={{ fontSize: 12, color: MUTED, fontFamily: FONT }}>{d.description.length} / 400</div>
         </div>
         {aiError && (
-          <div style={{ marginTop: 8, padding: '8px 12px', borderRadius: 8, background: 'rgba(224,82,82,.1)', border: '1px solid rgba(224,82,82,.3)', fontSize: 12, color: '#E05252', fontFamily: FONT }}>
+          <div style={{ marginTop: 8, padding: '8px 12px', borderRadius: 8, background: 'rgba(180,69,63,.1)', border: '1px solid rgba(180,69,63,.3)', fontSize: 12, color: '#B4453F', fontFamily: FONT }}>
             {aiError}
           </div>
         )}
@@ -1436,7 +1424,7 @@ function PdfUploader({ pdfs, onUpdate, adminToken }) {
 
       {/* Error */}
       {err && (
-        <div style={{ padding: '8px 12px', borderRadius: 8, background: 'rgba(224,82,82,.1)', border: '1px solid rgba(224,82,82,.3)', color: '#E05252', fontSize: 12, fontFamily: FONT, marginBottom: 8 }}>
+        <div style={{ padding: '8px 12px', borderRadius: 8, background: 'rgba(180,69,63,.1)', border: '1px solid rgba(180,69,63,.3)', color: '#B4453F', fontSize: 12, fontFamily: FONT, marginBottom: 8 }}>
           {err}
         </div>
       )}
@@ -1451,7 +1439,7 @@ function PdfUploader({ pdfs, onUpdate, adminToken }) {
             תצוגה
           </a>
           <button onClick={() => removePdf(i)}
-            style={{ background: 'rgba(224,82,82,.12)', border: '1px solid rgba(224,82,82,.35)', borderRadius: 6, color: '#E05252', cursor: 'pointer', fontSize: 11, fontFamily: FONT, padding: '3px 8px' }}>
+            style={{ background: 'rgba(180,69,63,.12)', border: '1px solid rgba(180,69,63,.35)', borderRadius: 6, color: '#B4453F', cursor: 'pointer', fontSize: 11, fontFamily: FONT, padding: '3px 8px' }}>
             הסר
           </button>
         </div>
@@ -1665,7 +1653,7 @@ function Step6({ d, upd, onUploadingChange }) {
                   או <span style={{ color: P, fontWeight: 600 }}>לחץ לבחירת קבצים</span> &nbsp;·&nbsp; {imgCount}/20 תמונות
                 </div>
                 <div style={{ color: `${MUTED}88`, fontSize: 11, fontFamily: FONT, marginTop: 4 }}>
-                  ☁ מועלה ישירות ל-Supabase Storage · {UPLOAD_ENGINE}
+                  <BIcon name="cloud" size={15} style={{ display:'inline-block', verticalAlign:'-3px', marginInlineEnd:5 }}/>מועלה ישירות ל-Supabase Storage · {UPLOAD_ENGINE}
                 </div>
               </div>
             </>
@@ -1706,7 +1694,7 @@ function Step6({ d, upd, onUploadingChange }) {
 
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 12, color: MUTED, fontFamily: FONT }}>
             <span>סרטונים: {videoCount}/3</span>
-            {videoCount > 0 && <span style={{ color: '#82F67F', fontWeight: 600 }}>✓ הסרטון נשמר בשרת ויוצג תמיד</span>}
+            {videoCount > 0 && <span style={{ color: '#74C69A', fontWeight: 600 }}>✓ הסרטון נשמר בשרת ויוצג תמיד</span>}
           </div>
         </div>
       )}
@@ -1721,7 +1709,7 @@ function Step6({ d, upd, onUploadingChange }) {
       {/* External links: YouTube + Landing page */}
       <div style={{ marginBottom: 16, padding: '16px 18px', background: DARK, borderRadius: 12, border: `1px solid ${BORDER}` }}>
         <div style={{ fontSize: 13, fontWeight: 700, color: P, marginBottom: 14, fontFamily: FONT, display: 'flex', alignItems: 'center', gap: 6 }}>
-          🔗 קישורים חיצוניים
+          <BIcon name="link" size={15} style={{ display:'inline-block', verticalAlign:'-3px', marginInlineEnd:5 }}/>קישורים חיצוניים
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div>
@@ -1732,8 +1720,8 @@ function Step6({ d, upd, onUploadingChange }) {
               onFocus={e => e.target.style.borderColor = P}
               onBlur={e  => e.target.style.borderColor = BORDER} />
             {d.youtubeUrl && !/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)/.test(d.youtubeUrl) && (
-              <div style={{ marginTop: 4, fontSize: 11.5, color: '#F7C948', fontFamily: FONT }}>
-                ⚠️ אנא הכנס קישור יוטיוב תקין
+              <div style={{ marginTop: 4, fontSize: 11.5, color: '#C9A54A', fontFamily: FONT }}>
+                <BIcon name="alert" size={15} style={{ display:'inline-block', verticalAlign:'-3px', marginInlineEnd:5 }}/>אנא הכנס קישור יוטיוב תקין
               </div>
             )}
           </div>
@@ -1768,8 +1756,8 @@ function Step6({ d, upd, onUploadingChange }) {
               <span style={{ fontSize: 11, color: MUTED, fontFamily: FONT, flexShrink: 0 }}>קטן ← → גדול</span>
             </div>
             <button onClick={() => upd('logo', '')}
-              style={{ padding: '7px 14px', borderRadius: 8, border: '1px solid rgba(224,82,82,.4)',
-                background: 'rgba(224,82,82,.1)', color: '#E05252', cursor: 'pointer', fontSize: 12, fontFamily: FONT }}>
+              style={{ padding: '7px 14px', borderRadius: 8, border: '1px solid rgba(180,69,63,.4)',
+                background: 'rgba(180,69,63,.1)', color: '#B4453F', cursor: 'pointer', fontSize: 12, fontFamily: FONT }}>
               הסר לוגו
             </button>
           </div>
@@ -2061,9 +2049,9 @@ export default function PropertyWizard({ onClose, onPublish, initialData, editId
         padding: '20px 12px 40px', overflowY: 'auto', direction: 'rtl' }}>
 
       <style>{`
-        .pw-select option { background:#0c0820 !important; color:#E8E4D8 !important; }
+        .pw-select option { background:#0c0820 !important; color:#ECE8DE !important; }
         @keyframes pw-glow-pulse {
-          0%,100% { box-shadow:0 0 24px rgba(132,144,216,.35),0 32px 80px rgba(0,0,0,.8); }
+          0%,100% { box-shadow:0 0 24px rgba(124,135,214,.35),0 32px 80px rgba(0,0,0,.8); }
           50%      { box-shadow:0 0 44px rgba(130,246,127,.3), 0 32px 80px rgba(0,0,0,.8); }
         }
         @keyframes pw-spin { to { transform:rotate(360deg); } }

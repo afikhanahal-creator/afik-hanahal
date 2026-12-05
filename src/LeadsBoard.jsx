@@ -1,3 +1,4 @@
+import { BIcon, Glyph, IconText, BrandEmpty } from './brandIcons.jsx'
 import WaitingChip from './WaitingChip.jsx'
 import { useWaiting, waitingOf } from './lib/waWaiting.js'
 import { useState, useRef, useCallback, useEffect, useMemo, createContext, useContext, useSyncExternalStore } from 'react'
@@ -28,29 +29,23 @@ import { useProjects } from './lib/projectsStore.js'
 import { filterByProject, projectOfLead } from '../lib/projects.js'
 import { searchIndex, searchLeads } from './lib/leadSearch.js'
 import { SearchPopover, SearchNote, SearchEmpty, LS_CSS, SEARCH_ROWS } from './LeadSearchPanel.jsx'
-import {
-  Plus, Search, Filter, SortAsc, Eye, EyeOff, ChevronDown, ChevronRight,
-  MoreHorizontal, User, Calendar, Phone, Mail, FileText, Link2, Zap,
-  Settings, X, Check, GripVertical, Trash2, Copy, Download, Upload, Bell, Pencil,
-  Star, RefreshCw, Columns, Paintbrush, Layers, ArrowUpDown, ExternalLink,
-  MessageSquare, Hash, Tag, ChevronLeft, ChevronUp, BarChart3, Columns3, Table2, Minus, Clock, StickyNote, CheckCheck, AlertCircle,
-  ArrowDownLeft, ArrowUpRight,
-} from 'lucide-react'
+import { SortAsc, GripVertical, Columns, Paintbrush, ArrowUpDown, ChevronUp, Columns3, CheckCheck, ArrowDownLeft, ArrowUpRight } from 'lucide-react'
+import { Plus, Search, Filter, Eye, EyeOff, ChevronDown, ChevronRight, MoreHorizontal, User, Calendar, Phone, Mail, FileText, Link2, Zap, Settings, X, Check, Trash2, Copy, Download, Upload, Bell, Pencil, Star, RefreshCw, Layers, ExternalLink, MessageSquare, Hash, Tag, ChevronLeft, BarChart3, Table2, Minus, Clock, StickyNote, AlertCircle } from './brandIconAdapters.jsx'
 
 // ─── constants ────────────────────────────────────────────────────────────────
 
 const GROUPS = [
-  { id: 'new',         label: 'ליד חדש',   en: 'New Leads',      color: '#0073EA' },
-  { id: 'contacted',   label: 'ניצור קשר', en: 'Contacted',      color: '#FDAB3D' },
-  { id: 'discovery',   label: 'גילוי',     en: 'Discovery',      color: '#A25DDC' },
-  { id: 'meeting',     label: 'נקבעה פגישה', en: 'Meeting set',  color: '#4F6BED' },
-  { id: 'negotiating', label: 'במו"מ',     en: 'In Negotiation', color: '#FF7575' },
-  { id: 'won',         label: 'סגירה',     en: 'Closed Won',     color: '#00C875' },
-  { id: 'lost',        label: 'ללא מענה',  en: 'No Answer',      color: '#7D7D7D' },
+  { id: 'new',         label: 'ליד חדש',   en: 'New Leads',      color: '#3D6E99' },
+  { id: 'contacted',   label: 'ניצור קשר', en: 'Contacted',      color: '#B98A3E' },
+  { id: 'discovery',   label: 'גילוי',     en: 'Discovery',      color: '#7A5FAE' },
+  { id: 'meeting',     label: 'נקבעה פגישה', en: 'Meeting set',  color: '#4B57AE' },
+  { id: 'negotiating', label: 'במו"מ',     en: 'In Negotiation', color: '#B8693A' },
+  { id: 'won',         label: 'סגירה',     en: 'Closed Won',     color: '#2F8A5F' },
+  { id: 'lost',        label: 'ללא מענה',  en: 'No Answer',      color: '#8E8A80' },
   // Leads that turned out not to fit: the column starts collapsed, they're left out of bulk sends by default
-  { id: 'irrelevant',  label: 'לא רלוונטי', en: 'Not relevant',  color: '#64748B', collapsedByDefault: true },
+  { id: 'irrelevant',  label: 'לא רלוונטי', en: 'Not relevant',  color: '#5F5B54', collapsedByDefault: true },
   // Not now, maybe later: a follow-up date a few months ahead is set when a lead moves here (AdminPanel updateLeadStatus)
-  { id: 'nurture',     label: 'לחזור בעוד כמה חודשים', en: 'Nurture (later)', color: '#0E9AA7' },
+  { id: 'nurture',     label: 'לחזור בעוד כמה חודשים', en: 'Nurture (later)', color: '#3E8E9C' },
 ]
 // Stage names are editable by the office (double-click a column title). Overrides live in the admin's
 // settings ({ [stageId]: { label, en } }) and are applied onto GROUPS, so every place that shows a stage
@@ -96,9 +91,9 @@ function StageTitle({ group, lang, color, onRename, size = 13 }) {
 }
 
 const SCORE_OPTS = [
-  { v: 'hot',  l: '🔥 חם',   en: '🔥 Hot',  color: '#E2445C', bg: '#FEE8EC' },
-  { v: 'warm', l: '☀️ ממוצע', en: '☀️ Warm', color: '#FDAB3D', bg: '#FFF5E6' },
-  { v: 'cold', l: '❄️ קר',   en: '❄️ Cold', color: '#0073EA', bg: '#EAF4FF' },
+  { v: 'hot',  l: 'חם',   en: 'Hot', icon: 'hot',  color: '#B4485A', bg: '#FEE8EC' },
+  { v: 'warm', l: 'ממוצע', en: 'Warm', icon: 'sun', color: '#B98A3E', bg: '#FFF5E6' },
+  { v: 'cold', l: 'קר',   en: 'Cold', icon: 'cold', color: '#3D6E99', bg: '#EAF4FF' },
 ]
 
 const BUILT_IN_COLS = [
@@ -221,7 +216,7 @@ const AUTOMATION_RECIPES = [
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
-const getGroupColor = id => GROUPS.find(g => g.id === id)?.color || '#7D7D7D'
+const getGroupColor = id => GROUPS.find(g => g.id === id)?.color || '#8E8A80'
 const getGroupLabel = (id, lang) => {
   const g = GROUPS.find(x => x.id === id)
   return g ? (lang === 'en' ? g.en : g.label) : id
@@ -236,7 +231,7 @@ const fmtDate = ts => {
 }
 
 const avatarColor = name => {
-  const colors = ['#0073EA','#00C875','#FDAB3D','#E2445C','#A25DDC','#FF7575','#FF642E']
+  const colors = ['#3D6E99','#2F8A5F','#B98A3E','#B4485A','#7A5FAE','#B8693A','#A65A33']
   return colors[(name?.charCodeAt(0) || 65) % colors.length]
 }
 
@@ -255,62 +250,63 @@ function useIsMobile() {
 // ─── theme ────────────────────────────────────────────────────────────────────
 
 const useTheme = isDark => useMemo(() => isDark ? {
-  bg:          '#111827',
-  bgRow:       '#1E2433',
-  bgRowHover:  '#252E42',
-  bgHeader:    '#0D1117',
-  bgGroup:     '#161C2B',
-  bgCard:      '#1E2433',
-  bgCardHover: '#252E42',
-  bgInput:     '#252E42',
-  border:      '#2A3347',
-  borderLight: '#222C3D',
-  text:        '#E2E8F8',
-  textSub:     '#8B98BC',
-  textDim:     '#3D4B63',
-  accent:      '#0073EA',
-  accentHover: '#0060CC',
-  green:       '#00C875',
-  orange:      '#FDAB3D',
-  purple:      '#7456C2',
-  red:         '#E2445C',
-  pink:        '#FF5AC4',
-  teal:        '#03C9D7',
-  shadow:      '0 8px 32px rgba(0,0,0,.65)',
-  shadowSm:    '0 2px 12px rgba(0,0,0,.45)',
-  shadowCard:  '0 2px 8px rgba(0,0,0,.4)',
+  // Afik Hanahal's palette (adminTheme.js): deep ink, warm neutrals, the logo's indigo
+  bg:          '#0E0F16',
+  bgRow:       '#171822',
+  bgRowHover:  '#1E1F2B',
+  bgHeader:    '#0B0C12',
+  bgGroup:     '#13141D',
+  bgCard:      '#171822',
+  bgCardHover: '#1E1F2B',
+  bgInput:     '#1E1F2B',
+  border:      '#2A2A33',
+  borderLight: '#202129',
+  text:        '#ECE8DE',
+  textSub:     '#A39E92',
+  textDim:     '#5E5A52',
+  accent:      '#8C96D9',
+  accentHover: '#A5AEE6',
+  green:       '#5FAE84',
+  orange:      '#C9A05A',
+  purple:      '#8C96D9',
+  red:         '#D27870',
+  pink:        '#B0567F',
+  teal:        '#5AA2AE',
+  shadow:      '0 8px 32px rgba(0,0,0,.6)',
+  shadowSm:    '0 2px 12px rgba(0,0,0,.4)',
+  shadowCard:  '0 2px 8px rgba(0,0,0,.35)',
 } : {
-  bg:          '#F5F6FA',
+  bg:          '#F6F4EF',
   bgRow:       '#FFFFFF',
-  bgRowHover:  '#EDF2FF',
+  bgRowHover:  '#F8F6F1',
   bgHeader:    '#FFFFFF',
-  bgGroup:     '#F0F2FA',
+  bgGroup:     '#F1EEE7',
   bgCard:      '#FFFFFF',
-  bgCardHover: '#EDF2FF',
+  bgCardHover: '#FBFAF6',
   bgInput:     '#FFFFFF',
-  border:      '#D5DAF0',
-  borderLight: '#E8EBF8',
-  text:        '#1C1F3A',
-  textSub:     '#5C6280',
-  textDim:     '#A8AECA',
-  accent:      '#0073EA',
-  accentHover: '#0060CC',
-  green:       '#00C875',
-  orange:      '#FDAB3D',
-  purple:      '#7456C2',
-  red:         '#E2445C',
-  pink:        '#FF5AC4',
-  teal:        '#03C9D7',
-  shadow:      '0 8px 32px rgba(20,30,80,.13)',
-  shadowSm:    '0 2px 8px rgba(20,30,80,.09)',
-  shadowCard:  '0 2px 8px rgba(20,30,80,.09)',
+  border:      '#E0DBD0',
+  borderLight: '#EAE6DD',
+  text:        '#1B1E33',
+  textSub:     '#6A665E',
+  textDim:     '#A39E92',
+  accent:      '#2F3A8F',
+  accentHover: '#252E73',
+  green:       '#2F8A5F',
+  orange:      '#A9741F',
+  purple:      '#4B57AE',
+  red:         '#A63D37',
+  pink:        '#B0567F',
+  teal:        '#3E8E9C',
+  shadow:      '0 8px 32px rgba(40,32,20,.12)',
+  shadowSm:    '0 2px 8px rgba(40,32,20,.08)',
+  shadowCard:  '0 1px 2px rgba(40,32,20,.05), 0 2px 8px rgba(40,32,20,.05)',
 }, [isDark])
 
 // ─── cell components ──────────────────────────────────────────────────────────
 
 function StatusBadge({ value, lang, onClick, T }) {
   const g = GROUPS.find(x => x.id === value)
-  const color = g?.color || '#7D7D7D'
+  const color = g?.color || '#8E8A80'
   const label = g ? (lang === 'en' ? g.en : g.label) : (value || '—')
   return (
     <div onClick={onClick} style={{
@@ -343,7 +339,7 @@ function ScoreBadge({ value, lang }) {
 function PhoneCell({ value }) {
   if (!value) return <span style={{ color: '#9699A6', fontSize: 12 }}>—</span>
   return (
-    <a href={`tel:${value}`} style={{ color: '#0073EA', fontSize: 12, textDecoration: 'none', fontFamily: 'inherit', direction: 'ltr', display: 'inline-block', fontWeight: 600 }}
+    <a href={`tel:${value}`} style={{ color: '#3D6E99', fontSize: 12, textDecoration: 'none', fontFamily: 'inherit', direction: 'ltr', display: 'inline-block', fontWeight: 600 }}
       onMouseEnter={e => e.currentTarget.style.textDecoration = 'underline'}
       onMouseLeave={e => e.currentTarget.style.textDecoration = 'none'}>
       {value}
@@ -354,7 +350,7 @@ function PhoneCell({ value }) {
 function EmailCell({ value }) {
   if (!value) return <span style={{ color: '#9699A6', fontSize: 12 }}>—</span>
   return (
-    <a href={`mailto:${value}`} style={{ minHeight: 0, lineHeight: '20px', color: '#0073EA', fontSize: 12, textDecoration: 'none', fontFamily: 'inherit', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block', maxWidth: '100%' }}
+    <a href={`mailto:${value}`} style={{ minHeight: 0, lineHeight: '20px', color: '#3D6E99', fontSize: 12, textDecoration: 'none', fontFamily: 'inherit', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block', maxWidth: '100%' }}
       onMouseEnter={e => e.currentTarget.style.textDecoration = 'underline'}
       onMouseLeave={e => e.currentTarget.style.textDecoration = 'none'}>
       {value}
@@ -382,9 +378,9 @@ function EditableCell({ value, onSave, T, multiline = false, type = 'text', star
   }
 
   const style = {
-    width: '100%', background: T.bgInput, border: `1.5px solid #0073EA`, borderRadius: 6,
+    width: '100%', background: T.bgInput, border: `1.5px solid #3D6E99`, borderRadius: 6,
     padding: '4px 8px', fontSize: 13, color: T.text, fontFamily: 'inherit', outline: 'none',
-    resize: 'none', direction: 'rtl', boxShadow: '0 0 0 3px #0073EA18',
+    resize: 'none', direction: 'rtl', boxShadow: '0 0 0 3px #3D6E9918',
   }
 
   if (multiline) return (
@@ -413,7 +409,7 @@ function EditablePhoneCell({ value, T, onSave }) {
 
   if (editing) return (
     <input ref={inputRef} value={val} type="tel"
-      style={{ width: '100%', background: T.bgInput, border: '1.5px solid #0073EA', borderRadius: 6, padding: '4px 8px', fontSize: 12, color: T.text, fontFamily: 'inherit', outline: 'none', direction: 'ltr', boxShadow: '0 0 0 3px #0073EA18' }}
+      style={{ width: '100%', background: T.bgInput, border: '1.5px solid #3D6E99', borderRadius: 6, padding: '4px 8px', fontSize: 12, color: T.text, fontFamily: 'inherit', outline: 'none', direction: 'ltr', boxShadow: '0 0 0 3px #3D6E9918' }}
       onChange={e => setVal(e.target.value)}
       onBlur={save}
       onKeyDown={e => { if (e.key === 'Enter') save(); if (e.key === 'Escape') cancel() }} />
@@ -422,7 +418,7 @@ function EditablePhoneCell({ value, T, onSave }) {
   return (
     <div onClick={() => setEditing(true)} style={{ display: 'flex', alignItems: 'center', width: '100%', minHeight: 20, cursor: 'text', overflow: 'hidden' }}>
       {value
-        ? <a href={`tel:${value}`} onClick={e => e.stopPropagation()} style={{ color: '#0073EA', fontSize: 12, textDecoration: 'none', fontWeight: 600, direction: 'ltr', minHeight: 0, lineHeight: '20px', display: 'inline-block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+        ? <a href={`tel:${value}`} onClick={e => e.stopPropagation()} style={{ color: '#3D6E99', fontSize: 12, textDecoration: 'none', fontWeight: 600, direction: 'ltr', minHeight: 0, lineHeight: '20px', display: 'inline-block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
             onMouseEnter={e => e.currentTarget.style.textDecoration = 'underline'}
             onMouseLeave={e => e.currentTarget.style.textDecoration = 'none'}>{value}</a>
         : <span style={{ opacity: .45, fontStyle: 'italic', fontSize: 12, color: T.textDim }}>—</span>
@@ -443,7 +439,7 @@ function EditableEmailCell({ value, T, onSave }) {
 
   if (editing) return (
     <input ref={inputRef} value={val} type="email"
-      style={{ width: '100%', background: T.bgInput, border: '1.5px solid #0073EA', borderRadius: 6, padding: '4px 8px', fontSize: 12, color: T.text, fontFamily: 'inherit', outline: 'none', direction: 'ltr', boxShadow: '0 0 0 3px #0073EA18' }}
+      style={{ width: '100%', background: T.bgInput, border: '1.5px solid #3D6E99', borderRadius: 6, padding: '4px 8px', fontSize: 12, color: T.text, fontFamily: 'inherit', outline: 'none', direction: 'ltr', boxShadow: '0 0 0 3px #3D6E9918' }}
       onChange={e => setVal(e.target.value)}
       onBlur={save}
       onKeyDown={e => { if (e.key === 'Enter') save(); if (e.key === 'Escape') cancel() }} />
@@ -452,7 +448,7 @@ function EditableEmailCell({ value, T, onSave }) {
   return (
     <div onClick={() => setEditing(true)} style={{ display: 'flex', alignItems: 'center', width: '100%', minHeight: 20, cursor: 'text', overflow: 'hidden' }}>
       {value
-        ? <a href={`mailto:${value}`} onClick={e => e.stopPropagation()} style={{ color: '#0073EA', fontSize: 12, textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block', minHeight: 0, lineHeight: '20px' }}
+        ? <a href={`mailto:${value}`} onClick={e => e.stopPropagation()} style={{ color: '#3D6E99', fontSize: 12, textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block', minHeight: 0, lineHeight: '20px' }}
             onMouseEnter={e => e.currentTarget.style.textDecoration = 'underline'}
             onMouseLeave={e => e.currentTarget.style.textDecoration = 'none'}>{value}</a>
         : <span style={{ opacity: .45, fontStyle: 'italic', fontSize: 12, color: T.textDim }}>—</span>
@@ -478,7 +474,7 @@ function ClickableScoreCell({ value, lang, T, onSave }) {
                 style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '7px 10px', borderRadius: 7, border: 'none', background: value === opt.v ? opt.bg : 'transparent', cursor: 'pointer', fontFamily: 'inherit' }}
                 onMouseEnter={e => { e.currentTarget.style.background = opt.bg }}
                 onMouseLeave={e => { e.currentTarget.style.background = value === opt.v ? opt.bg : 'transparent' }}>
-                <span style={{ fontSize: 12, fontWeight: 700, color: opt.color }}>{lang === 'en' ? opt.en : opt.l}</span>
+                <span style={{ fontSize: 12, fontWeight: 700, color: opt.color, display: 'inline-flex', alignItems: 'center', gap: 6 }}><BIcon name={opt.icon} size={14}/>{lang === 'en' ? opt.en : opt.l}</span>
                 {value === opt.v && <Check size={12} style={{ color: opt.color, marginLeft: 'auto' }} />}
               </button>
             ))}
@@ -577,7 +573,7 @@ function MobileLeadCard({ lead, lang, T, onUpdate, onDelete, onOpenDetail, onSta
                 </button>
               )}
               <button onClick={() => { onDelete(lead.id); setMenuOpen(false) }}
-                style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', padding: '12px 16px', border: 'none', background: 'none', cursor: 'pointer', color: '#E2445C', fontSize: 13, fontFamily: 'inherit' }}>
+                style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', padding: '12px 16px', border: 'none', background: 'none', cursor: 'pointer', color: '#B4485A', fontSize: 13, fontFamily: 'inherit' }}>
                 <Trash2 size={14} />
                 {lang === 'en' ? 'Delete' : 'מחק'}
               </button>
@@ -596,7 +592,7 @@ function MobileLeadCard({ lead, lang, T, onUpdate, onDelete, onOpenDetail, onSta
 
       {(last || lead.msg) && (
         <div onClick={last ? () => openNote?.(lead) : undefined} style={{ marginTop: 8, padding: '7px 10px', background: T.bg, borderRadius: 10, fontSize: 12.5, color: last ? T.text : T.textSub, lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-          {last ? <>📝 {last.text}</> : prettyLeadText(lead.msg, lang)}
+          {last ? <><BIcon name="note" size={13} style={{ display: 'inline-block', verticalAlign: '-2px', marginInlineEnd: 5, opacity: .7 }}/>{last.text}</> : prettyLeadText(lead.msg, lang)}
         </div>
       )}
 
@@ -605,7 +601,7 @@ function MobileLeadCard({ lead, lang, T, onUpdate, onDelete, onOpenDetail, onSta
         const acts = [
           lead.phone && { key: 'call', href: `tel:${lead.phone}`, icon: <Phone size={16}/>, label: lang === 'en' ? 'Call' : 'התקשר', color: T.accent },
           lead.phone && onOpenChat && { key: 'wa', onClick: () => onOpenChat(lead), icon: <MessageSquare size={16}/>, label: 'WhatsApp', color: '#25D366' },
-          openNote && { key: 'note', onClick: () => openNote(lead), icon: <Pencil size={16}/>, label: lang === 'en' ? 'Note' : 'סיכום', color: '#A25DDC' },
+          openNote && { key: 'note', onClick: () => openNote(lead), icon: <Pencil size={16}/>, label: lang === 'en' ? 'Note' : 'סיכום', color: '#7A5FAE' },
           { key: 'open', onClick: () => onOpenDetail(lead), icon: <ExternalLink size={16}/>, label: lang === 'en' ? 'Details' : 'פרטים', color: T.textSub },
         ].filter(Boolean)
         const st = { minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, padding: '6px 0', minHeight: 46, background: T.bg, border: `1px solid ${T.borderLight}`, borderRadius: 10, fontSize: 11.5, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', textDecoration: 'none', color: T.text }
@@ -647,7 +643,7 @@ function MobileGroupSection({ group, leads, lang, T, onUpdate, onDelete, onOpenD
           border: `1px solid ${color}30`, borderRadius: collapsed ? 14 : '14px 14px 0 0',
           cursor: 'pointer', fontFamily: 'inherit', transition: 'all .2s',
         }}>
-        <span style={{ fontSize: 18, flexShrink: 0 }}>{group.icon}</span>
+        {group.icon && <span style={{ flexShrink: 0, color }}><Glyph icon={group.icon} size={18}/></span>}
         <span style={{ fontSize: 14, fontWeight: 800, color, flex: 1, textAlign: 'right' }}>{label}</span>
         <span style={{ fontSize: 12, background: color + '25', color, borderRadius: 20, padding: '3px 10px', fontWeight: 800, minWidth: 26, textAlign: 'center' }}>
           {leads.length}
@@ -697,7 +693,7 @@ function MobileGroupSection({ group, leads, lang, T, onUpdate, onDelete, onOpenD
 }
 
 // A selected row reads at a glance in both themes
-const SEL_BG = T => (T.bg === '#111827' ? '#16233C' : '#EAF2FE')
+const SEL_BG = T => (T.bg === '#0E0F16' ? '#1C1E33' : '#EEEFF7')
 
 // ─── desktop sortable row ─────────────────────────────────────────────────────
 
@@ -850,7 +846,7 @@ function SortableRow({ lead, cols, onUpdate, onDelete, onSelect, isSelected, lan
     <div ref={setNodeRef} style={style}
       onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
       {/* Checkbox (always there, so a row can be picked) + drag handle on hover */}
-      <div className="lb-selcol" style={{ background: isSelected ? SEL_BG(T) : hovered ? T.bgRowHover : T.bgRow, borderInlineEnd: `1px solid ${T.borderLight}`, boxShadow: isSelected ? 'inset -3px 0 0 #0073EA' : 'none' }}>
+      <div className="lb-selcol" style={{ background: isSelected ? SEL_BG(T) : hovered ? T.bgRowHover : T.bgRow, borderInlineEnd: `1px solid ${T.borderLight}`, boxShadow: isSelected ? 'inset -3px 0 0 #3D6E99' : 'none' }}>
         <div {...listeners} {...attributes} className="lb-grip" aria-label={lang === 'en' ? 'Drag' : 'גרור'} style={{ color: T.textDim, visibility: hovered ? 'visible' : 'hidden' }}>
           <GripVertical size={13} />
         </div>
@@ -866,12 +862,12 @@ function SortableRow({ lead, cols, onUpdate, onDelete, onSelect, isSelected, lan
         <div style={{ position: 'absolute', insetInlineEnd: 8, top: '50%', transform: 'translateY(-50%)', display: 'flex', gap: 4, background: T.bgRow, borderRadius: 8, padding: '2px 4px', boxShadow: T.shadowSm, border: `1px solid ${T.borderLight}`, whiteSpace: 'nowrap' }}>
           {onEnrich && (
             lead.enrichment?.status === 'enriching'
-              ? <button style={{ background: 'none', border: 'none', color: '#7456C2', cursor: 'default', padding: '5px 6px', borderRadius: 6, display: 'flex', alignItems: 'center' }} title="AI מעבד...">
+              ? <button style={{ background: 'none', border: 'none', color: '#5B5AA8', cursor: 'default', padding: '5px 6px', borderRadius: 6, display: 'flex', alignItems: 'center' }} title="AI מעבד...">
                   <RefreshCw size={13} style={{ animation: 'spin 1s linear infinite' }} />
                 </button>
               : <button onClick={() => onEnrich(lead)} title="AI Enrichment"
-                  style={{ background: 'none', border: 'none', color: '#7456C2', cursor: 'pointer', padding: '5px 6px', borderRadius: 6, display: 'flex', alignItems: 'center', fontSize: 13, fontWeight: 700 }}
-                  onMouseEnter={e => e.currentTarget.style.background = '#7456C218'}
+                  style={{ background: 'none', border: 'none', color: '#5B5AA8', cursor: 'pointer', padding: '5px 6px', borderRadius: 6, display: 'flex', alignItems: 'center', fontSize: 13, fontWeight: 700 }}
+                  onMouseEnter={e => e.currentTarget.style.background = '#5B5AA818'}
                   onMouseLeave={e => e.currentTarget.style.background = 'none'}>
                   ✦
                 </button>
@@ -891,8 +887,8 @@ function SortableRow({ lead, cols, onUpdate, onDelete, onSelect, isSelected, lan
             <ExternalLink size={13} />
           </button>
           <button onClick={() => onDelete(lead.id)}
-            style={{ background: 'none', border: 'none', color: '#E2445C', cursor: 'pointer', padding: '5px 6px', borderRadius: 6, display: 'flex', alignItems: 'center' }}
-            onMouseEnter={e => e.currentTarget.style.background = '#E2445C18'}
+            style={{ background: 'none', border: 'none', color: '#B4485A', cursor: 'pointer', padding: '5px 6px', borderRadius: 6, display: 'flex', alignItems: 'center' }}
+            onMouseEnter={e => e.currentTarget.style.background = '#B4485A18'}
             onMouseLeave={e => e.currentTarget.style.background = 'none'}>
             <Trash2 size={13} />
           </button>
@@ -958,8 +954,8 @@ function BoardGroup({ group, leads, cols, onUpdate, onUpdateStatus, onDelete, on
                 onKeyDown={e => { if (e.key === 'Enter') addRow(); if (e.key === 'Escape') { setAdding(false); setNewName('') } }}
                 onBlur={addRow}
                 placeholder={lang === 'en' ? 'New lead name...' : 'שם הליד החדש...'}
-                style={{ flex: 1, maxWidth: 280, background: T.bgInput, border: `1.5px solid #0073EA`, borderRadius: 6, padding: '5px 8px', fontSize: 13, color: T.text, fontFamily: 'inherit', outline: 'none', direction: 'rtl', boxShadow: '0 0 0 3px #0073EA18' }} />
-              <button onClick={addRow} style={{ background: '#0073EA', border: 'none', color: '#fff', borderRadius: 6, padding: '5px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+                style={{ flex: 1, maxWidth: 280, background: T.bgInput, border: `1.5px solid #3D6E99`, borderRadius: 6, padding: '5px 8px', fontSize: 13, color: T.text, fontFamily: 'inherit', outline: 'none', direction: 'rtl', boxShadow: '0 0 0 3px #3D6E9918' }} />
+              <button onClick={addRow} style={{ background: '#3D6E99', border: 'none', color: '#fff', borderRadius: 6, padding: '5px 14px', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
                 {lang === 'en' ? 'Add' : 'הוסף'}
               </button>
             </div>
@@ -1038,7 +1034,7 @@ function ItemDetailDrawer({ lead, onClose, onUpdate, onUpdateStatus, lang, T, is
             </a>
             {lead.email && (
               <a href={`mailto:${lead.email}`}
-                style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '10px 0', background: '#E2445C14', border: '1px solid #E2445C30', borderRadius: 10, color: '#E2445C', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>
+                style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '10px 0', background: '#B4485A14', border: '1px solid #B4485A30', borderRadius: 10, color: '#B4485A', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>
                 <Mail size={15} /> {lang === 'en' ? 'Email' : 'מייל'}
               </a>
             )}
@@ -1110,22 +1106,22 @@ function ItemDetailDrawer({ lead, onClose, onUpdate, onUpdateStatus, lang, T, is
           {/* AI Enrichment section */}
           <div>
             <div style={{ fontSize: 11, fontWeight: 700, color: T.textSub, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ color: '#7456C2' }}>✦</span> AI Enrichment
+              <span style={{ color: '#5B5AA8' }}>✦</span> AI Enrichment
               {onEnrich && (
                 lead.enrichment?.status === 'enriching'
-                  ? <span style={{ marginLeft: 'auto', fontSize: 11, color: '#7456C2', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  ? <span style={{ marginLeft: 'auto', fontSize: 11, color: '#5B5AA8', display: 'flex', alignItems: 'center', gap: 4 }}>
                       <RefreshCw size={11} style={{ animation: 'spin 1s linear infinite' }} /> מעבד...
                     </span>
-                  : <button onClick={() => onEnrich(lead)} style={{ marginLeft: 'auto', background: '#7456C214', border: '1px solid #7456C244', borderRadius: 6, color: '#7456C2', fontSize: 11, fontWeight: 700, padding: '3px 10px', cursor: 'pointer', fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  : <button onClick={() => onEnrich(lead)} style={{ marginLeft: 'auto', background: '#5B5AA814', border: '1px solid #5B5AA844', borderRadius: 6, color: '#5B5AA8', fontSize: 11, fontWeight: 700, padding: '3px 10px', cursor: 'pointer', fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 4 }}>
                       ✦ {lead.enrichment ? (lang === 'en' ? 'Re-enrich' : 'רענן AI') : (lang === 'en' ? 'Enrich' : 'נתח AI')}
                     </button>
               )}
             </div>
             {lead.enrichment && lead.enrichment.status !== 'enriching' ? (
-              <div style={{ background: T.bg, border: `1px solid #7456C233`, borderRadius: 10, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ background: T.bg, border: `1px solid #5B5AA833`, borderRadius: 10, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {lead.enrichment.notes && (
                   <div>
-                    <div style={{ fontSize: 10, fontWeight: 700, color: '#7456C2', textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: 5 }}>{lang === 'en' ? 'Pre-Call Brief' : 'תדריך לשיחה'}</div>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: '#5B5AA8', textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: 5 }}>{lang === 'en' ? 'Pre-Call Brief' : 'תדריך לשיחה'}</div>
                     <div style={{ fontSize: 13, color: T.text, lineHeight: 1.6 }}>{lead.enrichment.notes}</div>
                   </div>
                 )}
@@ -1147,10 +1143,10 @@ function ItemDetailDrawer({ lead, onClose, onUpdate, onUpdateStatus, lang, T, is
                 ))}
                 {lead.enrichment.talkingPoints?.length > 0 && (
                   <div>
-                    <div style={{ fontSize: 10, fontWeight: 700, color: '#7456C2', textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: 5 }}>{lang === 'en' ? 'Talking Points' : 'נקודות שיחה'}</div>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: '#5B5AA8', textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: 5 }}>{lang === 'en' ? 'Talking Points' : 'נקודות שיחה'}</div>
                     {lead.enrichment.talkingPoints.map((pt, i) => (
                       <div key={i} style={{ fontSize: 12, color: T.text, padding: '3px 0', display: 'flex', gap: 6, alignItems: 'flex-start' }}>
-                        <span style={{ color: '#7456C2', flexShrink: 0 }}>•</span>{pt}
+                        <span style={{ color: '#5B5AA8', flexShrink: 0 }}>•</span>{pt}
                       </div>
                     ))}
                   </div>
@@ -1165,7 +1161,7 @@ function ItemDetailDrawer({ lead, onClose, onUpdate, onUpdateStatus, lang, T, is
                 {lead.enrichment.tags?.length > 0 && (
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     {lead.enrichment.tags.map(tag => (
-                      <span key={tag} style={{ fontSize: 11, background: '#7456C214', color: '#7456C2', borderRadius: 20, padding: '2px 9px', fontWeight: 600 }}>{tag}</span>
+                      <span key={tag} style={{ fontSize: 11, background: '#5B5AA814', color: '#5B5AA8', borderRadius: 20, padding: '2px 9px', fontWeight: 600 }}>{tag}</span>
                     ))}
                   </div>
                 )}
@@ -1237,7 +1233,7 @@ const ProjCtx = createContext(null)
 
 // A checkbox that is always visible (a native one is hidden by the admin's input reset): a real input for keyboard / screen
 // readers, drawn as a rounded box; indeterminate = some selected
-export function CheckBox({ checked, indeterminate = false, onChange, label, size = 18, color = '#0073EA', className = '' }) {
+export function CheckBox({ checked, indeterminate = false, onChange, label, size = 18, color = '#3D6E99', className = '' }) {
   return (
     <label className={`lb-check ${className}`} style={{ '--ck': color, '--cks': `${size}px` }} onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>
       <input type="checkbox" checked={!!checked} aria-label={label} ref={el => { if (el) el.indeterminate = !!indeterminate && !checked }}
@@ -1253,8 +1249,8 @@ button.lb-wal:hover .lb-wal-txt b{text-decoration:underline}
 button.lb-wal:focus-visible{outline:2px solid var(--au-brand);outline-offset:2px}
 .lb-wal-dir{flex:none;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(var(--ov),.07)}
 .lb-wal--fresh .lb-wal-dir{color:var(--au-green-text);background:rgba(37,211,102,.14)}
-.lb-wal--mid .lb-wal-dir{color:var(--au-amber-text);background:rgba(245,158,11,.14)}
-.lb-wal--old .lb-wal-dir{color:var(--au-red-text);background:rgba(229,72,77,.12)}
+.lb-wal--mid .lb-wal-dir{color:var(--au-amber-text);background:rgba(185,129,40,.14)}
+.lb-wal--old .lb-wal-dir{color:var(--au-red-text);background:rgba(176,74,69,.12)}
 .lb-wal-txt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
 .lb-wal-txt b{font-size:12.5px;font-weight:600;color:var(--au-text);white-space:nowrap;font-variant-numeric:tabular-nums}
 .lb-wal-txt small{font-size:11px;color:rgba(var(--ink),.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1264,10 +1260,10 @@ button.lb-wal:focus-visible{outline:2px solid var(--au-brand);outline-offset:2px
   .lb-selcol-group{background:transparent;z-index:1}
   .lb-grip{position:absolute;inset-inline-end:3px;top:50%;transform:translateY(-50%);cursor:grab;display:flex;align-items:center}
   .lb-name-link{border:none;background:none;padding:2px 0;margin:0;font:inherit;font-size:13.5px;font-weight:700;color:var(--au-text,#1b1f3b);cursor:pointer;text-align:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;border-radius:4px;min-height:0}
-  .lb-name-link:hover{color:var(--au-brand-text,#3F4EB0);text-decoration:underline;text-underline-offset:3px}
-  .lb-name-link:focus-visible{outline:2px solid var(--au-brand,#3F4EB0);outline-offset:2px}
+  .lb-name-link:hover{color:var(--au-brand-text,#2F3A8F);text-decoration:underline;text-underline-offset:3px}
+  .lb-name-link:focus-visible{outline:2px solid var(--au-brand,#2F3A8F);outline-offset:2px}
   .lb-name-pen{flex:none;border:none;background:rgba(var(--ov,0,0,0),.06);color:var(--au-text3,#667);width:24px;height:24px;min-height:0;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-  .lb-name-pen:hover{color:var(--au-brand-text,#3F4EB0);background:rgba(var(--brand-rgb,63,78,176),.12)}
+  .lb-name-pen:hover{color:var(--au-brand-text,#2F3A8F);background:rgba(var(--brand-rgb,63,78,176),.12)}
   .lb-check{position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;width:calc(var(--cks) + 10px);height:calc(var(--cks) + 10px);border-radius:8px}
   .lb-check:hover{background:rgba(var(--ink,40,50,90),.06)}
   .lb-check input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%}
@@ -1280,9 +1276,9 @@ button.lb-wal:focus-visible{outline:2px solid var(--au-brand);outline-offset:2px
   .lb-seg button:hover{color:var(--au-text,#1F2433)}
   .lb-seg button[aria-selected=true]{background:var(--au-card,#fff);color:var(--au-text,#1F2433);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08),0 1px 6px rgba(0,0,0,.05)}
   .kb-hidden-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 20px 0;padding:8px 12px;border-radius:12px;background:var(--au-card,#fff);border:1px solid rgba(var(--ov,28,36,90),.1);color:var(--au-text2,#5E6378);font-size:12.5px;font-weight:500}
-  .kb-hidden-note button{height:28px;padding:0 12px;border:1px solid rgba(var(--ov,28,36,90),.14);border-radius:8px;background:transparent;color:var(--au-brand-text,#3F4EB0);font:600 12px Rubik,sans-serif;cursor:pointer;min-height:0}
+  .kb-hidden-note button{height:28px;padding:0 12px;border:1px solid rgba(var(--ov,28,36,90),.14);border-radius:8px;background:transparent;color:var(--au-brand-text,#2F3A8F);font:600 12px Rubik,sans-serif;cursor:pointer;min-height:0}
   .kb-hidden-note button:hover{background:rgba(var(--brand-rgb,63,73,166),.08)}
-  .lb-primary{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 15px;background:var(--au-brand,#3F4EB0);border:none;border-radius:10px;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;min-height:0;box-shadow:0 1px 2px rgba(20,30,80,.12);transition:filter .12s,transform .08s}
+  .lb-primary{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 15px;background:var(--au-brand,#2F3A8F);border:none;border-radius:10px;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;min-height:0;box-shadow:0 1px 2px rgba(20,30,80,.12);transition:filter .12s,transform .08s}
   .lb-primary:hover{filter:brightness(1.06)}
   .lb-primary:active{transform:scale(.985)}
   .lb-search{display:flex;align-items:center;gap:8px;height:34px;background:rgba(var(--ov,28,36,90),.05);border:1px solid transparent;border-radius:10px;padding:0 12px;min-width:260px;cursor:text;transition:background .12s,border-color .12s,box-shadow .12s}
@@ -1291,7 +1287,7 @@ button.lb-wal:focus-visible{outline:2px solid var(--au-brand);outline-offset:2px
   .lb-tb:hover:not(:disabled){color:var(--au-text,#1F2433);background:rgba(var(--ov,28,36,90),.05);border-color:rgba(var(--ov,28,36,90),.18)}
   .lb-tb:disabled{opacity:.55;cursor:default}
   .lb-tb .n{min-width:18px;height:18px;padding:0 5px;border-radius:9px;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;background:rgba(var(--ink,40,50,90),.1);color:var(--au-text,#1F2433)}
-  .lb-tb.danger .n{background:#E2445C;color:#fff}
+  .lb-tb.danger .n{background:#B4485A;color:#fff}
   /* ── pipeline: a calm, Apple-like system — hairlines, soft radii, one accent, color only as a dot ── */
   .kanban-board-scroll{background:var(--au-bg,#F5F5F7)!important;padding:14px 20px 24px!important;gap:14px!important}
   html[data-admin-theme=dark] .kanban-board-scroll{background:#0B0C10!important}
@@ -1319,10 +1315,10 @@ button.lb-wal:focus-visible{outline:2px solid var(--au-brand);outline-offset:2px
   html[data-admin-theme=dark] .lb-card{background:#15171E;border-color:rgba(255,255,255,.07);box-shadow:0 1px 2px rgba(0,0,0,.35)}
   .lb-card:hover{border-color:rgba(var(--ov,28,36,90),.16);box-shadow:0 6px 18px rgba(20,30,80,.08)}
   html[data-admin-theme=dark] .lb-card:hover{border-color:rgba(255,255,255,.14);box-shadow:0 8px 22px rgba(0,0,0,.45)}
-  .lb-card.sel{border-color:var(--au-brand,#3F4EB0);background:rgba(var(--brand-rgb,63,73,166),.05)}
-  .lb-card.merge{outline:2px dashed var(--au-brand,#3F4EB0);outline-offset:3px;background:rgba(var(--brand-rgb,63,73,166),.07)}
+  .lb-card.sel{border-color:var(--au-brand,#2F3A8F);background:rgba(var(--brand-rgb,63,73,166),.05)}
+  .lb-card.merge{outline:2px dashed var(--au-brand,#2F3A8F);outline-offset:3px;background:rgba(var(--brand-rgb,63,73,166),.07)}
   .lb-card.dragging{opacity:.15;cursor:grabbing;box-shadow:none}
-  .lb-c-merge{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:9px;padding:6px 8px;border-radius:8px;background:var(--au-brand,#3F4EB0);color:#fff;font-size:12px;font-weight:700}
+  .lb-c-merge{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:9px;padding:6px 8px;border-radius:8px;background:var(--au-brand,#2F3A8F);color:#fff;font-size:12px;font-weight:700}
   .lb-c-head{display:flex;align-items:flex-start;gap:10px}
   .lb-c-ini{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;letter-spacing:.02em}
   .lb-c-who{flex:1;min-width:0;padding-top:1px}
@@ -1341,7 +1337,7 @@ button.lb-wal:focus-visible{outline:2px solid var(--au-brand);outline-offset:2px
   .lb-c-note-t{font-size:12.5px;color:var(--au-text,#1F2433);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
   .lb-c-fu{margin-top:5px;font-size:11.5px;font-weight:600;color:var(--au-text2,#5E6378);display:flex;align-items:center;gap:5px}
   .lb-c-note-t+.lb-c-fu{margin-top:5px}
-  .lb-c-fu.late{color:#E5484D}
+  .lb-c-fu.late{color:#B04A45}
   .lb-c-foot{display:flex;align-items:center;gap:4px;margin-top:8px;padding-top:6px;border-top:1px solid rgba(var(--ov,28,36,90),.06);min-height:34px}
   html[data-admin-theme=dark] .lb-c-foot{border-top-color:rgba(255,255,255,.07)}
   .lb-c-date{font-size:11.5px;color:var(--au-text3,#8A90A6);font-variant-numeric:tabular-nums;flex:1;display:inline-flex;align-items:center;gap:6px}
@@ -1354,26 +1350,26 @@ button.lb-wal:focus-visible{outline:2px solid var(--au-brand);outline-offset:2px
   .lb-acts{display:flex;align-items:center;gap:2px}
   .lb-wl{display:inline-flex;align-items:center;gap:4px;flex-shrink:0;height:24px;padding:0 9px 0 7px;border-radius:999px;font-size:11.5px;font-weight:700;line-height:1;white-space:nowrap;cursor:default}
   .lb-wl.ok{color:#12804A;background:rgba(37,211,102,.14);box-shadow:inset 0 0 0 1px rgba(37,211,102,.38)}
-  .lb-wl.bad{color:#B45309;background:rgba(245,158,11,.13);box-shadow:inset 0 0 0 1px rgba(245,158,11,.4)}
+  .lb-wl.bad{color:#8A5A12;background:rgba(185,129,40,.13);box-shadow:inset 0 0 0 1px rgba(185,129,40,.4)}
   .lb-wl.compact{width:24px;height:24px;padding:0;justify-content:center}
-  html[data-admin-theme=dark] .lb-wl.ok{color:#4ADE80}
-  html[data-admin-theme=dark] .lb-wl.bad{color:#FBBF24}
+  html[data-admin-theme=dark] .lb-wl.ok{color:#74C69A}
+  html[data-admin-theme=dark] .lb-wl.bad{color:#D4AE55}
   .lb-act{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;min-width:30px;padding:0 8px;border:none;border-radius:8px;background:transparent;color:var(--au-text2,#5E6378);font:inherit;font-size:12px;font-weight:500;cursor:pointer;text-decoration:none;transition:background .12s,color .12s;min-height:0}
   .lb-act:hover{background:rgba(var(--ov,28,36,90),.07);color:var(--au-text,#1F2433)}
-  .lb-act.call:hover{color:#0073EA;background:rgba(0,115,234,.09)}
+  .lb-act.call:hover{color:#3D6E99;background:rgba(61,110,153,.09)}
   .lb-act.wa:hover{color:#1FA855;background:rgba(37,211,102,.1)}
-  .lb-act.note:hover{color:#8B5CF6;background:rgba(139,92,246,.1)}
+  .lb-act.note:hover{color:#6E63B5;background:rgba(110,99,181,.1)}
   .lb-act.del{color:var(--au-text3,#8A90A6);opacity:0;transition:opacity .12s}
   .lb-card:hover .lb-act.del,.lb-act.del:focus-visible{opacity:1}
-  .lb-act.del:hover{color:#E2445C;background:rgba(226,68,92,.09)}
+  .lb-act.del:hover{color:#B4485A;background:rgba(180,72,90,.09)}
 `
 const asNoteList = n => (Array.isArray(n) ? n : typeof n === 'string' && n.trim() ? [{ id: 'legacy', text: n, ts: 0 }] : [])
 const lastNote = lead => asNoteList(lead.notes).filter(n => n.text).sort((a, b) => (b.ts || 0) - (a.ts || 0))[0] || null
 const CALL_OUTCOMES = [
-  { id: 'answered',     he: 'דיברנו',        en: 'We talked',          color: '#00C875', icon: '✅' },
-  { id: 'no_answer',    he: 'לא ענה',        en: 'No answer',          color: '#FDAB3D', icon: '📵' },
-  { id: 'callback',     he: 'ביקש שנחזור',   en: 'Call back',          color: '#0073EA', icon: '🔁' },
-  { id: 'not_relevant', he: 'לא רלוונטי',    en: 'Not relevant',       color: '#64748B', icon: '🚫' },
+  { id: 'answered',     he: 'דיברנו',        en: 'We talked',          color: '#2F8A5F', icon: '✅', glyph: 'phoneOk' },
+  { id: 'no_answer',    he: 'לא ענה',        en: 'No answer',          color: '#B98A3E', icon: '📵', glyph: 'phoneOff' },
+  { id: 'callback',     he: 'ביקש שנחזור',   en: 'Call back',          color: '#3D6E99', icon: '🔁', glyph: 'phoneBack' },
+  { id: 'not_relevant', he: 'לא רלוונטי',    en: 'Not relevant',       color: '#5F5B54', icon: '🚫', glyph: 'ban' },
 ]
 const localDT = d => { const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 16) }
 const at10 = days => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(10, 0, 0, 0); return localDT(d) }
@@ -1453,7 +1449,7 @@ function CallNoteDialog({ lead, T, isDark, lang, onClose, updateLead, updateLead
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, marginBottom: 14 }}>
           {CALL_OUTCOMES.map(o => (
             <button key={o.id} type="button" onClick={() => { setOutcome(v => v === o.id ? '' : o.id); if (o.id === 'callback' && !followUp) setFollowUp(at10(1)) }} style={chip(outcome === o.id, o.color)} aria-pressed={outcome === o.id}>
-              <span>{o.icon}</span>{en ? o.en : o.he}
+              <BIcon name={o.glyph} size={15}/>{en ? o.en : o.he}
             </button>
           ))}
         </div>
@@ -1471,7 +1467,7 @@ function CallNoteDialog({ lead, T, isDark, lang, onClose, updateLead, updateLead
         <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap', margin: '12px 0 4px' }}>
           <span style={{ fontSize: 12, fontWeight: 700, color: T.textSub }}>{en ? 'Next follow-up' : 'לחזור אליו'}</span>
           {[[1, en ? 'Tomorrow' : 'מחר'], [2, en ? 'In 2 days' : 'עוד יומיים'], [7, en ? 'In a week' : 'עוד שבוע']].map(([d, l]) => (
-            <button key={d} type="button" onClick={() => setFollowUp(at10(d))} style={{ ...chip(followUp === at10(d), '#0073EA'), padding: '5px 10px', fontSize: 12 }}>{l}</button>
+            <button key={d} type="button" onClick={() => setFollowUp(at10(d))} style={{ ...chip(followUp === at10(d), '#3D6E99'), padding: '5px 10px', fontSize: 12 }}>{l}</button>
           ))}
           <DateTimePicker value={followUp} onChange={setFollowUp} format="local" lang={lang} presets={followUpPresets(Date.now(), lang)} size="sm" label={en ? 'Next follow-up' : 'לחזור אליו'} placeholder={en ? 'Other date…' : 'תאריך אחר…'}/>
         </div>
@@ -1487,7 +1483,7 @@ function CallNoteDialog({ lead, T, isDark, lang, onClose, updateLead, updateLead
 
         <div style={{ display: 'flex', gap: 8, margin: '16px -18px -18px', padding: '12px 18px 14px', position: 'sticky', bottom: -18, zIndex: 3, background: isDark ? '#161E2E' : '#FFFFFF', borderTop: `1px solid ${isDark ? '#2A3347' : '#E4E7F4'}` }}>
           <button type="button" onClick={save} disabled={!canSave || saving}
-            style={{ flex: 1, padding: '11px 0', borderRadius: 10, border: 'none', background: canSave ? 'linear-gradient(135deg, #0073EA, #0060CC)' : (isDark ? '#252E42' : '#E4E7F4'), color: canSave ? '#fff' : T.textSub, fontSize: 14, fontWeight: 800, cursor: canSave ? 'pointer' : 'default', fontFamily: 'inherit' }}>
+            style={{ flex: 1, padding: '11px 0', borderRadius: 10, border: 'none', background: canSave ? 'linear-gradient(135deg, #3D6E99, #252E73)' : (isDark ? '#252E42' : '#E4E7F4'), color: canSave ? '#fff' : T.textSub, fontSize: 14, fontWeight: 800, cursor: canSave ? 'pointer' : 'default', fontFamily: 'inherit' }}>
             {saving ? (en ? 'Saving…' : 'שומר…') : (en ? 'Save summary' : 'שמור סיכום')}
           </button>
           <button type="button" onClick={() => onClose()} style={{ padding: '11px 18px', borderRadius: 10, border: `1px solid ${isDark ? '#2A3347' : '#D8DCF0'}`, background: 'none', color: T.textSub, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit' }}>{en ? 'Cancel' : 'ביטול'}</button>
@@ -1530,7 +1526,7 @@ function KanbanCard({ lead, T, isDark, lang, onOpen, onDelete, onOpenChat, onEnr
   // A plain click opens the lead card; a drag (≥ 8px, the sensor's activation distance) only moves it
   const downAt = useRef(null)
   const grade = lead.enrichment?.version === 2 ? lead.enrichment.grade : null
-  const gradeColor = { hot: '#E5484D', warm: '#D97706', cool: '#3B82F6', cold: '#8A90A6' }[grade] || '#8A90A6'
+  const gradeColor = { hot: '#B04A45', warm: '#A9741F', cool: '#46769F', cold: '#8A90A6' }[grade] || '#8A90A6'
 
   return (
     <div ref={setNodeRef} className={`lb-card${selected ? ' sel' : ''}${mergeHint ? ' merge' : ''}${isDragging ? ' dragging' : ''}`}
@@ -1801,7 +1797,7 @@ function IntegrationsModal({ onClose, T, lang }) {
         <div style={{ padding: '20px 24px 16px', borderBottom: `1px solid ${T.border}`, display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 18, fontWeight: 800, color: T.text, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Zap size={18} style={{ color: '#0073EA' }} />
+              <Zap size={18} style={{ color: '#3D6E99' }} />
               {lang === 'en' ? 'Integrations' : 'אינטגרציות'}
             </div>
             <div style={{ fontSize: 13, color: T.textSub, marginTop: 4 }}>
@@ -1851,7 +1847,7 @@ function AutomationsModal({ onClose, T, lang }) {
         <div style={{ padding: '20px 24px 16px', borderBottom: `1px solid ${T.border}`, display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 18, fontWeight: 800, color: T.text, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Zap size={18} style={{ color: '#FDAB3D' }} />
+              <Zap size={18} style={{ color: '#B98A3E' }} />
               {lang === 'en' ? 'Automations' : 'אוטומציות'}
             </div>
             <div style={{ fontSize: 13, color: T.textSub, marginTop: 4 }}>{lang === 'en' ? 'When something happens → do this' : 'כש... → אז...'}</div>
@@ -1863,7 +1859,7 @@ function AutomationsModal({ onClose, T, lang }) {
             const isOn = active[i]
             return (
               <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 16px', background: T.bg, borderRadius: 12, border: `1px solid ${isOn ? T.green + '40' : T.border}`, transition: 'border-color .2s' }}>
-                <span style={{ fontSize: 22, flexShrink: 0 }}>{r.icon}</span>
+                <span style={{ flexShrink: 0, color: T.textSub }}><Glyph icon={r.icon} size={22}/></span>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 11, color: T.textSub, marginBottom: 2 }}>{lang === 'en' ? 'When' : 'כש-'}</div>
                   <div style={{ fontSize: 13, fontWeight: 600, color: T.text }}>{r.trigger}</div>
@@ -1907,10 +1903,10 @@ function AddColumnModal({ onClose, onAdd, T, lang }) {
             const isSel = selected?.type === ct.type
             return (
               <button key={ct.type} onClick={() => setSelected(ct)}
-                style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, padding: '14px', borderRadius: 10, border: `1.5px solid ${isSel ? '#0073EA' : T.border}`, background: isSel ? '#0073EA0A' : T.bg, cursor: 'pointer', fontFamily: 'inherit', transition: 'all .15s' }}
-                onMouseEnter={e => { if (!isSel) e.currentTarget.style.borderColor = '#0073EA66' }}
+                style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, padding: '14px', borderRadius: 10, border: `1.5px solid ${isSel ? '#3D6E99' : T.border}`, background: isSel ? '#3D6E990A' : T.bg, cursor: 'pointer', fontFamily: 'inherit', transition: 'all .15s' }}
+                onMouseEnter={e => { if (!isSel) e.currentTarget.style.borderColor = '#3D6E9966' }}
                 onMouseLeave={e => { if (!isSel) e.currentTarget.style.borderColor = T.border }}>
-                <Icon size={18} style={{ color: isSel ? '#0073EA' : T.textSub }} />
+                <Icon size={18} style={{ color: isSel ? '#3D6E99' : T.textSub }} />
                 <div style={{ fontSize: 13, fontWeight: 600, color: T.text }}>{ct.label}</div>
                 <div style={{ fontSize: 11, color: T.textSub, lineHeight: 1.4 }}>{ct.desc}</div>
               </button>
@@ -1922,7 +1918,7 @@ function AddColumnModal({ onClose, onAdd, T, lang }) {
             <input value={name} onChange={e => setName(e.target.value)} placeholder={lang === 'en' ? 'Column name...' : 'שם העמודה...'}
               style={{ flex: 1, background: T.bgInput, border: `1px solid ${T.border}`, borderRadius: 10, padding: '10px 12px', fontSize: 13, color: T.text, fontFamily: 'inherit', outline: 'none', direction: lang === 'en' ? 'ltr' : 'rtl' }} autoFocus />
             <button onClick={() => { onAdd({ id: 'custom_' + Date.now(), label: name || selected.label, type: selected.type, width: 150 }); onClose() }}
-              style={{ padding: '10px 18px', background: '#0073EA', border: 'none', borderRadius: 10, color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
+              style={{ padding: '10px 18px', background: '#3D6E99', border: 'none', borderRadius: 10, color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
               {lang === 'en' ? 'Add' : 'הוסף'}
             </button>
           </div>
@@ -1942,10 +1938,10 @@ function BulkActionBar({ count, total, onClearSelection, onSelectAll, onDelete, 
   const en = lang === 'en'
   const btn = { background: 'rgba(255,255,255,.14)', border: '1px solid rgba(255,255,255,.22)', borderRadius: 9, color: '#fff', cursor: 'pointer', padding: '7px 12px', fontSize: 12.5, fontWeight: 700, fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }
   return (
-    <div role="toolbar" className="lb-fab" aria-label={en ? 'Bulk actions' : 'פעולות על הנבחרים'} style={{ position: 'fixed', bottom: 24, left: '50%', transform: 'translateX(-50%)', background: '#1E2A44', border: '1px solid #2F3D5E', borderRadius: 16, padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 8, boxShadow: '0 16px 48px rgba(0,0,0,.45)', zIndex: 700, direction: en ? 'ltr' : 'rtl', maxWidth: 'calc(100vw - 24px)', flexWrap: 'wrap', justifyContent: 'center' }}>
-      <span style={{ background: '#0073EA', color: '#fff', borderRadius: 20, padding: '4px 11px', fontSize: 13, fontWeight: 800 }}>{count}</span>
+    <div role="toolbar" className="lb-fab" aria-label={en ? 'Bulk actions' : 'פעולות על הנבחרים'} style={{ position: 'fixed', bottom: 24, left: '50%', transform: 'translateX(-50%)', background: '#1B1E33', border: '1px solid #2E3150', borderRadius: 16, padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 8, boxShadow: '0 16px 48px rgba(0,0,0,.45)', zIndex: 700, direction: en ? 'ltr' : 'rtl', maxWidth: 'calc(100vw - 24px)', flexWrap: 'wrap', justifyContent: 'center' }}>
+      <span style={{ background: '#3D6E99', color: '#fff', borderRadius: 20, padding: '4px 11px', fontSize: 13, fontWeight: 800 }}>{count}</span>
       <span style={{ color: '#fff', fontSize: 13, fontWeight: 700, marginInlineEnd: 4 }}>{en ? 'selected' : 'נבחרו'}</span>
-      {onToggleOnly && <button type="button" onClick={onToggleOnly} aria-pressed={!!onlySelected} style={{ ...btn, ...(onlySelected ? { background: '#0073EA', borderColor: '#0073EA' } : {}) }}><Eye size={13}/> {onlySelected ? (en ? 'Show all' : 'הצג הכול') : (en ? 'Show selected' : 'הצג רק נבחרים')}</button>}
+      {onToggleOnly && <button type="button" onClick={onToggleOnly} aria-pressed={!!onlySelected} style={{ ...btn, ...(onlySelected ? { background: '#3D6E99', borderColor: '#3D6E99' } : {}) }}><Eye size={13}/> {onlySelected ? (en ? 'Show all' : 'הצג הכול') : (en ? 'Show selected' : 'הצג רק נבחרים')}</button>}
       {count < total && !onlySelected && <button type="button" onClick={onSelectAll} style={{ ...btn, background: 'none', border: 'none', textDecoration: 'underline', padding: '7px 6px' }}>{en ? `Select all ${total}` : `בחר את כל ה-${total}`}</button>}
       <div style={{ position: 'relative' }}>
         <button type="button" onClick={() => setMoveOpen(v => !v)} aria-expanded={moveOpen} style={btn}><Layers size={13}/> {en ? 'Move to stage' : 'העבר לשלב'}</button>
@@ -1966,7 +1962,7 @@ function BulkActionBar({ count, total, onClearSelection, onSelectAll, onDelete, 
       {onBulkSend && <button type="button" onClick={onBulkSend} style={{ ...btn, background: '#1FA855', borderColor: '#1FA855' }} title={en ? 'One WhatsApp message to each selected lead, sent gradually (about one a minute) so the number is not blocked' : 'הודעת וואטסאפ לכל ליד שנבחר, בהדרגה (בערך אחת לדקה) כדי שהמספר לא ייחסם'}>{en ? 'WhatsApp bulk send' : 'שליחה מרובה בוואטסאפ'}</button>}
       {onAddProject && <button type="button" onClick={onAddProject} style={btn} title={en ? 'Adds " · <project>" after each selected lead\'s name (Meta campaign or listing)' : 'מוסיף " · <פרויקט>" אחרי השם של כל ליד נבחר (הקמפיין או הנכס)'}>{en ? '+ Project in the name' : '+ הפרויקט בשם'}</button>}
       {confirmDel
-        ? <button type="button" onClick={() => { setConfirmDel(false); onDelete() }} style={{ ...btn, background: '#E2445C', borderColor: '#E2445C' }}><Trash2 size={13}/> {en ? `Delete ${count}?` : `למחוק ${count}?`}</button>
+        ? <button type="button" onClick={() => { setConfirmDel(false); onDelete() }} style={{ ...btn, background: '#B4485A', borderColor: '#B4485A' }}><Trash2 size={13}/> {en ? `Delete ${count}?` : `למחוק ${count}?`}</button>
         : <button type="button" onClick={() => setConfirmDel(true)} style={{ ...btn, color: '#FFB3BD' }}><Trash2 size={13}/> {en ? 'Delete' : 'מחק'}</button>}
       <button type="button" onClick={onClearSelection} aria-label={en ? 'Clear selection' : 'נקה בחירה'} style={{ ...btn, background: 'none', border: 'none', padding: 7 }}><X size={15}/></button>
     </div>
@@ -1989,14 +1985,14 @@ function MergeDialog({ leads: pair, onClose, onMerge, lang, T, isDark }) {
     const on = i === keepIdx, camp = leadCampaign(l, lang)
     return (
       <button key={l.id} type="button" onClick={() => setKeepIdx(i)} aria-pressed={on}
-        style={{ flex: 1, minWidth: 0, textAlign: 'start', padding: 14, borderRadius: 14, cursor: 'pointer', fontFamily: 'inherit', background: on ? '#0073EA14' : (isDark ? '#141C2C' : '#F6F7FC'), border: `2px solid ${on ? '#0073EA' : (isDark ? '#2A3347' : '#E1E5F5')}`, color: T.text }}>
-        <div style={{ fontSize: 11, fontWeight: 800, color: on ? '#0073EA' : T.textSub, marginBottom: 6 }}>{on ? (en ? '✓ Stays' : '✓ נשאר') : (en ? 'Merged into it' : 'מתמזג לתוכו')}</div>
+        style={{ flex: 1, minWidth: 0, textAlign: 'start', padding: 14, borderRadius: 14, cursor: 'pointer', fontFamily: 'inherit', background: on ? '#3D6E9914' : (isDark ? '#141C2C' : '#F6F7FC'), border: `2px solid ${on ? '#3D6E99' : (isDark ? '#2A3347' : '#E1E5F5')}`, color: T.text }}>
+        <div style={{ fontSize: 11, fontWeight: 800, color: on ? '#3D6E99' : T.textSub, marginBottom: 6 }}>{on ? (en ? '✓ Stays' : '✓ נשאר') : (en ? 'Merged into it' : 'מתמזג לתוכו')}</div>
         <div style={{ fontSize: 15, fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.name || '—'}{camp && <span style={{ fontSize: 12, fontWeight: 500, color: T.textSub, marginInlineStart: 6 }}>(<bdi>{camp}</bdi>)</span>}</div>
         <div style={{ fontSize: 12.5, color: T.textSub, marginTop: 4, direction: 'ltr', textAlign: en ? 'left' : 'right' }}>{l.phone || '—'}{l.email ? ` · ${l.email}` : ''}</div>
         <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
           <span style={{ fontSize: 11, fontWeight: 700, color: getGroupColor(l.leadStatus || 'new'), background: getGroupColor(l.leadStatus || 'new') + '1f', borderRadius: 20, padding: '2px 8px' }}>{getGroupLabel(l.leadStatus || 'new', lang)}</span>
           <span style={{ fontSize: 11, color: T.textSub }}>{fmtDate(l.ts)}</span>
-          {notesCount(l) > 0 && <span style={{ fontSize: 11, color: T.textSub }}>📝 {notesCount(l)}</span>}
+          {notesCount(l) > 0 && <span style={{ fontSize: 11, color: T.textSub, display: 'inline-flex', alignItems: 'center', gap: 3 }}><BIcon name="note" size={12}/>{notesCount(l)}</span>}
         </div>
       </button>
     )
@@ -2006,7 +2002,7 @@ function MergeDialog({ leads: pair, onClose, onMerge, lang, T, isDark }) {
       <div role="dialog" aria-modal="true" aria-label={en ? 'Merge leads' : 'מיזוג לידים'} onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}
         style={{ width: '100%', maxWidth: 620, maxHeight: '92vh', overflowY: 'auto', background: isDark ? '#161E2E' : '#FFFFFF', border: `1px solid ${isDark ? '#2A3347' : '#D8DCF0'}`, borderRadius: 18, boxShadow: '0 24px 64px rgba(0,0,0,.45)', direction: en ? 'ltr' : 'rtl', padding: 20 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-          <span style={{ width: 34, height: 34, borderRadius: 10, background: '#0073EA1f', color: '#0073EA', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Link2 size={16}/></span>
+          <span style={{ width: 34, height: 34, borderRadius: 10, background: '#3D6E991f', color: '#3D6E99', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Link2 size={16}/></span>
           <div style={{ flex: 1, fontSize: 16, fontWeight: 800, color: T.text }}>{en ? 'Merge two leads' : 'מיזוג שני לידים'}</div>
           <button type="button" onClick={onClose} aria-label={en ? 'Close' : 'סגור'} style={{ background: 'none', border: 'none', color: T.textSub, cursor: 'pointer', padding: 4 }}><X size={18}/></button>
         </div>
@@ -2024,14 +2020,14 @@ function MergeDialog({ leads: pair, onClose, onMerge, lang, T, isDark }) {
                 {[['keep', keep[k]], ['other', other[k]]].map(([w, v]) => {
                   const on = (choose[k] || 'keep') === w
                   return <button key={w} type="button" aria-pressed={on} onClick={() => setChoose(c => ({ ...c, [k]: w }))}
-                    style={{ padding: '6px 12px', borderRadius: 20, border: `1.5px solid ${on ? '#0073EA' : (isDark ? '#2A3347' : '#D8DCF0')}`, background: on ? '#0073EA1a' : 'transparent', color: on ? '#0073EA' : T.text, fontSize: 12.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', direction: k === 'name' ? undefined : 'ltr' }}>{String(v)}</button>
+                    style={{ padding: '6px 12px', borderRadius: 20, border: `1.5px solid ${on ? '#3D6E99' : (isDark ? '#2A3347' : '#D8DCF0')}`, background: on ? '#3D6E991a' : 'transparent', color: on ? '#3D6E99' : T.text, fontSize: 12.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', direction: k === 'name' ? undefined : 'ltr' }}>{String(v)}</button>
                 })}
               </div>
             ))}
           </div>
         )}
         <div style={{ display: 'flex', gap: 8, marginTop: 18 }}>
-          <button type="button" onClick={() => onMerge(keep, other, choose)} style={{ flex: 1, padding: '12px 0', borderRadius: 11, border: 'none', background: 'linear-gradient(135deg,#0073EA,#0060CC)', color: '#fff', fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>
+          <button type="button" onClick={() => onMerge(keep, other, choose)} style={{ flex: 1, padding: '12px 0', borderRadius: 11, border: 'none', background: 'linear-gradient(135deg,#3D6E99,#252E73)', color: '#fff', fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>
             {en ? `Merge into “${keep.name || '—'}”` : `מזג לתוך "${keep.name || '—'}"`}
           </button>
           <button type="button" onClick={onClose} style={{ padding: '12px 18px', borderRadius: 11, border: `1px solid ${isDark ? '#2A3347' : '#D8DCF0'}`, background: 'none', color: T.textSub, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit' }}>{en ? 'Cancel' : 'ביטול'}</button>
@@ -2047,7 +2043,7 @@ function Toast({ message, onDismiss }) {
   useEffect(() => { const t = setTimeout(onDismiss, 3200); return () => clearTimeout(t) }, [onDismiss])
   return (
     <div style={{ position: 'fixed', top: 20, left: '50%', transform: 'translateX(-50%)', background: '#1C1F3B', color: '#fff', padding: '11px 20px', borderRadius: 10, fontSize: 13, fontWeight: 600, boxShadow: '0 6px 24px rgba(0,0,0,.4)', zIndex: 9999, display: 'flex', alignItems: 'center', gap: 10, whiteSpace: 'nowrap' }}>
-      <Check size={14} style={{ color: '#00C875' }} />
+      <Check size={14} style={{ color: '#2F8A5F' }} />
       {message}
     </div>
   )
@@ -2063,9 +2059,9 @@ function MobileStatsBar({ leads, T, lang }) {
     <div style={{ display: 'flex', gap: 6, padding: '0 12px 10px' }}>
       {[
         { label: lang === 'en' ? 'Total' : 'סה"כ', value: leads.length, color: T.accent, bg: T.accent + '14' },
-        { label: lang === 'en' ? 'New' : 'חדשים', value: newL, color: '#0073EA', bg: '#0073EA14' },
-        { label: lang === 'en' ? 'Hot' : 'חמים', value: hot, color: '#E2445C', bg: '#E2445C14' },
-        { label: lang === 'en' ? 'Won' : 'סגורים', value: won, color: '#00C875', bg: '#00C87514' },
+        { label: lang === 'en' ? 'New' : 'חדשים', value: newL, color: '#3D6E99', bg: '#3D6E9914' },
+        { label: lang === 'en' ? 'Hot' : 'חמים', value: hot, color: '#B4485A', bg: '#B4485A14' },
+        { label: lang === 'en' ? 'Won' : 'סגורים', value: won, color: '#2F8A5F', bg: '#2F8A5F14' },
       ].map(s => (
         <div key={s.label} style={{ flex: '1 0 0', minWidth: 0, background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: 10, padding: '6px 8px', textAlign: 'center' }}>
           <div style={{ fontSize: 16, fontWeight: 700, color: s.color, lineHeight: 1.2 }}>{s.value}</div>
@@ -2361,7 +2357,7 @@ function LeadsBoardMain({
         {/* ── Mobile Header ── */}
         <div style={{ padding: '14px 16px 10px', background: T.bgHeader, borderBottom: `1px solid ${T.border}` }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-            {false && <div style={{ width: 34, height: 34, borderRadius: 10, background: 'linear-gradient(135deg,#7456C2,#0073EA)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 4px 12px #0073EA44' }}>
+            {false && <div style={{ width: 34, height: 34, borderRadius: 10, background: 'linear-gradient(135deg,#5B5AA8,#3D6E99)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 4px 12px #3D6E9944' }}>
               <User size={16} style={{ color: '#fff' }} />
             </div>}
             <div style={{ flex: 1 }}>
@@ -2397,7 +2393,7 @@ function LeadsBoardMain({
           <div style={{ display: searching ? 'none' : 'flex', gap: 4, overflowX: 'auto', paddingBottom: 2 }}>
             <button onClick={() => setActiveTab(activeTab === 'dashboard' ? 'all' : 'dashboard')} aria-pressed={activeTab === 'dashboard'}
               style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 20, border: `1px solid ${activeTab === 'dashboard' ? T.accent : T.border}`, background: activeTab === 'dashboard' ? T.accent + '1A' : 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 12, fontWeight: 700, color: activeTab === 'dashboard' ? T.accent : T.textSub, whiteSpace: 'nowrap' }}>
-              📊 {lang === 'en' ? 'Overview' : 'תמונת מצב'}
+              <BIcon name="bars" size={15}/>{lang === 'en' ? 'Overview' : 'תמונת מצב'}
             </button>
             <button onClick={() => setActiveTab(activeTab === 'followups' ? 'all' : 'followups')} aria-pressed={activeTab === 'followups'}
               style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 20, border: `1px solid ${activeTab === 'followups' ? T.accent : T.border}`, background: activeTab === 'followups' ? T.accent + '1A' : 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 12, fontWeight: 700, color: activeTab === 'followups' ? T.accent : T.textSub, whiteSpace: 'nowrap' }}>
@@ -2438,7 +2434,7 @@ function LeadsBoardMain({
         <div style={{ flex: 1, overflowY: 'auto', padding: '14px 12px', WebkitOverflowScrolling: 'touch', display: (activeTab === 'dashboard' || activeTab === 'followups') && !searching ? 'none' : undefined }}>
           {leads.length === 0 && (
             <div style={{ textAlign: 'center', padding: '60px 24px', color: T.textSub }}>
-              <div style={{ fontSize: 52, marginBottom: 16 }}>📋</div>
+              <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'center', color: T.textSub }}><BIcon name="form" size={48} sw={1.3}/></div>
               <div style={{ fontSize: 18, fontWeight: 700, color: T.text, marginBottom: 8 }}>
                 {lang === 'en' ? 'No leads yet!' : 'עוד אין לידים!'}
               </div>
@@ -2510,7 +2506,7 @@ function LeadsBoardMain({
         {/* ── Floating Action Button ── */}
         <div className="lb-fab" style={{ position: 'fixed', bottom: 24, left: lang === 'en' ? 24 : 'auto', right: lang === 'en' ? 'auto' : 24, zIndex: 400 }}>
           <button onClick={() => handleAddRow(activeTab !== 'all' ? activeTab : 'new', '')}
-            style={{ width: 58, height: 58, borderRadius: '50%', background: 'linear-gradient(135deg, #0073EA, #0060CC)', border: 'none', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 6px 24px #0073EA55, 0 2px 8px rgba(0,0,0,.3)`, fontSize: 28, fontFamily: 'inherit' }}>
+            style={{ width: 58, height: 58, borderRadius: '50%', background: 'var(--au-brand)', border: 'none', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 20px rgba(var(--brand-rgb),.35), 0 2px 6px rgba(0,0,0,.18)', fontSize: 28, fontFamily: 'inherit' }}>
             <Plus size={26} strokeWidth={2.5} />
           </button>
         </div>
@@ -2681,7 +2677,7 @@ function LeadsBoardMain({
                           <span
                             onMouseDown={e => startColResize(e, col.id, col.width)}
                             onClick={e => e.stopPropagation()}
-                            onMouseEnter={e => e.currentTarget.style.background = 'rgba(0,115,234,.55)'}
+                            onMouseEnter={e => e.currentTarget.style.background = 'rgba(61,110,153,.55)'}
                             onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                             style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 5, cursor: 'col-resize', background: 'transparent', zIndex: 5, flexShrink: 0 }}
                           />
@@ -2697,7 +2693,7 @@ function LeadsBoardMain({
 
                     {leads.length === 0 && (
                       <div style={{ textAlign: 'center', padding: '80px 24px', color: T.textSub }}>
-                        <div style={{ fontSize: 52, marginBottom: 16 }}>📋</div>
+                        <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'center', color: T.textSub }}><BIcon name="form" size={48} sw={1.3}/></div>
                         <div style={{ fontSize: 18, fontWeight: 700, color: T.text, marginBottom: 8 }}>
                           {lang === 'en' ? 'No leads yet!' : 'עוד אין לידים!'}
                         </div>
@@ -2800,7 +2796,7 @@ function LeadsBoardMain({
                 <button
                   onClick={() => { if (window.confirm(lang === 'en' ? 'Empty trash permanently?' : 'לרוקן את האשפה לצמיתות?')) { [...trashedLeads].forEach(l => permanentDeleteLead(l.id)); setModal(null) } }}
                   style={{ padding: '6px 12px', background: T.red + '15', border: `1px solid ${T.red}44`, borderRadius: 8, color: T.red, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 }}>
-                  {lang === 'en' ? 'Empty Trash' : '🗑️ ריקון אשפה'}
+                  <IconText text={lang === 'en' ? '🗑️ Empty Trash' : '🗑️ ריקון אשפה'} size={15}/>
                 </button>
               )}
               <button onClick={() => setModal(null)} style={{ width: 30, height: 30, borderRadius: '50%', border: `1px solid ${T.border}`, background: 'transparent', cursor: 'pointer', color: T.textSub, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -2811,7 +2807,7 @@ function LeadsBoardMain({
             <div style={{ flex: 1, overflowY: 'auto', padding: '8px 0' }}>
               {trashedLeads.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '48px 24px', color: T.textSub }}>
-                  <div style={{ fontSize: 40, marginBottom: 12 }}>🗑️</div>
+                  <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'center', color: T.textSub }}><BIcon name="trash" size={40} sw={1.3}/></div>
                   <div style={{ fontSize: 14, fontWeight: 600, color: T.text, marginBottom: 6 }}>{lang === 'en' ? 'Trash is empty' : 'האשפה ריקה'}</div>
                   <div style={{ fontSize: 12 }}>{lang === 'en' ? 'Deleted leads will appear here' : 'לידים שנמחקו יופיעו כאן לשחזור'}</div>
                 </div>

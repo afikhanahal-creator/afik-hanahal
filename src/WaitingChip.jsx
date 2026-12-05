@@ -3,7 +3,7 @@
 import { useWaiting, waitingOf } from './lib/waWaiting.js'
 import { waitingState, fmtWait } from './lib/waInbox.js'
 
-const COLORS = { fresh: ['rgba(37,211,102,.14)', '#128C4A'], warn: ['rgba(245,158,11,.16)', 'var(--au-amber-text, #9A5B00)'], late: ['rgba(224,82,82,.14)', 'var(--au-red-text, #C0392B)'] }
+const COLORS = { fresh: ['rgba(37,211,102,.14)', '#128C4A'], warn: ['rgba(185,129,40,.16)', 'var(--au-amber-text, #9A5B00)'], late: ['rgba(180,69,63,.14)', 'var(--au-red-text, #9E3A33)'] }
 
 export default function WaitingChip({ phone, lang = 'he', onOpen, size = 'sm' }) {
   const w = waitingOf(useWaiting(), phone)

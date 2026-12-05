@@ -1,7 +1,7 @@
 // Command palette (Ctrl/⌘ + K): jump to any section, lead or property, or run a quick action.
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { FaSearch, FaUser, FaBuilding, FaBolt, FaLevelDownAlt } from 'react-icons/fa'
+import { FaSearch, FaUser, FaBuilding, FaBolt, FaLevelDownAlt } from './brandIconAdapters.jsx'
 import { T } from './automationsUI.jsx'
 
 const TR = {

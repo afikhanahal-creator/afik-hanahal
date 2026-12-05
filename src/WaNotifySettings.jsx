@@ -69,9 +69,9 @@ export default function WaNotifySettings({ WA, lang = 'he', onBack }) {
     ['leadsOnly', t.leadsOnly, t.leadsOnlySub],
   ]
   const permBox = perm === 'granted' ? { c: WA.green, h: t.permOn, s: t.permOnSub }
-    : perm === 'denied' ? { c: '#E5484D', h: t.permDenied, s: t.permDeniedSub }
+    : perm === 'denied' ? { c: '#B04A45', h: t.permDenied, s: t.permDeniedSub }
     : perm === 'unsupported' ? { c: WA.subText, h: t.permNone, s: '' }
-    : { c: '#D97706', h: t.permAsk, s: t.permAskSub, ask: true }
+    : { c: '#A9741F', h: t.permAsk, s: t.permAskSub, ask: true }
   return (
     <div dir={lang === 'en' ? 'ltr' : 'rtl'} style={{ flex: 1, minHeight: 0, overflowY: 'auto', background: WA.panelBg, color: WA.bodyText }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 14px 6px' }}>

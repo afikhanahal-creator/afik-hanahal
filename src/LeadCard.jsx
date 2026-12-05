@@ -1,12 +1,14 @@
+import { BIcon, Glyph, IconText, BrandEmpty } from './brandIcons.jsx'
 import { adminToken } from './adminAuth.js'
 // Lead card — opens in the middle of the screen from the leads board / table.
 // Edit everything about a lead (details, needs, management), keep notes and tasks, and read the smart analysis.
 // Every change saves on its own (onUpdate → PATCH /api/contacts → crm_data).
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { createPortal } from 'react-dom'
-import { FaFileSignature } from 'react-icons/fa'
+import { FaFileSignature } from './brandIconAdapters.jsx'
 import { LeadDocsTab } from './LeadDocsTab.jsx'
-import { FaTimes, FaPhone, FaWhatsapp, FaEnvelope, FaMagic, FaUser, FaStickyNote, FaTasks, FaChartPie, FaCheck, FaTrash, FaCopy, FaPlus, FaClock, FaBullseye, FaExclamationTriangle, FaLightbulb, FaQuestionCircle, FaComments, FaShieldAlt, FaSyncAlt, FaMapMarkerAlt, FaBuilding, FaCalendarAlt, FaTag, FaFlag, FaArrowUp, FaArrowDown, FaInfoCircle, FaUserCheck, FaExternalLinkAlt, FaSearch, FaHandshake, FaEdit, FaExpand, FaCompress } from 'react-icons/fa'
+import { FaWhatsapp, FaChartPie, FaExpand, FaCompress } from 'react-icons/fa'
+import { FaTimes, FaPhone, FaEnvelope, FaMagic, FaUser, FaStickyNote, FaTasks, FaCheck, FaTrash, FaCopy, FaPlus, FaClock, FaBullseye, FaExclamationTriangle, FaLightbulb, FaQuestionCircle, FaComments, FaShieldAlt, FaSyncAlt, FaMapMarkerAlt, FaBuilding, FaCalendarAlt, FaTag, FaFlag, FaArrowUp, FaArrowDown, FaInfoCircle, FaUserCheck, FaExternalLinkAlt, FaSearch, FaHandshake, FaEdit } from './brandIconAdapters.jsx'
 import { T } from './automationsUI.jsx'
 import { sourceLabel, sourceColor, originLines, leadCampaign, leadCampaignTag, leadCampaignFull, leadProject, toggleProjectInName, lastContact, lastContactText } from './lib/leadFields.js'
 import LeadChatTab from './LeadChatTab.jsx'
@@ -98,7 +100,7 @@ const TR = {
     identityCheck: 'What was verified', matchedBy: 'Matched by', toConfirm: 'What would confirm it', profiles: 'Public profiles & sources', professional: 'Occupation', rePro: 'Real-estate professional', publicOwner: 'Number publicly listed under', hooks: 'Rapport hooks', verify: 'Gentle verification questions', flags: 'Red flags', sources: 'Sources', opener: 'Opening line', warmup: 'Warm-up plan', researchOff: 'Research did not run:', noResearch: 'No research yet — click "Re-analyze".', aiFix: { workspace: 'The API key is not tied to a workspace. Create a new key inside a workspace (console.anthropic.com → Workspaces → Default → API keys), replace ANTHROPIC_API_KEY in Vercel and redeploy.', admin_key: 'An Admin key (sk-ant-admin…) was entered; it cannot run the analysis. Create a regular API key inside a workspace, replace it in Vercel and redeploy.', auth: 'The API key is invalid. Copy it into Vercel again and redeploy.', no_key: 'ANTHROPIC_API_KEY is not set in Vercel.' }, analyzedAt: t => `Analyzed ${t}`, legacy: 'Older analysis – press "Re-analyze" for the new, more accurate one',
   },
 }
-const GRADE_COLOR = { hot: '#EF4444', warm: '#F59E0B', cool: '#60A5FA', cold: '#94A3B8' }
+const GRADE_COLOR = { hot: '#B9463F', warm: '#B98128', cool: '#6C93BF', cold: '#94A3B8' }
 // the conversation column's width (dragged), kept in this browser
 const CONV_W_KEY = 'afik_lead_card_conv_w2', CONV_W = [400, 1200]
 
@@ -185,9 +187,9 @@ const CSS = `
   @media (max-width:640px){.lc-last .h,.lc-last .k{display:none}}
   .lc-last b{font-weight:700}
   .lc-last .h{color:var(--au-text2)}
-  .lc-last--ok{background:rgba(0,200,117,.10);color:#0E8A57;border-color:rgba(0,200,117,.28)}
-  .lc-last--warn{background:rgba(245,166,35,.12);color:#A66300;border-color:rgba(245,166,35,.34)}
-  .lc-last--old{background:rgba(226,68,92,.10);color:#C2283E;border-color:rgba(226,68,92,.3)}
+  .lc-last--ok{background:rgba(59,143,102,.10);color:#0E8A57;border-color:rgba(59,143,102,.28)}
+  .lc-last--warn{background:rgba(192,138,46,.12);color:#A66300;border-color:rgba(192,138,46,.34)}
+  .lc-last--old{background:rgba(180,72,90,.10);color:#C2283E;border-color:rgba(180,72,90,.3)}
   html[data-admin-theme=dark] .lc-last--ok{color:#3DDC97}
   html[data-admin-theme=dark] .lc-last--warn{color:#FDBA4D}
   html[data-admin-theme=dark] .lc-last--old{color:#F87287}
@@ -205,7 +207,7 @@ const CSS = `
   @media (prefers-reduced-motion:reduce){.lc-dialog{animation:none!important}}
 `
 const initials = n => [...String(n || '?').trim()][0] || '?'
-const AVATARS = ['#E2445C', '#7C88D2', '#00C875', '#FDAB3D', '#A25DDC', '#0073EA', '#FF7575', '#03C9D7']
+const AVATARS = ['#B4485A', '#6E79C4', '#2F8A5F', '#B98A3E', '#7A5FAE', '#3D6E99', '#B8693A', '#3E8E9C']
 const avatarBg = n => AVATARS[(String(n || '').charCodeAt(0) || 0) % AVATARS.length]
 const fmtWhen = (ts, lang) => { try { return new Date(ts).toLocaleString(lang === 'en' ? 'en-GB' : 'he-IL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) } catch { return '' } }
 const uid = () => Math.random().toString(36).slice(2, 10)
@@ -243,7 +245,7 @@ function EditInput({ value, onSave, type = 'text', multiline, rows = 3, placehol
 function EditSelect({ value, options, onSave }) {
   return <select className="lc-in" value={value || ''} onChange={e => onSave(e.target.value)}>{Object.entries(options).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
 }
-function Chip({ children, color = '#6F7AC7', onRemove }) {
+function Chip({ children, color = '#5C67B8', onRemove }) {
   return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 26, padding: '0 10px', borderRadius: 20, background: `${color}1c`, color: T.text, fontSize: 12, fontWeight: 700, border: `1px solid ${color}40` }}>{children}{onRemove && <button type="button" onClick={onRemove} aria-label="×" style={{ background: 'none', border: 'none', color: T.text3, cursor: 'pointer', padding: 0, display: 'inline-flex' }}><FaTimes size={9}/></button>}</span>
 }
 function ListBlock({ title, icon: Ic, items, color = T.brandText }) {
@@ -350,7 +352,7 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
   const en = lead.enrichment || {}
   const isV2 = en.version === 2
   const enriching = en.status === 'enriching'
-  const stage = stages.find(s => s.id === (lead.leadStatus || 'new')) || stages[0] || { id: 'new', label: 'ליד חדש', en: 'New', color: '#0073EA' }
+  const stage = stages.find(s => s.id === (lead.leadStatus || 'new')) || stages[0] || { id: 'new', label: 'ליד חדש', en: 'New', color: '#3D6E99' }
   const notes = asNotes(lead.notes)
   const tasks = Array.isArray(lead.tasks) ? lead.tasks : []
   const openTasks = tasks.filter(x => !x.done).length
@@ -382,7 +384,7 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
             {campaign && <span className="lc-camp" title={`${t.campaign}: ${campaignFull}`}><bdi>{campaign}</bdi></span>}
           </h2>
           {isV2 && <span className="lc-grade" title={t.why} style={{ background: `${GRADE_COLOR[en.grade]}16`, color: GRADE_COLOR[en.grade] }}>{en.score100} · {t.gradeName[en.grade]}</span>}
-          {saveState && <span role="status" style={{ fontSize: 11.5, color: saveState === 'saved' ? T.green : saveState === 'error' ? '#EF4444' : T.text3, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 5 }}>{saveState === 'saved' && <FaCheck size={9}/>}{saveState === 'saved' ? t.saved : saveState === 'error' ? t.saveFailed : t.saving}</span>}
+          {saveState && <span role="status" style={{ fontSize: 11.5, color: saveState === 'saved' ? T.green : saveState === 'error' ? '#B9463F' : T.text3, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 5 }}>{saveState === 'saved' && <FaCheck size={9}/>}{saveState === 'saved' ? t.saved : saveState === 'error' ? t.saveFailed : t.saving}</span>}
         </div>
         <div className="lc-stages" role="radiogroup" aria-label={t.f.dealType}>
           {stages.map(s => {
@@ -395,7 +397,7 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
         {lead.phone && <a className="lc-act quiet" href={`tel:${lead.phone}`}><FaPhone size={11} style={{ color: '#0A84FF' }}/>{t.call}</a>}
         {lead.phone && onOpenChat && <button type="button" className="lc-act quiet" onClick={() => { onOpenChat(lead); onClose() }}><FaWhatsapp size={13} style={{ color: '#25D366' }}/>{t.wa}</button>}
         <FollowUpButton lead={lead} lang={lang} onSave={save}/>
-        {lead.email && <a className="lc-act quiet lc-hide-m" href={`mailto:${lead.email}`}><FaEnvelope size={11} style={{ color: '#E2445C' }}/>{t.email}</a>}
+        {lead.email && <a className="lc-act quiet lc-hide-m" href={`mailto:${lead.email}`}><FaEnvelope size={11} style={{ color: '#B4485A' }}/>{t.email}</a>}
         {onEnrich && <button type="button" className="lc-act primary" disabled={enriching} onClick={() => { onEnrich(lead); setTab('analysis') }} style={{ opacity: enriching ? .7 : 1 }}>
           {enriching ? <FaSyncAlt size={11} style={{ animation: 'lc-spin 1s linear infinite' }}/> : <FaMagic size={11}/>}{enriching ? t.analyzing : isV2 ? t.reanalyze : t.analyze}</button>}
         {wide && lead.phone && <button type="button" className={`lc-act quiet${convOn ? ' on' : ''}`} aria-pressed={convOn} title={t.convTip} onClick={toggleConv}><FaComments size={12}/>{convOn ? t.convHide : t.convShow}</button>}
@@ -492,8 +494,8 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
   const noteRef = useRef(null)
   const grow = el => { if (el) { el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 320)}px` } }
   useEffect(() => { grow(noteRef.current) }, [noteDraft, tab])
-  const OUTCOME = { answered: { icon: '✅', color: '#22C55E' }, no_answer: { icon: '📵', color: '#F59E0B' }, callback: { icon: '🔁', color: '#3B8FF0' }, not_relevant: { icon: '🚫', color: '#94A3B8' } }
-  const KIND = { note: { Ic: FaStickyNote, color: '#A25DDC' }, call: { Ic: FaPhone, color: '#3B8FF0' }, meeting: { Ic: FaHandshake, color: '#22C55E' }, wa: { Ic: FaWhatsapp, color: '#25D366' } }
+  const OUTCOME = { answered: { icon: '✅', glyph: 'phoneOk', color: '#2F8A5F' }, no_answer: { icon: '📵', glyph: 'phoneOff', color: '#B98128' }, callback: { icon: '🔁', glyph: 'phoneBack', color: '#4A7FB0' }, not_relevant: { icon: '🚫', glyph: 'ban', color: '#94A3B8' } }
+  const KIND = { note: { Ic: FaStickyNote, color: '#7A5FAE' }, call: { Ic: FaPhone, color: '#4A7FB0' }, meeting: { Ic: FaHandshake, color: '#2F8A5F' }, wa: { Ic: FaWhatsapp, color: '#25D366' } }
   const canAdd = !!(noteDraft.trim() || (noteKind === 'call' && outcome))
   const addNote = () => {
     if (!canAdd) return
@@ -531,7 +533,7 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
       const title = base === 'noreply' ? t.evAuto.noreply(n) : (typeof t.evAuto[base] === 'string' ? t.evAuto[base] : t.evAuto.other)
       ev.push({ key: `a${k}`, ts, group: 'system', Ic: FaWhatsapp, color: '#25D366', title })
     })
-    tasks.forEach(x => x.done && x.doneAt && ev.push({ key: `t${x.id}`, ts: x.doneAt, group: 'system', Ic: FaCheck, color: '#22C55E', title: t.evTaskDone, body: x.text }))
+    tasks.forEach(x => x.done && x.doneAt && ev.push({ key: `t${x.id}`, ts: x.doneAt, group: 'system', Ic: FaCheck, color: '#2F8A5F', title: t.evTaskDone, body: x.text }))
     if (isV2 && en.enrichedAt) ev.push({ key: 'an', ts: Date.parse(en.enrichedAt) || en.enrichedAt, group: 'system', Ic: FaChartPie, color: GRADE_COLOR[en.grade] || T.brandText, title: t.evAnalyzed(en.score100) })
     if (lead.ts) ev.push({ key: 'c', ts: lead.ts, group: 'system', Ic: FaUserCheck, color: sourceColor(src), title: t.evCreated, body: [sourceLabel(src, lang), campaignFull !== sourceLabel(src, lang) && !/^(אתר|Website)$/.test(campaignFull) ? campaignFull : ''].filter(Boolean).join(' · ') })
     return ev.filter(e => e.ts).sort((a, b) => b.ts - a.ts)
@@ -559,7 +561,7 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
           <div style={{ marginBottom: 10 }}>
             <div style={{ fontSize: 11.5, fontWeight: 700, color: T.text3, marginBottom: 6 }}>{t.outcome}</div>
             <div role="radiogroup" aria-label={t.outcome} style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              {Object.entries(OUTCOME).map(([k, o]) => <button key={k} type="button" role="radio" aria-checked={outcome === k} onClick={() => setOutcome(v => (v === k ? '' : k))} style={pill(outcome === k, o.color)}><span aria-hidden>{o.icon}</span>{t.outcomes[k]}</button>)}
+              {Object.entries(OUTCOME).map(([k, o]) => <button key={k} type="button" role="radio" aria-checked={outcome === k} onClick={() => setOutcome(v => (v === k ? '' : k))} style={pill(outcome === k, o.color)}><BIcon name={o.glyph} size={15}/>{t.outcomes[k]}</button>)}
             </div>
           </div>
         )}
@@ -582,8 +584,8 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
         <div role="tablist" style={{ display: 'flex', gap: 4 }}>
           {Object.entries(t.filters).map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={histFilter === k} onClick={() => setHistFilter(k)} style={{ height: 26, padding: '0 10px', borderRadius: 20, border: 'none', background: histFilter === k ? T.brandSoft : 'transparent', color: histFilter === k ? T.brandText : T.text3, fontSize: 11.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{l}</button>)}
         </div>}>
-        {fuTs > 0 && (() => { const late = fuTs < Date.now(), c = late ? '#EF4444' : '#D97706'; return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 10, background: late ? 'rgba(239,68,68,.08)' : 'rgba(245,158,11,.1)', border: `1px solid ${late ? 'rgba(239,68,68,.3)' : 'rgba(245,158,11,.3)'}`, marginBottom: 12 }}>
+        {fuTs > 0 && (() => { const late = fuTs < Date.now(), c = late ? '#B9463F' : '#A9741F'; return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 10, background: late ? 'rgba(185,70,63,.08)' : 'rgba(185,129,40,.1)', border: `1px solid ${late ? 'rgba(185,70,63,.3)' : 'rgba(185,129,40,.3)'}`, marginBottom: 12 }}>
             <FaCalendarAlt size={12} style={{ color: c }}/>
             <span style={{ fontSize: 13, fontWeight: 700, color: late ? c : T.text }}>{late ? t.overdueFu : t.upcoming}: {fmtWhen(fuTs, lang)}</span>
           </div>) })()}
@@ -625,8 +627,8 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
                     ) : e.body ? <div style={{ fontSize: 12.5, color: T.text2, marginTop: 2, wordBreak: 'break-word' }}>{e.body}</div> : null}
                     {n && delId === e.nk && (
                       <div role="alertdialog" aria-label={t.delQ} style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: 12.5, fontWeight: 700, color: '#EF4444' }}>{t.delQ}</span>
-                        <button type="button" className="lc-act" onClick={() => { save({ notes: notes.filter(x => x !== n) }); setDelId(null) }} style={{ height: 28, background: '#EF4444', color: '#fff', border: 'none' }}>{t.yes}</button>
+                        <span style={{ fontSize: 12.5, fontWeight: 700, color: '#B9463F' }}>{t.delQ}</span>
+                        <button type="button" className="lc-act" onClick={() => { save({ notes: notes.filter(x => x !== n) }); setDelId(null) }} style={{ height: 28, background: '#B9463F', color: '#fff', border: 'none' }}>{t.yes}</button>
                         <button type="button" className="lc-act" onClick={() => setDelId(null)} style={{ height: 28, background: 'transparent', color: T.text2, border: `1px solid ${T.s1Line}` }}>{t.no}</button>
                       </div>
                     )}
@@ -650,16 +652,16 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
     save({ tasks: [...tasks, { id: uid(), text, due, done: false, createdAt: Date.now(), kind: 'task', remind: !!due && taskRemind }] }); setTaskDraft(''); setTaskDue('')
   }
   const plainTasks = tasks.filter(x => x.kind !== 'followup' || x.done)   // open follow-ups have their own list above
-  const dueTone = d => { if (!d) return null; const x = Date.parse(d), s = new Date(); s.setHours(0, 0, 0, 0); if (x < s.getTime()) return ['#EF4444', t.overdue]; if (x < s.getTime() + 864e5) return ['#F59E0B', t.today]; return [T.text3, new Date(x).toLocaleDateString(lang === 'en' ? 'en-GB' : 'he-IL', { day: 'numeric', month: 'short' })] }
+  const dueTone = d => { if (!d) return null; const x = Date.parse(d), s = new Date(); s.setHours(0, 0, 0, 0); if (x < s.getTime()) return ['#B9463F', t.overdue]; if (x < s.getTime() + 864e5) return ['#B98128', t.today]; return [T.text3, new Date(x).toLocaleDateString(lang === 'en' ? 'en-GB' : 'he-IL', { day: 'numeric', month: 'short' })] }
   const taskRow = x => {
     const tone = dueTone(x.due)
     return (
       <div key={x.id} className="lcd-row" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 10px', borderRadius: 10 }}>
         <button type="button" role="checkbox" aria-checked={!!x.done} onClick={() => save({ tasks: tasks.map(y => (y.id === x.id ? { ...y, done: !y.done, doneAt: !y.done ? Date.now() : null } : y)) })}
-          style={{ width: 20, height: 20, borderRadius: 6, border: `2px solid ${x.done ? '#22C55E' : T.s3Line}`, background: x.done ? '#22C55E' : 'transparent', color: '#fff', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{x.done && <FaCheck size={9}/>}</button>
+          style={{ width: 20, height: 20, borderRadius: 6, border: `2px solid ${x.done ? '#2F8A5F' : T.s3Line}`, background: x.done ? '#2F8A5F' : 'transparent', color: '#fff', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{x.done && <FaCheck size={9}/>}</button>
         <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, color: x.done ? T.text3 : T.text, textDecoration: x.done ? 'line-through' : 'none' }}>{x.text}</span>
         {tone && !x.done && <span title={x.due ? describeDue(x.due, { lang }) : undefined} style={{ fontSize: 11.5, fontWeight: 700, color: tone[0], whiteSpace: 'nowrap' }}>{tone[1]}{/T\d/.test(String(x.due)) ? ` · ${new Date(x.due).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'he-IL', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' })}` : ''}</span>}
-        {!x.done && x.remind && <span title={x.remindedAt ? t.taskReminded : t.taskRemindOn} style={{ display: 'inline-flex', color: x.remindedAt ? T.green : '#1FAF55' }}><FaWhatsapp size={12}/></span>}
+        {!x.done && x.remind && <span title={x.remindedAt ? t.taskReminded : t.taskRemindOn} style={{ display: 'inline-flex', color: x.remindedAt ? T.green : '#2F8A5F' }}><FaWhatsapp size={12}/></span>}
         <button type="button" aria-label="delete" onClick={() => save({ tasks: tasks.filter(y => y.id !== x.id) })} style={{ background: 'none', border: 'none', color: T.text3, cursor: 'pointer', padding: 4 }}><FaTrash size={11}/></button>
       </div>
     )
@@ -679,7 +681,7 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
         <label className="fu-bell" title={t.taskRemindTip} style={{ opacity: taskDue ? 1 : .55 }}>
           <input type="checkbox" checked={taskRemind} onChange={e => setTaskRemind(e.target.checked)}/>
           <span className="fu-sw" aria-hidden="true"/>
-          <FaWhatsapp size={12} style={{ color: '#1FAF55' }}/>{t.taskRemind}
+          <FaWhatsapp size={12} style={{ color: '#2F8A5F' }}/>{t.taskRemind}
         </label>
         <button type="button" className="lc-act" onClick={addTask} disabled={!taskDraft.trim()} style={{ background: taskDraft.trim() ? 'var(--au-brand)' : 'rgba(var(--ov),.06)', color: taskDraft.trim() ? '#fff' : T.text3, border: 'none', height: 38 }}><FaPlus size={10}/>{t.addTask}</button>
       </div>
@@ -713,7 +715,7 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
         <h3 style={{ margin: '12px 0 6px', fontSize: 16, color: T.text }}>{en.status === 'done' ? t.legacy : t.noAnalysis}</h3>
         <p style={{ margin: '0 auto 16px', maxWidth: 520, fontSize: 13, lineHeight: 1.6, color: T.text2 }}>{t.noAnalysisSub}</p>
         {en.notes && <p style={{ margin: '0 auto 16px', maxWidth: 560, fontSize: 13, lineHeight: 1.6, color: T.text, background: 'rgba(var(--ov),.03)', borderRadius: 10, padding: 12, textAlign: 'start' }}>{en.notes}</p>}
-        {onEnrich && <button type="button" className="lc-act" disabled={enriching} onClick={() => onEnrich(lead)} style={{ background: 'linear-gradient(135deg,var(--au-brand),var(--au-brand-deep))', color: '#fff', border: 'none', height: 40, padding: '0 18px', fontSize: 13.5 }}>
+        {onEnrich && <button type="button" className="lc-act" disabled={enriching} onClick={() => onEnrich(lead)} style={{ background: 'var(--au-brand)', color: '#fff', border: 'none', height: 40, padding: '0 18px', fontSize: 13.5 }}>
           {enriching ? <FaSyncAlt size={12} style={{ animation: 'lc-spin 1s linear infinite' }}/> : <FaMagic size={12}/>}{enriching ? (en.stage === 'research' ? t.researching : en.stage === 'brief' ? t.briefing : t.analyzing) : t.analyze}</button>}
       </div>
     </Section>
@@ -733,7 +735,7 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
           </div>
         </div>
         {en.aiError && (
-          <div role="status" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 12, padding: '9px 12px', borderRadius: 10, background: 'rgba(245,158,11,.1)', border: '1px solid rgba(245,158,11,.3)', fontSize: 12.5, color: T.amberText }}>
+          <div role="status" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 12, padding: '9px 12px', borderRadius: 10, background: 'rgba(185,129,40,.1)', border: '1px solid rgba(185,129,40,.3)', fontSize: 12.5, color: T.amberText }}>
             <FaInfoCircle size={12} style={{ flexShrink: 0, marginTop: 2 }}/><span>{t.aiOff} {(en.aiCode && t.aiFix?.[en.aiCode]) || en.aiError}</span>
           </div>
         )}
@@ -768,7 +770,7 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
               <div dir="auto" style={{ background: '#DCF8C6', color: '#111B21', borderRadius: '12px 12px 4px 12px', padding: '10px 12px', fontSize: 13.5, lineHeight: 1.55, whiteSpace: 'pre-wrap', maxWidth: 520 }}>{b.suggestedMessage}</div>
               <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
                 <button type="button" className="lc-act" onClick={() => copyMsg(b.suggestedMessage)} style={{ background: 'rgba(var(--ov),.05)', color: T.text2, border: `1px solid ${T.s1Line}` }}><FaCopy size={10}/>{copied ? t.copied : t.copy}</button>
-                {onOpenChat && lead.phone && <button type="button" className="lc-act" onClick={() => { copyMsg(b.suggestedMessage); onOpenChat(lead); onClose() }} style={{ background: 'rgba(37,211,102,.12)', color: '#1FAF55', border: '1px solid rgba(37,211,102,.35)' }}><FaWhatsapp size={12}/>{t.openChat}</button>}
+                {onOpenChat && lead.phone && <button type="button" className="lc-act" onClick={() => { copyMsg(b.suggestedMessage); onOpenChat(lead); onClose() }} style={{ background: 'rgba(37,211,102,.12)', color: '#2F8A5F', border: '1px solid rgba(37,211,102,.35)' }}><FaWhatsapp size={12}/>{t.openChat}</button>}
               </div>
             </div>
           )}
@@ -778,14 +780,14 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
       {(rs || en.version === 2) && (
         <Section title={t.who} icon={FaUserCheck} right={rs && !rs.error ? <span style={{ fontSize: 11.5, color: T.text3 }}>{t.dataQ[rs.dataQuality] || ''}{rs.searches ? ` · ${t.searches(rs.searches)}` : ''}</span> : null}>
           {!rs ? <p style={{ margin: 0, fontSize: 13, color: T.text3 }}>{t.noResearch}</p> : rs.error ? (
-            <div role="status" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '9px 12px', borderRadius: 10, background: 'rgba(245,158,11,.1)', border: '1px solid rgba(245,158,11,.3)', fontSize: 12.5, color: T.amberText }}><FaInfoCircle size={12} style={{ flexShrink: 0, marginTop: 2 }}/><span>{t.researchOff} {(rs.code && t.aiFix?.[rs.code]) || rs.error}</span></div>
+            <div role="status" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '9px 12px', borderRadius: 10, background: 'rgba(185,129,40,.1)', border: '1px solid rgba(185,129,40,.3)', fontSize: 12.5, color: T.amberText }}><FaInfoCircle size={12} style={{ flexShrink: 0, marginTop: 2 }}/><span>{t.researchOff} {(rs.code && t.aiFix?.[rs.code]) || rs.error}</span></div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                {(() => { const v = rs.identity?.verdict || 'unverified'; const col = v === 'confirmed' ? '#22C55E' : v === 'likely' ? '#60A5FA' : v === 'mismatch' ? '#EF4444' : '#F59E0B'; return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 11px', borderRadius: 20, fontSize: 12.5, fontWeight: 800, color: col, background: `${col}1f`, border: `1px solid ${col}55` }}><FaUserCheck size={11}/>{t.verdict[v]}{rs.identity?.confidence ? ` · ${t.conf[rs.identity.confidence]}` : ''}</span> })()}
-                {rs.phoneCheck && <span title={(rs.phoneCheck.notes || []).join(' · ')} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 20, fontSize: 12, color: rs.phoneCheck.valid && rs.phoneCheck.type === 'mobile' && !(rs.phoneCheck.notes || []).length ? T.text2 : '#F59E0B', background: 'rgba(var(--ov),.05)', border: `1px solid ${T.divider}` }}><FaPhone size={10}/>{t.phoneTypes[rs.phoneCheck.type] || rs.phoneCheck.type}{rs.phoneCheck.carrier ? ` · ${rs.phoneCheck.carrier}` : rs.phoneCheck.area ? ` · ${rs.phoneCheck.area}` : ''}{(rs.phoneCheck.notes || []).some(n => /made up/.test(n)) ? ' · ⚠' : ''}</span>}
-                {rs.nameCheck && rs.nameCheck.quality !== 'full' && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 20, fontSize: 12, color: '#F59E0B', background: 'rgba(var(--ov),.05)', border: `1px solid ${T.divider}` }}><FaUser size={10}/>{t.nameQ[rs.nameCheck.quality] || rs.nameCheck.quality}</span>}
-                {rs.realEstate?.isProfessional && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 20, fontSize: 12, fontWeight: 700, color: '#EF4444', background: 'rgba(239,68,68,.1)', border: '1px solid rgba(239,68,68,.35)' }}><FaBuilding size={10}/>{t.rePro}{rs.realEstate.kind ? ` · ${rs.realEstate.kind}` : ''}</span>}
+                {(() => { const v = rs.identity?.verdict || 'unverified'; const col = v === 'confirmed' ? '#2F8A5F' : v === 'likely' ? '#6C93BF' : v === 'mismatch' ? '#B9463F' : '#B98128'; return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 11px', borderRadius: 20, fontSize: 12.5, fontWeight: 800, color: col, background: `${col}1f`, border: `1px solid ${col}55` }}><FaUserCheck size={11}/>{t.verdict[v]}{rs.identity?.confidence ? ` · ${t.conf[rs.identity.confidence]}` : ''}</span> })()}
+                {rs.phoneCheck && <span title={(rs.phoneCheck.notes || []).join(' · ')} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 20, fontSize: 12, color: rs.phoneCheck.valid && rs.phoneCheck.type === 'mobile' && !(rs.phoneCheck.notes || []).length ? T.text2 : '#B98128', background: 'rgba(var(--ov),.05)', border: `1px solid ${T.divider}` }}><FaPhone size={10}/>{t.phoneTypes[rs.phoneCheck.type] || rs.phoneCheck.type}{rs.phoneCheck.carrier ? ` · ${rs.phoneCheck.carrier}` : rs.phoneCheck.area ? ` · ${rs.phoneCheck.area}` : ''}{(rs.phoneCheck.notes || []).some(n => /made up/.test(n)) ? ' · ⚠' : ''}</span>}
+                {rs.nameCheck && rs.nameCheck.quality !== 'full' && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 20, fontSize: 12, color: '#B98128', background: 'rgba(var(--ov),.05)', border: `1px solid ${T.divider}` }}><FaUser size={10}/>{t.nameQ[rs.nameCheck.quality] || rs.nameCheck.quality}</span>}
+                {rs.realEstate?.isProfessional && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 10px', borderRadius: 20, fontSize: 12, fontWeight: 700, color: '#B9463F', background: 'rgba(185,70,63,.1)', border: '1px solid rgba(185,70,63,.35)' }}><FaBuilding size={10}/>{t.rePro}{rs.realEstate.kind ? ` · ${rs.realEstate.kind}` : ''}</span>}
               </div>
               {(rs.identity?.who || b.identityCheck) && <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.65, color: T.text }}>{b.identityCheck || rs.identity.who}</p>}
               {b.identityCheck && rs.identity?.who && rs.identity.who !== b.identityCheck && <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: T.text2 }}>{rs.identity.who}</p>}
@@ -812,9 +814,9 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
                   </div>
                 </div>
               )}
-              <ListBlock title={t.flags} icon={FaExclamationTriangle} items={rs.redFlags} color="#EF4444"/>
-              <ListBlock title={t.hooks} icon={FaHandshake} items={b.rapportHooks?.length ? b.rapportHooks : rs.hooks} color="#22C55E"/>
-              <ListBlock title={t.verify} icon={FaQuestionCircle} items={rs.verifyQuestions} color="#60A5FA"/>
+              <ListBlock title={t.flags} icon={FaExclamationTriangle} items={rs.redFlags} color="#B9463F"/>
+              <ListBlock title={t.hooks} icon={FaHandshake} items={b.rapportHooks?.length ? b.rapportHooks : rs.hooks} color="#2F8A5F"/>
+              <ListBlock title={t.verify} icon={FaQuestionCircle} items={rs.verifyQuestions} color="#6C93BF"/>
               {rs.sources?.length > 0 && <div style={{ fontSize: 11.5, color: T.text3, display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}><span style={{ fontWeight: 800 }}>{t.sources}:</span>{rs.sources.slice(0, 6).map((sc, i) => <a key={i} href={sc.url} target="_blank" rel="noopener noreferrer" style={{ color: T.brandText, textDecoration: 'none' }}>{sc.title || new URL(sc.url).hostname}</a>)}</div>}
             </div>
           )}
@@ -829,12 +831,12 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
               <div key={g}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                   <span style={{ fontSize: 12.5, fontWeight: 800, color: T.text2, flex: 1 }}>{t.groups[g] || g}</span>
-                  <span style={{ fontSize: 12, fontWeight: 800, color: sum >= 0 ? '#22C55E' : '#EF4444', fontVariantNumeric: 'tabular-nums' }}>{sum > 0 ? '+' : ''}{sum}</span>
+                  <span style={{ fontSize: 12, fontWeight: 800, color: sum >= 0 ? '#2F8A5F' : '#B9463F', fontVariantNumeric: 'tabular-nums' }}>{sum > 0 ? '+' : ''}{sum}</span>
                 </div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   {list.map(f => (
-                    <span key={f.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 9px', borderRadius: 8, fontSize: 12, background: f.points > 0 ? 'rgba(34,197,94,.1)' : 'rgba(239,68,68,.1)', color: T.text, border: `1px solid ${f.points > 0 ? 'rgba(34,197,94,.25)' : 'rgba(239,68,68,.25)'}` }}>
-                      {f.points > 0 ? <FaArrowUp size={8} style={{ color: '#22C55E' }}/> : <FaArrowDown size={8} style={{ color: '#EF4444' }}/>}{lang === 'en' ? f.en : f.he}<b style={{ fontVariantNumeric: 'tabular-nums', color: f.points > 0 ? '#16A34A' : '#DC2626' }}>{f.points > 0 ? '+' : ''}{f.points}</b>
+                    <span key={f.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 9px', borderRadius: 8, fontSize: 12, background: f.points > 0 ? 'rgba(47,138,95,.1)' : 'rgba(185,70,63,.1)', color: T.text, border: `1px solid ${f.points > 0 ? 'rgba(47,138,95,.25)' : 'rgba(185,70,63,.25)'}` }}>
+                      {f.points > 0 ? <FaArrowUp size={8} style={{ color: '#2F8A5F' }}/> : <FaArrowDown size={8} style={{ color: '#B9463F' }}/>}{lang === 'en' ? f.en : f.he}<b style={{ fontVariantNumeric: 'tabular-nums', color: f.points > 0 ? '#2B7D56' : '#A63D37' }}>{f.points > 0 ? '+' : ''}{f.points}</b>
                     </span>
                   ))}
                 </div>
@@ -853,11 +855,11 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
                 {b.motivation && <div><div style={{ fontSize: 12, fontWeight: 800, color: T.text3, marginBottom: 4 }}>{t.motivation}</div><div style={{ fontSize: 13, color: T.text, lineHeight: 1.55 }}>{b.motivation}</div></div>}
               </div>
             )}
-            <ListBlock title={t.ask} icon={FaQuestionCircle} items={askList} color="#60A5FA"/>
+            <ListBlock title={t.ask} icon={FaQuestionCircle} items={askList} color="#6C93BF"/>
             <ListBlock title={t.points} icon={FaComments} items={b.talkingPoints} color="var(--au-brand-text)"/>
-            <ListBlock title={t.needs} icon={FaBullseye} items={b.keyNeeds} color="#22C55E"/>
-            <ListBlock title={t.objections} icon={FaShieldAlt} items={b.objections} color="#F59E0B"/>
-            <ListBlock title={t.risks} icon={FaExclamationTriangle} items={b.risks} color="#EF4444"/>
+            <ListBlock title={t.needs} icon={FaBullseye} items={b.keyNeeds} color="#2F8A5F"/>
+            <ListBlock title={t.objections} icon={FaShieldAlt} items={b.objections} color="#B98128"/>
+            <ListBlock title={t.risks} icon={FaExclamationTriangle} items={b.risks} color="#B9463F"/>
           </div>
         </Section>
       )}
@@ -901,7 +903,7 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12.5, color: T.text2 }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><FaCalendarAlt size={10}/>{t.created}: {fmtWhen(lead.ts, lang)}</span>
-        {lead.followUp && <span style={{ display: 'flex', alignItems: 'center', gap: 8, color: Date.parse(lead.followUp) < Date.now() ? '#EF4444' : T.text2 }}><FaClock size={10}/>{t.f.followUp}: {fmtWhen(Date.parse(lead.followUp), lang)}</span>}
+        {lead.followUp && <span style={{ display: 'flex', alignItems: 'center', gap: 8, color: Date.parse(lead.followUp) < Date.now() ? '#B9463F' : T.text2 }}><FaClock size={10}/>{t.f.followUp}: {fmtWhen(Date.parse(lead.followUp), lang)}</span>}
         {(lead.area || lead.propLocation) && <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><FaMapMarkerAlt size={10}/>{lead.area || lead.propLocation}</span>}
         {lead.budget ? <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><FaBullseye size={10}/>{shekel(lead.budget)}</span> : null}
         {!!openTasks && <button type="button" onClick={() => setTab('tasks')} style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', padding: 0, color: T.brandText, cursor: 'pointer', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700 }}><FaTasks size={10}/>{openTasks} {t.tabs.tasks}</button>}

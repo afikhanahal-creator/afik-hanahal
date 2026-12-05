@@ -131,7 +131,7 @@ const CSS = `
 .vst-pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:600;background:rgba(var(--ov),.07);color:var(--au-text2)}
 .vst-pill i{width:7px;height:7px;border-radius:50%;background:currentColor}
 .vst-pill.up{background:rgba(52,199,89,.14);color:#1E9E4A}
-.vst-pill.down{background:rgba(245,166,35,.14);color:#B26B00}
+.vst-pill.down{background:rgba(192,138,46,.14);color:#B26B00}
 html[data-admin-theme=dark] .vst-pill.up{color:#5FD58A}
 html[data-admin-theme=dark] .vst-pill.down{color:#F5B651}
 .vst-cmd{display:flex;gap:8px;align-items:stretch;min-width:0}
@@ -141,7 +141,7 @@ html[data-admin-theme=dark] .vst-pill.down{color:#F5B651}
 .vst-steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:rgba(var(--brand-rgb),.14);color:var(--au-brand-text);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:12.5px}
 .vst-steps b{display:block;font-size:13.5px;margin-bottom:2px}
 .vst-frame{width:100%;height:78vh;min-height:480px;border:1px solid var(--au-line);border-radius:12px;background:#fff}
-.vst-note{background:rgba(245,166,35,.1);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.7}
+.vst-note{background:rgba(192,138,46,.1);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.7}
 .vst-sum{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
 .vst-sum::-webkit-details-marker{display:none}
 .vst details[open] .vst-chev{transform:rotate(180deg)}

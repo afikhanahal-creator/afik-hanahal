@@ -8,12 +8,11 @@ import PUBLISHED from '../content/home.json'
 import { validateHome, fieldLimit, listBounds, diffHome, HOME_ICONS } from '../lib/home-content.js'
 import { CONTENT_AREAS, newItem } from './contentEditorSchema.js'
 import { T, AUTO_CSS, Button, IconButton, Toggle, useToasts, ConfirmProvider, useConfirm } from './automationsUI.jsx'
-import { FaSearch, FaBalanceScale, FaMoneyBill, FaHandshake, FaFileAlt, FaTrophy, FaChartLine, FaEye, FaHardHat, FaKey,
-  FaChevronDown, FaGripVertical, FaArrowUp, FaArrowDown, FaClone, FaTrash, FaPlus, FaPen, FaMobileAlt, FaDesktop,
-  FaExclamationTriangle, FaMoon, FaSun, FaRedo, FaCloudUploadAlt, FaCheckCircle, FaUndo } from 'react-icons/fa'
+import { FaBalanceScale, FaMoneyBill, FaTrophy, FaHardHat, FaGripVertical, FaMobileAlt } from 'react-icons/fa'
+import { FaSearch, FaHandshake, FaFileAlt, FaChartLine, FaEye, FaKey, FaChevronDown, FaArrowUp, FaArrowDown, FaClone, FaTrash, FaPlus, FaPen, FaDesktop, FaExclamationTriangle, FaMoon, FaSun, FaRedo, FaCloudUploadAlt, FaCheckCircle, FaUndo } from './brandIconAdapters.jsx'
 
 const ICONS = { FaSearch, FaBalanceScale, FaMoneyBill, FaHandshake, FaFileAlt, FaTrophy, FaChartLine, FaEye, FaHardHat, FaKey }
-const ACCENTS = { purple: '#8490D8', green: '#82F67F' }
+const ACCENTS = { purple: '#7C87D6', green: '#74C69A' }
 const DRAFT_KEY = 'afik_cms_home_draft_v1'
 const ORIGIN = typeof window !== 'undefined' ? window.location.origin : ''
 
@@ -93,7 +92,7 @@ const CE_CSS = `
   .ce-in input{height:40px}
   .ce-in textarea{resize:vertical;min-height:62px;display:block}
   .ce-in input:focus,.ce-in textarea:focus{outline:none;border-color:var(--au-brand);box-shadow:0 0 0 3px rgba(var(--brand-rgb),.18)}
-  .ce-in.bad input,.ce-in.bad textarea{border-color:rgba(224,82,82,.65)}
+  .ce-in.bad input,.ce-in.bad textarea{border-color:rgba(180,69,63,.65)}
   .ce-tag{position:absolute;top:9px;inset-inline-start:8px;font-size:10px;font-weight:800;letter-spacing:.04em;color:${T.text3};background:rgba(var(--ov),.07);border-radius:5px;padding:2px 5px;pointer-events:none}
   .ce-meta{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;margin-top:3px;min-height:15px}
   .ce-err{color:${T.redText};font-weight:600}
@@ -118,7 +117,7 @@ const CE_CSS = `
   .ce-seg button[aria-pressed=true]{background:${T.card};color:${T.text};box-shadow:0 1px 3px rgba(0,0,0,.18)}
   .ce-stage{flex:1;min-height:0;position:relative;overflow:hidden}
   .ce-note{font-size:12px;color:${T.text3};line-height:1.55}
-  .ce-issues{margin:8px 14px 0;border:1px solid rgba(224,82,82,.3);background:${T.redSoft};border-radius:10px;padding:8px 10px;max-height:200px;overflow:auto}
+  .ce-issues{margin:8px 14px 0;border:1px solid rgba(180,69,63,.3);background:${T.redSoft};border-radius:10px;padding:8px 10px;max-height:200px;overflow:auto}
   .ce-issues button{display:flex;width:100%;gap:8px;align-items:baseline;text-align:start;background:none;border:none;color:${T.text};font:inherit;font-size:12.5px;padding:6px 4px;cursor:pointer;border-radius:6px}
   .ce-issues button:hover{background:rgba(var(--ov),.06)}
   .ce-banner{margin:10px 14px 0;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.55;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -488,7 +487,7 @@ function Editor({ lang }) {
         </div>
 
         {stale && (
-          <div className="ce-banner" style={{ background: T.amberSoft, border: '1px solid rgba(245,166,35,.35)' }} role="alert">
+          <div className="ce-banner" style={{ background: T.amberSoft, border: '1px solid rgba(192,138,46,.35)' }} role="alert">
             <FaExclamationTriangle size={12} color={T.amber}/><span style={{ flex: 1, minWidth: 180 }}>{t.stale}</span>
             <Button size="sm" variant="brand" onClick={() => setBase(PUBLISHED_HASH)}>{t.keepDraft}</Button>
             <Button size="sm" onClick={() => { setDraft(clone(PUBLISHED)); setBase(PUBLISHED_HASH) }}>{t.freshStart}</Button>
@@ -572,9 +571,9 @@ function Editor({ lang }) {
           {!ready && <div className="ce-note" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1, pointerEvents: 'none' }}>{t.loadingPreview}</div>}
           {stage.w > 0 && (narrow || device === 'phone'
             ? <iframe key={`p${frameKey}`} ref={frameRef} title={t.preview} src="/?cms-preview=1"
-                style={{ position: 'absolute', top: narrow ? 0 : 12, left: '50%', transform: 'translateX(-50%)', width: narrow ? stage.w : phoneW, height: narrow ? stage.h : stage.h - 24, border: narrow ? 'none' : `1px solid ${T.s2Line}`, borderRadius: narrow ? 0 : 22, background: '#09090F', opacity: ready ? 1 : 0, transition: 'opacity .2s' }}/>
+                style={{ position: 'absolute', top: narrow ? 0 : 12, left: '50%', transform: 'translateX(-50%)', width: narrow ? stage.w : phoneW, height: narrow ? stage.h : stage.h - 24, border: narrow ? 'none' : `1px solid ${T.s2Line}`, borderRadius: narrow ? 0 : 22, background: '#0C0D14', opacity: ready ? 1 : 0, transition: 'opacity .2s' }}/>
             : <iframe key={`d${frameKey}`} ref={frameRef} title={t.preview} src="/?cms-preview=1"
-                style={{ position: 'absolute', top: 0, left: 0, maxWidth: 'none', width: DESKTOP_W, height: stage.h / scale, transform: `scale(${scale})`, transformOrigin: '0 0', border: 'none', background: '#09090F', opacity: ready ? 1 : 0, transition: 'opacity .2s' }}/>)}
+                style={{ position: 'absolute', top: 0, left: 0, maxWidth: 'none', width: DESKTOP_W, height: stage.h / scale, transform: `scale(${scale})`, transformOrigin: '0 0', border: 'none', background: '#0C0D14', opacity: ready ? 1 : 0, transition: 'opacity .2s' }}/>)}
         </div>
       </section>
     </div>

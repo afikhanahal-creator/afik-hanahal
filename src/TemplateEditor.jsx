@@ -7,7 +7,8 @@ import { adminToken } from './adminAuth.js'
 // type, required, default, options) with the template's own settings (name, title, sections: parties / property / fees /
 // signatures, logo). "תצוגה מקדימה" shows the sheet (src/DocPreview.jsx) with sample values. Rules: lib/doc-templates.js.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Upload, FileText, Plus, Trash2, ChevronUp, ChevronDown, Wand2, Eye, Check, AlertTriangle, X, Save, Type, Hash, ListOrdered } from 'lucide-react'
+import { ChevronUp, Type, ListOrdered } from 'lucide-react'
+import { Upload, FileText, Plus, Trash2, ChevronDown, Wand2, Eye, Check, AlertTriangle, X, Save, Hash } from './brandIconAdapters.jsx'
 import { Button, Field, Modal, useToasts } from './automationsUI.jsx'
 import DocSheet from './DocPreview.jsx'
 import { STANDARD_FIELDS, FIELD_GROUPS, FIELD_TYPES, cleanTemplate, templateKeys, textToBlocks, detectFields, applyField, keyFromLabel, sampleValues, renderBlocks } from '../lib/doc-templates.js'
@@ -43,8 +44,8 @@ export const TE_CSS = `
 .te-input{width:100%;height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--au-line);background:var(--au-input);color:var(--au-text);font:inherit;font-size:13px;min-height:0}
 .te-tog{display:flex;gap:8px;align-items:center;font-size:12.5px;cursor:pointer}.te-tog input{accent-color:var(--au-brand);width:16px;height:16px}
 .te-ph{font-family:ui-monospace,Menlo,monospace;font-size:11px;direction:ltr;background:rgba(var(--ov),.07);border-radius:6px;padding:2px 6px}
-.te-warn{background:rgba(245,166,35,.12);color:var(--au-amber-text);border-radius:9px;padding:7px 10px;font-size:12.5px;line-height:1.5}
-.te-err{background:rgba(224,82,82,.1);color:var(--au-red-text);border-radius:9px;padding:7px 10px;font-size:12.5px}
+.te-warn{background:rgba(192,138,46,.12);color:var(--au-amber-text);border-radius:9px;padding:7px 10px;font-size:12.5px;line-height:1.5}
+.te-err{background:rgba(180,69,63,.1);color:var(--au-red-text);border-radius:9px;padding:7px 10px;font-size:12.5px}
 .te-up{border:2px dashed var(--au-line);border-radius:16px;padding:28px 16px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;cursor:pointer;color:var(--au-text2)}
 .te-up.drag{border-color:var(--au-brand);background:rgba(var(--brand-rgb),.06)}
 .te-foot{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid var(--au-line);background:var(--au-card)}

@@ -1024,7 +1024,7 @@ const makeGlobal = (C, isDark) => `
   .abn-item:focus-visible { outline: none; } .abn-item:focus-visible .abn-ico { box-shadow: 0 0 0 2px var(--au-brand, #8490D8); }
   .abn-badge { position: absolute; top: -3px; inset-inline-end: 6px; min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 9px;
     background: var(--au-brand, #3F4EB0); color: #fff; font-size: 10px; font-weight: 700; line-height: 17px; text-align: center; box-shadow: 0 0 0 2px var(--au-topbar, #fff); }
-  .abn-badge.is-wa { background: #00A884; }
+  .abn-badge.is-wa { background: #2F8A5F; }
   @media (max-width: 640px) {
     .admin-bottom-nav { display: flex; }
     /* floating buttons sit above the bottom bar (58px + the phone's home-indicator area) */

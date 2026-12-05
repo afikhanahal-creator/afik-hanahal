@@ -1,3 +1,4 @@
+import { BIcon, Glyph, IconText } from './brandIcons.jsx'
 import { adminToken } from './adminAuth.js'
 /**
  * GreenAPIChat — WhatsApp-Web / Green API Console replica
@@ -158,7 +159,7 @@ function Avatar({ c, size = 40, lang }) {
   const named = hasName(c)
   const label = nameOf(c, lang)
   const office = c?.office || c?.self
-  const bg = office ? '#8490D8' : named ? avatarBg(label) : '#8696A0'
+  const bg = office ? '#7C87D6' : named ? avatarBg(label) : '#8696A0'
   // the person's WhatsApp profile picture (src/WaFace.jsx) over the initials, like WhatsApp itself
   return (
     <WaFace phone={c?.phone} name={label} size={size} lang={lang}>
@@ -219,8 +220,8 @@ const ChatRow = memo(function ChatRow({ lead, lastMsg, isActive, isRowLoading, u
                       </span>
                       {wait.waiting && (
                         <span title="הליד כתב אחרון ומחכה לתשובה" style={{ flexShrink:0, fontSize:11, fontWeight:700, lineHeight:1, padding:'3px 7px', borderRadius:999, whiteSpace:'nowrap',
-                          color: wait.level === 'late' ? '#fff' : wait.level === 'warn' ? (isDark ? '#FBBF24' : '#92400E') : (isDark ? '#25D366' : '#0B6B3A'),
-                          background: wait.level === 'late' ? '#DC2626' : wait.level === 'warn' ? (isDark ? 'rgba(251,191,36,.16)' : '#FEF3C7') : (isDark ? 'rgba(37,211,102,.14)' : '#DCFCE7') }}>
+                          color: wait.level === 'late' ? '#fff' : wait.level === 'warn' ? (isDark ? '#D4AE55' : '#92400E') : (isDark ? '#25D366' : '#0B6B3A'),
+                          background: wait.level === 'late' ? '#A63D37' : wait.level === 'warn' ? (isDark ? 'rgba(212,174,85,.16)' : '#FEF3C7') : (isDark ? 'rgba(37,211,102,.14)' : '#DCFCE7') }}>
                           {fmtWait(wait.mins)}
                         </span>
                       )}
@@ -239,7 +240,7 @@ const ChatRow = memo(function ChatRow({ lead, lastMsg, isActive, isRowLoading, u
                   {canDelete && (
                     <button className="wa-del-btn"
                       onClick={e => onDelete(e, lead)}
-                      style={{ opacity:0, transition:'opacity .15s', width:28, height:28, borderRadius:'50%', border:'none', background: WA.delBtn, color:'#E05252', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', fontSize:15, flexShrink:0 }}
+                      style={{ opacity:0, transition:'opacity .15s', width:28, height:28, borderRadius:'50%', border:'none', background: WA.delBtn, color:'#B4453F', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', fontSize:15, flexShrink:0 }}
                       title="מחק איש קשר">✕</button>
                   )}
                 </div>
@@ -935,7 +936,7 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
   useEffect(() => { const on = () => setDeskPerm(desktopPermission()); window.addEventListener('focus', on); return () => window.removeEventListener('focus', on) }, [])
 
   const blockedQuota = status === 'authorized' && quota?.blocked
-  const statusColor = blockedQuota ? '#F59E0B' : status==='authorized' ? '#22C55E' : status==='notAuthorized' ? '#F97316' : status==='error' ? '#E05252' : '#8696A0'
+  const statusColor = blockedQuota ? '#B98128' : status==='authorized' ? '#2F8A5F' : status==='notAuthorized' ? '#B8693A' : status==='error' ? '#B4453F' : '#8696A0'
   const statusLabel = blockedQuota ? 'מחובר · השליחה חסומה (מכסה)' : status==='authorized' ? 'מחובר' : status==='notAuthorized' ? 'לא מחובר (סרקו QR ב-Green API)' : status==='error' ? 'שגיאה' : status==='notConfigured' ? 'לא מוגדר ב-Vercel' : status==='yellowCard' ? 'מוגבל זמנית' : status==='blocked' ? 'חסום' : 'טוען...'
 
   // ── Render ────────────────────────────────────────────────────────────────
@@ -1067,24 +1068,24 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
                           )}
                           {msg.media?.url && msg.kind === 'documentMessage' && (
                             <a href={msg.media.url} target="_blank" rel="noreferrer" style={{ display:'flex', alignItems:'center', gap:9, padding:'8px 10px', marginBottom:4, background: isDark ? 'rgba(0,0,0,.22)' : 'rgba(0,0,0,.05)', borderRadius:6, color: WA.bodyText, textDecoration:'none' }}>
-                              <span style={{ fontSize:26 }}>📄</span>
+                              <BIcon name="doc" size={26} sw={1.4}/>
                               <span style={{ fontSize:13, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', maxWidth:200 }}>{msg.media.name || 'מסמך'}</span>
                               <span style={{ marginInlineStart:'auto', fontSize:12, color: WA.green, fontWeight:700 }}>הורדה</span>
                             </a>
                           )}
                           {msg.location?.latitude && (
                             <a href={`https://maps.google.com/?q=${msg.location.latitude},${msg.location.longitude}`} target="_blank" rel="noreferrer" style={{ display:'block', padding:'8px 10px', marginBottom:4, background: isDark ? 'rgba(0,0,0,.22)' : 'rgba(0,0,0,.05)', borderRadius:6, color: WA.bodyText, textDecoration:'none', fontSize:13 }}>
-                              📍 {msg.location.nameLocation || msg.location.address || 'מיקום'} <span style={{ color: WA.green, fontWeight:700 }}>· פתיחה במפה</span>
+                              <BIcon name="pin" size={15} style={{ display:'inline-block', verticalAlign:'-3px', marginInlineEnd:4 }}/>{msg.location.nameLocation || msg.location.address || 'מיקום'} <span style={{ color: WA.green, fontWeight:700 }}>· פתיחה במפה</span>
                             </a>
                           )}
                           {msg.contactCard && (
-                            <div style={{ padding:'8px 10px', marginBottom:4, background: isDark ? 'rgba(0,0,0,.22)' : 'rgba(0,0,0,.05)', borderRadius:6, fontSize:13 }}>👤 {msg.contactCard.displayName || 'איש קשר'}</div>
+                            <div style={{ padding:'8px 10px', marginBottom:4, background: isDark ? 'rgba(0,0,0,.22)' : 'rgba(0,0,0,.05)', borderRadius:6, fontSize:13 }}><BIcon name="person" size={15} style={{ display:'inline-block', verticalAlign:'-3px', marginInlineEnd:4 }}/>{msg.contactCard.displayName || 'איש קשר'}</div>
                           )}
                           {msg.file && (
                             <div style={{ display:'flex', alignItems:'center', gap:9, padding:'7px 9px', marginBottom: (msg.message && msg.message !== msg.file.name) ? 5 : 0, background: isDark ? 'rgba(0,0,0,.20)' : 'rgba(0,0,0,.05)', borderRadius:7, direction:'rtl' }}>
                             {msg.file.preview
                                 ? <img src={msg.file.preview} alt="" style={{ width:40, height:40, borderRadius:5, objectFit:'cover', flexShrink:0 }}/>
-                                : <span style={{ fontSize:24, flexShrink:0 }}>{msg.file.type?.startsWith('image/') ? '🖼️' : '📎'}</span>}
+                                : <span style={{ flexShrink:0 }}><BIcon name={msg.file.type?.startsWith('image/') ? 'image' : 'file'} size={24} sw={1.4}/></span>}
                               <span style={{ fontSize:12.5, color: WA.bodyText, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', maxWidth:180 }}>{msg.file.name}</span>
                             </div>
                           )}
@@ -1179,8 +1180,8 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
 
       {/* Not configured on Vercel: say exactly what to set, instead of an empty chat */}
       {status === 'notConfigured' && (
-        <div role="alert" style={{ flexShrink:0, direction:'rtl', padding:'10px 16px', background:'rgba(224,82,82,.12)', borderBottom:'1px solid rgba(224,82,82,.4)', color:'#FF9A9A', fontSize:13, lineHeight:1.6 }}>
-          ⚠ <b>Green API לא מחובר לאתר.</b> ב-Vercel → Settings → Environment Variables חסרים: <code dir="ltr">{(statusMissing.length ? statusMissing : ['WA_GREENAPI_INSTANCE', 'WA_GREENAPI_TOKEN']).join(', ')}</code>. בלי זה אין היסטוריה, אין שליחה ואין הודעה אוטומטית ללידים.
+        <div role="alert" style={{ flexShrink:0, direction:'rtl', padding:'10px 16px', background:'rgba(180,69,63,.12)', borderBottom:'1px solid rgba(180,69,63,.4)', color:'#FF9A9A', fontSize:13, lineHeight:1.6 }}>
+          <BIcon name="alert" size={14} style={{ display:'inline-block', verticalAlign:'-2px' }}/> <b>Green API לא מחובר לאתר.</b> ב-Vercel → Settings → Environment Variables חסרים: <code dir="ltr">{(statusMissing.length ? statusMissing : ['WA_GREENAPI_INSTANCE', 'WA_GREENAPI_TOKEN']).join(', ')}</code>. בלי זה אין היסטוריה, אין שליחה ואין הודעה אוטומטית ללידים.
         </div>
       )}
       {lightbox && (
@@ -1196,7 +1197,7 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
           style={{ position:'fixed', inset:0, zIndex:9999, background: WA.modalOverlay, display:'flex', alignItems:'center', justifyContent:'center', animation:'wa-fade-in .15s ease' }}>
           <div style={{ background: WA.modalBg, borderRadius:14, padding:28, width:360, direction:'rtl', boxShadow:'0 24px 64px rgba(0,0,0,.35)', border:`1px solid ${WA.border}` }}>
             <div style={{ display:'flex', alignItems:'center', gap:12, marginBottom:16 }}>
-              <div style={{ width:42, height:42, borderRadius:'50%', background:'rgba(224,82,82,.15)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+              <div style={{ width:42, height:42, borderRadius:'50%', background:'rgba(180,69,63,.15)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
                 <Icon path={ICONS.trash} size={20}/>
               </div>
               <div style={{ fontSize:17, fontWeight:700, color: WA.bodyText }}>מחק איש קשר?</div>
@@ -1208,7 +1209,7 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
             <div style={{ display:'flex', gap:10 }}>
               <button
                 onClick={confirmDeleteLead}
-                style={{ flex:1, padding:'12px 0', background:'#E05252', border:'none', borderRadius:9, color:'#fff', fontSize:14, fontWeight:700, cursor:'pointer', fontFamily:'inherit', transition:'filter .15s' }}
+                style={{ flex:1, padding:'12px 0', background:'#B4453F', border:'none', borderRadius:9, color:'#fff', fontSize:14, fontWeight:700, cursor:'pointer', fontFamily:'inherit', transition:'filter .15s' }}
                 onMouseEnter={e => e.currentTarget.style.filter='brightness(1.1)'}
                 onMouseLeave={e => e.currentTarget.style.filter='brightness(1)'}>
                 מחק
@@ -1291,14 +1292,14 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
       </div>
 
       {blockedQuota && (
-        <div role="alert" style={{ display:'flex', alignItems:'center', gap:10, flexWrap:'wrap', padding:'10px 18px', background:'#FEF3C7', borderBottom:'1px solid #F59E0B', color:'#78350F', fontSize:13, lineHeight:1.5, direction:'rtl', flexShrink:0 }}>
-          <span style={{ fontSize:16 }} aria-hidden>⚠️</span>
+        <div role="alert" style={{ display:'flex', alignItems:'center', gap:10, flexWrap:'wrap', padding:'10px 18px', background:'#FEF3C7', borderBottom:'1px solid #B98128', color:'#78350F', fontSize:13, lineHeight:1.5, direction:'rtl', flexShrink:0 }}>
+          <BIcon name="alert" size={16}/>
           <span style={{ flex:1, minWidth:220 }}>
             <b>וואטסאפ מחובר, אבל אי אפשר לשלוח הודעות ללקוחות.</b> המכסה החודשית של התוכנית החינמית ב-Green API נגמרה{quota.since ? ` (מאז ${new Date(quota.since).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })})` : ''}, ולכן כל שליחה למספר חדש נדחית.
             {' '}שדרגו את ה-Instance לתוכנית Business. מיד אחרי השדרוג השליחה חוזרת, והלידים שלא קיבלו הודעת פתיחה יופיעו ב"אוטומציות ← היום" לשליחה בלחיצה אחת.
           </span>
-          <a href={GREEN_CONSOLE} target="_blank" rel="noopener noreferrer" style={{ background:'#B45309', color:'#fff', borderRadius:8, padding:'7px 14px', fontWeight:700, textDecoration:'none', whiteSpace:'nowrap' }}>לשדרוג ב-Green API ↗</a>
-          <button onClick={fetchStatus} style={{ background:'transparent', border:'1px solid #B45309', color:'#78350F', borderRadius:8, padding:'6px 12px', fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>בדוק שוב</button>
+          <a href={GREEN_CONSOLE} target="_blank" rel="noopener noreferrer" style={{ background:'#8A5A12', color:'#fff', borderRadius:8, padding:'7px 14px', fontWeight:700, textDecoration:'none', whiteSpace:'nowrap' }}>לשדרוג ב-Green API ↗</a>
+          <button onClick={fetchStatus} style={{ background:'transparent', border:'1px solid #8A5A12', color:'#78350F', borderRadius:8, padding:'6px 12px', fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>בדוק שוב</button>
         </div>
       )}
 
@@ -1421,8 +1422,8 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
                   scrollBehavior:'smooth',
                 }}>
                 {fetchError && msgs.length > 0 && !loading && (
-                  <div style={{ position:'sticky', top:0, zIndex:2, alignSelf:'center', marginBottom:8, padding:'6px 12px', borderRadius:20, background: isDark ? '#3B2A1A' : '#FFF4E0', color: isDark ? '#F5C26B' : '#8A5A00', fontSize:12, fontWeight:600, direction:'rtl', boxShadow:'0 2px 6px rgba(0,0,0,.15)', display:'flex', gap:8, alignItems:'center' }}>
-                    ⚠ לא הצלחנו לרענן · מנסים שוב אוטומטית
+                  <div style={{ position:'sticky', top:0, zIndex:2, alignSelf:'center', marginBottom:8, padding:'6px 12px', borderRadius:20, background: isDark ? '#3B2A1A' : '#FFF4E0', color: isDark ? '#E3B566' : '#8A5A00', fontSize:12, fontWeight:600, direction:'rtl', boxShadow:'0 2px 6px rgba(0,0,0,.15)', display:'flex', gap:8, alignItems:'center' }}>
+                    <BIcon name="alert" size={13} style={{ display:'inline-block', verticalAlign:'-2px' }}/> לא הצלחנו לרענן · מנסים שוב אוטומטית
                     <button onClick={() => fetchMsgs(contact.phone)} style={{ background:'none', border:'none', color:'inherit', textDecoration:'underline', cursor:'pointer', fontFamily:'inherit', fontSize:12, padding:0, minHeight:0, minWidth:0 }}>עכשיו</button>
                   </div>
                 )}
@@ -1436,10 +1437,10 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
                   <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', flexDirection:'column', gap:14, color: WA.subText, minHeight:200, padding:'0 24px' }}>
                     {fetchError ? (
                       <>
-                        <div style={{ width:64, height:64, borderRadius:'50%', background:'rgba(224,82,82,.08)', display:'flex', alignItems:'center', justifyContent:'center' }}>
-                          <span style={{ fontSize:28 }}>⚠️</span>
+                        <div style={{ width:64, height:64, borderRadius:'50%', background:'rgba(180,69,63,.08)', display:'flex', alignItems:'center', justifyContent:'center' }}>
+                          <BIcon name="alert" size={28} sw={1.4}/>
                         </div>
-                        <div style={{ fontSize:14, fontWeight:600, color:'#E05252', direction:'rtl', textAlign:'center' }}>לא ניתן לטעון את ההיסטוריה</div>
+                        <div style={{ fontSize:14, fontWeight:600, color:'#B4453F', direction:'rtl', textAlign:'center' }}>לא ניתן לטעון את ההיסטוריה</div>
                         <div style={{ fontSize:12, color: WA.subText, direction:'rtl', textAlign:'center', lineHeight:1.6, maxWidth:280 }}>
                           {fetchError.includes('CORS')||fetchError.includes('fetch')||fetchError.includes('network')
                             ? 'שגיאת CORS — הדפדפן חוסם גישה ישירה ל-Green API. הפעל את הטוקן בשרת הביניים.'
@@ -1576,7 +1577,7 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
           {/* Panel header */}
           <div style={{ height:62, background: WA.inputBg, borderBottom:`1px solid ${WA.border}`, display:'flex', alignItems:'center', padding:'0 10px 0 10px', gap:8, flexShrink:0, direction:'rtl', transition:'background .25s' }}>
             <span style={{ fontWeight:700, fontSize:18, color: WA.bodyText, whiteSpace:'nowrap', flex:1 }}>צ'אט ירוק</span>
-            <span style={{ background: status==='authorized' ? WA.authBadgeBg : status==='notAuthorized' ? (isDark?'#3B1A1F':'#FEE8EC') : WA.inputBg, color: status==='authorized' ? WA.authBadgeTxt : status==='notAuthorized' ? '#E2445C' : WA.subText, fontSize:11, fontWeight:700, padding:'3px 9px', borderRadius:10, whiteSpace:'nowrap' }}>
+            <span style={{ background: status==='authorized' ? WA.authBadgeBg : status==='notAuthorized' ? (isDark?'#3B1A1F':'#FEE8EC') : WA.inputBg, color: status==='authorized' ? WA.authBadgeTxt : status==='notAuthorized' ? '#B4485A' : WA.subText, fontSize:11, fontWeight:700, padding:'3px 9px', borderRadius:10, whiteSpace:'nowrap' }}>
               {statusLabel}
             </span>
             {/* Theme toggle */}
@@ -1617,7 +1618,7 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
                   style={{ flexShrink:0, display:'inline-flex', alignItems:'center', gap:6, minHeight:0, padding:'5px 12px', borderRadius:999, border:'none', cursor:'pointer', fontFamily:'inherit', fontSize:13, fontWeight: on ? 700 : 500,
                     background: on ? (isDark ? '#0A332C' : '#D9FDD3') : WA.inputBg, color: on ? (isDark ? '#25D366' : '#0B6B3A') : WA.subText }}>
                   {label}
-                  {n > 0 && <span style={{ minWidth:18, height:18, padding:'0 5px', borderRadius:9, display:'inline-flex', alignItems:'center', justifyContent:'center', fontSize:11, fontWeight:700, lineHeight:1, color:'#fff', background: id === 'waiting' ? '#D97706' : '#1DA851' }}>{n > 99 ? '99+' : n}</span>}
+                  {n > 0 && <span style={{ minWidth:18, height:18, padding:'0 5px', borderRadius:9, display:'inline-flex', alignItems:'center', justifyContent:'center', fontSize:11, fontWeight:700, lineHeight:1, color:'#fff', background: id === 'waiting' ? '#A9741F' : '#1DA851' }}>{n > 99 ? '99+' : n}</span>}
                 </button>
               )
             })}
@@ -1685,10 +1686,10 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
                 onMouseLeave={e=>{ e.currentTarget.style.background=active?WA.green+'18':'transparent'; e.currentTarget.style.color=active?WA.green:WA.subText }}>
                 <Icon path={path} size={22}/>
                 {id==='bell' && deskPerm !== 'granted' && deskPerm !== 'unsupported' && (
-                  <span aria-label="התראות דסקטופ כבויות" style={{ position:'absolute', top:8, left:9, width:9, height:9, borderRadius:'50%', background:'#D97706', border:`2px solid ${WA.inputBg}` }}/>
+                  <span aria-label="התראות דסקטופ כבויות" style={{ position:'absolute', top:8, left:9, width:9, height:9, borderRadius:'50%', background:'#A9741F', border:`2px solid ${WA.inputBg}` }}/>
                 )}
                 {id==='chats' && totalUnread>0 && (
-                  <span style={{ position:'absolute', top:3, left:3, minWidth:16, height:16, padding:'0 4px', borderRadius:8, background:'#E05252', color:'#fff', fontSize:10, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', lineHeight:1, border:`2px solid ${WA.inputBg}` }}>
+                  <span style={{ position:'absolute', top:3, left:3, minWidth:16, height:16, padding:'0 4px', borderRadius:8, background:'#B4453F', color:'#fff', fontSize:10, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', lineHeight:1, border:`2px solid ${WA.inputBg}` }}>
                     {totalUnread>99?'99+':totalUnread}
                   </span>
                 )}

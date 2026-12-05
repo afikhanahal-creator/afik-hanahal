@@ -83,7 +83,7 @@ export default function ChatForward({ WA, lang = 'he', contacts = [], messages =
         {picked.length > 0 && <div aria-label={t.chosen} style={{ display: 'flex', flexWrap: 'wrap', gap: 6, padding: '2px 16px 8px' }}>
           {picked.map(c => { const r = resOf(c.phone); return (
             <span key={c.phone} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 28, padding: '0 6px 0 10px', borderRadius: 999, fontSize: 12.5, fontWeight: 600,
-              background: r ? (r.ok ? 'rgba(0,168,132,.14)' : 'rgba(229,72,77,.12)') : WA.inputBg, border: `1px solid ${r ? (r.ok ? WA.green : '#E5484D') : line}` }} title={r && !r.ok ? r.error : undefined}>
+              background: r ? (r.ok ? 'rgba(0,168,132,.14)' : 'rgba(176,74,69,.12)') : WA.inputBg, border: `1px solid ${r ? (r.ok ? WA.green : '#B04A45') : line}` }} title={r && !r.ok ? r.error : undefined}>
               {r ? (r.ok ? '✓' : '!') : null}<bdi>{c.name || local(c.phone)}</bdi>
               {!res && <button type="button" onClick={() => toggle(c)} aria-label={`${t.remove}: ${c.name || local(c.phone)}`} style={{ width: 20, height: 20, minHeight: 0, border: 'none', borderRadius: '50%', background: 'transparent', color: sub, cursor: 'pointer', padding: 0 }}>✕</button>}
             </span>
@@ -106,7 +106,7 @@ export default function ChatForward({ WA, lang = 'he', contacts = [], messages =
           {!list.length && !typed && <div style={{ padding: 24, textAlign: 'center', color: sub, fontSize: 13 }}>{t.none}</div>}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', borderTop: `1px solid ${line}` }}>
-          <span role="status" style={{ flex: 1, fontSize: 12.5, color: res?.error || (res && !res.ok) ? '#E5484D' : sub }}>
+          <span role="status" style={{ flex: 1, fontSize: 12.5, color: res?.error || (res && !res.ok) ? '#B04A45' : sub }}>
             {res ? (res.error ? `${t.err}: ${res.error}` : res.quota ? t.quota : res.ok ? t.allOk(res.sent) : t.some(res.sent, res.total)) : picked.length >= MAX_TO ? t.max : ''}
           </span>
           <button type="button" onClick={res && !res.ok ? () => { setPicked(cur => cur.filter(c => !resOf(c.phone)?.ok)); setRes(null) } : send} disabled={!picked.length || busy || (res && res.ok)}

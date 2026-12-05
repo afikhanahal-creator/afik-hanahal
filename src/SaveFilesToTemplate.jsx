@@ -136,7 +136,7 @@ export default function SaveFilesToTemplate({ WA, lang = 'he', items = [], proje
           {list.rest.length > 0 && <>{list.mine.length > 0 && head(t.others)}{list.rest.map(row)}</>}
           {!list.mine.length && !list.rest.length && <div style={{ padding: 16, fontSize: 13, color: WA.subText }}>{t.none}</div>}
         </div>
-        {state.phase !== 'idle' && <div role="status" style={{ padding: '10px 16px', borderTop: `1px solid ${WA.border}`, fontSize: 12.5, fontWeight: 600, color: state.phase === 'error' ? '#DC2626' : state.ok ? WA.green : WA.subText }}>{state.msg}</div>}
+        {state.phase !== 'idle' && <div role="status" style={{ padding: '10px 16px', borderTop: `1px solid ${WA.border}`, fontSize: 12.5, fontWeight: 600, color: state.phase === 'error' ? '#A63D37' : state.ok ? WA.green : WA.subText }}>{state.msg}</div>}
       </div>
     </div>,
     document.body,

@@ -13,8 +13,9 @@ import { setSharedLeads } from './lib/leadsStore.js'
 import { setSharedProperties } from './lib/propertiesStore.js'
 import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react'
 import { LAYERS_DEF as GM_LAYERS, BG_OPTIONS as GM_BG_OPTIONS, LAYER_CATS_DEF as GM_LAYER_CATS } from './govmapLayers.js'
-import { FaFileSignature, FaChevronLeft, FaChevronRight } from 'react-icons/fa'
-import { FaSun, FaMoon, FaPlus, FaEnvelope, FaFacebookF, FaInstagram, FaBed, FaRulerCombined, FaBuilding, FaTools, FaMapMarkerAlt, FaPhone, FaLeaf, FaCalendarAlt, FaTimes, FaWhatsapp, FaFileAlt, FaHome, FaSearch, FaBalanceScale, FaHandshake, FaLock, FaKey, FaGlobe, FaBolt, FaChartLine, FaEye, FaPlay, FaFire, FaShareAlt, FaHeart, FaCamera, FaUser, FaUsers, FaDesktop, FaMobileAlt, FaTabletAlt, FaRobot, FaExclamationTriangle, FaChartBar, FaThumbsUp, FaImage, FaPencilAlt, FaCrown, FaMousePointer, FaDollarSign, FaVideo, FaLink, FaCheckCircle, FaTrash, FaClipboardList } from 'react-icons/fa'
+import { FaFileSignature } from './brandIconAdapters.jsx'
+import { FaFacebookF, FaInstagram, FaBed, FaLeaf, FaWhatsapp, FaBalanceScale, FaHeart, FaMobileAlt, FaTabletAlt, FaThumbsUp, FaCrown, FaMousePointer, FaDollarSign } from 'react-icons/fa'
+import { FaSun, FaMoon, FaPlus, FaEnvelope, FaRulerCombined, FaBuilding, FaTools, FaMapMarkerAlt, FaPhone, FaCalendarAlt, FaTimes, FaFileAlt, FaHome, FaSearch, FaHandshake, FaLock, FaKey, FaGlobe, FaBolt, FaChartLine, FaEye, FaPlay, FaFire, FaShareAlt, FaCamera, FaUser, FaUsers, FaDesktop, FaRobot, FaExclamationTriangle, FaChartBar, FaImage, FaPencilAlt, FaVideo, FaLink, FaCheckCircle, FaTrash, FaClipboardList } from './brandIconAdapters.jsx'
 // Seller intake submissions (from the public /sell form) — lazy, admin-only
 const SellerSubmissionsTab = lazy(() => import('./SellerSubmissionsTab.jsx'))
 const BookingAdminTab = lazy(() => import('./BookingAdminTab.jsx'))
@@ -41,6 +42,7 @@ import PropertyGallery, { PropertiesHeader, QuickFormDrawer, FormSection } from 
 import { autoApi, StageSendPrompt } from './AutomationsApi.jsx'
 import { useAdminTheme, ADMIN_THEME_CSS } from './adminTheme.js'
 import { AdminBottomNav, MoreSheet, OfflineBar, MOBILE_NAV_CSS, BOTTOM_IDS } from './AdminMobileNav.jsx'
+import { bi, BIcon, Glyph, IconText, stripLead, BrandEmpty, BRAND_ICON_CSS } from './brandIcons.jsx'
 import { mergeBrief } from '../lib/lead-intel.js'
 import CommandPalette, { useCommandHotkey } from './CommandPalette.jsx'
 import { onWaLive } from './lib/waLive.js'
@@ -163,7 +165,7 @@ function LogoUpload({ logo, onChange }) {
         <div style={{ position:'relative', flexShrink:0 }}>
           <img src={logo} alt="לוגו" style={{ width:80, height:80, objectFit:'contain', background:'rgba(var(--ov),.06)', borderRadius:12, border:`1px solid ${C.purple}33`, padding:6 }}/>
           <button onClick={() => onChange('')}
-            style={{ position:'absolute', top:-8, right:-8, width:22, height:22, borderRadius:'50%', background:'#E05252', border:'none', color:'#fff', fontSize:12, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', lineHeight:1 }}>×</button>
+            style={{ position:'absolute', top:-8, right:-8, width:22, height:22, borderRadius:'50%', background:'#B4453F', border:'none', color:'#fff', fontSize:12, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', lineHeight:1 }}>×</button>
         </div>
       ) : (
         <div style={{ width:80, height:80, borderRadius:12, border:`2px dashed ${C.purple}44`, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, background:'rgba(var(--ov),.02)' }}>
@@ -315,7 +317,7 @@ function ImageUpload({ images, onChange }) {
             <FaImage size={20} style={{ marginBottom:4, opacity:.3, color:'rgba(var(--ink),.6)' }}/>
             <div style={{ fontSize:12, color:'rgba(var(--ink),.6)', fontWeight:600 }}>גרור תמונות לכאן או לחץ לבחירה</div>
             <div style={{ fontSize:10, color:'rgba(var(--ink),.3)', marginTop:3 }}>עד {MAX_IMAGES - images.length} תמונות נוספות · JPEG/PNG/WEBP</div>
-            {uploadError && <div style={{ fontSize:12, color:'#E05252', fontWeight:700, marginTop:8 }}>העלאת התמונה נכשלה — בדקו את החיבור ונסו שוב (התמונה לא נשמרה)</div>}
+            {uploadError && <div style={{ fontSize:12, color:'#B4453F', fontWeight:700, marginTop:8 }}>העלאת התמונה נכשלה — בדקו את החיבור ונסו שוב (התמונה לא נשמרה)</div>}
           </>
         )}
       </div>
@@ -340,11 +342,11 @@ function ImageUpload({ images, onChange }) {
               }}
             >
               <img src={src} style={{ width:'100%', height:'100%', objectFit:'cover', pointerEvents:'none' }} alt=""/>
-              {i===0 && <div style={{ position:'absolute', bottom:0, right:0, left:0, background:'rgba(0,0,0,.65)', color:'#82F67F', fontSize:9, textAlign:'center', padding:'2px 0', fontWeight:700, letterSpacing:'.05em' }}>ראשית</div>}
+              {i===0 && <div style={{ position:'absolute', bottom:0, right:0, left:0, background:'rgba(0,0,0,.65)', color:'#74C69A', fontSize:9, textAlign:'center', padding:'2px 0', fontWeight:700, letterSpacing:'.05em' }}>ראשית</div>}
               <div style={{ position:'absolute', top:3, right:3, display:'flex', gap:3 }}>
                 {i!==0 && (
                   <button onClick={() => setMain(i)}
-                    style={{ background:'rgba(0,0,0,.82)', border:'none', borderRadius:3, padding:'2px 6px', color:'#82F67F', cursor:'pointer', fontSize:8, fontWeight:700 }}>
+                    style={{ background:'rgba(0,0,0,.82)', border:'none', borderRadius:3, padding:'2px 6px', color:'#74C69A', cursor:'pointer', fontSize:8, fontWeight:700 }}>
                     ראשית
                   </button>
                 )}
@@ -548,7 +550,7 @@ function MetaGraphLive({ tab }) {
 
   const isExpired = tokenExpiry && tokenExpiry < Date.now()
   const expiresIn = tokenExpiry ? Math.max(0, Math.round((tokenExpiry - Date.now()) / 60000)) : null
-  const expiryColor = !tokenExpiry ? C.purple : isExpired ? '#E05252' : expiresIn < 60 ? '#F97316' : '#22C55E'
+  const expiryColor = !tokenExpiry ? C.purple : isExpired ? '#B4453F' : expiresIn < 60 ? '#B8693A' : '#2F8A5F'
   const expiryLabel = !tokenExpiry ? 'בדיקה...' : isExpired ? 'פג תוקף — עדכן טוקן' : expiresIn > 1440 ? `תקף — ${Math.round(expiresIn/1440)} ימים` : expiresIn > 60 ? `${Math.round(expiresIn/60)} שעות` : `${expiresIn} דקות`
 
   const inp = { width:'100%', padding:'9px 12px', background:'rgba(var(--ov),.05)', border:`1px solid ${C.purple}33`, borderRadius:8, color:C.cream, fontSize:13, fontFamily:'monospace', outline:'none', direction:'ltr', boxSizing:'border-box' }
@@ -585,7 +587,7 @@ function MetaGraphLive({ tab }) {
           {editToken ? 'ביטול' : 'עדכן טוקן'}
         </button>
         <button onClick={loadData} disabled={loading}
-          style={{ padding:'6px 12px', background:'rgba(34,197,94,.1)', border:'1px solid rgba(34,197,94,.25)', borderRadius:7, color:'#22C55E', fontSize:11, fontWeight:700, cursor:'pointer', fontFamily:'inherit', flexShrink:0, opacity:loading?.5:1 }}>
+          style={{ padding:'6px 12px', background:'rgba(47,138,95,.1)', border:'1px solid rgba(47,138,95,.25)', borderRadius:7, color:'#2F8A5F', fontSize:11, fontWeight:700, cursor:'pointer', fontFamily:'inherit', flexShrink:0, opacity:loading?.5:1 }}>
           {loading ? '⟳' : '↺ רענן'}
         </button>
       </div>
@@ -603,7 +605,7 @@ function MetaGraphLive({ tab }) {
       )}
 
       {error && (
-        <div style={{ background:'rgba(224,82,82,.1)', border:'1px solid rgba(224,82,82,.3)', borderRadius:10, padding:'10px 14px', fontSize:12, color:'#E05252' }}>
+        <div style={{ background:'rgba(180,69,63,.1)', border:'1px solid rgba(180,69,63,.3)', borderRadius:10, padding:'10px 14px', fontSize:12, color:'#B4453F' }}>
           {error}
         </div>
       )}
@@ -631,7 +633,7 @@ function MetaGraphLive({ tab }) {
               {/* Page metrics */}
               <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(150px,1fr))', gap:10 }}>
                 {[
-                  { Icon:FaThumbsUp, label:'לייקים לעמוד',    value: (pageData.fan_count||0).toLocaleString('he-IL'),       color:'#E05252' },
+                  { Icon:FaThumbsUp, label:'לייקים לעמוד',    value: (pageData.fan_count||0).toLocaleString('he-IL'),       color:'#B4453F' },
                   { Icon:FaUsers,    label:'עוקבים',           value: (pageData.followers_count||0).toLocaleString('he-IL'), color:'#1877F2' },
                   { Icon:FaRobot,    label:'WA Bot',           value: 'פעיל',   color:'#25D366' },
                   { Icon:FaInstagram,label:'Instagram',        value: igData ? 'מחובר' : 'לא מחובר', color: igData ? '#E1306C' : `${C.cream}33` },
@@ -752,9 +754,9 @@ function MetaGraphLive({ tab }) {
           {queryResult && (
             <div style={{ maxHeight:280, overflowY:'auto', background:'rgba(0,0,0,.4)', borderRadius:8, padding:'10px 12px' }}>
               {queryResult.error ? (
-                <div style={{ color:'#E05252', fontSize:12 }}>{queryResult.error}</div>
+                <div style={{ color:'#B4453F', fontSize:12 }}>{queryResult.error}</div>
               ) : (
-                <pre style={{ margin:0, fontSize:11, color:'#22C55E', fontFamily:'monospace', whiteSpace:'pre-wrap', wordBreak:'break-all', lineHeight:1.6 }}>
+                <pre style={{ margin:0, fontSize:11, color:'#2F8A5F', fontFamily:'monospace', whiteSpace:'pre-wrap', wordBreak:'break-all', lineHeight:1.6 }}>
                   {JSON.stringify(queryResult, null, 2)}
                 </pre>
               )}
@@ -897,7 +899,7 @@ function MetaMarketingLive() {
         </button>
       </div>
 
-      {error && <div style={{ background:'rgba(224,82,82,.1)', border:'1px solid rgba(224,82,82,.3)', borderRadius:10, padding:'10px 14px', fontSize:12, color:'#E05252' }}>{error}</div>}
+      {error && <div style={{ background:'rgba(180,69,63,.1)', border:'1px solid rgba(180,69,63,.3)', borderRadius:10, padding:'10px 14px', fontSize:12, color:'#B4453F' }}>{error}</div>}
 
       {/* Ad Accounts */}
       {accounts.length > 0 && (
@@ -907,10 +909,10 @@ function MetaMarketingLive() {
             {accounts.map((acc,i) => (
               <div key={i} onClick={() => { setSelAccount(acc); loadInsights(acc.id) }}
                 style={{ display:'flex', alignItems:'center', gap:10, padding:'9px 12px', background:selAccount?.id===acc.id?`${C.purple}14`:'rgba(var(--ov),.02)', border:`1px solid ${selAccount?.id===acc.id?C.purple+'44':C.purple+'12'}`, borderRadius:9, cursor:'pointer' }}>
-                <div style={{ width:8, height:8, borderRadius:'50%', background:acc.account_status===1?'#22C55E':'#E05252', flexShrink:0 }}/>
+                <div style={{ width:8, height:8, borderRadius:'50%', background:acc.account_status===1?'#2F8A5F':'#B4453F', flexShrink:0 }}/>
                 <span style={{ fontSize:13, fontWeight:600, color:C.cream, flex:1 }}>{acc.name}</span>
                 <span style={{ fontSize:11, color:`${C.cream}44`, fontFamily:'monospace' }}>{acc.id}</span>
-                {acc.amount_spent && <span style={{ fontSize:11, color:'#F7C948', fontWeight:700 }}>${fmt(Number(acc.amount_spent)/100)}</span>}
+                {acc.amount_spent && <span style={{ fontSize:11, color:'#C9A54A', fontWeight:700 }}>${fmt(Number(acc.amount_spent)/100)}</span>}
               </div>
             ))}
           </div>
@@ -921,11 +923,11 @@ function MetaMarketingLive() {
       {insights && (
         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(160px,1fr))', gap:10 }}>
           {[
-            { label:'הוצאה (30 יום)', value:`$${fmt(insights.spend)}`, color:'#F7C948', Icon:FaDollarSign },
+            { label:'הוצאה (30 יום)', value:`$${fmt(insights.spend)}`, color:'#C9A54A', Icon:FaDollarSign },
             { label:'חשיפות',          value:fmt(insights.impressions), color:'#1877F2', Icon:FaEye },
             { label:'קליקים',          value:fmt(insights.clicks),      color:C.purple,  Icon:FaMousePointer },
-            { label:'עלות לקליק',      value:`$${fmt(insights.cpc)}`,   color:'#E05252', Icon:FaChartLine },
-            { label:'CTR',             value:`${fmt(insights.ctr)}%`,   color:'#22C55E', Icon:FaBolt },
+            { label:'עלות לקליק',      value:`$${fmt(insights.cpc)}`,   color:'#B4453F', Icon:FaChartLine },
+            { label:'CTR',             value:`${fmt(insights.ctr)}%`,   color:'#2F8A5F', Icon:FaBolt },
             { label:'הגעה',            value:fmt(insights.reach),       color:'#833ab4', Icon:FaUsers },
           ].map((m,i) => (
             <div key={i} style={{ background:cardBg, border:`1px solid ${m.color}28`, borderRadius:12, padding:'14px 12px', textAlign:'center' }}>
@@ -992,9 +994,9 @@ function AnalyticsDashboard({ leads }) {
 
 // ─── TEAM PERMISSIONS ────────────────────────────────────────────────────────
 const TEAM_ROLES = {
-  admin:  { label:'מנהל',    color:'#E05252', desc:'גישה מלאה לכל הפונקציות' },
-  editor: { label:'עורך',   color:'#F7C948', desc:'יכול לערוך נכסים ולראות לידים' },
-  viewer: { label:'צופה',   color:'#60D4F7', desc:'צפייה בלבד — אין עריכה' },
+  admin:  { label:'מנהל',    color:'#B4453F', desc:'גישה מלאה לכל הפונקציות' },
+  editor: { label:'עורך',   color:'#C9A54A', desc:'יכול לערוך נכסים ולראות לידים' },
+  viewer: { label:'צופה',   color:'#4C8FAE', desc:'צפייה בלבד — אין עריכה' },
 }
 function genToken() {
   return Array.from(crypto.getRandomValues(new Uint8Array(24))).map(b => b.toString(16).padStart(2,'0')).join('')
@@ -1077,7 +1079,7 @@ function TeamTab({ C, isDark }) {
             ))}
           </div>
         </div>
-        {err && <div style={{ fontSize:12, color:'#E05252', marginBottom:10, fontWeight:600 }}>{err}</div>}
+        {err && <div style={{ fontSize:12, color:'#B4453F', marginBottom:10, fontWeight:600 }}>{err}</div>}
         <button onClick={add}
           style={{ padding:'11px 28px', background:C.purple, border:'none', borderRadius:9, color:'#fff', fontSize:13, fontWeight:800, cursor:'pointer', fontFamily:'inherit', transition:'background .15s' }}
           onMouseEnter={e=>e.currentTarget.style.background='#6b77c4'}
@@ -1137,11 +1139,11 @@ function TeamTab({ C, isDark }) {
                       {copied===m.id?'הועתק':'קישור'}
                     </button>
                     <button onClick={() => regenerate(m.id)} title="חדש טוקן"
-                      style={{ padding:'5px 8px', background:'rgba(247,201,72,.1)', border:'1px solid rgba(247,201,72,.25)', borderRadius:6, color:'#F7C948', fontSize:11, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>
+                      style={{ padding:'5px 8px', background:'rgba(201,165,74,.1)', border:'1px solid rgba(201,165,74,.25)', borderRadius:6, color:'#C9A54A', fontSize:11, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>
                       ↻
                     </button>
                     <button onClick={() => revoke(m.id)}
-                      style={{ padding:'5px 8px', background:'rgba(224,82,82,.08)', border:'1px solid rgba(224,82,82,.22)', borderRadius:6, color:'#E05252', fontSize:11, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>
+                      style={{ padding:'5px 8px', background:'rgba(180,69,63,.08)', border:'1px solid rgba(180,69,63,.22)', borderRadius:6, color:'#B4453F', fontSize:11, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>
                       ✕
                     </button>
                   </div>
@@ -1199,9 +1201,9 @@ function AdminTabLoader({ label = 'טוען...' }) {
 // enables bulk publish / hide / status / delete. Drag-and-drop shows a live drop line
 // and saves only the rows whose position changed.
 const PM_STATUS = [
-  { id:'בשיווק', label:'בשיווק', color:'#22C55E' },
-  { id:'נמכר',   label:'נמכר',   color:'#E05252' },
-  { id:'הושכר',  label:'הושכר',  color:'#F97316' },
+  { id:'בשיווק', label:'בשיווק', color:'#2F8A5F' },
+  { id:'נמכר',   label:'נמכר',   color:'#B4453F' },
+  { id:'הושכר',  label:'הושכר',  color:'#B8693A' },
 ]
 function PropertyManagerList({ C, list, publishedList, draftList, listTab, setListTab, listCat, setListCat,
   onMove, onStep, onTop, publish, unpublish, setStatus, dup, del, onEdit, refreshOne, bulkPatch, bulkDelete, note }) {
@@ -1246,7 +1248,7 @@ function PropertyManagerList({ C, list, publishedList, draftList, listTab, setLi
       {/* Toolbar: tabs · search · category chips */}
       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:12, flexWrap:'wrap', gap:10 }}>
         <div style={{ display:'flex', gap:4, background:'rgba(var(--ov),.04)', borderRadius:10, padding:4 }}>
-          {[['published', `באוויר (${publishedList.length})`, C.green], ['draft', `מוסתרים / טיוטות (${draftList.length})`, '#F7C948']].map(([id, label, color]) => (
+          {[['published', `באוויר (${publishedList.length})`, C.green], ['draft', `מוסתרים / טיוטות (${draftList.length})`, '#C9A54A']].map(([id, label, color]) => (
             <button key={id} onClick={() => { setListTab(id); clearSel() }}
               style={{ display:'flex', alignItems:'center', gap:7, padding:'8px 16px', border:'none', borderRadius:7, background:listTab===id?color+'22':'transparent', color:listTab===id?color:`${C.cream}55`, cursor:'pointer', fontSize:12, fontFamily:'inherit', fontWeight:800, transition:'all .15s' }}>
               {listTab===id && <span style={{ width:6, height:6, borderRadius:'50%', background:color, display:'inline-block' }}/>}{label}
@@ -1283,13 +1285,13 @@ function PropertyManagerList({ C, list, publishedList, draftList, listTab, setLi
         <div style={{ position:'sticky', top:0, zIndex:5, display:'flex', alignItems:'center', gap:8, flexWrap:'wrap', padding:'10px 14px', marginBottom:10, background:'rgba(19,19,42,.96)', border:`1px solid ${C.purple}55`, borderRadius:12, boxShadow:`0 10px 30px rgba(0,0,0,.35)`, backdropFilter:'blur(8px)', WebkitBackdropFilter:'blur(8px)' }}>
           <span style={{ fontSize:13, fontWeight:800, color:C.purple, marginInlineEnd:6 }}>נבחרו {selIds.length}</span>
           {listTab==='draft'
-            ? <button onClick={() => { bulkPatch(selIds, { published:true }); clearSel() }} style={btn({ background:`${C.green}18`, borderColor:`${C.green}55`, color:C.green })}>▶ פרסם באתר</button>
-            : <button onClick={() => { bulkPatch(selIds, { published:false }); clearSel() }} style={btn({ background:'rgba(247,201,72,.1)', borderColor:'rgba(247,201,72,.4)', color:'#F7C948' })}>⏸ הסתר מהאתר</button>}
-          <button onClick={() => { bulkPatch(selIds, { status:'נמכר' }); clearSel() }} style={btn({ color:'#E05252', borderColor:'rgba(224,82,82,.35)' })}>סמן נמכר</button>
-          <button onClick={() => { bulkPatch(selIds, { status:'הושכר' }); clearSel() }} style={btn({ color:'#F97316', borderColor:'rgba(249,115,22,.35)' })}>סמן הושכר</button>
+            ? <button onClick={() => { bulkPatch(selIds, { published:true }); clearSel() }} style={btn({ background:`${C.green}18`, borderColor:`${C.green}55`, color:C.green })}><IconText text="▶ פרסם באתר" size={14}/></button>
+            : <button onClick={() => { bulkPatch(selIds, { published:false }); clearSel() }} style={btn({ background:'rgba(201,165,74,.1)', borderColor:'rgba(201,165,74,.4)', color:'#C9A54A' })}><IconText text="⏸ הסתר מהאתר" size={14}/></button>}
+          <button onClick={() => { bulkPatch(selIds, { status:'נמכר' }); clearSel() }} style={btn({ color:'#B4453F', borderColor:'rgba(180,69,63,.35)' })}>סמן נמכר</button>
+          <button onClick={() => { bulkPatch(selIds, { status:'הושכר' }); clearSel() }} style={btn({ color:'#B8693A', borderColor:'rgba(184,105,58,.35)' })}>סמן הושכר</button>
           <button onClick={() => { bulkPatch(selIds, { status:'בשיווק' }); clearSel() }} style={btn({ color:C.green, borderColor:`${C.green}44` })}>החזר לשיווק</button>
           <span style={{ flex:1 }}/>
-          <button onClick={() => { bulkDelete(selIds); clearSel() }} style={btn({ color:'#E05252', borderColor:'rgba(224,82,82,.45)', background:'rgba(224,82,82,.08)' })}><FaTrash size={10}/> מחק</button>
+          <button onClick={() => { bulkDelete(selIds); clearSel() }} style={btn({ color:'#B4453F', borderColor:'rgba(180,69,63,.45)', background:'rgba(180,69,63,.08)' })}><FaTrash size={10}/> מחק</button>
           <button onClick={clearSel} style={btn({ color:`${C.cream}88` })}>בטל בחירה</button>
         </div>
       )}
@@ -1306,7 +1308,7 @@ function PropertyManagerList({ C, list, publishedList, draftList, listTab, setLi
           const pos = posOf.get(id)
           const isDragging = drag.id === id
           const over = drag.overId === id ? drag.place : null
-          const accent = live ? C.green : '#F7C948'
+          const accent = live ? C.green : '#C9A54A'
           return (
             <div key={p.id} className="admin-pm-row"
               draggable
@@ -1314,12 +1316,12 @@ function PropertyManagerList({ C, list, publishedList, draftList, listTab, setLi
               onDragEnd={() => setDrag({ id:null, overId:null, place:'before' })}
               onDragOver={e => onDragOverRow(e, p)}
               onDrop={e => onDropRow(e, p)}
-              style={{ display:'flex', alignItems:'stretch', background: selected.has(id) ? `${C.purple}12` : live ? 'rgba(34,197,94,.035)' : 'rgba(var(--ov),.035)', borderRadius:14, border:`1.5px solid ${selected.has(id) ? C.purple+'66' : accent+'2A'}`, overflow:'visible', position:'relative', opacity: isDragging ? .35 : 1, transition:'opacity .15s, border-color .15s, box-shadow .15s', cursor: drag.id ? 'grabbing' : 'default',
+              style={{ display:'flex', alignItems:'stretch', background: selected.has(id) ? `${C.purple}12` : live ? 'rgba(47,138,95,.035)' : 'rgba(var(--ov),.035)', borderRadius:14, border:`1.5px solid ${selected.has(id) ? C.purple+'66' : accent+'2A'}`, overflow:'visible', position:'relative', opacity: isDragging ? .35 : 1, transition:'opacity .15s, border-color .15s, box-shadow .15s', cursor: drag.id ? 'grabbing' : 'default',
                 boxShadow: over === 'before' ? `0 -3px 0 0 ${C.purple}` : over === 'after' ? `0 3px 0 0 ${C.purple}` : 'none' }}>
               {/* Select + position + order controls */}
               <div className="admin-pm-order" style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:6, padding:'8px 6px', borderInlineEnd:`1px solid ${accent}22`, background:`${accent}0C`, flexShrink:0, width:76 }}>
                 <input type="checkbox" checked={selected.has(id)} onChange={() => toggleSel(id)} aria-label="בחר נכס" style={{ accentColor:C.purple, width:16, height:16, appearance:'auto', WebkitAppearance:'checkbox', borderRadius:4, cursor:'pointer' }}/>
-                <div title={live ? 'מיקום בעמוד הנכסים באתר' : 'לא מוצג באתר'} style={{ minWidth:30, textAlign:'center', padding:'2px 6px', borderRadius:7, background: live ? `${C.purple}22` : 'rgba(247,201,72,.15)', color: live ? C.purple : '#F7C948', fontSize:12, fontWeight:900, fontFamily:'monospace' }}>{live && pos ? `#${pos}` : '—'}</div>
+                <div title={live ? 'מיקום בעמוד הנכסים באתר' : 'לא מוצג באתר'} style={{ minWidth:30, textAlign:'center', padding:'2px 6px', borderRadius:7, background: live ? `${C.purple}22` : 'rgba(201,165,74,.15)', color: live ? C.purple : '#C9A54A', fontSize:12, fontWeight:900, fontFamily:'monospace' }}>{live && pos ? `#${pos}` : '—'}</div>
                 <div title="גרור לשינוי הסדר" style={{ cursor:'grab', color:`${accent}99`, fontSize:16, lineHeight:1, userSelect:'none', letterSpacing:-2 }}>⠿</div>
                 <div style={{ display:'flex', gap:3 }}>
                   <button {...iconBtn('העלה בסדר', { opacity: idx === 0 ? .35 : 1 })} disabled={idx === 0} onClick={() => onStep(p.id, -1)}>▲</button>
@@ -1331,8 +1333,8 @@ function PropertyManagerList({ C, list, publishedList, draftList, listTab, setLi
                 {p.images?.[0]
                   ? <img src={thumbImg(p.images[0])} onError={imgFallback} style={{ position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'cover', display:'block' }} alt="" loading="lazy" decoding="async"/>
                   : <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', color:'var(--au-brand-text)' }}><cat.Icon size={28}/></div>}
-                <div style={{ position:'absolute', top:6, insetInlineStart:6, background: live ? `${C.green}DD` : 'rgba(247,201,72,.92)', borderRadius:5, padding:'2px 7px', fontSize:9, fontWeight:900, color:'#000', letterSpacing:'.05em' }}>{live ? '● LIVE' : 'מוסתר'}</div>
-                {(p.images?.length || 0) > 1 && <div style={{ position:'absolute', bottom:6, insetInlineEnd:6, background:'rgba(0,0,0,.6)', borderRadius:5, padding:'1px 6px', fontSize:9, color:'#fff', fontWeight:700 }}>📷 {p.images.length}</div>}
+                <div style={{ position:'absolute', top:6, insetInlineStart:6, background: live ? `${C.green}DD` : 'rgba(201,165,74,.92)', borderRadius:5, padding:'2px 7px', fontSize:9, fontWeight:900, color:'#000', letterSpacing:'.05em' }}>{live ? '● LIVE' : 'מוסתר'}</div>
+                {(p.images?.length || 0) > 1 && <div style={{ position:'absolute', bottom:6, insetInlineEnd:6, background:'rgba(0,0,0,.6)', borderRadius:5, padding:'1px 6px', fontSize:9, color:'#fff', fontWeight:700, display:'flex', alignItems:'center', gap:3 }}><BIcon name="camera" size={10}/>{p.images.length}</div>}
               </div>
               {/* Info */}
               <div style={{ flex:1, minWidth:0, padding:'10px 14px', display:'flex', flexDirection:'column', gap:5, justifyContent:'center' }}>
@@ -1358,8 +1360,8 @@ function PropertyManagerList({ C, list, publishedList, draftList, listTab, setLi
               <div className="admin-pm-actions" style={{ display:'flex', alignItems:'center', gap:10, padding:'10px 12px', flexShrink:0, flexWrap:'wrap', justifyContent:'flex-end' }}>
                 {/* Visibility switch */}
                 <button onClick={() => live ? unpublish(p.id) : publish(p.id)} title={live ? 'לחיצה תסתיר את הנכס מהאתר' : 'לחיצה תפרסם את הנכס באתר'}
-                  style={{ display:'inline-flex', alignItems:'center', gap:8, padding:'6px 10px 6px 6px', borderRadius:20, border:`1px solid ${live ? C.green+'55' : 'rgba(247,201,72,.45)'}`, background: live ? `${C.green}14` : 'rgba(247,201,72,.1)', color: live ? C.green : '#F7C948', cursor:'pointer', fontSize:12, fontWeight:800, fontFamily:'inherit' }}>
-                  <span style={{ width:34, height:18, borderRadius:10, background: live ? C.green : 'rgba(247,201,72,.35)', position:'relative', transition:'background .2s', flexShrink:0 }}>
+                  style={{ display:'inline-flex', alignItems:'center', gap:8, padding:'6px 10px 6px 6px', borderRadius:20, border:`1px solid ${live ? C.green+'55' : 'rgba(201,165,74,.45)'}`, background: live ? `${C.green}14` : 'rgba(201,165,74,.1)', color: live ? C.green : '#C9A54A', cursor:'pointer', fontSize:12, fontWeight:800, fontFamily:'inherit' }}>
+                  <span style={{ width:34, height:18, borderRadius:10, background: live ? C.green : 'rgba(201,165,74,.35)', position:'relative', transition:'background .2s', flexShrink:0 }}>
                     <span style={{ position:'absolute', top:2, insetInlineStart: live ? 18 : 2, width:14, height:14, borderRadius:'50%', background:'#fff', transition:'all .2s' }}/>
                   </span>
                   {live ? 'באוויר' : 'מוסתר'}
@@ -1389,11 +1391,11 @@ function PropertyManagerList({ C, list, publishedList, draftList, listTab, setLi
                         ['🔗 פתח את הנכס באתר', () => window.open(`/p/${encodeURIComponent(p.id)}`, '_blank')],
                       ].map(([label, fn]) => (
                         <button key={label} role="menuitem" onClick={() => { setMenuId(null); fn() }} style={{ textAlign:'start', padding:'9px 12px', borderRadius:8, border:'none', background:'transparent', color:C.cream, fontSize:12, fontFamily:'inherit', cursor:'pointer', fontWeight:600 }}
-                          onMouseEnter={e => e.currentTarget.style.background=`${C.purple}22`} onMouseLeave={e => e.currentTarget.style.background='transparent'}>{label}</button>
+                          onMouseEnter={e => e.currentTarget.style.background=`${C.purple}22`} onMouseLeave={e => e.currentTarget.style.background='transparent'}><IconText text={label} size={15}/></button>
                       ))}
                       <div style={{ height:1, background:'rgba(var(--ov),.08)', margin:'4px 6px' }}/>
-                      <button role="menuitem" onClick={() => { setMenuId(null); del(p.id) }} style={{ textAlign:'start', padding:'9px 12px', borderRadius:8, border:'none', background:'transparent', color:'#E05252', fontSize:12, fontFamily:'inherit', cursor:'pointer', fontWeight:700 }}
-                        onMouseEnter={e => e.currentTarget.style.background='rgba(224,82,82,.14)'} onMouseLeave={e => e.currentTarget.style.background='transparent'}>🗑 מחק נכס</button>
+                      <button role="menuitem" onClick={() => { setMenuId(null); del(p.id) }} style={{ textAlign:'start', padding:'9px 12px', borderRadius:8, border:'none', background:'transparent', color:'#B4453F', fontSize:12, fontFamily:'inherit', cursor:'pointer', fontWeight:700 }}
+                        onMouseEnter={e => e.currentTarget.style.background='rgba(180,69,63,.14)'} onMouseLeave={e => e.currentTarget.style.background='transparent'}><IconText text="🗑 מחק נכס" size={15}/></button>
                     </div>
                   )}
                 </div>
@@ -1410,7 +1412,7 @@ function PropertyManagerList({ C, list, publishedList, draftList, listTab, setLi
 // ─── Appearance switch (light / dark / follow the device) ─────────────────────
 function AdminThemeSwitch({ lang, compact }) {
   const { pref, setPref } = useAdminTheme()
-  const opts = [['light', FaSun, 'בהיר', 'Light'], ['dark', FaMoon, 'כהה', 'Dark'], ['system', FaDesktop, 'אוטומטי', 'Auto']]
+  const opts = [['light', bi('sun'), 'בהיר', 'Light'], ['dark', bi('moon'), 'כהה', 'Dark'], ['system', bi('monitor'), 'אוטומטי', 'Auto']]
   return (
     <div role="radiogroup" aria-label={lang === 'en' ? 'Appearance' : 'מראה המערכת'} style={{ display:'inline-flex', padding:3, gap:2, borderRadius:10, background:'rgba(var(--ov),.05)', border:'1px solid var(--au-line)', flexShrink:0 }}>
       {opts.map(([id, Ic, he, en]) => {
@@ -1418,7 +1420,7 @@ function AdminThemeSwitch({ lang, compact }) {
         return (
           <button key={id} type="button" role="radio" aria-checked={on} title={lang === 'en' ? en : he} aria-label={lang === 'en' ? en : he} onClick={() => setPref(id)}
             style={{ height:28, padding: compact ? '0 9px' : '0 10px', borderRadius:8, border:'none', background: on ? 'var(--au-seg-active)' : 'transparent', boxShadow: on ? '0 1px 3px rgba(var(--shade),.18)' : 'none', color: on ? 'var(--au-text)' : 'var(--au-text3)', display:'inline-flex', alignItems:'center', gap:6, fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'inherit', minHeight:0, minWidth:0, transition:'background .15s,color .15s' }}>
-            <Ic size={11}/>{!compact && <span>{lang === 'en' ? en : he}</span>}
+            <Ic size={14}/>{!compact && <span>{lang === 'en' ? en : he}</span>}
           </button>
         )
       })}
@@ -2209,11 +2211,11 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
   const LEAD_STATUS = {
     new:         { label: 'ליד חדש',   en: 'New Lead',    color: C.purple },
     contacted:   { label: 'ניצור קשר', en: 'Contacted',   color: '#579BFC' },
-    discovery:   { label: 'גילוי',     en: 'Discovery',   color: '#A25DDC' },
-    meeting:     { label: 'נקבעה פגישה', en: 'Meeting set', color: '#4F6BED' },
+    discovery:   { label: 'גילוי',     en: 'Discovery',   color: '#7A5FAE' },
+    meeting:     { label: 'נקבעה פגישה', en: 'Meeting set', color: '#4B57AE' },
     negotiating: { label: 'במו"מ',     en: 'Negotiating', color: '#FDBC64' },
-    won:         { label: '✓ סגירה',   en: 'Won',         color: '#00C875' },
-    lost:        { label: 'ללא מענה',  en: 'Lost',        color: '#7D7D7D' },
+    won:         { label: '✓ סגירה',   en: 'Won',         color: '#2F8A5F' },
+    lost:        { label: 'ללא מענה',  en: 'Lost',        color: '#8E8A80' },
   }
 
   const updateLeadStatus = (lead, status) => {
@@ -2698,7 +2700,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
     return (
       <button onClick={() => setTab(id)} style={{ padding:'10px 20px', border:'none', background:tab===id?`${C.purple}30`:'transparent', color:tab===id?C.purple:`${C.cream}65`, fontFamily:'inherit', cursor:'pointer', fontWeight:700, fontSize:14, borderRadius:9, transition:'all .15s', display:'flex', alignItems:'center', gap:7, boxShadow: tab===id ? `0 2px 10px ${C.purple}22` : 'none' }}>
         {label}
-        {!!badge && <span style={{ background: isAlert ? '#E05252' : C.green, color: isAlert ? '#fff' : '#09090F', borderRadius:20, padding:'2px 8px', fontSize:11, fontWeight:900, lineHeight:1.6 }}>{badge}</span>}
+        {!!badge && <span style={{ background: isAlert ? '#B4453F' : C.green, color: isAlert ? '#fff' : '#0C0D14', borderRadius:20, padding:'2px 8px', fontSize:11, fontWeight:900, lineHeight:1.6 }}>{badge}</span>}
       </button>
     )
   }
@@ -2991,26 +2993,26 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
   }
 
   const DASH_TABS = [
-    { id:'overview', Icon:FaHome,        label:'סקירה כללית' },
-    { id:'meta',     Icon:FaFacebookF,   label:'Lead Center', badge: metaNewLeads || undefined },
-    { id:'live',     Icon:FaCheckCircle, label:'באוויר',      badge: publishedList.length, live:true },
-    { id:'props',    Icon:FaBuilding,    label:'ניהול נכסים' },
-    { id:'leads',    Icon:FaHandshake,   label:'לידים',       badge: leads.length },
-    { id:'sellers',  Icon:FaClipboardList, label:'נכסים שנקלטו', badge: intakeStats?.new || undefined },
-    { id:'bookings', Icon:FaCalendarAlt, label:'תיאום פגישות' },
-    { id:'docs',     Icon:FaFileSignature, label:'ניהול מסמכים' },
-    { id:'content',  Icon:FaFileAlt,     label:'תוכן האתר' },
-    { id:'media',    Icon:FaImage,       label:'תמונות האתר' },
-    { id:'studio',   Icon:FaVideo,       label:'סטודיו וידאו' },
-    { id:'chats',    Icon:FaWhatsapp,    label:'צ\'אטים',     badge: chatsUnread, waiting: waiting.count },
-    { id:'social',   Icon:FaInstagram,   label:'תיבת הודעות' },
-    { id:'automations', Icon:FaRobot,    label:'אוטומציות',   badge: autoRun?.suggestions?.length || undefined },
-    { id:'analytics',    Icon:FaChartLine,   label:'אנליטיקס' },
-    { id:'seo',          Icon:FaSearch,      label:'SEO וחשיפה' },
-    { id:'supermetrics', Icon:FaChartBar,   label:'ביצועים' },
-    { id:'team',         Icon:FaKey,         label:'צוות' },
-    { id:'counters', Icon:FaBalanceScale,label:'מונים' },
-    { id:'settings', Icon:FaTools,       label:'הגדרות' },
+    { id:'overview', Icon:bi('home'),        label:'סקירה כללית' },
+    { id:'meta',     Icon:bi('funnel'),   label:'Lead Center', badge: metaNewLeads || undefined },
+    { id:'live',     Icon:bi('live'), label:'באוויר',      badge: publishedList.length, live:true },
+    { id:'props',    Icon:bi('building'),    label:'ניהול נכסים' },
+    { id:'leads',    Icon:bi('people'),   label:'לידים',       badge: leads.length },
+    { id:'sellers',  Icon:bi('intake'), label:'נכסים שנקלטו', badge: intakeStats?.new || undefined },
+    { id:'bookings', Icon:bi('calendar'), label:'תיאום פגישות' },
+    { id:'docs',     Icon:bi('sign'), label:'ניהול מסמכים' },
+    { id:'content',  Icon:bi('layout'),     label:'תוכן האתר' },
+    { id:'media',    Icon:bi('image'),       label:'תמונות האתר' },
+    { id:'studio',   Icon:bi('film'),       label:'סטודיו וידאו' },
+    { id:'chats',    Icon:bi('chat'),    label:'צ\'אטים',     badge: chatsUnread, waiting: waiting.count },
+    { id:'social',   Icon:bi('inbox'),   label:'תיבת הודעות' },
+    { id:'automations', Icon:bi('flow'),    label:'אוטומציות',   badge: autoRun?.suggestions?.length || undefined },
+    { id:'analytics',    Icon:bi('bars'),   label:'אנליטיקס' },
+    { id:'seo',          Icon:bi('seo'),      label:'SEO וחשיפה' },
+    { id:'supermetrics', Icon:bi('gauge'),   label:'ביצועים' },
+    { id:'team',         Icon:bi('key'),         label:'צוות' },
+    { id:'counters', Icon:bi('hash'),label:'מונים' },
+    { id:'settings', Icon:bi('sliders'),       label:'הגדרות' },
   ]
   const slimBar = !standalone && tab === 'meta' && !tabsOpen
   const DASH_GROUPS = [
@@ -3025,7 +3027,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
     <div className="admin-shell admin-scroll" style={standalone
       ? { position:'fixed', inset:0, zIndex:1000, display:'flex', background:'var(--au-page)', color:'var(--au-text)', direction:'rtl', fontFamily:'Rubik, sans-serif' }
       : { position:'fixed', inset:0, background:'var(--au-page)', zIndex:1000, display:'flex', alignItems:'stretch', justifyContent:'center', padding:0, overflow:'hidden', overscrollBehavior:'contain' }}>
-      <style>{ADMIN_THEME_CSS + MOBILE_MSG_CSS + MOBILE_NAV_CSS}</style>
+      <style>{ADMIN_THEME_CSS + MOBILE_MSG_CSS + MOBILE_NAV_CSS + BRAND_ICON_CSS}</style>
       <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} lang={lang}
         tabs={DASH_TABS.filter(x => standalone || x.id !== 'overview')} leads={leads} properties={properties}
         actions={[
@@ -3048,36 +3050,36 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
         <aside className={`admin-sidebar admin-vh${adminNavOpen ? ' open' : ''}${sideMini ? ' mini' : ''}`} style={{ width:248, background:'var(--au-sidebar)', borderLeft:'1px solid var(--au-line)', display:'flex', flexDirection:'column', flexShrink:0 }}>
           {/* Brand */}
           <div className="asb-brand" style={{ padding:'20px 18px 16px', display:'flex', alignItems:'center', gap:12 }}>
-            <div style={{ width:40, height:40, borderRadius:12, background:'linear-gradient(135deg,rgba(var(--brand-rgb),.28),rgba(var(--brand-rgb),.08))', border:'1px solid rgba(var(--brand-rgb),.3)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
-              <img src={isDark ? '/logo.svg' : '/logo-black.svg'} alt="" style={{ height:22, opacity:.95 }} onError={e => { e.currentTarget.style.display='none' }}/>
+            <div style={{ width:40, height:40, borderRadius:11, background:'var(--au-brand)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+              <img src="/logo.svg" alt="" style={{ height:21 }} onError={e => { e.currentTarget.style.display='none' }}/>
             </div>
             <div className="asb-brand-text" style={{ minWidth:0 }}>
               <div style={{ fontSize:14, fontWeight:800, color:'var(--au-text)', letterSpacing:'-.005em' }}>{lang === 'en' ? 'Afik Hanahal' : 'אפיק הנחל'}</div>
               <div style={{ display:'flex', alignItems:'center', gap:6, marginTop:2 }}>
-                <span style={{ width:6, height:6, borderRadius:'50%', background:'#22C55E', boxShadow:'0 0 8px rgba(34,197,94,.7)' }}/>
+                <span style={{ width:6, height:6, borderRadius:'50%', background:'#2F8A5F' }}/>
                 <span style={{ fontSize:11, color:'rgba(var(--ink),.5)', fontWeight:600 }}>{lang === 'en' ? 'Management system' : 'מערכת ניהול'}</span>
               </div>
             </div>
             <button type="button" className="asb-fold" onClick={toggleSideMini} aria-pressed={sideMini}
               aria-label={sideMini ? (lang === 'en' ? 'Expand the menu' : 'הרחבת התפריט') : (lang === 'en' ? 'Collapse the menu to icons' : 'קיפול התפריט לסמלים')}
-              title={sideMini ? (lang === 'en' ? 'Expand the menu' : 'הרחבת התפריט') : (lang === 'en' ? 'Collapse the menu' : 'קיפול התפריט')}>{sideMini ? <FaChevronLeft size={11} aria-hidden="true"/> : <FaChevronRight size={11} aria-hidden="true"/>}</button>
+              title={sideMini ? (lang === 'en' ? 'Expand the menu' : 'הרחבת התפריט') : (lang === 'en' ? 'Collapse the menu' : 'קיפול התפריט')}><BIcon name={sideMini ? 'chevronLeft' : 'chevronRight'} size={15}/></button>
           </div>
           {/* Nav */}
           <nav aria-label={lang === 'en' ? 'Admin sections' : 'אזורי המערכת'} style={{ flex:1, overflowY:'auto', padding:'4px 12px 12px' }}>
             {DASH_GROUPS.map(g => (
               <div key={g.id} className="asb-group" style={{ marginBottom:10 }}>
-                <div className="asb-group-title" style={{ fontSize:10.5, fontWeight:800, color:'rgba(var(--ink),.34)', letterSpacing:'.06em', padding:'10px 10px 6px' }}>{lang === 'en' ? g.en : g.he}</div>
+                <div className="asb-group-title" style={{ fontSize:10.5, fontWeight:800, color:'var(--au-accent)', letterSpacing:'.06em', padding:'10px 10px 6px' }}>{lang === 'en' ? g.en : g.he}</div>
                 {DASH_TABS.filter(item => g.ids.includes(item.id)).map(item => {
                   const isLive = item.id === 'live'
                   const isActive = isLive ? (tab==='props' && listTab==='published') : tab===item.id
-                  const accent = isLive ? '#22C55E' : C.purple
+                  const accent = isLive ? '#2F8A5F' : C.purple
                   return (
                     <button key={item.id} className="admin-nav-item" aria-current={isActive ? 'page' : undefined} title={sideMini ? item.label : undefined} aria-label={sideMini ? [item.label, item.badge ? String(item.badge) : ''].filter(Boolean).join(' · ') : undefined} onClick={() => { if (isLive) { goToLiveProps() } else { setTab(item.id) }; setAdminNavOpen(false) }}
-                      style={{ width:'100%', display:'flex', alignItems:'center', gap:11, height:38, padding:'0 10px', border:'none', borderRadius:10, background: isActive ? `linear-gradient(90deg,${accent}10,${accent}26)` : 'transparent', boxShadow: isActive ? `inset -2px 0 0 ${accent}` : 'none', color: isActive ? 'var(--au-text)' : 'rgba(var(--ink),.62)', cursor:'pointer', fontFamily:'inherit', fontSize:13, fontWeight: isActive ? 700 : 500, marginBottom:2, textAlign:'start', transition:'background .15s,color .15s', minHeight:0 }}>
-                      <span style={{ width:26, height:26, borderRadius:8, display:'inline-flex', alignItems:'center', justifyContent:'center', flexShrink:0, background: isActive ? `${accent}26` : 'transparent', color: isActive ? accent : 'rgba(var(--ink),.5)' }}><item.Icon size={13}/></span>
+                      style={{ width:'100%', display:'flex', alignItems:'center', gap:11, height:38, padding:'0 10px', border:'none', borderRadius:10, background: isActive ? 'rgba(var(--brand-rgb),.09)' : 'transparent', boxShadow: isActive ? 'inset -2px 0 0 var(--au-accent)' : 'none', color: isActive ? 'var(--au-text)' : 'rgba(var(--ink),.64)', cursor:'pointer', fontFamily:'inherit', fontSize:13, fontWeight: isActive ? 650 : 500, marginBottom:2, textAlign:'start', transition:'background .15s,color .15s', minHeight:0 }}>
+                      <span style={{ width:26, height:26, borderRadius:8, display:'inline-flex', alignItems:'center', justifyContent:'center', flexShrink:0, background:'transparent', color: isActive ? (isLive ? accent : 'var(--au-brand-text)') : 'rgba(var(--ink),.52)' }}><item.Icon size={18}/></span>
                       <span className="asb-label" style={{ flex:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{item.label}</span>
-                      {!!item.waiting && <span className="asb-wait" title={`${item.waiting} ממתינים לתשובה`} aria-label={`${item.waiting} ממתינים לתשובה`} style={{ minWidth:20, height:20, padding:'0 6px', borderRadius:10, display:'inline-flex', alignItems:'center', justifyContent:'center', fontSize:10.5, fontWeight:800, fontVariantNumeric:'tabular-nums', background:'rgba(245,158,11,.18)', color:'var(--au-amber-text)' }}>⏱ {item.waiting}</span>}
-                      {!!item.badge && <span className="asb-badge" style={{ minWidth:20, height:20, padding:'0 6px', borderRadius:10, display:'inline-flex', alignItems:'center', justifyContent:'center', fontSize:10.5, fontWeight:800, fontVariantNumeric:'tabular-nums', background: isLive ? 'rgba(34,197,94,.16)' : item.id==='chats' ? '#25D366' : item.id==='meta' || item.id==='automations' ? '#E05252' : 'rgba(var(--brand-rgb),.2)', color: isLive ? '#22C55E' : item.id==='chats' ? '#062E16' : item.id==='meta' || item.id==='automations' ? '#fff' : 'var(--au-brand-text)' }}>{item.badge}</span>}
+                      {!!item.waiting && <span className="asb-wait" title={`${item.waiting} ממתינים לתשובה`} aria-label={`${item.waiting} ממתינים לתשובה`} style={{ minWidth:20, height:20, padding:'0 6px', borderRadius:10, display:'inline-flex', alignItems:'center', justifyContent:'center', fontSize:10.5, fontWeight:800, fontVariantNumeric:'tabular-nums', background:'rgba(185,129,40,.18)', color:'var(--au-amber-text)' }}><BIcon name="waiting" size={11} style={{ marginInlineEnd:3 }}/>{item.waiting}</span>}
+                      {!!item.badge && <span className="asb-badge" style={{ minWidth:20, height:20, padding:'0 6px', borderRadius:10, display:'inline-flex', alignItems:'center', justifyContent:'center', fontSize:10.5, fontWeight:800, fontVariantNumeric:'tabular-nums', background: isLive ? 'rgba(47,138,95,.16)' : item.id==='chats' ? '#2F8A5F' : item.id==='meta' || item.id==='automations' ? '#B4453F' : 'rgba(var(--brand-rgb),.14)', color: isLive ? 'var(--au-green-text)' : item.id==='chats' ? '#fff' : item.id==='meta' || item.id==='automations' ? '#fff' : 'var(--au-brand-text)' }}>{item.badge}</span>}
                     </button>
                   )
                 })}
@@ -3087,7 +3089,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
           {/* Footer — account + quick actions */}
           <div style={{ padding:'12px 12px 16px', borderTop:'1px solid rgba(var(--brand-rgb),.08)' }}>
             <div className="asb-account" style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 8px 10px' }}>
-              <div style={{ width:34, height:34, borderRadius:'50%', background:'linear-gradient(135deg,var(--au-brand),var(--au-brand-deep))', display:'flex', alignItems:'center', justifyContent:'center', color:'#fff', fontSize:12, fontWeight:800, flexShrink:0 }}>AH</div>
+              <div style={{ width:34, height:34, borderRadius:'50%', background:'var(--au-brand)', display:'flex', alignItems:'center', justifyContent:'center', color:'#fff', fontSize:12, fontWeight:800, flexShrink:0 }}>AH</div>
               <div className="asb-account-text" style={{ flex:1, minWidth:0 }}>
                 <div style={{ fontSize:12.5, fontWeight:700, color:'var(--au-text)' }}>{lang === 'en' ? 'Main admin' : 'מנהל ראשי'}</div>
                 <div style={{ fontSize:11, color:'rgba(var(--ink),.42)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>afikhanahal.co.il</div>
@@ -3095,13 +3097,13 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
             </div>
             <div className="asb-foot-grid" style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:6 }}>
               {[
-                { key:'site', Icon:FaGlobe, label: lang === 'en' ? 'Site' : 'לאתר', onClick: () => window.open('/', '_blank') },
-                { key:'share', Icon: shareCopied ? FaCheckCircle : FaShareAlt, label: shareCopied ? (lang === 'en' ? 'Copied' : 'הועתק') : (lang === 'en' ? 'Share' : 'שתף'), onClick: copyDashLink, on: shareCopied },
-                { key:'out', Icon:FaTimes, label: lang === 'en' ? 'Log out' : 'יציאה', onClick: onClose, danger: true },
+                { key:'site', Icon:bi('globe'), label: lang === 'en' ? 'Site' : 'לאתר', onClick: () => window.open('/', '_blank') },
+                { key:'share', Icon: shareCopied ? bi('check') : bi('share'), label: shareCopied ? (lang === 'en' ? 'Copied' : 'הועתק') : (lang === 'en' ? 'Share' : 'שתף'), onClick: copyDashLink, on: shareCopied },
+                { key:'out', Icon:bi('logout'), label: lang === 'en' ? 'Log out' : 'יציאה', onClick: onClose, danger: true },
               ].map(b => (
                 <button key={b.key} onClick={b.onClick} className="admin-foot-btn" title={b.label} aria-label={b.label}
-                  style={{ height:52, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:5, borderRadius:10, border:`1px solid ${b.on ? 'rgba(34,197,94,.4)' : b.danger ? 'rgba(224,82,82,.22)' : 'rgba(var(--brand-rgb),.16)'}`, background: b.on ? 'rgba(34,197,94,.1)' : b.danger ? 'rgba(224,82,82,.06)' : 'rgba(var(--ov),.02)', color: b.on ? '#22C55E' : b.danger ? 'rgba(240,138,138,.85)' : 'rgba(var(--ink),.62)', cursor:'pointer', fontFamily:'inherit', fontSize:11, fontWeight:700, transition:'all .15s', minHeight:0, minWidth:0, padding:0 }}>
-                  <b.Icon size={12}/>{b.label}
+                  style={{ height:52, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:5, borderRadius:10, border:`1px solid ${b.on ? 'rgba(47,138,95,.4)' : b.danger ? 'rgba(180,69,63,.22)' : 'rgba(var(--brand-rgb),.16)'}`, background: b.on ? 'rgba(47,138,95,.1)' : b.danger ? 'rgba(180,69,63,.06)' : 'rgba(var(--ov),.02)', color: b.on ? '#2F8A5F' : b.danger ? 'rgba(240,138,138,.85)' : 'rgba(var(--ink),.62)', cursor:'pointer', fontFamily:'inherit', fontSize:11, fontWeight:700, transition:'all .15s', minHeight:0, minWidth:0, padding:0 }}>
+                  <b.Icon size={16}/>{b.label}
                 </button>
               ))}
             </div>
@@ -3126,23 +3128,23 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
               <span style={{ width:16, height:1.5, background:'currentColor', borderRadius:1 }}/>
             </button>
             <div className="amt-title">
-              <span className="amt-logo" aria-hidden="true"><img src={isDark ? '/logo.svg' : '/logo-black.svg'} alt=""/></span>
+              <span className="amt-logo" aria-hidden="true"><img src="/logo.svg" alt=""/></span>
               <b role="heading" aria-level={1}>{DASH_TABS.find(t => t.id === tab)?.label || (lang === 'en' ? 'Admin' : 'ניהול')}</b>
-              {saved && <span style={{ fontSize:10.5, color:'#16A34A', fontWeight:700, background:'rgba(34,197,94,.12)', padding:'2px 8px', borderRadius:10, flexShrink:0 }}>{lang === 'en' ? 'Saved' : 'נשמר'}</span>}
+              {saved && <span style={{ fontSize:10.5, color:'#2B7D56', fontWeight:700, background:'rgba(47,138,95,.12)', padding:'2px 8px', borderRadius:10, flexShrink:0 }}>{lang === 'en' ? 'Saved' : 'נשמר'}</span>}
             </div>
             <div style={{ display:'flex', alignItems:'center', gap:6 }}>
               <button type="button" className="amt-btn" onClick={() => setCmdOpen(true)} aria-label={lang === 'en' ? 'Quick search' : 'חיפוש מהיר'} title={lang === 'en' ? 'Quick search' : 'חיפוש מהיר'}>
-                <FaSearch size={14}/>
+                <BIcon name="search" size={18}/>
               </button>
               <button type="button" className="amt-btn amt-tablet" onClick={adminTheme.toggle} aria-label={adminTheme.isDark ? (lang === 'en' ? 'Light mode' : 'מצב בהיר') : (lang === 'en' ? 'Dark mode' : 'מצב כהה')} title={adminTheme.isDark ? (lang === 'en' ? 'Light mode' : 'מצב בהיר') : (lang === 'en' ? 'Dark mode' : 'מצב כהה')}>
-                {adminTheme.isDark ? <FaSun size={14}/> : <FaMoon size={14}/>}
+                {adminTheme.isDark ? <BIcon name="sun" size={18}/> : <BIcon name="moon" size={18}/>}
               </button>
               <button type="button" className="amt-btn amt-tablet" onClick={copyDashLink} aria-label={lang === 'en' ? 'Copy a link to the system' : 'שיתוף קישור למערכת'} title={lang === 'en' ? 'Copy a link to the system' : 'שיתוף קישור למערכת'}
-                style={shareCopied ? { color:'#16A34A', background:'rgba(34,197,94,.12)' } : undefined}>
-                {shareCopied ? <FaCheckCircle size={14}/> : <FaShareAlt size={13}/>}
+                style={shareCopied ? { color:'#2B7D56', background:'rgba(47,138,95,.12)' } : undefined}>
+                {shareCopied ? <BIcon name="check" size={18}/> : <BIcon name="share" size={18}/>}
               </button>
-              <button type="button" className="amt-btn amt-tablet" onClick={onClose} aria-label={lang === 'en' ? 'Log out' : 'יציאה'} title={lang === 'en' ? 'Log out' : 'יציאה'} style={{ color:'var(--au-red-text)', background:'rgba(224,82,82,.08)' }}>
-                <FaTimes size={13}/>
+              <button type="button" className="amt-btn amt-tablet" onClick={onClose} aria-label={lang === 'en' ? 'Log out' : 'יציאה'} title={lang === 'en' ? 'Log out' : 'יציאה'} style={{ color:'var(--au-red-text)', background:'rgba(180,69,63,.08)' }}>
+                <BIcon name="logout" size={18}/>
               </button>
             </div>
           </div>
@@ -3156,30 +3158,30 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                 <h2 style={{ fontSize:16, fontWeight:800, color:'var(--au-text)', margin:0, letterSpacing:'-.005em' }}>{TAB_LABELS[tab] || ''}</h2>
                 <span style={{ fontSize:11.5, color:'rgba(var(--ink),.42)' }}>{new Date().toLocaleDateString(lang === 'en' ? 'en-GB' : 'he-IL', { weekday:'long', day:'numeric', month:'long' })}</span>
               </div>
-              {saved && <span style={{ fontSize:11, color:'#22C55E', fontWeight:700, background:'rgba(34,197,94,.1)', padding:'3px 10px', borderRadius:20, border:'1px solid rgba(34,197,94,.2)' }}>✓ נשמר</span>}
+              {saved && <span style={{ fontSize:11, color:'#2F8A5F', fontWeight:700, background:'rgba(47,138,95,.1)', padding:'3px 10px', borderRadius:20, border:'1px solid rgba(47,138,95,.2)' }}>✓ נשמר</span>}
               <div style={{ width:1, height:18, background:'rgba(var(--brand-rgb),.15)', flexShrink:0, marginRight:2 }}/>
               <button
                 onClick={() => { setTab('meta'); setMetaNewLeads(0) }}
                 style={{ display:'flex', alignItems:'center', gap:7, padding:'6px 14px', background: tab==='meta' ? 'rgba(var(--brand-rgb),.22)' : 'rgba(var(--brand-rgb),.08)', border:`1px solid ${tab==='meta' ? 'rgba(var(--brand-rgb),.5)' : 'rgba(var(--brand-rgb),.2)'}`, borderRadius:20, color: 'var(--au-brand-text)', cursor:'pointer', fontFamily:'inherit', fontSize:12, fontWeight:700, transition:'all .18s', position:'relative' }}
                 onMouseEnter={e=>{ e.currentTarget.style.background='rgba(var(--brand-rgb),.18)'; e.currentTarget.style.borderColor='rgba(var(--brand-rgb),.45)'; e.currentTarget.style.color='var(--au-brand-text)' }}
                 onMouseLeave={e=>{ if(tab!=='meta'){ e.currentTarget.style.background='rgba(var(--brand-rgb),.08)'; e.currentTarget.style.borderColor='rgba(var(--brand-rgb),.2)'; e.currentTarget.style.color='rgba(var(--brand-rgb),.7)' }}}>
-                <FaFacebookF size={11}/>
+                <BIcon name="funnel" size={15}/>
                 <span>Lead Center</span>
                 {metaNewLeads > 0 && (
-                  <span style={{ background:'#E05252', color:'#fff', borderRadius:10, padding:'1px 6px', fontSize:10, fontWeight:900, lineHeight:1.6, minWidth:18, textAlign:'center' }}>{metaNewLeads}</span>
+                  <span style={{ background:'#B4453F', color:'#fff', borderRadius:10, padding:'1px 6px', fontSize:10, fontWeight:900, lineHeight:1.6, minWidth:18, textAlign:'center' }}>{metaNewLeads}</span>
                 )}
               </button>
             </div>
             <div style={{ display:'flex', alignItems:'center', gap:10 }}>
               <button onClick={() => setCmdOpen(true)} aria-label={lang === 'en' ? 'Quick search' : 'חיפוש מהיר'} className="admin-cmdk-btn"
                 style={{ display:'flex', alignItems:'center', gap:10, height:36, padding:'0 12px', minWidth:240, borderRadius:10, border:'1px solid var(--au-line)', background:'rgba(var(--ov),.04)', color:'var(--au-text3)', cursor:'pointer', fontFamily:'inherit', fontSize:12.5, minHeight:0 }}>
-                <FaSearch size={11}/><span style={{ flex:1, textAlign:'start' }}>{lang === 'en' ? 'Search or jump to…' : 'חיפוש או מעבר מהיר…'}</span>
+                <BIcon name="search" size={15}/><span style={{ flex:1, textAlign:'start' }}>{lang === 'en' ? 'Search or jump to…' : 'חיפוש או מעבר מהיר…'}</span>
                 <kbd dir="ltr" style={{ fontSize:10.5, fontFamily:'inherit', border:'1px solid var(--au-line2)', borderRadius:5, padding:'1px 5px', color:'var(--au-text3)' }}>Ctrl K</kbd>
               </button>
               <AdminThemeSwitch lang={lang}/>
               <div style={{ display:'flex', alignItems:'center', gap:7, background:'rgba(var(--brand-rgb),.08)', border:'1px solid rgba(var(--brand-rgb),.16)', borderRadius:24, padding:'6px 13px 6px 9px' }}>
                 <div style={{ width:26, height:26, borderRadius:'50%', background:`${C.purple}25`, border:`1.5px solid ${C.purple}44`, display:'flex', alignItems:'center', justifyContent:'center' }}>
-                  <FaLock size={10} style={{ color:C.purple }}/>
+                  <BIcon name="lock" size={14} style={{ color:'var(--au-brand-text)' }}/>
                 </div>
                 <span style={{ fontSize:12, color:'rgba(var(--ink),.62)', fontWeight:600 }}>{lang === 'en' ? 'Main admin' : 'מנהל ראשי'}</span>
               </div>
@@ -3216,7 +3218,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
             <div style={{ display:'flex', alignItems:'center', gap:10 }}>
             <AdminThemeSwitch lang={lang} compact/>
             <button onClick={onClose} style={{ background:'rgba(var(--ov),.07)', border:`1px solid rgba(var(--brand-rgb),.25)`, borderRadius:10, width:38, height:38, color:`${C.cream}80`, cursor:'pointer', fontSize:18, lineHeight:1, display:'flex', alignItems:'center', justifyContent:'center', transition:'all .2s' }}
-              onMouseEnter={e=>{ e.currentTarget.style.background='rgba(224,82,82,.2)'; e.currentTarget.style.borderColor='#E05252'; e.currentTarget.style.color='#E05252' }}
+              onMouseEnter={e=>{ e.currentTarget.style.background='rgba(180,69,63,.2)'; e.currentTarget.style.borderColor='#B4453F'; e.currentTarget.style.color='#B4453F' }}
               onMouseLeave={e=>{ e.currentTarget.style.background='rgba(var(--ov),.07)'; e.currentTarget.style.borderColor='rgba(var(--brand-rgb),.25)'; e.currentTarget.style.color=`${C.cream}80` }}>×</button>
             </div>
           </div>
@@ -3233,8 +3235,8 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
 
         {/* Supabase health warning banner */}
         {supabaseWarning && (
-          <div role="alert" className="admin-notice" style={{ background:'linear-gradient(90deg,rgba(224,82,82,.1),rgba(224,82,82,.04))', border:'1px solid rgba(224,82,82,.28)', borderRadius:12, padding:'10px 14px', margin: standalone ? '14px 28px 0' : '0 0 14px', display:'flex', alignItems:'center', gap:10, direction:'rtl', flexShrink:0 }}>
-            <span style={{ width:28, height:28, borderRadius:8, background:'rgba(224,82,82,.16)', display:'inline-flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}><FaExclamationTriangle size={12} style={{ color:'var(--au-red-text)' }}/></span>
+          <div role="alert" className="admin-notice" style={{ background:'linear-gradient(90deg,rgba(180,69,63,.1),rgba(180,69,63,.04))', border:'1px solid rgba(180,69,63,.28)', borderRadius:12, padding:'10px 14px', margin: standalone ? '14px 28px 0' : '0 0 14px', display:'flex', alignItems:'center', gap:10, direction:'rtl', flexShrink:0 }}>
+            <span style={{ width:28, height:28, borderRadius:8, background:'rgba(180,69,63,.16)', display:'inline-flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}><BIcon name="alert" size={15} style={{ color:'var(--au-red-text)' }}/></span>
             <span style={{ fontSize:12.5, color:'var(--au-red-text)', fontWeight:600, lineHeight:1.5, flex:1, minWidth:0 }}>{supabaseWarning.replace(/^⚠\s*/, '')}</span>
             <button onClick={() => setSupabaseWarning('')} aria-label="סגור" style={{ background:'none', border:'none', color:'var(--au-red-text)', cursor:'pointer', fontSize:16, lineHeight:1, padding:'0 4px', minHeight:0, minWidth:0 }}>×</button>
           </div>
@@ -3243,15 +3245,15 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
         {/* Push notification permission banner */}
         {!notifBannerDismissed && notifPerm === 'default' && (
           <div className="admin-notice" style={{ background:'rgba(var(--ov),.025)', border:'1px solid rgba(var(--brand-rgb),.16)', borderRadius:12, padding:'9px 14px', margin: standalone ? '14px 28px 0' : '0 0 14px', display:'flex', alignItems:'center', gap:10, direction:'rtl', flexWrap:'wrap', flexShrink:0 }}>
-            <span style={{ width:28, height:28, borderRadius:8, background:'rgba(247,201,72,.14)', display:'inline-flex', alignItems:'center', justifyContent:'center', flexShrink:0, fontSize:13 }}>🔔</span>
+            <span style={{ width:28, height:28, borderRadius:8, background:'rgba(201,165,74,.14)', display:'inline-flex', alignItems:'center', justifyContent:'center', flexShrink:0, color:'var(--au-accent)' }}><BIcon name="bell" size={15}/></span>
             <div style={{ flex:1, minWidth:0, fontSize:12.5, color:'rgba(var(--ink),.78)' }}>
               <b style={{ color:'var(--au-text)' }}>{lang === 'en' ? 'Turn on push notifications' : 'הפעלת התראות דחיפה'}</b>
               <span style={{ color:'rgba(var(--ink),.5)' }}> · {lang === 'en' ? 'get an alert for every new lead and message' : 'קבלו התראה על כל ליד והודעה חדשים'}</span>
             </div>
             <button onClick={requestNotifPermission}
-              style={{ background:'rgba(247,201,72,.14)', border:'1px solid rgba(247,201,72,.4)', borderRadius:8, height:30, padding:'0 12px', color:'var(--au-amber-text)', cursor:'pointer', fontFamily:'inherit', fontSize:12, fontWeight:700, flexShrink:0, whiteSpace:'nowrap', transition:'background .15s', minHeight:0 }}
-              onMouseEnter={e=>{ e.currentTarget.style.background='rgba(247,201,72,.26)' }}
-              onMouseLeave={e=>{ e.currentTarget.style.background='rgba(247,201,72,.14)' }}>
+              style={{ background:'rgba(201,165,74,.14)', border:'1px solid rgba(201,165,74,.4)', borderRadius:8, height:30, padding:'0 12px', color:'var(--au-amber-text)', cursor:'pointer', fontFamily:'inherit', fontSize:12, fontWeight:700, flexShrink:0, whiteSpace:'nowrap', transition:'background .15s', minHeight:0 }}
+              onMouseEnter={e=>{ e.currentTarget.style.background='rgba(201,165,74,.26)' }}
+              onMouseLeave={e=>{ e.currentTarget.style.background='rgba(201,165,74,.14)' }}>
               {lang === 'en' ? 'Allow' : 'אישור'}
             </button>
             <button onClick={() => setNotifBannerDismissed(true)} aria-label={lang === 'en' ? 'Dismiss' : 'סגור'} style={{ background:'none', border:'none', color:'rgba(var(--ink),.4)', cursor:'pointer', fontSize:16, lineHeight:1, padding:'0 4px', flexShrink:0, minHeight:0, minWidth:0 }}>×</button>
@@ -3259,7 +3261,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
         )}
         {!notifBannerDismissed && notifPerm === 'denied' && (
           <div className="admin-notice" style={{ background:'rgba(156,163,175,.07)', border:'1px solid rgba(156,163,175,.25)', borderRadius:12, padding:'7px 14px', margin: standalone ? '14px 28px 0' : '0 0 14px', display:'flex', alignItems:'center', gap:10, direction:'rtl', flexWrap:'wrap', flexShrink:0 }}>
-            <span style={{ fontSize:14, flexShrink:0 }}>🔕</span>
+            <BIcon name="bellOff" size={16} style={{ color:'var(--au-text3)' }}/>
             <div style={{ flex:1, minWidth:0, display:'flex', gap:8, alignItems:'baseline', flexWrap:'wrap' }}>
               <div style={{ fontSize:12.5, fontWeight:700, color:'rgba(var(--ink),.7)' }}>{lang === 'en' ? 'Notifications are blocked in this browser' : 'התראות חסומות בדפדפן'}</div>
               <div className="admin-notice-detail" style={{ fontSize:11.5, color:'rgba(var(--ink),.55)' }}>{lang === 'en' ? 'To allow them: browser settings → Site settings → Notifications → allow this site' : 'כדי לאפשר: הגדרות הדפדפן ← הגדרות אתר ← התראות ← לאפשר לאתר הזה'}</div>
@@ -3275,10 +3277,10 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
             {tabBtn('meta', 'Lead Center', metaNewLeads || undefined)}
             {tabBtn('props', 'ניהול נכסים')}
             <button onClick={goToLiveProps}
-              style={{ padding:'10px 16px', border:'none', background: tab==='props' && listTab==='published' ? 'rgba(34,197,94,.2)' : 'transparent', color: tab==='props' && listTab==='published' ? '#22C55E' : 'rgba(var(--ink),.65)', fontFamily:'inherit', cursor:'pointer', fontWeight:700, fontSize:14, borderRadius:9, transition:'all .15s', display:'flex', alignItems:'center', gap:6 }}>
-              <span style={{ width:6, height:6, borderRadius:'50%', background:'#22C55E', boxShadow:'0 0 6px rgba(34,197,94,.8)', animation:'pulse 2s infinite', display:'inline-block' }}/>
+              style={{ padding:'10px 16px', border:'none', background: tab==='props' && listTab==='published' ? 'rgba(47,138,95,.2)' : 'transparent', color: tab==='props' && listTab==='published' ? '#2F8A5F' : 'rgba(var(--ink),.65)', fontFamily:'inherit', cursor:'pointer', fontWeight:700, fontSize:14, borderRadius:9, transition:'all .15s', display:'flex', alignItems:'center', gap:6 }}>
+              <span style={{ width:6, height:6, borderRadius:'50%', background:'#2F8A5F', boxShadow:'0 0 6px rgba(47,138,95,.8)', animation:'pulse 2s infinite', display:'inline-block' }}/>
               באוויר
-              <span style={{ background:'rgba(34,197,94,.2)', color:'#22C55E', borderRadius:20, padding:'2px 7px', fontSize:11, fontWeight:900, lineHeight:1.6 }}>{publishedList.length}</span>
+              <span style={{ background:'rgba(47,138,95,.2)', color:'#2F8A5F', borderRadius:20, padding:'2px 7px', fontSize:11, fontWeight:900, lineHeight:1.6 }}>{publishedList.length}</span>
             </button>
             {tabBtn('leads', 'לידים', leads.length)}
             {tabBtn('sellers', 'נכסים שנקלטו', intakeStats?.new || undefined)}
@@ -3329,7 +3331,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
             <QuickFormDrawer open={quickOpen || editId !== null} title={editId !== null ? `עריכה מהירה · ${form.title || 'נכס'}` : 'נכס חדש · טופס מהיר'}
               onClose={() => { setQuickOpen(false); if (editId !== null) { setEditId(null); setForm(EMPTY_PROP); try { localStorage.removeItem(ADMIN_DRAFT_KEY) } catch {} } }}
               footer={<>
-              {err && <div style={{ color:'#E05252', fontSize:12, marginBottom:10 }}>{err}</div>}
+              {err && <div style={{ color:'#B4453F', fontSize:12, marginBottom:10 }}>{err}</div>}
 
               <div style={{ display:'flex', gap:10, flexWrap:'wrap' }}>
                 <button onClick={() => save(false)} disabled={propSyncing} style={{ padding:'12px 18px', background:'rgba(var(--ov),.07)', border:`1px solid ${C.purple}33`, borderRadius:6, color:`${C.cream}BB`, fontSize:13, fontWeight:600, cursor: propSyncing ? 'not-allowed' : 'pointer', fontFamily:'inherit', transition:'all .15s', opacity: propSyncing ? .6 : 1 }}
@@ -3344,7 +3346,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                 </button>
                 {editId && <button onClick={() => { setEditId(null); setForm(EMPTY_PROP); localStorage.removeItem(ADMIN_DRAFT_KEY) }} style={{ padding:'12px 18px', background:'transparent', border:`1px solid ${C.purple}33`, borderRadius:6, color:`${C.cream}AA`, cursor:'pointer', fontFamily:'inherit', fontSize:13 }}>ביטול</button>}
               </div>
-              {propSyncError && <div style={{ fontSize:11, color:'#E05252', marginTop:8, display:'flex', alignItems:'center', gap:5 }}>⚠ {propSyncError}</div>}
+              {propSyncError && <div style={{ fontSize:11, color:'#B4453F', marginTop:8, display:'flex', alignItems:'center', gap:5 }}><BIcon name="alert" size={14}/>{String(propSyncError).replace(/^⚠\s*/, '')}</div>}
               {propSyncedAt && !propSyncing && !propSyncError && <div style={{ fontSize:11, color:C.green, marginTop:8, display:'flex', alignItems:'center', gap:5 }}>✓ סונכרן בהצלחה בשעה {propSyncedAt.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}</div>}
                           </>}>
 
@@ -3526,7 +3528,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                   </span>
                 </div>
                 <textarea rows={4} value={form.description} onChange={set('description')} style={{ ...inp, resize:'vertical', marginBottom:0 }} placeholder="תיאור מלא של הנכס, יתרונות, מאפיינים..."/>
-                {aiError && <div style={{ color:'#E05252', fontSize:11, marginTop:4 }}>{aiError}</div>}
+                {aiError && <div style={{ color:'#B4453F', fontSize:11, marginTop:4 }}>{aiError}</div>}
               </div>
 
               </FormSection>
@@ -3659,15 +3661,15 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
               <div>
                 <div style={{ fontSize:15, fontWeight:800, color:C.cream, marginBottom:3 }}>נתוני האתר — עריכה חיה</div>
                 <div style={{ fontSize:11, color:`${C.cream}44`, display:'flex', alignItems:'center', gap:6 }}>
-                  <span style={{ width:6, height:6, borderRadius:'50%', background: countersSaving ? '#F7C948' : countersSaved ? '#22C55E' : countersError ? '#E05252' : `${C.purple}88`, display:'inline-block', boxShadow: countersSaved ? '0 0 6px rgba(34,197,94,.7)' : 'none', transition:'all .3s' }}/>
+                  <span style={{ width:6, height:6, borderRadius:'50%', background: countersSaving ? '#C9A54A' : countersSaved ? '#2F8A5F' : countersError ? '#B4453F' : `${C.purple}88`, display:'inline-block', boxShadow: countersSaved ? '0 0 6px rgba(47,138,95,.7)' : 'none', transition:'all .3s' }}/>
                   {countersSaving && 'שומר...'}
                   {!countersSaving && countersSaved && `נשמר ב-${countersSavedAt?.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}`}
                   {!countersSaving && !countersSaved && !countersError && (countersSavedAt ? `עודכן לאחרונה ${countersSavedAt.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}` : 'שמור כדי לסנכרן עם Supabase + Render')}
-                  {countersError && <span style={{ color:'#E05252' }}>{countersError}</span>}
+                  {countersError && <span style={{ color:'#B4453F' }}>{countersError}</span>}
                 </div>
               </div>
               <button onClick={saveCounters} disabled={countersSaving}
-                style={{ padding:'10px 26px', background: countersSaved ? 'rgba(34,197,94,.15)' : C.purple, border: countersSaved ? '1px solid rgba(34,197,94,.4)' : 'none', borderRadius:9, color: countersSaved ? '#22C55E' : '#fff', fontWeight:700, fontSize:13, cursor: countersSaving ? 'not-allowed' : 'pointer', fontFamily:'inherit', transition:'all .25s', display:'flex', alignItems:'center', gap:8, opacity: countersSaving ? .7 : 1, boxShadow: countersSaved ? 'none' : `0 4px 18px ${C.purple}44`, whiteSpace:'nowrap' }}>
+                style={{ padding:'10px 26px', background: countersSaved ? 'rgba(47,138,95,.15)' : C.purple, border: countersSaved ? '1px solid rgba(47,138,95,.4)' : 'none', borderRadius:9, color: countersSaved ? '#2F8A5F' : '#fff', fontWeight:700, fontSize:13, cursor: countersSaving ? 'not-allowed' : 'pointer', fontFamily:'inherit', transition:'all .25s', display:'flex', alignItems:'center', gap:8, opacity: countersSaving ? .7 : 1, boxShadow: countersSaved ? 'none' : `0 4px 18px ${C.purple}44`, whiteSpace:'nowrap' }}>
                 {countersSaving ? 'שומר...' : countersSaved ? 'נשמר' : 'שמור שינויים'}
               </button>
             </div>
@@ -3747,9 +3749,9 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
         {tab==='leads' && (
           <div className="admin-board-dark" style={{ position:'absolute', inset:0, overflow:'hidden' }}>
             {leadsSyncError && (
-              <div role="alert" style={{ position:'absolute', top:10, left:'50%', transform:'translateX(-50%)', zIndex:30, display:'flex', alignItems:'center', gap:10, padding:'9px 14px', borderRadius:10, background:'rgba(224,82,82,.14)', border:'1px solid rgba(224,82,82,.5)', color:'#FF9A9A', fontSize:12.5, fontWeight:600, boxShadow:'0 8px 24px rgba(0,0,0,.35)', maxWidth:'92%' }}>
-                ⚠ {leadsSyncError}
-                <button onClick={() => { leadsFullSynced.current = false; syncLeadsFromServer() }} style={{ padding:'5px 10px', borderRadius:7, border:'1px solid rgba(224,82,82,.5)', background:'rgba(224,82,82,.18)', color:'#FFB3B3', cursor:'pointer', fontFamily:'inherit', fontSize:12, fontWeight:700, minHeight:0 }}>נסה שוב</button>
+              <div role="alert" style={{ position:'absolute', top:10, left:'50%', transform:'translateX(-50%)', zIndex:30, display:'flex', alignItems:'center', gap:10, padding:'9px 14px', borderRadius:10, background:'rgba(180,69,63,.14)', border:'1px solid rgba(180,69,63,.5)', color:'#FF9A9A', fontSize:12.5, fontWeight:600, boxShadow:'0 8px 24px rgba(0,0,0,.35)', maxWidth:'92%' }}>
+                <BIcon name="alert" size={15}/>{leadsSyncError}
+                <button onClick={() => { leadsFullSynced.current = false; syncLeadsFromServer() }} style={{ padding:'5px 10px', borderRadius:7, border:'1px solid rgba(180,69,63,.5)', background:'rgba(180,69,63,.18)', color:'#FFB3B3', cursor:'pointer', fontFamily:'inherit', fontSize:12, fontWeight:700, minHeight:0 }}>נסה שוב</button>
               </div>
             )}
             <Suspense fallback={<AdminTabLoader label="לידים" />}>
@@ -3928,7 +3930,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
             setChatContact(fake); fetchChats(p)
           }
 
-          const statusColor = chatStatus==='authorized'?'#22C55E':chatStatus==='notAuthorized'?'#F97316':chatStatus==='error'?'#E05252':'#8696A0'
+          const statusColor = chatStatus==='authorized'?'#2F8A5F':chatStatus==='notAuthorized'?'#B8693A':chatStatus==='error'?'#B4453F':'#8696A0'
           const statusLabel = chatStatus==='authorized'?'מחובר':chatStatus==='notAuthorized'?'לא מורשה':chatStatus==='error'?'שגיאה':chatStatus==='notConfigured'?'לא מוגדר':'...'
 
           return (
@@ -3977,7 +3979,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                 {/* Search */}
                 <div style={{ padding:'8px 10px', background:WA.sidebar, borderBottom:`1px solid ${WA.divider}` }}>
                   <div style={{ position:'relative', display:'flex', alignItems:'center' }}>
-                    <span style={{ position:'absolute', right:12, color:WA.sub, fontSize:13, pointerEvents:'none', lineHeight:1 }}>🔍</span>
+                    <span style={{ position:'absolute', right:12, color:WA.sub, pointerEvents:'none', lineHeight:1 }}><BIcon name="search" size={15}/></span>
                     <input value={chatSearch} onChange={e=>setChatSearch(e.target.value)}
                       placeholder={lang==='en'?'Search or start new chat':'חיפוש'}
                       style={{ width:'100%', padding:'9px 38px 9px 14px', background:WA.header, border:'none', borderRadius:9, color:WA.text, fontSize:13, fontFamily:'inherit', outline:'none', boxSizing:'border-box', direction:'rtl' }}/>
@@ -4116,7 +4118,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                       <button
                         onClick={()=>sendChatMsg(chatContact)} disabled={chatSending||!chatInput.trim()}
                         style={{ width:46, height:46, borderRadius:'50%', background:chatSending||!chatInput.trim()?'#2A3942':'#00A884', border:'none', color:'#fff', cursor:chatSending||!chatInput.trim()?'not-allowed':'pointer', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, transition:'all .15s', fontSize:20 }}>
-                        {chatSending ? <span style={{ fontSize:13, fontWeight:700 }}>···</span> : '➤'}
+                        {chatSending ? <span style={{ fontSize:13, fontWeight:700 }}>···</span> : <BIcon name="send" size={18} style={{ transform:'scaleX(-1)' }}/>}
                       </button>
                     </div>
                   </>
@@ -4131,7 +4133,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                     </div>
                     <div style={{ width:300, height:1, background:WA.divider, marginTop:6 }}/>
                     <div style={{ fontSize:12, color:WA.sub, display:'flex', alignItems:'center', gap:6 }}>
-                      <span>🔒</span>
+                      <BIcon name="lock" size={15}/>
                       <span>{lang==='en'?'Messages sent via Green API':'הודעות נשלחות דרך Green API'}</span>
                     </div>
                   </div>
@@ -4161,12 +4163,12 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
               </div>
               <button onClick={saveAllSettings}
                 style={{ display:'flex', alignItems:'center', gap:7, padding:'8px 20px', background: settingsAllSaved ? `${C.green}22` : `${C.purple}22`, border:`1px solid ${settingsAllSaved ? C.green : `${C.purple}55`}`, borderRadius:9, color: settingsAllSaved ? C.green : C.purple, fontWeight:700, fontSize:13, cursor:'pointer', fontFamily:'inherit', transition:'all .25s', flexShrink:0 }}>
-                {settingsAllSaved ? '✓ כל ההגדרות נשמרו' : '💾 שמור הכל'}
+                {settingsAllSaved ? '✓ כל ההגדרות נשמרו' : <IconText text="💾 שמור הכל" size={15}/>}
               </button>
               <button onClick={onClose}
-                style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 16px', background:'rgba(224,82,82,.08)', border:'1px solid rgba(224,82,82,.28)', borderRadius:9, color:'rgba(224,82,82,.8)', fontWeight:700, fontSize:13, cursor:'pointer', fontFamily:'inherit', transition:'all .2s', flexShrink:0 }}
-                onMouseEnter={e=>{ e.currentTarget.style.background='rgba(224,82,82,.2)'; e.currentTarget.style.borderColor='#E05252'; e.currentTarget.style.color='#E05252' }}
-                onMouseLeave={e=>{ e.currentTarget.style.background='rgba(224,82,82,.08)'; e.currentTarget.style.borderColor='rgba(224,82,82,.28)'; e.currentTarget.style.color='rgba(224,82,82,.8)' }}>
+                style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 16px', background:'rgba(180,69,63,.08)', border:'1px solid rgba(180,69,63,.28)', borderRadius:9, color:'rgba(180,69,63,.8)', fontWeight:700, fontSize:13, cursor:'pointer', fontFamily:'inherit', transition:'all .2s', flexShrink:0 }}
+                onMouseEnter={e=>{ e.currentTarget.style.background='rgba(180,69,63,.2)'; e.currentTarget.style.borderColor='#B4453F'; e.currentTarget.style.color='#B4453F' }}
+                onMouseLeave={e=>{ e.currentTarget.style.background='rgba(180,69,63,.08)'; e.currentTarget.style.borderColor='rgba(180,69,63,.28)'; e.currentTarget.style.color='rgba(180,69,63,.8)' }}>
                 <FaTimes size={11}/> יציאה
               </button>
             </div>
@@ -4174,7 +4176,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
             {/* ── Logo Size ── */}
             <div className="crm-sec" id="set-logo">
               <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:16 }}>
-                <span style={{ fontSize:20 }}>🖼</span>
+                <BIcon name="image" size={20} style={{ color:'var(--au-brand-text)' }}/>
                 <div>
                   <h3 style={{ fontSize:14, fontWeight:700, color:C.purple, margin:0 }}>{lang==='en'?'Logo Size':'גודל לוגו'}</h3>
                   <div style={{ fontSize:11, color:`${C.cream}55`, marginTop:3 }}>{lang==='en'?'Adjust the navbar logo size':'שנה את גודל הלוגו בסרגל הניווט'}</div>
@@ -4241,7 +4243,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                 <button
                   onClick={() => { saveAllSettings(); setTokenSaved(true); setTimeout(() => setTokenSaved(false), 2500) }}
                   style={{ padding:'7px 18px', background: tokenSaved ? `${C.green}22` : `${C.purple}22`, border:`1px solid ${tokenSaved ? C.green : `${C.purple}44`}`, borderRadius:8, color: tokenSaved ? C.green : C.purple, fontWeight:700, fontSize:12, cursor:'pointer', fontFamily:'inherit', transition:'all .25s', display:'flex', alignItems:'center', gap:6 }}>
-                  {tokenSaved ? '✓ נשמר' : '💾 שמור מפתח'}
+                  {tokenSaved ? '✓ נשמר' : <IconText text="💾 שמור מפתח" size={15}/>}
                 </button>
                 <span style={{ fontSize:11, color:`${C.cream}44`, display:'flex', alignItems:'center', gap:5 }}>
                   <span style={{ width:7, height:7, borderRadius:'50%', background: C.green, display:'inline-block', flexShrink:0 }}/>
@@ -4289,10 +4291,10 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
               <div style={{ display:'flex', gap:8, alignItems:'center', flexWrap:'wrap' }}>
                 <button onClick={testEmail} disabled={emailTesting}
                   style={{ padding:'9px 20px', background:'rgba(234,67,53,.1)', border:'1px solid rgba(234,67,53,.3)', borderRadius:8, color:'#EA4335', fontWeight:700, fontSize:12, cursor:emailTesting?'not-allowed':'pointer', fontFamily:'inherit' }}>
-                  {emailTesting ? '⟳ שולח...' : '✉ שלח אימייל בדיקה'}
+                  <IconText text={emailTesting ? '⟳ שולח...' : '✉ שלח אימייל בדיקה'} size={15}/>
                 </button>
                 {emailTestResult === 'ok'  && <span style={{ fontSize:12, color:C.green, fontWeight:700 }}>✓ אימייל בדיקה נשלח ל-afik.hanahal@gmail.com</span>}
-                {emailTestResult === 'err' && <span style={{ fontSize:12, color:'#E05252', fontWeight:700 }}>✕ שגיאה — בדוק GMAIL_USER ו-GMAIL_APP_PASSWORD ב-Vercel env vars</span>}
+                {emailTestResult === 'err' && <span style={{ fontSize:12, color:'#B4453F', fontWeight:700 }}>✕ שגיאה — בדוק GMAIL_USER ו-GMAIL_APP_PASSWORD ב-Vercel env vars</span>}
               </div>
             </div>
 
@@ -4350,7 +4352,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                   </label>
                   <input type="password" value={waSt.token || ''} placeholder="הדבק את apiTokenInstance מ-Green API"
                     onChange={e => setWaSt(s => ({ ...s, token: e.target.value }))}
-                    style={{ ...inp, marginBottom:0, direction:'ltr', fontFamily:'monospace', fontSize:12, borderColor: waSt.token ? `${C.purple}44` : 'rgba(247,201,72,.6)' }}/>
+                    style={{ ...inp, marginBottom:0, direction:'ltr', fontFamily:'monospace', fontSize:12, borderColor: waSt.token ? `${C.purple}44` : 'rgba(201,165,74,.6)' }}/>
                 </div>
                 {/* API URL — shown only for Green API */}
                 {waSt.provider !== 'ultramsg' && (
@@ -4386,13 +4388,13 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                   {waTesting ? 'שולח...' : 'שלח בדיקה ל-0559811814'}
                 </button>
                 {waTestResult === 'ok'  && <span style={{ fontSize:12, color:C.green, fontWeight:700 }}>✓ הודעת בדיקה נשלחה!</span>}
-                {waTestResult === 'err' && <span style={{ fontSize:12, color:'#E05252', fontWeight:700 }}>✕ שגיאה — בדוק Instance ID ו-Token</span>}
+                {waTestResult === 'err' && <span style={{ fontSize:12, color:'#B4453F', fontWeight:700 }}>✕ שגיאה — בדוק Instance ID ו-Token</span>}
               </div>
 
               {/* Instructions */}
               <div style={{ background:`${C.green}08`, border:`1px solid ${C.green}33`, borderRadius:8, padding:'12px 14px', fontSize:12, color:`${C.cream}88`, lineHeight:1.9, direction:'rtl', marginTop:14 }}>
                 <strong style={{ color:C.green }}>Instance מחובר — Instance 7107558519</strong><br/>
-                פעולה אחת נותרה: <strong style={{ color:'rgba(247,201,72,.9)' }}>הדבק את apiTokenInstance</strong> בשדה הטוקן למעלה ←<br/>
+                פעולה אחת נותרה: <strong style={{ color:'rgba(201,165,74,.9)' }}>הדבק את apiTokenInstance</strong> בשדה הטוקן למעלה ←<br/>
                 בלוח Green API ← לחץ ליד apiTokenInstance ← העתק ← הדבק ← שמור ← הפעל<br/>
                 <span style={{ color:`${C.cream}44`, fontSize:11 }}>* ההודעה תישלח {waSt.delayMin || 2} דקות אחרי שהלקוח ימלא את הטופס, כל עוד הדפדפן פתוח</span>
               </div>
@@ -4476,10 +4478,10 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                 { id:'1311196023271539', name:'הפיקסל של אפיק הנחל' },
                 { id:'1341264237748951', name:'פיקסל קודם (legacy)' },
               ].map(px => (
-                <div key={px.id} style={{ display:'flex', alignItems:'center', gap:12, padding:'12px 16px', background:'rgba(34,197,94,.06)', border:'1px solid rgba(34,197,94,.25)', borderRadius:10, marginBottom:10 }}>
-                  <div style={{ width:10, height:10, borderRadius:'50%', background:'#22C55E', boxShadow:'0 0 8px #22C55E', flexShrink:0 }}/>
+                <div key={px.id} style={{ display:'flex', alignItems:'center', gap:12, padding:'12px 16px', background:'rgba(47,138,95,.06)', border:'1px solid rgba(47,138,95,.25)', borderRadius:10, marginBottom:10 }}>
+                  <div style={{ width:10, height:10, borderRadius:'50%', background:'#2F8A5F', boxShadow:'0 0 8px #2F8A5F', flexShrink:0 }}/>
                   <div style={{ flex:1, minWidth:0 }}>
-                    <span style={{ fontSize:13, color:'#22C55E', fontWeight:700 }}>פעיל</span>
+                    <span style={{ fontSize:13, color:'#2F8A5F', fontWeight:700 }}>פעיל</span>
                     <span style={{ fontSize:12, color:`${C.cream}44`, marginRight:8 }}>— {px.name}</span>
                   </div>
                   <code style={{ fontSize:12, color:'#1877F2', background:'rgba(24,119,242,.1)', padding:'3px 10px', borderRadius:6, fontFamily:'monospace', border:'1px solid rgba(24,119,242,.2)' }}>
@@ -4493,10 +4495,10 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
               <div style={{ fontSize:11, color:`${C.cream}66`, marginBottom:12, fontWeight:700 }}>אירועים שנמדדים:</div>
               <div style={{ display:'flex', gap:8, flexWrap:'wrap', marginBottom:16 }}>
                 {[
-                  { label:'PageView',    color:'#8490D8', desc:'כל ביקור בדף' },
-                  { label:'Lead',        color:'#22C55E', desc:'מילוי טופס ליד' },
-                  { label:'ViewContent', color:'#F97316', desc:'צפייה בנכס' },
-                  { label:'Contact',     color:'#3B82F6', desc:'יצירת קשר' },
+                  { label:'PageView',    color:'#7C87D6', desc:'כל ביקור בדף' },
+                  { label:'Lead',        color:'#2F8A5F', desc:'מילוי טופס ליד' },
+                  { label:'ViewContent', color:'#B8693A', desc:'צפייה בנכס' },
+                  { label:'Contact',     color:'#46769F', desc:'יצירת קשר' },
                 ].map(ev => (
                   <div key={ev.label} style={{ display:'flex', alignItems:'center', gap:6, padding:'6px 12px', background:`${ev.color}12`, border:`1px solid ${ev.color}30`, borderRadius:8 }}>
                     <div style={{ width:7, height:7, borderRadius:'50%', background:ev.color, flexShrink:0 }}/>
@@ -4511,7 +4513,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                 <strong style={{ color:'#1877F2' }}>טיפ — URL קמפיין עם UTM:</strong><br/>
                 בקמפיין ב-Meta Ads Manager, הגדר Destination URL:
                 <code style={{ display:'block', marginTop:6, padding:'8px 10px', background:'rgba(0,0,0,.25)', borderRadius:6, fontFamily:'monospace', fontSize:11, color:'var(--au-brand-text)', wordBreak:'break-all', direction:'ltr' }}>
-                  https://www.afikhanahal.co.il/?utm_source=facebook&utm_medium=paid&utm_campaign=<span style={{ color:'#22C55E' }}>שם_קמפיין</span>
+                  https://www.afikhanahal.co.il/?utm_source=facebook&utm_medium=paid&utm_campaign=<span style={{ color:'#2F8A5F' }}>שם_קמפיין</span>
                 </code>
               </div>
 
@@ -4535,15 +4537,15 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                 {/* Tab bar — map tab removed (not relevant in settings) */}
                 <div style={{ display:'flex', borderBottom:`1px solid ${C.purple}22` }}>
                   {[
-                    { id:'layers', icon:'⏏',  label:'ניהול שכבות'     },
-                    { id:'bg',     icon:'🌍',  label:'ניהול מפות רקע'  },
+                    { id:'layers', icon:'layout',  label:'ניהול שכבות'     },
+                    { id:'bg',     icon:'map',  label:'ניהול מפות רקע'  },
                   ].map(t => (
                     <button key={t.id} onClick={() => setGmTab(t.id)}
                       style={{ flex:1, padding:'12px 8px', background: gmTab===t.id ? `${C.purple}22` : 'transparent',
                         border:'none', borderBottom: gmTab===t.id ? `2px solid ${C.purple}` : '2px solid transparent',
                         color: gmTab===t.id ? C.purple : `${C.cream}66`, fontWeight:700, fontSize:12,
                         cursor:'pointer', fontFamily:'inherit', display:'flex', alignItems:'center', justifyContent:'center', gap:5, transition:'all .15s' }}>
-                      <span>{t.icon}</span>{t.label}
+                      <Glyph icon={t.icon} size={15}/>{t.label}
                     </button>
                   ))}
                 </div>
@@ -4665,7 +4667,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
             [dir=rtl].undo-bar{padding:10px 18px 10px 12px}
             @keyframes undoIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
             .undo-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-            .undo-btn{border:none;background:#8490D8;color:#0D1020;border-radius:8px;padding:6px 16px;font:700 14px Rubik,sans-serif;cursor:pointer;min-height:0}
+            .undo-btn{border:none;background:#7C87D6;color:#0D1020;border-radius:8px;padding:6px 16px;font:700 14px Rubik,sans-serif;cursor:pointer;min-height:0}
             .undo-btn:hover{background:#9AA5E6}
             .undo-x{border:none;background:none;color:rgba(255,255,255,.6);cursor:pointer;font-size:13px;padding:4px;min-height:0}
             @media (max-width:900px){.undo-bar{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
@@ -4727,7 +4729,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
         @keyframes msgAlertIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
         .msg-alert-av{position:relative;flex-shrink:0;width:42px;height:42px;border-radius:50%;background:#25D366;color:#fff;font-weight:700;font-size:18px}
         .msg-alert-ini{width:42px;height:42px;display:flex;align-items:center;justify-content:center}
-        .msg-alert-wa{position:absolute;bottom:-2px;inset-inline-start:-2px;width:14px;height:14px;border-radius:50%;background:#E5484D;border:2px solid var(--au-pop);animation:msgAlertDot 1.6s ease-in-out infinite}
+        .msg-alert-wa{position:absolute;bottom:-2px;inset-inline-start:-2px;width:14px;height:14px;border-radius:50%;background:#B04A45;border:2px solid var(--au-pop);animation:msgAlertDot 1.6s ease-in-out infinite}
         @keyframes msgAlertDot{50%{transform:scale(.7)}}
         .msg-alert-body{flex:1;min-width:0}
         .msg-alert-top{display:flex;align-items:baseline;gap:6px;min-width:0;padding-inline-end:24px}
@@ -4752,9 +4754,9 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
           <div key={toast.id}
             onClick={() => { setToasts(prev => prev.filter(t => t.id !== toast.id)); if (toast.targetTab) setTab(toast.targetTab) }}
             style={{ pointerEvents:'auto', background:'#1F2C33', border:'1px solid rgba(var(--brand-rgb),.35)', borderRadius:12, padding:'12px 14px 12px 16px', boxShadow:'0 6px 24px rgba(0,0,0,.55)', cursor:toast.targetTab?'pointer':'default', fontFamily:'Rubik,sans-serif', display:'flex', gap:10, alignItems:'flex-start', animation:'toastIn .25s ease', direction:'rtl' }}>
-            <div style={{ fontSize:22, flexShrink:0, lineHeight:1 }}>{toast.icon || '🔔'}</div>
+            <div style={{ flexShrink:0, lineHeight:1, color:'var(--au-brand-text)' }}><Glyph icon={toast.icon || 'bell'} size={22}/></div>
             <div style={{ flex:1, minWidth:0 }}>
-              <div style={{ fontSize:13, fontWeight:700, color:'#E9EDEF', marginBottom:3, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{toast.title}</div>
+              <div style={{ fontSize:13, fontWeight:700, color:'#E9EDEF', marginBottom:3, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{stripLead(toast.title)}</div>
               <div style={{ fontSize:12, color:'#8696A0', lineHeight:1.45, overflow:'hidden', display:'-webkit-box', WebkitLineClamp:2, WebkitBoxOrient:'vertical' }}>{toast.body}</div>
               {toast.targetTab && <div style={{ fontSize:11, color:C.purple, marginTop:4, fontWeight:600 }}>{lang==='en'?'Click to open →':'לחץ לפתיחה ←'}</div>}
             </div>
@@ -4861,7 +4863,7 @@ function MetaWABotCard({ C, isDark }) {
           <span style={{ color:`${C.cream}55`, fontWeight:600 }}>Webhook URL</span>
           <span style={{ fontFamily:'monospace', color:C.purple, fontSize:11 }}>{WEBHOOK_URL}</span>
           <span style={{ color:`${C.cream}55`, fontWeight:600 }}>Verify Token</span>
-          <span style={{ fontFamily:'monospace', color:'#F7C948' }}>(הערך של WA_VERIFY_TOKEN ב-Vercel)</span>
+          <span style={{ fontFamily:'monospace', color:'#C9A54A' }}>(הערך של WA_VERIFY_TOKEN ב-Vercel)</span>
         </div>
       </div>
 
@@ -4884,7 +4886,7 @@ function MetaWABotCard({ C, isDark }) {
           {testing ? 'שולח...' : 'שלח הודעת בדיקה ל-0559811814'}
         </button>
         {testRes === 'ok' && <span style={{ fontSize:12, color:C.green, fontWeight:700 }}>✓ נשלח בהצלחה!</span>}
-        {testRes && testRes.startsWith('err:') && <span style={{ fontSize:12, color:'#E05252', fontWeight:700 }}>✕ {testRes.slice(4)}</span>}
+        {testRes && testRes.startsWith('err:') && <span style={{ fontSize:12, color:'#B4453F', fontWeight:700 }}>✕ {testRes.slice(4)}</span>}
       </div>
 
       {/* Setup instructions */}
@@ -4892,7 +4894,7 @@ function MetaWABotCard({ C, isDark }) {
         <strong style={{ color:C.green }}>הגדרת ה-Webhook במרכז Meta:</strong><br/>
         1. כנס ל-<strong style={{ color:'#1877F2' }}>Meta for Developers → WhatsApp → Configuration</strong><br/>
         2. הגדר Webhook URL: <span style={{ fontFamily:'monospace', color:C.purple }}>{WEBHOOK_URL}</span><br/>
-        3. הגדר Verify Token: <span style={{ fontFamily:'monospace', color:'#F7C948' }}>(הערך של WA_VERIFY_TOKEN ב-Vercel)</span><br/>
+        3. הגדר Verify Token: <span style={{ fontFamily:'monospace', color:'#C9A54A' }}>(הערך של WA_VERIFY_TOKEN ב-Vercel)</span><br/>
         4. הפעל Subscribe על: <strong>messages</strong><br/>
         5. פרוס לאויר דרך Vercel — הבוט יתחיל לענות אוטומטית ✓<br/>
         <span style={{ color:`${C.cream}44`, fontSize:11 }}>* Google Tag Manager (GTM-MZZ8QR8V) כבר מוטמע ופועל</span>
@@ -4956,10 +4958,10 @@ function MetaLeadSourcesCard({ C }) {
       </div>
 
       {/* Main connected page (read-only) */}
-      <div style={{ display:'flex', alignItems:'center', gap:12, padding:'11px 14px', background:'rgba(34,197,94,.06)', border:'1px solid rgba(34,197,94,.25)', borderRadius:10, marginBottom:14 }}>
-        <div style={{ width:9, height:9, borderRadius:'50%', background:'#22C55E', boxShadow:'0 0 8px #22C55E', flexShrink:0 }}/>
+      <div style={{ display:'flex', alignItems:'center', gap:12, padding:'11px 14px', background:'rgba(47,138,95,.06)', border:'1px solid rgba(47,138,95,.25)', borderRadius:10, marginBottom:14 }}>
+        <div style={{ width:9, height:9, borderRadius:'50%', background:'#2F8A5F', boxShadow:'0 0 8px #2F8A5F', flexShrink:0 }}/>
         <div style={{ flex:1, minWidth:0 }}>
-          <span style={{ fontSize:13, color:'#22C55E', fontWeight:700 }}>{en ? 'Main page connected' : 'דף ראשי מחובר'}</span>
+          <span style={{ fontSize:13, color:'#2F8A5F', fontWeight:700 }}>{en ? 'Main page connected' : 'דף ראשי מחובר'}</span>
           <span style={{ fontSize:12, color:`${C.cream}44`, marginRight:8 }}>— {en ? 'always synced' : 'מסונכרן תמיד'}</span>
         </div>
         <code style={{ fontSize:12, color:'#1877F2', background:'rgba(24,119,242,.1)', padding:'3px 10px', borderRadius:6, fontFamily:'monospace', border:'1px solid rgba(24,119,242,.2)' }}>
@@ -4978,7 +4980,7 @@ function MetaLeadSourcesCard({ C }) {
               </div>
               <span style={{ fontSize:12, color:`${C.cream}88`, fontWeight:600 }}>{s.enabled ? (en ? 'Active' : 'פעיל') : (en ? 'Disabled' : 'כבוי')}</span>
             </label>
-            <button onClick={() => remove(s.id)} style={{ background:'none', border:'none', color:'rgba(224,82,82,.7)', cursor:'pointer', fontSize:12, fontFamily:'inherit', display:'flex', alignItems:'center', gap:5 }}>
+            <button onClick={() => remove(s.id)} style={{ background:'none', border:'none', color:'rgba(180,69,63,.7)', cursor:'pointer', fontSize:12, fontFamily:'inherit', display:'flex', alignItems:'center', gap:5 }}>
               <FaTrash size={11}/> {en ? 'Remove' : 'הסר'}
             </button>
           </div>
@@ -4999,7 +5001,7 @@ function MetaLeadSourcesCard({ C }) {
               </label>
               <input type="text" value={s.pageId} onChange={e => update(s.id, { pageId: e.target.value })}
                 placeholder={en ? 'The page the campaigns collect leads on' : 'הדף שעליו הקמפיינים אוספים לידים'}
-                style={{ ...inp, direction:'ltr', fontFamily:'monospace', fontSize:12, borderColor: s.pageId ? `${C.purple}33` : 'rgba(247,201,72,.6)' }}/>
+                style={{ ...inp, direction:'ltr', fontFamily:'monospace', fontSize:12, borderColor: s.pageId ? `${C.purple}33` : 'rgba(201,165,74,.6)' }}/>
             </div>
           </div>
         </div>

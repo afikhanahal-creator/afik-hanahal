@@ -1,6 +1,7 @@
 // No-reply sequence timeline (spec C20): start node → delay chip → reminder card → … → end node.
 import { useState, useRef } from 'react'
-import { FaPaperPlane, FaHourglassHalf, FaEllipsisV, FaFlagCheckered, FaPlus, FaMoon, FaArrowUp, FaArrowDown, FaTrash } from 'react-icons/fa'
+import { FaFlagCheckered } from 'react-icons/fa'
+import { FaPaperPlane, FaHourglassHalf, FaEllipsisV, FaPlus, FaMoon, FaArrowUp, FaArrowDown, FaTrash } from './brandIconAdapters.jsx'
 import { T, Popover, Button, MenuButton, MenuItem, ModeSwitch } from './automationsUI.jsx'
 import { WAText } from './waFormat.jsx'
 
@@ -53,7 +54,7 @@ export default function SequenceBuilder({ steps, onChange, templates, tplName, r
               <div style={{ paddingInlineStart: 44 }}><DelayChip hours={Number(s.hours) || 24} onChange={h => set(i, { hours: h })} t={t} dir={dir}/></div>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
                 <Node tone="brand">{i + 1}</Node>
-                <div style={{ flex: 1, minWidth: 0, background: T.s1, border: `1px solid ${tpl ? T.s1Line : 'rgba(224,82,82,.45)'}`, borderRadius: 12, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ flex: 1, minWidth: 0, background: T.s1, border: `1px solid ${tpl ? T.s1Line : 'rgba(180,69,63,.45)'}`, borderRadius: 12, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <b style={{ fontSize: 13.5 }}>{t.reminder(i + 1)}</b>
                     {renderToken({ value: s.templateId, onChange: v => set(i, { templateId: v }), label: `${t.reminder(i + 1)} · ${t.tpl}` })}
@@ -99,7 +100,7 @@ function DelayChip({ hours, onChange, t, dir }) {
   return (
     <>
       <button ref={ref} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={`${t.editDelay}: ${t.delay(n, unit)}`}
-        style={{ height: 28, padding: '0 11px', borderRadius: 20, background: T.s2, border: '1px solid rgba(245,166,35,.45)', color: T.amberText, fontSize: 12, fontWeight: 700, fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer', minHeight: 0, minWidth: 0 }}>
+        style={{ height: 28, padding: '0 11px', borderRadius: 20, background: T.s2, border: '1px solid rgba(192,138,46,.45)', color: T.amberText, fontSize: 12, fontWeight: 700, fontFamily: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer', minHeight: 0, minWidth: 0 }}>
         <FaHourglassHalf size={10}/> {t.delay(n, unit)}
       </button>
       <Popover anchor={ref} open={open} onClose={() => setOpen(false)} width={260} dir={dir} label={t.editDelay}>

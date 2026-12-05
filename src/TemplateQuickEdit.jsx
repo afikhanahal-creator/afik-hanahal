@@ -150,7 +150,7 @@ export default function TemplateQuickEdit({ WA, lang = 'he', lead, tpl, initial 
             <TemplateFilesField value={files} onChange={setFiles} lang={lang} compact pal={{ text: WA.bodyText, sub: WA.subText, line: WA.border, bg: WA.inputBg, accent: WA.green }}/>
             {create && tab === 'en' && !text.en.trim() && <div style={{ fontSize: 11.5, color: WA.subText }}>{t.enHint}</div>}
             {/\[\[/.test(text[tab]) && <div style={{ fontSize: 11.5, color: WA.subText }}>{t.cond}</div>}
-            {unknown.map(x => <div key={x} style={{ fontSize: 12, color: '#B45309' }}>{t.unknown(x)}</div>)}
+            {unknown.map(x => <div key={x} style={{ fontSize: 12, color: '#8A5A12' }}>{t.unknown(x)}</div>)}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
             <div style={{ fontSize: 12, fontWeight: 600, color: WA.subText }}>{t.preview} {lead?.name || t.previewLead}</div>
@@ -169,7 +169,7 @@ export default function TemplateQuickEdit({ WA, lang = 'he', lead, tpl, initial 
           <button type="button" style={btn(false)} disabled={busy} onClick={() => persist('new')}>{busy && state.mode === 'new' ? t.saving : t.saveNew}</button></>}
           {overridden && <button type="button" style={btn(false, { border: 'none', color: WA.subText })} disabled={busy} onClick={() => persist('restore')}>{t.restore}</button>}
           <button type="button" style={btn(false, { border: 'none', color: WA.subText })} onClick={onClose}>{t.cancel}</button>
-          <span style={{ marginInlineStart: 'auto', fontSize: 12, color: state.phase === 'error' ? '#DC2626' : state.phase === 'saved' ? WA.green : WA.subText }}>
+          <span style={{ marginInlineStart: 'auto', fontSize: 12, color: state.phase === 'error' ? '#A63D37' : state.phase === 'saved' ? WA.green : WA.subText }}>
             {state.phase === 'error' ? state.msg : state.phase === 'saved' ? t.saved : create ? '' : t.everywhere}
           </span>
         </div>
