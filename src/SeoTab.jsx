@@ -63,7 +63,7 @@ const api = (path, opts = {}) => fetch(`/api/meta/${path}`, { ...opts, headers: 
 const rel = u => String(u || '').replace(ORIGIN, '') || '/'
 const when = (iso, lang) => iso ? new Date(iso).toLocaleString(lang === 'en' ? 'en-GB' : 'he-IL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' }) : ''
 const fmt = n => (n == null ? '—' : Number(n).toLocaleString('he-IL'))
-const SEV_C = { P0: '#E5484D', P1: '#F5A524', P2: 'var(--au-brand-text)', P3: 'var(--au-text3)' }
+const SEV_C = { P0: '#B04A45', P1: '#F5A524', P2: 'var(--au-brand-text)', P3: 'var(--au-text3)' }
 
 const CSS = `
 .seo{display:flex;flex-direction:column;gap:16px;color:var(--au-text);font-size:14px}
@@ -85,7 +85,7 @@ const CSS = `
 .seo td{padding:7px 8px;border-bottom:1px solid rgba(var(--ov),.06);vertical-align:top}.seo td.num{font-feature-settings:'tnum';white-space:nowrap}
 .seo .tw{overflow-x:auto}
 .seo .chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:rgba(var(--ov),.07);color:var(--au-text2);white-space:nowrap}
-.seo .chip.ok{background:rgba(34,197,94,.14);color:var(--au-green-text)}.seo .chip.bad{background:rgba(224,82,82,.12);color:var(--au-red-text)}.seo .chip.draft{background:rgba(245,165,36,.16);color:#B7791F}
+.seo .chip.ok{background:rgba(47,138,95,.14);color:var(--au-green-text)}.seo .chip.bad{background:rgba(180,69,63,.12);color:var(--au-red-text)}.seo .chip.draft{background:rgba(245,165,36,.16);color:#B7791F}
 .seo .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
 .seo .issue{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-bottom:1px solid rgba(var(--ov),.06)}
 .seo .issue summary{cursor:pointer;display:flex;gap:8px;align-items:center;list-style:none}.seo .issue summary::-webkit-details-marker{display:none}

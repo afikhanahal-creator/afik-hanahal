@@ -5,7 +5,8 @@ import { adminToken } from './adminAuth.js'
 // and the "ליד חדש" dialog that saves a lead to the server with its project. Rules: lib/projects.js; the list: src/lib/projectsStore.js.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { FolderKanban, Plus, Settings2, X, Check, Search, Archive, ArchiveRestore, Trash2, Pencil, UserPlus, ChevronDown, GitMerge } from 'lucide-react'
+import { ArchiveRestore, GitMerge } from 'lucide-react'
+import { FolderKanban, Plus, Settings2, X, Check, Search, Archive, Trash2, Pencil, UserPlus, ChevronDown } from './brandIconAdapters.jsx'
 import { projectOfLead, projectHow, projectCounts, projectSuggestions, newProject, assignPatch, autoProjects, mergeProjects, duplicateGroups, PROJECT_COLORS, NONE } from '../lib/projects.js'
 import { saveProjects, projectsLoaded, getAutoDone } from './lib/projectsStore.js'
 import { MANUAL_SOURCES } from '../lib/manual-lead.js'
@@ -54,7 +55,7 @@ const TXT = {
   },
 }
 const STAGE_ORDER = ['new', 'contacted', 'discovery', 'meeting', 'negotiating', 'won', 'lost', 'nurture', 'irrelevant']
-const STAGE_COLOR = { new: '#579BFC', contacted: '#FDAB3D', discovery: '#A25DDC', meeting: '#0EA5E9', negotiating: '#E2445C', won: '#00C875', lost: '#808080', nurture: '#66CCFF', irrelevant: '#9AA0B5' }
+const STAGE_COLOR = { new: '#579BFC', contacted: '#C9963A', discovery: '#7A5FAE', meeting: '#0EA5E9', negotiating: '#B4485A', won: '#3B8F66', lost: '#808080', nurture: '#66CCFF', irrelevant: '#9AA0B5' }
 const tOf = lang => TXT[lang === 'en' ? 'en' : 'he']
 // a project's color as CSS variables: the color, a soft fill and a line (hex + alpha, so Safari 15.4 shows them too)
 const pv = c => (c ? { '--pc': c, '--pcb': `${c}1F`, '--pcs': `${c}12`, '--pcl': `${c}66` } : undefined)
@@ -226,7 +227,7 @@ function StageBar({ byStage, total, t }) {
 }
 
 
-const STAGE_COLORS = { new: '#3B82F6', contacted: '#0891B2', discovery: '#9333EA', meeting: '#D97706', negotiating: '#DB2777', won: '#16A34A', lost: '#94A3B8', nurture: '#65A30D', irrelevant: '#CBD5E1' }
+const STAGE_COLORS = { new: '#46769F', contacted: '#0891B2', discovery: '#9333EA', meeting: '#A9741F', negotiating: '#DB2777', won: '#2B7D56', lost: '#94A3B8', nurture: '#65A30D', irrelevant: '#CBD5E1' }
 /** Every project in one list (right to left, the busiest first): search, all leads, each project with its town, leads, open
  *  and stage bar, without a project; ↑ ↓ Enter Esc */
 function ProjectsDropdown({ rect, t, lang, active, counts, total, value, onPick, onClose, onNew, onManage }) {
@@ -500,13 +501,13 @@ export function NewLeadDialog({ projects, defaultProjectId = '', defaultStage = 
 }
 
 export const LP_CSS = `
-.lp-dot{width:8px;height:8px;border-radius:50%;background:var(--pc,#3B82F6);box-shadow:0 0 0 2px var(--pcb,rgba(59,130,246,.18));flex-shrink:0;display:inline-block}
+.lp-dot{width:8px;height:8px;border-radius:50%;background:var(--pc,#46769F);box-shadow:0 0 0 2px var(--pcb,rgba(70,118,159,.18));flex-shrink:0;display:inline-block}
 .lp-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;height:24px;min-height:0;min-width:0;border:1px solid var(--au-line,rgba(20,30,80,.14));background:var(--au-pop,#fff);color:var(--au-text,#1f2937);border-radius:999px;padding:0 9px 0 8px;font:600 11.5px Rubik,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:0;line-height:1.6}
 .lp-chip bdi{overflow:hidden;text-overflow:ellipsis}
-.lp-chip:hover{border-color:var(--pc,#3B82F6);box-shadow:0 0 0 3px var(--pcs,rgba(59,130,246,.08))}
+.lp-chip:hover{border-color:var(--pc,#46769F);box-shadow:0 0 0 3px var(--pcs,rgba(70,118,159,.08))}
 .lp-chip:not(.is-empty)::after{content:'';width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-1.5px) rotate(45deg);opacity:.5;flex:none;margin-inline-start:1px}
 .lp-chip.is-empty{border:1px dashed rgba(var(--ink,20,30,80),.25);background:transparent;color:var(--au-text3,#8a90a6);font-weight:500}
-.lp-chip.is-empty:hover{color:var(--au-brand-text,#3F4EB0);border-color:var(--au-brand,#3F4EB0)}
+.lp-chip.is-empty:hover{color:var(--au-brand-text,#2F3A8F);border-color:var(--au-brand,#2F3A8F)}
 .lp-chip--md{height:32px;font-size:13px;padding:0 12px 0 10px;gap:7px;box-shadow:0 1px 2px rgba(20,30,80,.05)}.lp-chip--md .lp-dot{width:9px;height:9px}
 .lp-pop{position:fixed;z-index:5200;background:var(--au-pop,#fff);color:var(--au-text,#111);border:1px solid var(--au-line,#e5e7eb);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.18);font-family:Rubik,sans-serif;overflow:hidden}
 .lp-pop-search{display:flex;align-items:center;gap:7px;padding:9px 11px;border-bottom:1px solid var(--au-line,#e5e7eb);color:var(--au-text3,#888)}
@@ -516,15 +517,15 @@ export const LP_CSS = `
 .lp-opt:hover,.lp-opt.is-on{background:rgba(var(--ov,20,30,80),.06)}
 .lp-opt small{color:var(--au-text3,#888);font-size:11.5px}
 .lp-opt svg:last-child{margin-inline-start:auto}
-.lp-opt--new{color:var(--au-brand-text,#3F4EB0);font-weight:600}
+.lp-opt--new{color:var(--au-brand-text,#2F3A8F);font-weight:600}
 .lp-pop-hint{padding:8px 10px;font-size:12px;color:var(--au-text3,#888);line-height:1.5}
 .lp-sel{display:flex;align-items:center;gap:8px;width:100%;height:40px;padding:0 12px;border:1px solid var(--au-line,#e5e7eb);border-radius:10px;background:var(--au-input,var(--au-pop,#fff));color:var(--au-text,#111);font:500 14px Rubik,sans-serif;cursor:pointer;text-align:start;min-height:0}
-.lp-sel:hover{border-color:var(--au-brand,#3F4EB0)}
+.lp-sel:hover{border-color:var(--au-brand,#2F3A8F)}
 .lp-sel.is-empty{color:var(--au-text3,#888)}
 .lp-sel bdi{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lp-sel-x{display:inline-flex;border:none;background:none;color:var(--au-text3,#888);padding:3px;border-radius:6px;cursor:pointer;min-height:0}
 .lp-opt--none{color:var(--au-text2,#666)}
-.lp-err{margin:8px 12px;font-size:12.5px;color:#DC2626}
+.lp-err{margin:8px 12px;font-size:12.5px;color:#A63D37}
 .lp-bar{padding:8px 0 10px}
 .lp-bar-row{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
 .lp-bar-lbl{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--au-text2,#555);white-space:nowrap;margin-inline-end:4px}
@@ -541,7 +542,7 @@ export const LP_CSS = `
 .lp-dd-lbl bdi{overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .lp-dd-btn em{font-style:normal;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 7px;background:rgba(var(--ov,20,30,80),.08);color:var(--au-text2,#555)}
 .lp-bar-sep{width:1px;height:22px;background:var(--au-line,#e5e7eb);flex-shrink:0;margin:0 2px}
-.lp-bar-note{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#15803D;white-space:nowrap}
+.lp-bar-note{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#2A7A52;white-space:nowrap}
 .lp-dd{position:fixed;z-index:5200;display:flex;flex-direction:column;background:var(--au-pop,#fff);color:var(--au-text,#111);border:1px solid var(--au-line,#e5e7eb);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.2);font-family:Rubik,sans-serif;overflow:hidden}
 .lp-dd .lp-pop-search{padding:11px 13px}
 .lp-dd .lp-pop-search input{font-size:14px}
@@ -560,9 +561,9 @@ export const LP_CSS = `
 .lp-dd-n{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2;flex-shrink:0}
 .lp-dd-n b{font-size:14px}
 .lp-dd-n small{font-size:10.5px;color:var(--au-text3,#888)}
-.lp-dd-check{color:var(--au-brand-text,#3F4EB0);flex-shrink:0}
+.lp-dd-check{color:var(--au-brand-text,#2F3A8F);flex-shrink:0}
 .lp-dd-foot{display:flex;justify-content:space-between;gap:6px;padding:6px 8px;border-top:1px solid var(--au-line,#e5e7eb)}
-.lp-bar-btn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border:none;background:none;color:var(--au-brand-text,#3F4EB0);font:600 12.5px Rubik,sans-serif;cursor:pointer;white-space:nowrap;min-height:0;flex-shrink:0;border-radius:8px}
+.lp-bar-btn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border:none;background:none;color:var(--au-brand-text,#2F3A8F);font:600 12.5px Rubik,sans-serif;cursor:pointer;white-space:nowrap;min-height:0;flex-shrink:0;border-radius:8px}
 .lp-bar-btn:hover{background:rgba(var(--brand-rgb,63,78,176),.08)}
 .lp-sum{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:8px;padding:8px 12px;border-radius:12px;border:1px solid rgba(var(--ov,20,30,80),.08);background:var(--au-card,var(--au-pop,#fff));font-size:12.5px}
 .lp-sum{color:var(--au-text,#111)}
@@ -580,19 +581,19 @@ export const LP_CSS = `
 .lp-x{border:none;background:none;color:var(--au-text3,#888);cursor:pointer;padding:4px;border-radius:8px;display:inline-flex;min-height:0}
 .lp-x:hover{background:rgba(var(--ov,20,30,80),.07)}
 .lp-sub{margin:6px 0 12px;font-size:12.5px;color:var(--au-text2,#555);line-height:1.6}
-.lp-primary{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border:none;border-radius:9px;background:var(--au-brand,#3F4EB0);color:#fff;font:600 13px Rubik,sans-serif;cursor:pointer;white-space:nowrap;min-height:0}
+.lp-primary{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border:none;border-radius:9px;background:var(--au-brand,#2F3A8F);color:#fff;font:600 13px Rubik,sans-serif;cursor:pointer;white-space:nowrap;min-height:0}
 .lp-primary:disabled{opacity:.45;cursor:default}
 .lp-secondary{height:34px;padding:0 13px;border:1px solid var(--au-line,#e5e7eb);border-radius:9px;background:none;color:var(--au-text,#111);font:500 12.5px Rubik,sans-serif;cursor:pointer;white-space:nowrap;min-height:0}
 .lp-icon{width:32px;height:32px;border:1px solid var(--au-line,#e5e7eb);border-radius:8px;background:none;color:var(--au-text2,#555);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;min-height:0}
 .lp-icon:hover{color:var(--au-text,#111)}
-.lp-del:hover{color:#DC2626;border-color:rgba(220,38,38,.4)}
+.lp-del:hover{color:#A63D37;border-color:rgba(166,61,55,.4)}
 .lp-form{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:12px;border:1px solid var(--au-line,#e5e7eb);border-radius:12px;margin-bottom:12px;background:rgba(var(--ov,20,30,80),.02)}
 .lp-form--lead{border:none;padding:4px 0;background:none;margin:8px 0 0}
 .lp-form label,.lp-field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:var(--au-text2,#555)}
 .lp-form input,.lp-form select,.lp-form textarea{height:38px;box-sizing:border-box;border:1px solid var(--au-line,#e5e7eb);border-radius:9px;padding:0 11px;font:13.5px Rubik,sans-serif;background:var(--au-input,var(--au-pop,#fff));color:var(--au-text,#111);outline:none;min-height:0}
 .lp-form select{appearance:auto;-webkit-appearance:menulist}
 .lp-form textarea{height:auto;padding:8px 11px;resize:vertical;line-height:1.5}
-.lp-form input:focus,.lp-form select:focus,.lp-form textarea:focus{border-color:var(--au-brand,#3F4EB0);box-shadow:0 0 0 3px rgba(var(--brand-rgb,63,78,176),.15)}
+.lp-form input:focus,.lp-form select:focus,.lp-form textarea:focus{border-color:var(--au-brand,#2F3A8F);box-shadow:0 0 0 3px rgba(var(--brand-rgb,63,78,176),.15)}
 .lp-wide{grid-column:1/-1}
 .lp-check{flex-direction:row!important;align-items:center;gap:8px!important;font-weight:500!important;color:var(--au-text,#111)!important;cursor:pointer}
 .lp-check input{width:17px;height:17px;appearance:auto}
@@ -605,7 +606,7 @@ export const LP_CSS = `
 .lp-pchoices{display:flex;flex-wrap:wrap;gap:6px}
 .lp-sel + .lp-pchoices{margin-top:7px}
 .lp-pchoice{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border:1px solid var(--au-line,#e5e7eb);border-radius:999px;background:none;color:var(--au-text2,#555);font:500 12.5px Rubik,sans-serif;cursor:pointer;min-height:0}
-.lp-pchoice[aria-pressed=true]{border-color:var(--pc,var(--au-brand,#3F4EB0));background:var(--pcb,rgba(var(--brand-rgb,63,78,176),.12));color:var(--au-text,#111);font-weight:700}
+.lp-pchoice[aria-pressed=true]{border-color:var(--pc,var(--au-brand,#2F3A8F));background:var(--pcb,rgba(var(--brand-rgb,63,78,176),.12));color:var(--au-text,#111);font-weight:700}
 .lp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .lp-card{display:flex;flex-direction:column;gap:9px;padding:12px;border:1px solid var(--au-line,#e5e7eb);border-top:4px solid var(--pc);border-radius:12px;background:var(--au-pop,#fff)}
 .lp-card.is-archived{opacity:.6}
@@ -615,12 +616,12 @@ export const LP_CSS = `
 .lp-badge{font-size:10.5px;font-weight:700;border-radius:5px;padding:1px 6px;background:rgba(var(--ov,20,30,80),.08);color:var(--au-text2,#555)}
 .lp-aliases{display:flex;flex-wrap:wrap;gap:4px}
 .lp-aliases span{font-size:11px;border-radius:5px;padding:1px 6px;background:rgba(var(--ov,20,30,80),.06);color:var(--au-text2,#555)}
-.lp-card.is-picked{box-shadow:0 0 0 2px var(--au-brand,#3F4EB0)}
+.lp-card.is-picked{box-shadow:0 0 0 2px var(--au-brand,#2F3A8F)}
 .lp-pick{display:inline-flex;align-items:center;cursor:pointer}
-.lp-pick input{width:17px;height:17px;accent-color:var(--au-brand,#3F4EB0);cursor:pointer;margin:0;appearance:auto}
+.lp-pick input{width:17px;height:17px;accent-color:var(--au-brand,#2F3A8F);cursor:pointer;margin:0;appearance:auto}
 .lp-sm{height:30px!important;padding:0 11px!important;font-size:12.5px!important}
-.lp-done{display:flex;align-items:center;gap:7px;margin:8px 0;padding:9px 12px;border-radius:10px;background:rgba(22,163,74,.1);color:#15803D;font-size:13px;font-weight:600}
-.lp-dups{display:flex;flex-direction:column;gap:7px;margin:10px 0 4px;padding:11px 12px;border-radius:12px;border:1px solid rgba(217,119,6,.35);background:rgba(217,119,6,.07)}
+.lp-done{display:flex;align-items:center;gap:7px;margin:8px 0;padding:9px 12px;border-radius:10px;background:rgba(43,125,86,.1);color:#2A7A52;font-size:13px;font-weight:600}
+.lp-dups{display:flex;flex-direction:column;gap:7px;margin:10px 0 4px;padding:11px 12px;border-radius:12px;border:1px solid rgba(169,116,31,.35);background:rgba(169,116,31,.07)}
 .lp-dups>b{display:inline-flex;align-items:center;gap:7px;font-size:13px}
 .lp-dup{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .lp-dup-p{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--pcl);background:var(--pcb);font-size:12.5px;font-weight:600}
@@ -644,7 +645,7 @@ export const LP_CSS = `
 .lp-sugg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--au-line,#e5e7eb);font-size:12.5px}
 .lp-sugg b{margin-inline-end:4px;color:var(--au-text2,#555)}
 .lp-sugg button{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border:1px dashed var(--au-line,#ccc);border-radius:999px;background:none;color:var(--au-text,#111);font:500 12px Rubik,sans-serif;cursor:pointer;min-height:0}
-.lp-sugg button:hover{border-color:var(--au-brand,#3F4EB0);color:var(--au-brand-text,#3F4EB0)}
+.lp-sugg button:hover{border-color:var(--au-brand,#2F3A8F);color:var(--au-brand-text,#2F3A8F)}
 .lp-sugg em{font-style:normal;font-size:11px;color:var(--au-text3,#888)}
 @media (max-width:640px){.lp-bar-new,.lp-bar-manage{display:none}.lp-form{grid-template-columns:1fr}.lp-modal{padding:14px}.lp-modal>.lp-form-foot{bottom:-14px;margin:10px -14px -14px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}.lp-modal-bg{padding:10px 8px}.lp-modal{max-height:calc(100dvh - 20px)}.lp-stagebar{min-width:100%}}
 `

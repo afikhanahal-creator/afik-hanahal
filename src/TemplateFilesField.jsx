@@ -26,7 +26,7 @@ export function FileName({ name = '' }) {
 
 export default function TemplateFilesField({ value = [], onChange, lang = 'he', pal = {}, compact = false }) {
   const t = TR[lang] || TR.he
-  const P = { text: 'var(--au-text)', sub: 'var(--au-text3)', line: 'rgba(var(--ink),.14)', bg: 'rgba(var(--ov),.03)', accent: 'var(--au-brand)', danger: '#DC2626', ...pal }
+  const P = { text: 'var(--au-text)', sub: 'var(--au-text3)', line: 'rgba(var(--ink),.14)', bg: 'rgba(var(--ov),.03)', accent: 'var(--au-brand)', danger: '#A63D37', ...pal }
   const files = Array.isArray(value) ? value : []
   const [busy, setBusy] = useState(0)
   const [err, setErr] = useState('')
@@ -63,7 +63,7 @@ export default function TemplateFilesField({ value = [], onChange, lang = 'he', 
             <div role="listitem" key={f.url} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 6, border: `1px solid ${P.line}`, borderRadius: 10, background: P.bg }}>
               {kind === 'image'
                 ? <img src={imageThumb(f.url, 80)} alt="" width={36} height={36} style={{ borderRadius: 7, objectFit: 'cover', flex: 'none', display: 'block' }}/>
-                : <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: 7, flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: kind === 'pdf' ? 'rgba(229,72,77,.12)' : 'rgba(0,168,132,.12)', color: kind === 'pdf' ? '#E5484D' : '#00A884' }}><Icon name={kind === 'video' ? 'video' : 'file'} size={17}/></span>}
+                : <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: 7, flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: kind === 'pdf' ? 'rgba(176,74,69,.12)' : 'rgba(0,168,132,.12)', color: kind === 'pdf' ? '#B04A45' : '#00A884' }}><Icon name={kind === 'video' ? 'video' : 'file'} size={17}/></span>}
               <a href={f.url} target="_blank" rel="noreferrer" dir="auto" style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'block', color: P.text, fontSize: 12.5, fontWeight: 600, textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 <FileName name={f.name}/>{f.size ? <span style={{ fontWeight: 400, color: P.sub }}> · {formatSize(f.size, lang)}</span> : null}
               </a>

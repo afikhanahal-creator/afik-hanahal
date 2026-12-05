@@ -1,3 +1,4 @@
+import { BIcon, IconText } from './brandIcons.jsx'
 import { adminToken } from './adminAuth.js'
 // The chats tab's header tools for the open chat's CRM lead: the pipeline stage (the same change as dragging on the board —
 // AdminPanel's updateLeadStatus: stage log, nurture follow-up, stage automations) and "סיכום AI": Claude reads the chat
@@ -98,7 +99,7 @@ export function AiNoteButton({ lead, lang = 'he', stageLabels = {}, onUpdateLead
     </button>
     {res && pos && createPortal(
       <div ref={pop} role="dialog" aria-label={t.ai} dir={lang === 'en' ? 'ltr' : 'rtl'} style={{ ...panel(WA), top: pos.top, left: pos.left, width: 360, padding: 14, display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13, lineHeight: 1.6 }}>
-        {res.err ? <div role="alert" style={{ color: '#E05252', fontWeight: 600 }}>{res.err}</div> : <>
+        {res.err ? <div role="alert" style={{ color: '#B4453F', fontWeight: 600 }}>{res.err}</div> : <>
           <div style={{ fontSize: 12, fontWeight: 800, color: '#128C4A' }}>✓ {t.saved}</div>
           <div>{sum.summary}</div>
           {sum.nextStep && <div style={{ fontWeight: 700 }}>→ {sum.nextStep}</div>}
@@ -185,8 +186,8 @@ export function ChatNameEdit({ name = '', project = '', lead = null, phone, lang
       </button>
       {!edit && st && st !== 'saving' && (hint
         ? <button type="button" role="status" className="wa-name-warn" title={hint} onClick={() => { setVal(name); setEdit(true) }}
-            style={{ border: 'none', background: 'transparent', padding: 0, margin: 0, font: 'inherit', fontSize: 11.5, fontWeight: 600, color: '#B45309', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0, minHeight: 0, cursor: 'pointer', textDecoration: 'underline dotted' }}>⚠ {st.msg} · {t.how}</button>
-        : <span role="status" style={{ fontSize: 11.5, fontWeight: 600, color: st.ok ? '#128C4A' : '#E5484D', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{st.msg}</span>)}
+            style={{ border: 'none', background: 'transparent', padding: 0, margin: 0, font: 'inherit', fontSize: 11.5, fontWeight: 600, color: '#8A5A12', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0, minHeight: 0, cursor: 'pointer', textDecoration: 'underline dotted' }}><BIcon name="alert" size={12} style={{ display:'inline-block', verticalAlign:'-2px', marginInlineEnd:4 }}/>{st.msg} · {t.how}</button>
+        : <span role="status" style={{ fontSize: 11.5, fontWeight: 600, color: st.ok ? '#128C4A' : '#B04A45', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{st.msg}</span>)}
     </div>
     {edit && pos && createPortal(
       <div ref={pop} role="dialog" aria-label={t.edit} dir={lang === 'en' ? 'ltr' : 'rtl'} style={{ ...panel(WA), top: pos.top, left: pos.left, width: 360, padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -195,8 +196,8 @@ export function ChatNameEdit({ name = '', project = '', lead = null, phone, lang
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); save() } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setEdit(false) } }}
           style={{ width: '100%', boxSizing: 'border-box', height: 38, borderRadius: 9, border: `1px solid ${WA.green}`, background: WA.inputFieldBg || WA.panelBg, color: WA.bodyText, padding: '0 11px', font: 'inherit', fontSize: 15, fontWeight: 600, outline: 'none' }}/>
         {p && <button type="button" onClick={() => setVal(tg.next)} style={{ alignSelf: 'flex-start', border: 'none', background: 'transparent', color: WA.green, font: 'inherit', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', padding: 0, minHeight: 0 }}>{tg.has ? t.remove : t.add(p)}</button>}
-        {st && st !== 'saving' && !st.ok && <span role="alert" style={{ fontSize: 12, color: '#E5484D' }}>{st.msg}</span>}
-        {hint && <div role="note" className="wa-name-hint" style={{ fontSize: 12, color: '#B45309', lineHeight: 1.45, background: 'rgba(180,83,9,.08)', borderRadius: 8, padding: '7px 9px' }}>⚠ {t.notOnPhone}. {hint}</div>}
+        {st && st !== 'saving' && !st.ok && <span role="alert" style={{ fontSize: 12, color: '#B04A45' }}>{st.msg}</span>}
+        {hint && <div role="note" className="wa-name-hint" style={{ fontSize: 12, color: '#8A5A12', lineHeight: 1.45, background: 'rgba(138,90,18,.08)', borderRadius: 8, padding: '7px 9px' }}><BIcon name="alert" size={13} style={{ display:'inline-block', verticalAlign:'-2px', marginInlineEnd:4 }}/>{t.notOnPhone}. {hint}</div>}
         <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
           <button type="button" onClick={() => setEdit(false)} style={pill(WA)}>{t.cancel}</button>
           <button type="button" onClick={save} disabled={st === 'saving'} style={pill(WA, { background: WA.green, color: '#fff', borderColor: WA.green })}>{st === 'saving' ? t.saving : t.save}</button>

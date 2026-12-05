@@ -5,7 +5,8 @@ import { adminToken } from './adminAuth.js'
 // "save as a note". The summary is kept on the lead (crm_data.chatSummary) and says when new messages arrived since.
 import { WAText } from './waFormat.jsx'
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { FaWhatsapp, FaMagic, FaSyncAlt, FaExternalLinkAlt, FaBullseye, FaQuestionCircle, FaHandshake, FaComments, FaClock, FaStickyNote, FaCheck, FaArrowLeft, FaArrowRight, FaMicrophone, FaUser } from 'react-icons/fa'
+import { FaWhatsapp } from 'react-icons/fa'
+import { FaMagic, FaSyncAlt, FaExternalLinkAlt, FaBullseye, FaQuestionCircle, FaHandshake, FaComments, FaClock, FaStickyNote, FaCheck, FaArrowLeft, FaArrowRight, FaMicrophone, FaUser } from './brandIconAdapters.jsx'
 import { T } from './automationsUI.jsx'
 import { normalizeChat } from '../lib/chat-format.js'
 
@@ -37,7 +38,7 @@ const TR = {
     errs: { empty: 'There is no conversation to summarize yet.', no_key: 'ANTHROPIC_API_KEY is not set in Vercel.', auth: 'The Claude API key is invalid.', rate: 'Too many requests right now, try again in a minute.', other: 'The summary failed' },
   },
 }
-const TEMP_COLOR = { hot: '#EF4444', warm: '#F59E0B', cold: '#60A5FA' }
+const TEMP_COLOR = { hot: '#B9463F', warm: '#B98128', cold: '#6C93BF' }
 const dayKey = ts => new Date(ts).toDateString()
 const pad = n => String(n).padStart(2, '0')
 const localInput = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
@@ -114,17 +115,17 @@ export default function LeadChatTab({ lead, lang = 'he', stages = [], save, onUp
         <FaMagic size={12} style={{ color: T.brandText, flexShrink: 0 }}/>
         <h3 style={{ margin: 0, fontSize: 13.5, fontWeight: 800, color: T.text, whiteSpace: 'nowrap', flexShrink: 0 }}>{t.aiTitle}</h3>
         {sum && <span className={folded ? 'lc-hide-m' : undefined} style={{ flexShrink: 0, height: 22, padding: '0 9px', borderRadius: 20, background: `${TEMP_COLOR[sum.temperature]}1f`, color: TEMP_COLOR[sum.temperature], fontSize: 11.5, fontWeight: 800, display: 'inline-flex', alignItems: 'center' }}>{t.temp[sum.temperature]}</span>}
-        {sum?.lastWord === 'lead' && <span className={folded ? 'lc-hide-m' : undefined} style={{ flexShrink: 0, whiteSpace: 'nowrap', height: 22, padding: '0 9px', borderRadius: 20, background: 'rgba(239,68,68,.12)', color: '#EF4444', fontSize: 11.5, fontWeight: 800, display: 'inline-flex', alignItems: 'center' }}>{t.waiting}</span>}
+        {sum?.lastWord === 'lead' && <span className={folded ? 'lc-hide-m' : undefined} style={{ flexShrink: 0, whiteSpace: 'nowrap', height: 22, padding: '0 9px', borderRadius: 20, background: 'rgba(185,70,63,.12)', color: '#B9463F', fontSize: 11.5, fontWeight: 800, display: 'inline-flex', alignItems: 'center' }}>{t.waiting}</span>}
         {/* folded: what the card holds, in one quiet line */}
         {folded
-          ? <span style={{ flex: 1, minWidth: 0, fontSize: 12.5, color: err ? '#EF4444' : T.text2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={err || (sum ? sum.summary : t.aiSub)}>{err || (sum ? (newSince > 0 ? `${t.newSince(newSince)} · ` : '') + sum.summary : t.aiSub)}</span>
+          ? <span style={{ flex: 1, minWidth: 0, fontSize: 12.5, color: err ? '#B9463F' : T.text2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={err || (sum ? sum.summary : t.aiSub)}>{err || (sum ? (newSince > 0 ? `${t.newSince(newSince)} · ` : '') + sum.summary : t.aiSub)}</span>
           : <span style={{ flex: 1 }}/>}
         {sum && !folded && <span className="lc-hide-m" style={{ fontSize: 11.5, color: T.text3, whiteSpace: 'nowrap' }}>{t.updated(fmt(sum.at), sum.msgCount)}</span>}
         {lead.phone && (!sum || !folded || busy) && <button type="button" style={btn(!sum)} disabled={busy} onClick={summarize}>{busy ? <FaSyncAlt size={10} style={{ animation: 'lc-spin 1s linear infinite' }}/> : <FaMagic size={10}/>}{busy ? t.summarizing : sum ? t.resummarize : t.summarize}</button>}
         {compact && sum && <button type="button" style={btn(false, { flexShrink: 0 })} onClick={() => setOpen(!open)} aria-expanded={open} data-sum-toggle="">{open ? t.hideSum : t.showSum}</button>}
       </header>
       {!sum && !busy && !err && !folded && <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: T.text2 }}>{t.aiSub}</p>}
-      {err && !folded && <p role="alert" style={{ margin: 0, fontSize: 12.5, color: '#EF4444' }}>{err}</p>}
+      {err && !folded && <p role="alert" style={{ margin: 0, fontSize: 12.5, color: '#B9463F' }}>{err}</p>}
       {sum && !folded && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, opacity: busy ? .55 : 1 }}>
           {newSince > 0 && <div style={{ fontSize: 12, fontWeight: 700, color: T.brandText, background: T.brandSoft, borderRadius: 8, padding: '6px 10px', alignSelf: 'flex-start' }}>{t.newSince(newSince)}</div>}
@@ -132,8 +133,8 @@ export default function LeadChatTab({ lead, lang = 'he', stages = [], save, onUp
           {sum.leadWants && <Block icon={FaBullseye} title={t.wants}><p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: T.text }}>{sum.leadWants}</p></Block>}
           <div className="lc-grid3">
             {sum.topics?.length > 0 && <Block icon={FaComments} title={t.topics}><div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{sum.topics.map((x, i) => <span key={i} style={{ fontSize: 12, padding: '3px 9px', borderRadius: 20, background: 'rgba(var(--ov),.06)', color: T.text }}>{x}</span>)}</div></Block>}
-            {sum.agreed?.length > 0 && <Block icon={FaHandshake} title={t.agreed} color="#22C55E"><Lines items={sum.agreed} color="#22C55E"/></Block>}
-            {sum.openQuestions?.length > 0 && <Block icon={FaQuestionCircle} title={t.open} color="#F59E0B"><Lines items={sum.openQuestions} color="#F59E0B"/></Block>}
+            {sum.agreed?.length > 0 && <Block icon={FaHandshake} title={t.agreed} color="#2F8A5F"><Lines items={sum.agreed} color="#2F8A5F"/></Block>}
+            {sum.openQuestions?.length > 0 && <Block icon={FaQuestionCircle} title={t.open} color="#B98128"><Lines items={sum.openQuestions} color="#B98128"/></Block>}
           </div>
           {sum.nextStep && <div style={{ borderInlineStart: '3px solid var(--au-brand)', background: T.brandSoft, borderRadius: 8, padding: '10px 12px' }}>
             <div style={{ fontSize: 11.5, fontWeight: 800, color: T.brandText, marginBottom: 3 }}>{t.next}</div>
@@ -194,7 +195,7 @@ export default function LeadChatTab({ lead, lang = 'he', stages = [], save, onUp
           return [
             showDay && <div key={'d' + i} style={{ alignSelf: 'center', fontSize: 11, fontWeight: 700, color: T.text3, background: T.card, border: `1px solid ${T.s1Line}`, borderRadius: 20, padding: '2px 10px', margin: '6px 0' }}>{dayLabel(m.ts)}</div>,
             <div key={i} style={{ alignSelf: out ? 'flex-end' : 'flex-start', direction: lang === 'en' ? 'ltr' : 'rtl', textAlign: 'start', maxWidth: '78%', background: out ? 'rgba(37,211,102,.14)' : T.card, border: `1px solid ${out ? 'rgba(37,211,102,.25)' : T.s1Line}`, borderRadius: 12, padding: '7px 11px', fontSize: 13, lineHeight: 1.55, color: T.text, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-              <div style={{ fontSize: 10.5, fontWeight: 800, color: out ? '#1FAF55' : T.text3, marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}>{!out && <FaUser size={8}/>}{out ? t.office : (lead.name || t.lead)}</div>
+              <div style={{ fontSize: 10.5, fontWeight: 800, color: out ? '#2F8A5F' : T.text3, marginBottom: 2, display: 'flex', alignItems: 'center', gap: 4 }}>{!out && <FaUser size={8}/>}{out ? t.office : (lead.name || t.lead)}</div>
               {m.media && <div style={{ fontStyle: 'italic', color: T.text2, display: 'flex', alignItems: 'center', gap: 5 }}>{/קולית|voice/i.test(m.media) && <FaMicrophone size={10}/>}[{m.media}]</div>}
               {m.text && <div dir="auto" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}><WAText text={m.text}/></div>}
               <div style={{ fontSize: 10.5, color: T.text3, textAlign: 'end', marginTop: 2 }}>{time(m.ts)}</div>

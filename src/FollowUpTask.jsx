@@ -55,14 +55,14 @@ export const FU_CSS = `
 .fu-item{position:relative;display:flex;align-items:center;gap:11px;padding:10px 10px 10px 12px;border-radius:14px;background:var(--au-s3);border:1px solid var(--au-s3-line);transition:border-color .12s,box-shadow .12s}
 [dir=rtl] .fu-item{padding:10px 12px 10px 10px}
 .fu-item:hover{border-color:rgba(var(--brand-rgb),.35);box-shadow:0 2px 10px rgba(0,0,0,.05)}
-.fu-item.over{border-color:rgba(224,82,82,.4);background:rgba(224,82,82,.05)}
+.fu-item.over{border-color:rgba(180,69,63,.4);background:rgba(180,69,63,.05)}
 .fu-item.done{opacity:.7}
 .fu-date{flex:none;width:44px;border-radius:10px;overflow:hidden;text-align:center;background:var(--au-card-solid,var(--au-pop));border:1px solid var(--au-s3-line);line-height:1}
 .fu-date i{display:block;font-style:normal;font-size:10px;font-weight:700;padding:3px 0;background:rgba(var(--brand-rgb),.14);color:var(--au-brand-text)}
 .fu-date b{display:block;font-size:17px;font-weight:700;color:var(--au-text);padding:4px 0 1px;font-feature-settings:'tnum'}
 .fu-date small{display:block;font-size:9.5px;color:var(--au-text3);padding-bottom:4px}
-.fu-item.over .fu-date i{background:rgba(224,82,82,.16);color:var(--au-red-text)}
-.fu-item.done .fu-date i{background:rgba(34,197,94,.16);color:var(--au-green-text)}
+.fu-item.over .fu-date i{background:rgba(180,69,63,.16);color:var(--au-red-text)}
+.fu-item.done .fu-date i{background:rgba(47,138,95,.16);color:var(--au-green-text)}
 .fu-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .fu-t b{font-size:13.5px;font-weight:600;color:var(--au-text);overflow-wrap:anywhere;line-height:1.35}
 .fu-meta{font-size:11.5px;color:var(--au-text3);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -79,18 +79,18 @@ export const FU_CSS = `
 .fu-ib:hover{background:rgba(var(--ov),.08);color:var(--au-text)}
 .fu-ib:focus-visible{outline:2px solid var(--au-brand);outline-offset:1px}
 .fu-ib.ok{border:1.5px solid var(--au-s3-line);color:var(--au-text3)}
-.fu-ib.ok:hover{border-color:#22C55E;color:#16A34A;background:rgba(34,197,94,.1)}
-.fu-ib.ok[aria-checked="true"]{background:#22C55E;border-color:#22C55E;color:#fff}
+.fu-ib.ok:hover{border-color:#2F8A5F;color:#2B7D56;background:rgba(47,138,95,.1)}
+.fu-ib.ok[aria-checked="true"]{background:#2F8A5F;border-color:#2F8A5F;color:#fff}
 .fu-ib.del{opacity:0;width:30px;height:28px}
 .fu-item:hover .fu-ib.del,.fu-ib.del:focus-visible{opacity:1}
-.fu-ib.del:hover{color:var(--au-red-text);background:rgba(224,82,82,.1)}
+.fu-ib.del:hover{color:var(--au-red-text);background:rgba(180,69,63,.1)}
 @media (hover:none){.fu-ib.del{opacity:.75}}
 .fu-err{font-size:12px;color:var(--au-red-text)}
 .fu-open{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(var(--brand-rgb),.45);background:rgba(var(--brand-rgb),.08);color:var(--au-brand-text);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 .fu-open:hover{background:rgba(var(--brand-rgb),.16)}
 .fu-open .n{min-width:18px;height:18px;border-radius:9px;background:var(--au-brand);color:#fff;font-size:10.5px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
-.fu-open.over{border-color:rgba(224,82,82,.5);background:rgba(224,82,82,.1);color:var(--au-red-text)}
-.fu-open.over .n{background:#E05252}
+.fu-open.over{border-color:rgba(180,69,63,.5);background:rgba(180,69,63,.1);color:var(--au-red-text)}
+.fu-open.over .n{background:#B4453F}
 @media (max-width:640px){.fu-open.sm:not(.cb) .lbl{display:none}.fu-open.sm:not(.cb){padding:0 9px}}
 .fu-quick{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;background:rgba(37,211,102,.07);border:1px solid rgba(37,211,102,.3)}
 .fu-quick-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--au-text)}
@@ -108,7 +108,7 @@ export const FU_CSS = `
 .fu-more:hover{text-decoration:underline}
 .fu-open.cb{border-color:rgba(37,211,102,.55);background:rgba(37,211,102,.1);color:var(--au-green-text)}
 .fu-open.cb:hover{background:rgba(37,211,102,.18)}
-.fu-open.cb .n{background:#16A34A}
+.fu-open.cb .n{background:#2B7D56}
 `
 let cssIn = false
 export const ensureFuCss = () => useCss()

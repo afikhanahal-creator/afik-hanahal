@@ -4,7 +4,7 @@
 // first, each row saying when we got back to them). A row: ✓ done / not done, when, who (face, name → the lead card, phone, project,
 // stage), what to do (the task, what they look for, the last note + a note box) and actions (call, WhatsApp, done, move, delete).
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Bell, Phone, Check, StickyNote, Plus, Search, Trash2, X, MessageCircle, CalendarClock, AlertCircle, CheckCircle2, ChevronDown } from 'lucide-react'
+import { Bell, Phone, Check, StickyNote, Plus, Search, Trash2, X, MessageCircle, CalendarClock, AlertCircle, CheckCircle2, ChevronDown } from './brandIconAdapters.jsx'
 import DateTimePicker from './DateTimePicker.jsx'
 import WaFace from './WaFace.jsx'
 import { taskAgenda, updateTasks, addFollowUp, followUpPresets, defaultFollowUpText, israelParts, dueIso, taskStatus } from '../lib/follow-up.js'
@@ -428,7 +428,7 @@ const FV_BTN_CSS = `
 .fv-btn:hover{color:var(--au-text);background:rgba(var(--ov),.05)}
 .fv-btn.is-open{color:var(--au-brand-text);border-color:rgba(var(--brand-rgb),.45);background:rgba(var(--brand-rgb),.08);font-weight:600}
 .fv-btn-n{min-width:20px;height:20px;border-radius:999px;background:var(--au-brand);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
-.fv-btn-n.is-late{background:#DC2626}
+.fv-btn-n.is-late{background:#A63D37}
 `
 
 const FV_CSS = `
@@ -450,14 +450,14 @@ const FV_CSS = `
 .fv-stat b{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--au-text);line-height:1.15;letter-spacing:-.02em}
 .fv-stat span{font-size:12.5px;color:var(--au-text3)}
 .fv-stat.is-brand b{color:var(--au-brand-text)}
-.fv-stat.is-red b{color:#DC2626}
-.fv-stat.is-green b{color:#15803D}
+.fv-stat.is-red b{color:#A63D37}
+.fv-stat.is-green b{color:#2A7A52}
 .fv-stat.is-on{background:rgba(var(--brand-rgb),.07);box-shadow:inset 0 -2px 0 var(--au-brand)}
 /* next up */
 .fv-next{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-bottom:14px;padding:10px 14px;border-radius:14px;background:var(--au-pop);border:1px solid rgba(var(--brand-rgb),.28);box-shadow:0 1px 3px rgba(0,0,0,.04)}
-.fv-next.is-now{border-color:rgba(217,119,6,.5);background:rgba(217,119,6,.05)}
+.fv-next.is-now{border-color:rgba(169,116,31,.5);background:rgba(169,116,31,.05)}
 .fv-next-l{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--au-brand-text);background:rgba(var(--brand-rgb),.1);border-radius:999px;padding:3px 10px}
-.fv-next.is-now .fv-next-l{color:#B45309;background:rgba(217,119,6,.12)}
+.fv-next.is-now .fv-next-l{color:#8A5A12;background:rgba(169,116,31,.12)}
 .fv-next-name{border:none;background:none;padding:0;font:600 15px Rubik,sans-serif;color:var(--au-text);cursor:pointer;min-height:0}
 .fv-next-name:hover{color:var(--au-brand-text);text-decoration:underline}
 .fv-next-when{font-size:13px;color:var(--au-text2);font-variant-numeric:tabular-nums}
@@ -480,13 +480,13 @@ const FV_CSS = `
 .fv-sec-h p{margin:3px 0 0;font-size:12.5px;color:var(--au-text3);line-height:1.5}
 .fv-sec--open .fv-sec-ic{background:rgba(var(--brand-rgb),.1);color:var(--au-brand-text)}
 .fv-sec--open h3 em{background:rgba(var(--brand-rgb),.1);color:var(--au-brand-text)}
-.fv-sec--late{border-color:rgba(220,38,38,.28)}
-.fv-sec--late .fv-sec-h{background:rgba(220,38,38,.04)}
-.fv-sec--late .fv-sec-ic{background:rgba(220,38,38,.1);color:#DC2626}
+.fv-sec--late{border-color:rgba(166,61,55,.28)}
+.fv-sec--late .fv-sec-h{background:rgba(166,61,55,.04)}
+.fv-sec--late .fv-sec-ic{background:rgba(166,61,55,.1);color:#A63D37}
 .fv-sec--late h3{color:#B91C1C}
-.fv-sec--late h3 em{background:#DC2626;color:#fff}
-.fv-sec--done .fv-sec-ic{background:rgba(22,163,74,.1);color:#15803D}
-.fv-sec--done h3 em{background:rgba(22,163,74,.12);color:#15803D}
+.fv-sec--late h3 em{background:#A63D37;color:#fff}
+.fv-sec--done .fv-sec-ic{background:rgba(43,125,86,.1);color:#2A7A52}
+.fv-sec--done h3 em{background:rgba(43,125,86,.12);color:#2A7A52}
 .fv-sec-empty{padding:22px 18px;font-size:13px;color:var(--au-text3)}
 .fv-day{position:sticky;top:0;z-index:1;padding:7px 16px;background:rgba(var(--ov),.035);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--au-line);font-size:12px;font-weight:600;color:var(--au-text2);letter-spacing:.01em}
 .fv-list > .fv-day:not(:first-child){border-top:1px solid var(--au-line)}
@@ -494,29 +494,29 @@ const FV_CSS = `
 .fv-row{display:grid;grid-template-columns:52px 150px minmax(220px,1.1fr) minmax(240px,1.6fr) auto;align-items:center;transition:background .12s}
 .fv-list > .fv-row + .fv-row{border-top:1px solid var(--au-line)}
 .fv-row:hover{background:rgba(var(--ov),.02)}
-.fv-row.is-soon{box-shadow:inset -3px 0 0 #D97706}
-[dir=ltr] .fv-row.is-soon{box-shadow:inset 3px 0 0 #D97706}
-.fv-row.is-late{box-shadow:inset -3px 0 0 #DC2626}
-[dir=ltr] .fv-row.is-late{box-shadow:inset 3px 0 0 #DC2626}
-.fv-row.is-late .fv-c-when b{color:#DC2626}
+.fv-row.is-soon{box-shadow:inset -3px 0 0 #A9741F}
+[dir=ltr] .fv-row.is-soon{box-shadow:inset 3px 0 0 #A9741F}
+.fv-row.is-late{box-shadow:inset -3px 0 0 #A63D37}
+[dir=ltr] .fv-row.is-late{box-shadow:inset 3px 0 0 #A63D37}
+.fv-row.is-late .fv-c-when b{color:#A63D37}
 .fv-row.is-done{background:rgba(var(--ov),.012)}
 .fv-row.is-done .fv-text{color:var(--au-text2)}
-.fv-row.is-done .fv-c-when b{color:#15803D}
+.fv-row.is-done .fv-c-when b{color:#2A7A52}
 .fv-c{padding:12px 10px;min-width:0}
 .fv-c-done{display:flex;justify-content:center}
 .fv-check{width:24px!important;min-width:0!important;height:24px;box-sizing:border-box;border-radius:50%;border:2px solid rgba(var(--ink),.25);background:var(--au-pop);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;min-height:0;transition:border-color .12s,background .12s}
-.fv-check:hover{border-color:#16A34A;background:rgba(22,163,74,.08)}
-.fv-check[aria-checked=true]{background:#16A34A;border-color:#16A34A}
+.fv-check:hover{border-color:#2B7D56;background:rgba(43,125,86,.08)}
+.fv-check[aria-checked=true]{background:#2B7D56;border-color:#2B7D56}
 .fv-c-when{display:flex;flex-direction:column;line-height:1.25}
 .fv-c-when b{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .fv-c-when span{font-size:11.5px;color:var(--au-text3);white-space:nowrap}
 .fv-setfor{margin-top:3px;font-size:11px;color:var(--au-text3)}
 .fv-st{font-style:normal;display:inline-flex;align-items:center;gap:3px;margin-top:6px;align-self:flex-start;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:normal;line-height:1.5}
-.fv-st.is-late{color:#B91C1C;background:rgba(220,38,38,.1)}
-.fv-st.is-now{color:#fff;background:#D97706}
+.fv-st.is-late{color:#B91C1C;background:rgba(166,61,55,.1)}
+.fv-st.is-now{color:#fff;background:#A9741F}
 .fv-st.is-soon{color:#92400E;background:#FEF3C7}
 .fv-st.is-later{color:var(--au-text2);background:rgba(var(--ov),.07)}
-.fv-st.is-done{color:#15803D;background:rgba(22,163,74,.12)}
+.fv-st.is-done{color:#2A7A52;background:rgba(43,125,86,.12)}
 .fv-c-name{display:flex;align-items:center;gap:11px}
 .fv-ini{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
 .fv-namebox{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
@@ -532,7 +532,7 @@ const FV_CSS = `
 .fv-taskline{display:flex;align-items:flex-start;gap:7px}
 .fv-text{font-size:14px;font-weight:600;line-height:1.45;word-break:break-word}
 .fv-kind{flex-shrink:0;font-size:10.5px;font-weight:600;border-radius:5px;padding:1px 6px;background:rgba(var(--ov),.08);color:var(--au-text2);margin-top:2px}
-.fv-kind.is-wa{background:rgba(29,168,81,.12);color:#15803D}
+.fv-kind.is-wa{background:rgba(29,168,81,.12);color:#2A7A52}
 .fv-needs{font-size:12px;color:var(--au-text2);line-height:1.45}
 .fv-needs b{font-weight:600;color:var(--au-text3)}
 .fv-notecell{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
@@ -547,14 +547,14 @@ const FV_CSS = `
 .fv-save{border:none;background:var(--au-brand);color:#fff;border-radius:8px;padding:5px 12px;font:600 12px Rubik,sans-serif;cursor:pointer;min-height:0}
 .fv-save:disabled{opacity:.45;cursor:default}
 .fv-c-act{display:flex;align-items:center;gap:6px;justify-content:flex-start;padding-inline-end:14px}
-.fv-call{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:9px;background:#16A34A;color:#fff;text-decoration:none;font:600 13px Rubik,sans-serif;white-space:nowrap;min-height:0}
-.fv-call:hover{background:#15803D}
-.fv-donebtn{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:9px;border:1px solid rgba(22,163,74,.4);background:none;color:#15803D;font:600 12.5px Rubik,sans-serif;cursor:pointer;white-space:nowrap;min-height:0}
-.fv-donebtn:hover{background:rgba(22,163,74,.08)}
+.fv-call{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:9px;background:#2B7D56;color:#fff;text-decoration:none;font:600 13px Rubik,sans-serif;white-space:nowrap;min-height:0}
+.fv-call:hover{background:#2A7A52}
+.fv-donebtn{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:9px;border:1px solid rgba(43,125,86,.4);background:none;color:#2A7A52;font:600 12.5px Rubik,sans-serif;cursor:pointer;white-space:nowrap;min-height:0}
+.fv-donebtn:hover{background:rgba(43,125,86,.08)}
 .fv-wa{width:34px;height:34px;border-radius:9px;border:1px solid rgba(29,168,81,.35);background:none;color:#1DA851;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;min-height:0}
 .fv-wa:hover{background:rgba(29,168,81,.08)}
 .fv-del{width:32px;height:32px;flex-shrink:0;border-radius:8px;border:1px solid transparent;background:none;color:var(--au-text3);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;min-height:0}
-.fv-del:hover{color:#DC2626;border-color:rgba(220,38,38,.35)}
+.fv-del:hover{color:#A63D37;border-color:rgba(166,61,55,.35)}
 .fv-more{display:flex;align-items:center;gap:5px;margin:0 auto;border:none;border-top:1px solid var(--au-line);width:100%;justify-content:center;background:none;color:var(--au-text2);padding:10px 16px;font:600 12.5px Rubik,sans-serif;cursor:pointer;min-height:0}
 .fv-more:hover{background:rgba(var(--ov),.03);color:var(--au-text)}
 /* the new-task dialog */
@@ -573,7 +573,7 @@ const FV_CSS = `
 .fv-picked .fv-ghost{margin-inline-start:auto}
 .fv-remind{display:flex;align-items:center;gap:9px;margin-top:14px;border:none;background:none;padding:0;font:13px Rubik,sans-serif;color:var(--au-text);cursor:pointer;min-height:0}
 .fv-remind .fv-check{border-radius:7px}
-.fv-remind[aria-checked=true] .fv-check{background:#16A34A;border-color:#16A34A}
+.fv-remind[aria-checked=true] .fv-check{background:#2B7D56;border-color:#2B7D56}
 .fv-modal-foot{display:flex;gap:8px;margin:18px -18px -18px;padding:12px 18px 14px;position:sticky;bottom:-18px;z-index:3;background:var(--au-pop);border-top:1px solid var(--au-line)}.fv-modal-foot>button{min-height:44px}
 @container (max-width:900px){.fv-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.fv-stat--today,.fv-stat--week{display:none}}
 @container (max-width:1060px){

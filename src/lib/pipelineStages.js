@@ -1,15 +1,15 @@
 // The pipeline's stages in board order, with their default names and colors (the office can rename them — `stageLabels`).
 // Shared by the Lead Center and the chats tab's stage menu.
 export const PIPELINE = [
-  { id: 'new', he: 'ליד חדש', en: 'New Leads', color: '#0073EA' },
-  { id: 'contacted', he: 'ניצור קשר', en: 'Contacted', color: '#FDAB3D' },
-  { id: 'discovery', he: 'גילוי', en: 'Discovery', color: '#A25DDC' },
-  { id: 'meeting', he: 'נקבעה פגישה', en: 'Meeting set', color: '#4F6BED' },
-  { id: 'negotiating', he: 'במו"מ', en: 'In Negotiation', color: '#FF7575' },
-  { id: 'won', he: 'סגירה', en: 'Closed Won', color: '#00C875' },
-  { id: 'lost', he: 'ללא מענה', en: 'No Answer', color: '#7D7D7D' },
-  { id: 'irrelevant', he: 'לא רלוונטי', en: 'Not relevant', color: '#64748B' },
-  { id: 'nurture', he: 'לחזור בעוד כמה חודשים', en: 'Nurture (later)', color: '#0E9AA7' },
+  { id: 'new', he: 'ליד חדש', en: 'New Leads', color: '#3D6E99' },
+  { id: 'contacted', he: 'ניצור קשר', en: 'Contacted', color: '#B98A3E' },
+  { id: 'discovery', he: 'גילוי', en: 'Discovery', color: '#7A5FAE' },
+  { id: 'meeting', he: 'נקבעה פגישה', en: 'Meeting set', color: '#4B57AE' },
+  { id: 'negotiating', he: 'במו"מ', en: 'In Negotiation', color: '#B8693A' },
+  { id: 'won', he: 'סגירה', en: 'Closed Won', color: '#2F8A5F' },
+  { id: 'lost', he: 'ללא מענה', en: 'No Answer', color: '#8E8A80' },
+  { id: 'irrelevant', he: 'לא רלוונטי', en: 'Not relevant', color: '#5F5B54' },
+  { id: 'nurture', he: 'לחזור בעוד כמה חודשים', en: 'Nurture (later)', color: '#3E8E9C' },
 ]
 export function stageLabel(st, lang = 'he', stageLabels = {}) {
   const o = stageLabels?.[st.id] || {}

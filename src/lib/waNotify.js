@@ -108,7 +108,7 @@ function drawIcon(n) {
     try {
       const c = document.createElement('canvas'); c.width = c.height = 64
       const g = c.getContext('2d'); g.drawImage(img, 0, 0, 64, 64)
-      g.fillStyle = '#E5484D'; g.beginPath(); g.arc(44, 20, 19, 0, Math.PI * 2); g.fill()
+      g.fillStyle = '#B04A45'; g.beginPath(); g.arc(44, 20, 19, 0, Math.PI * 2); g.fill()
       g.fillStyle = '#fff'; g.font = 'bold 24px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'
       g.fillText(n > 9 ? '9+' : String(n), 44, 21)
       badgeUrl = c.toDataURL('image/png')

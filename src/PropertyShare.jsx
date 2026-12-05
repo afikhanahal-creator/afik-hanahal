@@ -2,7 +2,8 @@
 // ready-to-post texts for social media and colleagues, one-tap share buttons and a QR code for signs & print.
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { FaTimes, FaCopy, FaCheck, FaExternalLinkAlt, FaWhatsapp, FaFacebookF, FaInstagram, FaLinkedinIn, FaTelegramPlane, FaEnvelope, FaShareAlt, FaUsers, FaGoogle, FaListAlt, FaQrcode, FaDownload, FaExclamationTriangle, FaLink, FaBullhorn, FaMagic } from 'react-icons/fa'
+import { FaWhatsapp, FaFacebookF, FaInstagram, FaLinkedinIn, FaTelegramPlane, FaGoogle, FaQrcode } from 'react-icons/fa'
+import { FaTimes, FaCopy, FaCheck, FaExternalLinkAlt, FaEnvelope, FaShareAlt, FaUsers, FaListAlt, FaDownload, FaExclamationTriangle, FaLink, FaBullhorn, FaMagic } from './brandIconAdapters.jsx'
 import { T } from './automationsUI.jsx'
 import { propertyMeta, formatPrice } from '../lib/share-page.js'
 import QRCode from 'qrcode'
@@ -35,8 +36,8 @@ const CHANNELS = [
   { id: 'facebook', Icon: FaFacebookF, color: '#1877F2', utm: { utm_source: 'facebook', utm_medium: 'paid_social' } },
   { id: 'instagram', Icon: FaInstagram, color: '#E1306C', utm: { utm_source: 'instagram', utm_medium: 'paid_social' } },
   { id: 'whatsapp', Icon: FaWhatsapp, color: '#25D366', utm: { utm_source: 'whatsapp', utm_medium: 'social' } },
-  { id: 'colleagues', Icon: FaUsers, color: '#7456C2', utm: { utm_source: 'colleagues', utm_medium: 'referral' } },
-  { id: 'yad2', Icon: FaListAlt, color: '#F59E0B', utm: { utm_source: 'yad2', utm_medium: 'listing' } },
+  { id: 'colleagues', Icon: FaUsers, color: '#5B5AA8', utm: { utm_source: 'colleagues', utm_medium: 'referral' } },
+  { id: 'yad2', Icon: FaListAlt, color: '#B98128', utm: { utm_source: 'yad2', utm_medium: 'listing' } },
   { id: 'google', Icon: FaGoogle, color: '#EA4335', utm: { utm_source: 'google', utm_medium: 'cpc' } },
 ]
 const CSS = `
@@ -77,7 +78,7 @@ function CopyBtn({ text, t, primary }) {
   const [ok, setOk] = useState(false)
   return (
     <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(text); setOk(true); setTimeout(() => setOk(false), 1500) } catch {} }}
-      style={{ height: 34, padding: '0 12px', borderRadius: 9, border: primary ? 'none' : `1px solid ${T.s1Line}`, background: ok ? '#16A34A' : primary ? 'var(--au-brand)' : 'rgba(var(--ov),.04)', color: ok || primary ? '#fff' : T.text2, fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0, transition: 'background .15s' }}>
+      style={{ height: 34, padding: '0 12px', borderRadius: 9, border: primary ? 'none' : `1px solid ${T.s1Line}`, background: ok ? '#2B7D56' : primary ? 'var(--au-brand)' : 'rgba(var(--ov),.04)', color: ok || primary ? '#fff' : T.text2, fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0, transition: 'background .15s' }}>
       {ok ? <FaCheck size={10}/> : <FaCopy size={10}/>}{ok ? t.copied : t.copy}
     </button>
   )
@@ -161,7 +162,7 @@ export default function PropertyShare({ prop, onClose, lang = 'he' }) {
       <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="ps-title" className="ps-dialog"
         style={{ width: 'min(1080px,100%)', maxHeight: '100%', display: 'flex', flexDirection: 'column', background: T.s2, border: `1px solid ${T.s2Line}`, borderRadius: 18, boxShadow: T.shadow2, color: T.text, overflow: 'hidden', outline: 'none', animation: 'ps-in .2s cubic-bezier(.2,.8,.2,1) both' }}>
         <header style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 18px', borderBottom: `1px solid ${T.line}` }}>
-          <span style={{ width: 38, height: 38, borderRadius: 11, background: 'linear-gradient(135deg,var(--au-brand),var(--au-brand-deep))', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><FaBullhorn size={15}/></span>
+          <span style={{ width: 38, height: 38, borderRadius: 11, background: 'var(--au-brand)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><FaBullhorn size={15}/></span>
           <div style={{ flex: 1, minWidth: 0 }}>
             <h2 id="ps-title" style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>{t.title}</h2>
             <div style={{ fontSize: 12.5, color: T.text3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{prop.title}</div>
@@ -171,7 +172,7 @@ export default function PropertyShare({ prop, onClose, lang = 'he' }) {
 
         <div style={{ overflowY: 'auto', padding: 16, background: T.bg }}>
           {!live && (
-            <div role="alert" style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '10px 14px', borderRadius: 12, marginBottom: 14, background: 'rgba(245,158,11,.1)', border: '1px solid rgba(245,158,11,.35)', color: T.amberText, fontSize: 13, fontWeight: 600 }}>
+            <div role="alert" style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '10px 14px', borderRadius: 12, marginBottom: 14, background: 'rgba(185,129,40,.1)', border: '1px solid rgba(185,129,40,.35)', color: T.amberText, fontSize: 13, fontWeight: 600 }}>
               <FaExclamationTriangle size={13}/>{t.hidden}
             </div>
           )}

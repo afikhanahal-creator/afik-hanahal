@@ -3,6 +3,7 @@
 // toolbar (search, visibility, category, status, sort, gallery / site-order view) and the gallery — a click on a card opens
 // that property for editing (the same record, never a copy). The site-order list (PropertyManagerList in AdminPanel.jsx,
 // drag to reorder) stays one click away. Filters are kept for the session, so coming back from an edit lands where you were.
+import { BIcon, Glyph, IconText } from './brandIcons.jsx'
 import { useEffect, useMemo, useRef, useState, lazy, Suspense, createContext, useContext } from 'react'
 
 const PropertyShare = lazy(() => import('./PropertyShare.jsx'))
@@ -27,7 +28,7 @@ export const PG_CSS = `
 .pg-menu button{text-align:start;padding:9px 12px;border-radius:8px;border:none;background:transparent;color:var(--au-text);font:inherit;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:9px}
 .pg-menu button:hover{background:rgba(var(--brand-rgb),.1)}
 .pg-menu button.danger{color:var(--au-red-text)}
-.pg-menu button.danger:hover{background:rgba(224,82,82,.12)}
+.pg-menu button.danger:hover{background:rgba(180,69,63,.12)}
 .pg-menu hr{border:none;height:1px;background:var(--au-divider);margin:4px 6px}
 .pg-bar{position:sticky;top:-22px;z-index:20;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;margin-bottom:6px;background:var(--au-page,var(--au-bg))}
 .pg-search{position:relative;flex:1 1 240px;max-width:420px}
@@ -70,8 +71,8 @@ export const PG_CSS = `
 .pg-tog{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 10px 0 4px;border-radius:999px;border:1px solid var(--au-s3-line);background:transparent;color:var(--au-text2);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .pg-tog .sw{position:relative;width:28px;height:16px;border-radius:999px;background:rgba(var(--ov),.2);transition:background .15s}
 .pg-tog .sw::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
-.pg-tog.on{color:var(--au-green-text);border-color:rgba(34,197,94,.4)}
-.pg-tog.on .sw{background:#22C55E}
+.pg-tog.on{color:var(--au-green-text);border-color:rgba(47,138,95,.4)}
+.pg-tog.on .sw{background:#2F8A5F}
 .pg-tog.on .sw::after{inset-inline-start:14px}
 .pg-ico{width:30px;height:28px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--au-text2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:14px;padding:0}
 .pg-ico:hover{background:rgba(var(--ov),.07);color:var(--au-text)}
@@ -108,8 +109,8 @@ export function PropertiesHeader({ total, live, hidden, onNew, onQuickNew, onSyn
       <div>
         <h2 className="pg-title">נכסים</h2>
         <div className="pg-sub">
-          <span><span className="pg-dot" style={{ background: '#22C55E' }}/><b>{live}</b> באוויר</span>
-          <span><span className="pg-dot" style={{ background: '#F5A623' }}/><b>{hidden}</b> מוסתרים וטיוטות</span>
+          <span><span className="pg-dot" style={{ background: '#2F8A5F' }}/><b>{live}</b> באוויר</span>
+          <span><span className="pg-dot" style={{ background: '#C08A2E' }}/><b>{hidden}</b> מוסתרים וטיוטות</span>
           <span>סה״כ <b>{total}</b></span>
         </div>
       </div>
@@ -123,9 +124,9 @@ export function PropertiesHeader({ total, live, hidden, onNew, onQuickNew, onSyn
           <button type="button" className="pg-btn" aria-haspopup="menu" aria-expanded={more} onClick={() => setMore(m => !m)} disabled={syncing}>{syncing ? 'מסנכרן…' : 'עוד ▾'}</button>
           {more && (
             <div className="pg-menu" role="menu">
-              <button role="menuitem" onClick={() => { setMore(false); onRefresh() }}>↺ רענון מהשרת</button>
-              <button role="menuitem" onClick={() => { setMore(false); onSyncAll() }}>↻ סנכרון כל הנכסים לשרת</button>
-              <button role="menuitem" onClick={() => { setMore(false); onBackup() }}>⬇ גיבוי (קובץ JSON)</button>
+              <button role="menuitem" onClick={() => { setMore(false); onRefresh() }}><IconText text="↺ רענון מהשרת" size={15}/></button>
+              <button role="menuitem" onClick={() => { setMore(false); onSyncAll() }}><IconText text="↻ סנכרון כל הנכסים לשרת" size={15}/></button>
+              <button role="menuitem" onClick={() => { setMore(false); onBackup() }}><IconText text="⬇ גיבוי (קובץ JSON)" size={15}/></button>
             </div>
           )}
         </div>
@@ -215,7 +216,7 @@ export default function PropertyGallery({ list, publishedList, categories, statu
 
       {!rows.length && (
         <div className="pg-empty">
-          <div style={{ fontSize: 30 }} aria-hidden="true">🏠</div>
+          <div aria-hidden="true" style={{ display: 'flex', justifyContent: 'center', color: 'var(--au-brand-text)' }}><BIcon name="building" size={40} sw={1.3}/></div>
           <h3>{filtered ? 'לא נמצאו נכסים לסינון הזה' : 'עדיין אין נכסים'}</h3>
           <p style={{ margin: '0 0 14px', fontSize: 13 }}>{filtered ? 'נסו חיפוש אחר, או נקו את הסינון.' : 'נכס חדש נבנה באשף בכמה דקות, עם תמונות, מפה ותיאור.'}</p>
           {filtered ? <button type="button" className="pg-btn" onClick={clearFilters}>ניקוי סינון</button> : <button type="button" className="pg-btn pri" onClick={onNew}><Plus/> נכס חדש</button>}
@@ -240,14 +241,14 @@ export default function PropertyGallery({ list, publishedList, categories, statu
               <div className="pg-img">
                 {p.images?.[0]
                   ? <img src={thumbImg(p.images[0])} onError={imgFallback} alt="" loading="lazy" decoding="async"/>
-                  : <div className="pg-noimg">{c?.Icon && <c.Icon size={26}/>}<span>אין תמונה</span></div>}
+                  : <div className="pg-noimg"><BIcon name={({ land: 'land', rentals: 'home', commercial: 'building' })[p.category] || 'building'} size={30} sw={1.3}/><span>אין תמונה</span></div>}
                 <div className="pg-badges">
-                  <span className="pg-pill"><span className="d" style={{ background: live ? '#22C55E' : '#F5A623' }}/>{live ? 'באוויר' : 'מוסתר'}</span>
-                  {status !== 'בשיווק' && <span className="pg-pill" style={{ background: sObj?.color || '#E05252' }}>{status}</span>}
+                  <span className="pg-pill"><span className="d" style={{ background: live ? '#2F8A5F' : '#C08A2E' }}/>{live ? 'באוויר' : 'מוסתר'}</span>
+                  {status !== 'בשיווק' && <span className="pg-pill" style={{ background: sObj?.color || '#B4453F' }}>{status}</span>}
                   {p.exclusive && <span className="pg-pill">✦ בלעדי</span>}
                   {live && pos && <span className="pg-pill pg-pos" title="המיקום בעמוד הנכסים באתר">#{pos}</span>}
                 </div>
-                {(p.images?.length || 0) > 1 && <span className="pg-pill pg-count">📷 {p.images.length}</span>}
+                {(p.images?.length || 0) > 1 && <span className="pg-pill pg-count" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><BIcon name="camera" size={12}/>{p.images.length}</span>}
                 <button type="button" data-pg-stop className="pg-chk" aria-pressed={isSel} aria-label={isSel ? 'ביטול בחירה' : 'בחירת הנכס'} onClick={() => toggle(id)}>{isSel ? '✓' : ''}</button>
               </div>
               <div className="pg-body">
@@ -266,16 +267,16 @@ export default function PropertyGallery({ list, publishedList, categories, statu
                   <button type="button" className="pg-ico" aria-haspopup="menu" aria-expanded={menuId === id} aria-label="פעולות נוספות" title="פעולות נוספות" onClick={() => setMenuId(menuId === id ? null : id)}>⋯</button>
                   {menuId === id && (
                     <div className="pg-menu" role="menu" style={{ bottom: 'calc(100% + 6px)', top: 'auto', insetInlineEnd: 'auto', insetInlineStart: 0, minWidth: 230 }}>
-                      <button role="menuitem" onClick={() => { setMenuId(null); onEdit(p) }}>✏️ עריכה באשף</button>
-                      {onQuickEdit && <button role="menuitem" onClick={() => { setMenuId(null); onQuickEdit(p) }}>⚡ עריכה מהירה (כל השדות)</button>}
-                      <button role="menuitem" onClick={() => { setMenuId(null); window.dispatchEvent(new CustomEvent('afik:new-doc', { detail: { propertyId: p.id } })) }}>✍️ מסמך לחתימה על הנכס</button>
-                      <button role="menuitem" onClick={() => { setMenuId(null); dup(p.id) }}>📄 שכפול</button>
-                      {live && pos > 1 && <button role="menuitem" onClick={() => { setMenuId(null); onTop(p.id) }}>⤒ לראש הרשימה באתר</button>}
+                      <button role="menuitem" onClick={() => { setMenuId(null); onEdit(p) }}><IconText text="✏️ עריכה באשף" size={15}/></button>
+                      {onQuickEdit && <button role="menuitem" onClick={() => { setMenuId(null); onQuickEdit(p) }}><IconText text="⚡ עריכה מהירה (כל השדות)" size={15}/></button>}
+                      <button role="menuitem" onClick={() => { setMenuId(null); window.dispatchEvent(new CustomEvent('afik:new-doc', { detail: { propertyId: p.id } })) }}><IconText text="✍️ מסמך לחתימה על הנכס" size={15}/></button>
+                      <button role="menuitem" onClick={() => { setMenuId(null); dup(p.id) }}><IconText text="📄 שכפול" size={15}/></button>
+                      {live && pos > 1 && <button role="menuitem" onClick={() => { setMenuId(null); onTop(p.id) }}><IconText text="⤒ לראש הרשימה באתר" size={15}/></button>}
                       {statuses.filter(s => s.id !== status).map(s => <button key={s.id} role="menuitem" onClick={() => { setMenuId(null); setStatus(p.id, s.id) }}>סימון: {s.label}</button>)}
-                      <button role="menuitem" onClick={() => { setMenuId(null); window.open(`/p/${encodeURIComponent(p.id)}`, '_blank', 'noopener') }}>🔗 פתיחה באתר</button>
-                      <button role="menuitem" onClick={() => { setMenuId(null); refreshOne(p) }}>↻ רענון מהשרת</button>
+                      <button role="menuitem" onClick={() => { setMenuId(null); window.open(`/p/${encodeURIComponent(p.id)}`, '_blank', 'noopener') }}><IconText text="🔗 פתיחה באתר" size={15}/></button>
+                      <button role="menuitem" onClick={() => { setMenuId(null); refreshOne(p) }}><IconText text="↻ רענון מהשרת" size={15}/></button>
                       <hr/>
-                      <button role="menuitem" className="danger" onClick={() => { setMenuId(null); del(p.id) }}>🗑 מחיקת הנכס</button>
+                      <button role="menuitem" className="danger" onClick={() => { setMenuId(null); del(p.id) }}><IconText text="🗑 מחיקת הנכס" size={15}/></button>
                     </div>
                   )}
                 </div>

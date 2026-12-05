@@ -8,7 +8,7 @@ import { adminToken } from './adminAuth.js'
 // Everything here uses the admin tokens (T.* / var(--au-*)) and works in light / dark, RTL and on a phone.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { X, FileSignature, Plus, Search, Send, RefreshCw, Download, Link2, XCircle, Settings, Eye, Copy, Check, AlertTriangle, ChevronLeft, ChevronRight, FileText, Trash2, Upload, Clock, CheckCircle2, PenLine, Undo2, Mail, MessageCircle, FolderKanban, Cloud, Bell, Users, ExternalLink, Building2, Zap, UserRound, Star } from 'lucide-react'
+import { X, FileSignature, Plus, Search, Send, RefreshCw, Download, Link2, XCircle, Settings, Eye, Copy, Check, AlertTriangle, ChevronLeft, ChevronRight, FileText, Trash2, Upload, Clock, CheckCircle2, PenLine, Undo2, Mail, MessageCircle, FolderKanban, Cloud, Bell, Users, ExternalLink, Building2, Zap, UserRound, Star } from './brandIconAdapters.jsx'
 import { T, Button, IconButton, StatTile, FilterChip, Badge, EmptyState, Field, inputStyle, Modal, Drawer, useToasts, SectionHead } from './automationsUI.jsx'
 import { autoApi } from './AutomationsApi.jsx'
 import DocSheet, { DOC_CSS } from './DocPreview.jsx'
@@ -153,7 +153,7 @@ export const DOCS_CSS = `
 .dw-sum{background:rgba(var(--brand-rgb),.07);border:1px solid rgba(var(--brand-rgb),.2);border-radius:12px;padding:10px 14px;font-size:13px;display:grid;grid-template-columns:1fr auto;gap:4px 12px}
 .dw-sum b{font-variant-numeric:tabular-nums;direction:ltr;text-align:left}
 .dw-sum .t{grid-column:1/-1;border-top:1px solid rgba(var(--brand-rgb),.25);margin-top:4px;padding-top:6px;display:flex;justify-content:space-between;font-weight:700;font-size:14px}
-.dw-err{color:var(--au-red-text);font-size:12.5px;background:rgba(224,82,82,.08);border-radius:8px;padding:8px 10px}
+.dw-err{color:var(--au-red-text);font-size:12.5px;background:rgba(180,69,63,.08);border-radius:8px;padding:8px 10px}
 .dw-ok{color:var(--au-green-text);font-size:13px;font-weight:600}
 .dd-sec{display:flex;flex-direction:column;gap:8px}
 .dd-rows{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
@@ -259,11 +259,11 @@ select.dt-input{appearance:auto}
 html[data-admin-theme=dark] .dt-wed-bub{background:#005c4b;color:#e9edef}
 @media (max-width:760px){.dt-wed{grid-template-columns:1fr}}
 .dt-del-row{display:flex;gap:10px;align-items:center}.dt-opened{display:inline-flex;align-items:center;gap:4px;color:var(--au-green-text);white-space:nowrap;font-variant-numeric:tabular-nums}.dt-card-open{font-size:12px;color:var(--au-text3)}.dd-rem{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--au-line);border-radius:12px;background:rgba(var(--ov),.025)}.dd-rem-l{font-size:12.5px;color:var(--au-text3)}.dd-rem-grp{display:flex;flex-direction:column;gap:4px}.dd-rem-grp>span{font-size:11.5px;font-weight:600;color:var(--au-text3)}.dd-rem-foot{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:11.5px;color:var(--au-text3)}.dd-rem-send{display:flex;gap:6px;flex-wrap:wrap}@media(max-width:640px){.dd-rem-send>*{flex:1 1 140px;min-height:42px}}.dt-card-acts{display:flex;gap:8px;margin-top:4px;padding-top:8px;border-top:1px solid var(--au-line)}.dt-card-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:10px;border:1px solid var(--au-line);background:var(--au-pop);color:var(--au-text);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}.dt-card-btn:first-child{border-color:rgba(var(--brand-rgb),.35);background:rgba(var(--brand-rgb),.08);color:var(--au-brand-text)}.dt-card-btn:disabled{opacity:.6}.dt-ib-del:hover{color:var(--au-red-text)}
-.dw-legal{border:1.5px solid rgba(245,166,35,.55);background:rgba(245,166,35,.07);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.dw-legal{border:1.5px solid rgba(192,138,46,.55);background:rgba(192,138,46,.07);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .dw-legal.ok{border-color:rgba(37,211,102,.45);background:rgba(37,211,102,.06)}.dw-legal.later{border-color:rgba(var(--brand-rgb),.35);background:rgba(var(--brand-rgb),.05)}
-.dw-legal.err{border-color:var(--au-red-text);background:rgba(224,82,82,.07)}
+.dw-legal.err{border-color:var(--au-red-text);background:rgba(180,69,63,.07)}
 .dw-legal-head{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.dw-legal-head b{font-size:13.5px;font-weight:600}
-.dw-legal-pill{font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:rgba(245,166,35,.16);color:var(--au-amber-text)}
+.dw-legal-pill{font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:rgba(192,138,46,.16);color:var(--au-amber-text)}
 .dw-legal-pill.ok{background:rgba(37,211,102,.16);color:var(--au-green-text)}.dw-legal-pill.later{background:rgba(var(--brand-rgb),.12);color:var(--au-brand-text)}
 .dw-legal-mark{font-size:11.5px;font-weight:600;margin-inline-start:6px;color:var(--au-amber-text)}.dw-legal-mark.ok{color:var(--au-green-text)}.dw-legal-mark.bad{color:var(--au-red-text)}
 .dw-legal .dt-input.bad{border-color:var(--au-red-text)}
@@ -272,7 +272,7 @@ html[data-admin-theme=dark] .dt-wed-bub{background:#005c4b;color:#e9edef}
 .dw-prev{background:rgba(var(--ov),.045);overflow:hidden;padding:0;display:flex;flex-direction:column;min-height:0}
 .dw-prev-tools{display:flex;gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--au-line);background:var(--au-card);flex-wrap:wrap;flex-shrink:0}
 .dw-prev-title{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600;color:var(--au-text2)}
-.dw-prev-miss{border:1px solid rgba(245,166,35,.5);background:rgba(245,166,35,.12);color:var(--au-amber-text);border-radius:999px;padding:3px 11px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;min-height:0}
+.dw-prev-miss{border:1px solid rgba(192,138,46,.5);background:rgba(192,138,46,.12);color:var(--au-amber-text);border-radius:999px;padding:3px 11px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;min-height:0}
 .dw-prev-ok{display:inline-flex;gap:4px;align-items:center;font-size:12px;font-weight:600;color:var(--au-green-text)}
 .dw-zoom{display:inline-flex;border:1px solid var(--au-line);border-radius:999px;overflow:hidden;background:var(--au-pop)}
 .dw-zoom button{border:none;background:transparent;color:var(--au-text2);font:inherit;font-size:14px;width:30px;height:28px;cursor:pointer;min-height:0;padding:0}
@@ -282,7 +282,7 @@ html[data-admin-theme=dark] .dt-wed-bub{background:#005c4b;color:#e9edef}
 .dw-prev-size{position:relative;flex-shrink:0}
 .dw-prev-size .dw-prev-in{position:absolute;top:0;inset-inline-start:0;transform-origin:top right;box-shadow:0 1px 2px rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.10);border-radius:3px}
 html[dir=ltr] .dw-prev-size .dw-prev-in{transform-origin:top left}
-.dsh-miss{background:rgba(245,166,35,.28);color:#8a5a00;border-radius:3px;padding:0 3px;box-shadow:inset 0 -1px 0 rgba(245,166,35,.9)}
+.dsh-miss{background:rgba(192,138,46,.28);color:#8a5a00;border-radius:3px;padding:0 3px;box-shadow:inset 0 -1px 0 rgba(192,138,46,.9)}
 @media (max-width:1020px){.dw-prev-tools .dw-zoom,.dw-prev-tools .dw-prev-title,.dw-prev-tools .dw-chip{display:none}.dw-prev-tools{padding:6px 12px}
 .dw.show-prev .dw-prev-stage{padding:0;display:block}.dw-prev-size{width:auto!important;height:auto!important}.dw-prev-size .dw-prev-in{position:static;transform:none!important;width:100%!important;box-shadow:none}}
 @media (min-width:1021px){.dw-foot .dw-prev-btn{display:none}}
@@ -559,7 +559,7 @@ function WordingsLibrary({ settings, onSaved, push, kind = 'sign' }) {
           <h4>{K.groups[g]} <span>{rows.length}</span></h4>
           <div className="dt-tpls">
             {rows.map(m => <button type="button" key={m.id} className="dt-tpl dt-word" onClick={() => setEdit({ wording: m })}>
-              <div className="dt-tpl-top"><b>{m.title}</b>{m.custom ? <span className="dt-st" style={{ background: 'rgba(var(--brand-rgb),.12)', color: 'var(--au-brand-text)' }}>משלכם</span> : m.edited ? <span className="dt-st" style={{ background: 'rgba(245,166,35,.14)', color: 'var(--au-amber-text)' }}>נערך</span> : null}</div>
+              <div className="dt-tpl-top"><b>{m.title}</b>{m.custom ? <span className="dt-st" style={{ background: 'rgba(var(--brand-rgb),.12)', color: 'var(--au-brand-text)' }}>משלכם</span> : m.edited ? <span className="dt-st" style={{ background: 'rgba(192,138,46,.14)', color: 'var(--au-amber-text)' }}>נערך</span> : null}</div>
               {m.hint && <small className="dt-word-hint">{m.hint}</small>}
               <div className="dt-word-body">{renderWording(m.body, signMessageCtx(SAMPLE_DOC)).map((l, i) => <p key={i}>{l}</p>)}</div>
               <span className="dt-link" style={{ alignSelf: 'flex-start' }}>עריכה</span>
@@ -1052,7 +1052,7 @@ function DocWizard({ t, leads, properties, projects = [], templates = [], settin
     <>
       <p style={{ margin: 0, fontSize: 13, color: 'var(--au-text3)', lineHeight: 1.6 }}>{t.fieldsHint}</p>
       <div className="dw-fields">{tpl.fields.map(f => <div key={f.key} className={f.type === 'checkbox' ? 'full' : ''}><Field label={f.type === 'checkbox' ? '' : `${f.label}${f.required ? ' *' : ''}`}>{fieldInput(f, form.fields?.[f.key] ?? f.default ?? '', v => setForm(x => ({ ...x, fields: { ...(x.fields || {}), [f.key]: v } })))}</Field></div>)}</div>
-      {(() => { const empty = keys.filter(k => STANDARD_FIELDS[k] && !String(view.values[k] || '').trim() && k !== 'TERMS'); return empty.length ? <div className="dw-err" style={{ background: 'rgba(245,166,35,.12)', color: 'var(--au-amber-text)' }}>{t.missingStd} {empty.map(k => STANDARD_FIELDS[k].label).join(' · ')}</div> : null })()}
+      {(() => { const empty = keys.filter(k => STANDARD_FIELDS[k] && !String(view.values[k] || '').trim() && k !== 'TERMS'); return empty.length ? <div className="dw-err" style={{ background: 'rgba(192,138,46,.12)', color: 'var(--au-amber-text)' }}>{t.missingStd} {empty.map(k => STANDARD_FIELDS[k].label).join(' · ')}</div> : null })()}
     </>
   )
   const stepUi = [

@@ -1,3 +1,4 @@
+import { BIcon, Glyph, IconText } from './brandIcons.jsx'
 import { adminToken } from './adminAuth.js'
 // The Lead Center's conversation with one lead, in the chats tab's WhatsApp look (src/waShared.jsx): the real WhatsApp
 // history of the lead's number (POST /api/meta/chat-history, conditional, re-read every 8 s while visible) merged with the
@@ -496,8 +497,8 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
               </a>
             )}
             {m.media?.url && m.kind === 'audioMessage' && <audio src={m.media.url} controls preload="none" style={{ display: 'block', width: 240, maxWidth: '100%', height: 34, margin: '2px 0 4px' }}/>}
-            {m.media?.url && (m.kind === 'documentMessage' || m.kind === 'videoMessage') && <a href={m.media.url} target="_blank" rel="noreferrer" className="lcv-file">{m.kind === 'videoMessage' ? '🎥' : '📄'} {m.media.name || (lang === 'en' ? 'Open' : 'פתיחה')}</a>}
-            {m.location?.latitude && <a href={`https://maps.google.com/?q=${m.location.latitude},${m.location.longitude}`} target="_blank" rel="noreferrer" className="lcv-file">📍 {m.location.nameLocation || m.location.address || (lang === 'en' ? 'Location' : 'מיקום')}</a>}
+            {m.media?.url && (m.kind === 'documentMessage' || m.kind === 'videoMessage') && <a href={m.media.url} target="_blank" rel="noreferrer" className="lcv-file"><BIcon name={m.kind === 'videoMessage' ? 'film' : 'doc'} size={15} style={{ display:'inline-block', verticalAlign:'-3px', marginInlineEnd:5 }}/>{m.media.name || (lang === 'en' ? 'Open' : 'פתיחה')}</a>}
+            {m.location?.latitude && <a href={`https://maps.google.com/?q=${m.location.latitude},${m.location.longitude}`} target="_blank" rel="noreferrer" className="lcv-file"><BIcon name="pin" size={15} style={{ display:'inline-block', verticalAlign:'-3px', marginInlineEnd:5 }}/>{m.location.nameLocation || m.location.address || (lang === 'en' ? 'Location' : 'מיקום')}</a>}
             <div className={`lcv-txt${/\p{L}/u.test(m.message || '') ? '' : ' nb'}`}>{m.message ? <WAText text={m.message}/> : null}<span className={`lcv-sp${out ? ' o' : ''}`} aria-hidden="true"/></div>
             <span className="lcv-meta">
               <span>{fmtTime(m.created_at)}</span>

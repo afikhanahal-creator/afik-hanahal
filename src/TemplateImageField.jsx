@@ -12,7 +12,7 @@ const TR = {
 
 export default function TemplateImageField({ value = '', onChange, lang = 'he', pal = {}, compact = false }) {
   const t = TR[lang] || TR.he
-  const P = { text: 'var(--au-text)', sub: 'var(--au-text3)', line: 'rgba(var(--ink),.14)', bg: 'rgba(var(--ov),.03)', accent: 'var(--au-brand)', danger: '#DC2626', ...pal }
+  const P = { text: 'var(--au-text)', sub: 'var(--au-text3)', line: 'rgba(var(--ink),.14)', bg: 'rgba(var(--ov),.03)', accent: 'var(--au-brand)', danger: '#A63D37', ...pal }
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [over, setOver] = useState(false)

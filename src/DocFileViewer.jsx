@@ -6,7 +6,8 @@ import { adminToken } from './adminAuth.js'
 // שנשלח", download PDF / Word, open in a new tab. A phone without a built-in PDF viewer (Android Chrome) gets the buttons only.
 import { useEffect, useState } from 'react'
 import { Modal } from './automationsUI.jsx'
-import { Download, ExternalLink, FileText, CheckCircle2, X, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
+import { Download, ExternalLink, FileText, CheckCircle2, X } from './brandIconAdapters.jsx'
 
 const AUTH = { get Authorization() { return `Bearer ${adminToken()}` } }
 const CACHE = new Map()   // `${id}:${kind}` → { url, name } for this session, so a preview opened again doesn't download again
@@ -55,7 +56,7 @@ const CSS = `
 .dfv-stage{flex:1;min-height:0;background:rgba(var(--ov),.05);position:relative}
 .dfv-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 .dfv-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-size:14px;color:var(--au-text2);line-height:1.6}
-.dfv-msg.err{color:var(--au-red-text,#C0392B)}
+.dfv-msg.err{color:var(--au-red-text,#9E3A33)}
 .dfv-spin{animation:dfvspin 1s linear infinite}
 @keyframes dfvspin{to{transform:rotate(360deg)}}
 .dfv-dl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}

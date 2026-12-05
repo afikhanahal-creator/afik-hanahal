@@ -4,7 +4,8 @@
 // Only the Lead Center's names change — Meta keeps its own campaign names. Rules: lib/campaign-groups.js (tested).
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { Modal, Button, IconButton } from './automationsUI.jsx'
-import { Pencil, Archive, ArchiveRestore, Undo2, Filter, Merge, Search, ChevronDown, Check, X } from 'lucide-react'
+import { ArchiveRestore, Merge } from 'lucide-react'
+import { Pencil, Archive, Undo2, Filter, Search, ChevronDown, Check, X } from './brandIconAdapters.jsx'
 import { campaignGroups, invertCampaignOps, mergeSuggestion, cleanLabel } from '../lib/campaign-groups.js'
 import { useCampaignCfg, campaignOps, campaignCfgNow } from './lib/campaignNamesStore.js'
 import { shortCampaign } from './lib/leadFields.js'
@@ -54,7 +55,7 @@ const CSS = `
 .cm-raw span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cm-raw b{font-weight:600;color:var(--au-text3);font-feature-settings:"tnum"}
 .cm-raw button{border:none;background:none;color:var(--au-text3);cursor:pointer;padding:2px;min-height:0;min-width:0;display:inline-flex;border-radius:5px}
-.cm-raw button:hover{color:var(--au-red-text);background:rgba(224,82,82,.1)}
+.cm-raw button:hover{color:var(--au-red-text);background:rgba(180,69,63,.1)}
 .cm-acts{display:flex;gap:2px;align-items:center}
 .cm-edit{display:flex;flex-direction:column;gap:6px;margin-top:2px}
 .cm-edit input,.cm-merge input{height:40px;border-radius:9px;border:1px solid rgba(var(--brand-rgb),.45);background:var(--au-s1);color:var(--au-text);font:inherit;font-size:14px;padding:0 11px;outline:none;width:100%}
@@ -70,7 +71,7 @@ const CSS = `
 .cm-chip{height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--au-line);background:transparent;color:var(--au-text2);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;min-height:0;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cm-chip.on{border-color:var(--au-brand);background:rgba(var(--brand-rgb),.12);color:var(--au-brand-text)}
 .cm-note{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(var(--brand-rgb),.1);font-size:13px;font-weight:600;color:var(--au-text)}
-.cm-note.err{background:rgba(224,82,82,.12);color:var(--au-red-text)}
+.cm-note.err{background:rgba(180,69,63,.12);color:var(--au-red-text)}
 .cm-note button{margin-inline-start:auto;border:none;background:none;color:var(--au-brand-text);font:inherit;font-weight:800;cursor:pointer;min-height:0;min-width:0;padding:0}
 @media (max-width:640px){
   .cm-row{grid-template-columns:26px minmax(0,1fr);}
@@ -78,7 +79,7 @@ const CSS = `
   .cm-search input,.cm-edit input,.cm-merge input{font-size:16px}
 }`
 
-const COLORS = ['#6F7AC7', '#25D366', '#F5A623', '#60A5FA', '#E05252', '#A78BFA', '#2DD4BF', '#F472B6']
+const COLORS = ['#5C67B8', '#25D366', '#C08A2E', '#6C93BF', '#B4453F', '#A78BFA', '#2DD4BF', '#F472B6']
 const shortDate = ts => { if (!ts) return '—'; const d = new Date(ts); return `${d.getDate()}.${d.getMonth() + 1}` }
 
 export default function CampaignManager({ open, onClose, leads = [], isTest = () => false, lang = 'he', onFilter }) {

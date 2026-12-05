@@ -12,7 +12,7 @@ export const DARK = {
   panelBg:       '#111B21',
   selectedRow:   '#2A3942',
   authBadgeBg:   '#1B3B2E',
-  authBadgeTxt:  '#22C55E',
+  authBadgeTxt:  '#2F8A5F',
   green:         '#00A884',
   unread:        '#075E54',   // WhatsApp authentic dark green (unread badge)
   inputBg:       '#202C33',
@@ -28,7 +28,7 @@ export const DARK = {
   modalBg:       '#202C33',
   modalOverlay:  'rgba(0,0,0,.65)',
   hoverRow:      '#1E2D36',
-  delBtn:        'rgba(224,82,82,.18)',
+  delBtn:        'rgba(180,69,63,.18)',
 }
 
 export const LIGHT = {
@@ -54,7 +54,7 @@ export const LIGHT = {
   modalBg:       '#FFFFFF',
   modalOverlay:  'rgba(0,0,0,.45)',
   hoverRow:      '#F5F6F6',
-  delBtn:        'rgba(224,82,82,.12)',
+  delBtn:        'rgba(180,69,63,.12)',
 }
 
 // ─── Doodle backgrounds ───────────────────────────────────────────────────────
@@ -110,7 +110,7 @@ export function TickMark({ status, WA, size = 14 }) {
     )
   }
   if (status === 'failed' || status === 'noAccount') {
-    return <span style={{ fontSize: size - 1, color: '#E05252', fontWeight: 800, lineHeight: 1, flexShrink: 0 }}>!</span>
+    return <span style={{ fontSize: size - 1, color: '#B4453F', fontWeight: 800, lineHeight: 1, flexShrink: 0 }}>!</span>
   }
   // WhatsApp's own ticks (the shapes WhatsApp Web draws): one = sent, two = delivered, two blue (#53BDEB) = read
   const read = status === 'read' || status === 'played'

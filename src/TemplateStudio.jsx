@@ -1,7 +1,8 @@
 // Templates tab (spec §3.2–3.3): library grid · full-screen editor with phone preview · starters ·
 // safe delete (replacement for templates in use) · quick send to one lead · office details.
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react'
-import { FaPlus, FaSearch, FaBold, FaItalic, FaStrikethrough, FaRegSmile, FaTag, FaPaperPlane, FaEllipsisV, FaCopy, FaUndo, FaTrash, FaLink, FaCheck, FaTimes, FaInfoCircle, FaExclamationTriangle, FaChevronDown, FaChevronUp, FaBuilding } from 'react-icons/fa'
+import { FaBold, FaItalic, FaStrikethrough, FaChevronUp } from 'react-icons/fa'
+import { FaPlus, FaSearch, FaRegSmile, FaTag, FaPaperPlane, FaEllipsisV, FaCopy, FaUndo, FaTrash, FaLink, FaCheck, FaTimes, FaInfoCircle, FaExclamationTriangle, FaChevronDown, FaBuilding } from './brandIconAdapters.jsx'
 import { T, Button, IconButton, FilterChip, Badge, Card, EmptyState, Modal, Popover, MenuButton, MenuItem, ModeBadge, PhonePreview, Field, inputStyle, useConfirm } from './automationsUI.jsx'
 import { WAText, toggleMarker, EMOJI_POPULAR, recentEmoji, pushRecentEmoji } from './waFormat.jsx'
 import { CATEGORIES, VARIABLES, DEFAULT_TEMPLATES, renderTemplate, templateUsage, replaceTemplateRefs, unknownPlaceholders, intlPhone, sameProject } from '../lib/automations-shared.js'
@@ -337,7 +338,7 @@ function TemplateEditor({ t, lang, cfg, tpl, tpls = [], leads, onClose, onSave, 
   )
   // ── what the template is: its category, its property / group and its name (ideas from both, or any name) ──
   const chip = (on, color) => ({ display: 'inline-flex', alignItems: 'center', gap: 6, height: 30, padding: '0 12px', borderRadius: 999, minHeight: 0, cursor: 'pointer', fontFamily: 'inherit', fontSize: 12.5, fontWeight: on ? 800 : 600,
-    border: `1px solid ${on ? (color || 'var(--au-brand)') : T.line2}`, background: on ? `${color || '#8490D8'}24` : 'transparent', color: T.text, whiteSpace: 'nowrap' })
+    border: `1px solid ${on ? (color || 'var(--au-brand)') : T.line2}`, background: on ? `${color || '#7C87D6'}24` : 'transparent', color: T.text, whiteSpace: 'nowrap' })
   const details = (
     <section aria-label={t.details} style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: 14, borderRadius: 14, background: T.s1, border: `1px solid ${T.s1Line}` }}>
       <div role="radiogroup" aria-label={t.category} style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>

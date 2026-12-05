@@ -4,7 +4,8 @@
 // window is in the background, and the browser tab's badge. Which reminders were shown is kept in localStorage
 // (afik_task_alerts_v1) and shared by every open tab: a reminder handled in one tab leaves the others too.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { FaBell, FaPhoneAlt, FaWhatsapp, FaUser, FaCheck, FaClock } from 'react-icons/fa'
+import { FaWhatsapp } from 'react-icons/fa'
+import { FaBell, FaPhoneAlt, FaUser, FaCheck, FaClock } from './brandIconAdapters.jsx'
 import { screenReminders, lateText, defaultFollowUpText, describeDue } from '../lib/follow-up.js'
 import { notifyPrefs, playReminderSound, reminderNotify, bumpTab, desktopPermission, askDesktopPermission } from './lib/waNotify.js'
 import { leadCampaign } from './lib/leadFields.js'
@@ -166,17 +167,17 @@ export default function TaskAlerts({ leads, lang = 'he', onDone, onOpenChat, onO
       )}
       <style>{`
         .task-alerts{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;flex-direction:column;gap:10px;width:min(460px,calc(100vw - 24px));font-family:Rubik,sans-serif}
-        .task-alert{background:var(--au-pop);color:var(--au-text);border:1px solid rgba(217,119,6,.45);border-top:4px solid #D97706;border-radius:16px;padding:12px 14px 12px;box-shadow:0 18px 50px rgba(0,0,0,.28),0 0 0 4px rgba(217,119,6,.12);animation:taskAlertIn .35s cubic-bezier(.2,.9,.3,1.25)}
-        .task-alert--late{border-color:rgba(220,38,38,.45);border-top-color:#DC2626;box-shadow:0 18px 50px rgba(0,0,0,.28),0 0 0 4px rgba(220,38,38,.12)}
+        .task-alert{background:var(--au-pop);color:var(--au-text);border:1px solid rgba(169,116,31,.45);border-top:4px solid #A9741F;border-radius:16px;padding:12px 14px 12px;box-shadow:0 18px 50px rgba(0,0,0,.28),0 0 0 4px rgba(169,116,31,.12);animation:taskAlertIn .35s cubic-bezier(.2,.9,.3,1.25)}
+        .task-alert--late{border-color:rgba(166,61,55,.45);border-top-color:#A63D37;box-shadow:0 18px 50px rgba(0,0,0,.28),0 0 0 4px rgba(166,61,55,.12)}
         @keyframes taskAlertIn{from{opacity:0;transform:translateY(-18px) scale(.97)}to{opacity:1;transform:none}}
         .task-alert-top{display:flex;align-items:center;gap:8px}
-        .task-alert-bell{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#D97706;color:#fff;animation:taskBell 1.8s ease-in-out infinite;transform-origin:50% 10%}
-        .task-alert--late .task-alert-bell{background:#DC2626}
+        .task-alert-bell{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#A9741F;color:#fff;animation:taskBell 1.8s ease-in-out infinite;transform-origin:50% 10%}
+        .task-alert--late .task-alert-bell{background:#A63D37}
         @keyframes taskBell{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(16deg)}20%{transform:rotate(-14deg)}30%{transform:rotate(10deg)}40%{transform:rotate(-6deg)}}
-        .task-alert-kind{font-size:12.5px;font-weight:700;color:#B45309}
-        .task-alert--late .task-alert-kind{color:#DC2626}
-        .task-alert-late{margin-inline-start:auto;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:rgba(217,119,6,.12);color:#B45309}
-        .task-alert-late.is-late{background:rgba(220,38,38,.12);color:#DC2626}
+        .task-alert-kind{font-size:12.5px;font-weight:700;color:#8A5A12}
+        .task-alert--late .task-alert-kind{color:#A63D37}
+        .task-alert-late{margin-inline-start:auto;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:rgba(169,116,31,.12);color:#8A5A12}
+        .task-alert-late.is-late{background:rgba(166,61,55,.12);color:#A63D37}
         .task-alert-x{border:none;background:none;color:var(--au-text3);cursor:pointer;font-size:13px;line-height:1;padding:4px 2px;min-height:0}
         .task-alert-main{display:flex;gap:12px;align-items:center;margin-top:10px}
         .task-alert-ini{width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;color:var(--au-brand-text)}
@@ -192,7 +193,7 @@ export default function TaskAlerts({ leads, lang = 'he', onDone, onOpenChat, onO
         .task-alert-call{background:var(--au-brand);border-color:transparent;color:#fff;flex:1;justify-content:center;font-weight:700}
         .task-alert-call:hover{background:var(--au-brand);filter:brightness(1.08)}
         .task-alert-wa{color:#1DA851;border-color:rgba(29,168,81,.45)}
-        .task-alert-done{color:#15803D;border-color:rgba(21,128,61,.45);font-weight:700}
+        .task-alert-done{color:#2A7A52;border-color:rgba(21,128,61,.45);font-weight:700}
         .task-alert-later-wrap{position:relative}
         .task-alert-later{position:absolute;top:calc(100% + 6px);inset-inline-start:0;min-width:150px;background:var(--au-pop);border:1px solid var(--au-line);border-radius:12px;box-shadow:var(--au-shadow3);padding:5px;display:flex;flex-direction:column;z-index:2}
         .task-alert-later button{border:none;background:none;text-align:start;padding:8px 10px;border-radius:8px;font:500 13px Rubik,sans-serif;color:var(--au-text);cursor:pointer;min-height:0}

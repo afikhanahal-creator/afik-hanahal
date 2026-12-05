@@ -2,7 +2,7 @@
 // system by group, the quick actions, installing the app), the offline bar and the install prompt. Pure UI — the screens,
 // badges and actions come from AdminPanel. Bilingual (he / en), RTL, the admin theme's tokens only.
 import { useEffect, useRef, useState, useCallback } from 'react'
-import { FaThLarge, FaSearch, FaSun, FaMoon, FaGlobe, FaShareAlt, FaSignOutAlt, FaDownload, FaTimes, FaCheckCircle, FaWifi } from 'react-icons/fa'
+import { BIcon, bi } from './brandIcons.jsx'
 
 const TR = {
   he: { more: 'עוד', allScreens: 'כל המסכים', close: 'סגירה', search: 'חיפוש', light: 'מצב בהיר', dark: 'מצב כהה', site: 'לאתר', share: 'שיתוף', copied: 'הועתק',
@@ -56,7 +56,7 @@ export function OfflineBar({ lang }) {
   if (online && !back) return null
   return (
     <div role="status" aria-live="polite" className={`amn-offline${online ? ' is-back' : ''}`}>
-      {online ? <FaCheckCircle size={12} aria-hidden="true"/> : <FaWifi size={12} aria-hidden="true"/>}
+      {online ? <BIcon name="check" size={15}/> : <BIcon name="wifiOff" size={15}/>}
       <span>{online ? t.online : t.offline}</span>
     </div>
   )
@@ -71,13 +71,13 @@ export function AdminBottomNav({ tabs, tab, onTab, onMore, moreOpen, moreBadge, 
       {BOTTOM_IDS.map(id => tabs.find(x => x.id === id)).filter(Boolean).map(item => (
         <button key={item.id} type="button" className="abn-item" onClick={() => onTab(item.id)} aria-current={tab === item.id && !moreOpen ? 'page' : undefined}
           aria-label={item.badge ? `${item.label} · ${item.badge}` : item.label}>
-          <span className="abn-ico"><item.Icon size={19} aria-hidden="true"/>{!!item.badge && <span className={`abn-badge${item.id === 'chats' ? ' is-wa' : ''}`}>{item.badge > 99 ? '99+' : item.badge}</span>}</span>
+          <span className="abn-ico"><item.Icon size={21}/>{!!item.badge && <span className={`abn-badge${item.id === 'chats' ? ' is-wa' : ''}`}>{item.badge > 99 ? '99+' : item.badge}</span>}</span>
           <span className="abn-lbl">{short[item.id] || item.label}</span>
         </button>
       ))}
       <button type="button" className="abn-item" onClick={onMore} aria-haspopup="dialog" aria-expanded={moreOpen ? 'true' : 'false'}
         aria-current={(inMore || moreOpen) ? 'page' : undefined} aria-label={moreBadge ? `${t.more} · ${moreBadge}` : t.more}>
-        <span className="abn-ico"><FaThLarge size={18} aria-hidden="true"/>{!!moreBadge && <span className="abn-badge">{moreBadge > 99 ? '99+' : moreBadge}</span>}</span>
+        <span className="abn-ico"><BIcon name="grid" size={20}/>{!!moreBadge && <span className="abn-badge">{moreBadge > 99 ? '99+' : moreBadge}</span>}</span>
         <span className="abn-lbl">{t.more}</span>
       </button>
     </nav>
@@ -118,10 +118,10 @@ export function MoreSheet({ open, onClose, tabs, groups, tab, onTab, lang, isDar
   const move = e => { if (!drag.current) return; setDy(Math.max(0, e.clientY - drag.current.y)) }
   const up = () => { if (!drag.current) return; const d = dy; drag.current = null; if (d > 90) onClose(); else setDy(0) }
   const quick = [
-    { k: 'search', Icon: FaSearch, label: t.search, run: () => { onClose(); setTimeout(onSearch, 60) } },
-    { k: 'theme', Icon: isDark ? FaSun : FaMoon, label: isDark ? t.light : t.dark, run: onToggleTheme },
-    { k: 'site', Icon: FaGlobe, label: t.site, run: () => window.open('/', '_blank', 'noopener') },
-    { k: 'share', Icon: shareCopied ? FaCheckCircle : FaShareAlt, label: shareCopied ? t.copied : t.share, run: onShare, on: shareCopied },
+    { k: 'search', Icon: bi('search'), label: t.search, run: () => { onClose(); setTimeout(onSearch, 60) } },
+    { k: 'theme', Icon: isDark ? bi('sun') : bi('moon'), label: isDark ? t.light : t.dark, run: onToggleTheme },
+    { k: 'site', Icon: bi('globe'), label: t.site, run: () => window.open('/', '_blank', 'noopener') },
+    { k: 'share', Icon: shareCopied ? bi('check') : bi('share'), label: shareCopied ? t.copied : t.share, run: onShare, on: shareCopied },
   ]
   return (
     <div className="amn-root" role="presentation">
@@ -131,20 +131,20 @@ export function MoreSheet({ open, onClose, tabs, groups, tab, onTab, lang, isDar
           <span className="amn-handle" aria-hidden="true"/>
           <div className="amn-head">
             <h2 id="amn-title">{t.allScreens}</h2>
-            <button type="button" className="amn-x" onClick={onClose} aria-label={t.close}><FaTimes size={14} aria-hidden="true"/></button>
+            <button type="button" className="amn-x" onClick={onClose} aria-label={t.close}><BIcon name="x" size={17}/></button>
           </div>
         </div>
         <div className="amn-body">
           <div className="amn-quick" role="group" aria-label={t.quick}>
             {quick.map(q => (
               <button key={q.k} type="button" className={`amn-q${q.on ? ' is-on' : ''}`} onClick={q.run}>
-                <q.Icon size={16} aria-hidden="true"/><span>{q.label}</span>
+                <q.Icon size={20}/><span>{q.label}</span>
               </button>
             ))}
           </div>
           {(inst.canInstall || inst.ios) && (
             <div className="amn-install">
-              <span className="amn-install-ico" aria-hidden="true"><FaDownload size={14}/></span>
+              <span className="amn-install-ico" aria-hidden="true"><BIcon name="download" size={18}/></span>
               <div className="amn-install-txt">
                 <b>{inst.ios ? t.iosTitle : t.install}</b>
                 <span>{inst.ios && iosHelp ? t.iosSteps : t.installHint}</span>
@@ -166,7 +166,7 @@ export function MoreSheet({ open, onClose, tabs, groups, tab, onTab, lang, isDar
                     return (
                       <button key={item.id} type="button" className={`amn-tile${active ? ' is-active' : ''}`} aria-current={active ? 'page' : undefined} onClick={() => go(item.id)}
                         aria-label={[item.label, item.badge ? String(item.badge) : '', item.waiting ? `${item.waiting} ${t.waiting}` : ''].filter(Boolean).join(' · ')}>
-                        <span className={`amn-tile-ico${item.live ? ' is-live' : ''}`}><item.Icon size={18} aria-hidden="true"/>
+                        <span className={`amn-tile-ico${item.live ? ' is-live' : ''}`}><item.Icon size={22}/>
                           {!!item.badge && <span className={`amn-badge${item.id === 'chats' ? ' is-wa' : item.live ? ' is-live' : ''}`}>{item.badge > 99 ? '99+' : item.badge}</span>}
                         </span>
                         <span className="amn-tile-lbl">{item.label}</span>
@@ -177,7 +177,7 @@ export function MoreSheet({ open, onClose, tabs, groups, tab, onTab, lang, isDar
               </section>
             )
           })}
-          <button type="button" className="amn-logout" onClick={() => { onClose(); onLogout() }}><FaSignOutAlt size={14} aria-hidden="true"/>{t.logout}</button>
+          <button type="button" className="amn-logout" onClick={() => { onClose(); onLogout() }}><BIcon name="logout" size={17}/>{t.logout}</button>
           {inst.installed && <div className="amn-foot">{t.installed}</div>}
         </div>
       </div>
@@ -206,30 +206,32 @@ html[dir="ltr"] .amn-root { direction: ltr; }
 .amn-q { min-height: 62px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: 14px;
   border: 1px solid var(--au-line, rgba(var(--ov), .1)); background: rgba(var(--ov), .025); color: var(--au-text); font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; padding: 6px 4px; }
 .amn-q svg { color: var(--au-brand-text); }
+.amn-q { background: var(--au-card-solid, transparent); }
 .amn-q span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.amn-q.is-on, .amn-q.is-on svg { color: #16A34A; border-color: rgba(34,197,94,.4); }
+.amn-q.is-on, .amn-q.is-on svg { color: var(--au-green-text); border-color: rgba(47,138,95,.4); }
 .amn-install { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: rgba(var(--brand-rgb), .08); border: 1px solid rgba(var(--brand-rgb), .2); margin-bottom: 14px; }
 .amn-install-ico { width: 36px; height: 36px; border-radius: 10px; background: var(--au-brand); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .amn-install-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; color: rgba(var(--ink), .7); line-height: 1.45; }
 .amn-install-txt b { font-size: 14px; color: var(--au-text); font-weight: 700; }
 .amn-install-btn { min-height: 40px; padding: 0 14px; border-radius: 10px; border: none; background: var(--au-brand); color: #fff; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0; white-space: nowrap; }
 .amn-group { margin-bottom: 14px; }
-.amn-group h3 { margin: 0 2px 8px; font-size: 12px; font-weight: 700; color: rgba(var(--ink), .5); letter-spacing: .02em; }
+.amn-group h3 { margin: 0 2px 8px; font-size: 12px; font-weight: 700; color: var(--au-accent); letter-spacing: .04em; }
 .amn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 @media (min-width: 420px) { .amn-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .amn-tile { min-height: 84px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px; padding: 10px 4px 8px;
   border-radius: 14px; border: 1px solid transparent; background: transparent; color: var(--au-text); font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .amn-tile:active { background: rgba(var(--ov), .06); }
-.amn-tile.is-active { background: rgba(var(--brand-rgb), .1); border-color: rgba(var(--brand-rgb), .28); }
-.amn-tile-ico { position: relative; width: 46px; height: 46px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center;
-  background: rgba(var(--brand-rgb), .1); color: var(--au-brand-text); flex-shrink: 0; }
-.amn-tile-ico.is-live { background: rgba(34,197,94,.12); color: #16A34A; }
+.amn-tile.is-active { background: rgba(var(--brand-rgb), .07); border-color: rgba(var(--brand-rgb), .22); }
+.amn-tile.is-active .amn-tile-ico { background: var(--au-brand); border-color: var(--au-brand); color: #fff; }
+.amn-tile-ico { position: relative; width: 48px; height: 48px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--au-card-solid, transparent); border: 1px solid var(--au-line2); color: var(--au-brand-text); flex-shrink: 0; }
+.amn-tile-ico.is-live { color: var(--au-green-text); }
 .amn-tile-lbl { font-size: 12.5px; font-weight: 600; line-height: 1.25; text-align: center; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
 .amn-badge { position: absolute; top: -5px; inset-inline-end: -6px; min-width: 19px; height: 19px; padding: 0 5px; box-sizing: border-box; border-radius: 10px;
-  background: #E05252; color: #fff; font-size: 10.5px; font-weight: 700; line-height: 19px; text-align: center; box-shadow: 0 0 0 2px var(--au-pop, #fff); font-variant-numeric: tabular-nums; }
-.amn-badge.is-wa { background: #00A884; } .amn-badge.is-live { background: #16A34A; }
-.amn-logout { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; border: 1px solid rgba(224,82,82,.25);
-  background: rgba(224,82,82,.06); color: var(--au-red-text, #C03B3B); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 4px; }
+  background: #B4453F; color: #fff; font-size: 10.5px; font-weight: 700; line-height: 19px; text-align: center; box-shadow: 0 0 0 2px var(--au-pop, #fff); font-variant-numeric: tabular-nums; }
+.amn-badge.is-wa, .amn-badge.is-live { background: #2F8A5F; }
+.amn-logout { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; border: 1px solid rgba(180,69,63,.25);
+  background: rgba(180,69,63,.05); color: var(--au-red-text, #9E3A33); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 4px; }
 .amn-foot { text-align: center; font-size: 11.5px; color: rgba(var(--ink), .45); margin-top: 10px; }
 .amn-q:focus-visible, .amn-tile:focus-visible, .amn-x:focus-visible, .amn-logout:focus-visible, .amn-install-btn:focus-visible { outline: 2px solid var(--au-brand); outline-offset: 2px; }
 @keyframes amn-up { from { transform: translateY(100%) } to { transform: none } }
@@ -239,15 +241,15 @@ html[dir="ltr"] .amn-root { direction: ltr; }
 
 /* ── offline / back online ── */
 .amn-offline { display: flex; align-items: center; gap: 8px; margin: 10px 28px 0; padding: 8px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600; line-height: 1.45;
-  background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.35); color: var(--au-amber-text, #92400E); flex-shrink: 0; direction: rtl; }
+  background: rgba(192,138,46,.1); border: 1px solid rgba(192,138,46,.32); color: var(--au-amber-text, #8A5A12); flex-shrink: 0; direction: rtl; }
 html[dir="ltr"] .amn-offline { direction: ltr; }
-.amn-offline.is-back { background: rgba(34,197,94,.1); border-color: rgba(34,197,94,.3); color: #15803D; }
+.amn-offline.is-back { background: rgba(47,138,95,.1); border-color: rgba(47,138,95,.3); color: var(--au-green-text); }
 @media (max-width: 900px) { .amn-offline { margin: 8px 10px 0; font-size: 12px; } }
 
 /* ── the phone's top bar: the screen's name and search; everything else lives in "עוד" ── */
 .amt-title { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
 .amt-title b { font-size: 15px; font-weight: 700; color: var(--au-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.amt-logo { width: 30px; height: 30px; border-radius: 9px; display: none; align-items: center; justify-content: center; background: rgba(var(--brand-rgb), .1); flex-shrink: 0; }
+.amt-logo { width: 30px; height: 30px; border-radius: 9px; display: none; align-items: center; justify-content: center; background: var(--au-brand); flex-shrink: 0; }
 .amt-logo img { height: 16px; }
 .amt-btn { width: 40px; height: 40px; min-height: 0; min-width: 0; border-radius: 12px; border: none; background: rgba(var(--ov), .06); color: rgba(var(--ink), .75);
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }

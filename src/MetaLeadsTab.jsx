@@ -1,3 +1,4 @@
+import { BIcon, Glyph, IconText, BrandEmpty } from './brandIcons.jsx'
 import { adminToken } from './adminAuth.js'
 // MetaLeadsTab.jsx — Meta Lead Ads Lead Center (admin "מרכז לידים")
 // The list of leads (grouped by day, filters), and for the open lead: the WhatsApp conversation in the chats tab's look
@@ -93,7 +94,7 @@ const TR = {
     stageLbl: 'שלב בפייפליין', stageTip: 'העברת הליד לשלב אחר בפייפליין של ה-CRM', stageNoCrm: 'ייכנס ל-CRM בבחירת שלב', stageMoving: 'מעביר…', stageFail: 'העברת השלב נכשלה',
     renameTip: 'לחצו לעריכת השם', renameLbl: 'שם הליד', addProject: p => `+ הוספת הפרויקט: ${p}`, removeProject: 'הסרת שם הפרויקט', nameSave: 'שמירה', nameCancel: 'ביטול', nameFail: 'שמירת השם נכשלה', nameHint: 'השם מתעדכן כאן, ב-CRM ובצ׳אטים',
     sendBtn: 'שלח', sendFailed: 'השליחה נכשלה', testLead: 'ליד בדיקה', showTest: 'הצג לידי בדיקה', hideTestL: 'הסתר לידי בדיקה',
-    overview: 'סקירה', needAttention: 'ממתינים לטיפול', needAttentionDesc: 'לידים מ-14 הימים האחרונים שעדיין לא טופלו', allHandled: 'כל הלידים האחרונים טופלו 🎉',
+    overview: 'סקירה', needAttention: 'ממתינים לטיפול', needAttentionDesc: 'לידים מ-14 הימים האחרונים שעדיין לא טופלו', allHandled: 'כל הלידים האחרונים טופלו',
     byCampaign: 'לידים לפי קמפיין · 30 יום', noRecent: 'אין לידים ב-30 הימים האחרונים', health: 'מצב החיבור',
     hToken: 'חיבור לפייסבוק (טוקן)', hPage: 'העמוד רשום לקבלת לידים', hWebhook: 'עדכון מיידי מפייסבוק (Webhook)', hWa: 'WhatsApp של המשרד', hWelcome: 'הודעת פתיחה אוטומטית',
     never: 'עוד לא התקבל', welcomeTpl: 'הנוסח נערך בטאב אוטומציות ← תבניות',
@@ -165,7 +166,7 @@ const TR = {
     stageLbl: 'Pipeline stage', stageTip: 'Move the lead to another stage of the CRM pipeline', stageNoCrm: 'Added to the CRM when you pick a stage', stageMoving: 'Moving…', stageFail: 'Could not move the stage',
     renameTip: 'Click to edit the name', renameLbl: 'Lead name', addProject: p => `+ Add the project: ${p}`, removeProject: 'Remove the project name', nameSave: 'Save', nameCancel: 'Cancel', nameFail: 'Could not save the name', nameHint: 'Updates here, in the CRM and in the chats',
     sendBtn: 'Send', sendFailed: 'Sending failed', testLead: 'Test lead', showTest: 'Show test leads', hideTestL: 'Hide test leads',
-    overview: 'Overview', needAttention: 'Needs attention', needAttentionDesc: 'Leads from the last 14 days not handled yet', allHandled: 'All recent leads are handled 🎉',
+    overview: 'Overview', needAttention: 'Needs attention', needAttentionDesc: 'Leads from the last 14 days not handled yet', allHandled: 'All recent leads are handled',
     byCampaign: 'Leads by campaign · 30 days', noRecent: 'No leads in the last 30 days', health: 'Connection status',
     hToken: 'Facebook connection (token)', hPage: 'Page subscribed to leads', hWebhook: 'Instant updates from Facebook (webhook)', hWa: 'Office WhatsApp', hWelcome: 'Automatic welcome message',
     never: 'Not received yet', welcomeTpl: 'Edit the text in Automations → Templates',
@@ -180,14 +181,14 @@ const TR = {
 
 // ── Status config ─────────────────────────────────────────────────────────────
 const STATUS_CONFIG = {
-  new:          { color: '#8490D8', bg: 'rgba(var(--brand-rgb),.18)', label: { he: 'חדש',        en: 'New' } },
-  contacted:    { color: '#F97316', bg: 'rgba(249,115, 22,.18)', label: { he: 'נוצר קשר',   en: 'Contacted' } },
-  scheduled:    { color: '#22C55E', bg: 'rgba( 34,197, 94,.18)', label: { he: 'נקבעה שיחה', en: 'Scheduled' } },
+  new:          { color: '#7C87D6', bg: 'rgba(var(--brand-rgb),.18)', label: { he: 'חדש',        en: 'New' } },
+  contacted:    { color: '#B8693A', bg: 'rgba(184,105,58,.18)', label: { he: 'נוצר קשר',   en: 'Contacted' } },
+  scheduled:    { color: '#2F8A5F', bg: 'rgba(47,138,95,.18)', label: { he: 'נקבעה שיחה', en: 'Scheduled' } },
   closed:       { color: '#6B7280', bg: 'rgba(107,114,128,.18)', label: { he: 'סגור',        en: 'Closed' } },
   saved_to_crm: { color: '#22D3EE', bg: 'rgba(34,211,238,.18)',  label: { he: 'נשמר ב-CRM', en: 'Saved to CRM' } },
 }
 
-const CAMPAIGN_COLORS = ['#8490D8','#E05252','#3BAF7E','#E08C3A','#3A8FC7','#C2497E','#F59E0B']
+const CAMPAIGN_COLORS = ['#7C87D6','#B4453F','#3BAF7E','#E08C3A','#3A8FC7','#C2497E','#B98128']
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function timeAgo(dateStr, lang) {
@@ -203,7 +204,7 @@ function timeAgo(dateStr, lang) {
 
 
 function avatarColors(name) {
-  const palette = ['#8490D8','#D9626E','#3BAF7E','#E08C3A','#3A8FC7','#C2497E','#5C8AE0','#22C55E']
+  const palette = ['#7C87D6','#D9626E','#3BAF7E','#E08C3A','#3A8FC7','#C2497E','#5C8AE0','#2F8A5F']
   return palette[(name?.charCodeAt(0) || 65) % palette.length]
 }
 
@@ -340,7 +341,7 @@ function loadLayout() {
 
 // The CRM pipeline stages (= GROUPS in LeadsBoard.jsx / STAGES in lib/automations-shared.js); the office's renamed
 // stage names arrive as the stageLabels prop
-const HISTORY_ICON = { inquiry: '📝', booking: '📅', stage: '➜', note: '🗒', auto: '💬' }
+const HISTORY_ICON = { inquiry: 'form', booking: 'calendar', stage: 'arrowLeft', note: 'note', auto: 'chat' }
 
 
 const PATCH = (body) => fetch('/api/meta/leads', { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken()}` }, body: JSON.stringify(body) })
@@ -842,7 +843,7 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
     </button>
   )
   const crmButton = selectedLead && (
-    <button className="lc-btn" onClick={handleSaveToCRM} style={{ color: selectedLead.status === 'saved_to_crm' ? '#0E9AA7' : CREAM }}>{selectedLead.status === 'saved_to_crm' ? (lang === 'en' ? '✓ In CRM · Undo' : '✓ ב-CRM · בטל') : savedToCRM ? t.savedToCRM : t.saveToCRM}</button>
+    <button className="lc-btn" onClick={handleSaveToCRM} style={{ color: selectedLead.status === 'saved_to_crm' ? '#3E8E9C' : CREAM }}>{selectedLead.status === 'saved_to_crm' ? (lang === 'en' ? '✓ In CRM · Undo' : '✓ ב-CRM · בטל') : savedToCRM ? t.savedToCRM : t.saveToCRM}</button>
   )
 
   const listItems = []
@@ -853,8 +854,8 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
     listItems.push({ type: 'l', key: lead.id, lead })
   }
 
-  const dotColor = s => (s === 'ok' ? '#22C55E' : s === 'bad' ? '#E5484D' : s === 'warn' ? '#F59E0B' : 'rgba(var(--ink),.3)')
-  const Dot = ({ s }) => <span aria-hidden style={{ width: 8, height: 8, borderRadius: '50%', background: dotColor(s), flexShrink: 0, boxShadow: s === 'ok' ? '0 0 0 3px rgba(34,197,94,.18)' : 'none' }}/>
+  const dotColor = s => (s === 'ok' ? '#2F8A5F' : s === 'bad' ? '#B04A45' : s === 'warn' ? '#B98128' : 'rgba(var(--ink),.3)')
+  const Dot = ({ s }) => <span aria-hidden style={{ width: 8, height: 8, borderRadius: '50%', background: dotColor(s), flexShrink: 0, boxShadow: s === 'ok' ? '0 0 0 3px rgba(47,138,95,.18)' : 'none' }}/>
   const Avatar = ({ lead, size = 40 }) => {
     const color = avatarColors(lead?.name)
     const face = <div aria-hidden style={{ width: size, height: size, borderRadius: Math.round(size * .3), background: `${color}22`, border: `1.5px solid ${color}55`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: Math.round(size * .33), fontWeight: 800, color, flexShrink: 0, boxSizing: 'border-box' }}>{isTestLead(lead) ? '🧪' : initials(lead?.name)}</div>
@@ -868,9 +869,9 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
   const kpis = [
     { label: t.kTotal, value: realLeads.length, color: BRAND },
     { label: t.kToday, value: todayLeads, color: '#3A8FC7' },
-    { label: t.kWeek, value: weekLeads, color: '#8B5CF6' },
-    { label: t.kWaiting, value: waitingN, color: '#E5484D', onClick: () => { setStatusFilter('new'); setSelectedId(null); setMetaView('chat') } },
-    { label: t.kWelcome, value: welcomed, sub: withPhone ? `${Math.round(welcomed / withPhone * 100)}%` : '', color: '#16A34A' },
+    { label: t.kWeek, value: weekLeads, color: '#6E63B5' },
+    { label: t.kWaiting, value: waitingN, color: '#B04A45', onClick: () => { setStatusFilter('new'); setSelectedId(null); setMetaView('chat') } },
+    { label: t.kWelcome, value: welcomed, sub: withPhone ? `${Math.round(welcomed / withPhone * 100)}%` : '', color: '#2B7D56' },
   ]
 
   return (
@@ -883,10 +884,10 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
         .lc-btn:disabled{opacity:.5;cursor:not-allowed}
         .lc-btn.primary{background:var(--au-brand);border-color:transparent;color:#fff}
         .lc-btn.primary:hover:not(:disabled){filter:brightness(1.08);background:var(--au-brand)}
-        .lc-btn.wa{background:rgba(37,211,102,.12);border-color:rgba(37,211,102,.4);color:#15803D}
+        .lc-btn.wa{background:rgba(37,211,102,.12);border-color:rgba(37,211,102,.4);color:#2A7A52}
         html[data-admin-theme="dark"] .lc-btn.wa{color:#5BE38E}
-        .lc-btn.danger{color:#DC2626;border-color:rgba(229,72,77,.3);background:rgba(229,72,77,.06)}
-        html[data-admin-theme="dark"] .lc-btn.danger{color:#F87171}
+        .lc-btn.danger{color:#A63D37;border-color:rgba(176,74,69,.3);background:rgba(176,74,69,.06)}
+        html[data-admin-theme="dark"] .lc-btn.danger{color:#D98580}
         .lc-btn.icon{padding:0;width:34px}
         .lc-name{cursor:text;border-radius:5px}
         .lc-stage{position:relative}
@@ -899,7 +900,7 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
         .lc-stage-opt:hover,.lc-stage-opt:focus-visible{background:rgba(var(--brand-rgb),.08)}
         .lc-stage-opt.on{background:color-mix(in srgb,var(--st) 12%,transparent)}
         .lc-stage-note{font-size:11.5px;color:${MUTED};padding:4px 10px 6px}
-        .lc-stage-err{font-size:11.5px;color:#DC2626;white-space:nowrap;margin-inline-start:6px}
+        .lc-stage-err{font-size:11.5px;color:#A63D37;white-space:nowrap;margin-inline-start:6px}
         .lc-name:hover{text-decoration:underline dotted rgba(var(--brand-rgb),.6);text-underline-offset:3px}
         .lc-name-btn{all:unset;cursor:text;border-radius:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
         .lc-name-btn:hover,.lc-name-btn:focus-visible{background:rgba(var(--brand-rgb),.08);box-shadow:0 0 0 4px rgba(var(--brand-rgb),.08)}
@@ -909,8 +910,8 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
         .lc-name-form{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
         .lc-name-in{flex:1 1 200px;min-width:0;min-height:34px;padding:0 11px;border-radius:9px;border:1px solid rgba(var(--brand-rgb),.5);background:var(--au-card-solid);color:${CREAM};font:inherit;font-size:14.5px;font-weight:700;outline:none;box-shadow:0 0 0 3px rgba(var(--brand-rgb),.15)}
         .lc-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;line-height:1.6}
-        .lc-chip.ok{color:#15803D;background:rgba(34,197,94,.13)} html[data-admin-theme="dark"] .lc-chip.ok{color:#4ADE80}
-        .lc-chip.warn{color:#B45309;background:rgba(245,158,11,.14)} html[data-admin-theme="dark"] .lc-chip.warn{color:#FBBF24}
+        .lc-chip.ok{color:#2A7A52;background:rgba(47,138,95,.13)} html[data-admin-theme="dark"] .lc-chip.ok{color:#74C69A}
+        .lc-chip.warn{color:#8A5A12;background:rgba(185,129,40,.14)} html[data-admin-theme="dark"] .lc-chip.warn{color:#D4AE55}
         .lc-row{display:flex;gap:11px;align-items:flex-start;padding:11px 14px;border-bottom:1px solid rgba(var(--ov),.06);cursor:pointer;position:relative;transition:background .1s;contain:layout style;width:100%;background:none;border-inline:none;border-top:none;text-align:start;color:inherit}
         .lc-row:hover{background:rgba(var(--brand-rgb),.06)}
         .lc-row.sel{background:rgba(var(--brand-rgb),.13)}
@@ -990,7 +991,7 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
               </button>
               <button className="lc-btn" onClick={handleViewToggle} style={{ position: 'relative' }}>
                 {inChat ? 'Pipeline' : (lang === 'en' ? 'Lead Center' : 'מרכז לידים')}
-                {unreadCount > 0 && <span style={{ position: 'absolute', top: -7, insetInlineEnd: -7, minWidth: 18, height: 18, padding: '0 5px', borderRadius: 999, background: '#E5484D', color: '#fff', fontSize: 10, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{unreadCount > 99 ? '99+' : unreadCount}</span>}
+                {unreadCount > 0 && <span style={{ position: 'absolute', top: -7, insetInlineEnd: -7, minWidth: 18, height: 18, padding: '0 5px', borderRadius: 999, background: '#B04A45', color: '#fff', fontSize: 10, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{unreadCount > 99 ? '99+' : unreadCount}</span>}
               </button>
             </div>
           </div>
@@ -1073,7 +1074,7 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
           </div>
 
           {showRestore && deletedLeads.length > 0 && (
-            <div className="lc-scroll" style={{ flexShrink: 0, borderBottom: `1px solid ${BORDER}`, background: 'rgba(229,72,77,.04)', maxHeight: 220 }}>
+            <div className="lc-scroll" style={{ flexShrink: 0, borderBottom: `1px solid ${BORDER}`, background: 'rgba(176,74,69,.04)', maxHeight: 220 }}>
               <div style={{ padding: '8px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span className="lc-label">{lang === 'en' ? 'Archived' : 'ארכיון'} ({deletedLeads.length})</span>
                 <button className="lc-btn" onClick={handleRestoreAll} style={{ minHeight: 28, padding: '0 10px', fontSize: 11 }}>↩ {lang === 'en' ? 'Restore all' : 'שחזר הכל'}</button>
@@ -1089,7 +1090,7 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
 
           <div className="lc-scroll" style={{ flex: 1, minHeight: 0, paddingBottom: narrow ? 16 : 12 }}>
             {loadingLeads && !leads.length && <div style={{ padding: 24, textAlign: 'center', color: MUTED, fontSize: 13 }}>{t.loading}</div>}
-            {leadsError && <div role="alert" style={{ padding: 14, color: '#DC2626', fontSize: 12.5, display: 'flex', gap: 8, alignItems: 'center' }}>{t.error}: {leadsError}<button className="lc-btn" onClick={() => loadLeads()} style={{ minHeight: 28 }}>↻</button></div>}
+            {leadsError && <div role="alert" style={{ padding: 14, color: '#A63D37', fontSize: 12.5, display: 'flex', gap: 8, alignItems: 'center' }}>{t.error}: {leadsError}<button className="lc-btn" onClick={() => loadLeads()} style={{ minHeight: 28 }}>↻</button></div>}
             {!loadingLeads && !leadsError && filteredLeads.length === 0 && (
               <div style={{ padding: '40px 24px', textAlign: 'center' }}>
                 <div style={{ color: CREAM, fontSize: 14, fontWeight: 700 }}>{t.noLeads}</div>
@@ -1107,7 +1108,7 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
                   onClick={() => selectLead(lead.id)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectLead(lead.id) } }}>
                   <div style={{ position: 'relative', flexShrink: 0 }}>
                     <Avatar lead={lead}/>
-                    {isNewRecent(lead) && <span style={{ position: 'absolute', bottom: -2, insetInlineEnd: -2, width: 11, height: 11, borderRadius: '50%', background: '#22C55E', border: '2px solid var(--au-card-solid)' }}/>}
+                    {isNewRecent(lead) && <span style={{ position: 'absolute', bottom: -2, insetInlineEnd: -2, width: 11, height: 11, borderRadius: '50%', background: '#2F8A5F', border: '2px solid var(--au-card-solid)' }}/>}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
@@ -1121,7 +1122,7 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
                       <span className="lc-chip" style={{ color: sc.color, background: sc.bg }}>{sc.label[lang] || sc.label.he}</span>
                       <WaitingChip phone={lead.phone} lang={lang} size="xs"/>
                       {welcomeChip(lead)}
-                      {lead.message_count > 0 && <span className="lc-chip" style={{ color: BRAND, background: 'rgba(var(--brand-rgb),.1)' }}>💬 {lead.message_count}</span>}
+                      {lead.message_count > 0 && <span className="lc-chip" style={{ color: BRAND, background: 'rgba(var(--brand-rgb),.1)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><BIcon name="chat" size={12}/>{lead.message_count}</span>}
                     </div>
                   </div>
                   <button className="lc-arch lc-btn danger icon" onClick={e => { e.stopPropagation(); archiveLead(lead) }} aria-label={t.archiveLead} title={t.archiveLead} style={{ alignSelf: 'center' }}>
@@ -1148,7 +1149,7 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
               <div className="lc-card" style={{ padding: 16 }}>
                 <h3 style={{ margin: 0, fontSize: 14, fontWeight: 800, color: CREAM }}>{t.needAttention}</h3>
                 <div style={{ fontSize: 12, color: MUTED, marginTop: 2, marginBottom: 10 }}>{t.needAttentionDesc}</div>
-                {attention.length === 0 && <div style={{ fontSize: 13, color: '#16A34A', fontWeight: 700, padding: '8px 0' }}>{t.allHandled}</div>}
+                {attention.length === 0 && <div style={{ fontSize: 13, color: '#2B7D56', fontWeight: 700, padding: '8px 0' }}>{t.allHandled}</div>}
                 {attention.map(l => (
                   <button key={l.id} type="button" className="lc-row" onClick={() => selectLead(l.id)} style={{ padding: '9px 6px', borderRadius: 10 }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
@@ -1240,7 +1241,7 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
                 )
                 const tabs = onePane && (
                   <div className="lc-seg" role="tablist">
-                    <button role="tab" aria-selected={pane === 'chat'} onClick={() => setPane('chat')} style={pane === 'chat' ? { background: 'rgba(var(--brand-rgb),.14)', color: BRAND } : undefined}>💬 {t.tabChat}</button>
+                    <button role="tab" aria-selected={pane === 'chat'} onClick={() => setPane('chat')} style={pane === 'chat' ? { background: 'rgba(var(--brand-rgb),.14)', color: BRAND } : undefined}><IconText text={`💬 ${t.tabChat}`} size={15}/></button>
                     <button role="tab" aria-selected={pane === 'info'} onClick={() => setPane('info')} style={pane === 'info' ? { background: 'rgba(var(--brand-rgb),.14)', color: BRAND } : undefined}>{t.tabInfo}</button>
                   </div>
                 )
@@ -1274,7 +1275,7 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
                             <button type="button" className="lc-btn" onClick={() => setNameEdit(null)}>{t.nameCancel}</button>
                             <button type="submit" className="lc-btn primary" disabled={nameEdit.busy || !nameEdit.value.trim()}>{nameEdit.busy ? '…' : t.nameSave}</button>
                           </div>
-                          <span className="lc-mbar-hint" role={nameEdit.err ? 'alert' : undefined} style={nameEdit.err ? { color: '#DC2626' } : undefined}>{nameEdit.err ? t.nameFail : t.nameHint}</span>
+                          <span className="lc-mbar-hint" role={nameEdit.err ? 'alert' : undefined} style={nameEdit.err ? { color: '#A63D37' } : undefined}>{nameEdit.err ? t.nameFail : t.nameHint}</span>
                         </form>
                       )}
                       {!focusChat && <div className="lc-mbar-tools">{tabs}{stageCtl}{statusCtl}{onCrmPatch && <FollowUpButton lead={crmLead || { name: selectedLead.name, tasks: [] }} lang={lang} onSave={crmPatch}/>}</div>}
@@ -1301,7 +1302,7 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
                               {proj && <button type="button" className="lc-btn" onClick={toggle}>{has ? t.removeProject : t.addProject(proj)}</button>}
                               <button type="submit" className="lc-btn primary" disabled={nameEdit.busy || !nameEdit.value.trim()}>{nameEdit.busy ? '…' : t.nameSave}</button>
                               <button type="button" className="lc-btn" onClick={() => setNameEdit(null)}>{t.nameCancel}</button>
-                              <span style={{ flexBasis: '100%', fontSize: 11.5, color: nameEdit.err ? '#DC2626' : FAINT }} role={nameEdit.err ? 'alert' : undefined}>{nameEdit.err ? t.nameFail : t.nameHint}</span>
+                              <span style={{ flexBasis: '100%', fontSize: 11.5, color: nameEdit.err ? '#A63D37' : FAINT }} role={nameEdit.err ? 'alert' : undefined}>{nameEdit.err ? t.nameFail : t.nameHint}</span>
                             </form>
                           )
                         })() : (
@@ -1319,11 +1320,11 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
                       {!narrow && tabs}
                       {narrow && cardButton}
                       {narrow
-                        ? selectedLead.phone && <a className="lc-btn icon" href={telHref} aria-label={t.call} title={t.call}>📞</a>
+                        ? selectedLead.phone && <a className="lc-btn icon" href={telHref} aria-label={t.call} title={t.call}><BIcon name="phone" size={17}/></a>
                         : <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                             {cardButton}
-                            {selectedLead.phone && <a className="lc-btn" href={telHref}>📞 {t.call}</a>}
-                            {selectedLead.phone && onOpenChat && <button className="lc-btn wa" onClick={() => onOpenChat(selectedLead)}>💬 {t.whatsapp}</button>}
+                            {selectedLead.phone && <a className="lc-btn" href={telHref}><IconText text={`📞 ${t.call}`} size={15}/></a>}
+                            {selectedLead.phone && onOpenChat && <button className="lc-btn wa" onClick={() => onOpenChat(selectedLead)}><IconText text={`💬 ${t.whatsapp}`} size={15}/></button>}
                             {crmButton}
                           </div>}
                     </div>
@@ -1364,9 +1365,9 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
                 {(onePane ? pane === 'info' : !focusChat) && (
                   <aside className="lc-scroll" style={{ width: onePane ? '100%' : 'var(--lc-aside)', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 12, padding: onePane ? 12 : 0, paddingBottom: narrow ? 96 : 0 }}>
                     {/* Welcome status */}
-                    <div className="lc-card" style={{ padding: 14, borderColor: selectedLead.wa_sent ? 'rgba(34,197,94,.4)' : selectedLead.phone ? 'rgba(245,158,11,.45)' : BORDER }}>
+                    <div className="lc-card" style={{ padding: 14, borderColor: selectedLead.wa_sent ? 'rgba(47,138,95,.4)' : selectedLead.phone ? 'rgba(185,129,40,.45)' : BORDER }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <span aria-hidden style={{ width: 34, height: 34, borderRadius: 10, flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: selectedLead.wa_sent ? 'rgba(0,168,132,.14)' : selectedLead.phone ? 'rgba(245,166,35,.16)' : 'rgba(224,82,82,.14)', color: selectedLead.wa_sent ? '#00A884' : selectedLead.phone ? '#B7791F' : '#D64545' }}><Icon name={selectedLead.wa_sent ? 'check' : selectedLead.phone ? 'clock' : 'x'} size={17} sw={2.2}/></span>
+                        <span aria-hidden style={{ width: 34, height: 34, borderRadius: 10, flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: selectedLead.wa_sent ? 'rgba(0,168,132,.14)' : selectedLead.phone ? 'rgba(192,138,46,.16)' : 'rgba(180,69,63,.14)', color: selectedLead.wa_sent ? '#00A884' : selectedLead.phone ? '#B7791F' : '#D64545' }}><Icon name={selectedLead.wa_sent ? 'check' : selectedLead.phone ? 'clock' : 'x'} size={17} sw={2.2}/></span>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontSize: 13.5, fontWeight: 800, color: CREAM }}>{selectedLead.wa_sent ? t.welcomeSent : selectedLead.phone ? t.welcomeNot : t.welcomeNoPhone}</div>
                           {selectedLead.wa_sent && firstOutAt && <div style={{ fontSize: 11.5, color: MUTED, marginTop: 2 }}>{fmtFull(firstOutAt, lang)}</div>}
@@ -1408,7 +1409,7 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
                       <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                         {(historyOpen ? history : history.slice(0, 8)).map((h, i) => (
                           <li key={i} style={{ display: 'flex', gap: 10, padding: '8px 0', borderTop: i ? `1px solid rgba(var(--ov),.06)` : 'none', opacity: h.cancelled ? 0.6 : 1 }}>
-                            <span aria-hidden style={{ width: 24, height: 24, flexShrink: 0, borderRadius: 8, display: 'grid', placeItems: 'center', fontSize: 12, background: 'rgba(var(--ov),.06)' }}>{HISTORY_ICON[h.kind] || '•'}</span>
+                            <span aria-hidden style={{ width: 24, height: 24, flexShrink: 0, borderRadius: 8, display: 'grid', placeItems: 'center', fontSize: 12, background: 'rgba(var(--ov),.06)', color: 'var(--au-text2)' }}><Glyph icon={HISTORY_ICON[h.kind] || 'note'} size={14}/></span>
                             <div style={{ flex: 1, minWidth: 0 }}>
                               <div style={{ fontSize: 11.5, color: FAINT, display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                                 {fmtFull(new Date(h.at).toISOString(), lang)}
@@ -1478,7 +1479,7 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
 
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                       {narrow && crmButton}
-                      {narrow && selectedLead.phone && onOpenChat && <button className="lc-btn wa" onClick={() => onOpenChat(selectedLead)}>💬 {t.whatsapp}</button>}
+                      {narrow && selectedLead.phone && onOpenChat && <button className="lc-btn wa" onClick={() => onOpenChat(selectedLead)}><IconText text={`💬 ${t.whatsapp}`} size={15}/></button>}
                       <button className="lc-btn danger" onClick={() => archiveLead(selectedLead)}>{t.archiveLead}</button>
                     </div>
                   </aside>

@@ -1,10 +1,8 @@
+import { BIcon, Glyph, IconText } from './brandIcons.jsx'
 import { adminToken } from './adminAuth.js'
 import { useState, useEffect, useCallback, useRef } from 'react'
-import {
-  FaFacebookF, FaInstagram, FaChartBar, FaChartLine,
-  FaEye, FaUsers, FaDollarSign, FaMousePointer,
-  FaBullseye, FaSync, FaExclamationTriangle, FaGoogle,
-} from 'react-icons/fa'
+import { FaFacebookF, FaInstagram, FaDollarSign, FaMousePointer, FaGoogle } from 'react-icons/fa'
+import { FaChartBar, FaChartLine, FaEye, FaUsers, FaBullseye, FaSync, FaExclamationTriangle } from './brandIconAdapters.jsx'
 
 
 const TR = {
@@ -179,23 +177,23 @@ function fmtVal(key, value) {
 
 const KPI_CONFIG = {
   fa: (t) => [
-    { key: 'impressions', label: t.impressions, Icon: FaEye,          color: '#60D4F7' },
-    { key: 'reach',       label: t.reach,       Icon: FaUsers,        color: '#8490D8' },
-    { key: 'clicks',      label: t.clicks,      Icon: FaMousePointer, color: '#F7C948' },
-    { key: 'spend',       label: t.spend,       Icon: FaDollarSign,   color: '#22C55E' },
+    { key: 'impressions', label: t.impressions, Icon: FaEye,          color: '#4C8FAE' },
+    { key: 'reach',       label: t.reach,       Icon: FaUsers,        color: '#7C87D6' },
+    { key: 'clicks',      label: t.clicks,      Icon: FaMousePointer, color: '#C9A54A' },
+    { key: 'spend',       label: t.spend,       Icon: FaDollarSign,   color: '#2F8A5F' },
     { key: 'ctr',         label: t.ctr,         Icon: FaChartLine,    color: '#E17BFF' },
-    { key: 'cpc',         label: t.cpc,         Icon: FaBullseye,     color: '#FF6B6B' },
+    { key: 'cpc',         label: t.cpc,         Icon: FaBullseye,     color: '#C26560' },
     { key: 'cpm',         label: t.cpm,         Icon: FaChartBar,     color: '#F78C3F' },
     { key: 'conversions', label: t.conversions, Icon: FaBullseye,     color: '#34D399' },
   ],
   gawa: (t) => [
     { key: 'sessions',    label: t.sessions,    Icon: FaUsers,        color: '#4285F4' },
-    { key: 'users',       label: t.users,       Icon: FaUsers,        color: '#60D4F7' },
+    { key: 'users',       label: t.users,       Icon: FaUsers,        color: '#4C8FAE' },
     { key: 'newUsers',    label: t.newUsers,    Icon: FaUsers,        color: '#34D399' },
-    { key: 'pageviews',   label: t.pageviews,   Icon: FaEye,          color: '#F7C948' },
-    { key: 'bounceRate',  label: t.bounceRate,  Icon: FaChartLine,    color: '#FF6B6B' },
-    { key: 'duration',    label: t.duration,    Icon: FaChartBar,     color: '#8490D8' },
-    { key: 'goals',       label: t.goals,       Icon: FaBullseye,     color: '#22C55E' },
+    { key: 'pageviews',   label: t.pageviews,   Icon: FaEye,          color: '#C9A54A' },
+    { key: 'bounceRate',  label: t.bounceRate,  Icon: FaChartLine,    color: '#C26560' },
+    { key: 'duration',    label: t.duration,    Icon: FaChartBar,     color: '#7C87D6' },
+    { key: 'goals',       label: t.goals,       Icon: FaBullseye,     color: '#2F8A5F' },
   ],
   // Instagram's AccountInsightsDaily report only returns reach + profile views as
   // daily series (follower_count breaks the query — see api/meta.js). So those are
@@ -302,7 +300,7 @@ function DataTable({ headers, rows, C }) {
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-const DARK_C = { purple:'#8490D8', cream:'#E8E4D8', green:'#22C55E' }
+const DARK_C = { purple:'#7C87D6', cream:'#ECE8DE', green:'#2F8A5F' }
 
 export default function SupermetricsTab({ C = DARK_C, lang = 'he' }) {
   const t = TR[lang] || TR.he
@@ -389,7 +387,7 @@ export default function SupermetricsTab({ C = DARK_C, lang = 'he' }) {
       {/* ── Header row ── */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
         <h2 style={{ margin: 0, fontSize: 19, color: 'rgba(var(--ink),.95)', fontWeight: 800 }}>
-          📊 {t.title}
+          <BIcon name="bars" size={18} style={{ display:'inline-block', verticalAlign:'-3px', marginInlineEnd:5 }}/>{t.title}
         </h2>
         <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap' }}>
           {RANGES.map(({ val, label }) => (
@@ -427,9 +425,9 @@ export default function SupermetricsTab({ C = DARK_C, lang = 'he' }) {
       {/* ── Error ── */}
       {error && !loading && (
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, background: 'rgba(255,80,80,.08)', border: '1px solid rgba(255,80,80,.25)', borderRadius: 12, padding: '14px 18px' }}>
-          <FaExclamationTriangle style={{ color: '#FF6B6B', fontSize: 14, marginTop: 1, flexShrink: 0 }}/>
+          <FaExclamationTriangle style={{ color: '#C26560', fontSize: 14, marginTop: 1, flexShrink: 0 }}/>
           <div>
-            <div style={{ color: '#FF6B6B', fontSize: 13, fontWeight: 700, marginBottom: 4 }}>שגיאה</div>
+            <div style={{ color: '#C26560', fontSize: 13, fontWeight: 700, marginBottom: 4 }}>שגיאה</div>
             <div style={{ color: 'rgba(255,107,107,.8)', fontSize: 12 }}>{error}</div>
             {error.includes('SUPERMETRICS_API_KEY') && (
               <div style={{ marginTop: 8, fontSize: 11, color: 'rgba(255,255,255,.35)' }}>

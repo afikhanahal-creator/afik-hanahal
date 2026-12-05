@@ -1803,6 +1803,30 @@ isn't "outside". Never put a callback prop in the deps of an effect that moves f
 every header / composer button — notes, follow-up (its "when" starts on tomorrow 9:00, so a typed task saves at once), stage,
 AI summary, the templates menu / window / chips, "✓ טופל", emoji, attach, booking link, send, rename, next / previous (disabled
 when there is nowhere to go) / refresh / close, the list filters — PASS / FAIL per check, exit 1 on a failure.
+**The admin's own visual language (2026-12-05 — the office: "icons that belong to our brand, not generic ones; a more mature palette
+tied to the company"):** **Icons** = `src/brandIcons.jsx` — Afik Hanahal's own family drawn after the AH mark (24 grid, 1.6 stroke,
+square ends, sharp corners, the mark's horizontal rule as a "ground line" under what stands on land: home, building, plot, charts).
+`BIcon name=…` · `bi(name)` (a component with the icon-font shape, for `Icon:` props) · `BrandTile` (a hairline-framed tile, the brand's
+way to mark a KPI / section) · `BrandEmpty` · `Glyph icon=…` (a name or one of the old emoji → the brand icon, `EMOJI_ICON`) ·
+`IconText text="📄 שכפול"` (a label that started with an emoji → icon + text; `stripLead` for text-only places). The generic libraries
+are drawn with it: `src/brandIconAdapters.jsx` exports the Font Awesome (`FaPhone`…, drawn 1.3× — FA glyphs fill their box) and Lucide
+(`Phone`…) names the admin used, and every admin file imports the mapped ones from there (channel logos — WhatsApp, Facebook, Messenger,
+Instagram, Google, LinkedIn —, spinners, drag grips and the property amenity pictograms stay the originals); `src/uiIcons.jsx` `Icon`
+delegates to the brand shape when one exists. **No emoji as interface** (menus, chips, empty states, notices, toasts, buttons) — use a
+brand icon; emoji stay only where they are content or text-only: the WhatsApp emoji picker / reactions, message-type previews
+("📷 תמונה"), notes and messages written to the database, a tab title / OS notification. New icon = add a shape to `SHAPES` in the same
+style (and to the adapters if it replaces a library name). **Palette** (`src/adminTheme.js`): the logo's deep indigo (`--au-brand`
+`#2F3A8F` light / `#4B57AE` fill + `#8C96D9` dark), warm paper neutrals from the site's sand (`#F6F4EF` page, `#FBFAF7` sidebar, warm
+hairlines `rgba(46,40,32,…)`; dark = deep ink `#0C0D14` with warm text `#ECE8DE`), a bronze accent `--au-accent` (`#80613A` light /
+`#C9A66B` dark — the sidebar's group labels and active mark, the "עוד" sheet's headings, sparing highlights) and quiet, earthy status
+colours (sage `#2F8A5F`, ochre `#C08A2E`, brick `#B4453F`, slate `#3D6E99`, plum `#7A5FAE`, terracotta `#B8693A`, teal `#3E8E9C`).
+Pipeline stages share one categorical scale (`src/lib/pipelineStages.js`, `GROUPS` in `LeadsBoard.jsx`, `STAGES` in
+`lib/automations-shared.js` / `AdminHome.jsx`, `STAGE_COLOR` in `AutomationsTab.jsx`). The old neon literals (`#22C55E`, `#E05252`,
+`#F5A623`, `#0073EA`, `#8490D8`…) were remapped across the admin files (hex and `rgba()` triplets; the public site, the signing page,
+the seller form and the booking page keep the site's own palette). Solid brand fills instead of gradients and glows (the logo tile, the
+primary buttons, the add button, avatars). Text tokens pass WCAG AA in both themes (light: text 14.9, brand-text 11.1, amber 5.9, red 6.8,
+green 5.2, accent 5.2; dark: 8.5–15.8). Never add a new neon literal or an emoji icon to an admin screen — use the tokens / `T.*` and
+`BIcon`. QA: the scratchpad's `mob2/shots.cjs [tabs]` (1440 + 390, light + dark) and `mob2/icons.html` (every icon on one sheet).
 `src/CommandPalette.jsx` — Ctrl/⌘ + K (or the top-bar search) jumps to any screen, lead (opens the chat) or property, and runs actions.
 
 ### Lead card & smart lead analysis

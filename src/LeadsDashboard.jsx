@@ -8,8 +8,10 @@
 //   • Drill-down: click a stage / bucket / campaign and its leads open below
 // Colours: the source series use the validated categorical slots (blue / orange / aqua); the funnel is an ordinal
 // single-hue ramp (validated light + dark); status colours only where the colour means good / bad.
+import { BIcon, Glyph, IconText } from './brandIcons.jsx'
 import { useMemo, useState, useRef } from 'react'
-import { Phone, MessageSquare, ExternalLink, AlertCircle, Clock, CalendarClock, ArrowUpRight, ArrowDownRight, Minus, Table2, BarChart3 } from 'lucide-react'
+import { ArrowUpRight, ArrowDownRight } from 'lucide-react'
+import { Phone, MessageSquare, ExternalLink, AlertCircle, Clock, CalendarClock, Minus, Table2, BarChart3 } from './brandIconAdapters.jsx'
 import { leadCampaign, prettyLeadText } from './lib/leadFields.js'
 import DateTimePicker from './DateTimePicker.jsx'
 
@@ -65,7 +67,7 @@ export default function LeadsDashboard({ leads = [], search = '', onClearSearch,
   const C = isDark
     ? { page: '#0F1420', card: '#161D2B', line: '#263042', line2: '#1E2636', text: '#E8ECF6', text2: '#A9B3CA', text3: '#7D88A3', chip: '#1E2738', hover: '#1B2333' }
     : { page: '#F5F6FA', card: '#FFFFFF', line: '#E3E7EF', line2: '#EEF1F6', text: '#1F2433', text2: '#5A6275', text3: '#8A92A6', chip: '#F1F3F8', hover: '#F6F8FC' }
-  const st = id => stages.find(g => g.id === id) || { id, label: id, en: id, color: '#7D7D7D' }
+  const st = id => stages.find(g => g.id === id) || { id, label: id, en: id, color: '#8E8A80' }
   const stName = id => (en ? st(id).en : st(id).label)
   const now = Date.now()
 
@@ -536,15 +538,15 @@ export default function LeadsDashboard({ leads = [], search = '', onClearSearch,
                   <div style={{ fontSize: 12, color: C.text3, direction: 'ltr', textAlign: en ? 'left' : 'right' }}>{l.phone || ''}</div>
                 </div>
                 <div className="ld-note" style={{ minWidth: 0, fontSize: 12.5, color: note ? C.text : C.text3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={note?.text || ''}>
-                  {note ? `📝 ${note.text}` : l.msg ? prettyLeadText(l.msg, lang) : L('אין תיעוד עדיין', 'Nothing logged yet')}
+                  {note ? note.text : l.msg ? prettyLeadText(l.msg, lang) : L('אין תיעוד עדיין', 'Nothing logged yet')}
                 </div>
                 <div className="ld-when" style={{ fontSize: 11.5, lineHeight: 1.45 }}>
                   <div style={{ color: since > 7 * DAY && OPEN.includes(stageOf(l)) ? P.warn : C.text2, fontWeight: 600 }}>{drill.kind === 'stage' ? L('בשלב', 'In stage') : L('ללא פעילות', 'Idle')} {days(since)}</div>
-                  {f ? <div style={{ color: late ? P.bad : C.text2, fontWeight: 600 }}>⏰ {fmtD(f)}</div> : null}
+                  {f ? <div style={{ color: late ? P.bad : C.text2, fontWeight: 600 }}><BIcon name="clock" size={13} style={{ display:'inline-block', verticalAlign:'-3px', marginInlineEnd:5 }}/>{fmtD(f)}</div> : null}
                 </div>
                 <div className="ld-acts" style={{ display: 'flex', gap: 5 }} onClick={e => e.stopPropagation()}>
                   {l.phone && <a href={`tel:${l.phone}`} aria-label={L('התקשר', 'Call')} title={L('התקשר', 'Call')} style={{ width: 30, height: 30, borderRadius: 8, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: C.chip, color: P.series[0], border: `1px solid ${C.line}` }}><Phone size={13}/></a>}
-                  {l.phone && onOpenChat && <button type="button" onClick={() => onOpenChat(l)} aria-label="WhatsApp" title="WhatsApp" style={{ width: 30, height: 30, borderRadius: 8, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: C.chip, color: '#1FAF55', border: `1px solid ${C.line}`, cursor: 'pointer' }}><MessageSquare size={13}/></button>}
+                  {l.phone && onOpenChat && <button type="button" onClick={() => onOpenChat(l)} aria-label="WhatsApp" title="WhatsApp" style={{ width: 30, height: 30, borderRadius: 8, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: C.chip, color: '#2F8A5F', border: `1px solid ${C.line}`, cursor: 'pointer' }}><MessageSquare size={13}/></button>}
                   <button type="button" onClick={() => onOpen?.(l)} aria-label={L('פתח', 'Open')} title={L('פתח', 'Open')} style={{ width: 30, height: 30, borderRadius: 8, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: C.chip, color: C.text2, border: `1px solid ${C.line}`, cursor: 'pointer' }}><ExternalLink size={13}/></button>
                 </div>
               </div>

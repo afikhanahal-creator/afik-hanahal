@@ -1,6 +1,7 @@
 // Admin home ("סקירה כללית"): greeting, business KPIs, live system status, pipeline and recent activity.
 import { useState, useEffect, useMemo, useRef } from 'react'
-import { FaBuilding, FaFileAlt, FaUsers, FaFire, FaWhatsapp, FaChartLine, FaRobot, FaClipboardList, FaArrowLeft, FaArrowRight, FaCircle, FaPlus, FaGlobe, FaServer, FaTachometerAlt, FaFacebookF } from 'react-icons/fa'
+import { BIcon, BrandTile, bi } from './brandIcons.jsx'
+const FaArrowLeft = bi('arrowLeft'), FaArrowRight = bi('arrowRight')
 import { T } from './automationsUI.jsx'
 import WaFace from './WaFace.jsx'
 
@@ -39,15 +40,15 @@ const TR = {
   },
 }
 const STAGES = [
-  { id: 'new', he: 'ליד חדש', en: 'New', color: '#0073EA' },
-  { id: 'contacted', he: 'ניצור קשר', en: 'Contacted', color: '#FDAB3D' },
-  { id: 'discovery', he: 'גילוי', en: 'Discovery', color: '#A25DDC' },
-  { id: 'meeting', he: 'נקבעה פגישה', en: 'Meeting set', color: '#4F6BED' },
-  { id: 'negotiating', he: 'במו״מ', en: 'Negotiating', color: '#FF7575' },
-  { id: 'won', he: 'סגירה', en: 'Won', color: '#00C875' },
-  { id: 'lost', he: 'ללא מענה', en: 'No answer', color: '#7D7D7D' },
-  { id: 'irrelevant', he: 'לא רלוונטי', en: 'Not relevant', color: '#64748B' },
-  { id: 'nurture', he: 'לחזור בהמשך', en: 'Nurture', color: '#0E9AA7' },
+  { id: 'new', he: 'ליד חדש', en: 'New', color: '#3D6E99' },
+  { id: 'contacted', he: 'ניצור קשר', en: 'Contacted', color: '#B98A3E' },
+  { id: 'discovery', he: 'גילוי', en: 'Discovery', color: '#7A5FAE' },
+  { id: 'meeting', he: 'נקבעה פגישה', en: 'Meeting set', color: '#4B57AE' },
+  { id: 'negotiating', he: 'במו״מ', en: 'Negotiating', color: '#B8693A' },
+  { id: 'won', he: 'סגירה', en: 'Won', color: '#2F8A5F' },
+  { id: 'lost', he: 'ללא מענה', en: 'No answer', color: '#8E8A80' },
+  { id: 'irrelevant', he: 'לא רלוונטי', en: 'Not relevant', color: '#5F5B54' },
+  { id: 'nurture', he: 'לחזור בהמשך', en: 'Nurture', color: '#3E8E9C' },
 ]
 const CSS = `
   .ah-kpi{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
@@ -97,8 +98,8 @@ function LinkBtn({ children, onClick, Arrow }) {
 function Kpi({ icon: Ic, color, label, value, sub, onClick }) {
   return (
     <button type="button" onClick={onClick} className="ah-card" style={{ textAlign: 'start', fontFamily: 'inherit', cursor: onClick ? 'pointer' : 'default', background: T.cardGrad, boxShadow: T.cardShadow, border: `1px solid ${T.s1Line}`, borderRadius: 16, padding: '16px 16px 14px', display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0, color: T.text }}>
-      <span style={{ width: 34, height: 34, borderRadius: 10, background: `${color}1f`, color, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Ic size={14}/></span>
-      <span style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-.02em', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{value}</span>
+      <BrandTile name={Ic} size={38} tone={color}/>
+      <span style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-.02em', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{value}</span>
       <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: T.text2 }}>{label}</span>
         <span style={{ fontSize: 11.5, color: T.text3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</span>
@@ -108,14 +109,14 @@ function Kpi({ icon: Ic, color, label, value, sub, onClick }) {
 }
 
 function StatusTile({ icon: Ic, label, state, detail, onClick }) {
-  const tone = state === 'ok' ? '#22C55E' : state === 'warn' ? '#F5A623' : state === 'bad' ? '#E05252' : T.grey
+  const tone = state === 'ok' ? '#2F8A5F' : state === 'warn' ? '#C08A2E' : state === 'bad' ? '#B4453F' : T.grey
   return (
     <button type="button" onClick={onClick} className="ah-card" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 14, background: 'rgba(var(--ov),.025)', border: `1px solid ${T.s1Line}`, cursor: onClick ? 'pointer' : 'default', fontFamily: 'inherit', textAlign: 'start', color: T.text, minWidth: 0 }}>
-      <span style={{ width: 34, height: 34, borderRadius: 10, background: 'rgba(var(--ov),.05)', color: T.text2, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Ic size={14}/></span>
+      <BrandTile name={Ic} size={36} tone="var(--au-text2)"/>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'block', fontSize: 13, fontWeight: 700 }}>{label}</span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: T.text3, marginTop: 2 }}>
-          <FaCircle size={7} style={{ color: tone, flexShrink: 0 }}/><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{detail}</span>
+          <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: '50%', background: tone, flexShrink: 0 }}/><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{detail}</span>
         </span>
       </span>
     </button>
@@ -217,37 +218,37 @@ export default function AdminHome({ properties = [], leads = [], setTab, autoCfg
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
         <div style={{ flex: '1 1 260px', minWidth: 0 }}>
           <div style={{ fontSize: 12.5, color: T.text3, fontWeight: 600 }}>{dateStr}</div>
-          <h1 style={{ margin: '4px 0 0', fontSize: 24, fontWeight: 800, letterSpacing: '-.015em', color: T.text }}>{greet} 👋</h1>
+          <h1 style={{ margin: '4px 0 0', fontSize: 24, fontWeight: 800, letterSpacing: '-.015em', color: T.text }}>{greet}</h1>
           <div style={{ fontSize: 13, color: T.text2, marginTop: 4 }}>{t.sub}</div>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" onClick={() => window.open('/', '_blank')} style={{ height: 36, padding: '0 14px', borderRadius: 10, border: '1px solid rgba(var(--ink),.16)', background: 'transparent', color: T.text2, fontFamily: 'inherit', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 7 }}><FaGlobe size={12}/>{t.viewSite}</button>
-          {onNewProperty && <button type="button" onClick={onNewProperty} style={{ height: 36, padding: '0 16px', borderRadius: 10, border: 'none', background: 'linear-gradient(135deg,var(--au-brand),var(--au-brand-deep))', color: '#fff', fontFamily: 'inherit', fontSize: 13, fontWeight: 800, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 7, boxShadow: '0 6px 18px rgba(var(--brand-rgb),.3)' }}><FaPlus size={11}/>{t.newProp}</button>}
+          <button type="button" onClick={() => window.open('/', '_blank')} style={{ height: 36, padding: '0 14px', borderRadius: 10, border: '1px solid rgba(var(--ink),.16)', background: 'transparent', color: T.text2, fontFamily: 'inherit', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 7 }}><BIcon name="globe" size={15}/>{t.viewSite}</button>
+          {onNewProperty && <button type="button" onClick={onNewProperty} style={{ height: 36, padding: '0 16px', borderRadius: 10, border: 'none', background: 'var(--au-brand)', color: '#fff', fontFamily: 'inherit', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 7 }}><BIcon name="plus" size={15}/>{t.newProp}</button>}
         </div>
       </div>
 
       <div className="ah-kpi">
-        <Kpi icon={FaUsers} color="#22C55E" label={t.leads} value={leads.length} sub={t.week(stats.week)} onClick={() => setTab('leads')}/>
-        <Kpi icon={FaFire} color="#F97316" label={t.today} value={stats.today} sub={t.yday(stats.yday)} onClick={() => setTab('leads')}/>
-        <Kpi icon={FaBuilding} color="#8490D8" label={t.active} value={stats.live} sub={t.of(properties.length)} onClick={() => setTab('live')}/>
-        <Kpi icon={FaFileAlt} color="#F7C948" label={t.drafts} value={stats.drafts} sub={t.draftsSub} onClick={() => setTab('props')}/>
-        <Kpi icon={FaClipboardList} color="#60A5FA" label={t.intake} value={intakeNew} sub={t.intakeSub} onClick={() => setTab('sellers')}/>
-        <Kpi icon={FaWhatsapp} color="#25D366" label="WhatsApp" value={chatsUnread} sub={t.unread(chatsUnread)} onClick={() => setTab('chats')}/>
+        <Kpi icon="people" color="var(--au-brand-text)" label={t.leads} value={leads.length} sub={t.week(stats.week)} onClick={() => setTab('leads')}/>
+        <Kpi icon="bolt" color="var(--au-accent)" label={t.today} value={stats.today} sub={t.yday(stats.yday)} onClick={() => setTab('leads')}/>
+        <Kpi icon="building" color="var(--au-brand-text)" label={t.active} value={stats.live} sub={t.of(properties.length)} onClick={() => setTab('live')}/>
+        <Kpi icon="doc" color="var(--au-accent)" label={t.drafts} value={stats.drafts} sub={t.draftsSub} onClick={() => setTab('props')}/>
+        <Kpi icon="intake" color="var(--au-brand-text)" label={t.intake} value={intakeNew} sub={t.intakeSub} onClick={() => setTab('sellers')}/>
+        <Kpi icon="chat" color="var(--au-green-text)" label="WhatsApp" value={chatsUnread} sub={t.unread(chatsUnread)} onClick={() => setTab('chats')}/>
       </div>
 
       <Card style={{ padding: 16 }}>
         <Head title={t.status}/>
         <div className="ah-status">
-          <StatusTile icon={FaWhatsapp} label={t.wa} onClick={() => setTab('chats')}
+          <StatusTile icon="chat" label={t.wa} onClick={() => setTab('chats')}
             state={wa === null ? 'idle' : wa === 'authorized' ? 'ok' : 'bad'} detail={wa === null ? t.checking : wa === 'authorized' ? t.ok : t.off}/>
-          <StatusTile icon={FaChartLine} label={t.ga} onClick={() => setTab('analytics')}
+          <StatusTile icon="bars" label={t.ga} onClick={() => setTab('analytics')}
             state={ga === null ? 'idle' : ga.configured && !ga.error ? 'ok' : 'warn'} detail={ga === null ? t.checking : ga.configured && !ga.error ? t.live(ga.activeUsers || 0) : t.setup}/>
-          <StatusTile icon={FaRobot} label={t.auto} onClick={() => setTab('automations')}
+          <StatusTile icon="flow" label={t.auto} onClick={() => setTab('automations')}
             state={autoOn === null ? 'idle' : autoOn ? 'ok' : 'warn'} detail={autoOn === null ? t.checking : autoOn ? t.on : t.paused}/>
-          <StatusTile icon={FaFacebookF} label={t.metaT} onClick={() => (metaTile.state === 'bad' ? window.open('https://business.facebook.com/settings/system-users', '_blank') : setTab('meta'))} state={metaTile.state} detail={metaTile.detail}/>
-          <StatusTile icon={FaServer} label={t.feed} onClick={() => window.open('https://dashboard.render.com', '_blank')} state={feedTile.state} detail={feedTile.detail}/>
-          <StatusTile icon={FaTachometerAlt} label={t.bw} onClick={() => (feed?.list?.inlineImages ? slimPhotos() : window.open('https://dashboard.render.com/billing', '_blank'))} state={bwTile.state} detail={slimming ? t.slimming : slimResult && slimResult.moved ? t.slimDone(slimResult.moved) : bwTile.detail}/>
-          <StatusTile icon={FaGlobe} label={t.site} onClick={() => window.open('/', '_blank')} state="ok" detail={`${t.online} · afikhanahal.co.il`}/>
+          <StatusTile icon="funnel" label={t.metaT} onClick={() => (metaTile.state === 'bad' ? window.open('https://business.facebook.com/settings/system-users', '_blank') : setTab('meta'))} state={metaTile.state} detail={metaTile.detail}/>
+          <StatusTile icon="server" label={t.feed} onClick={() => window.open('https://dashboard.render.com', '_blank')} state={feedTile.state} detail={feedTile.detail}/>
+          <StatusTile icon="gauge" label={t.bw} onClick={() => (feed?.list?.inlineImages ? slimPhotos() : window.open('https://dashboard.render.com/billing', '_blank'))} state={bwTile.state} detail={slimming ? t.slimming : slimResult && slimResult.moved ? t.slimDone(slimResult.moved) : bwTile.detail}/>
+          <StatusTile icon="globe" label={t.site} onClick={() => window.open('/', '_blank')} state="ok" detail={`${t.online} · afikhanahal.co.il`}/>
         </div>
       </Card>
 
@@ -290,13 +291,13 @@ export default function AdminHome({ properties = [], leads = [], setTab, autoCfg
             {properties.length ? [...properties].reverse().slice(0, 4).map((p, i) => (
               <div key={p.id || i} className="ah-row" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 6px', borderRadius: 8 }}>
                 <span style={{ width: 44, height: 34, borderRadius: 8, overflow: 'hidden', background: 'rgba(var(--brand-rgb),.1)', flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                  {p.images?.[0] ? <img src={thumbImg(p.images[0])} onError={imgFallback} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }}/> : <FaBuilding size={12} style={{ color: T.brand }}/>}
+                  {p.images?.[0] ? <img src={thumbImg(p.images[0])} onError={imgFallback} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }}/> : <BIcon name="building" size={15} style={{ color: T.brand }}/>}
                 </span>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: 'block', fontSize: 13, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.title || t.noName}</span>
                   <span style={{ display: 'block', fontSize: 11.5, color: T.text3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.location}</span>
                 </span>
-                <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 20, padding: '2px 8px', background: p.published !== false ? 'rgba(34,197,94,.14)' : 'rgba(247,201,72,.14)', color: p.published !== false ? '#22C55E' : '#F7C948' }}>{p.published !== false ? t.published : t.draft}</span>
+                <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 20, padding: '2px 8px', background: p.published !== false ? 'rgba(47,138,95,.14)' : 'rgba(201,165,74,.14)', color: p.published !== false ? '#2F8A5F' : '#C9A54A' }}>{p.published !== false ? t.published : t.draft}</span>
               </div>
             )) : <div style={{ fontSize: 13, color: T.text3, padding: '14px 0', textAlign: 'center' }}>{t.noProps}</div>}
           </Card>

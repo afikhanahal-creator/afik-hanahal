@@ -4,7 +4,8 @@
 // plus the "מצב המערכת" drawer. rules / quiet / vars share one draft and one sticky save bar.
 // Server: lib/automations.js via /api/meta/auto-*. Shared logic: lib/automations-shared.js.
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
-import { FaRobot, FaInbox, FaCommentDots, FaProjectDiagram, FaClock, FaBullhorn, FaHistory, FaSyncAlt, FaWhatsapp, FaPaperPlane, FaTimes, FaPen, FaCheckCircle, FaCalendarCheck, FaMoon, FaEllipsisV, FaArrowLeft, FaArrowRight, FaCheck, FaTimesCircle, FaSearch, FaRedo, FaUserSlash, FaDatabase, FaPowerOff, FaHeartbeat, FaSatelliteDish, FaExternalLinkAlt, FaChevronDown, FaExclamationTriangle, FaRandom } from 'react-icons/fa'
+import { FaWhatsapp, FaUserSlash, FaHeartbeat, FaSatelliteDish } from 'react-icons/fa'
+import { FaRobot, FaInbox, FaCommentDots, FaProjectDiagram, FaClock, FaBullhorn, FaHistory, FaSyncAlt, FaPaperPlane, FaTimes, FaPen, FaCheckCircle, FaCalendarCheck, FaMoon, FaEllipsisV, FaArrowLeft, FaArrowRight, FaCheck, FaTimesCircle, FaSearch, FaRedo, FaDatabase, FaPowerOff, FaExternalLinkAlt, FaChevronDown, FaExclamationTriangle, FaRandom } from './brandIconAdapters.jsx'
 import { DEFAULT_CONFIG, STAGES, CATEGORIES, templateList, renderTemplate, mergeConfig, ruleKind, isSendWindow, nextSendWindow, nextWindows, fmtHour, israelNow, classifyReply, matchedKeyword, templateImage, leadProperty, sameProject } from '../lib/automations-shared.js'
 import { imageThumb } from './lib/templateImage.js'
 import { Icon } from './uiIcons.jsx'
@@ -160,8 +161,8 @@ const TR = {
 }
 
 const STAGE_DEFAULT = { new: { he: 'ליד חדש', en: 'New lead' }, contacted: { he: 'ניצור קשר', en: 'Contacted' }, discovery: { he: 'גילוי', en: 'Discovery' }, meeting: { he: 'נקבעה פגישה', en: 'Meeting set' }, negotiating: { he: 'במו"מ', en: 'Negotiating' }, won: { he: 'סגירה', en: 'Closed won' }, lost: { he: 'ללא מענה', en: 'No answer' }, irrelevant: { he: 'לא רלוונטי', en: 'Not relevant' }, nurture: { he: 'לחזור בעוד כמה חודשים', en: 'Nurture (later)' } }
-const STAGE_COLOR = { new: '#0073EA', contacted: '#FDAB3D', discovery: '#A25DDC', meeting: '#4F6BED', negotiating: '#FF7575', won: '#00C875', lost: '#7D7D7D', irrelevant: '#64748B', nurture: '#0E9AA7' }
-const KIND_COLOR = { welcome: T.green, noreply: T.amber, reply: T.blue, stage: '#A25DDC', reengage: '#60D4F7', manual: T.brand, tpl: T.brand, test: T.grey }
+const STAGE_COLOR = { new: '#3D6E99', contacted: '#B98A3E', discovery: '#7A5FAE', meeting: '#4B57AE', negotiating: '#B8693A', won: '#2F8A5F', lost: '#8E8A80', irrelevant: '#5F5B54', nurture: '#3E8E9C' }
+const KIND_COLOR = { welcome: T.green, noreply: T.amber, reply: T.blue, stage: '#7A5FAE', reengage: '#4C8FAE', manual: T.brand, tpl: T.brand, test: T.grey }
 const clone = o => JSON.parse(JSON.stringify(o))
 const pick = (o, keys) => Object.fromEntries(keys.map(k => [k, o?.[k]]))
 const minsAgo = iso => Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000))
@@ -310,7 +311,7 @@ function Automations({ lang = 'he', leads = [], stageLabels = {}, config, onConf
 
       {/* header */}
       <header style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', minHeight: 56 }}>
-        <span style={{ width: 40, height: 40, borderRadius: 12, background: `linear-gradient(135deg, ${T.green}, #128C7E)`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 6px 18px ${T.green}40`, flexShrink: 0 }}><FaRobot size={18} color="#fff"/></span>
+        <span style={{ width: 40, height: 40, borderRadius: 11, background: 'var(--au-brand)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: '#fff' }}><FaRobot size={16}/></span>
         <div style={{ flex: 1, minWidth: 160 }}>
           <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, lineHeight: 1.2 }}>{t.title}</h2>
           <div className="au-hide-m" style={{ fontSize: 12.5, color: T.text3, marginTop: 2 }}>{t.subtitle}</div>
@@ -341,11 +342,11 @@ function Automations({ lang = 'he', leads = [], stageLabels = {}, config, onConf
 
       {/* one global banner at a time */}
       {!cfg.enabled ? (
-        <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 12, background: T.amberSoft, border: '1px solid rgba(245,166,35,.4)', color: T.amberText, fontSize: 13, fontWeight: 700, flexWrap: 'wrap' }}>
+        <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 12, background: T.amberSoft, border: '1px solid rgba(192,138,46,.4)', color: T.amberText, fontSize: 13, fontWeight: 700, flexWrap: 'wrap' }}>
           <FaPowerOff/><span style={{ flex: 1, minWidth: 180 }}>{t.masterOffBanner}</span><Button size="sm" variant="solid" onClick={() => setMaster(true)}>{t.turnOn}</Button>
         </div>
       ) : quota ? (
-        <div role="alert" style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '14px 16px', borderRadius: 12, background: T.redSoft, border: '1px solid rgba(224,82,82,.45)', flexWrap: 'wrap' }}>
+        <div role="alert" style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '14px 16px', borderRadius: 12, background: T.redSoft, border: '1px solid rgba(180,69,63,.45)', flexWrap: 'wrap' }}>
           <FaExclamationTriangle size={18} color={T.redText} style={{ flexShrink: 0, marginTop: 2 }}/>
           <div style={{ flex: 1, minWidth: 220 }}>
             <div style={{ fontSize: 14.5, fontWeight: 800, color: T.text }}>{t.quotaT}</div>
@@ -357,7 +358,7 @@ function Automations({ lang = 'he', leads = [], stageLabels = {}, config, onConf
           </div>
         </div>
       ) : health && health.storage && health.storage !== 'ok' ? (
-        <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 12, background: T.amberSoft, border: '1px solid rgba(245,166,35,.4)', color: T.amberText, fontSize: 13, fontWeight: 700, flexWrap: 'wrap' }}>
+        <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 12, background: T.amberSoft, border: '1px solid rgba(192,138,46,.4)', color: T.amberText, fontSize: 13, fontWeight: 700, flexWrap: 'wrap' }}>
           <FaDatabase/><span style={{ flex: 1, minWidth: 180 }}>{t.storageBanner}</span><Button size="sm" variant="brand" onClick={() => setSysOpen(true)}>{t.howToFix}</Button>
         </div>
       ) : null}
@@ -866,7 +867,7 @@ function Rules({ t, isEn, dir, cfg, setCfg, tpls, tplName, stageName, logRows, q
         <CallbackTester t={t}/>
       </RuleCard>
 
-      <RuleCard {...cardProps} id="stage" icon="progress" accent="#A25DDC" mode={Object.values(R.stage || {}).some(r => r?.mode && r.mode !== 'off') ? 'auto' : 'off'} kind="stage" help={t.stageHelp} broken={tplBroken(Object.values(R.stage || {}).map(r => r?.templateId))}
+      <RuleCard {...cardProps} id="stage" icon="progress" accent="#7A5FAE" mode={Object.values(R.stage || {}).some(r => r?.mode && r.mode !== 'off') ? 'auto' : 'off'} kind="stage" help={t.stageHelp} broken={tplBroken(Object.values(R.stage || {}).map(r => r?.templateId))}
         sentence={<><span>{t.stS[0]}</span><b>{t.stS[1]}</b><span>{t.stS[2]}</span></>}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {['contacted', 'discovery', 'meeting', 'negotiating', 'won', 'lost', 'irrelevant', 'nurture'].map(s => (
@@ -880,7 +881,7 @@ function Rules({ t, isEn, dir, cfg, setCfg, tpls, tplName, stageName, logRows, q
         </div>
       </RuleCard>
 
-      <RuleCard {...cardProps} id="reengage" icon="followup" accent="#60D4F7" mode={R.reengage.mode} onMode={v => setCfg(c => { c.rules.reengage.mode = v })} kind="reengage" help={helper(R.reengage.mode)} broken={tplBroken([R.reengage.templateId])}
+      <RuleCard {...cardProps} id="reengage" icon="followup" accent="#4C8FAE" mode={R.reengage.mode} onMode={v => setCfg(c => { c.rules.reengage.mode = v })} kind="reengage" help={helper(R.reengage.mode)} broken={tplBroken([R.reengage.templateId])}
         sentence={<><span>{t.reA}</span>
           <button ref={reBtn} type="button" onClick={() => setReOpen(true)} aria-haspopup="dialog"
             style={{ height: 30, padding: '0 8px', borderRadius: 6, border: 'none', borderBottom: '1px dashed rgba(163,173,235,.6)', background: T.brandSoft, color: T.brandText, fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 0, minWidth: 0, fontVariantNumeric: 'tabular-nums' }}>{R.reengage.days}<FaChevronDown size={9}/></button>

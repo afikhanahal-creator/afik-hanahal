@@ -1,12 +1,12 @@
 // The lead card's "מסמכים וחתימות" tab: every document made for this lead (crm_data.documents[], written by the server on
 // every step — created, sent, opened, signed, cancelled), with its status, the property, the fee, the dates and the files
 // (the PDF sent, the signed copy), and "+ מסמך חדש" → the documents tab's wizard on this lead (the afik:new-doc event).
-import { FileSignature, Plus, Download, CheckCircle2, Clock, Eye, AlertTriangle, XCircle, PenLine } from 'lucide-react'
+import { FileSignature, Plus, Download, CheckCircle2, Clock, Eye, AlertTriangle, XCircle, PenLine } from './brandIconAdapters.jsx'
 import { useState } from 'react'
 import { DocFileViewer, downloadDocFile } from './DocFileViewer.jsx'
 import { STATUS_HE, effectiveStatus, fmtMoney, fmtPct, todayHe, whenHe } from '../lib/documents.js'
 
-const TONE = { draft: '#9A9AA8', sent: '#F5A623', opened: '#60A5FA', signed: '#25D366', expired: '#E05252', cancelled: '#9A9AA8', failed: '#E05252' }
+const TONE = { draft: '#8E8A80', sent: '#C08A2E', opened: '#6C93BF', signed: '#25D366', expired: '#B4453F', cancelled: '#8E8A80', failed: '#B4453F' }
 const ICON = { draft: PenLine, sent: Clock, opened: Eye, signed: CheckCircle2, expired: AlertTriangle, cancelled: XCircle, failed: AlertTriangle }
 const CSS = `
 .ld{display:flex;flex-direction:column;gap:10px}
@@ -45,7 +45,7 @@ export function LeadDocsTab({ lead, lang = 'he' }) {
               <button type="button" onClick={() => dl(d.id, 'docx')}><Download size={11}/> Word</button>
             </div>
           </div>) })}
-      {err && <div className="ld-empty" style={{ color: 'var(--au-red-text, #C0392B)' }}>{err}</div>}
+      {err && <div className="ld-empty" style={{ color: 'var(--au-red-text, #9E3A33)' }}>{err}</div>}
       {view && <DocFileViewer doc={view} onClose={() => setView(null)}/>}
     </div>
   )
