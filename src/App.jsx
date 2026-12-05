@@ -123,6 +123,7 @@ const TR = {
     teamTitle:'הצוות שלנו', teamDesc:'האנשים שמאחורי כל עסקה',
     quickNav:'ניווט מהיר', talkToUs:'דברו איתנו', sendMsg:'שלח הודעה',
     accessibility:'הצהרת נגישות', privacy:'מדיניות פרטיות',
+    landTitle:'קרקעות ומגרשים', landBrokerage:'שיווק ותיווך קרקעות', landInvest:'השקעה בקרקע', landCheck:'בדיקת קרקע לפני קנייה', landRezoning:'שינוי ייעוד ותב"ע', landAgri:'השקעה בקרקע חקלאית', landSharon:'קרקעות בשרון', landHod:'קרקעות בהוד השרון',
     knowledge:'ידע ומדריכים', hubServices:'השירותים שלנו', hubAreas:'אזורי פעילות', hubGuides:'מדריכים', hubGlossary:'מילון מונחים', hubTools:'כלים ומחשבונים', hubFaq:'שאלות ותשובות', hubCompany:'על החברה',
     copyright:'© 2026 אפיק הנחל — ייזום שיווק ותיווך. כל הזכויות שמורות.',
     calcNav:'מחשבון', waTitle:'WhatsApp', sharedLoading:'טוען את הנכס…', mapUnavailable:'המפה לא נטענה כרגע — שאר פרטי הנכס זמינים.',
@@ -165,6 +166,7 @@ const TR = {
     teamTitle:'Our Team', teamDesc:'The people behind every deal',
     quickNav:'Quick Navigation', talkToUs:'Talk to Us', sendMsg:'Send Message',
     accessibility:'Accessibility Statement', privacy:'Privacy Policy',
+    landTitle:'Land & plots', landBrokerage:'Land brokerage', landInvest:'Land investment', landCheck:'Land due diligence', landRezoning:'Rezoning & zoning plans', landAgri:'Agricultural land', landSharon:'Land in the Sharon region', landHod:'Land in Hod HaSharon',
     knowledge:'Knowledge & Guides', hubServices:'Our services', hubAreas:'Areas we serve', hubGuides:'Guides', hubGlossary:'Glossary', hubTools:'Tools & calculators', hubFaq:'FAQ', hubCompany:'About the company',
     copyright:'© 2026 Afik Hanahal — Real Estate Marketing. All rights reserved.',
     calcNav:'Calc', waTitle:'WhatsApp', sharedLoading:'Loading the property…', mapUnavailable:'The map could not load right now — all other property details are available.',
@@ -1107,6 +1109,8 @@ const fmtT = (str, vars) => String(str || '').replace(/\{(\w+)\}/g, (_, k) => (v
 // Static, crawlable content hubs (built by scripts/build-content.mjs) — real links, not scroll anchors
 const HUB_LINKS = [['services','hubServices'], ['areas','hubAreas'], ['guides','hubGuides'], ['glossary','hubGlossary'], ['tools','hubTools'], ['faq','hubFaq'], ['company','hubCompany']]
 const hubHref = (lang, hub) => (lang === 'en' ? '/en/' : '/') + hub + '/'
+// The land pages people search for most, linked straight from every page of the app (the homepage carries the most weight)
+const LAND_LINKS = [['services/land-brokerage','landBrokerage'], ['services/land-investment','landInvest'], ['guides/land-due-diligence-checklist','landCheck'], ['guides/rezoning-process','landRezoning'], ['guides/agricultural-land-investment','landAgri'], ['areas/sharon-region','landSharon'], ['areas/hod-hasharon','landHod']]
 
 // The tab's title, description and canonical follow the section on its address (lib/site-routes.js routeMeta)
 function applyRouteMeta(id, lang) {
@@ -6624,6 +6628,20 @@ export default function App() {
                     onMouseEnter={e => e.currentTarget.style.color=C.purple}
                     onMouseLeave={e => e.currentTarget.style.color='rgba(232,228,216,.6)'}>
                     {TR[lang]?.nav?.[id] || id}
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            {/* ── Col 2a: land pages (static SEO pages) ── */}
+            <div className="footer-col">
+              <h3 style={{ fontSize:17, fontWeight:700, color:'rgba(232,228,216,.85)', marginBottom:16, letterSpacing:'.02em' }}>{TR[lang]?.landTitle}</h3>
+              <div className="footer-nav-links" style={{ display:'flex', flexDirection:'column', gap:13 }}>
+                {LAND_LINKS.map(([path, key]) => (
+                  <a key={path} href={hubHref(lang, path)} style={{ color:'rgba(232,228,216,.6)', fontSize:15, textDecoration:'none', textAlign: lang==='en' ? 'left' : 'right', transition:'color .2s' }}
+                    onMouseEnter={e => e.currentTarget.style.color=C.purple}
+                    onMouseLeave={e => e.currentTarget.style.color='rgba(232,228,216,.6)'}>
+                    {TR[lang]?.[key] || path}
                   </a>
                 ))}
               </div>
