@@ -28,6 +28,9 @@ const TXT = {
     contentNote: 'העמודים האלה כתובים ומחכים לאישור. הם פתוחים לצפייה אבל לא נסרקים בגוגל ולא מופיעים במפת האתר. לפרסום — כתבו לנו איזה עמוד מאשרים.', preview: 'צפייה', previewEn: 'English', targetQ: 'חיפוש יעד', why: 'למה',
     linksNote: 'הזדמנויות לקישורים ולאזכורים מהמחקר. שום דבר לא נשלח — פנייה יוצאת רק אחרי אישור שלכם.', site: 'אתר', kind: 'סוג', action: 'מה לעשות', outreach: 'טיוטת פנייה', copy: 'העתקה', copied: 'הועתק',
     leadsNote: 'מאיפה הגיעו הפניות מטופסי האתר ב-90 הימים האחרונים, לפי הדף שממנו הגיעו (referrer) ופרמטרי הקמפיין.', channel: 'ערוץ', n: 'פניות', landing: 'עמודי נחיתה שהביאו פניות', fromSearch: 'מחיפוש', fromAi: 'מ-AI', all: 'הכל',
+    ga: 'מחיפוש אורגני ומעוזרי AI (Google Analytics)', gaNote: d => `${d} הימים האחרונים מול התקופה שלפניהם. "פניות" = טופס, לחיצה על טלפון, וואטסאפ או מייל.`, gaNone: 'עוד אין נתוני Analytics — הסוכן שומר תמונת מצב כל שבוע.',
+    orgSessions: 'כניסות מחיפוש אורגני', orgContacts: 'פניות מחיפוש אורגני', aiSessions: 'כניסות מעוזרי AI', aiContacts: 'פניות מעוזרי AI', before: 'לפני',
+    gaLanding: 'עמודי נחיתה מחיפוש אורגני', gaAi: 'מאיזה עוזר AI הגיעו', gaAiLanding: 'לאן הגיעו מ-AI', gaEngines: 'מנועי חיפוש', gaChannels: 'כל הערוצים', sessions: 'כניסות', contacts: 'פניות', er: 'מעורבות', src: 'מקור', change: 'שינוי',
     loading: 'טוען…', err: 'לא הצלחנו לטעון', noTable: 'טבלת seo_runs עוד לא קיימת במסד הנתונים.',
   },
   en: {
@@ -46,6 +49,9 @@ const TXT = {
     contentNote: 'These pages are written and wait for approval. They can be viewed but are not crawled by Google and not in the sitemap. To publish — tell us which page you approve.', preview: 'View', previewEn: 'English', targetQ: 'Target search', why: 'Why',
     linksNote: 'Link and mention opportunities from the research. Nothing was sent — outreach happens only after your approval.', site: 'Site', kind: 'Type', action: 'What to do', outreach: 'Outreach draft', copy: 'Copy', copied: 'Copied',
     leadsNote: 'Where the website form inquiries of the last 90 days came from, by referring page and campaign parameters.', channel: 'Channel', n: 'Inquiries', landing: 'Landing pages that brought inquiries', fromSearch: 'Search', fromAi: 'AI', all: 'All',
+    ga: 'From organic search and AI assistants (Google Analytics)', gaNote: d => `The last ${d} days vs the period before. "Contacts" = a form, a phone, WhatsApp or email click.`, gaNone: 'No Analytics data yet — the agent stores a snapshot every week.',
+    orgSessions: 'Organic search sessions', orgContacts: 'Organic search contacts', aiSessions: 'AI-assistant sessions', aiContacts: 'AI-assistant contacts', before: 'before',
+    gaLanding: 'Organic landing pages', gaAi: 'Which AI assistant sent them', gaAiLanding: 'Where AI visitors landed', gaEngines: 'Search engines', gaChannels: 'All channels', sessions: 'Sessions', contacts: 'Contacts', er: 'Engaged', src: 'Source', change: 'Change',
     loading: 'Loading…', err: 'Could not load', noTable: 'The seo_runs table does not exist in the database yet.',
   },
 }
@@ -106,12 +112,30 @@ function Spark({ points, lang }) {
   )
 }
 
+function GaTable({ t, title, rows, k, link }) {
+  if (!rows?.length) return null
+  const has = f => rows.some(r => r[f] != null)
+  return (
+    <div style={{ marginBottom: 16, minWidth: 0 }}><h3>{title}</h3><div className="tw"><table><thead><tr>
+      <th>{k === 'path' ? t.page : t.src}</th><th>{t.sessions}</th>{has('prevSessions') && <th>{t.before}</th>}{has('contacts') && <th>{t.contacts}</th>}{has('er') && <th>{t.er}</th>}
+    </tr></thead><tbody>
+      {rows.slice(0, 40).map(r => { const d = r.prevSessions != null ? r.sessions - r.prevSessions : null; return <tr key={r[k]}>
+        <td>{link ? <a className="ltr" href={`${ORIGIN}${r[k]}`} target="_blank" rel="noopener noreferrer">{r[k] || '/'}</a> : <span className="ltr">{r[k]}</span>}</td>
+        <td className="num">{fmt(r.sessions)}{d ? <span style={{ color: d > 0 ? 'var(--au-ok, #1a7f37)' : 'var(--au-bad, #c62828)', fontSize: 11.5 }}> {d > 0 ? '+' : ''}{d}</span> : null}</td>
+        {has('prevSessions') && <td className="num muted">{fmt(r.prevSessions)}</td>}
+        {has('contacts') && <td className="num">{r.contacts ? <b>{fmt(r.contacts)}</b> : '—'}</td>}
+        {has('er') && <td className="num">{r.er != null ? `${r.er}%` : '—'}</td>}
+      </tr> })}
+    </tbody></table></div></div>
+  )
+}
+
 export default function SeoTab({ lang = 'he', leads = [] }) {
   const t = TXT[lang === 'en' ? 'en' : 'he']
   const en = lang === 'en'
   const [view, setView] = useState(() => { try { return sessionStorage.getItem('afik_seo_view') || 'overview' } catch { return 'overview' } })
   const [data, setData] = useState(null), [err, setErr] = useState('')
-  const [gsc, setGsc] = useState(null), [drafts, setDrafts] = useState(null)
+  const [gsc, setGsc] = useState(null), [drafts, setDrafts] = useState(null), [gaLive, setGaLive] = useState(null)
   const [q, setQ] = useState(''), [copied, setCopied] = useState(false), [editQ, setEditQ] = useState(null)
   useEffect(() => { try { sessionStorage.setItem('afik_seo_view', view) } catch {} }, [view])
   useEffect(() => {
@@ -119,6 +143,9 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
     fetch('/drafts/index.json', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => setDrafts(d?.drafts || []), () => setDrafts([]))
   }, [])
   useEffect(() => { if ((view === 'gsc' || view === 'kw' || view === 'overview') && !gsc) api('seo-gsc').then(setGsc, e => setGsc({ error: e.message })) }, [view, gsc])
+  useEffect(() => { if ((view === 'gsc' || view === 'overview') && !gaLive) api('seo-ga').then(setGaLive, e => setGaLive({ error: e.message })) }, [view, gaLive])
+  // the live read when it works, else the agent's newest weekly snapshot
+  const ga = gaLive?.configured ? gaLive : data?.ga?.[0]?.summary || null
 
   const latest = data?.latest, S = latest?.summary || {}
   const issues = latest?.issues || []
@@ -214,6 +241,26 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
         {latest?.changes?.first ? <div className="muted">{t.first}</div> : !(latest?.changes?.changes || []).length && !(latest?.changes?.newIssues || []).length ? <div className="muted">{t.noChanges}</div> : <>
           {(latest.changes.changes || []).map((c, k) => <div key={k} style={{ padding: '6px 0', borderBottom: '1px solid rgba(var(--ov),.06)' }}><span className="chip">{c.kind}</span> <a className="ltr" href={c.url} target="_blank" rel="noopener noreferrer">{rel(c.url)}</a>{c.from !== undefined || c.to !== undefined ? <div className="muted" style={{ fontSize: 12.5 }}>{String(c.from ?? '')} → {String(c.to ?? '')}</div> : null}</div>)}
           <h3 style={{ marginTop: 14 }}>{t.newIssues}: {latest.changes.newIssues?.length || 0} · {t.fixed}: {latest.changes.fixed?.length || 0}</h3>
+        </>}
+      </div>}
+
+      {view === 'gsc' && <div className="card" style={{ marginBottom: 14 }}>
+        <h3>{t.ga}</h3>
+        {!ga ? <div className="muted">{gaLive || data ? t.gaNone : t.loading}</div> : <>
+          <div className="muted" style={{ fontSize: 12.5, marginBottom: 10 }}>{t.gaNote(28)} <bdi dir="ltr">{ga.range?.start} – {ga.range?.end}</bdi></div>
+          <div className="kpis" style={{ marginBottom: 14 }}>
+            <div className="kpi"><span>{t.orgSessions}</span><b>{fmt(ga.organic?.sessions)}</b><small>{t.before}: {fmt(ga.organic?.prevSessions)}</small></div>
+            <div className="kpi"><span>{t.orgContacts}</span><b>{fmt(ga.organic?.contacts)}</b></div>
+            <div className="kpi"><span>{t.aiSessions}</span><b>{fmt(ga.aiTotal?.sessions)}</b><small>{t.before}: {fmt(ga.aiTotal?.prevSessions)}</small></div>
+            <div className="kpi"><span>{t.aiContacts}</span><b>{fmt(ga.aiTotal?.contacts)}</b></div>
+          </div>
+          <GaTable t={t} title={t.gaLanding} rows={ga.landing} k="path" link/>
+          <div className="grid">
+            <GaTable t={t} title={t.gaAi} rows={ga.ai} k="source"/>
+            <GaTable t={t} title={t.gaAiLanding} rows={ga.aiLanding} k="path" link/>
+            <GaTable t={t} title={t.gaEngines} rows={ga.engines} k="source"/>
+          </div>
+          <GaTable t={t} title={t.gaChannels} rows={ga.channels} k="channel"/>
         </>}
       </div>}
 
