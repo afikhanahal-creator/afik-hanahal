@@ -1,0 +1,40 @@
+# The SEO agent: every day at 05:23 Israel winter time (03:23 UTC) it crawls the live site (robots.txt, sitemap, every page,
+# every internal link), checks it against lib/seo-audit.js, stores the run for the admin's "SEO וחשיפה" screen and sends new /
+# changed addresses to IndexNow. On Sundays (or "weekly" by hand) it also asks the AI-visibility questions and takes a Search
+# Console snapshot. The repository is public: the log prints counts only.
+name: SEO agent
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'daily (crawl) or weekly (crawl + AI visibility + Search Console)'
+        default: 'daily'
+concurrency:
+  group: seo-agent
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            lib/seo-audit.js
+            lib/site-routes.js
+            scripts/seo-agent.mjs
+            package.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Crawl and report
+        run: |
+          if [ -z "${AUTOMATION_KEY}" ]; then echo "::warning::AUTOMATION_KEY is not set in the repository secrets — the run can't be stored."; fi
+          echo "::add-mask::${AUTOMATION_KEY}"
+          node scripts/seo-agent.mjs
+        env:
+          AUTOMATION_KEY: ${{ secrets.AUTOMATION_KEY }}
+          MODE: ${{ github.event.inputs.mode || '' }}

@@ -41,6 +41,7 @@ import { cleanEmailRoutes, routeRecipients, maskEmail } from '../lib/lead-email-
 import { cleanFolders, applyFolderOps, galleryStoragePaths } from '../lib/gallery-folders.js'
 import { parseSocialHook, threadId, parseThreadId, previewText, leadBodyFromThread, cleanSocialPages, inboxPageIds, accountLabels, conversationEvents, threadRowFrom, importJobs } from '../lib/social-hook.js'
 import { manualLeadRow, cleanTask, withTask } from '../lib/manual-lead.js'
+import { handleSeo } from '../lib/seo-server.js'
 import * as Docs from '../lib/documents-server.js'
 
 const SUPERMETRICS_API_KEY    = process.env.SUPERMETRICS_API_KEY    || ''
@@ -2784,6 +2785,7 @@ export default async function handler(req, res) {
   if (path.startsWith('booking-')) return handleBooking(req, res, path)
   if (path.startsWith('docs-') || path.startsWith('sign-')) return handleDocs(req, res, path)
   if (path.startsWith('media-')) return handleMedia(req, res, path)
+  if (path.startsWith('seo-')) return handleSeo(req, res, path, { client: sb(), isAdmin: checkAuth, keyOk: Auto.tickKeyValid })
   if (path === 'supermetrics')   return handleSupermetrics(req, res)
   if (path === 'ga4')            return handleGA4(req, res)
   if (path === 'ga4-dash' || path === 'ga4-property') return handleGA4Dash(req, res, path)
