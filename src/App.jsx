@@ -1274,10 +1274,22 @@ function setMotionPaused(v) {
   document.documentElement.classList.toggle('motion-paused', v)
   motionStore.subs.forEach(f => f(v))
 }
+// The accessibility menu's "עצור אנימציות" (html.a11y-noanim) pauses the moving content too — the hero's typing line has
+// no pause button of its own (the office asked to remove it), so that menu is its way to stop (IS 5568 · WCAG 2.2.2)
+const a11yNoAnim = () => typeof document !== 'undefined' && document.documentElement.classList.contains('a11y-noanim')
+if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
+  let last = a11yNoAnim()
+  new MutationObserver(() => { const now = a11yNoAnim(); if (now !== last) { last = now; motionStore.subs.forEach(f => f(motionStore.paused)) } })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+}
 function useMotionPaused() {
   const [p, setP] = useState(motionStore.paused)
-  useEffect(() => { motionStore.subs.add(setP); return () => { motionStore.subs.delete(setP) } }, [])
-  return p
+  const [, bump] = useState(0)
+  useEffect(() => {
+    const f = v => { setP(v); bump(n => n + 1) }
+    motionStore.subs.add(f); return () => { motionStore.subs.delete(f) }
+  }, [])
+  return p || a11yNoAnim()
 }
 function MotionToggle({ style }) {
   const { lang } = useTheme()
@@ -6158,7 +6170,6 @@ export default function App() {
           <h1 className="hero-title">{TR[lang]?.heroH1line1}{' '}<br/>{TR[lang]?.heroH1line2}</h1>
           <div className="fade-up-2" style={{ fontSize:'clamp(18px,3vw,26px)', fontWeight:600, color:C.green, marginBottom:20, minHeight:40, letterSpacing:'.3px' }}>
             <Typewriter texts={typewriterTexts}/><span aria-hidden="true" style={{ borderRight:`2px solid ${C.green}`, marginRight:2, animation:'pulse 1s ease infinite' }}>&nbsp;</span>
-            <MotionToggle style={{ marginInlineStart:12, height:28, minWidth:28, padding:'0 8px', fontSize:11 }}/>
           </div>
           <p className="fade-up-3" style={{ fontSize:'clamp(14px,2vw,18px)', color:C.cream+'BB', lineHeight:1.9, marginBottom:40, maxWidth:660, margin:'0 auto 40px' }}>
             {TR[lang]?.heroDesc}
