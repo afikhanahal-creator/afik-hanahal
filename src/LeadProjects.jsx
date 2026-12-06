@@ -71,8 +71,13 @@ export function ProjectChip({ lead, projects, lang = 'he', onAssign, size = 'sm'
     <>
       <button type="button" className={`lp-chip lp-chip--${size}${p ? '' : ' is-empty'}`} onClick={btn} onPointerDown={e => e.stopPropagation()}
         style={p ? pv(p.color) : undefined} title={p ? `${p.name} · ${how === 'auto' ? t.auto : t.manual}` : t.pick} aria-label={p ? `${t.pick}: ${p.name}` : t.pick}>
-        {p ? <><span className="lp-dot"/><bdi>{p.name}</bdi></> : <><Plus size={11}/>{t.one}</>}
+        {size === 'field'
+          ? (p
+            ? <><span className="lp-dot"/><span className="lp-fv"><bdi>{p.name}</bdi><small>{how === 'auto' ? t.auto : t.manual}{p.town ? ` · ${p.town}` : ''}</small></span><ChevronDown size={15}/></>
+            : <><FolderKanban size={16}/><span className="lp-fv"><bdi>{t.selPh}</bdi></span><ChevronDown size={15}/></>)
+          : (p ? <><span className="lp-dot"/><bdi>{p.name}</bdi></> : <><Plus size={11}/>{t.one}</>)}
       </button>
+      <style>{LP_CSS}</style>
       {open && <ProjectPicker rect={open} projects={projects} current={p} lang={lang} onClose={() => setOpen(null)} onPick={x => { setOpen(null); onAssign?.(assignPatch(x), x) }}/>}
     </>
   )
@@ -106,7 +111,7 @@ export function ProjectPicker({ rect, projects, current, lang = 'he', onPick, on
       onPick(p)
     } catch (e) { setErr(e.message); setBusy(false) }
   }
-  const W = 260
+  const W = Math.max(260, Math.min(Math.round(rect.width || 0), 440))   // a full-width field opens a list as wide as itself
   const left = Math.max(8, Math.min(window.innerWidth - W - 8, (lang === 'en' ? rect.left : rect.right - W)))
   const below = rect.bottom + 330 < window.innerHeight
   return createPortal(
@@ -508,6 +513,17 @@ export const LP_CSS = `
 .lp-chip:not(.is-empty)::after{content:'';width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-1.5px) rotate(45deg);opacity:.5;flex:none;margin-inline-start:1px}
 .lp-chip.is-empty{border:1px dashed rgba(var(--ink,20,30,80),.25);background:transparent;color:var(--au-text3,#8a90a6);font-weight:500}
 .lp-chip.is-empty:hover{color:var(--au-brand-text,#2F3A8F);border-color:var(--au-brand,#2F3A8F)}
+.lp-chip.lp-chip--field{display:flex;width:100%;height:42px;border-radius:10px;padding:0 12px;gap:10px;font:500 14px Rubik,sans-serif;border:1px solid var(--au-line,rgba(20,30,80,.16));background:var(--au-pop,#fff);color:var(--au-text,#1f2937);box-shadow:none;text-align:start}
+.lp-chip.lp-chip--field::after{display:none}
+.lp-chip.lp-chip--field.is-empty{border:1px dashed rgba(var(--ink,20,30,80),.28);background:rgba(var(--brand-rgb,63,78,176),.03);color:var(--au-text2,#5a6175)}
+.lp-chip.lp-chip--field.is-empty:hover{background:rgba(var(--brand-rgb,63,78,176),.07)}
+.lp-chip--field .lp-dot{width:10px;height:10px;flex:none}
+.lp-chip--field .lp-fv{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;overflow:hidden}
+.lp-chip--field .lp-fv bdi{overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.lp-chip--field.is-empty .lp-fv bdi{font-weight:500}
+.lp-chip--field .lp-fv small{font-size:11.5px;color:var(--au-text3,#8a90a6);font-weight:500;white-space:nowrap}
+.lp-chip--field svg{flex:none;opacity:.7}
+.lp-chip--field:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(var(--brand-rgb,63,78,176),.25);border-color:var(--au-brand,#2F3A8F)}
 .lp-chip--md{height:32px;font-size:13px;padding:0 12px 0 10px;gap:7px;box-shadow:0 1px 2px rgba(20,30,80,.05)}.lp-chip--md .lp-dot{width:9px;height:9px}
 .lp-pop{position:fixed;z-index:5200;background:var(--au-pop,#fff);color:var(--au-text,#111);border:1px solid var(--au-line,#e5e7eb);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.18);font-family:Rubik,sans-serif;overflow:hidden}
 .lp-pop-search{display:flex;align-items:center;gap:7px;padding:9px 11px;border-bottom:1px solid var(--au-line,#e5e7eb);color:var(--au-text3,#888)}

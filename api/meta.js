@@ -1054,6 +1054,7 @@ async function handleMarketing(req, res, action) {
     if (action === 'mkt-state') { const r = await Mkt.state(sb(), id); return res.status(r.error ? 404 : 200).json(r) }
     if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
     if (action === 'mkt-generate') { const r = await Mkt.generate(sb(), id, String(b.platform || ''), { settings: b.settings || null, fresh: !!b.fresh }); return res.status(r.error ? 502 : 200).json(r) }
+    if (action === 'mkt-angles') { const r = await Mkt.generateAngles(sb(), id, String(b.platform || ''), { mode: String(b.mode || 'new'), angle: String(b.angle || '') }); return res.status(r.error ? 502 : 200).json(r) }
     if (action === 'mkt-autogen') return res.status(200).json(await Mkt.autoGenerate(sb(), { id, budgetMs: 48000 }))
     if (action === 'mkt-save') { const r = await Mkt.saveDoc(sb(), id, String(b.platform || ''), b.patch || {}); return res.status(r.error ? 400 : 200).json(r) }
     if (action === 'mkt-settings') return res.status(200).json(await Mkt.saveSettings(sb(), id, b.settings || {}))

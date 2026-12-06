@@ -436,7 +436,7 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
         <div className="lc-grid2">
           <Field label={t.f.name}><EditInput value={lead.name} onSave={set('name')}/>{projectBtn}{lead.originalName && lead.originalName !== lead.name && <div style={{ fontSize: 12, color: 'var(--au-text3)', marginTop: 4 }}>{lang === 'en' ? 'Name on the form' : 'השם בטופס'}: <b style={{ color: 'var(--au-text2)' }}><bdi>{lead.originalName}</bdi></b></div>}</Field>
           <Field label={t.f.phone}><EditInput value={lead.phone} onSave={set('phone')} dir="ltr"/></Field>
-          <Field label={lang === 'en' ? 'Project' : 'פרויקט'}><div style={{ display: 'flex', alignItems: 'center', minHeight: 42 }}><ProjectChip lead={lead} projects={projects} lang={lang} size="md" onAssign={patch => save(patch)}/></div></Field>
+          <Field label={lang === 'en' ? 'Project' : 'פרויקט'}><ProjectChip lead={lead} projects={projects} lang={lang} size="field" onAssign={patch => save(patch)}/></Field>
           <Field label={t.f.email}><EditInput value={lead.email} onSave={set('email')} type="email" dir="ltr"/></Field>
           <Field label={t.f.contactTime}><EditInput value={lead.contactTime} onSave={set('contactTime')} placeholder={lang === 'en' ? 'e.g. mornings, after 17:00' : 'למשל: בבקרים, אחרי 17:00'}/></Field>
         </div>

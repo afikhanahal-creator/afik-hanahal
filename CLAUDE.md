@@ -132,6 +132,19 @@ separate from leads:
 one folder per property `<sid>/<kind>/…`) and `property-media` (public: photos copied at publish time).
 Env vars are listed in `.env.example` (`SUPABASE_URL`, `SUPABASE_SERVICE_KEY` are required).
 
+**Publish with the price or without it (2026-12-06 — the office: "mark very clearly whether the seller wants the property published
+with the price or not, in the email and in our system"):** the questionnaire's price section asks `d_show_price` (required, right after
+the asking price): **show** (עם המחיר) · **hide** (בלי מחיר — "מחיר בפנייה") · **advise** (עוד לא החלטנו, נשמח להמלצה); rental wording
+for a rental. One rule, `pricePublish(answers, overrides)` (`lib/intake-property.js`, tested): `{ v, he, short, tone: green | red | amber |
+mute, show, decided }` — the office's `overrides.showPrice` wins; an older form without the question reads "לא נשאל" and keeps the price.
+`buildSiteProperty` publishes **price 0 → "מחיר בפנייה"** when the price is hidden (the asking price stays internal), so the site, the
+landing pages and the Marketing Center's fact sheet all follow. `publishChecks`: "המוכר ביקש בלי מחיר, אבל באתר יופיע מחיר" (the office
+overrode it), "המוכר מבקש המלצה: החליטו…" until decided; no "no price" warning when the seller asked for none. **Where it shows:** the
+office's new-intake email has a coloured box right under the headline ("פרסום המחיר" — green / red / amber, what the site will show), the
+WhatsApp notice a "📢 פרסום המחיר" line, the list a badge (`PriceBadge`, `price_publish` in the list API), the property card a box
+(`PriceBox`) above the key facts, and the review window's section 1 the box with a segmented **עם מחיר / בלי מחיר** (`draft.showPrice`;
+the price field is disabled and says "לא יוצג" when hidden; for "advise" nothing is pre-selected). QA: the scratchpad's
+`intake/qa-price.cjs` (`PHONE=1`, `SP=advise`).
 **Pipeline:** draft → new → review → approved → published → inactive / sold.
 **Review → approve → publish (2026-12-06 — the office: "make it clear to the whole team that they are approving and publishing the
 property, and that everything shown is approved by them and will be published"):** `src/IntakePublish.jsx`. The property card shows
@@ -1931,6 +1944,18 @@ medium, one call per platform (`lib/marketing-server.js` `generate()`; "גרסה
 **Storage:** `app_settings` rows `mkt:<property id>:<platform>` (content, versions ≤ 8, media, status, checks), `mkt:<id>:settings`,
 `mkt:<id>:history` (≤ 200) — separate rows so parallel generations never collide; no new table. **API** `/api/meta/mkt-*` (admin):
 `mkt-state` · `mkt-accounts` · `mkt-generate` · `mkt-autogen` · `mkt-save` · `mkt-settings` · `mkt-publish` · `mkt-mark` · `mkt-log`.
+**More ways to present the property — editorial angles (2026-12-06 — the office: "more variations, as if someone edited and thought
+about the information before it goes out"):** every platform tab ends with "עוד דרכים להציג את הנכס" (`Angles` in
+`src/MarketingCenter.jsx`): `ANGLES` in `lib/marketing.js` (tested) — הסיפור · המספרים · מה שקונים שואלים · רשימה לסריקה · לקהל הנכון ·
+מילה מהמשרד · טיזר קצר — each a deliberate editorial choice on the same facts. `POST mkt-angles { id, platform, mode: new | more | one,
+angle }` → `generateAngles()` (`lib/marketing-server.js`; `buildAnglesPrompt()` + `ANGLES_SCHEMA`: per angle a short `label`, **`why`** — the
+editor's note on why it fits THIS property —, `audience`, `hook` / `body` / `cta` / `hashtags` in the platform's form, `ANGLE_FORM`), written
+to differ from the main text and from each other, cleaned and checked per angle (`cleanAngles()`: known ids, one each, `numberCheck` /
+`clicheCheck`), stored as `doc.angles` on the platform's row. A card: the label, the angle and audience tags, "הערת עורך", the warnings,
+the text (folded when long), **"לטקסט הראשי"** (`angleToContent()` → the platform's own shape; on Facebook it becomes a new version on
+top, the previous ones stay in "גרסאות"), copy, edit (hook / text / CTA → `mkt-save { angles }`), "ניסוח אחר" (that angle again), remove;
+"עוד N זוויות" / "הכנה מחדש". QA: the scratchpad's `mkt/qa.cjs` (5 cards, the note, a number warning, use as main, edit — desktop light /
+dark + iPhone).
 **Automatic drafts:** a new property published from the wizard calls `mkt-autogen` (all platforms within ~48 s), and `auto-tick`
 writes one missing platform a run for published properties added in the last 30 days (`autoGenerate()`). Nothing is ever published by
 itself.
@@ -2282,6 +2307,11 @@ phone / email (one is needed), project (the bar's project by default; `ProjectSe
 walk-in / website / Facebook-Instagram / Yad2 / other + details), a first note, "לשלוח הודעת פתיחה" (off) → `POST
 /api/contacts?manual=1` (admin) → `manualLeadRow()` (source `manual_<from>`, `crm_data.origin.channel = 'manual'`), no new-lead
 email / office WhatsApp, the welcome only when ticked.
+**The project field in the lead card (2026-12-06 — the office: "improve the UX of the button with the word project"):** it was a tiny
+"+ פרויקט" drawn as a bare browser button (the card never loaded `LP_CSS`). `ProjectChip size="field"` (`src/LeadProjects.jsx`, it now
+carries its own stylesheet): a full-width 42 px field like the inputs around it — empty: a dashed field "בחירת פרויקט או נכס — או יצירת
+חדש" with a folder icon and a chevron; set: the project's colour dot, its name, "שויך ידנית / לפי הקמפיין · <town>"; the picker opens as
+wide as the field (260–440 px). QA: the scratchpad's `lp/qa.cjs`.
 **The lead card, resizable and in the same calm design** (2026-11-03): the header is `.lc-head` (a soft avatar, the name 20 px
 semibold, the campaign quietly after it, the stages as `.lc-stage` chips — a dot per stage, the current one filled —, quiet
 hairline action buttons `.lc-act.quiet` with the channel's color only on the icon, one filled `.lc-act.primary` for the analysis,

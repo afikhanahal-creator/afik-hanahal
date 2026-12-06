@@ -13,7 +13,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { FaWhatsapp, FaBalanceScale, FaMoneyBill, FaMobileAlt } from 'react-icons/fa'
 import { FaPhone, FaEnvelope, FaTrash, FaSearch, FaCopy, FaDownload, FaFileAlt, FaVideo, FaSyncAlt, FaExternalLinkAlt, FaCheck, FaGlobe, FaEyeSlash, FaLink, FaShieldAlt, FaHistory, FaImage, FaBullhorn, FaInfoCircle, FaSave, FaPlus, FaTimes, FaExclamationTriangle, FaUserPlus, FaDesktop, FaBell, FaRoute } from './brandIconAdapters.jsx'
 import SmartVoiceInput from './SmartVoiceInput.jsx'
-import { FlowSteps, NextStep, PublishReview, IP_CSS } from './IntakePublish.jsx'
+import { FlowSteps, NextStep, PublishReview, IP_CSS, PriceBadge, PriceBox } from './IntakePublish.jsx'
 import MediaDownloadBar from './MediaDownloadBar.jsx'
 import { assetFromIntake } from '../lib/asset-sync.js'
 import { buildSummary, headline, PROPERTY_TYPE_LABEL, DOC_TAG_LABEL, fmtNum, INTAKE_STATUSES, marketingTexts, AI_CHANNELS, AI_TONES, AI_SYSTEM, aiBrief, yad2Fields } from './sellerFormSchema.js'
@@ -649,6 +649,7 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
                   <span>{r.asking_price ? `₪${fmtNum(r.asking_price, 'he')}` : ''}{r.photos_count ? ` · ${r.photos_count} תמונות` : ''}</span>
                   <span>{r.submitted_at && !r.owner_verified_at ? <span style={{ color: '#C08A2E' }}>ממתין לאימות</span> : r.owner_verified_at ? <span style={{ color: '#2F8A5F' }}>אומת ✓</span> : ''}</span>
                 </div>
+                {r.submitted_at && r.price_publish && <div style={{ marginTop: 6 }}><PriceBadge pp={r.price_publish} rental={r.purpose === 'rental'}/></div>}
                 {r.status === 'draft' && r.journey
                   ? <JourneyLine j={r.journey} compact/>
                   : <div style={{ fontSize: 10.5, color: 'rgba(var(--ink),.35)', marginTop: 4 }}>{`התקבל ${fmtDate(r.submitted_at || r.created_at)}`}</div>}
@@ -749,6 +750,8 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
               </div>
             )}
 
+            {/* the seller's "publish with the price or without it?" — clear before anything else (lib/intake-property.js pricePublish) */}
+            {!detail.backup && detail.submitted_at && <div style={{ marginTop: 14 }}><PriceBox answers={detail.answers} overrides={ov} rental={detail.purpose === 'rental'}/></div>}
             {/* key facts */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10, margin: '18px 0 14px' }}>
               {[

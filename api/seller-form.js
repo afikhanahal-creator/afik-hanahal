@@ -39,7 +39,7 @@ import { videoPack } from '../lib/videoPack.js'
 import { uploadAllowed } from '../lib/supabase-watch.js'
 import { propertiesChanged } from '../lib/site-rebuild.js'
 import { createStore, numericId } from '../lib/property-store.js'
-import { buildSiteProperty } from '../lib/intake-property.js'
+import { buildSiteProperty, pricePublish } from '../lib/intake-property.js'
 import { buildSummary, headline, PROPERTY_TYPE_LABEL, DOC_TAG_LABEL, publicAnswers, buildStory, storyText, directionsText, STEPS, INTAKE_STATUSES, purposeOf, roomsOf, visibleSteps, stepQuestion } from '../src/sellerFormSchema.js'
 
 const SUPA_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
@@ -337,7 +337,7 @@ async function notifyWhatsApp(row, a, opts = {}) {
   if (!GREEN_INSTANCE || !GREEN_TOKEN) return { ok: false, error: 'Green API not configured' }
   const chatId = NOTIFY_CHATID.includes('@') ? NOTIFY_CHATID : `${toIntlPhone(NOTIFY_CHATID)}@c.us`
   const lines = [purposeOf(a) === 'rental' ? '🏠 *נכס חדש נקלט להשכרה!*' : '🏠 *נכס חדש נקלט למכירה!*', '', `📁 תיק: ${row.ref}`, `👤 ${row.contact_name || '—'}`, `📱 ${row.phone ? `https://wa.me/${toIntlPhone(row.phone)}` : '—'}`,
-    `🏷 ${headline(a, 'he') || '—'}`, row.asking_price ? `💰 מחיר מבוקש: ${fmtILS(row.asking_price)}` : null, `📎 ${(row.files || []).length} קבצים`,
+    `🏷 ${headline(a, 'he') || '—'}`, row.asking_price ? `💰 מחיר מבוקש: ${fmtILS(row.asking_price)}` : null, `📢 פרסום המחיר: *${pricePublish(a).short}*${pricePublish(a).v === 'hide' ? ' (מחיר בפנייה)' : ''}`, `📎 ${(row.files || []).length} קבצים`,
     row.backup ? '⚠️ *Supabase לא זמין — הטופס נשמר בגיבוי.* כל הפרטים למטה ובמייל.' : null,
     `🔗 ${SITE}/admin-panel/properties-intake`, `🕐 ${new Date().toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem' })}`].filter(Boolean)
   if (opts.full) { try { buildSummary(a, 'he').forEach(sec => { lines.push('', `*${sec.title}*`); sec.items.forEach(it => lines.push(`${it.label}: ${it.value}`)) }) } catch {} }
@@ -368,6 +368,12 @@ function buildEmailHtml(row, a, signedFiles) {
   ].filter(Boolean)
   const factsHtml = facts.length ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="rtl" align="right" style="direction:rtl;margin:16px 0 4px"><tr>${facts.map(([k, v, hi]) => `<td ${cell(`padding:0 0 8px 8px`)}><table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="rtl" style="direction:rtl;background:${hi ? '#3F4EB0' : '#F2F3FB'};border-radius:10px"><tr><td ${cell(`padding:9px 14px;font-family:Heebo,Arial,sans-serif;white-space:nowrap`)}><div style="font-size:11px;color:${hi ? 'rgba(255,255,255,.8)' : '#7A7A8A'};direction:rtl;text-align:right">${esc(k)}</div><div style="font-size:17px;font-weight:700;color:${hi ? '#fff' : '#0B0B0F'};direction:rtl;text-align:right">${esc(v)}</div></td></tr></table></td>`).join('')}</tr></table>` : ''
 
+  // the seller's answer to "publish with the price or without it?" — the first thing the office sees (lib/intake-property.js pricePublish)
+  const pp = pricePublish(a)
+  const ppColor = { green: ['#E7F4EC', '#2F8A5F', '#1F5E40'], red: ['#FBEAE8', '#B4453F', '#7A2A25'], amber: ['#FFF4E0', '#C08A2E', '#6E4C10'], mute: ['#F2F2F5', '#9A9AA8', '#4A4A55'] }[pp.tone]
+  const ppTitle = { show: rental ? 'לפרסם עם דמי השכירות' : 'לפרסם עם המחיר', hide: rental ? 'לפרסם בלי דמי השכירות' : 'לפרסם בלי מחיר', advise: 'המוכר מבקש המלצה על המחיר בפרסום', '': 'המוכר לא נשאל על פרסום המחיר' }[pp.v]
+  const ppSub = { show: `באתר, ברשתות ובלוחות יופיע ${row.asking_price ? fmtILS(row.asking_price) : 'המחיר המבוקש'}${rental ? ' לחודש' : ''}.`, hide: 'באתר, ברשתות ובלוחות יופיע "מחיר בפנייה". המחיר המבוקש נשאר אצלנו בלבד.', advise: 'צריך להחליט יחד עם המוכר אם להציג את המחיר, לפני הפרסום.', '': 'טופס ישן: כדאי לשאול את המוכר לפני הפרסום.' }[pp.v]
+  const priceBanner = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="rtl" style="direction:rtl;background:${ppColor[0]};border:2px solid ${ppColor[1]};border-radius:12px"><tr><td ${cell('padding:14px 16px;font-family:Heebo,Arial,sans-serif')}><div style="font-size:11.5px;font-weight:700;letter-spacing:.08em;color:${ppColor[1]};direction:rtl;text-align:right">פרסום המחיר</div><div style="font-size:19px;font-weight:800;color:${ppColor[2]};margin-top:2px;direction:rtl;text-align:right">${esc(ppTitle)}</div><div style="font-size:13.5px;color:${ppColor[2]};margin-top:4px;line-height:1.55;direction:rtl;text-align:right">${esc(ppSub)}</div></td></tr></table>`
   const phone = row.phone || ''
   const intl = toIntlPhone(phone)
   const contactHtml = kv([
@@ -396,6 +402,7 @@ function buildEmailHtml(row, a, signedFiles) {
     ${row.backup ? `<tr><td ${cell('padding:10px 12px;margin:0 0 10px;background:#FFF4E5;border:1px solid #F5A623;border-radius:10px;font-family:Heebo,Arial,sans-serif;font-size:13px;color:#7A4B00;line-height:1.6')}>⚠️ Supabase לא היה זמין בזמן השליחה (${esc(row.supabase_error || 'שגיאה')}). הטופס המלא נשמר ${row.blob_url ? 'במאגר הגיבוי של Vercel ומופיע בפאנל תחת "גיבויים"' : 'רק במייל הזה'}. קובץ JSON עם כל הפרטים מצורף.</td></tr>` : ''}
     <tr><td ${cell('font-family:Heebo,Arial,sans-serif;font-size:23px;font-weight:700;line-height:1.3;color:#0B0B0F;padding:0 0 4px')}>${esc(headline(a, 'he') || 'נכס חדש')}</td></tr>
     <tr><td ${cell('padding:0')}>${factsHtml}</td></tr>
+    <tr><td ${cell('padding:6px 0 4px')}>${priceBanner}</td></tr>
     ${h3('איש קשר')}
     <tr><td ${cell('padding:0')}>${contactHtml}</td></tr>
     <tr><td ${cell('padding:22px 0 6px')}>${btn(`${SITE}/admin-panel/properties-intake`, 'פתיחת כרטיס הנכס בפאנל', true)} ${btn(`${SITE}/newproperty/${esc(row.share_token || '')}`, 'דף הסיכום של הבעלים')}</td></tr>
@@ -824,12 +831,12 @@ export default async function handler(req, res) {
         }
         return res.status(200).json(row)
       }
-      const cols = 'id,ref,sid,status,lang,purpose,contact_name,phone,email,city,address,property_type,asking_price,files,notes,created_at,updated_at,submitted_at,draft_updated_at,owner_verified_at,verifications,cur,answers,meta,published_property_id,published_at,share_token'
+      const cols = 'id,ref,sid,status,lang,purpose,contact_name,phone,email,city,address,property_type,asking_price,files,notes,created_at,updated_at,submitted_at,draft_updated_at,owner_verified_at,verifications,cur,answers,overrides,meta,published_property_id,published_at,share_token'
       const r = await supaFetch(`/${TABLE}?select=${cols}&order=created_at.desc&limit=1000`)
       if (r.status === 404 || r.status === 406) return res.status(200).json([])
       if (!r.ok) return res.status(r.status).json({ ok: false, error: await r.text().catch(() => '') })
       const rows = await r.json().catch(() => [])
-      return res.status(200).json(rows.map(x => ({ ...x, journey: journeyOf(x), answers: undefined, meta: undefined, cur: undefined, files_count: Array.isArray(x.files) ? x.files.length : 0, photos_count: Array.isArray(x.files) ? x.files.filter(f => f.kind === 'photos').length : 0, files: undefined, verifications_count: Array.isArray(x.verifications) ? x.verifications.length : 0, verifications: undefined, property_type_label: PROPERTY_TYPE_LABEL(x.property_type, 'he') })))
+      return res.status(200).json(rows.map(x => ({ ...x, journey: journeyOf(x), price_publish: pricePublish(x.answers || {}, x.overrides || {}), overrides: undefined, answers: undefined, meta: undefined, cur: undefined, files_count: Array.isArray(x.files) ? x.files.length : 0, photos_count: Array.isArray(x.files) ? x.files.filter(f => f.kind === 'photos').length : 0, files: undefined, verifications_count: Array.isArray(x.verifications) ? x.verifications.length : 0, verifications: undefined, property_type_label: PROPERTY_TYPE_LABEL(x.property_type, 'he') })))
     }
 
     if (req.method === 'PATCH') {
