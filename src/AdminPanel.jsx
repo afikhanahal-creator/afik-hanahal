@@ -1793,8 +1793,10 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
   const [dragOverColId, setDragOverColId] = useState(null)
   // Pipeline stage names chosen by the office: saved in this browser AND in the shared cloud settings,
   // so every computer / phone shows the same names.
-  const [stageLabels, setStageLabels] = useState(() => { try { return JSON.parse(localStorage.getItem('afik_stage_labels') || 'null') || _cloudSettings?.stageLabels || {} } catch { return {} } })
-  useEffect(() => { if (_cloudSettings?.stageLabels && typeof _cloudSettings.stageLabels === 'object') setStageLabels(_cloudSettings.stageLabels) }, [_cloudSettings?.stageLabels]) // eslint-disable-line
+  // "ניצור קשר" was the old default name of the contacted stage — a copy saved with it reads "נוצר קשר" (the office, 2026-12-06)
+  const fixLabels = l => { if (!l || typeof l !== 'object') return {}; const c = l.contacted; return c && /ניצור\s*קשר/.test(c.label || '') ? { ...l, contacted: { ...c, label: 'נוצר קשר' } } : l }
+  const [stageLabels, setStageLabels] = useState(() => { try { return fixLabels(JSON.parse(localStorage.getItem('afik_stage_labels') || 'null') || _cloudSettings?.stageLabels || {}) } catch { return {} } })
+  useEffect(() => { if (_cloudSettings?.stageLabels && typeof _cloudSettings.stageLabels === 'object') setStageLabels(fixLabels(_cloudSettings.stageLabels)) }, [_cloudSettings?.stageLabels]) // eslint-disable-line
   const renameStage = (id, name) => {
     const key = lang === 'en' ? 'en' : 'label'
     setStageLabels(prev => {
@@ -2232,7 +2234,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
 
   const LEAD_STATUS = {
     new:         { label: 'ליד חדש',   en: 'New Lead',    color: C.purple },
-    contacted:   { label: 'ניצור קשר', en: 'Contacted',   color: '#579BFC' },
+    contacted:   { label: 'נוצר קשר', en: 'Contacted',   color: '#579BFC' },
     discovery:   { label: 'גילוי',     en: 'Discovery',   color: '#7A5FAE' },
     meeting:     { label: 'נקבעה פגישה', en: 'Meeting set', color: '#4B57AE' },
     negotiating: { label: 'במו"מ',     en: 'Negotiating', color: '#FDBC64' },

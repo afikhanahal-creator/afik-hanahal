@@ -2,7 +2,7 @@
 // Shared by the Lead Center and the chats tab's stage menu.
 export const PIPELINE = [
   { id: 'new', he: 'ליד חדש', en: 'New Leads', color: '#3D6E99' },
-  { id: 'contacted', he: 'ניצור קשר', en: 'Contacted', color: '#B98A3E' },
+  { id: 'contacted', he: 'נוצר קשר', en: 'Contacted', color: '#B98A3E' },
   { id: 'discovery', he: 'גילוי', en: 'Discovery', color: '#7A5FAE' },
   { id: 'meeting', he: 'נקבעה פגישה', en: 'Meeting set', color: '#4B57AE' },
   { id: 'negotiating', he: 'במו"מ', en: 'In Negotiation', color: '#B8693A' },

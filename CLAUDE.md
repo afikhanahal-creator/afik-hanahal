@@ -2242,7 +2242,7 @@ Every field saves on its own through `updateLead` → `PATCH /api/contacts` (mer
 chat as a third column — the Lead Center's `LeadConversation` (history, templates, sending through `/api/meta/chat-send`, the
 automations config read once per session); "הסתר שיחה" hides it (`localStorage.afik_lead_card_conv`). Narrower screens get it
 inside the "שיחת וואטסאפ" tab under the AI summary (`LeadChatTab hideConversation`).
-**Stages** (`GROUPS` in `src/LeadsBoard.jsx`, `STAGES` in `lib/automations-shared.js` / `src/AdminHome.jsx`): new · contacted ·
+**Stages** (`GROUPS` in `src/LeadsBoard.jsx`, `STAGES` in `lib/automations-shared.js` / `src/AdminHome.jsx`): new · contacted ("נוצר קשר" — it read "ניצור קשר" until 2026-12-06; a stored `stageLabels` copy with the old name reads the new one, `fixLabels` in `AdminPanel.jsx`) ·
 discovery · **meeting** ("נקבעה פגישה", between discovery and negotiating; its stage message defaults to `meeting_confirm`, off) · negotiating · won · lost · **nurture** ("לחזור בעוד כמה חודשים": moving a lead there sets a follow-up 3 months
 out unless a future one exists — `updateLeadStatus`; its automation rule defaults to off) · **irrelevant** ("לא רלוונטי": its board column starts collapsed — a narrow drop strip,
 every column can be collapsed and the choice is kept in `localStorage.afik_kanban_collapsed`; leads inside a collapsed column are announced above the board — "N לידים נמצאים בעמודות מקופלות: לא רלוונטי (37)" + "הצגת העמודות" (`.kb-hidden-note`, `KanbanBoard`) — so a project filter never looks like it lost leads; bulk sends leave these leads out

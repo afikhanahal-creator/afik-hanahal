@@ -36,7 +36,7 @@ import { Plus, Search, Filter, Eye, EyeOff, ChevronDown, ChevronRight, MoreHoriz
 
 const GROUPS = [
   { id: 'new',         label: 'ליד חדש',   en: 'New Leads',      color: '#3D6E99' },
-  { id: 'contacted',   label: 'ניצור קשר', en: 'Contacted',      color: '#B98A3E' },
+  { id: 'contacted',   label: 'נוצר קשר', en: 'Contacted',      color: '#B98A3E' },
   { id: 'discovery',   label: 'גילוי',     en: 'Discovery',      color: '#7A5FAE' },
   { id: 'meeting',     label: 'נקבעה פגישה', en: 'Meeting set',  color: '#4B57AE' },
   { id: 'negotiating', label: 'במו"מ',     en: 'In Negotiation', color: '#B8693A' },
