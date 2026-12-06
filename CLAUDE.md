@@ -2500,6 +2500,13 @@ class. QA: the scratchpad's `calc/qa-calc.cjs` (iPhone 13, a 360 px Android, Eng
 delete on a comma, no element wider than the screen on every tab, one row of chips, equal cards, the equity rules, the
 accessibility button, one window height) and `calc/shots.cjs` (`PHONE=1`, `LIGHT=1`, `EN=1`).
 
+## The hero's typing line has no pause button (2026-12-06)
+
+The office asked to remove the small ❚❚ button next to the hero's typing line. The legal way to stop moving content
+(IS 5568 · WCAG 2.2.2) is now the accessibility menu: its "עצור אנימציות" (`html.a11y-noanim`) also pauses everything
+`useMotionPaused()` drives — the typing line shows its first line, the ticker and carousel stop (a MutationObserver on the
+`<html>` class in `src/App.jsx`). The services ticker and the testimonials keep their own `MotionToggle`.
+
 ## Public site performance rules (keep scrolling smooth on slow phones)
 
 Measured on a mobile profile (CPU ×4): the homepage used to burn ~40% CPU at rest and scroll at ~12 fps. What fixed it,
