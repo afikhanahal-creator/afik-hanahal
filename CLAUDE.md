@@ -69,6 +69,21 @@ Every API accepts a session, `ADMIN_TOKEN` from Vercel (server to server) or the
 old one is refused everywhere), optional `ADMIN_SESSION_SECRET` (signing key; default the Supabase service key),
 `AUTOMATION_KEY` (also a GitHub secret, for `.github/workflows/lead-tick.yml`), `RENDER_ADMIN_TOKEN` (what the Render
 backend expects). Never write a password or a token in the code: the repository is public and `src/` reaches every browser.
+**The login screen, and getting in when the password fails (2026-12-06 — the office: "it won't let me in, improve the login"):**
+`src/AdminLogin.jsx` (its own chunk; `PasswordPrompt` in `App.jsx` wraps it): the AH mark, a password field with show / hide,
+Caps Lock and "the keyboard is on Hebrew" said while typing, errors in words (wrong — with the tries left —, too many tries — with
+the minutes —, no connection, the server), "הכניסה נשמרת במכשיר הזה ל-30 יום". **The server forgives the usual slips**
+(`passwordCandidates()` in `lib/admin-login.js`, tested): spaces before / after, the keyboard left on Hebrew (the same keys in the
+English layout, SI-1452: "ךםעןמ" → "login"), Caps Lock (every letter flipped) — each candidate compared in constant time, all always
+compared. Rate limit: 10 refused tries in 15 minutes per address (`rateCheck()`), the answer says how long to wait. **"שליחת קישור
+כניסה למשרד"** → `POST /api/meta/admin-login-link` → a one-time link `…/admin-panel?login=<24-letter code>` (only its sha256 in
+`app_settings.admin_login_links`; 20 minutes, one use, one a minute, 12 a day — `canSendLink()` / `useLink()`) sent to the office's
+own WhatsApp line (`notifyTeam`) and Gmail (`GMAIL_USER` / `ADMIN_NOTIFY_EMAIL`) — never to an address a request names; opening it
+logs in (`adminLoginWithLink`) and drops the code from the address. **A session already held logs in by itself:** `GET
+/api/meta/admin-session` (`checkSession()` in `src/adminAuth.js`) on load — a new tab no longer asks for the password, and a session
+the server refuses (expired, the signing key changed) is dropped and the login screen shows (it used to look logged in while every
+API answered 401). Every login and link is logged in `app_settings.admin_login_log` (the last 60: time, how, a masked address; refused
+tries counted). QA: the scratchpad's `login/qa.cjs` (desktop + iPhone: hints, wrong / right password, the link, a stored / bad session).
 
 ## Property intake system (`/newproperty`)
 
@@ -1770,7 +1785,7 @@ only after Drive answered with its id; a 401 stops the run; **nothing is ever de
 **`auto-tick` runs it every 15 minutes** (20 s budget) — so a new property / intake form / added photo reaches Drive by itself. Drive is
 the documents module's connection (`lib/google-drive.js`, `drive.file` scope — the app sees only what it made; the refresh token in
 `app_settings.google_drive`); connecting needs "Google Drive API" enabled in the calendar's Google Cloud project, then "חיבור Google
-Drive" (the screen) or the documents settings. **Downloads** (`src/lib/mediaDownload.js`, tested — the ZIP checked with `unzip`): the
+Drive" (the screen) or the documents settings. **A Drive API that isn't enabled is named** (2026-12-06): Google answers 403 SERVICE_DISABLED to a valid token — `driveErrorInfo()` (`lib/google-drive.js`, tested) reads it, the connection keeps `error` + `errorLink` (the Cloud page that enables it, with the project's number), the OAuth callback runs `Drive.test()` right after consent (the account + the `Afik HaNahal` folder) and says so with an "הפעלת ה-API" button, and the asset screen shows the two steps, the reason with its link and "בדיקת החיבור" (`POST /api/meta/assets-drive-test`). **Downloads** (`src/lib/mediaDownload.js`, tested — the ZIP checked with `unzip`): the
 browser fetches the files itself (no function in between) and builds **one ZIP** (stored, UTF-8 names, `<property>/Images · Videos ·
 Documents · Other`, Blob parts — never one big array) or, in Chrome / Edge, **writes straight into a folder the user picks**
 (`showDirectoryPicker`, each file streamed to disk); one property or many, everything or one kind; a failed file is listed and the rest

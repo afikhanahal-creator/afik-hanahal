@@ -1,4 +1,4 @@
-import { adminToken, adminLogin } from './adminAuth.js'
+import { adminToken, adminLogout, checkSession } from './adminAuth.js'
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, createContext, useContext, useMemo, lazy, Suspense, Component, memo } from 'react'
 import { useAdminTheme, ADMIN_DARK_C, ADMIN_LIGHT_C } from './adminTheme.js'
 import { isRealEstateArticle } from '../lib/news/classify.js'
@@ -2654,34 +2654,10 @@ function useTeamToken() {
   }, [])
 }
 
-function PasswordPrompt({ onSuccess, onClose }) {
-  const { C } = useTheme()
-  const [pw, setPw] = useState('')
-  const [err, setErr] = useState(false)
-  const [busy, setBusy] = useState(false)
-  // the password is checked on the server (POST /api/meta/admin-login), never here: the site's code holds no password
-  const attempt = async () => {
-    if (busy || !pw) return
-    setBusy(true)
-    const r = await adminLogin(pw)
-    setBusy(false)
-    if (r.ok) { setErr(false); onSuccess() } else setErr(r.error === 'too_many' ? 'many' : true)
-  }
-  return (
-    <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,.9)', backdropFilter:'blur(12px)', WebkitBackdropFilter:'blur(12px)', zIndex:1000, display:'flex', alignItems:'center', justifyContent:'center' }}>
-      <div style={{ background:C.card, border:`1px solid ${C.purple}33`, borderRadius:20, padding:40, maxWidth:360, width:'90%', direction:'rtl', boxShadow:`0 32px 80px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.1)` }}>
-        <h3 style={{ fontSize:18, fontWeight:700, color:C.cream, marginBottom:20, textAlign:'center', display:'flex', alignItems:'center', justifyContent:'center', gap:8 }}><FaLock size={15} style={{ color:C.purple }}/> כניסת מנהל</h3>
-        <input type="password" value={pw} onChange={e => { setPw(e.target.value); setErr(false) }} onKeyDown={e => { if (e.key==='Enter') attempt() }}
-          placeholder="הכנס סיסמה" autoFocus
-          style={{ width:'100%', padding:'12px 16px', background:'rgba(255,255,255,.05)', border:`1px solid ${err ? '#E05252' : C.purple+'33'}`, borderRadius:10, color:C.cream, fontSize:14, fontFamily:'inherit', outline:'none', marginBottom:err?6:16, direction:'rtl' }}/>
-        {err && <div style={{ color:'#E05252', fontSize:12, marginBottom:12, textAlign:'center' }}>{err === 'many' ? 'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות' : 'סיסמה שגויה'}</div>}
-        <div style={{ display:'flex', gap:12 }}>
-          <button onClick={attempt} className="primary-btn" style={{ flex:1, borderRadius:10, fontSize:14, padding:12 }}>כניסה</button>
-          <button onClick={onClose} style={{ padding:'12px 20px', background:'rgba(255,255,255,.06)', border:`1px solid ${C.purple}33`, borderRadius:10, color:C.cream, cursor:'pointer', fontFamily:'inherit' }}>ביטול</button>
-        </div>
-      </div>
-    </div>
-  )
+// the login screen is its own small chunk (src/AdminLogin.jsx); the password is checked on the server only
+const AdminLogin = lazyWithRetry(() => import('./AdminLogin.jsx'))
+function PasswordPrompt({ onSuccess, onClose, dashboard }) {
+  return <Suspense fallback={null}><AdminLogin onSuccess={onSuccess} onClose={onClose} dashboard={dashboard}/></Suspense>
 }
 
 // ─── TESTIMONIALS ─────────────────────────────────────────────────────────────
@@ -5319,6 +5295,20 @@ export default function App() {
   const [wizardIntakeId, setWizardIntakeId] = useState(null)   // set when the wizard was opened from a submitted property (repopulate)
   const [adminAuth,    setAdminAuth]    = useState(() => (sessionStorage.getItem('afik_admin_session') === '1' && !!adminToken()))
   const [showPw,       setShowPw]       = useState(false)
+  // a session this browser already holds (30 days) logs in by itself — a new tab no longer asks for the password again;
+  // one the server no longer accepts (expired, the signing key changed) is dropped, and the login screen shows
+  const [authChecking, setAuthChecking] = useState(() => { try { return !!adminToken() && !new URLSearchParams(location.search).get('login') } catch { return false } })
+  useEffect(() => {
+    if (!authChecking) return
+    let live = true
+    checkSession().then(ok => {
+      if (!live) return
+      if (ok === true) { try { sessionStorage.setItem('afik_admin_session', '1') } catch {}; setAdminAuth(true) }
+      else if (ok === false) { adminLogout(); try { sessionStorage.removeItem('afik_admin_session') } catch {}; setAdminAuth(false) }
+      setAuthChecking(false)
+    })
+    return () => { live = false }
+  }, []) // eslint-disable-line
   const [contactProp,  setContactProp]  = useState(null)
   const [showContact,  setShowContact]  = useState(false)
   const [showCalc,     setShowCalc]     = useState(false)
@@ -5940,8 +5930,10 @@ export default function App() {
       <ThemeCtx.Provider value={adminThemeValue}>
         <>
           <style>{GLOBAL}</style>
-          {!adminAuth && (
+          {!adminAuth && authChecking && <div role="status" aria-label="בודקים את הכניסה…" style={{ position:'fixed', inset:0, display:'grid', placeItems:'center', color:'#8A8578', fontFamily:'Rubik, Arial, sans-serif', fontSize:14 }}>בודקים את הכניסה…</div>}
+          {!adminAuth && !authChecking && (
             <PasswordPrompt
+              dashboard
               onSuccess={() => {
                 sessionStorage.setItem('afik_admin_session', '1')
                 setAdminAuth(true)
