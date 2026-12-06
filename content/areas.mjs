@@ -4,7 +4,7 @@ const U = '2026-09-16'
 export const AREAS = [
   {
     slug: 'hod-hasharon', cta: 'land', updated: U, image: '/img/og-home.jpg',
-    related: { services: ['land-for-sale', 'land-brokerage', 'real-estate-development', 'sell-your-property'], areas: ['kfar-saba', 'raanana', 'sharon-region'], guides: ['how-to-check-building-rights', 'land-due-diligence-checklist', 'rezoning-process', 'how-to-sell-land'], glossary: ['taba', 'private-land', 'detached-house', 'urban-renewal'] },
+    related: { services: ['land-for-sale', 'land-brokerage', 'real-estate-development', 'sell-your-property'], areas: ['kfar-saba', 'raanana', 'sharon-region'], guides: ['hod-hasharon-1202-land', 'how-to-check-building-rights', 'land-due-diligence-checklist', 'rezoning-process', 'how-to-sell-land'], glossary: ['taba', 'private-land', 'detached-house', 'urban-renewal'] },
     he: {
       h1: 'נדל"ן וקרקעות בהוד השרון — יזמות, שיווק ותיווך', cardTitle: 'הוד השרון', placeName: 'הוד השרון',
       metaTitle: 'נדל"ן בהוד השרון: קרקעות, מגרשים, יזמות ושיווק נכסים | אפיק הנחל',
@@ -13,7 +13,7 @@ export const AREAS = [
       sections: [
         { h2: 'מה מאפיין את הנדל"ן בהוד השרון', paras: [
           'הוד השרון נוצרה מאיחוד של מושבות ומושבים ותיקים — מגדיאל, רמתיים, הדר ורמת הדר — ולכן יש בה שילוב נדיר: שכונות ותיקות עם מגרשים גדולים וצמודי קרקע, לצד שכונות חדשות (כמו אזור 1200 במזרח העיר) עם בנייה רוויה ותשתיות חדשות. העיר גובלת בכפר סבא, ברעננה וברמת השרון, ונהנית מביקוש גבוה של משפחות.',
-          'מבחינת קרקעות, הוד השרון מעניינת במיוחד: יש בה עדיין קרקעות פרטיות בשולי השטח הבנוי ובאזורים חקלאיים לשעבר, וחלקן נמצאות בתהליכי תכנון או במגע עם תוכניות המתאר של העיר. זה בדיוק סוג הקרקע שבו בדיקה תכנונית נכונה עושה את ההבדל בין השקעה טובה לטעות.',
+          'מבחינת קרקעות, הוד השרון מעניינת במיוחד: יש בה עדיין קרקעות פרטיות בשולי השטח הבנוי ובאזורים חקלאיים לשעבר, וחלקן נמצאות בתהליכי תכנון או במגע עם תוכניות המתאר של העיר. זה בדיוק סוג הקרקע שבו בדיקה תכנונית נכונה עושה את ההבדל בין השקעה טובה לטעות. המתחם הגדול מהם הוא [מתחם 1202 (531) — כאן מה מצב התוכנית נכון לעכשיו](/guides/hod-hasharon-1202-land/).',
         ] },
         { h2: 'סוגי נכסים וקרקעות שנפגוש בעיר', bullets: ['מגרשים לצמודי קרקע בשכונות הוותיקות ובהרחבות.', 'קרקעות פרטיות בייעוד חקלאי או בתהליכי שינוי ייעוד בשולי העיר.', 'דירות בבנייה רוויה חדשה, בעיקר במזרח העיר.', 'בתים פרטיים ודו-משפחתיים במגדיאל, רמתיים והדר.', 'התחדשות עירונית בשכונות הוותיקות.'] },
         { h2: 'למה חשוב ידע מקומי דווקא כאן', paras: ['בהוד השרון ההבדל בין שתי חלקות סמוכות יכול להיות עצום — אחת בתוך תוכנית מאושרת ואחת מחוצה לה; אחת בבעלות פרטית מלאה ואחת במושע עם עשרות שותפים. תוכניות המתאר של העיר, גבולות השטח הבנוי ותשתיות התחבורה (כביש 4, כביש 531, הרכבת) מכתיבים איפה יש פוטנציאל. אנחנו כאן, ואנחנו רואים את זה בשטח.'] },
@@ -32,7 +32,7 @@ export const AREAS = [
       description: 'Afik Hanahal works from Hod Hasharon: brokerage and marketing of land and plots, development and plan promotion, and selling apartments and houses in the city. What characterises the Hod Hasharon market and what matters to owners and buyers.',
       summary: 'Hod Hasharon is a family city in the heart of the Sharon, with much low-rise and detached housing beside new high-density neighbourhoods, and a stock of private land still going through planning. Afik Hanahal is based in the city (24 HaNagar St.) and works here daily: brokering and marketing land and plots, promoting plans and rezoning, and selling apartments and houses.',
       sections: [
-        { h2: 'What characterises real estate in Hod Hasharon', paras: ['Hod Hasharon was formed by merging veteran colonies and moshavim — Magdiel, Ramatayim, Hadar and Ramat Hadar — so it combines old neighbourhoods with large plots and detached homes with new high-density neighbourhoods (such as the 1200 area in the east) and new infrastructure. It borders Kfar Saba, Ra\'anana and Ramat Hasharon and enjoys strong family demand.', 'For land it is especially interesting: private land still exists at the edges of the built-up area and in former agricultural zones, some in planning processes or touching the city\'s master plans. That is exactly the kind of land where correct planning due diligence separates a good investment from a mistake.'] },
+        { h2: 'What characterises real estate in Hod Hasharon', paras: ['Hod Hasharon was formed by merging veteran colonies and moshavim — Magdiel, Ramatayim, Hadar and Ramat Hadar — so it combines old neighbourhoods with large plots and detached homes with new high-density neighbourhoods (such as the 1200 area in the east) and new infrastructure. It borders Kfar Saba, Ra\'anana and Ramat Hasharon and enjoys strong family demand.', 'For land it is especially interesting: private land still exists at the edges of the built-up area and in former agricultural zones, some in planning processes or touching the city\'s master plans. That is exactly the kind of land where correct planning due diligence separates a good investment from a mistake. The largest is [the 1202 (531) compound — here is where its plan stands now](/en/guides/hod-hasharon-1202-land/).'] },
         { h2: 'Property and land types in the city', bullets: ['Plots for detached homes in the older neighbourhoods and expansions.', 'Private land under agricultural designation or in rezoning at the city edges.', 'Apartments in new high-density construction, mainly in the east.', 'Detached and semi-detached houses in Magdiel, Ramatayim and Hadar.', 'Urban renewal in the older neighbourhoods.'] },
         { h2: 'Why local knowledge matters here', paras: ['In Hod Hasharon the difference between two adjacent parcels can be huge — one inside an approved plan and one outside; one fully privately owned and one in undivided shares with dozens of partners. The city\'s master plans, the built-up boundary and transport (Highway 4, Road 531, the railway) dictate where the potential is. We are here and we see it on the ground.'] },
         { h2: 'What we do in Hod Hasharon', bullets: ['**Landowners** — zoning and rights checks, valuation, representation opposite buyers and builders, plan promotion.', '**Buyers and investors** — sourcing plots and land, including exclusives, with due diligence.', '**Sellers** — marketing and selling apartments and houses.', '**Developers** — land for the next project and project marketing.'] },
@@ -47,7 +47,7 @@ export const AREAS = [
   },
   {
     slug: 'kfar-saba', cta: 'sell', updated: U,
-    related: { services: ['sell-your-property', 'land-brokerage', 'land-investment'], areas: ['hod-hasharon', 'raanana', 'sharon-region'], guides: ['how-to-sell-property', 'property-valuation'], glossary: ['urban-renewal', 'tama-38', 'pinui-binui', 'building-rights'] },
+    related: { services: ['sell-your-property', 'land-brokerage', 'land-investment'], areas: ['hod-hasharon', 'raanana', 'sharon-region'], guides: ['kfar-saba-ben-yehuda-north-land', 'how-to-sell-property', 'property-valuation'], glossary: ['urban-renewal', 'tama-38', 'pinui-binui', 'building-rights'] },
     he: {
       h1: 'נדל"ן בכפר סבא — מכירת נכסים, קרקעות והתחדשות עירונית', cardTitle: 'כפר סבא', placeName: 'כפר סבא',
       metaTitle: 'נדל"ן בכפר סבא: מכירת דירות ובתים, קרקעות ומגרשים | אפיק הנחל',
@@ -85,7 +85,7 @@ export const AREAS = [
   },
   {
     slug: 'raanana', cta: 'sell', updated: U,
-    related: { services: ['sell-your-property', 'rent-your-property', 'project-marketing'], areas: ['herzliya', 'kfar-saba', 'sharon-region'], guides: ['how-to-sell-property', 'property-valuation'], glossary: ['detached-house', 'penthouse', 'exclusivity', 'appraiser'] },
+    related: { services: ['sell-your-property', 'rent-your-property', 'project-marketing', 'land-investment'], areas: ['herzliya', 'kfar-saba', 'sharon-region'], guides: ['raanana-west-land', 'how-to-sell-property', 'property-valuation'], glossary: ['detached-house', 'penthouse', 'exclusivity', 'appraiser'] },
     he: {
       h1: 'נדל"ן ברעננה — מכירה, השכרה ושיווק נכסים', cardTitle: 'רעננה', placeName: 'רעננה',
       metaTitle: 'נדל"ן ברעננה: מכירת דירות ובתים, השכרה ושיווק נכסים | אפיק הנחל',

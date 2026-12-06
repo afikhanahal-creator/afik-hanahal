@@ -11,6 +11,7 @@ import { renderLanding, landingImageUrls, lqipUrl, propertyMeta } from '../lib/s
 import { renderHome } from '../lib/home-page.js'
 import { SECTION_ROUTES, applyRouteHead } from '../lib/site-routes.js'
 import { slimList } from '../lib/slim-photos.js'
+import { listingsFor, listingsBlock, injectListings } from '../lib/listing-links.js'
 import { readFileSync } from 'fs'
 
 if (!process.env.VERCEL && process.env.PROPS_SNAPSHOT !== '1') {
@@ -92,7 +93,7 @@ try {
     const id = String(p.id)
     if (!/^[\w-]{1,80}$/.test(id)) continue
     mkdirSync(`dist/p/${id}`, { recursive: true })
-    writeFileSync(`dist/p/${id}/index.html`, renderLanding(template, p, { origin: ORIGIN }))
+    writeFileSync(`dist/p/${id}/index.html`, renderLanding(template, p, { origin: ORIGIN, related: published }))
     pages++
   }
 } catch (e) { console.warn(`[build-properties] landing pages skipped: ${e.message}`) }
@@ -106,11 +107,26 @@ try {
     const p = r.path[lang]
     if (p === '/' || !(r.id === 'home' || r.id === 'properties')) continue
     mkdirSync(`dist${p}`, { recursive: true })
-    writeFileSync(`dist${p}index.html`, renderHome(applyRouteHead(base, r, lang, ORIGIN), published, { route: { id: r.id, lang, path: p, title: r.title[lang], desc: r.desc[lang] } }))
+    writeFileSync(`dist${p}index.html`, renderHome(applyRouteHead(base, r, lang, ORIGIN), published, { route: { id: r.id, lang, path: p, title: r.title[lang], desc: r.desc[lang] }, ...(r.id === 'properties' ? { maxCards: 500 } : {}) }))
     n++
   }
   console.log(`[build-properties] ${n} section pages re-rendered with the property grid`)
 } catch (e) { console.warn(`[build-properties] section pages with properties skipped: ${e.message}`) }
+// The content pages that cover a listing list it (lib/listing-links.js): every city page its city's listings, the Sharon /
+// Central Israel hubs theirs, the land-for-sale service the plots and land — crawlable links into /p/<id> from pages Google
+// already ranks. Hebrew pages only (the listings are written in Hebrew); the English pages keep their own related links.
+try {
+  let n = 0
+  const pages = [...['hod-hasharon', 'kfar-saba', 'raanana', 'herzliya', 'ramat-hasharon', 'sharon-region', 'central-israel'].map(s => [s, `dist/areas/${s}/index.html`]), ['land-for-sale', 'dist/services/land-for-sale/index.html']]
+  for (const [page, file] of pages) {
+    let html
+    try { html = readFileSync(file, 'utf8') } catch { continue }
+    const block = listingsBlock(listingsFor(published, page), page, 'he')
+    const out = injectListings(html, block)
+    if (out !== html) { writeFileSync(file, out); n++ }
+  }
+  console.log(`[build-properties] listings linked from ${n} content pages`)
+} catch (e) { console.warn(`[build-properties] listings on content pages skipped: ${e.message}`) }
 // The homepage's static first screen (hero + property grid), written into index.html itself — after the landing
 // pages, which must be rendered from the plain template (they carry their own layer)
 try {
