@@ -13,7 +13,7 @@ import { createClient } from '@supabase/supabase-js'
 import crypto from 'crypto'
 import * as Auto from '../lib/automations.js'
 import { kurkoosWelcomeText } from '../lib/kurkoos-welcome.js'
-import { isAdminReq, adminKeyOk, passwordOk, makeSession, setupMode } from '../lib/admin-auth.js'
+import { isAdminReq, adminKeyOk, passwordOk, makeSession, setupMode, roleGate, gate, loadUsers, whoOfKey, bearerOf, hashPassword, checkPassword, cachedUsers } from '../lib/admin-auth.js'
 import { getTemplate } from '../lib/automations-shared.js'
 import * as GA4 from '../lib/ga4.js'
 import { analyzeLead, buildDossier } from '../lib/lead-analyze.js'
@@ -45,6 +45,7 @@ import { handleSeo } from '../lib/seo-server.js'
 import * as Docs from '../lib/documents-server.js'
 import * as Assets from '../lib/asset-server.js'
 import * as Login from '../lib/admin-login.js'
+import * as Roles from '../lib/admin-roles.js'
 import * as Mkt from '../lib/marketing-server.js'
 import { platformOf } from '../lib/marketing.js'
 
@@ -2902,11 +2903,18 @@ async function loginLog(entry) {
 // GET  admin-session → { ok } — is the Bearer this browser holds still a valid session?
 async function handleAdminLogin(req, res, path) {
   res.setHeader('Cache-Control', 'no-store')
-  if (path === 'admin-session') return res.status(200).json({ ok: isAdminReq(req), setup: setupMode() })
+  if (path === 'admin-session') {
+    const key = bearerOf(req)
+    await loadUsers()
+    const who = whoOfKey(key)
+    return res.status(200).json({ ok: !!who, setup: setupMode(), user: who ? { id: who.id, name: who.name, role: who.role, owner: !!who.owner, username: who.username || '', mustChange: !!who.mustChange } : null })
+  }
+  if (path === 'admin-users' || path === 'admin-users-save') return handleUsers(req, res, path)
+  if (path === 'admin-password') return handleOwnPassword(req, res)
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
   const ip = ipOf(req), now = Date.now()
-  const gate = Login.rateCheck(_loginTries.get(ip), now)
-  if (!gate.ok) return res.status(429).json({ ok: false, error: 'too many tries', waitMin: Math.max(1, Math.ceil(gate.waitMs / 60e3)) })
+  const gate0 = Login.rateCheck(_loginTries.get(ip), now)
+  if (!gate0.ok) return res.status(429).json({ ok: false, error: 'too many tries', waitMin: Math.max(1, Math.ceil(gate0.waitMs / 60e3)) })
   const body = req.body || {}
 
   if (path === 'admin-login-link') {
@@ -2927,26 +2935,127 @@ async function handleAdminLogin(req, res, path) {
   }
 
   await new Promise(r => setTimeout(r, 250))
-  let ok = false, via = 'password', why = ''
+  let user = null, ok = false, via = 'password', why = ''
+  const users = await readUsers()
   if (body.link) {
     via = 'link'
     const hash = crypto.createHash('sha256').update(Login.cleanCode(body.link)).digest('hex')
     const cur = (await Auto.getSetting('admin_login_links').catch(() => ({ value: [] }))).value
     const u = Login.useLink(cur, hash, now)
-    if (u.ok) { await Auto.putSetting('admin_login_links', u.list); ok = true } else why = u.why
+    if (u.ok) {
+      await Auto.putSetting('admin_login_links', u.list)
+      if (u.uid) { user = users.find(x => String(x.id) === u.uid && x.active !== false) || null; ok = !!user; if (!ok) why = 'unknown'; via = 'invite' }
+      else ok = true
+    } else why = u.why
+  } else if (String(body.username || '').trim()) {
+    via = 'user'
+    const name = Roles.cleanUsername(body.username)
+    const u = users.find(x => x.username === name && x.active !== false)
+    // the same work for a wrong name as for a wrong password (no hint which one was wrong)
+    const good = u ? checkPassword(body.password, u.pw) : (checkPassword(body.password, DUMMY_HASH), false)
+    if (good) { user = u; ok = true }
   } else ok = await passwordOk(body.password)
 
   if (!ok) {
     const r = Login.rateCheck(_loginTries.get(ip), now, { fail: true }); _loginTries.set(ip, r.rec)
-    loginLog({ ok: false, via, ip: maskIp(ip) })
-    if (via === 'link') return res.status(410).json({ ok: false, why })
+    loginLog({ ok: false, via, ip: maskIp(ip), user: via === 'user' ? Roles.cleanUsername(body.username).slice(0, 40) : '' })
+    if (via === 'link' || via === 'invite') return res.status(410).json({ ok: false, why })
     return res.status(401).json({ ok: false, left: r.left, setup: setupMode() })
   }
   _loginTries.delete(ip)
-  const token = makeSession('admin')
+  let mustChange = false
+  if (user) {
+    mustChange = via === 'invite' || !!user.mustChange
+    await saveUsers(users.map(x => (x.id === user.id ? { ...x, lastLogin: new Date().toISOString(), lastIp: maskIp(ip), ...(via === 'invite' ? { mustChange: true } : {}) } : x))).catch(() => {})
+    user = { ...user, ...(via === 'invite' ? { mustChange: true } : {}) }
+  }
+  const token = makeSession(user ? Roles.sessionSub(user) : 'admin')
   if (!token) return res.status(500).json({ ok: false, error: 'server secret missing' })
-  loginLog({ ok: true, via, ip: maskIp(ip) })
-  return res.status(200).json({ ok: true, token, setup: setupMode() })
+  loginLog({ ok: true, via, ip: maskIp(ip), user: user ? user.username : 'owner' })
+  return res.status(200).json({ ok: true, token, setup: setupMode(), user: user ? { ...Roles.publicUser(user), mustChange } : { id: 'owner', name: 'מנהל ראשי', role: 'admin', owner: true } })
+}
+const DUMMY_HASH = hashPassword('not-a-real-password-1')
+async function readUsers() { await loadUsers(true); return cachedUsers().slice() }
+async function saveUsers(list) { await Auto.putSetting('admin_users', list.slice(0, Roles.MAX_USERS)); await loadUsers(true) }
+
+// POST admin-password { password, current? } — the logged-in team member picks their own password (the first login after an
+// invite / a reset needs no current one). The owner's password is ADMIN_PASSWORD in Vercel and isn't changed from here.
+async function handleOwnPassword(req, res) {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
+  await loadUsers(true)
+  const who = whoOfKey(bearerOf(req))
+  if (!who) return res.status(401).json({ error: 'Unauthorized' })
+  if (who.owner || who.server) return res.status(400).json({ error: 'הסיסמה הראשית מוגדרת ב-Vercel (ADMIN_PASSWORD) ולא משתנה מכאן' })
+  const users = cachedUsers().slice()
+  const u = users.find(x => String(x.id) === String(who.id))
+  if (!u) return res.status(401).json({ error: 'Unauthorized' })
+  const b = req.body || {}
+  if (!u.mustChange && !checkPassword(b.current, u.pw)) return res.status(400).json({ error: 'הסיסמה הנוכחית לא נכונה', code: 'current' })
+  const problem = Roles.passwordProblem(b.password, { username: u.username })
+  if (problem) return res.status(400).json({ error: `הסיסמה החדשה: ${problem}`, code: 'weak' })
+  const next = { ...u, pw: hashPassword(b.password), mustChange: false, ver: ((Number(u.ver) || 0) + 1) % 100000, pwAt: new Date().toISOString() }
+  await saveUsers(users.map(x => (x.id === u.id ? next : x)))
+  loginLog({ ok: true, via: 'password-changed', user: u.username })
+  return res.status(200).json({ ok: true, token: makeSession(Roles.sessionSub(next)), user: Roles.publicUser(next) })
+}
+
+// GET admin-users → { users, log } · POST admin-users-save { op: create | update | reset | invite | disable | enable | delete, … }
+// (the main admin only — lib/admin-roles.js). A new user gets an invitation link (72 h, one use) — sent on WhatsApp to their
+// phone when asked, and always returned once to copy — and picks a password at the first login; no password is ever shown.
+async function handleUsers(req, res, path) {
+  await loadUsers(true)
+  const who = whoOfKey(bearerOf(req))
+  if (!who) return res.status(401).json({ error: 'Unauthorized' })
+  if (who.role !== 'admin') return res.status(403).json({ error: 'ניהול המשתמשים פתוח רק למנהל הראשי', code: 'role' })
+  const users = cachedUsers().slice()
+  if (path === 'admin-users') {
+    const log = ((await Auto.getSetting('admin_login_log').catch(() => ({ value: null }))).value || {}).list || []
+    return res.status(200).json({ users: users.map(Roles.publicUser), me: { id: who.id, name: who.name, owner: !!who.owner }, roles: Roles.ROLES, log: log.slice(-40).reverse() })
+  }
+  if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
+  const b = req.body || {}, op = String(b.op || '')
+  const find = () => users.find(x => String(x.id) === String(b.id))
+  const invite = async (u) => {
+    const code = Login.codeFromBytes(crypto.randomBytes(24))
+    const cur = (await Auto.getSetting('admin_login_links').catch(() => ({ value: [] }))).value
+    await Auto.putSetting('admin_login_links', Login.addLink(cur, crypto.createHash('sha256').update(code).digest('hex'), Date.now(), who.name, { uid: u.id, minutes: Login.INVITE_HOURS * 60 }))
+    const url = `https://www.afikhanahal.co.il/admin-panel?login=${code}`
+    let sent = false
+    if (b.send && u.phone) sent = !!(await Auto.sendText(u.phone, Login.inviteMessage(url, u.name), { linkPreview: false }).catch(() => null))?.ok
+    return { url, sent }
+  }
+  if (op === 'create') {
+    if (users.length >= Roles.MAX_USERS) return res.status(400).json({ error: 'הגעתם למספר המשתמשים המרבי' })
+    const { errors, value } = Roles.cleanUserInput(b.user || {}, { existing: users })
+    if (errors.length) return res.status(400).json({ error: errors.join(' · ') })
+    const u = { id: crypto.randomBytes(6).toString('hex'), ...value, pw: '', mustChange: true, active: true, ver: 1, createdAt: new Date().toISOString(), createdBy: who.name }
+    await saveUsers([...users, u])
+    const inv = await invite(u)
+    loginLog({ ok: true, via: 'user-created', user: u.username })
+    return res.status(200).json({ ok: true, user: Roles.publicUser(u), invite: inv })
+  }
+  const u = find()
+  if (!u) return res.status(404).json({ error: 'המשתמש לא נמצא' })
+  let next = u, extra = {}
+  if (op === 'update') {
+    const { errors, value } = Roles.cleanUserInput({ ...u, ...(b.user || {}) }, { existing: users, id: u.id })
+    if (errors.length) return res.status(400).json({ error: errors.join(' · ') })
+    next = { ...u, ...value, ...(value.role !== u.role ? { ver: ((Number(u.ver) || 0) + 1) % 100000 } : {}) }
+  } else if (op === 'reset' || op === 'invite') {
+    next = { ...u, pw: op === 'reset' ? '' : u.pw, mustChange: true, ver: ((Number(u.ver) || 0) + 1) % 100000 }
+    await saveUsers(users.map(x => (x.id === u.id ? next : x)))
+    extra = { invite: await invite(next) }
+    loginLog({ ok: true, via: `user-${op}`, user: u.username })
+    return res.status(200).json({ ok: true, user: Roles.publicUser(next), ...extra })
+  } else if (op === 'disable' || op === 'enable') next = { ...u, active: op === 'enable', ver: ((Number(u.ver) || 0) + 1) % 100000 }
+  else if (op === 'delete') {
+    await saveUsers(users.filter(x => x.id !== u.id))
+    loginLog({ ok: true, via: 'user-deleted', user: u.username })
+    return res.status(200).json({ ok: true, deleted: u.id })
+  } else return res.status(400).json({ error: 'unknown op' })
+  await saveUsers(users.map(x => (x.id === u.id ? next : x)))
+  loginLog({ ok: true, via: `user-${op}`, user: u.username })
+  return res.status(200).json({ ok: true, user: Roles.publicUser(next) })
 }
 // the office's own Gmail (GMAIL_USER), never an address a request names
 async function sendOfficeMail({ subject, html, text }) {
@@ -2978,6 +3087,7 @@ export default async function handler(req, res) {
   req.rawBody = rawBody
 
   const path = (req.query._path || '').replace(/^\/+/, '')
+  if (await roleGate(req, res)) return   // a logged-in person whose role may not do this (lib/admin-roles.js) → 403 in words
 
   if (path === 'webhook')      return handleWebhook(req, res)
   if (path === 'green-hook')   return handleGreenHook(req, res)
@@ -3008,7 +3118,7 @@ export default async function handler(req, res) {
   if (path === 'connect')        return handleConnect(req, res)
   if (path === 'lead-welcome')   return handleLeadWelcome(req, res)
   if (path === 'kurkoos-lead')   return handleKurkoosLead(req, res)
-  if (path === 'admin-login' || path === 'admin-login-link' || path === 'admin-session') return handleAdminLogin(req, res, path)
+  if (path === 'admin-login' || path === 'admin-login-link' || path === 'admin-session' || path === 'admin-password' || path === 'admin-users' || path === 'admin-users-save') return handleAdminLogin(req, res, path)
   if (path === 'lead-to-crm' || path === 'crm-sync') return handleMetaCRM(req, res, path)
 
   return res.status(404).json({ error: `Unknown path: ${path}` })

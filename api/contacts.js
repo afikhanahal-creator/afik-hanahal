@@ -26,7 +26,7 @@ import { restoreRow } from '../lib/lead-restore.js'
 import { properHebrewName } from '../lib/name-proof.js'
 import { manualLeadRow } from '../lib/manual-lead.js'
 import { statusForStage } from '../lib/lead-status-sync.js'
-import { isAdminReq } from '../lib/admin-auth.js'
+import { roleGate, isAdminReq } from '../lib/admin-auth.js'
 
 // ── Lead backup (Vercel Blob) ────────────────────────────────────────────────
 // If Supabase refuses the INSERT (quota / paused project / outage) the lead used to exist only in the
@@ -356,6 +356,7 @@ export default async function handler(req, res) {
   compressJson(req, res)   // gzip + ETag on every JSON answer (Vercel Fast Origin Transfer)
   Object.entries(CORS).forEach(([k, v]) => res.setHeader(k, v))
   if (req.method === 'OPTIONS') return res.status(200).end()
+  if (await roleGate(req, res)) return   // the person's role (lib/admin-roles.js)
 
   // ── Sub-action: test-email (merged from /api/contacts/test-email) ────────────
   if (req.query.action === 'test-email') {

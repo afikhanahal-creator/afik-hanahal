@@ -1,4 +1,4 @@
-import { adminToken } from './adminAuth.js'
+import { adminToken, adminUser } from './adminAuth.js'
 // ─── ADMIN DASHBOARD ─────────────────────────────────────────────────────────
 // Split out of App.jsx so public visitors never download or parse it (~4,500 lines).
 // App.jsx loads it on demand: const AdminPanel = lazyWithRetry(() => import('./AdminPanel.jsx'))
@@ -23,6 +23,7 @@ const MediaLibraryTab = lazy(() => import('./MediaLibraryTab.jsx'))
 const AssetLibraryTab = lazy(() => import('./AssetLibraryTab.jsx'))
 const PropertyTrash = lazy(() => import('./PropertyTrash.jsx'))
 const MarketingCenter = lazy(() => import('./MarketingCenter.jsx'))
+const TeamUsersTab = lazy(() => import('./TeamUsersTab.jsx'))
 const SeoTab = lazy(() => import('./SeoTab.jsx'))
 import SmartVoiceInput, { VoiceHost } from './SmartVoiceInput.jsx'
 const VideoStudioTab = lazy(() => import('./VideoStudioTab.jsx'))
@@ -1432,6 +1433,22 @@ function AdminThemeSwitch({ lang, compact }) {
 }
 
 function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSharon, govmapToken, setGovmapToken, onClose, onEditInWizard, standalone = false }) {
+  // the logged-in person (src/adminAuth.js), and a plain notice when the server refuses an action for their role (403 code 'role')
+  const [me, setMe] = useState(() => adminUser())
+  const [roleMsg, setRoleMsg] = useState('')
+  useEffect(() => {
+    const onUser = e => setMe(e.detail || adminUser())
+    window.addEventListener('afik:admin-user', onUser)
+    const orig = window.fetch
+    let t = null
+    window.fetch = async (...args) => {
+      const r = await orig(...args)
+      // background calls the panel makes by itself (the automation run, sync) stay quiet; only what a person pressed gets the notice
+      if (r.status === 403 && !/\/api\/meta\/(auto-run|auto-tick|assets-sync|mkt-autogen|chat-avatars|social-sync|crm-sync)/.test(String(args[0]?.url || args[0] || ''))) r.clone().json().then(j => { if (j?.code === 'role') { setRoleMsg(j.error || 'אין לכם הרשאה לפעולה הזו'); clearTimeout(t); t = setTimeout(() => setRoleMsg(''), 6000) } }).catch(() => {})
+      return r
+    }
+    return () => { window.removeEventListener('afik:admin-user', onUser); window.fetch = orig; clearTimeout(t) }
+  }, [])
   // Admin appearance (dark / light / system) comes from the admin theme context — see src/adminTheme.js
   const { lang, logoNavSize, setLogoNavSize, C, isDark } = useTheme()
   const adminTheme = useAdminTheme()
@@ -3017,6 +3034,10 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
     setTimeout(() => propListRef.current?.scrollIntoView({ behavior:'smooth', block:'start' }), 120)
   }
 
+  // who is logged in (lib/admin-roles.js): the users screen is the main admin's only; the server refuses what a role may not do
+  const isMainAdmin = !me || me.role === 'admin'
+  const ROLE_HE = { admin: 'מנהל ראשי', manager: 'מנהל משרד', editor: 'עורך', viewer: 'צופה' }
+  const meLabel = me && !me.owner ? `${me.name} · ${ROLE_HE[me.role] || ''}` : (lang === 'en' ? 'Main admin' : 'מנהל ראשי')
   const DASH_TABS = [
     { id:'overview', Icon:bi('home'),        label:'סקירה כללית' },
     { id:'meta',     Icon:bi('funnel'),   label:'Lead Center', badge: metaNewLeads || undefined },
@@ -3036,7 +3057,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
     { id:'analytics',    Icon:bi('bars'),   label:'אנליטיקס' },
     { id:'seo',          Icon:bi('seo'),      label:'SEO וחשיפה' },
     { id:'supermetrics', Icon:bi('gauge'),   label:'ביצועים' },
-    { id:'team',         Icon:bi('key'),         label:'צוות' },
+    ...(isMainAdmin ? [{ id:'team',         Icon:bi('key'),         label:'צוות והרשאות' }] : []),
     { id:'counters', Icon:bi('hash'),label:'מונים' },
     { id:'settings', Icon:bi('sliders'),       label:'הגדרות' },
   ]
@@ -3045,9 +3066,9 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
     { id:'main',  he:'ראשי',            en:'MAIN',        ids:['overview','live','props','sellers','assets','content','media','studio'] },
     { id:'sales', he:'מכירות ולקוחות',  en:'SALES',       ids:['leads','meta','bookings','docs','chats','social','automations'] },
     { id:'data',  he:'נתונים וביצועים', en:'INSIGHTS',    ids:['analytics','seo','supermetrics'] },
-    { id:'admin', he:'ניהול',           en:'ADMIN',       ids:['team','counters','settings'] },
+    { id:'admin', he:'ניהול',           en:'ADMIN',       ids: isMainAdmin ? ['team','counters','settings'] : ['counters','settings'] },
   ]
-  const TAB_LABELS = { docs:'ניהול מסמכים', overview:'סקירה כללית', live:'נכסים באוויר', props:'ניהול נכסים', leads:'לידים', sellers:'נכסים שנקלטו', bookings:'תיאום פגישות', media:'תמונות האתר', studio:'סטודיו וידאו', content:'תוכן האתר', chats:'שיחות WhatsApp', social:'תיבת הודעות (וואטסאפ, מסנג׳ר, אינסטגרם)', automations:'אוטומציות וואטסאפ', meta:'מרכז מטא', analytics:'אנליטיקס', supermetrics:'ביצועים', team:'צוות', counters:'מונים', settings:'הגדרות' }
+  const TAB_LABELS = { docs:'ניהול מסמכים', overview:'סקירה כללית', live:'נכסים באוויר', props:'ניהול נכסים', leads:'לידים', sellers:'נכסים שנקלטו', bookings:'תיאום פגישות', media:'תמונות האתר', studio:'סטודיו וידאו', content:'תוכן האתר', chats:'שיחות WhatsApp', social:'תיבת הודעות (וואטסאפ, מסנג׳ר, אינסטגרם)', automations:'אוטומציות וואטסאפ', meta:'מרכז מטא', analytics:'אנליטיקס', supermetrics:'ביצועים', team:'צוות והרשאות', counters:'מונים', settings:'הגדרות' }
 
   return (
     <div className="admin-shell admin-scroll" style={standalone
@@ -3117,7 +3138,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
             <div className="asb-account" style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 8px 10px' }}>
               <div style={{ width:34, height:34, borderRadius:'50%', background:'var(--au-brand)', display:'flex', alignItems:'center', justifyContent:'center', color:'#fff', fontSize:12, fontWeight:800, flexShrink:0 }}>AH</div>
               <div className="asb-account-text" style={{ flex:1, minWidth:0 }}>
-                <div style={{ fontSize:12.5, fontWeight:700, color:'var(--au-text)' }}>{lang === 'en' ? 'Main admin' : 'מנהל ראשי'}</div>
+                <div style={{ fontSize:12.5, fontWeight:700, color:'var(--au-text)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{meLabel}</div>
                 <div style={{ fontSize:11, color:'rgba(var(--ink),.42)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>afikhanahal.co.il</div>
               </div>
             </div>
@@ -3209,7 +3230,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                 <div style={{ width:26, height:26, borderRadius:'50%', background:`${C.purple}25`, border:`1.5px solid ${C.purple}44`, display:'flex', alignItems:'center', justifyContent:'center' }}>
                   <BIcon name="lock" size={14} style={{ color:'var(--au-brand-text)' }}/>
                 </div>
-                <span style={{ fontSize:12, color:'rgba(var(--ink),.62)', fontWeight:600 }}>{lang === 'en' ? 'Main admin' : 'מנהל ראשי'}</span>
+                <span style={{ fontSize:12, color:'rgba(var(--ink),.62)', fontWeight:600 }}>{meLabel}</span>
               </div>
             </div>
           </div>
@@ -3322,7 +3343,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
             {tabBtn('automations', 'אוטומציות', autoRun?.suggestions?.length || undefined)}
             {tabBtn('analytics', 'אנליטיקס')}
             {tabBtn('supermetrics', 'ביצועים')}
-            {tabBtn('team', 'צוות')}
+            {isMainAdmin && tabBtn('team', 'צוות והרשאות')}
             {tabBtn('counters', 'מונים')}
             {tabBtn('settings', 'הגדרות')}
           </div>
@@ -3701,7 +3722,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
             <ContentEditorTab lang={lang}/>
           </Suspense>
         )}
-        {tab==='team' && <TeamTab C={C} isDark={isDark}/>}
+        {tab==='team' && (isMainAdmin ? <Suspense fallback={<AdminTabLoader label="טוען את הצוות…"/>}><TeamUsersTab/></Suspense> : <div style={{ padding:40, textAlign:'center', color:'var(--au-text3)' }}>ניהול המשתמשים פתוח רק למנהל הראשי.</div>)}
 
         {tab==='counters' && (
           <>
@@ -4725,6 +4746,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
       )}
       {/* ── Follow-up / task reminders: a card at the top that waits to be handled (src/TaskAlerts.jsx) ── */}
       <VoiceHost lang={lang}/>
+      {roleMsg && <div role="alert" style={{ position:'fixed', insetInline:0, bottom:'calc(84px + env(safe-area-inset-bottom))', zIndex:3000, display:'flex', justifyContent:'center', pointerEvents:'none', padding:'0 12px' }}><div style={{ pointerEvents:'auto', background:'#1B1D2A', color:'#F3F0E8', borderRadius:12, padding:'11px 16px', fontSize:14, boxShadow:'0 12px 30px rgba(0,0,0,.3)', display:'flex', gap:10, alignItems:'center' }}><BIcon name="lock" size={15}/>{roleMsg}<button onClick={() => setRoleMsg('')} aria-label="סגירה" style={{ border:0, background:'none', color:'#C9CEF2', cursor:'pointer', minHeight:0 }}>✕</button></div></div>}
       <TaskAlerts leads={leads} lang={lang}
         onDone={(lead, taskId) => updateLead(lead.id, updateTasks(lead, (lead.tasks || []).map(x => (x.id === taskId ? { ...x, done: true, doneAt: Date.now() } : x))))}
         onOpenChat={lead => { setReminderCardId(null); setInitialChatLead(lead); setTab('chats') }}

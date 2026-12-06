@@ -32,7 +32,7 @@
 import { compressJson } from '../lib/http.js'
 import { createClient } from '@supabase/supabase-js'
 import { randomBytes } from 'crypto'
-import { isAdminReq, renderToken } from '../lib/admin-auth.js'
+import { roleGate, isAdminReq, renderToken } from '../lib/admin-auth.js'
 import { backupEnabled, backupPut, backupList, backupGet, backupDelete } from '../lib/backup.js'
 import { archiveEnabled, archiveSubmission, archiveRepoUrl } from '../lib/archive.js'
 import { videoPack } from '../lib/videoPack.js'
@@ -454,6 +454,7 @@ export default async function handler(req, res) {
   compressJson(req, res)   // gzip + ETag on every JSON answer (Vercel Fast Origin Transfer)
   Object.entries(CORS).forEach(([k, v]) => res.setHeader(k, v))
   if (req.method === 'OPTIONS') return res.status(200).end()
+  if (await roleGate(req, res)) return   // the person's role (lib/admin-roles.js)
   if (!SUPA_URL || !SUPA_KEY) return res.status(500).json({ ok: false, error: 'SUPABASE_URL / SUPABASE_SERVICE_KEY not configured in Vercel env vars' })
   res.setHeader('X-Robots-Tag', 'noindex, nofollow')
 

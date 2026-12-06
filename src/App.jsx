@@ -1,4 +1,4 @@
-import { adminToken, adminLogout, checkSession } from './adminAuth.js'
+import { adminToken, adminLogout, checkSession, adminUser } from './adminAuth.js'
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, createContext, useContext, useMemo, lazy, Suspense, Component, memo } from 'react'
 import { useAdminTheme, ADMIN_DARK_C, ADMIN_LIGHT_C } from './adminTheme.js'
 import { isRealEstateArticle } from '../lib/news/classify.js'
@@ -2656,8 +2656,8 @@ function useTeamToken() {
 
 // the login screen is its own small chunk (src/AdminLogin.jsx); the password is checked on the server only
 const AdminLogin = lazyWithRetry(() => import('./AdminLogin.jsx'))
-function PasswordPrompt({ onSuccess, onClose, dashboard }) {
-  return <Suspense fallback={null}><AdminLogin onSuccess={onSuccess} onClose={onClose} dashboard={dashboard}/></Suspense>
+function PasswordPrompt({ onSuccess, onClose, dashboard, mustChange }) {
+  return <Suspense fallback={null}><AdminLogin onSuccess={onSuccess} onClose={onClose} dashboard={dashboard} mustChange={mustChange}/></Suspense>
 }
 
 // ─── TESTIMONIALS ─────────────────────────────────────────────────────────────
@@ -5297,13 +5297,15 @@ export default function App() {
   const [showPw,       setShowPw]       = useState(false)
   // a session this browser already holds (30 days) logs in by itself — a new tab no longer asks for the password again;
   // one the server no longer accepts (expired, the signing key changed) is dropped, and the login screen shows
+  const [mustChangePw, setMustChangePw] = useState(false)
   const [authChecking, setAuthChecking] = useState(() => { try { return !!adminToken() && !new URLSearchParams(location.search).get('login') } catch { return false } })
   useEffect(() => {
     if (!authChecking) return
     let live = true
     checkSession().then(ok => {
       if (!live) return
-      if (ok === true) { try { sessionStorage.setItem('afik_admin_session', '1') } catch {}; setAdminAuth(true) }
+      if (ok === true && adminUser()?.mustChange) { setMustChangePw(true); setAdminAuth(false) }   // a team member who still has to pick a password
+      else if (ok === true) { try { sessionStorage.setItem('afik_admin_session', '1') } catch {}; setAdminAuth(true) }
       else if (ok === false) { adminLogout(); try { sessionStorage.removeItem('afik_admin_session') } catch {}; setAdminAuth(false) }
       setAuthChecking(false)
     })
@@ -5939,7 +5941,9 @@ export default function App() {
           {!adminAuth && !authChecking && (
             <PasswordPrompt
               dashboard
+              mustChange={mustChangePw}
               onSuccess={() => {
+                setMustChangePw(false)
                 sessionStorage.setItem('afik_admin_session', '1')
                 setAdminAuth(true)
               }}
