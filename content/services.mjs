@@ -3,7 +3,7 @@ const U = '2026-09-16'
 export const SERVICES = [
   {
     slug: 'land-brokerage', cta: 'land', updated: U,
-    related: { services: ['land-for-sale', 'land-investment', 'real-estate-development'], areas: ['sharon-region', 'hod-hasharon', 'kfar-saba'], guides: ['how-to-check-building-rights', 'plot-price-components', 'land-due-diligence-checklist', 'rezoning-process', 'agricultural-land-investment'], glossary: ['taba', 'building-rights', 'tabu', 'private-land', 'betterment-levy'] },
+    related: { services: ['land-for-sale', 'land-investment', 'real-estate-development'], areas: ['sharon-region', 'hod-hasharon', 'kfar-saba'], guides: ['how-to-check-building-rights', 'plot-price-components', 'land-due-diligence-checklist', 'rezoning-process', 'agricultural-land-investment', 'how-to-sell-land', 'combination-deal-for-landowners'], glossary: ['taba', 'building-rights', 'tabu', 'private-land', 'betterment-levy'] },
     he: {
       h1: 'שיווק ותיווך קרקעות ומגרשים בשרון ובמרכז', cardTitle: 'שיווק ותיווך קרקעות', serviceType: 'תיווך קרקעות',
       metaTitle: 'תיווך ושיווק קרקעות ומגרשים בשרון | אפיק הנחל',
@@ -71,7 +71,7 @@ export const SERVICES = [
   },
   {
     slug: 'real-estate-development', cta: 'project', updated: U,
-    related: { services: ['land-brokerage', 'project-marketing'], areas: ['hod-hasharon', 'sharon-region'], guides: ['what-is-real-estate-development', 'rezoning-process', 'developer-vs-contractor', 'construction-supervision'], glossary: ['developer', 'taba', 'rezoning', 'building-permit', 'combination-deal', 'local-committee'] },
+    related: { services: ['land-brokerage', 'project-marketing'], areas: ['hod-hasharon', 'sharon-region'], guides: ['what-is-real-estate-development', 'rezoning-process', 'developer-vs-contractor', 'construction-supervision', 'combination-deal-for-landowners'], glossary: ['developer', 'taba', 'rezoning', 'building-permit', 'combination-deal', 'local-committee'] },
     he: {
       h1: 'יזמות נדל"ן וקידום תוכניות — מהקרקע ועד העלייה לקרקע', cardTitle: 'יזמות נדל"ן וקידום תוכניות', serviceType: 'יזמות נדל"ן',
       metaTitle: 'יזמות נדל"ן בשרון: קידום תוכניות, שינוי ייעוד והשבחת קרקע | אפיק הנחל',
@@ -126,7 +126,7 @@ export const SERVICES = [
   },
   {
     slug: 'sell-your-property', cta: 'sell', updated: U,
-    related: { services: ['rent-your-property', 'land-brokerage', 'project-marketing'], areas: ['hod-hasharon', 'kfar-saba', 'raanana', 'herzliya'], guides: ['how-to-sell-property', 'property-valuation'], glossary: ['exclusivity', 'capital-gains-tax', 'memorandum-of-understanding', 'appraiser', 'caveat'] },
+    related: { services: ['rent-your-property', 'land-brokerage', 'project-marketing'], areas: ['hod-hasharon', 'kfar-saba', 'raanana', 'herzliya'], guides: ['how-to-sell-property', 'property-valuation', 'betterment-levy-guide'], glossary: ['exclusivity', 'capital-gains-tax', 'memorandum-of-understanding', 'appraiser', 'caveat'] },
     he: {
       h1: 'מכירת נכס בשרון — שיווק דירות, בתים ומגרשים', cardTitle: 'מכירת נכס / שיווק למכירה', serviceType: 'שיווק נכסים למכירה',
       metaTitle: 'רוצים למכור נכס בהוד השרון, כפר סבא או רעננה? שיווק ומכירה | אפיק הנחל',
@@ -206,7 +206,7 @@ export const SERVICES = [
   },
   {
     slug: 'land-investment', cta: 'buy', updated: U,
-    related: { services: ['land-for-sale', 'land-brokerage', 'real-estate-development'], areas: ['sharon-region', 'hod-hasharon'], guides: ['land-investment-red-flags', 'agricultural-vs-residential-land', 'agricultural-land-investment', 'land-due-diligence-checklist', 'rezoning-process'], glossary: ['agricultural-land', 'private-land', 'rezoning', 'purchase-tax', 'yield', 'district-committee'] },
+    related: { services: ['land-for-sale', 'land-brokerage', 'real-estate-development'], areas: ['sharon-region', 'hod-hasharon'], guides: ['land-investment-red-flags', 'agricultural-vs-residential-land', 'agricultural-land-investment', 'land-due-diligence-checklist', 'rezoning-process', 'undivided-land-musha', 'buying-land-in-israel-as-a-foreigner'], glossary: ['agricultural-land', 'private-land', 'rezoning', 'purchase-tax', 'yield', 'district-committee'] },
     he: {
       h1: 'השקעה בקרקע בשרון — ליווי משקיעים בקרקעות עם פוטנציאל', cardTitle: 'השקעה בקרקעות', serviceType: 'ליווי השקעות בקרקע',
       metaTitle: 'קרקע להשקעה בשרון: איתור, בדיקה וליווי משקיעים | אפיק הנחל',
@@ -359,7 +359,7 @@ export const SERVICES = [
   // ── land for sale — published 2026-12-05 (written for the land / plots search demand) ──
   {
     slug: 'land-for-sale', cta: 'buy', updated: '2026-12-05', listings: true,
-    related: { services: ['land-brokerage', 'land-investment'], areas: ['sharon-region', 'hod-hasharon', 'central-israel'], guides: ['land-due-diligence-checklist', 'agricultural-land-investment'], glossary: ['private-land', 'agricultural-land', 'taba', 'building-rights', 'tabu'], tools: ['purchase-tax-calculator'] },
+    related: { services: ['land-brokerage', 'land-investment'], areas: ['sharon-region', 'hod-hasharon', 'central-israel'], guides: ['land-due-diligence-checklist', 'agricultural-land-investment', 'self-build-plot-checklist', 'tabu-vs-ila-leasehold'], glossary: ['private-land', 'agricultural-land', 'taba', 'building-rights', 'tabu'], tools: ['purchase-tax-calculator'] },
     he: {
       h1: 'מגרשים וקרקעות למכירה בשרון ובמרכז', cardTitle: 'מגרשים וקרקעות למכירה',
       metaTitle: 'מגרשים וקרקעות למכירה בשרון ובמרכז | אפיק הנחל',

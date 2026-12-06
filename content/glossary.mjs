@@ -51,7 +51,7 @@ export const GLOSSARY = [
       why: ['Value derives from rights; two equal-sized plots can be worth very different sums.', 'Rights are verified against a current information file, not "what the neighbour built".', 'Added rights under a new plan may trigger a betterment levy on realisation.'],
       faq: [{ q: 'How do I find out how many building rights a plot has?', a: 'Order a permit information file from the local committee and read the detailed plan\'s regulations (areas, floors, coverage, building lines, units). Check with an architect or appraiser.' }, { q: 'Can building rights be increased?', a: 'Sometimes - through a relief (within legal limits), a spot plan or a new plan. Each is a planning procedure with time and cost, and added rights usually involve a betterment levy.' }] }),
 
-  term('tabu', 'sell', { services: ['land-brokerage', 'sell-your-property'], guides: ['land-due-diligence-checklist', 'how-to-sell-property'], glossary: ['caveat', 'private-land', 'gush-helka'] },
+  term('tabu', 'sell', { services: ['land-brokerage', 'sell-your-property'], guides: ['land-due-diligence-checklist', 'how-to-sell-property', 'tabu-vs-ila-leasehold'], glossary: ['caveat', 'private-land', 'gush-helka'] },
     { h1: 'טאבו (לשכת רישום המקרקעין)', metaTitle: 'מה זה טאבו ומה זה נסח טאבו? | אפיק הנחל',
       description: 'טאבו הוא הכינוי ללשכת רישום המקרקעין, שבה רשומות הזכויות בקרקע. נסח טאבו הוא המסמך שמראה מי הבעלים, אילו שעבודים והערות רשומים על הנכס.',
       simple: 'הטאבו הוא "מרשם האוכלוסין" של הקרקעות. שם כתוב מי הבעלים של כל חלקה, האם יש עליה משכנתה, עיקול או הערת אזהרה. עסקה נחשבת גמורה כשהזכויות עוברות בטאבו על שם הקונה.',
@@ -81,7 +81,7 @@ export const GLOSSARY = [
       example: 'In a Sharon agricultural land deal the memorandum quoted a parcel number cancelled by a new registration plan. Checking the current block map showed the seller held a smaller new parcel than presented.',
       faq: [{ q: 'How do I find block and parcel by address?', a: 'On govmap (Survey of Israel), the Planning Administration site or the municipal GIS. For an existing property the numbers also appear on the property tax bill and the purchase contract.' }] }),
 
-  term('private-land', 'land', { services: ['land-brokerage', 'land-investment'], guides: ['land-due-diligence-checklist', 'agricultural-land-investment'], glossary: ['tabu', 'taba', 'agricultural-land', 'land-thawing'] },
+  term('private-land', 'land', { services: ['land-brokerage', 'land-investment'], guides: ['land-due-diligence-checklist', 'agricultural-land-investment', 'tabu-vs-ila-leasehold', 'buying-land-in-israel-as-a-foreigner'], glossary: ['tabu', 'taba', 'agricultural-land', 'land-thawing'] },
     { h1: 'קרקע פרטית', metaTitle: 'מה זה קרקע פרטית ומה ההבדל מקרקע מינהל? | אפיק הנחל',
       description: 'קרקע פרטית היא קרקע הרשומה בבעלות פרטית מלאה בטאבו, בניגוד לרוב הקרקעות בישראל שהן בבעלות המדינה ומנוהלות על ידי רשות מקרקעי ישראל בחכירה.',
       simple: 'רוב הקרקע בישראל (כ-93%) היא בבעלות המדינה, קק"ל ורשות הפיתוח, ומי ש"קונה" אותה למעשה חוכר אותה לתקופה ארוכה. קרקע פרטית היא המיעוט: בעלות מלאה, רשומה בטאבו, ללא צורך באישורי רמ"י לעסקה.',
@@ -97,7 +97,7 @@ export const GLOSSARY = [
       why: ['A private-land deal is simpler and faster than an ILA-land deal.', '"Private" does not mean "buildable" - check zoning separately.', 'Private land in the Sharon is often held by many heirs - verify every owner.'],
       faq: [{ q: 'Is private land worth more than ILA land?', a: 'Usually, for the same zoning and location, private land sells at a premium due to full ownership and no ILA payments. But zoning and rights affect value far more than the ownership type.' }, { q: 'How do I know if land is private?', a: 'From the Tabu extract: the registered owner is a person or company (not the State of Israel, Development Authority or JNF) and the right is ownership, not a lease.' }] }),
 
-  term('agricultural-land', 'buy', { services: ['land-investment', 'land-brokerage'], guides: ['agricultural-land-investment', 'rezoning-process'], glossary: ['land-thawing', 'rezoning', 'private-land', 'taba'] },
+  term('agricultural-land', 'buy', { services: ['land-investment', 'land-brokerage'], guides: ['agricultural-land-investment', 'rezoning-process', 'undivided-land-musha', 'buying-a-nahala'], glossary: ['land-thawing', 'rezoning', 'private-land', 'taba'] },
     { h1: 'קרקע חקלאית', metaTitle: 'מה זה קרקע חקלאית ואפשר לבנות עליה? | אפיק הנחל',
       description: 'קרקע חקלאית היא קרקע שייעודה בתב"ע הוא חקלאות. אי אפשר לבנות עליה מגורים בלי שינוי ייעוד, ורכישתה כהשקעה היא הימור על תכנון עתידי.',
       simple: 'קרקע חקלאית = קרקע שהתוכנית מייעדת לגידולים, לא לבתים. אפשר לקנות אותה, אבל אי אפשר לבנות עליה עד שתאושר תוכנית שמשנה את הייעוד. זה עשוי לקרות, עשוי לקחת שנים רבות, ועשוי לא לקרות כלל.',
@@ -197,7 +197,7 @@ export const GLOSSARY = [
       example: 'On a detached-house project in Hod Hasharon, months of delay stemmed from the water corporation requiring a redesign of drainage. Professional support at the licensing stage is exactly where time and money are saved.',
       faq: [{ q: 'How long does a building permit take?', a: 'Simple, plan-compliant applications: a few months; applications with reliefs, objections or complex infrastructure: a year or more. The law sets target dates for the different tracks.' }, { q: 'Building permit vs. Form 4?', a: 'The permit allows construction; Form 4 (utility connection approval) and the certificate of completion are issued at the end, once construction matches the permit.' }] }),
 
-  term('betterment-levy', 'sell', { services: ['sell-your-property', 'land-brokerage'], guides: ['how-to-sell-property', 'rezoning-process'], glossary: ['capital-gains-tax', 'taba', 'local-committee', 'appraiser'] },
+  term('betterment-levy', 'sell', { services: ['sell-your-property', 'land-brokerage'], guides: ['how-to-sell-property', 'rezoning-process', 'betterment-levy-guide'], glossary: ['capital-gains-tax', 'taba', 'local-committee', 'appraiser'] },
     { h1: 'היטל השבחה', metaTitle: 'מה זה היטל השבחה, כמה משלמים ומתי? | אפיק הנחל',
       description: 'היטל השבחה הוא תשלום לוועדה המקומית בשיעור 50% מעליית שווי המקרקעין שנבעה מאישור תוכנית, הקלה או שימוש חורג. משולם במימוש: מכירה או קבלת היתר.',
       simple: 'כשתוכנית חדשה מעלה את ערך הקרקע שלכם, העירייה לוקחת חצי מהעלייה - לא מהמחיר, מהעלייה. משלמים כשמוכרים או כשמבקשים היתר שמנצל את הזכויות החדשות.',
@@ -213,7 +213,7 @@ export const GLOSSARY = [
       why: ['Estimate the expected levy before setting an asking price; it can be a large sum.', 'A clearance certificate for the levy is a condition of Tabu registration.', 'Your own appraiser can reduce an excessive assessment.'],
       faq: [{ q: 'Who pays the betterment levy - seller or buyer?', a: 'By law, whoever owned the land when the plan was approved, usually the seller at the time of sale. The parties may agree otherwise in the contract, but the liability toward the committee remains the owner\'s.' }, { q: 'How can the levy be reduced?', a: 'Check for exemptions, file a counter-appraisal by a licensed appraiser and apply to a deciding appraiser or the appeals committee, within the statutory deadlines.' }] }),
 
-  term('capital-gains-tax', 'sell', { services: ['sell-your-property'], guides: ['how-to-sell-property', 'property-valuation'], glossary: ['purchase-tax', 'betterment-levy', 'appraiser'] },
+  term('capital-gains-tax', 'sell', { services: ['sell-your-property'], guides: ['how-to-sell-property', 'property-valuation', 'how-to-sell-land'], glossary: ['purchase-tax', 'betterment-levy', 'appraiser'] },
     { h1: 'מס שבח', metaTitle: 'מה זה מס שבח, איך מחשבים ומתי יש פטור? | אפיק הנחל',
       description: 'מס שבח הוא מס על הרווח (השבח) ממכירת זכות במקרקעין בישראל. שיעורו הבסיסי ליחיד הוא 25% על השבח הריאלי, עם פטור לדירת מגורים יחידה עד תקרה.',
       simple: 'מוכרים נכס ברווח? המדינה ממסה את הרווח, לא את המחיר. יש פטור חשוב למי שמוכר את דירתו היחידה, אבל על קרקעות, מגרשים ודירות נוספות משלמים.',
@@ -285,7 +285,7 @@ export const GLOSSARY = [
       example: 'On a house in Kfar Saba the supervisor spotted, before pouring, that beam reinforcement did not match the structural drawings. Fixing it before the pour took hours; after the pour it would have taken weeks and demolition.',
       faq: [{ q: 'Is a construction supervisor mandatory?', a: 'There is no legal duty to appoint a client-side supervisor (the permit requires a "responsible for inspection"), but without one the client depends entirely on the contractor. In most private projects supervision pays for itself.' }] }),
 
-  term('combination-deal', 'project', { services: ['real-estate-development', 'land-brokerage'], guides: ['what-is-real-estate-development', 'how-to-sell-property'], glossary: ['developer', 'purchase-group', 'capital-gains-tax', 'building-rights'] },
+  term('combination-deal', 'project', { services: ['real-estate-development', 'land-brokerage'], guides: ['what-is-real-estate-development', 'how-to-sell-property', 'combination-deal-for-landowners'], glossary: ['developer', 'purchase-group', 'capital-gains-tax', 'building-rights'] },
     { h1: 'עסקת קומבינציה', metaTitle: 'מה זו עסקת קומבינציה ומתי היא משתלמת לבעל קרקע? | אפיק הנחל',
       description: 'עסקת קומבינציה היא עסקה שבה בעל קרקע מוכר ליזם חלק מהקרקע ובתמורה מקבל שירותי בנייה - דירות או בתים בנויים על החלק שנשאר בבעלותו - במקום כסף.',
       simple: 'במקום למכור את המגרש בכסף, בעל הקרקע "מתחלק" עם היזם: היזם בונה, ובעל הקרקע מקבל חלק מהיחידות הבנויות. ככה הוא נהנה מהשבחת הקרקע בלי להשקיע כסף בבנייה.',
