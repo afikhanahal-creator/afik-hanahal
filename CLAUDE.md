@@ -1983,7 +1983,8 @@ waits, 3 days untouched leaves the queue). API (admin): `GET agent-preview?id=` 
 platforms, mode, test, siteApplyText, again }` · `GET agent-job?job=` · `POST agent-run { job }` · `POST agent-action { job, platform, op:
 approve | approve-warnings | retry | skip | manual-done | pause | resume | cancel, url }` · `GET agent-jobs?id=`. Live proof without a
 browser: the Lead tick workflow's `agenttest=1` (`auto-tick?agenttest=1[&pid=]`: a batch test of all 7 on the newest published property →
-each platform's status, ids and verification lines). QA: the scratchpad's `agent/qa.cjs` (the real engine behind a mock server with fake
+each platform's status, ids and verification lines; `agenttest=j…` = carry that job on another ≈ 25 s — `auto-tick?agentjob=`). Instagram photos go
+up as 1080 squares (`igJpeg`: Instagram refuses anything outside 4:5 – 1.91:1) and the carousel items are made in parallel. QA: the scratchpad's `agent/qa.cjs` (the real engine behind a mock server with fake
 platforms — desktop light / dark + iPhone 13: setup, confirm, nothing before approval, publish + verify, a failure, manual done, history,
 a test run with cleanup).
 **Automatic drafts:** a new property published from the wizard calls `mkt-autogen` (all platforms within ~48 s), and `auto-tick`

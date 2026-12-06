@@ -1069,8 +1069,8 @@ function agentDeps() {
             let creation
             if (media.length === 1) creation = (await graphPost(`/${a.id}/media`, tok, { image_url: igJpeg(media[0]), caption: text })).id
             else {
-              const children = []
-              for (const u of media) children.push((await graphPost(`/${a.id}/media`, tok, { image_url: igJpeg(u), is_carousel_item: 'true' })).id)
+              // the carousel items are made side by side (one after another took most of a function's minute for 10 photos)
+              const children = await Promise.all(media.map(u => graphPost(`/${a.id}/media`, tok, { image_url: igJpeg(u), is_carousel_item: 'true' }).then(r => r.id)))
               creation = (await graphPost(`/${a.id}/media`, tok, { media_type: 'CAROUSEL', children: children.join(','), caption: text })).id
             }
             did.push(`העליתי ${media.length} תמונות בפורמט של אינסטגרם${media.length > 1 ? ' כקרוסלה' : ''} והזנתי את הכיתוב`)
@@ -2108,6 +2108,7 @@ async function handleAutomations(req, res, action) {
     // ?agenttest=1 — the publishing agent end to end in test mode on the newest published property: nothing public (an unpublished
     // page post that is deleted, an Instagram container never published, no change on the site, a WhatsApp to the office line);
     // the answer = each platform's status, the ids it got and its verification lines
+    const agentSummary = job => ({ job: job.id, property: job.propertyId, status: job.status, progress: job.progress, steps: Object.fromEntries(Object.entries(job.steps).map(([k, v]) => [k, { status: v.status, id: v.result?.id || '', url: v.result?.url || '', verify: (v.verify?.checks || []).map(c => `${c.ok ? '✓' : '✗'} ${c.he}`), error: v.error || '' }])), log: (job.log || []).map(l => `${l.platform || '-'}: ${l.text}`) })
     if (req.query?.agenttest === '1' && SUPABASE_URL && SUPABASE_KEY) {
       const list = ((await propStore().list({ publishedOnly: true }).catch(() => [])) || []).sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0))
       const pid = String(req.query.pid || list[0]?.id || '')
@@ -2115,10 +2116,13 @@ async function handleAutomations(req, res, action) {
       const deps = agentDeps()
       const r = await Agent.start(sb(), pid, { platforms: ['site', 'fb_page', 'instagram', 'fb_market', 'yad2', 'gbp', 'whatsapp'], mode: 'batch', test: true, by: 'agent-test' }, deps)
       if (r.error) return res.status(200).json({ ok: false, agenttest: { error: r.error } })
-      let job = r.job
-      const t0 = Date.now()
-      for (let i = 0; i < 4 && Date.now() - t0 < 45000; i++) { job = (await Agent.advance(sb(), job.id, deps, { budgetMs: 45000 - (Date.now() - t0) })).job || job; if (['done', 'manual-left', 'waiting-you'].includes(job.status)) break }
-      return res.status(200).json({ ok: true, agenttest: { job: job.id, property: pid, status: job.status, progress: job.progress, steps: Object.fromEntries(Object.entries(job.steps).map(([k, v]) => [k, { status: v.status, id: v.result?.id || '', url: v.result?.url || '', verify: (v.verify?.checks || []).map(c => `${c.ok ? '✓' : '✗'} ${c.he}`), error: v.error || '' }])), log: (job.log || []).map(l => `${l.platform || '-'}: ${l.text}`) } })
+      const job = (await Agent.advance(sb(), r.job.id, deps, { budgetMs: 25000 })).job || r.job
+      return res.status(200).json({ ok: true, agenttest: agentSummary(job) })
+    }
+    // ?agentjob=<id>: carry an agent job on (≈25 s) and show where it stands — the same summary
+    if (/^j[a-z0-9]{6,20}$/.test(String(req.query?.agentjob || '')) && SUPABASE_URL && SUPABASE_KEY) {
+      const r = await Agent.advance(sb(), String(req.query.agentjob), agentDeps(), { budgetMs: 25000 })
+      return res.status(200).json({ ok: !r.error, agenttest: r.job ? agentSummary(r.job) : { error: r.error } })
     }
     if (req.query?.connections === '1') { await loadMetaToken(true); const f = await connectionFacts().catch(e => ({ error: e.message })); const plan = f.error ? { items: [] } : Conn.connectionPlan(f); return res.status(200).json({ ok: true, connections: { error: f.error, source: f.meta?.source, scopes: f.meta?.scopes, counts: plan.counts, items: plan.items.map(i => (i.group === 'pages' ? { id: 'page', level: i.level, ig: !!i.ig, problem: i.ok ? '' : i.summary } : { id: i.id, level: i.level, summary: i.summary })) } }) }
     if (/^[a-f0-9]{64}$/i.test(String(req.query?.namecheck || '')) && SUPABASE_URL && SUPABASE_KEY) return res.status(200).json({ ok: true, namecheck: await WaIntel.nameCheck(sb(), req.query.namecheck, { make: req.query.make === '1', first: req.query.first || '' }).catch(e => ({ error: e.message })) })
