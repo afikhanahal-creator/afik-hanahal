@@ -1751,6 +1751,40 @@ an office title's trailing space, an office whose price was the placeholder "1" 
 nobody recorded (Yehud, Ra'anana, Hod HaSharon villa, Or Yam, Nesher 9) keep the price per **built** m², said under the number ("לפי
 N מ״ר בנוי") until the office enters `balconySqm`.
 
+### Media & cloud backup (admin "מדיה וגיבוי בענן", `/admin-panel/assets`) — 2026-12-06
+
+The office: "every property's photos, videos and documents saved automatically in our Google Drive, and a way to download them all to
+the computer". An **asset** = a property on the site (the `properties` table, published or hidden) or a property from the intake form
+(`seller_submissions`, not a draft — the seller's originals in the private bucket). `lib/asset-sync.js` (pure, tested with a fake Drive in
+`lib/asset-sync.test.mjs`): `assetFromProperty()` / `assetFromIntake()` (photos numbered in the gallery's order, videos, PDFs, the logo;
+inline `data:` photos left out; upload prefixes stripped from names), `assetStatus()` / `fileStatus()` / `syncTotals()`, and
+`syncAssets(deps, { budgetMs, only, retryFailed })`: each asset gets **`Afik HaNahal / Assets / <title · id> / 01 – Property Images ·
+05 – Videos · 06 – Documents · 08 – Other Files`** in the office's Drive (made with its first file; renamed when the property's title
+changes); every file is copied **once, in its original bytes** (> 4.5 MB through a resumable session — `Drive.uploadResumable`), keyed
+by a hash of its URL / storage path; a copy already in the folder (a run that died before saving) is **adopted, never uploaded twice**
+(`Drive.findFile`); a failed file is retried by the next runs up to `MAX_TRIES` (5), then only by "ניסיון חוזר"; a file is "in Drive"
+only after Drive answered with its id; a 401 stops the run; **nothing is ever deleted in Drive** (the Drive is the backup). State:
+`app_settings.asset_sync` (per asset the folder + each file's Drive id, failures, a log of 300). Wiring: `lib/asset-server.js` (the
+`properties` table + the submissions, private files downloaded with the service key, signed URLs for the browser) → `GET
+/api/meta/assets`, `POST /api/meta/assets-sync { only, retryFailed }` (admin, ~42 s a call; the screen repeats until `done`), and
+**`auto-tick` runs it every 15 minutes** (20 s budget) — so a new property / intake form / added photo reaches Drive by itself. Drive is
+the documents module's connection (`lib/google-drive.js`, `drive.file` scope — the app sees only what it made; the refresh token in
+`app_settings.google_drive`); connecting needs "Google Drive API" enabled in the calendar's Google Cloud project, then "חיבור Google
+Drive" (the screen) or the documents settings. **Downloads** (`src/lib/mediaDownload.js`, tested — the ZIP checked with `unzip`): the
+browser fetches the files itself (no function in between) and builds **one ZIP** (stored, UTF-8 names, `<property>/Images · Videos ·
+Documents · Other`, Blob parts — never one big array) or, in Chrome / Edge, **writes straight into a folder the user picks**
+(`showDirectoryPicker`, each file streamed to disk); one property or many, everything or one kind; a failed file is listed and the rest
+still go. **The screen** (`src/AssetLibraryTab.jsx`): Drive connection pill / connect button, KPIs (assets, files, photos, videos,
+documents, in Drive, waiting, failed, last backup), the backup panel ("גיבוי עכשיו" with progress, "ניסיון חוזר לקבצים שנכשלו", the
+Assets folder in Drive, "הורדת הכל"), search (property, address, file name), filters (באתר · מטופס הקליטה · לא מגובים · עם שגיאות),
+cards / list, select several → one ZIP / a folder / only the photos, and each asset's drawer (photos / videos / documents with each
+file's Drive state, single download, "התיקייה בדרייב", "גיבוי הנכס עכשיו", the backup history). **"הורדת כל התמונות"** also sits on
+the property wizard's media step and the intake card's media tab (`src/MediaDownloadBar.jsx`). Not built (yet): user roles — the admin
+has one login, so every admin can do everything; per-photo categories (interior / exterior / renderings); restoring a deleted property
+from Drive by itself (the files are there, by hand). QA: the scratchpad's `assets/qa.cjs` (`CONNECTED=1`, `PHONE=1`, `DARK=1`: the
+screen, a real ZIP downloaded and tested, the drawer, the history, the bulk bar, the sync calls). In this sandbox a non-ASCII download
+name reads "download" unless Chromium runs with `LANG=C.UTF-8` — a real browser keeps the Hebrew name.
+
 ### Contact export (leads board → "ייצוא לאקסל")
 
 `src/ExportDialog.jsx` + `lib/contacts-export.js` (tested) + `lib/xlsx-writer.js` (a dependency-free .xlsx writer: stored zip,
@@ -2242,6 +2276,15 @@ probe" phone visit, because the property window loaded every video for its thumb
   `catchUpMessages()` over that window first, so every message of the outage — the office phone's included — is in `wa_messages`
   before the run decides who was contacted by hand. Website forms saved to Vercel Blob meanwhile move into Supabase the next time
   the admin loads the leads.
+- **The bill (2026-12-06 — the office: "$33.94 a month is too much, cancel Pro"):** the org (`zafdyzlqcnntztxaokxy`) is still on **Pro**
+  ($25 + each project's Micro compute, $9.46 × 2 minus the $10 credit = $33.94) and still holds **both** projects — the move of
+  `kurkoos-cms` to an org of its own never happened. Measured that day: this project 30 MB database, 308 MB Storage, 0.37 GB egress a
+  month; `kurkoos-cms` 172 MB, 705 MB Storage (`engine-media` 550 MB of ad captures), 3.45 GB egress. Together the Storage is ~1,013 MB —
+  over the Free plan's 1 GB **per organization** (that is what restricted both sites on 2026-11-06), so downgrading the shared org as it is
+  would restrict them again. The free way: **(1)** a new Free organization for Kurkoos → `kurkoos-cms` → Project Settings → General →
+  Transfer project → that org; **(2)** this org → Billing → Change subscription plan → **Free**. Each org then has its own 1 GB / 5 GB, and
+  the bill is $0. Kurkoos alone sits at ~70 % of Storage and egress: prune `engine-media` (kurkoos-group `prune.cjs`). Billing can only be
+  changed by the owner in the dashboard — no tool here changes a plan.
 - Measure with the Supabase edge logs (MCP `query_logs`, `source = 'edge_logs'`, sum `response.headers.content_length` by
   `request.path` / `request.cf.asOrganization`) and Usage in the Supabase dashboard.
 

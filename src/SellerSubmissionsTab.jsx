@@ -14,6 +14,8 @@ import { FaWhatsapp, FaBalanceScale, FaMoneyBill, FaMobileAlt } from 'react-icon
 import { FaPhone, FaEnvelope, FaTrash, FaSearch, FaCopy, FaDownload, FaFileAlt, FaVideo, FaSyncAlt, FaExternalLinkAlt, FaCheck, FaGlobe, FaEyeSlash, FaLink, FaShieldAlt, FaHistory, FaImage, FaBullhorn, FaInfoCircle, FaSave, FaPlus, FaTimes, FaExclamationTriangle, FaUserPlus, FaDesktop, FaBell, FaRoute } from './brandIconAdapters.jsx'
 import SmartVoiceInput from './SmartVoiceInput.jsx'
 import { FlowSteps, NextStep, PublishReview, IP_CSS } from './IntakePublish.jsx'
+import MediaDownloadBar from './MediaDownloadBar.jsx'
+import { assetFromIntake } from '../lib/asset-sync.js'
 import { buildSummary, headline, PROPERTY_TYPE_LABEL, DOC_TAG_LABEL, fmtNum, INTAKE_STATUSES, marketingTexts, AI_CHANNELS, AI_TONES, AI_SYSTEM, aiBrief, yad2Fields } from './sellerFormSchema.js'
 
 const API = '/api/seller-form'
@@ -435,6 +437,14 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
   )
 
   const summary = useMemo(() => detail ? buildSummary(detail.answers || {}, 'he') : [], [detail])
+  // the property's files as an asset (lib/asset-sync.js), with this card's signed URLs — for "הורדת כל התמונות"
+  const mediaAsset = useMemo(() => {
+    if (!detail) return null
+    const a = assetFromIntake({ ...detail, submitted_at: detail.submitted_at || detail.created_at || 'draft' }, { headline: headline(detail.answers || {}, 'he') })
+    if (!a) return null
+    const urls = Object.fromEntries((detail.files || []).map(f => [f.path, f.url]))
+    return { ...a, files: a.files.map(f => ({ ...f, url: urls[f.path] || '' })) }
+  }, [detail])
   const copyText = txt => navigator.clipboard?.writeText(txt).then(() => say('הועתק'))
   const copySummary = () => {
     if (!detail) return
@@ -809,6 +819,7 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
 
             {tab === 'media' && (
               <>
+                <MediaDownloadBar asset={mediaAsset}/>
                 {['photos', 'videos', 'plan'].map(kind => { const list = (detail.files || []).filter(f => f.kind === kind); return (
                   <div key={kind} style={{ marginBottom: 16 }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
