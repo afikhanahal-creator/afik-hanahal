@@ -32,7 +32,10 @@ const STATE = {
   pending: { l: 'ממתין לגיבוי', c: '#8E8A80', ic: 'clock' },
   failed: { l: 'יש קבצים שנכשלו', c: '#B4453F', ic: 'alert' },
   empty: { l: 'אין קבצים', c: '#8E8A80', ic: 'image' },
+  hold: { l: 'יגובה אחרי האישור', c: '#8E8A80', ic: 'clock' },
 }
+// where the asset came from, in words (a published intake lives inside its property's folder)
+const srcLabel = a => a.source === 'gallery' ? 'גלריית התמונות' : a.source === 'intake' ? `טופס קליטה${a.hold ? ' · ממתין לאישור' : ''}` : a.published ? 'באתר' : 'מוסתר'
 const COUNT = (a, kinds) => a.files.filter(f => kinds.includes(f.kind)).length
 
 const AL_CSS = `
@@ -211,7 +214,7 @@ function AssetDrawer({ asset, connected, onClose, onRun, onSyncOne, syncing, log
           {asset.cover ? <img src={thumb(asset.cover, 200)} alt=""/> : <div className="ph"/>}
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="tt">{asset.title}</div>
-            <div className="al-sub">{[asset.address, asset.type, asset.source === 'intake' ? `טופס קליטה${asset.ref ? ` · ${asset.ref}` : ''}` : (asset.published ? 'באתר' : 'מוסתר')].filter(Boolean).join(' · ')}</div>
+            <div className="al-sub">{[asset.address, asset.type, asset.source === 'intake' ? `טופס קליטה${asset.ref ? ` · ${asset.ref}` : ''}${asset.hold ? ' · יגובה בדרייב אחרי האישור' : ''}` : asset.source === 'gallery' ? 'תיקייה מגלריית התמונות' : `${asset.published ? 'באתר' : 'מוסתר'}${asset.intakeRef ? ` · כולל טופס הקליטה ${asset.intakeRef}` : ''}`].filter(Boolean).join(' · ')}</div>
             <div style={{ marginTop: 6 }}><StatusChip s={asset.status} connected={connected}/></div>
           </div>
           <button className="al-btn ic" onClick={onClose} aria-label="סגירה"><BIcon name="x" size={16}/></button>
@@ -304,7 +307,7 @@ export default function AssetLibraryTab() {
   const assets = data?.assets || []
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase()
-    return assets.filter(a => (filter === 'all' || (filter === 'site' && a.source === 'property') || (filter === 'intake' && a.source === 'intake') || (filter === 'pending' && a.status.synced < a.status.total) || (filter === 'failed' && a.status.failed))
+    return assets.filter(a => (filter === 'all' || (filter === 'site' && a.source === 'property') || (filter === 'intake' && a.source === 'intake') || (filter === 'pending' && !a.hold && a.status.synced < a.status.total) || (filter === 'failed' && a.status.failed))
       && (!s || [a.title, a.address, a.type, a.ref, a.id, ...a.files.map(f => f.name)].some(x => String(x || '').toLowerCase().includes(s))))
   }, [assets, q, filter])
   const t = data?.totals || {}
@@ -376,7 +379,7 @@ export default function AssetLibraryTab() {
       <div className="al-head">
         <div style={{ minWidth: 0 }}>
           <h2>מדיה וגיבוי בענן</h2>
-          <p>כל התמונות, הסרטונים והמסמכים של כל נכס, מכל מקום שבו נקלטו: מהאתר ומטופס הקליטה. הכל מגובה אוטומטית ב-Google Drive של אפיק הנחל, וכל נכס אפשר להוריד למחשב בלחיצה.</p>
+          <p>כל התמונות, הסרטונים והמסמכים של כל נכס, מכל מקום שבו נקלטו: מהאתר, מטופס הקליטה ומגלריית התמונות. כל נכס שאושר נשמר אוטומטית ב-Google Drive של אפיק הנחל בתיקייה אחת בשם הנכס, וכל נכס אפשר להוריד למחשב בלחיצה.</p>
         </div>
         <span className="al-sp"/>
         {connected && !data.drive.error ? <span className="al-pill ok" title={data.drive.email}><BIcon name="checkCircle" size={14}/>Google Drive מחובר{data.drive.email ? ` · ${data.drive.email}` : ''}</span>
@@ -432,7 +435,7 @@ export default function AssetLibraryTab() {
 
       <div className="al-bar">
         <input className="al-search" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="חיפוש לפי נכס, כתובת או שם קובץ…" aria-label="חיפוש"/>
-        {[['all', 'הכל', assets.length], ['site', 'באתר', assets.filter(a => a.source === 'property').length], ['intake', 'מטופס הקליטה', assets.filter(a => a.source === 'intake').length], ['pending', 'לא מגובים עדיין', assets.filter(a => a.status.synced < a.status.total).length], ['failed', 'עם שגיאות', assets.filter(a => a.status.failed).length]].map(([k, l, n]) => (
+        {[['all', 'הכל', assets.length], ['site', 'באתר', assets.filter(a => a.source === 'property').length], ['intake', 'מטופס הקליטה', assets.filter(a => a.source === 'intake').length], ['pending', 'לא מגובים עדיין', assets.filter(a => !a.hold && a.status.synced < a.status.total).length], ['failed', 'עם שגיאות', assets.filter(a => a.status.failed).length]].map(([k, l, n]) => (
           <button key={k} className="al-chip" aria-pressed={filter === k} onClick={() => setFilter(k)}>{l} · {n}</button>
         ))}
         <span className="al-sp"/>
@@ -446,7 +449,7 @@ export default function AssetLibraryTab() {
             <div key={a.key} className={`al-card${sel.has(a.key) ? ' sel' : ''}`}>
               <button className="al-cover" onClick={() => setOpen(a.key)} aria-label={`פתיחת ${a.title}`}>
                 {a.cover ? <img src={thumb(a.cover)} alt="" loading="lazy"/> : <BIcon name="image" size={30}/>}
-                <span className="al-src">{a.source === 'intake' ? 'טופס קליטה' : a.published ? 'באתר' : 'מוסתר'}</span>
+                <span className="al-src">{srcLabel(a)}</span>
               </button>
               <button className="al-selbox" onClick={() => toggle(a.key)} aria-pressed={sel.has(a.key)} aria-label={`בחירת ${a.title}`}>{sel.has(a.key) && <BIcon name="check" size={14} sw={2.2}/>}</button>
               <div className="al-body">
@@ -472,7 +475,7 @@ export default function AssetLibraryTab() {
               {a.cover ? <img src={thumb(a.cover, 160)} alt="" loading="lazy"/> : <span className="ph"/>}
               <div style={{ minWidth: 0 }}>
                 <button className="al-name" onClick={() => setOpen(a.key)} style={{ display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>{a.title}</button>
-                <div className="al-sub">{a.source === 'intake' ? 'טופס קליטה' : a.published ? 'באתר' : 'מוסתר'} · {COUNT(a, ['image'])} תמונות · {COUNT(a, ['video'])} סרטונים · {COUNT(a, ['doc', 'plan', 'other'])} מסמכים</div>
+                <div className="al-sub">{srcLabel(a)} · {COUNT(a, ['image'])} תמונות · {COUNT(a, ['video'])} סרטונים · {COUNT(a, ['doc', 'plan', 'other'])} מסמכים</div>
               </div>
               <div className="hide-sm"><StatusChip s={a.status} connected={connected}/></div>
               <div style={{ display: 'flex', gap: 6, position: 'relative' }}>
