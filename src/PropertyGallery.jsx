@@ -67,8 +67,14 @@ export const PG_CSS = `
 .pg-price b{font-size:16px;font-weight:800;color:var(--au-text);font-variant-numeric:tabular-nums}
 .pg-price b.none{font-size:13px;font-weight:600;color:var(--au-text3)}
 .pg-price small{font-size:11px;color:var(--au-text3);white-space:nowrap}
-.pg-foot{display:flex;align-items:center;gap:6px;padding:8px 10px 10px;border-top:1px solid var(--au-divider)}
-.pg-tog{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 10px 0 4px;border-radius:999px;border:1px solid var(--au-s3-line);background:transparent;color:var(--au-text2);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.pg-foot{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 10px 10px;border-top:1px solid var(--au-divider)}
+.pg-foot button{min-height:0}
+.pg-foot .pg-sp{flex:1}
+.pg-row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;width:100%}
+.pg-mktbtn,.pg-edit{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 10px;border-radius:9px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pg-mktbtn{border:none;background:var(--au-brand);color:#fff}
+.pg-mktbtn:hover{filter:brightness(1.08)}
+.pg-tog{display:inline-flex;align-items:center;gap:7px;height:28px;flex-shrink:0;white-space:nowrap;padding:0 10px 0 4px;border-radius:999px;border:1px solid var(--au-s3-line);background:transparent;color:var(--au-text2);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .pg-tog .sw{position:relative;width:28px;height:16px;border-radius:999px;background:rgba(var(--ov),.2);transition:background .15s}
 .pg-tog .sw::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
 .pg-tog.on{color:var(--au-green-text);border-color:rgba(47,138,95,.4)}
@@ -76,13 +82,13 @@ export const PG_CSS = `
 .pg-tog.on .sw::after{inset-inline-start:14px}
 .pg-ico{width:30px;height:28px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--au-text2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:14px;padding:0}
 .pg-ico:hover{background:rgba(var(--ov),.07);color:var(--au-text)}
-.pg-edit{margin-inline-start:auto;height:28px;padding:0 12px;border-radius:8px;border:none;background:rgba(var(--brand-rgb),.12);color:var(--au-brand-text);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.pg-edit{border:1px solid rgba(var(--brand-rgb),.3);background:rgba(var(--brand-rgb),.08);color:var(--au-brand-text)}
 .pg-edit:hover{background:var(--au-brand);color:#fff}
 .pg-bulk{position:sticky;top:34px;z-index:25;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;margin-bottom:12px;background:var(--au-pop);border:1px solid rgba(var(--brand-rgb),.45);border-radius:12px;box-shadow:var(--au-shadow3)}
 .pg-bulk b{font-size:13px;color:var(--au-brand-text);margin-inline-end:6px}
 .pg-empty{text-align:center;padding:56px 16px;border:1px dashed var(--au-s3-line);border-radius:16px;color:var(--au-text2)}
 .pg-empty h3{margin:10px 0 6px;font-size:16px;color:var(--au-text)}
-@media (max-width:640px){.pg-edit,.pg-foot .pg-share{display:none}.pg-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.pg-body{padding:10px}.pg-name{font-size:14px}.pg-foot .pg-tog span.t{display:none}.pg-bar{top:-14px}}
+@media (max-width:640px){.pg-foot .pg-share{display:none}.pg-mktbtn .l,.pg-edit .l{display:none}.pg-mktbtn,.pg-edit{font-size:12px;padding:0 6px}.pg-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.pg-body{padding:10px}.pg-name{font-size:14px}.pg-foot .pg-tog span.t{display:none}.pg-bar{top:-14px}}
 `
 let cssIn = false
 function useCss() { useEffect(() => { if (cssIn) return; cssIn = true; const el = document.createElement('style'); el.id = 'pg-css'; el.textContent = PG_CSS; document.head.appendChild(el) }, []) }
@@ -263,7 +269,7 @@ export default function PropertyGallery({ list, publishedList, categories, statu
                 <button type="button" className={`pg-tog${live ? ' on' : ''}`} onClick={() => (live ? unpublish(p.id) : publish(p.id))} title={live ? 'הסתרה מהאתר' : 'פרסום באתר'} aria-pressed={live}>
                   <span className="sw" aria-hidden="true"/><span className="t">{live ? 'באוויר' : 'מוסתר'}</span>
                 </button>
-                {onMarketing && <button type="button" className="pg-ico pg-mkt" title="שיווק ופרסום — תוכן לכל הפלטפורמות" aria-label="שיווק ופרסום" onClick={() => onMarketing(p)}><BIcon name="megaphone" size={15}/></button>}
+                <span className="pg-sp"/>
                 <button type="button" className="pg-ico pg-share" title="שיתוף וקידום" aria-label="שיתוף וקידום" onClick={() => setShareProp(p)}>↗</button>
                 <div data-pg-menu style={{ position: 'relative' }}>
                   <button type="button" className="pg-ico" aria-haspopup="menu" aria-expanded={menuId === id} aria-label="פעולות נוספות" title="פעולות נוספות" onClick={() => setMenuId(menuId === id ? null : id)}>⋯</button>
@@ -283,7 +289,10 @@ export default function PropertyGallery({ list, publishedList, categories, statu
                     </div>
                   )}
                 </div>
-                <button type="button" className="pg-edit" onClick={() => onEdit(p)}>עריכה</button>
+                <div className="pg-row2">
+                  {onMarketing && <button type="button" className="pg-mktbtn pg-mkt" title="תוכן מוכן לכל פלטפורמה: פייסבוק, אינסטגרם, יד2, Marketplace, וואטסאפ, גוגל ועוד" onClick={() => onMarketing(p)}><BIcon name="megaphone" size={14}/>פרסום<span className="l"> ושיווק</span></button>}
+                  <button type="button" className="pg-edit" onClick={() => onEdit(p)} style={onMarketing ? undefined : { gridColumn: '1 / -1' }}><BIcon name="pencil" size={13}/>עריכה<span className="l"> באשף</span></button>
+                </div>
               </div>
             </article>
           )
