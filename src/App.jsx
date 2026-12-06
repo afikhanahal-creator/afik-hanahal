@@ -1,4 +1,5 @@
 import { adminToken, adminLogin } from './adminAuth.js'
+import { gaEvent } from './lib/gaEvent.js'
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, createContext, useContext, useMemo, lazy, Suspense, Component, memo } from 'react'
 import { useAdminTheme, ADMIN_DARK_C, ADMIN_LIGHT_C } from './adminTheme.js'
 import { isRealEstateArticle } from '../lib/news/classify.js'
@@ -2383,7 +2384,8 @@ function trackEvent(name, props = {}) {
     localStorage.setItem(ANALYTICS_KEY, JSON.stringify(all.slice(-3000)))
   } catch {}
   // Google Analytics must never receive personal data (its terms): name / email / phone stay out of the event
-  try { if (window.gtag) { const { email, phone, name: _n, ...safe } = props; window.gtag('event', name, safe) } } catch {}
+  // GA gets its own copy: reserved event names renamed, source / medium / campaign keys moved to site_* (src/lib/gaEvent.js)
+  try { if (window.gtag) { const e = gaEvent(name, props); window.gtag('event', e.name, e.params) } } catch {}
   // Meta Pixel + CAPI (deduplication handled inside sendCAPI via event_id)
   if (name === 'contact_form')   sendCAPI('Lead',        { email:props.email, phone:props.phone, name:props.name }, { content_name: props.propTitle || '' })
   if (name === 'property_view')  sendCAPI('ViewContent', {}, { content_name: props.title || '' })
