@@ -160,7 +160,7 @@ const TR = {
   },
 }
 
-const STAGE_DEFAULT = { new: { he: 'ליד חדש', en: 'New lead' }, contacted: { he: 'ניצור קשר', en: 'Contacted' }, discovery: { he: 'גילוי', en: 'Discovery' }, meeting: { he: 'נקבעה פגישה', en: 'Meeting set' }, negotiating: { he: 'במו"מ', en: 'Negotiating' }, won: { he: 'סגירה', en: 'Closed won' }, lost: { he: 'ללא מענה', en: 'No answer' }, irrelevant: { he: 'לא רלוונטי', en: 'Not relevant' }, nurture: { he: 'לחזור בעוד כמה חודשים', en: 'Nurture (later)' } }
+const STAGE_DEFAULT = { new: { he: 'ליד חדש', en: 'New lead' }, contacted: { he: 'נוצר קשר', en: 'Contacted' }, discovery: { he: 'גילוי', en: 'Discovery' }, meeting: { he: 'נקבעה פגישה', en: 'Meeting set' }, negotiating: { he: 'במו"מ', en: 'Negotiating' }, won: { he: 'סגירה', en: 'Closed won' }, lost: { he: 'ללא מענה', en: 'No answer' }, irrelevant: { he: 'לא רלוונטי', en: 'Not relevant' }, nurture: { he: 'לחזור בעוד כמה חודשים', en: 'Nurture (later)' } }
 const STAGE_COLOR = { new: '#3D6E99', contacted: '#B98A3E', discovery: '#7A5FAE', meeting: '#4B57AE', negotiating: '#B8693A', won: '#2F8A5F', lost: '#8E8A80', irrelevant: '#5F5B54', nurture: '#3E8E9C' }
 const KIND_COLOR = { welcome: T.green, noreply: T.amber, reply: T.blue, stage: '#7A5FAE', reengage: '#4C8FAE', manual: T.brand, tpl: T.brand, test: T.grey }
 const clone = o => JSON.parse(JSON.stringify(o))
