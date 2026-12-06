@@ -1956,6 +1956,36 @@ the text (folded when long), **"לטקסט הראשי"** (`angleToContent()` →
 top, the previous ones stay in "גרסאות"), copy, edit (hook / text / CTA → `mkt-save { angles }`), "ניסוח אחר" (that angle again), remove;
 "עוד N זוויות" / "הכנה מחדש". QA: the scratchpad's `mkt/qa.cjs` (5 cards, the note, a number warning, use as main, edit — desktop light /
 dark + iPhone).
+**The publishing agent — "פרסום בעזרת סוכן" (2026-12-06 — the office: "a publishing agent that does real work, not a chatbot; prove every
+action, no UI-only simulation"):** the Marketing Center's nav item, the overview's bar and a button in every platform tab (that platform
+pre-ticked) open `src/PublishAgent.jsx`. **Setup:** the property (title, on the site, photos, videos), a card per platform — method
+(`direct` = an official API this system is connected to: the site, the Facebook page, Instagram, WhatsApp · `manual` = guided completion:
+Marketplace and Yad2 have no listing API and their terms forbid automated access to an account, Google Business needs an API approval we
+don't have — **no browser automation of a logged-in account, ever**), the account, whether the content exists, the photos, and what stops
+it (`readiness()`: no city, no photo for Instagram, numbers not in the record until approved, a disconnected account — never filled in);
+mode **אישור לכל פלטפורמה** (assisted: the agent stops before each) or **אישור אחד לכולן** (batch); **מצב בדיקה** (the real accounts,
+nothing public); a final confirm naming how many go public. **The engine** (`lib/publish-agent.js` rules + `lib/publish-agent-server.js`,
+tested in `lib/publish-agent.test.mjs` with fake platforms): a job `agentjob:<id>` in `app_settings` (`mkt:<pid>:jobs` = the property's
+jobs, `agent_jobs_open` = the queue, `publish_agent_settings`), the platforms in the settings' order, each independent: checking (writes
+missing content with `mkt-generate`, checks every photo loads) → manual (a package: every field, the text, the photos, the platform's
+link; "סימון שפורסם" + an optional link, recorded as manual — never "verified") or awaiting (assisted) → publishing (idempotent: a step
+with a result never publishes again, and `find` looks for the same text already on the page / account first — `samePost()`) → verifying
+(the post is read back: the page post's text / photos / `is_published`, the Instagram media's caption, the site page answering with its
+title, the WhatsApp row in `wa_messages`) → **done only when verified**, else "נדרש טיפול". A failure stops only its platform
+(`onError: 'stop'` in the settings stops all). Every log line is something the server did. Test mode: the page post is created
+`published:false` and deleted at once, the Instagram container is never published, the site is only read, WhatsApp goes to the office line;
+a test is never recorded as a publication. **The run screen** ("Afik AI Publishing Agent"): progress, a row per platform (status,
+account, times, "צפייה בפוסט", the post's id, the verification lines, the error + what to do, approve / approve the numbers / retry —
+re-verifies, never re-posts — / skip / manual-done), the log, pause / resume / cancel, "פרסום מחדש כגרסה חדשה" (`again`), the
+property's earlier jobs and the agent's settings (order, default ticks, mode, on error — main admin / office manager). The open screen
+drives the job (`agent-run`, 40 s a call); `auto-tick` carries it on with the screen closed (`Agent.tick`; a job waiting only for a person
+waits, 3 days untouched leaves the queue). API (admin): `GET agent-preview?id=` · `GET / POST agent-settings` · `POST agent-start { id,
+platforms, mode, test, siteApplyText, again }` · `GET agent-job?job=` · `POST agent-run { job }` · `POST agent-action { job, platform, op:
+approve | approve-warnings | retry | skip | manual-done | pause | resume | cancel, url }` · `GET agent-jobs?id=`. Live proof without a
+browser: the Lead tick workflow's `agenttest=1` (`auto-tick?agenttest=1[&pid=]`: a batch test of all 7 on the newest published property →
+each platform's status, ids and verification lines). QA: the scratchpad's `agent/qa.cjs` (the real engine behind a mock server with fake
+platforms — desktop light / dark + iPhone 13: setup, confirm, nothing before approval, publish + verify, a failure, manual done, history,
+a test run with cleanup).
 **Automatic drafts:** a new property published from the wizard calls `mkt-autogen` (all platforms within ~48 s), and `auto-tick`
 writes one missing platform a run for published properties added in the last 30 days (`autoGenerate()`). Nothing is ever published by
 itself.
