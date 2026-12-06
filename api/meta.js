@@ -2170,6 +2170,7 @@ async function handleAutomations(req, res, action) {
       const r = await syncLeadContacts(sb(), contactDeps(), { all: req.query.all === '1', max: 25, budgetMs: 45000 }).catch(e => ({ error: e.message }))
       return res.status(200).json({ ok: !r.error, leadcheck: { run: r } })
     }
+    if (['check', 'run'].includes(String(req.query?.assets || '')) && SUPABASE_URL && SUPABASE_KEY) return res.status(200).json({ ok: true, assets: await Assets.assetCheck(sb(), { run: req.query.assets === 'run' }).catch(e => ({ error: e.message })) })
     if (req.query?.connections === '1') { await loadMetaToken(true); const f = await connectionFacts().catch(e => ({ error: e.message })); const plan = f.error ? { items: [] } : Conn.connectionPlan(f); return res.status(200).json({ ok: true, connections: { error: f.error, source: f.meta?.source, scopes: f.meta?.scopes, counts: plan.counts, items: plan.items.map(i => (i.group === 'pages' ? { id: 'page', level: i.level, ig: !!i.ig, problem: i.ok ? '' : i.summary } : { id: i.id, level: i.level, summary: i.summary })) } }) }
     if (/^[a-f0-9]{64}$/i.test(String(req.query?.namecheck || '')) && SUPABASE_URL && SUPABASE_KEY) return res.status(200).json({ ok: true, namecheck: await WaIntel.nameCheck(sb(), req.query.namecheck, { make: req.query.make === '1', first: req.query.first || '' }).catch(e => ({ error: e.message })) })
     if (req.query?.booknames === 'dry' || req.query?.booknames === 'run') {

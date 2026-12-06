@@ -2075,6 +2075,17 @@ from Drive by itself (the files are there, by hand). QA: the scratchpad's `asset
 screen, a real ZIP downloaded and tested, the drawer, the history, the bulk bar, the sync calls). In this sandbox a non-ASCII download
 name reads "download" unless Chromium runs with `LANG=C.UTF-8` — a real browser keeps the Hebrew name.
 
+**One folder per approved property, the gallery's photos in it (2026-12-06 — the office: "every property that is approved and goes up
+to the system: all its media and videos in our Google Drive under the property's name, everything in one folder"):** `buildAssets()`
+(`lib/asset-sync.js`, tested) makes the list: an intake form gets a folder only once approved (`INTAKE_APPROVED`: approved · published ·
+sold · inactive; before that `hold` — listed on the screen as "יגובה אחרי האישור", never copied); **an intake published as a property**
+(`published_property_id`, or the property's `intakeId`) **joins that property's folder** — the seller's plans / documents always, its
+photos / videos only when the property has none of that kind (the site's photos are their copies); **the system gallery's photos**
+(`app_settings.gallery_folders`): a property's extra photos join its folder after the site's photos, an office folder of its own (a
+property not on the site yet) is an asset `g:<id>` with a folder of its own. A file already copied for another asset (an intake folder
+from before it was published) is **moved** into the property's folder (`Drive.move`), never uploaded twice. Live check (counts only): the
+Lead tick workflow's `assets` input — `check` (`auto-tick?assets=check` → `assetCheck()`: Drive connected, totals, per source, failure
+reasons) / `run` (copy what is missing, ~40 s).
 **The asset drawer, fixed (2026-12-06 — the office: "the menu and the tab come out of the window"):** the download menu (`DownloadMenu`)
 is a portal with a fixed position measured from its button — its right edge on the button's (RTL), always inside the window, above the
 button when there is no room below (it was `position:absolute` with `inset-inline-end:0`, so in RTL it opened past the drawer's edge and
