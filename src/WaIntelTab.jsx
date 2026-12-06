@@ -6,6 +6,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { adminToken } from './adminAuth.js'
 import { BIcon } from './brandIcons.jsx'
 import WaFace from './WaFace.jsx'
+import PhotoGalleryPicker from './PhotoGalleryPicker.jsx'
+import { sendGroupRequest } from './lib/chatFiles.js'
+import { imageThumb } from './lib/templateImage.js'
 
 const H = () => ({ Authorization: `Bearer ${adminToken()}`, 'Content-Type': 'application/json' })
 async function api(path, body) {
@@ -81,6 +84,11 @@ const CSS = `
 .wi-set{border:1px solid rgba(var(--brand-rgb),.25);background:rgba(var(--brand-rgb),.04);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .wi-set label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700;color:var(--au-text2)}
 .wi-back{display:none}
+.wi-pics{display:flex;gap:8px;flex-wrap:wrap}
+.wi-pic{position:relative;width:76px;height:58px;border-radius:9px;overflow:hidden;background:rgba(var(--ink),.06);border:1px solid rgba(var(--ink),.1)}
+.wi-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.wi-pic button{position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:999px;border:0;background:rgba(12,13,20,.7);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;min-height:0}
+.wi-pass{display:flex;flex-direction:column;gap:8px;grid-column:1 / -1;border-top:1px solid rgba(var(--ink),.08);padding-top:12px}
 @media (max-width:900px){
   .wi-main{grid-template-columns:minmax(0,1fr)}
   .wi.has-sel .wi-list{display:none}
@@ -227,18 +235,38 @@ function Detail({ it, projects, busy, run, say, onBack, onOpenChat, onOpenLead }
   const [name, setName] = useState(l?.name || nm.value || '')
   const [reply, setReply] = useState(r.reply || '')
   const [pick, setPick] = useState(l?.projectId && l.projectId !== '__none' ? l.projectId : pj.id || '')
+  const [pics, setPics] = useState([])            // photos from the system's gallery, sent with the reply as one album
+  const [gal, setGal] = useState(false)
+  const [sending, setSending] = useState(false)
+  const projName = l?.projectName || (pj.status === 'auto' || pj.status === 'confirmed' ? pj.name : '') || ''
   const sync = l?.contactSync
   const phone = it.phone
   const send = async () => {
-    if (!reply.trim()) return
-    if (!confirm(`לשלוח ל${l?.name || fmtPhone(phone)} בוואטסאפ?\n\n${reply}`)) return
+    const text = reply.trim()
+    if (!text && !pics.length) return
+    if (!confirm(`לשלוח ל${l?.name || fmtPhone(phone)} בוואטסאפ?${pics.length ? `\n${pics.length} תמונות` : ''}\n\n${text}`)) return
+    setSending(true)
     try {
-      const res = await fetch('/api/meta/chat-send', { method: 'POST', headers: H(), body: JSON.stringify({ phone, message: reply.trim() }) })
-      const d = await res.json().catch(() => ({}))
-      if (!res.ok || d.ok === false || d.error) throw new Error(d.error || `שגיאה ${res.status}`)
-      say('ההודעה נשלחה')
-    } catch (e) { say(`השליחה נכשלה: ${e.message}`) }
+      if (pics.length) {
+        // the photos go as one album, the text as the first photo's caption (the chats' own path: chat-send-files)
+        const r = await sendGroupRequest(phone, pics.map(f => ({ file: f.url, fileName: f.name })), text)
+        if (!r.ok) throw new Error(r.error || 'השליחה נכשלה')
+      } else {
+        const res = await fetch('/api/meta/chat-send', { method: 'POST', headers: H(), body: JSON.stringify({ phone, message: text }) })
+        const d = await res.json().catch(() => ({}))
+        if (!res.ok || d.ok === false || d.error) throw new Error(d.error || `שגיאה ${res.status}`)
+      }
+      say(pics.length ? `נשלחו ${pics.length} תמונות${text ? ' עם ההודעה' : ''}` : 'ההודעה נשלחה')
+      setPics([])
+    } catch (e) { say(`השליחה נכשלה: ${e.message}`) } finally { setSending(false) }
   }
+  const photosRow = (
+    <>
+      {pics.length > 0 && <div className="wi-pics">{pics.map((f, i) => <div key={f.url} className="wi-pic"><img src={imageThumb(f.url, 200)} alt=""/><button onClick={() => setPics(p => p.filter((_, j) => j !== i))} aria-label="הסרת התמונה"><BIcon name="x" size={12}/></button></div>)}</div>}
+      <PhotoGalleryPicker open={gal} onClose={() => setGal(false)} room={30 - pics.length} project={projName} leadName={l?.name || nm.value || ''}
+        onAdd={(files, links) => { setPics(p => [...p, ...files.filter(f => !p.some(x => x.url === f.url))].slice(0, 30)); if (links) setReply(r => (r ? `${r}\n\n${links}` : links)); setGal(false) }}/>
+    </>
+  )
   return (
     <>
       <div className="wi-dh">
@@ -328,19 +356,15 @@ function Detail({ it, projects, busy, run, say, onBack, onOpenChat, onOpenLead }
       </div>
 
       <div className="wi-sec">
-        <h3><BIcon name="send" size={15}/>הצעת תשובה</h3>
-        {r.reply || reply ? (
-          <>
-            <textarea className="wi-ta" value={reply} onChange={e => setReply(e.target.value)} aria-label="טיוטת תשובה"/>
-            <div className="wi-bar">
-              <button className="wi-btn sm go" onClick={send} disabled={!reply.trim()}><BIcon name="send" size={14}/>שליחה בוואטסאפ</button>
-              <button className="wi-btn sm" onClick={() => { navigator.clipboard?.writeText(reply).then(() => say('הועתק'), () => say('ההעתקה נכשלה')) }}><BIcon name="copy" size={14}/>העתקה</button>
-              <button className="wi-btn sm" disabled={!!busy} onClick={() => run('re', { phone, op: 'reanalyze' }, 'נקרא מחדש')}><BIcon name="refresh" size={14}/>{busy === 're' ? 'קורא…' : 'ניתוח וניסוח מחדש'}</button>
-            </div>
-          </>
-        ) : (
-          <div className="wi-bar"><span className="wi-note">אין הצעת תשובה (זו לא פנייה של לקוח, או שהניתוח לא רץ).</span><button className="wi-btn sm" disabled={!!busy} onClick={() => run('re', { phone, op: 'reanalyze' }, 'נקרא מחדש')}><BIcon name="refresh" size={14}/>ניתוח מחדש</button></div>
-        )}
+        <h3><BIcon name="send" size={15}/>{r.reply ? 'הצעת תשובה' : 'הודעה ותמונות'}</h3>
+          <textarea className="wi-ta" value={reply} onChange={e => setReply(e.target.value)} aria-label="טיוטת תשובה" placeholder={r.reply ? '' : 'אפשר לכתוב כאן הודעה, או לשלוח רק תמונות'}/>
+          {photosRow}
+          <div className="wi-bar">
+            <button className="wi-btn sm go" onClick={send} disabled={sending || (!reply.trim() && !pics.length)}><BIcon name="send" size={14}/>{sending ? 'שולח…' : pics.length ? `שליחה בוואטסאפ · ${pics.length} תמונות` : 'שליחה בוואטסאפ'}</button>
+            <button className="wi-btn sm" onClick={() => setGal(true)}><BIcon name="image" size={14}/>תמונות מהמערכת{projName ? ` · ${projName}` : ''}</button>
+            <button className="wi-btn sm" onClick={() => { navigator.clipboard?.writeText(reply).then(() => say('הועתק'), () => say('ההעתקה נכשלה')) }}><BIcon name="copy" size={14}/>העתקה</button>
+            <button className="wi-btn sm" disabled={!!busy} onClick={() => run('re', { phone, op: 'reanalyze' }, 'נקרא מחדש')}><BIcon name="refresh" size={14}/>{busy === 're' ? 'קורא…' : 'ניתוח וניסוח מחדש'}</button>
+          </div>
       </div>
       <div className="wi-sec"><div className="wi-note">נקרא {ago(it.analyzedAt)} · הודעה אחרונה {ago(it.lastAt)} · פנייה ראשונה {it.firstAt ? new Date(it.firstAt).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}</div></div>
     </>
@@ -369,6 +393,8 @@ function Settings({ data, onSaved }) {
       </label>
       <label style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><input type="checkbox" checked={s.notify} onChange={e => set('notify', e.target.checked)}/>הודעה לקו המשרד על כל ליד חדש</label>
       <label style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><input type="checkbox" checked={s.syncContact} onChange={e => set('syncContact', e.target.checked)}/>לשמור את השם בעברית גם באנשי הקשר של הוואטסאפ</label>
+      <label style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><input type="checkbox" checked={s.projectInName !== false} onChange={e => set('projectInName', e.target.checked)}/>להוסיף את הפרויקט לשם הליד ("לידור · זרובבל 15") — רק כשהפרויקט ודאי</label>
+      <ProjectNamesPass/>
       <div style={{ gridColumn: '1 / -1', display: 'flex', flexDirection: 'column', gap: 6 }}>
         <b style={{ fontSize: 12.5, color: 'var(--au-text2)' }}>אחראי לכל פרויקט (לא חובה)</b>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(220px,1fr))', gap: 8 }}>
@@ -376,6 +402,31 @@ function Settings({ data, onSaved }) {
         </div>
       </div>
       <div style={{ gridColumn: '1 / -1' }}><button className="wi-btn pri" onClick={() => onSaved(s)}>שמירת ההגדרות</button></div>
+    </div>
+  )
+}
+
+// "הפרויקט בשם של כל הליד": a preview first (how many, examples), then the change — the CRM at once, the WhatsApp contacts a few a minute
+function ProjectNamesPass() {
+  const [st, setSt] = useState(null), [busy, setBusy] = useState(false), [err, setErr] = useState('')
+  const run = async dry => {
+    setBusy(true); setErr('')
+    try { const r = await api('wa-intel-action', { op: 'project-names', dry }); setSt({ ...r, dry }) } catch (e) { setErr(e.message) } finally { setBusy(false) }
+  }
+  return (
+    <div className="wi-pass">
+      <b style={{ fontSize: 13.5 }}>הפרויקט בשם של כל הלידים הקיימים</b>
+      <span className="wi-note">ליד שהפרויקט שלו ידוע (שויך ביד, לפי הקמפיין או בוודאות מהשיחה) יקבל את שם הפרויקט אחרי השם. שם שכבר כולל פרויקט, שם באנגלית או ליד בלי פרויקט — לא משתנים. השמות יתעדכנו גם בוואטסאפ של המשרד, כמה בכל דקה.</span>
+      {!st && <div><button className="wi-btn sm" disabled={busy} onClick={() => run(true)}>{busy ? 'בודק…' : 'בדיקה: כמה לידים ישתנו?'}</button></div>}
+      {st?.dry && (
+        <>
+          <span className="wi-note" style={{ color: 'var(--au-text)' }}>{st.change ? `${st.change} לידים יקבלו את שם הפרויקט (מתוך ${st.withProject} עם פרויקט ידוע).` : 'כל הלידים עם פרויקט ידוע כבר כוללים אותו בשם.'}</span>
+          {st.samples?.length > 0 && <ul style={{ margin: 0, paddingInlineStart: 18, fontSize: 13, lineHeight: 1.7 }}>{st.samples.map(x => <li key={x.from}>{x.from} ← <b>{x.to}</b></li>)}</ul>}
+          {st.change > 0 && <div className="wi-bar"><button className="wi-btn sm pri" disabled={busy} onClick={() => run(false)}>{busy ? 'מעדכן…' : `עדכון ${st.change} השמות`}</button><button className="wi-btn sm ghost" onClick={() => setSt(null)}>ביטול</button></div>}
+        </>
+      )}
+      {st && !st.dry && <span className="wi-note" style={{ color: '#2F8A5F' }}>עודכנו {st.renamed} שמות. בוואטסאפ: {st.synced} נשמרו עכשיו{st.queued ? `, ${st.queued} יישמרו בדקות הקרובות` : ''}.</span>}
+      {err && <span className="wi-note" style={{ color: 'var(--au-red-text)' }}>{err}</span>}
     </div>
   )
 }

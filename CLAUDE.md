@@ -1121,7 +1121,20 @@ Green `editContact` / `addContact`, read back with `readWaContact`; `crm_data.wa
 — "ok" only when WhatsApp reads the name back; the person's own WhatsApp display name can't be changed by anyone) and the office
 line gets one notice ("ליד חדש מהוואטסאפ: …", project, summary, score, next step, the screen's link). An existing lead is updated
 (`leadPatch()`), and the office hears when a lead comes back after 30 days or crosses 80.
-**Storage, no new table:** `app_settings` `wai:<last 9>` (the latest analysis, status lead / review / ignored, lead id, first / last
+**The project in the lead's name, only when it is sure (2026-12-06 — the office: "the name per lead by the project, only if you
+recognise it"):** setting `projectInName` (on by default) → `nameWithProject(name, project)` (`lib/wa-intel.js`, tested — the same
+"<name> · <project>" form as `toggleProjectInName()` in `src/lib/leadFields.js`): a new lead gets "לידור · זרובבל 15" only when the
+project was assigned (`status: 'auto'`, ≥ 90 %) — a suggestion never enters the name; an existing lead only when its project is known
+(`projectOfLead()`: set by hand, its campaign, an alias); a name that already carries a project, a phone-number name or a Latin name stays
+as it is. "שיוך לפרויקט" from the screen (`set-project`) moves the project in the name (another project replaces it, "בלי פרויקט"
+takes it out) and renames `meta_leads` and the WhatsApp contact. **The existing leads, once:** settings → "הפרויקט בשם של כל הלידים
+הקיימים" → `wa-intel-action { op: 'project-names', dry }` → `projectNames()`: first a preview (how many would change + examples), then
+"עדכון N השמות" renames `contacts` (name + `crm_data.name`) and `meta_leads`, and queues the WhatsApp contacts in
+`app_settings.wa_name_sync_queue` — `drainNameQueue()` saves a few a run (in `tick`, ~3 every tick) so Green isn't flooded; test leads,
+leads with no known project and Latin names are skipped. **Photos from the system to any lead:** the person's panel has "תמונות
+מהמערכת · <project>" (the gallery, `PhotoGalleryPicker`, opened on the lead's project) — the photos sit as thumbnails over the reply
+(✕ each) and "שליחה בוואטסאפ · N תמונות" sends them as one album with the text as the caption (`sendGroupRequest` →
+`chat-send-files`); the reply box is always there, also with no AI draft. **Storage, no new table:** `app_settings` `wai:<last 9>` (the latest analysis, status lead / review / ignored, lead id, first / last
 message, transcripts), `wai-lock:<last 9>`, `wa_intel_settings` (`cleanSettings()`: mode, thresholds, notify, syncContact, owners,
 defaultOwner). **API** (admin): `GET wa-intel` (the list with each lead, counters — `intelStats()`, settings, projects) · `POST
 wa-intel-action { phone, op }` (reanalyze · ignore · unignore · make-lead · set-project · set-name (+ WhatsApp) · sync-contact) ·
@@ -1133,7 +1146,7 @@ arrived, where from, the WhatsApp save state, edit → "שמירה במערכת 
 (found / suggested with its certainty and why, alternatives, the question to ask, pick → "אישור ההצעה" / "שמירת השיוך", other
 interests), what they want, the score with its reasons, the draft reply (edit, "שליחה בוואטסאפ" after a confirm → `chat-send`, copy,
 "ניתוח וניסוח מחדש"), "לשיחה" / "כרטיס הליד", and for a number that isn't a lead "הוספה כליד" / "לא ליד". The office's notice links
-`?lead=<id>`. Phones: the list, then the person. Tests: `lib/wa-intel.test.mjs` (11) and `lib/wa-intel-server.test.mjs` (8 — the
+`?lead=<id>`. Phones: the list, then the person. Tests: `lib/wa-intel.test.mjs` (11) and `lib/wa-intel-server.test.mjs` (the
 engine with an in-memory database: a new number → a lead + WhatsApp name + notice; a double webhook; a second message updates; another
 project → interest; a supplier; two close projects; an English name and a WhatsApp that didn't keep it; no name / Claude down; the
 tick). QA: the scratchpad's `waintel/qa.cjs` (desktop light / dark + iPhone 13: the screen, `?lead=`, send, project, make-lead,
