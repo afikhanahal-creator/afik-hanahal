@@ -1816,6 +1816,12 @@ session, `minor`), a preview drawn like the platform, the record's own fields fo
 pick, order, the first = main; download as a ZIP), copy buttons (everything / hashtags / contact), "גרסה אחרת", "גרסאות" (restore),
 **היסטוריה** (every publish / send / manual mark with its text, photos, time, link, error) and **סגנון כתיבה** (tone, audience, luxury,
 the key message, highlights, CTA, words to avoid — `cleanSettings()`).
+**Where to find it (2026-12-06 — the office couldn't find it):** every property card in the gallery ends with two labelled buttons,
+**"פרסום ושיווק"** (filled, opens the center) and "עריכה באשף" (`.pg-row2`; on a phone "פרסום" / "עריכה"); the ⋯ menu has it too. The
+card's footer used to be one row (switch + icons + "עריכה") that overflowed a 250 px card — the edit button was cut and the switch
+squeezed by the site's 44 px button rule (`.pg-foot button{min-height:0}` now). The center never crashes on an odd answer: `load()`
+checks `property` / `sheet.rows` and shows the error with "ניסיון חוזר". QA: the scratchpad's `pgcard/qa.cjs` (1890 / 1440 / iPhone:
+nothing outside the card, the button opens the center) and `mkt/qa.cjs`.
 **The writer** (`lib/marketing.js`, tested): `factSheet()` = the only source of facts (deal, kind — `propertyKind()`: private house /
 garden / penthouse / new from a contractor / purchase group / plot / project / before permit / resale / commercial —, price, rooms,
 areas, floor, parking, amenities, condition, entry, the office's own description; the street only when not hidden) and `missing`;

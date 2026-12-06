@@ -48,7 +48,14 @@ export default function MarketingCenter({ propertyId, onClose, onApplySite, onPu
   const [toast, setToast] = useState('')
   const toastT = useRef(null)
   const say = useCallback(m => { setToast(m); clearTimeout(toastT.current); toastT.current = setTimeout(() => setToast(''), 4200) }, [])
-  const load = useCallback(async () => { try { setSt(await api(`mkt-state?id=${encodeURIComponent(propertyId)}`)); setErr('') } catch (e) { setErr(e.message) } }, [propertyId])
+  const load = useCallback(async () => {
+    try {
+      const r = await api(`mkt-state?id=${encodeURIComponent(propertyId)}`)
+      // an answer without the property's details (an old server, a refusal) must never take the page down
+      if (!r?.property || !Array.isArray(r?.sheet?.rows)) throw new Error(r?.error || 'השרת לא החזיר את פרטי הנכס')
+      setSt({ docs: {}, history: [], ...r, sheet: { images: [], ...r.sheet } }); setErr('')
+    } catch (e) { setErr(e.message) }
+  }, [propertyId])
   useEffect(() => { load(); api('mkt-accounts').then(setAcc).catch(() => setAcc({ error: true })) }, [load])
   useEffect(() => { const k = e => { if (e.key === 'Escape' && !document.querySelector('.mc-dlg2')) onClose() }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [onClose])
 
