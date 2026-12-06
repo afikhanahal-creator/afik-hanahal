@@ -5892,7 +5892,12 @@ export default function App() {
             if (base && savedProp) {
               const cleanP = externalizeInlinePhotos(savedProp, adminToken())
               // The durable copy (the properties table, through Vercel) — the site reads this one, Render up or not
-              cleanP.then(cleanProp => mirrorProperty(cleanProp, adminToken())).then(m => { if (m && m.ok) notifyPropertiesChanged(adminToken()) })
+              cleanP.then(cleanProp => mirrorProperty(cleanProp, adminToken())).then(m => {
+                if (!(m && m.ok)) return
+                notifyPropertiesChanged(adminToken())
+                // a NEW published property gets its marketing drafts written right away (lib/marketing-server.js; nothing is published)
+                if (!wizardEditId && !isDraft) fetch('/api/meta/mkt-autogen', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken()}` }, body: JSON.stringify({ id: savedProp.id }), keepalive: true }).catch(() => {})
+              })
               cleanP.then(cleanProp => fetch(`${base}/api/properties/${savedProp.id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken()}` },

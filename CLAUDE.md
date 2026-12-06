@@ -1776,6 +1776,44 @@ phone), a thin progress line under the header ("שלב 4 מתוך 7 · מחיר"
 footer — חזרה · שמירת טיוטה · המשך / סיום ופרסום (a full-screen sheet on a phone, the primary button first). The old glowing
 gradient border is gone; a click outside never closes it. QA: the scratchpad's `wiz/qa.cjs` (1440 light / dark, 1024, iPhone).
 
+### Marketing & Distribution Center (admin → properties → a card's megaphone / ⋯ "שיווק ופרסום") — 2026-12-06
+
+The office: "turn everything we got about a property into ready content for every platform, written like a copywriter, not like AI;
+one click to copy / publish, adapted to each platform". `src/MarketingCenter.jsx` (a full window over the properties page; a strip of
+platforms on a phone) — **סקירה** (KPIs: platforms with content · published · waiting · manual · last publish; the missing facts that
+would improve the content, "השלמה באשף"; a row per platform with its status and how it publishes; **חשבונות מחוברים** — the live
+state of each connection), a tab per platform — **Facebook Marketplace · עמוד הפייסבוק · Instagram (פיד / Reels / Stories) · יד2 ·
+האתר · WhatsApp (6 kinds of message) · Google Business Profile** — each with its own editor (autosaves; one version per editing
+session, `minor`), a preview drawn like the platform, the record's own fields for Marketplace / Yad2 (`marketplaceFields()` /
+`yad2Fields()`, a copy button per field), the photos for that platform (suggested by the asset categories — `suggestPhotos()`;
+pick, order, the first = main; download as a ZIP), copy buttons (everything / hashtags / contact), "גרסה אחרת", "גרסאות" (restore),
+**היסטוריה** (every publish / send / manual mark with its text, photos, time, link, error) and **סגנון כתיבה** (tone, audience, luxury,
+the key message, highlights, CTA, words to avoid — `cleanSettings()`).
+**The writer** (`lib/marketing.js`, tested): `factSheet()` = the only source of facts (deal, kind — `propertyKind()`: private house /
+garden / penthouse / new from a contractor / purchase group / plot / project / before permit / resale / commercial —, price, rooms,
+areas, floor, parking, amenities, condition, entry, the office's own description; the street only when not hidden) and `missing`;
+`SYSTEM` = a senior Hebrew real-estate copywriter: facts only from the list, every number from the list, no clichés (`CLICHES` —
+"פנינה", "הזדמנות נדירה", "מיקום מנצח", "גלו את"…), short sentences, plural / neutral, no long dashes, emoji only where asked, one CTA,
+each platform in its own voice (`PLATFORM_BRIEF`) and JSON schema (`SCHEMAS`). After writing, `numberCheck()` lists every number that
+isn't in the record and `clicheCheck()` the phrases to replace — shown on the tab before publishing. Claude `claude-opus-5-5`, effort
+medium, one call per platform (`lib/marketing-server.js` `generate()`; "גרסה אחרת" sends the previous text and asks for a different one).
+**Storage:** `app_settings` rows `mkt:<property id>:<platform>` (content, versions ≤ 8, media, status, checks), `mkt:<id>:settings`,
+`mkt:<id>:history` (≤ 200) — separate rows so parallel generations never collide; no new table. **API** `/api/meta/mkt-*` (admin):
+`mkt-state` · `mkt-accounts` · `mkt-generate` · `mkt-autogen` · `mkt-save` · `mkt-settings` · `mkt-publish` · `mkt-mark` · `mkt-log`.
+**Automatic drafts:** a new property published from the wizard calls `mkt-autogen` (all platforms within ~48 s), and `auto-tick`
+writes one missing platform a run for published properties added in the last 30 days (`autoGenerate()`). Nothing is ever published by
+itself.
+**Publishing, honestly:** `mode` per platform — **עמוד הפייסבוק** (`POST /{page}/photos` unpublished + `/{page}/feed` with
+`attached_media`; needs `pages_manage_posts` + `pages_read_engagement` on `META_SYSTEM_USER_TOKEN`), **Instagram** (`/{ig}/media` — one
+image or a carousel of ≤ 10, JPEG through wsrv — then `/media_publish`, the permalink read back; needs `instagram_content_publish`),
+**WhatsApp** (a test to the office line, or one number; a wider send = the bulk-sends tab; the lead is stamped as contacted by a
+person), **האתר** (the property's own page: publish / hide, and "עדכון התיאור באתר" after a side-by-side confirm). **Marketplace, Yad2
+and Google Business are manual** — no public API for property listings (Google's needs approved API access): the tab says so, opens the
+platform, and "סימון כפורסם" records it (with the link) — never shown as published by the system. `mkt-accounts` reads the token's
+scopes (`debug_token`), the pages and their Instagram accounts, and `canPublish` per platform; a missing scope is named on the screen,
+and the "פרסום עכשיו" button stays off until it exists. QA: the scratchpad's `mkt/qa.cjs` (desktop light / dark + iPhone: overview,
+Facebook, Yad2 generate + number warning + autosave + manual mark, Instagram stories, WhatsApp test, history).
+
 ### Media & cloud backup (admin "מדיה וגיבוי בענן", `/admin-panel/assets`) — 2026-12-06
 
 The office: "every property's photos, videos and documents saved automatically in our Google Drive, and a way to download them all to

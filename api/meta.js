@@ -45,6 +45,8 @@ import { handleSeo } from '../lib/seo-server.js'
 import * as Docs from '../lib/documents-server.js'
 import * as Assets from '../lib/asset-server.js'
 import * as Login from '../lib/admin-login.js'
+import * as Mkt from '../lib/marketing-server.js'
+import { platformOf } from '../lib/marketing.js'
 
 const SUPERMETRICS_API_KEY    = process.env.SUPERMETRICS_API_KEY    || ''
 // System User token (afik-api) — permanent, survives password changes. Used to
@@ -900,6 +902,116 @@ async function handleAssets(req, res, action) {
   } catch (e) { return res.status(500).json({ error: e.message }) }
 }
 
+// ── Marketing & Distribution Center (lib/marketing.js rules, lib/marketing-server.js state + AI; src/MarketingCenter.jsx) ──────
+//  GET mkt-state?id= · GET mkt-accounts · POST mkt-generate { id, platform, settings?, fresh? } · POST mkt-autogen { id }
+//  POST mkt-save { id, platform, patch: { content?, media?, variant?, status?, restore? } } · POST mkt-settings { id, settings }
+//  POST mkt-publish { id, platform, variant, media, text, to? } (fb_page / instagram through the Graph API, whatsapp through Green)
+//  POST mkt-mark { id, platform, url, text } (a manual platform the office published by hand) · POST mkt-log { id, platform, action, status, text }
+// Nothing is published unless the office presses the button; a refusal is recorded as "failed" with the platform's own reason.
+const PUBLISH_SCOPES = { fb_page: ['pages_manage_posts', 'pages_read_engagement'], instagram: ['instagram_basic', 'instagram_content_publish'] }
+async function graphPost(path, token, params) {
+  const r = await fetch(`https://graph.facebook.com/v20.0${path}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ ...params, access_token: token }), signal: AbortSignal.timeout(40000) })
+  const d = await r.json().catch(() => ({}))
+  if (!r.ok || d.error) throw new Error(d.error?.message || `Graph ${path} → HTTP ${r.status}`)
+  return d
+}
+let _mktAcc = { at: 0, v: null }
+async function marketingAccounts(fresh = false) {
+  if (!fresh && _mktAcc.v && Date.now() - _mktAcc.at < 5 * 60e3) return _mktAcc.v
+  const out = { meta: { token: !!META_PAGE_ACCESS_TOKEN, scopes: [], pages: [], instagram: [] }, whatsapp: { configured: Auto.greenConfigured() }, ai: !!process.env.ANTHROPIC_API_KEY,
+    gbp: { connected: false, api: false }, yad2: { api: false }, marketplace: { api: false }, site: { ok: true } }
+  if (META_PAGE_ACCESS_TOKEN) {
+    try { const d = await graphGet(`/debug_token?input_token=${encodeURIComponent(META_PAGE_ACCESS_TOKEN)}`, META_PAGE_ACCESS_TOKEN); out.meta.scopes = d.data?.scopes || []; out.meta.valid = d.data?.is_valid !== false } catch (e) { out.meta.error = cleanGraphErr(e) }
+    try {
+      const ids = await socialPageIds()
+      for (const pid of ids.slice(0, 6)) { try { const tok = await getPageToken(pid); const d = await graphGet(`/${pid}?fields=name,instagram_business_account{id,username}`, tok); out.meta.pages.push({ id: pid, name: d.name || '', ig: d.instagram_business_account ? { id: d.instagram_business_account.id, username: d.instagram_business_account.username || '' } : null }) } catch (e) { out.meta.pages.push({ id: pid, error: cleanGraphErr(e) }) } }
+    } catch {}
+    out.meta.instagram = out.meta.pages.filter(p => p.ig).map(p => ({ ...p.ig, pageId: p.id, pageName: p.name }))
+  }
+  const has = list => list.every(sc => out.meta.scopes.includes(sc))
+  out.meta.missing = { fb_page: PUBLISH_SCOPES.fb_page.filter(sc => !out.meta.scopes.includes(sc)), instagram: PUBLISH_SCOPES.instagram.filter(sc => !out.meta.scopes.includes(sc)) }
+  out.canPublish = {
+    fb_page: !!(out.meta.valid !== false && out.meta.pages.some(p => !p.error) && has(PUBLISH_SCOPES.fb_page)),
+    instagram: !!(out.meta.instagram.length && has(PUBLISH_SCOPES.instagram)),
+    whatsapp: !!out.whatsapp.configured, site: true, fb_market: false, yad2: false, gbp: false,
+  }
+  _mktAcc = { at: Date.now(), v: out }
+  return out
+}
+const igJpeg = u => `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=1440&h=1800&fit=inside&output=jpg&q=90`
+async function handleMarketing(req, res, action) {
+  if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
+  res.setHeader('Cache-Control', 'no-store')
+  if (!SUPABASE_URL || !SUPABASE_KEY) return res.status(503).json({ error: 'Supabase לא מוגדר' })
+  const b = req.body || {}, q = req.query || {}
+  const id = String(b.id || q.id || '')
+  try {
+    if (action === 'mkt-accounts') return res.status(200).json(await marketingAccounts(!!q.fresh))
+    if (action === 'mkt-state') { const r = await Mkt.state(sb(), id); return res.status(r.error ? 404 : 200).json(r) }
+    if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
+    if (action === 'mkt-generate') { const r = await Mkt.generate(sb(), id, String(b.platform || ''), { settings: b.settings || null, fresh: !!b.fresh }); return res.status(r.error ? 502 : 200).json(r) }
+    if (action === 'mkt-autogen') return res.status(200).json(await Mkt.autoGenerate(sb(), { id, budgetMs: 48000 }))
+    if (action === 'mkt-save') { const r = await Mkt.saveDoc(sb(), id, String(b.platform || ''), b.patch || {}); return res.status(r.error ? 400 : 200).json(r) }
+    if (action === 'mkt-settings') return res.status(200).json(await Mkt.saveSettings(sb(), id, b.settings || {}))
+    if (action === 'mkt-mark') return res.status(200).json(await Mkt.record(sb(), id, String(b.platform || ''), { action: 'manual', status: 'manual-published', text: b.text || '', url: /^https?:\/\//.test(b.url || '') ? b.url : '', by: 'admin' }))
+    if (action === 'mkt-log') return res.status(200).json(await Mkt.record(sb(), id, String(b.platform || ''), { action: String(b.action || 'note').slice(0, 30), status: String(b.status || 'note').slice(0, 30), text: b.text || '', url: b.url || '', by: 'admin' }))
+    if (action === 'mkt-publish') {
+      const platform = String(b.platform || ''), text = String(b.text || '').slice(0, 5000)
+      const media = (Array.isArray(b.media) ? b.media : []).filter(u => typeof u === 'string' && /^https:/.test(u)).slice(0, 10)
+      if (!text.trim()) return res.status(400).json({ error: 'אין טקסט לפרסום' })
+      const acc = await marketingAccounts()
+      const fail = async (error) => { await Mkt.record(sb(), id, platform, { action: 'publish', status: 'failed', text, media, error }); return res.status(502).json({ ok: false, error }) }
+      if (platform === 'fb_page') {
+        if (!acc.canPublish.fb_page) return res.status(409).json({ ok: false, error: `חסרה הרשאה לפרסום בעמוד: ${acc.meta.missing.fb_page.join(', ') || 'אין עמוד מחובר'}`, code: 'no-permission' })
+        const page = acc.meta.pages.find(p => p.id === String(b.pageId || '')) || acc.meta.pages.find(p => !p.error)
+        try {
+          const tok = await getPageToken(page.id)
+          const ids = []
+          for (const u of media) ids.push((await graphPost(`/${page.id}/photos`, tok, { url: u, published: 'false' })).id)
+          const post = await graphPost(`/${page.id}/feed`, tok, { message: text, ...(ids.length ? { attached_media: JSON.stringify(ids.map(x => ({ media_fbid: x }))) } : {}) })
+          const url = `https://www.facebook.com/${post.id}`
+          await Mkt.record(sb(), id, platform, { action: 'publish', status: 'published', text, media, externalId: post.id, url })
+          return res.status(200).json({ ok: true, id: post.id, url, page: page.name })
+        } catch (e) { return fail(cleanGraphErr(e)) }
+      }
+      if (platform === 'instagram') {
+        if (!acc.canPublish.instagram) return res.status(409).json({ ok: false, error: `חסרה הרשאה לפרסום באינסטגרם: ${acc.meta.missing.instagram.join(', ') || 'אין חשבון אינסטגרם עסקי מקושר לעמוד'}`, code: 'no-permission' })
+        if (!media.length) return res.status(400).json({ error: 'באינסטגרם חובה לפחות תמונה אחת' })
+        const ig = acc.meta.instagram[0]
+        try {
+          const tok = await getPageToken(ig.pageId)
+          let creation
+          if (media.length === 1) creation = (await graphPost(`/${ig.id}/media`, tok, { image_url: igJpeg(media[0]), caption: text })).id
+          else {
+            const children = []
+            for (const u of media) children.push((await graphPost(`/${ig.id}/media`, tok, { image_url: igJpeg(u), is_carousel_item: 'true' })).id)
+            creation = (await graphPost(`/${ig.id}/media`, tok, { media_type: 'CAROUSEL', children: children.join(','), caption: text })).id
+          }
+          for (let i = 0; i < 8; i++) { const st = await graphGet(`/${creation}?fields=status_code`, tok).catch(() => ({})); if (st.status_code === 'FINISHED') break; if (st.status_code === 'ERROR') throw new Error('Instagram לא הצליח לעבד את התמונות'); await new Promise(r => setTimeout(r, 1500)) }
+          const pub = await graphPost(`/${ig.id}/media_publish`, tok, { creation_id: creation })
+          const link = (await graphGet(`/${pub.id}?fields=permalink`, tok).catch(() => ({}))).permalink || ''
+          await Mkt.record(sb(), id, platform, { action: 'publish', status: 'published', text, media, externalId: pub.id, url: link })
+          return res.status(200).json({ ok: true, id: pub.id, url: link, account: ig.username })
+        } catch (e) { return fail(cleanGraphErr(e)) }
+      }
+      if (platform === 'whatsapp') {
+        // a test to the office's own line, or one number the office typed (a wider send = the bulk-sends tab)
+        const to = b.test ? 'office' : String(b.to || '').replace(/\D/g, '')
+        if (to !== 'office' && to.length < 9) return res.status(400).json({ error: 'מספר טלפון לא תקין' })
+        const image = media[0] || ''
+        const r = to === 'office' ? await Auto.notifyTeam(text) : await Auto.sendText(to, text, image ? { image } : {})
+        if (to !== 'office' && r?.ok) await markManualSent(to).catch(() => {})
+        await Mkt.record(sb(), id, platform, { action: b.test ? 'test' : 'send', status: r?.ok ? 'sent' : 'failed', text, media: image ? [image] : [], error: r?.ok ? '' : (r?.error || 'השליחה נכשלה'), externalId: r?.idMessage || '' })
+        return res.status(r?.ok ? 200 : 502).json({ ok: !!r?.ok, error: r?.ok ? '' : (r?.error || 'השליחה נכשלה') })
+      }
+      return res.status(400).json({ error: `${platformOf(platform)?.he || platform}: אין פרסום ישיר. העתיקו את התוכן ופרסמו בפלטפורמה, ואז "סימון כפורסם".`, code: 'manual' })
+    }
+    return res.status(404).json({ error: 'unknown action' })
+  } catch (e) { return res.status(500).json({ error: e.message }) }
+}
+// a number we wrote to from the marketing center counts as contacted by a person (the automations leave it alone)
+async function markManualSent(phone) { try { await Auto.markManual(phone) } catch {} }
+
 // admin access: a session from /api/meta/admin-login, ADMIN_TOKEN from Vercel, or the site's own internal token (lib/admin-auth.js)
 function checkAuth(req) { return isAdminReq(req) }
 
@@ -1709,6 +1821,7 @@ async function handleAutomations(req, res, action) {
       Auto.catchUpMessages().catch(() => null).then(() => Promise.all([Auto.scanCallbacks().catch(() => null), Auto.assignProjectsFromChats({ auto: true }).catch(() => null)])),   // missed webhook rows → wa_messages; then times the leads asked for → tasks, and the project each new conversation is about
       Docs.ready() ? Docs.sweepExpired().catch(() => 0).then(() => Docs.remindUnsigned().catch(() => null)).then(() => Docs.driveTick().catch(() => null)) : null,   // documents: expired links, reminders to signers, the Drive queue
       SUPABASE_URL && SUPABASE_KEY ? Assets.assetTick(sb(), 20000).catch(() => null) : null,   // the asset library: every property's photos / videos / documents into Google Drive (lib/asset-sync.js)
+      SUPABASE_URL && SUPABASE_KEY ? Mkt.autoGenerate(sb(), { budgetMs: 25000 }).catch(() => null) : null,   // marketing drafts for a new property, one platform a tick (lib/marketing-server.js)
     ])
     return res.status(200).json({ ok: r.ok !== false, at: r.at, sent: r.sent?.length || 0, errors: r.errors?.length || 0, queued: r.suggestions?.length || 0, jobs: r.jobs, notes: r.notes, meta, hook: !hook ? 'unknown' : hook.autoFixed ? 'fixed' : hook.webhookOurs && !hook.incomingOff ? 'ok' : 'elsewhere', ...(caught ? { catchup: { minutes: catchupMin, checked: caught.checked, added: caught.added, error: caught.error } } : {}) })
   }
@@ -2882,6 +2995,7 @@ export default async function handler(req, res) {
   if (path.startsWith('docs-') || path.startsWith('sign-')) return handleDocs(req, res, path)
   if (path.startsWith('media-')) return handleMedia(req, res, path)
   if (path === 'assets' || path.startsWith('assets-')) return handleAssets(req, res, path)
+  if (path.startsWith('mkt-')) return handleMarketing(req, res, path)
   if (path.startsWith('seo-')) return handleSeo(req, res, path, { client: sb(), isAdmin: checkAuth, keyOk: Auto.tickKeyValid })
   if (path === 'supermetrics')   return handleSupermetrics(req, res)
   if (path === 'ga4')            return handleGA4(req, res)
