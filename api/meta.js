@@ -48,6 +48,7 @@ import * as Login from '../lib/admin-login.js'
 import * as Roles from '../lib/admin-roles.js'
 import * as Mkt from '../lib/marketing-server.js'
 import * as WaIntel from '../lib/wa-intel-server.js'
+import * as Conn from '../lib/connections.js'
 import { platformOf } from '../lib/marketing.js'
 
 const SUPERMETRICS_API_KEY    = process.env.SUPERMETRICS_API_KEY    || ''
@@ -57,8 +58,9 @@ const SUPERMETRICS_API_KEY    = process.env.SUPERMETRICS_API_KEY    || ''
 // vars here: the previous value was invalidated by a password change and still lives
 // in Vercel's env, which would override (poison) this good token. Rotate via the
 // fresh META_SYSTEM_USER_TOKEN env var instead.
-const META_PAGE_ACCESS_TOKEN  = process.env.META_SYSTEM_USER_TOKEN ||
-  'EAAnqYHiWM8cBRvFbXjxZAVjg39koOtAVOJuZC0p1YUFVWpPZACkVAt065X4wJ7FdoBOsvMGN7ldvj6LdiyOFfOcKeXirqcmFPY4sSGJMwK22lagJh2oKC6tERZADuRNNnu7S0Y9B212hWWxfyzy5N4VBprMRNlswT3KF9E8MtVyq2qzSkzZAVhlmBwrmN5jyVqBU2cm344AmvzscH9KXZBIgxI2ZASF4ZBTijw2E'
+const LEGACY_META_TOKEN = 'EAAnqYHiWM8cBRvFbXjxZAVjg39koOtAVOJuZC0p1YUFVWpPZACkVAt065X4wJ7FdoBOsvMGN7ldvj6LdiyOFfOcKeXirqcmFPY4sSGJMwK22lagJh2oKC6tERZADuRNNnu7S0Y9B212hWWxfyzy5N4VBprMRNlswT3KF9E8MtVyq2qzSkzZAVhlmBwrmN5jyVqBU2cm344AmvzscH9KXZBIgxI2ZASF4ZBTijw2E'   // public in the repository: replaced by a token pasted in "חיבורים" (app_settings.meta_system_token)
+let META_PAGE_ACCESS_TOKEN = process.env.META_SYSTEM_USER_TOKEN || LEGACY_META_TOKEN
+let META_TOKEN_SOURCE = process.env.META_SYSTEM_USER_TOKEN ? 'env' : 'code'
 const META_APP_SECRET         = process.env.META_APP_SECRET         || ''
 const META_LEADS_VERIFY_TOKEN = process.env.META_LEADS_VERIFY_TOKEN || ''
 const WA_META_TOKEN           = process.env.WA_META_TOKEN           || ''
@@ -968,6 +970,80 @@ async function handleWaIntel(req, res, action) {
   } catch (e) { return res.status(500).json({ error: e.message }) }
 }
 
+// ── Connections (admin "חיבורים", src/ConnectionsTab.jsx; the plan in lib/connections.js): every outside connection measured live,
+// with the steps for what is missing. GET connections · POST connections-token { token } (pasted Meta token: checked, then stored
+// server-side only) · POST connections-page { id, name } (a page into the inbox + messages + leadgen for the leads pages).
+async function connectionFacts() {
+  const meta = { source: META_PAGE_ACCESS_TOKEN ? META_TOKEN_SOURCE : 'none', scopes: [], pages: [], unassigned: [] }
+  if (META_PAGE_ACCESS_TOKEN) {
+    try {
+      const d = await graphGet(`/debug_token?input_token=${encodeURIComponent(META_PAGE_ACCESS_TOKEN)}`, META_PAGE_ACCESS_TOKEN)
+      meta.valid = d.data?.is_valid !== false; meta.scopes = d.data?.scopes || []; meta.expiresAt = d.data?.expires_at || 0; meta.type = d.data?.type || ''
+      if (d.data?.error?.message) meta.error = d.data.error.message
+    } catch (e) { meta.valid = false; meta.error = cleanGraphErr(e) }
+    if (meta.valid) {
+      const leadsPages = resolvePageIds({}), inbox = await socialPageIds().catch(() => [])
+      let avail = []
+      try { avail = (await graphGet('/me/accounts?fields=id,name,tasks,instagram_business_account{id,username}&limit=100', META_PAGE_ACCESS_TOKEN)).data || [] } catch (e) { meta.pagesError = cleanGraphErr(e) }
+      for (const a of avail.slice(0, 20)) {
+        const id = String(a.id), pg = { id, name: a.name || '', tasks: a.tasks || [], ig: a.instagram_business_account ? { id: String(a.instagram_business_account.id), username: a.instagram_business_account.username || '' } : null, inbox: inbox.includes(id), leads: leadsPages.includes(id) }
+        try {
+          const tok = await getPageToken(id)
+          const subs = await graphGet(`/${id}/subscribed_apps`, tok)
+          const fields = [...new Set((subs.data || []).flatMap(x => x.subscribed_fields || []))]
+          pg.messages = fields.includes('messages'); pg.leadgen = fields.includes('leadgen')
+        } catch (e) { pg.error = cleanGraphErr(e) }
+        meta.pages.push(pg)
+      }
+      const reach = new Set(meta.pages.map(p => p.id))
+      const stored = await storedSocialPages(true).catch(() => [])
+      for (const id of [...new Set([...leadsPages, ...inbox])]) if (!reach.has(id) && avail.length) meta.unassigned.push({ id, name: stored.find(x => x.id === id)?.name || '' })
+    }
+  }
+  const [green, drive, calendar] = await Promise.all([Auto.greenStatus().catch(e => ({ configured: Auto.greenConfigured(), state: 'error', error: e.message })), Drive.status().catch(() => ({})), GCal.status().catch(() => ({}))])
+  const ga4 = { configured: !!(process.env.GA4_SERVICE_ACCOUNT_JSON || process.env.GA4_CLIENT_EMAIL || process.env.GA_SA_CLIENT_EMAIL) }
+  return { meta, green: { configured: green.configured, state: green.state, phone: green.phone || '', error: green.error || '' }, drive, calendar, ga4 }
+}
+async function handleConnections(req, res, path) {
+  if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
+  res.setHeader('Cache-Control', 'no-store')
+  try {
+    if (path === 'connections' && req.method === 'GET') { const facts = await connectionFacts(); return res.status(200).json({ ...Conn.connectionPlan(facts), at: new Date().toISOString(), tokenSource: facts.meta.source }) }
+    if (path === 'connections-token' && req.method === 'POST') {
+      const c = Conn.cleanMetaToken(req.body?.token)
+      if (c.error) return res.status(400).json({ ok: false, error: c.error })
+      let d
+      try { d = (await graphGet(`/debug_token?input_token=${encodeURIComponent(c.token)}`, c.token)).data || {} } catch (e) { return res.status(400).json({ ok: false, error: `Meta דחתה את הטוקן: ${cleanGraphErr(e)}` }) }
+      if (d.is_valid === false) return res.status(400).json({ ok: false, error: `הטוקן לא תקף${d.error?.message ? `: ${d.error.message}` : ''}` })
+      let pages = 0
+      try { pages = ((await graphGet('/me/accounts?fields=id&limit=100', c.token)).data || []).length } catch {}
+      if (!pages) return res.status(400).json({ ok: false, error: 'הטוקן תקף אבל לא מגיע לאף עמוד. במשתמשי המערכת → Assign assets → Pages, מסמנים את העמודים עם Full control, ויוצרים טוקן מחדש.' })
+      if (!SUPABASE_URL || !SUPABASE_KEY) return res.status(503).json({ ok: false, error: 'Supabase לא מוגדר' })
+      const w = await sb().from('app_settings').upsert({ key: 'meta_system_token', value: { token: c.token, savedAt: new Date().toISOString(), type: d.type || '', expiresAt: d.expires_at || 0, scopes: d.scopes || [] }, updated_at: new Date().toISOString() }, { onConflict: 'key' })
+      if (w.error) return res.status(500).json({ ok: false, error: w.error.message })
+      await loadMetaToken(true)
+      _mktAcc.at = 0
+      return res.status(200).json({ ok: true, pages, scopes: d.scopes || [], missing: Conn.ALL_SCOPES.filter(s => !(d.scopes || []).includes(s)), expiresAt: d.expires_at || 0 })
+    }
+    if (path === 'connections-page' && req.method === 'POST') {
+      const id = String(req.body?.id || '')
+      if (!/^\d{3,25}$/.test(id)) return res.status(400).json({ error: 'bad page id' })
+      const list = await storedSocialPages(true)
+      const next = list.some(p => p.id === id) ? list.map(p => (p.id === id ? { ...p, on: true, name: req.body?.name || p.name } : p)) : [...list, { id, name: String(req.body?.name || ''), on: true }]
+      await saveSocialPages(next)
+      _igMap.at = 0
+      const tok = await getPageToken(id)
+      const subs = await graphGet(`/${id}/subscribed_apps`, tok).catch(() => ({ data: [] }))
+      const fields = [...new Set((subs.data || []).flatMap(a => a.subscribed_fields || []))]
+      const want = [...new Set([...fields, 'messages', 'message_echoes', 'messaging_postbacks', ...(resolvePageIds({}).includes(id) ? ['leadgen'] : [])])]
+      const r = await fetch(`https://graph.facebook.com/v20.0/${id}/subscribed_apps?subscribed_fields=${want.join(',')}&access_token=${tok}`, { method: 'POST', signal: AbortSignal.timeout(15000) })
+      const err = r.ok ? '' : cleanGraphErr(await r.text())
+      return res.status(err ? 400 : 200).json({ ok: !err, error: err || undefined, fields: want })
+    }
+    return res.status(404).json({ error: 'unknown action' })
+  } catch (e) { return res.status(500).json({ error: e.message }) }
+}
+
 async function handleMarketing(req, res, action) {
   if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
   res.setHeader('Cache-Control', 'no-store')
@@ -1086,6 +1162,20 @@ async function graphGet(path, token) {
 // from the System User token (which is permanent), and cache per page for this invocation.
 // Falls back to the base token if derivation fails.
 const _pageTokenCache = {}
+// The Meta token the office pasted in "חיבורים" (app_settings.meta_system_token, read with the service key, never sent to a browser)
+// wins over Vercel's META_SYSTEM_USER_TOKEN — a new token is plug and play, no redeploy. Re-read once a minute per instance.
+const _metaTok = { at: 0 }
+async function loadMetaToken(force = false) {
+  if (!force && Date.now() - _metaTok.at < 60e3) return
+  _metaTok.at = Date.now()
+  if (!SUPABASE_URL || !SUPABASE_KEY) return
+  try {
+    const { data } = await sb().from('app_settings').select('value').eq('key', 'meta_system_token').maybeSingle()
+    const t = data?.value?.token
+    if (t && t !== META_PAGE_ACCESS_TOKEN) { META_PAGE_ACCESS_TOKEN = t; for (const k of Object.keys(_pageTokenCache)) delete _pageTokenCache[k]; _igMap.at = 0 }
+    if (t) META_TOKEN_SOURCE = 'system'
+  } catch {}
+}
 async function getPageToken(pageId) {
   if (!pageId) return META_PAGE_ACCESS_TOKEN
   if (_pageTokenCache[pageId]) return _pageTokenCache[pageId]
@@ -1834,6 +1924,7 @@ async function handleAutomations(req, res, action) {
     if (!Auto.tickKeyValid(key)) return res.status(401).json({ error: 'Unauthorized' })
     // ?booknames=dry|run: the office phone's full Hebrew contact names → the leads saved under a first name / in English (the same
     // person only — lib/wa-intel.js bookNameFix). Counts only: the lead-tick workflow's log is public.
+    if (req.query?.connections === '1') { await loadMetaToken(true); const f = await connectionFacts().catch(e => ({ error: e.message })); const plan = f.error ? { items: [] } : Conn.connectionPlan(f); return res.status(200).json({ ok: true, connections: { error: f.error, source: f.meta?.source, scopes: f.meta?.scopes, counts: plan.counts, items: plan.items.map(i => (i.group === 'pages' ? { id: 'page', level: i.level, ig: !!i.ig, problem: i.ok ? '' : i.summary } : { id: i.id, level: i.level, summary: i.summary })) } }) }
     if (/^[a-f0-9]{64}$/i.test(String(req.query?.namecheck || '')) && SUPABASE_URL && SUPABASE_KEY) return res.status(200).json({ ok: true, namecheck: await WaIntel.nameCheck(sb(), req.query.namecheck, { make: req.query.make === '1', first: req.query.first || '' }).catch(e => ({ error: e.message })) })
     if (req.query?.booknames === 'dry' || req.query?.booknames === 'run') {
       if (!SUPABASE_URL || !SUPABASE_KEY) return res.status(503).json({ error: 'Supabase לא מוגדר' })
@@ -3124,6 +3215,9 @@ export default async function handler(req, res) {
 
   const path = (req.query._path || '').replace(/^\/+/, '')
   if (await roleGate(req, res)) return   // a logged-in person whose role may not do this (lib/admin-roles.js) → 403 in words
+  await loadMetaToken()
+
+  if (path === 'connections' || path.startsWith('connections-')) return handleConnections(req, res, path)
 
   if (path === 'webhook')      return handleWebhook(req, res)
   if (path === 'green-hook')   return handleGreenHook(req, res)

@@ -151,7 +151,7 @@ function Overview({ st, acc, busy, onOpen, onGenerateAll, onEditProperty }) {
             <button key={pl.id} className="mc-tr" role="row" onClick={() => onOpen(pl.id)}>
               <span className="mc-td pl"><PIcon id={pl.id} size={18}/> {pl.he}</span>
               <span className="mc-td"><span className={`mc-pill ${STATUS[stt].tone}`}>{STATUS[stt].he}</span></span>
-              <span className="mc-td mute">{pl.mode === 'native' ? 'עמוד הנכס באתר' : direct ? 'פרסום ישיר מכאן' : pl.mode === 'manual' ? 'העתקה + פתיחה בפלטפורמה' : 'פרסום ישיר (חסרה הרשאה)'}</span>
+              <span className="mc-td mute">{pl.mode === 'native' ? 'עמוד הנכס באתר' : pl.mode === 'manual' ? 'העתקה + פתיחה בפלטפורמה' : !acc ? 'בודקים חיבור…' : direct ? 'פרסום ישיר מכאן' : 'פרסום ישיר (צריך חיבור)'}</span>
               <span className="mc-td mute">{d.publishedAt ? `פורסם ${when(d.publishedAt)}` : d.updatedAt ? `עודכן ${when(d.updatedAt)}` : ''}</span>
               <span className="mc-td end"><BIcon name="chevronLeft" size={15}/></span>
             </button>
@@ -164,7 +164,7 @@ function Overview({ st, acc, busy, onOpen, onGenerateAll, onEditProperty }) {
 }
 
 function Accounts({ acc }) {
-  if (!acc) return <div className="mc-note">בודקים את החשבונות המחוברים…</div>
+  if (!acc) return <div className="mc-note">בודקים את החשבונות המחוברים (עד חצי דקה)…</div>
   if (acc.error) return <div className="mc-note bad">לא הצלחנו לבדוק את החשבונות המחוברים.</div>
   const m = acc.meta || {}
   const rows = [
@@ -183,11 +183,11 @@ function Accounts({ acc }) {
         <div key={id} className="mc-acc-r">
           <PIcon id={id} size={18}/>
           <div style={{ flex: 1, minWidth: 0 }}><b>{name}</b><div className="mc-sub">{who}</div>
-            {miss?.length > 0 && <div className="mc-sub bad">חסרה הרשאה לפרסום: {miss.join(', ')} — נוספת ב-Meta Business (System user → הרשאות) ובבדיקת האפליקציה.</div>}</div>
+            {miss?.length > 0 && <div className="mc-sub bad">חסרה הרשאה לפרסום: {miss.join(', ')}. <a href="/admin-panel/connections" target="_blank" rel="noopener" style={{ fontWeight: 700, color: 'var(--au-brand-text)' }}>איך מחברים, שלב אחרי שלב</a></div>}</div>
           <span className={`mc-pill ${ok ? 'green' : id === 'gbp' || id === 'yad2' || id === 'fb_market' ? 'mute' : 'amber'}`}>{ok ? 'פרסום ישיר' : id === 'gbp' || id === 'yad2' || id === 'fb_market' ? 'ידני' : 'לא מוכן'}</span>
         </div>
       ))}
-      <div className="mc-sub" style={{ marginTop: 8 }}>הטוקנים נשמרים רק בשרת (Vercel / מסד הנתונים), אף פעם לא בדפדפן. לא מבקשים כאן סיסמאות.</div>
+      <div className="mc-sub" style={{ marginTop: 8 }}><a href="/admin-panel/connections" target="_blank" rel="noopener" style={{ fontWeight: 700, color: 'var(--au-brand-text)' }}>כל החיבורים והשלבים לחיבור במסך "חיבורים"</a> · הטוקנים נשמרים רק בשרת (Vercel / מסד הנתונים), אף פעם לא בדפדפן. לא מבקשים כאן סיסמאות.</div>
     </div>
   )
 }
