@@ -1,3 +1,5 @@
+import MediaDownloadBar from './MediaDownloadBar.jsx'
+import { assetFromProperty } from '../lib/asset-sync.js'
 import { pricePerSqm as sqmPrice, sqmBasisText } from '../lib/price-sqm.js'
 import { BIcon } from './brandIcons.jsx'
 import { adminToken } from './adminAuth.js'
@@ -1795,6 +1797,7 @@ function Step6({ d, upd, onUploadingChange }) {
       {/* Media grid — drag to reorder images */}
       {d.media.length > 0 && (
         <>
+          <MediaDownloadBar dark asset={assetFromProperty({ id: 'wizard', title: d.title || 'נכס', images: d.media.filter(m => m.type === 'image').map(m => m.url), videos: d.media.filter(m => m.type === 'video').map(m => ({ url: m.url })), pdfs: d.pdfs || [] })}/>
           <div style={{ fontSize: 12, color: MUTED, fontFamily: FONT, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
             <span style={{ opacity: .6 }}>↕</span> גרור תמונות לשינוי סדר · תמונה ראשונה = תמונה ראשית
           </div>

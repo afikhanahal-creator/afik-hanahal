@@ -43,6 +43,7 @@ import { parseSocialHook, threadId, parseThreadId, previewText, leadBodyFromThre
 import { manualLeadRow, cleanTask, withTask } from '../lib/manual-lead.js'
 import { handleSeo } from '../lib/seo-server.js'
 import * as Docs from '../lib/documents-server.js'
+import * as Assets from '../lib/asset-server.js'
 
 const SUPERMETRICS_API_KEY    = process.env.SUPERMETRICS_API_KEY    || ''
 // System User token (afik-api) — permanent, survives password changes. Used to
@@ -868,6 +869,26 @@ function sb() {
   return sbClient || (sbClient = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } }))
 }
 
+// The asset library (admin "מדיה וגיבוי בענן", src/AssetLibraryTab.jsx; rules in lib/asset-sync.js, wiring in lib/asset-server.js):
+//   GET assets → every property / intake asset with its files, their Google Drive status and a download URL each
+//   POST assets-sync { only, retryFailed } → one budgeted copy run into Drive (the screen repeats it until `done`)
+// Connecting Drive is the documents module's own connection (docs-drive-connect): one Drive, one consent, `drive.file` only.
+async function handleAssets(req, res, action) {
+  if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
+  res.setHeader('Cache-Control', 'no-store')
+  if (!SUPABASE_URL || !SUPABASE_KEY) return res.status(503).json({ error: 'Supabase לא מוגדר' })
+  try {
+    if (action === 'assets' && req.method === 'GET') return res.status(200).json(await Assets.assetsView(sb()))
+    if (action === 'assets-sync' && req.method === 'POST') {
+      const b = req.body || {}
+      const r = await Assets.runSync(sb(), { budgetMs: 42000, only: typeof b.only === 'string' ? b.only.slice(0, 60) : '', retryFailed: !!b.retryFailed })
+      if (r.skipped === 'not-connected') return res.status(409).json({ error: 'Google Drive לא מחובר. חברו אותו כאן (כפתור "חיבור Google Drive").', code: 'not-connected' })
+      return res.status(200).json(r)
+    }
+    return res.status(404).json({ error: 'unknown action' })
+  } catch (e) { return res.status(500).json({ error: e.message }) }
+}
+
 // admin access: a session from /api/meta/admin-login, ADMIN_TOKEN from Vercel, or the site's own internal token (lib/admin-auth.js)
 function checkAuth(req) { return isAdminReq(req) }
 
@@ -1676,6 +1697,7 @@ async function handleAutomations(req, res, action) {
       Auto.syncBookNames().catch(() => null),            // a name changed in the phone's WhatsApp contacts → the lead's name
       Auto.catchUpMessages().catch(() => null).then(() => Promise.all([Auto.scanCallbacks().catch(() => null), Auto.assignProjectsFromChats({ auto: true }).catch(() => null)])),   // missed webhook rows → wa_messages; then times the leads asked for → tasks, and the project each new conversation is about
       Docs.ready() ? Docs.sweepExpired().catch(() => 0).then(() => Docs.remindUnsigned().catch(() => null)).then(() => Docs.driveTick().catch(() => null)) : null,   // documents: expired links, reminders to signers, the Drive queue
+      SUPABASE_URL && SUPABASE_KEY ? Assets.assetTick(sb(), 20000).catch(() => null) : null,   // the asset library: every property's photos / videos / documents into Google Drive (lib/asset-sync.js)
     ])
     return res.status(200).json({ ok: r.ok !== false, at: r.at, sent: r.sent?.length || 0, errors: r.errors?.length || 0, queued: r.suggestions?.length || 0, jobs: r.jobs, notes: r.notes, meta, hook: !hook ? 'unknown' : hook.autoFixed ? 'fixed' : hook.webhookOurs && !hook.incomingOff ? 'ok' : 'elsewhere', ...(caught ? { catchup: { minutes: catchupMin, checked: caught.checked, added: caught.added, error: caught.error } } : {}) })
   }
@@ -2648,7 +2670,7 @@ async function handleBooking(req, res, action) {
       if (Drive.isDriveState(q.state)) {   // the documents module's Google Drive connection shares this callback URL
         if (q.error) return res.status(200).end(oauthPage(false, q.error === 'access_denied' ? 'לא אישרתם גישה ל-Google Drive. אפשר לנסות שוב מהגדרות המסמכים.' : `Google: ${q.error}`, 'Google Drive'))
         if (!Drive.stateValid(q.state)) return res.status(400).end(oauthPage(false, 'הקישור פג. לחצו שוב "חיבור Google Drive" בהגדרות המסמכים.', 'Google Drive'))
-        try { const { email } = await Drive.connect(String(q.code || '')); return res.status(200).end(oauthPage(true, `Google Drive של ${email || ''} מחובר. כל מסמך שנשלח או נחתם נשמר מעכשיו גם בתיקייה Afik HaNahal/Documents.`, 'Google Drive')) } catch (e) { return res.status(200).end(oauthPage(false, e.message, 'Google Drive')) }
+        try { const { email } = await Drive.connect(String(q.code || '')); return res.status(200).end(oauthPage(true, `Google Drive של ${email || ''} מחובר. כל מסמך שנשלח או נחתם, וכל התמונות, הסרטונים והמסמכים של הנכסים, נשמרים מעכשיו גם בתיקייה Afik HaNahal.`, 'Google Drive')) } catch (e) { return res.status(200).end(oauthPage(false, e.message, 'Google Drive')) }
       }
       if (q.error) return res.status(200).end(oauthPage(false, q.error === 'access_denied' ? 'לא אישרתם גישה ליומן. אפשר לנסות שוב מהפאנל.' : `Google: ${q.error}`))
       if (!GCal.stateValid(q.state)) return res.status(400).end(oauthPage(false, 'הקישור פג. לחצו שוב "חבר יומן" בפאנל.'))
@@ -2785,6 +2807,7 @@ export default async function handler(req, res) {
   if (path.startsWith('booking-')) return handleBooking(req, res, path)
   if (path.startsWith('docs-') || path.startsWith('sign-')) return handleDocs(req, res, path)
   if (path.startsWith('media-')) return handleMedia(req, res, path)
+  if (path === 'assets' || path.startsWith('assets-')) return handleAssets(req, res, path)
   if (path.startsWith('seo-')) return handleSeo(req, res, path, { client: sb(), isAdmin: checkAuth, keyOk: Auto.tickKeyValid })
   if (path === 'supermetrics')   return handleSupermetrics(req, res)
   if (path === 'ga4')            return handleGA4(req, res)
