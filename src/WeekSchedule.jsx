@@ -39,7 +39,7 @@ const TR = {
 }
 export const PRESETS = [
   { id: 'std', he: 'שבוע עבודה רגיל', en: 'Standard week', heSub: 'א׳–ה׳ 9–20 · ו׳ 9–13', enSub: 'Sun–Thu 9–20 · Fri 9–13', days: { 0: [9, 20], 1: [9, 20], 2: [9, 20], 3: [9, 20], 4: [9, 20], 5: [9, 13], 6: null } },
-  { id: 'office', he: 'שעות משרד', en: 'Office hours', heSub: 'א׳–ה׳ 9–18', enSub: 'Sun–Thu 9–18', days: { 0: [9, 18], 1: [9, 18], 2: [9, 18], 3: [9, 18], 4: [9, 18], 5: null, 6: null } },
+  { id: 'office', he: 'שעות משרד', en: 'Office hours', heSub: 'א׳–ה׳ 9–19 · ו׳ 9–14', enSub: 'Sun–Thu 9–19 · Fri 9–14', days: { 0: [9, 19], 1: [9, 19], 2: [9, 19], 3: [9, 19], 4: [9, 19], 5: [9, 14], 6: null } },
   { id: 'ext', he: 'מורחב', en: 'Extended', heSub: 'א׳–ה׳ 8–21 · ו׳ 8–14', enSub: 'Sun–Thu 8–21 · Fri 8–14', days: { 0: [8, 21], 1: [8, 21], 2: [8, 21], 3: [8, 21], 4: [8, 21], 5: [8, 14], 6: null } },
   { id: 'sat', he: 'כולל מוצאי שבת', en: 'Incl. Saturday night', heSub: 'רגיל + מוצ״ש 20–22', enSub: 'Standard + Sat 20–22', days: { 0: [9, 20], 1: [9, 20], 2: [9, 20], 3: [9, 20], 4: [9, 20], 5: [9, 13], 6: [20, 22] } },
 ]
