@@ -13,6 +13,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { FaWhatsapp, FaBalanceScale, FaMoneyBill, FaMobileAlt } from 'react-icons/fa'
 import { FaPhone, FaEnvelope, FaTrash, FaSearch, FaCopy, FaDownload, FaFileAlt, FaVideo, FaSyncAlt, FaExternalLinkAlt, FaCheck, FaGlobe, FaEyeSlash, FaLink, FaShieldAlt, FaHistory, FaImage, FaBullhorn, FaInfoCircle, FaSave, FaPlus, FaTimes, FaExclamationTriangle, FaUserPlus, FaDesktop, FaBell, FaRoute } from './brandIconAdapters.jsx'
 import SmartVoiceInput from './SmartVoiceInput.jsx'
+import { FlowSteps, NextStep, PublishReview, IP_CSS } from './IntakePublish.jsx'
 import { buildSummary, headline, PROPERTY_TYPE_LABEL, DOC_TAG_LABEL, fmtNum, INTAKE_STATUSES, marketingTexts, AI_CHANNELS, AI_TONES, AI_SYSTEM, aiBrief, yad2Fields } from './sellerFormSchema.js'
 
 const API = '/api/seller-form'
@@ -20,6 +21,9 @@ const H = { Authorization: `Bearer ${adminToken()}` }
 export const SELLER_STATUSES = INTAKE_STATUSES
 const BACKUP_STATUS = { v: 'backup', l: 'גיבוי · לא בסופאבייס', color: '#C08A2E' }
 const statusOf = v => v === 'backup' ? BACKUP_STATUS : (INTAKE_STATUSES.find(s => s.v === v) || INTAKE_STATUSES[1])
+// what the list says about each property: where it stands on the way to the site
+const STAGE_WORD = { draft: 'טיוטה', new: 'ממתין לבדיקה', review: 'בבדיקה', approved: 'מאושר · עוד לא באתר', published: 'באוויר באתר', inactive: 'לא פעיל', sold: 'נמכר', backup: 'גיבוי' }
+const STAGE_COLOR = { new: '#B4453F', review: '#C08A2E', approved: '#4B57AE', published: '#2F8A5F', inactive: '#8E8A80', sold: '#8E8A80', draft: '#8E8A80', backup: '#C08A2E' }
 const KIND_LABEL = { photos: 'תמונות', videos: 'סרטונים', plan: 'תוכנית', docs: 'מסמכים' }
 const fmtDate = iso => { if (!iso) return ''; try { return new Date(iso).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) } catch { return '' } }
 const toIntl = raw => { const d = String(raw || '').replace(/\D/g, ''); if (d.startsWith('972')) return d; if (d.startsWith('0')) return '972' + d.slice(1); return d }
@@ -228,7 +232,7 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [q, setQ] = useState('')
-  const [filter, setFilter] = useState('all')
+  const [filter, setFilter] = useState('all')   // moves to 'to_review' on the first load when something waits
   const [purpose, setPurpose] = useState('all')
   const [funnelOpen, setFunnelOpen] = useState(false)   // the 30-day funnel is a summary line until expanded
   const listRef = useRef(null)
@@ -247,6 +251,7 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
   const [stale, setStale] = useState(false)          // published property edited but not re-published yet
   const [backupInfo, setBackupInfo] = useState({ enabled: false, count: 0, archive: {} })
   const [inviteOpen, setInviteOpen] = useState(false)
+  const [reviewOpen, setReviewOpen] = useState(false)   // the review → approve → publish window (src/IntakePublish.jsx)
   const [invite, setInvite] = useState({ name: '', phone: '', purpose: 'sale', send: true })
   const [inviteResult, setInviteResult] = useState(null)
   const fileInputRef = useRef({})
@@ -269,11 +274,13 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
     finally { setLoading(false) }
   }, [])
   useEffect(() => { load() }, [load])
+  const filterSet = useRef(false)
+  useEffect(() => { if (filterSet.current || !rows.length) return; filterSet.current = true; if (rows.some(r => ['new', 'review'].includes(r.status))) setFilter('to_review') }, [rows])
   const autoOpened = useRef(false)
   useEffect(() => {
     if (autoOpened.current || selId || !rows.length) return
     const fresh = rows.filter(r => r.status === 'new' && r.submitted_at).sort((a, b) => new Date(b.submitted_at) - new Date(a.submitted_at))[0]
-    if (fresh) { autoOpened.current = true; pickFilter('new'); open(fresh.id) }
+    if (fresh) { autoOpened.current = true; pickFilter('to_review'); open(fresh.id) }
   }, [rows]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const open = useCallback(async id => {
@@ -359,6 +366,22 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
     } catch (e) { setError(e.message) }
     finally { setBusy('') }
   }
+  // The review window's "approve" / "approve and publish": the edits are saved as overrides (and the status moves to approved)
+  // first, then the server publishes exactly what was shown — buildSiteProperty from lib/intake-property.js on both sides.
+  const submitReview = async ({ overrides, publish }) => {
+    const toApproved = !['approved', 'published'].includes(detail.status)
+    await patch(detail.id, { overrides, ...(toApproved ? { status: 'approved' } : {}) })
+    setOv(overrides)
+    let out = {}
+    if (publish) {
+      const r = await fetch(`${API}?action=publish&id=${encodeURIComponent(detail.id)}`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ confirmed: true }) })
+      out = await r.json().catch(() => ({}))
+      if (!r.ok || !out.ok) throw new Error(out.error === 'only an approved property can be published' ? 'אפשר לפרסם רק נכס מאושר' : (out.error || `HTTP ${r.status}`))
+      setStale(false)
+    }
+    await refreshDetail(detail.id); await load(); onChanged?.()
+    return out
+  }
   const remove = async (id, withMedia) => {
     if (!window.confirm(withMedia ? 'למחוק את הנכס לצמיתות כולל כל התמונות, הסרטונים והמסמכים?' : 'למחוק את רשומת הנכס? התמונות והמסמכים יישארו באחסון.')) return
     try {
@@ -424,14 +447,14 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase()
     const j = r => r.journey || {}
-    return rows.filter(r => (filter === 'all' ? r.status !== 'draft' : filter === 'backup' ? r.status === 'backup' : filter === 'draft' ? r.status === 'draft' : filter === 'unverified' ? (r.submitted_at && !r.owner_verified_at)
+    return rows.filter(r => (filter === 'all' ? r.status !== 'draft' : filter === 'to_review' ? ['new', 'review'].includes(r.status) : filter === 'off' ? ['inactive', 'sold'].includes(r.status) : filter === 'backup' ? r.status === 'backup' : filter === 'draft' ? r.status === 'draft' : filter === 'unverified' ? (r.submitted_at && !r.owner_verified_at)
         : filter === 'j_stalled' ? (r.status === 'draft' && j(r).stalled) : filter === 'j_active' ? (r.status === 'draft' && !j(r).stalled && ['started', 'in_progress', 'review'].includes(j(r).stage))
         : filter === 'j_opened' ? (r.status === 'draft' && j(r).stage === 'opened') : filter === 'j_invited' ? (r.status === 'draft' && j(r).stage === 'invited') : r.status === filter)
       && (purpose === 'all' || (r.purpose || 'sale') === purpose)
       && (!s || [r.ref, r.contact_name, r.phone, r.email, r.city, r.address, r.property_type_label].some(x => String(x || '').toLowerCase().includes(s))))
   }, [rows, q, filter, purpose])
   const counts = useMemo(() => rows.reduce((m, r) => {
-    m[r.status] = (m[r.status] || 0) + 1; if (r.submitted_at && !r.owner_verified_at) m.unverified = (m.unverified || 0) + 1
+    m[r.status] = (m[r.status] || 0) + 1; if (['new', 'review'].includes(r.status)) m.to_review = (m.to_review || 0) + 1; if (['inactive', 'sold'].includes(r.status)) m.off = (m.off || 0) + 1; if (r.submitted_at && !r.owner_verified_at) m.unverified = (m.unverified || 0) + 1
     const j = r.journey || {}
     if (r.status === 'draft') { if (j.stage === 'invited') m.j_invited = (m.j_invited || 0) + 1; else if (j.stage === 'opened') m.j_opened = (m.j_opened || 0) + 1; else if (j.stalled) m.j_stalled = (m.j_stalled || 0) + 1; else if (['started', 'in_progress', 'review'].includes(j.stage)) m.j_active = (m.j_active || 0) + 1 }
     return m
@@ -450,7 +473,6 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
   const btn = (extra = {}) => ({ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 12px', borderRadius: 8, border: '1px solid rgba(var(--brand-rgb),.3)', background: 'rgba(var(--brand-rgb),.1)', color: purple, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', textDecoration: 'none', ...extra })
   const input = { width: '100%', padding: '9px 11px', borderRadius: 8, border: '1px solid rgba(var(--brand-rgb),.2)', background: 'rgba(var(--ov),.04)', color: 'var(--au-text)', fontFamily: 'inherit', fontSize: 13 }
   const label = { fontSize: 11, color: 'rgba(var(--ink),.5)', letterSpacing: '.06em', marginBottom: 4, display: 'block' }
-  const canPublish = detail && ['approved', 'published'].includes(detail.status) && detail.submitted_at
   // Repopulate: everything the seller filled (and uploaded) lands in the office's property wizard, ready to review and publish
   const openInWizard = async () => {
     if (!detail || !onOpenWizard) return
@@ -500,6 +522,7 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
 
   return (
     <div className={`ss-root${selId ? ' ss-has-sel' : ''}`} style={{ display: 'flex', gap: 18, height: '100%', minHeight: 0, direction: 'rtl', color: 'var(--au-text)' }}>
+      <style>{IP_CSS}</style>
       {/* Phone: one pane at a time, like the chats — the list, then the open property with a back button */}
       <style>{`@media (max-width: 760px) {
         .ss-root .ss-list { flex: 1 1 auto !important; }
@@ -573,7 +596,7 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
         </div>
         {/* Status chips: one horizontally scrollable row (never wraps into a wall of buttons) */}
         <div className="admin-cat-filter" style={{ display: 'flex', gap: 5, flexWrap: 'nowrap', overflowX: 'auto', paddingBottom: 2 }}>
-          {[{ v: 'all', l: 'הכל' }, ...(counts.backup ? [{ v: 'backup', l: 'גיבוי', color: '#C08A2E' }] : []), ...INTAKE_STATUSES.filter(x => x.v !== 'draft'), { v: 'unverified', l: 'ממתין לאימות', color: '#C08A2E' }].map(x => (
+          {[{ v: 'to_review', l: 'לבדיקה', color: '#B4453F' }, { v: 'approved', l: 'מוכנים לפרסום', color: '#4B57AE' }, { v: 'published', l: 'באתר', color: '#2F8A5F' }, { v: 'all', l: 'הכל' }, ...(counts.backup ? [{ v: 'backup', l: 'גיבוי', color: '#C08A2E' }] : []), { v: 'unverified', l: 'ממתין לאימות', color: '#C08A2E' }, { v: 'off', l: 'נמכר / לא פעיל', color: '#8E8A80' }].map(x => (
             <button key={x.v} type="button" aria-pressed={filter === x.v} onClick={() => pickFilter(x.v)} style={{ padding: '7px 12px', minHeight: 34, borderRadius: 20, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', flexShrink: 0, minWidth: 0, border: `1px solid ${filter === x.v ? (x.color || purple) : 'rgba(var(--brand-rgb),.2)'}`, background: filter === x.v ? `${x.color || purple}22` : 'transparent', color: filter === x.v ? (x.color || purple) : 'rgba(var(--ink),.6)' }}>
               {x.l}{x.v !== 'all' && counts[x.v] ? ` · ${counts[x.v]}` : ''}
             </button>
@@ -608,7 +631,7 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
               <button key={r.id} onClick={() => open(r.id)} style={{ ...card, textAlign: 'right', padding: '12px 14px', cursor: 'pointer', fontFamily: 'inherit', color: 'inherit', borderColor: on ? purple : 'rgba(var(--brand-rgb),.14)', background: on ? 'rgba(var(--brand-rgb),.12)' : 'rgba(var(--ov),.03)', transition: 'all .15s' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <span style={{ fontSize: 14, fontWeight: 700 }}>{r.contact_name || (r.status === 'draft' ? 'טיוטה ללא שם' : '—')} <span style={{ fontSize: 10, fontWeight: 700, color: r.purpose === 'rental' ? '#4C8FAE' : purple, background: r.purpose === 'rental' ? 'rgba(76,143,174,.12)' : 'rgba(var(--brand-rgb),.12)', borderRadius: 4, padding: '1px 6px', marginRight: 6 }}>{r.purpose === 'rental' ? 'להשכרה' : 'למכירה'}</span></span>
-                  <span style={{ fontSize: 10.5, fontWeight: 700, color: st.color, background: `${st.color}1F`, border: `1px solid ${st.color}55`, borderRadius: 20, padding: '2px 8px', whiteSpace: 'nowrap' }}>{st.l}</span>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: STAGE_COLOR[r.status] || st.color, background: `${STAGE_COLOR[r.status] || st.color}17`, border: `1px solid ${STAGE_COLOR[r.status] || st.color}55`, borderRadius: 20, padding: '2px 9px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 4 }}>{r.status === 'published' && <BIcon name="globe" size={11}/>}{STAGE_WORD[r.status] || st.l}</span>
                 </div>
                 <div style={{ fontSize: 12.5, color: 'rgba(var(--ink),.75)', marginTop: 3 }}>{[r.property_type_label, [r.address, r.city].filter(Boolean).join(', ')].filter(Boolean).join(' · ') || '—'}</div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 11, color: 'rgba(var(--ink),.45)', gap: 6 }}>
@@ -641,7 +664,7 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
                 <div style={{ ...card, borderColor: 'rgba(180,69,63,.5)', background: 'rgba(180,69,63,.08)', padding: '16px 20px', maxWidth: 420, width: '100%', color: 'var(--au-text)' }}>
                   <div style={{ fontSize: 15, fontWeight: 800, color: '#B4453F', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}><BIcon name="bell" size={16}/>{fresh.length === 1 ? 'נכס חדש ממתין לבדיקה' : `${fresh.length} נכסים חדשים ממתינים לבדיקה`}</div>
                   <div style={{ fontSize: 12.5, color: 'rgba(var(--ink),.75)', marginBottom: 12 }}>{[fresh[0].contact_name, fresh[0].property_type_label, fresh[0].city].filter(Boolean).join(' · ')}</div>
-                  <button onClick={() => { pickFilter('new'); open(fresh[0].id) }} style={btn({ background: 'rgba(180,69,63,.18)', borderColor: 'rgba(180,69,63,.6)', color: '#FF8A8A', padding: '9px 16px', fontSize: 13 })}>פתח את הנכס החדש ←</button>
+                  <button onClick={() => { pickFilter('to_review'); open(fresh[0].id) }} style={btn({ background: 'rgba(180,69,63,.18)', borderColor: 'rgba(180,69,63,.6)', color: 'var(--au-red-text)', padding: '9px 16px', fontSize: 13 })}>פתיחת הנכס לבדיקה ←</button>
                 </div>
               )}
               <div>בחרו נכס מהרשימה כדי לפתוח את כרטיס הנכס</div>
@@ -667,35 +690,33 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                {!detail.backup && <select value={detail.status || 'new'} onChange={e => setStatus(detail.id, e.target.value)} disabled={detail.status === 'published'}
-                  style={{ padding: '8px 10px', borderRadius: 8, border: `1px solid ${statusOf(detail.status).color}66`, background: `${statusOf(detail.status).color}1A`, color: statusOf(detail.status).color, fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700 }}>
-                  {INTAKE_STATUSES.filter(s => s.v !== 'published' || detail.status === 'published').map(s => <option key={s.v} value={s.v} style={{ color: '#111' }}>{s.l}</option>)}
-                </select>}
-                {onOpenWizard && detail.submitted_at && !detail.backup && <button onClick={openInWizard} disabled={!!busy} title="כל השדות, התמונות והסרטונים נטענים לאשף הנכסים — עוברים, מאשרים ומפרסמים" style={btn({ background: 'rgba(var(--brand-rgb),.14)', borderColor: 'rgba(var(--brand-rgb),.5)', color: '#C9CEF5', fontWeight: 700 })}><FaSyncAlt size={11}/> {busy === 'prepare' ? 'מכין…' : 'פתח באשף הנכסים (ממולא)'}</button>}
-                {detail.status === 'published'
-                  ? <><button onClick={() => act('publish')} disabled={!!busy} style={btn({ background: 'rgba(47,138,95,.12)', borderColor: 'rgba(47,138,95,.4)', color: '#2F8A5F' })}><FaGlobe size={11}/> {busy === 'publish' ? 'מעדכן…' : 'עדכן באתר'}</button>
-                     <button onClick={() => act('unpublish')} disabled={!!busy} style={btn({ color: '#C08A2E', borderColor: 'rgba(192,138,46,.4)', background: 'rgba(192,138,46,.08)' })}><FaEyeSlash size={11}/> {busy === 'unpublish' ? 'מסיר…' : 'הסר מהאתר'}</button></>
-                  : <button onClick={() => act('publish')} disabled={!canPublish || !!busy} title={canPublish ? '' : 'אפשר לפרסם רק נכס במצב "מאושר"'} style={btn({ background: canPublish ? 'rgba(47,138,95,.12)' : 'rgba(var(--ov),.04)', borderColor: canPublish ? 'rgba(47,138,95,.4)' : 'rgba(var(--brand-rgb),.15)', color: canPublish ? '#2F8A5F' : 'rgba(var(--ink),.35)', cursor: canPublish ? 'pointer' : 'not-allowed' })}><FaGlobe size={11}/> {busy === 'publish' ? 'מפרסם…' : 'פרסם באתר'}</button>}
-                {detail.public_url && <a href={detail.public_url} target="_blank" rel="noreferrer" style={btn()}><FaLink size={11}/> דף הסיכום</a>}
-                <button onClick={copySummary} style={btn()}><FaCopy size={11}/></button>
-                <button onClick={exportJson} style={btn()}><FaDownload size={11}/></button>
-                {detail.status !== 'published' && !detail.backup && <button onClick={() => remove(detail.id, false)} style={btn({ color: '#B4453F', borderColor: 'rgba(180,69,63,.35)', background: 'rgba(180,69,63,.08)' })}><FaTrash size={11}/></button>}
+                {onOpenWizard && detail.submitted_at && !detail.backup && <button onClick={openInWizard} disabled={!!busy} title="כל השדות, התמונות והסרטונים נטענים לאשף הנכסים — עוברים, מאשרים ומפרסמים" style={btn()}><FaSyncAlt size={11}/> {busy === 'prepare' ? 'מכין…' : 'עריכה באשף הנכסים'}</button>}
+                {detail.public_url && <a href={detail.public_url} target="_blank" rel="noreferrer" style={btn()} title="דף הסיכום שהמוכר רואה"><FaLink size={11}/> דף הסיכום</a>}
+                <button onClick={copySummary} style={btn()} title="העתקת כל הפרטים" aria-label="העתקת כל הפרטים"><FaCopy size={11}/></button>
+                <button onClick={exportJson} style={btn()} title="הורדת קובץ JSON" aria-label="הורדת קובץ JSON"><FaDownload size={11}/></button>
+                {detail.status !== 'published' && !detail.backup && <button onClick={() => remove(detail.id, false)} title="מחיקת הרשומה" aria-label="מחיקת הרשומה" style={btn({ color: '#B4453F', borderColor: 'rgba(180,69,63,.35)', background: 'rgba(180,69,63,.08)' })}><FaTrash size={11}/></button>}
               </div>
             </div>
 
+            {/* where the property is, and the one next step — nothing reaches the site before the review window's approval */}
+            {!detail.backup && detail.submitted_at && <FlowSteps status={detail.status}/>}
+            <NextStep detail={detail} stale={stale} busy={busy} onReview={() => setReviewOpen(true)} onUnpublish={() => act('unpublish')} onMarkReview={() => setStatus(detail.id, 'review')}/>
+            {!detail.backup && detail.submitted_at && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, fontSize: 12, color: 'rgba(var(--ink),.55)', flexWrap: 'wrap' }}>
+                <label htmlFor="ss-status">שינוי סטטוס ידני:</label>
+                <select id="ss-status" value={detail.status || 'new'} onChange={e => setStatus(detail.id, e.target.value)} disabled={detail.status === 'published'} title={detail.status === 'published' ? 'נכס באתר: להסרה משתמשים ב"הסרה מהאתר"' : 'למשל נמכר או לא פעיל'}
+                  style={{ padding: '5px 8px', borderRadius: 8, border: `1px solid ${statusOf(detail.status).color}66`, background: `${statusOf(detail.status).color}14`, color: 'var(--au-text)', fontFamily: 'inherit', fontSize: 12, fontWeight: 700, minHeight: 0 }}>
+                  {INTAKE_STATUSES.filter(x => x.v !== 'draft' && (x.v !== 'published' || detail.status === 'published')).map(x => <option key={x.v} value={x.v}>{x.l}</option>)}
+                </select>
+              </div>
+            )}
+            <PublishReview open={reviewOpen} onClose={() => setReviewOpen(false)} detail={detail} ov={ov} onSubmit={submitReview}/>
             {detail.backup && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 12, fontSize: 12.5, color: '#C08A2E', background: 'rgba(192,138,46,.1)', border: '1px solid rgba(192,138,46,.35)', borderRadius: 10, padding: '10px 12px', flexWrap: 'wrap' }}>
                 <FaExclamationTriangle size={12}/> הטופס הזה הגיע כש-Supabase לא היה זמין{detail.supabase_error ? ` (${detail.supabase_error.slice(0, 80)})` : ''}. הוא שמור במאגר הגיבוי של Vercel עם כל הפרטים והסיכום. כשסופאבייס חוזר לעבוד, שחזרו אותו כדי לפרסם ולנהל כרגיל.
                 <button onClick={restoreBackup} disabled={busy === 'restore'} style={btn({ background: 'rgba(47,138,95,.12)', borderColor: 'rgba(47,138,95,.4)', color: '#2F8A5F' })}><FaSyncAlt size={11}/> שחזר לסופאבייס</button>
               </div>
             )}
-            {stale && detail.status === 'published' && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 12, fontSize: 12.5, color: '#C08A2E', background: 'rgba(192,138,46,.1)', border: '1px solid rgba(192,138,46,.35)', borderRadius: 8, padding: '8px 12px' }}>
-                <FaExclamationTriangle size={12}/> יש שינויים בכרטיס הנכס שעדיין לא פורסמו באתר.
-                <button onClick={() => act('publish')} disabled={!!busy} style={btn({ background: 'rgba(47,138,95,.12)', borderColor: 'rgba(47,138,95,.4)', color: '#2F8A5F' })}><FaGlobe size={11}/> {busy === 'publish' ? 'מעדכן…' : 'עדכן באתר עכשיו'}</button>
-              </div>
-            )}
-
             {detail.journey && !detail.submitted_at && (
               <div style={{ ...card, padding: '12px 14px', marginTop: 14, borderColor: `${stageOf(detail.journey.stage).color}55` }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
@@ -757,13 +778,15 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
               <>
                 {summary.filter(s => s.section === 'price').map(sec => <Section key={sec.section} sec={sec}/>)}
                 <div style={{ ...card, padding: 14, marginTop: 4 }}>
-                  <h3 style={{ fontSize: 12, letterSpacing: '.12em', color: purple, margin: '0 0 10px', fontWeight: 700 }}>נתוני פרסום (דורסים את התשובות בעת הפרסום באתר)</h3>
+                  <h3 style={{ fontSize: 12, letterSpacing: '.12em', color: purple, margin: '0 0 4px', fontWeight: 700 }}>מה שיופיע באתר (גובר על תשובות המוכר)</h3>
+                  <div style={{ fontSize: 12, color: 'rgba(var(--ink),.55)', marginBottom: 10 }}>שינוי כאן לא עולה לאתר לבד: הוא מופיע בחלון "בדיקה ואישור" ועולה רק אחרי האישור.</div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}>
                     <div><span style={label}>כותרת באתר</span><input style={input} value={ov.title || ''} onChange={e => setOv({ ...ov, title: e.target.value })} placeholder={headline(detail.answers || {}, 'he')}/></div>
                     <div><span style={label}>מחיר לפרסום (₪)</span><input style={input} value={ov.price ?? ''} onChange={e => setOv({ ...ov, price: e.target.value.replace(/[^\d]/g, '') })} placeholder={detail.asking_price ? String(detail.asking_price) : ''} inputMode="numeric"/></div>
                     <div><span style={label}>מחיר מינימום פנימי (₪)</span><input style={input} value={ov.minPrice ?? ''} onChange={e => setOv({ ...ov, minPrice: e.target.value.replace(/[^\d]/g, '') })} placeholder={detail.answers?.d_min ? String(detail.answers.d_min) : ''} inputMode="numeric"/></div>
                     <div><span style={label}>חדרים</span><input style={input} value={ov.rooms ?? ''} onChange={e => setOv({ ...ov, rooms: e.target.value })} placeholder={detail.answers?.p_rooms || ''}/></div>
                     <div><span style={label}>שטח (מ״ר)</span><input style={input} value={ov.size ?? ''} onChange={e => setOv({ ...ov, size: e.target.value.replace(/[^\d.]/g, '') })} placeholder={detail.answers?.p_area?.built ? String(detail.answers.p_area.built) : ''} inputMode="decimal"/></div>
+                    <div><span style={label}>מרפסת (מ״ר)</span><input style={input} value={ov.balconySqm ?? ''} onChange={e => setOv({ ...ov, balconySqm: e.target.value.replace(/[^\d.]/g, '') })} placeholder={detail.answers?.p_area?.balcony ? String(detail.answers.p_area.balcony) : '0'} inputMode="decimal"/></div>
                     <div><span style={label}>סוג באתר</span><input style={input} value={ov.type || ''} onChange={e => setOv({ ...ov, type: e.target.value })} placeholder={PROPERTY_TYPE_LABEL(detail.property_type, 'he')}/></div>
                     <div><span style={label}>קטגוריה באתר</span><select style={input} value={ov.category || ''} onChange={e => setOv({ ...ov, category: e.target.value })}><option value="">אוטומטי ({detail.purpose === 'rental' ? 'נכסים להשכרה' : 'לפי סוג הנכס'})</option><option value="apartments">דירות למכירה</option><option value="rentals">נכסים להשכרה</option><option value="projects">פרוייקטים</option><option value="land">מגרשים וקרקעות</option><option value="commercial">נכסים מסחריים</option></select></div>
                     <div><span style={label}>כתובת מדויקת באתר</span><select style={input} value={ov.showAddress === undefined ? '' : ov.showAddress ? '1' : '0'} onChange={e => setOv({ ...ov, showAddress: e.target.value === '' ? undefined : e.target.value === '1' })}><option value="">לפי בחירת המוכר ({detail.answers?.c_privacy?.showAddress ? 'להציג' : 'להסתיר'})</option><option value="1">להציג</option><option value="0">להסתיר</option></select></div>

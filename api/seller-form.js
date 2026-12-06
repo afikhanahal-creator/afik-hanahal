@@ -902,7 +902,7 @@ export default async function handler(req, res) {
         const saved = await renderPut(property)
         const patch = { status: 'published', published_property_id: String(property.id), published_at: row.published_at || now(), updated_at: now(),
           meta: { ...(row.meta || {}), publicMedia: media.map, lastPublishStorage: saved?.storage || null },
-          history: withHistory(row, { by: 'admin', action: row.status === 'published' ? 'republished' : 'published', note: `property ${property.id} · ${media.images.length} תמונות` }) }
+          history: withHistory(row, { by: 'admin', action: row.status === 'published' ? 'republished' : 'published', note: `property ${property.id} · ${media.images.length} תמונות${(req.body || {}).confirmed ? ' · אושר אחרי בדיקת כל הפרטים' : ''}` }) }
         await patchRow(`id=eq.${row.id}`, patch)
         return res.status(200).json({ ok: true, propertyId: property.id, images: media.images.length, videos: media.videos.length, storage: saved?.storage || null })
       }
