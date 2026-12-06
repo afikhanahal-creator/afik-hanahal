@@ -47,6 +47,7 @@ import * as Assets from '../lib/asset-server.js'
 import * as Login from '../lib/admin-login.js'
 import * as Roles from '../lib/admin-roles.js'
 import * as Mkt from '../lib/marketing-server.js'
+import * as WaIntel from '../lib/wa-intel-server.js'
 import { platformOf } from '../lib/marketing.js'
 
 const SUPERMETRICS_API_KEY    = process.env.SUPERMETRICS_API_KEY    || ''
@@ -157,7 +158,11 @@ async function handleGreenHook(req, res) {
   // the background (waitUntil). It used to run before the answer — up to 25 s — and the next message waited behind it (a
   // lead's second message once arrived 124 s late). scanCallbacks (auto-tick) still re-reads the last 3 hours.
   if (stored && ev.kind === 'message' && ev.row.direction === 'in') {
-    waitUntil(Auto.onIncomingMessage(ev.row).catch(e => console.error('[green-hook] callback', e.message)))
+    waitUntil(Promise.all([
+      Auto.onIncomingMessage(ev.row).catch(e => console.error('[green-hook] callback', e.message)),
+      // WhatsApp Lead Intelligence: who wrote, which project, a Hebrew name, a lead (lib/wa-intel-server.js) — nothing is sent to them
+      WaIntel.onIncoming(sb(), ev.row).catch(e => console.error('[green-hook] wa-intel', e.message)),
+    ]))
   }
   return res.status(200).json({ ok: true })
 }
@@ -940,6 +945,29 @@ async function marketingAccounts(fresh = false) {
   return out
 }
 const igJpeg = u => `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=1440&h=1800&fit=inside&output=jpg&q=90`
+// ── WhatsApp Lead Intelligence (lib/wa-intel.js · lib/wa-intel-server.js): the screen "לידים מוואטסאפ" ──────────────────────
+// GET wa-intel → every number read, its lead, the counters, the settings · POST wa-intel-action { phone, op: reanalyze | ignore |
+// unignore | make-lead | set-project | set-name | sync-contact, … } · POST wa-intel-settings { settings } (admin / office manager)
+async function handleWaIntel(req, res, action) {
+  if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
+  if (!SUPABASE_URL || !SUPABASE_KEY) return res.status(503).json({ error: 'Supabase is not configured' })
+  res.setHeader('Cache-Control', 'no-store')
+  try {
+    if (action === 'wa-intel' && req.method === 'GET') {
+      const r = await WaIntel.list(sb())
+      return res.status(r.error ? 502 : 200).json(r)
+    }
+    if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
+    if (action === 'wa-intel-settings') return res.status(200).json(await WaIntel.act(sb(), { op: 'settings', settings: req.body?.settings || {} }))
+    if (action === 'wa-intel-action') {
+      const r = await WaIntel.act(sb(), req.body || {})
+      return res.status(r.error ? 400 : 200).json(r)
+    }
+    if (action === 'wa-intel-scan') return res.status(200).json(await WaIntel.tick(sb(), { budgetMs: 45000, max: Math.min(20, +req.body?.max || 10) }))
+    return res.status(404).json({ error: 'unknown action' })
+  } catch (e) { return res.status(500).json({ error: e.message }) }
+}
+
 async function handleMarketing(req, res, action) {
   if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
   res.setHeader('Cache-Control', 'no-store')
@@ -1819,7 +1847,7 @@ async function handleAutomations(req, res, action) {
       Booking.retryConfirmations({ client: SUPABASE_URL && SUPABASE_KEY ? sb() : null }).catch(() => null),  // calendar sync + confirmations Green API refused
       hebrewizeRecentNames(SUPABASE_URL && SUPABASE_KEY ? sb() : null).catch(() => null),   // any recent lead still named in Latin → Hebrew
       Auto.syncBookNames().catch(() => null),            // a name changed in the phone's WhatsApp contacts → the lead's name
-      Auto.catchUpMessages().catch(() => null).then(() => Promise.all([Auto.scanCallbacks().catch(() => null), Auto.assignProjectsFromChats({ auto: true }).catch(() => null)])),   // missed webhook rows → wa_messages; then times the leads asked for → tasks, and the project each new conversation is about
+      Auto.catchUpMessages().catch(() => null).then(() => Promise.all([Auto.scanCallbacks().catch(() => null), Auto.assignProjectsFromChats({ auto: true }).catch(() => null), SUPABASE_URL && SUPABASE_KEY ? WaIntel.tick(sb(), { budgetMs: 25000 }).catch(e => ({ error: e.message })) : null])),   // + numbers the WhatsApp intelligence hasn't read yet (a missed webhook)   // missed webhook rows → wa_messages; then times the leads asked for → tasks, and the project each new conversation is about
       Docs.ready() ? Docs.sweepExpired().catch(() => 0).then(() => Docs.remindUnsigned().catch(() => null)).then(() => Docs.driveTick().catch(() => null)) : null,   // documents: expired links, reminders to signers, the Drive queue
       SUPABASE_URL && SUPABASE_KEY ? Assets.assetTick(sb(), 20000).catch(() => null) : null,   // the asset library: every property's photos / videos / documents into Google Drive (lib/asset-sync.js)
       SUPABASE_URL && SUPABASE_KEY ? Mkt.autoGenerate(sb(), { budgetMs: 25000 }).catch(() => null) : null,   // marketing drafts for a new property, one platform a tick (lib/marketing-server.js)
@@ -3106,6 +3134,7 @@ export default async function handler(req, res) {
   if (path.startsWith('media-')) return handleMedia(req, res, path)
   if (path === 'assets' || path.startsWith('assets-')) return handleAssets(req, res, path)
   if (path.startsWith('mkt-')) return handleMarketing(req, res, path)
+  if (path.startsWith('wa-intel')) return handleWaIntel(req, res, path)
   if (path.startsWith('seo-')) return handleSeo(req, res, path, { client: sb(), isAdmin: checkAuth, keyOk: Auto.tickKeyValid })
   if (path === 'supermetrics')   return handleSupermetrics(req, res)
   if (path === 'ga4')            return handleGA4(req, res)
