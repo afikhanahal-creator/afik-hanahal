@@ -85,6 +85,33 @@ the server refuses (expired, the signing key changed) is dropped and the login s
 API answered 401). Every login and link is logged in `app_settings.admin_login_log` (the last 60: time, how, a masked address; refused
 tries counted). QA: the scratchpad's `login/qa.cjs` (desktop + iPhone: hints, wrong / right password, the link, a stored / bad session).
 
+**Users and permissions (2026-12-06 — the office: "improve the login"; one password used to let anyone do everything):** every team
+member logs in with **their own username + password**; the owner keeps the main password (username left empty) and is always the main
+admin. Roles (`lib/admin-roles.js`, tested): **מנהל ראשי** (everything, incl. users) · **מנהל משרד** (everything but users) · **עורך**
+(daily work — leads, chats, properties, documents, marketing — no deletes, no system settings) · **צופה** (read only: GET + the reads sent
+as POST in `READ_POSTS`). **The server decides, not the screen:** `roleGate()` (`lib/admin-auth.js`) runs at the top of `api/meta.js`,
+`api/contacts.js`, `api/properties.js` and `api/seller-form.js` — `actionOf(req)` names the request (`/api/meta/<action>`,
+`properties:remove`, `contacts:PATCH`, `seller-form:<action>`), `allowed(role, …)` decides, and a refusal is a 403 `{ code: 'role', error:
+<in words> }` (a request with no admin credential passes untouched — the public endpoints decide for themselves). **Sessions carry the
+person:** `s1.u-<id>-<role>-<ver>.<exp>.<sig>` (`sessionSub()` / `parseSub()`); `userOfSession()` checks the user against
+`app_settings.admin_users` (read with the service key, refreshed every 30 s, `loadUsers()`) — switched off, deleted, or `ver` moved on (a
+new password, a reset, a role change) → the session is dead on the next request; if the list can't be read, no team session is trusted
+(the owner still gets in). **Passwords:** scrypt with a salt each (`hashPassword()` / `checkPassword()`, the same forgiving candidates as
+the main password), never stored or shown in clear; `passwordProblem()`: ≥ 8, letters + digits, not the username, not a common one.
+**Invitations, no passwords handed over:** "משתמש חדש" (main admin only) → `POST admin-users-save { op: 'create' }` → an invitation link
+(`…/admin-panel?login=<code>`, 72 h, one use, only its hash kept — `addLink(…, { uid })`) sent on WhatsApp to the user's phone
+(`inviteMessage()`) and shown once to copy; opening it logs in with `mustChange` → the login screen's **"בחירת סיסמה אישית"** step
+(`ChoosePassword` in `src/AdminLogin.jsx`, live rules) → `POST admin-password` → a fresh session. Until then every other request answers
+403. `op`: create · update (a role change ends the old sessions) · reset (a new invitation, the old password and sessions die) · disable /
+enable · delete. **The screen** "צוות והרשאות" (`src/TeamUsersTab.jsx`, `/admin-panel/team`, main admin only — hidden for the other roles):
+the main admin row, every user (name, username, role, last login / waiting for the first one, edit · reset · disable · delete), the
+role × permission table, the last logins (`admin_login_log`). It replaced the old browser-only "team" screen (tokens in localStorage that
+blocked nothing). The sidebar shows "<name> · <role>" (`afik_admin_user`, from the login / `admin-session`); a 403 for a role shows a
+quiet notice ("אין הרשאה…") over any screen (`AdminPanel` wraps `fetch` for that). Not covered: the old Render backend (property PUTs from
+the browser go there with the session) checks only its own token — the properties table (what the site shows) is guarded. QA: the
+scratchpad's `users/e2e.mjs` (the real `api/meta.js` handler with a fake store: 23 checks — owner, create, invite, choose, login, viewer
+403, role change, disable) and `users/qa-ui.cjs` (desktop + iPhone: the login with a username, the choose step, the team screen, a viewer).
+
 ## Property intake system (`/newproperty`)
 
 Sellers and landlords fill a Typeform-style questionnaire at `https://www.afikhanahal.co.il/newproperty`

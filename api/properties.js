@@ -1,5 +1,5 @@
 import { createHash } from 'crypto'
-import { adminKeyOk } from '../lib/admin-auth.js'
+import { adminKeyOk, roleGate } from '../lib/admin-auth.js'
 // Vercel serverless — proxies property GET to Render backend
 import { sendJson } from '../lib/http.js'
 import { isPreviewBot, renderSharePage, renderLanding, targetUrl } from '../lib/share-page.js'
@@ -272,6 +272,7 @@ async function serveOne(req, res) {
 }
 
 export default async function handler(req, res) {
+  if (await roleGate(req, res)) return   // the person's role (lib/admin-roles.js)
   if (req.query && req.query.img !== undefined) return serveImage(req, res, req.query.img)
   if (req.query && req.query.share !== undefined) return serveShare(req, res)
   if (req.query && req.query.parcel !== undefined) return serveParcel(req, res)

@@ -4,7 +4,7 @@
 // refused: "send a login link" — a one-time link to the office's own WhatsApp line and Gmail (20 minutes, one use).
 // A link opened (…/admin-panel?login=<code>) logs in by itself.
 import { useEffect, useRef, useState } from 'react'
-import { adminLogin, adminLoginWithLink, requestLoginLink } from './adminAuth.js'
+import { adminLogin, adminLoginWithLink, requestLoginLink, changePassword } from './adminAuth.js'
 
 const CSS = `
 .lgn-wrap{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;
@@ -24,6 +24,9 @@ html[data-admin-theme="light"] .lgn-logo{filter:none}
 .lgn-title{font-size:20px;font-weight:600;margin:0;letter-spacing:-.01em}
 .lgn-sub{font-size:13.5px;color:var(--lg-mute);margin:0;line-height:1.55}
 .lgn-label{display:block;font-size:13px;font-weight:500;margin:0 0 6px}
+.lgn-opt{font-weight:400;color:var(--lg-mute);font-size:12px}
+.lgn-rules{margin:8px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--lg-mute);display:flex;flex-wrap:wrap;gap:4px 12px}
+.lgn-rules li.ok{color:var(--lg-green)}
 .lgn-field{display:flex;align-items:center;border:1px solid var(--lg-line);border-radius:11px;background:transparent;transition:border-color .15s, box-shadow .15s}
 .lgn-field:focus-within{border-color:var(--lg-brand-t);box-shadow:0 0 0 3px rgba(75,87,174,.22)}
 .lgn-field.bad{border-color:var(--lg-red)}
@@ -56,8 +59,10 @@ const Eye = ({ off }) => (
 )
 const HE = /[א-ת]/
 
-export default function AdminLogin({ onSuccess, onClose, dashboard = false }) {
+export default function AdminLogin({ onSuccess, onClose, dashboard = false, mustChange = false }) {
   const [pw, setPw] = useState('')
+  const [user, setUser] = useState(() => { try { return localStorage.getItem('afik_admin_last_user') || '' } catch { return '' } })
+  const [choose, setChoose] = useState(mustChange)   // a team member's first login: pick a personal password
   const [show, setShow] = useState(false)
   const [caps, setCaps] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -73,7 +78,8 @@ export default function AdminLogin({ onSuccess, onClose, dashboard = false }) {
     adminLoginWithLink(linkLogin).then(r => {
       if (!live) return
       try { const u = new URL(location.href); u.searchParams.delete('login'); history.replaceState(history.state, '', u.pathname + u.search + u.hash) } catch {}
-      if (r.ok) onSuccess()
+      if (r.ok && r.mustChange) { setLinkLogin(''); setChoose(true) }
+      else if (r.ok) onSuccess()
       else { setLinkLogin(''); setErr({ kind: r.error === 'link' ? `link-${r.why}` : r.error }) }
     })
     return () => { live = false }
@@ -84,8 +90,10 @@ export default function AdminLogin({ onSuccess, onClose, dashboard = false }) {
     if (busy) return
     if (!pw) { setErr({ kind: 'empty' }); inputRef.current?.focus(); return }
     setBusy(true); setErr(null)
-    const r = await adminLogin(pw)
+    const r = await adminLogin(pw, user)
     setBusy(false)
+    try { if (user.trim()) localStorage.setItem('afik_admin_last_user', user.trim()); else localStorage.removeItem('afik_admin_last_user') } catch {}
+    if (r.ok && r.mustChange) { setChoose(true); setPw(''); return }
     if (r.ok) { onSuccess(); return }
     setErr({ kind: r.error, left: r.left, waitMin: r.waitMin })
     inputRef.current?.select()
@@ -102,7 +110,7 @@ export default function AdminLogin({ onSuccess, onClose, dashboard = false }) {
     if (!err) return ''
     switch (err.kind) {
       case 'empty': return 'הקלידו את הסיסמה.'
-      case 'wrong': return `הסיסמה לא נכונה.${err.left != null && err.left <= 5 ? ` נשארו ${err.left} ניסיונות לפני המתנה של רבע שעה.` : ''} אפשר לקבל קישור כניסה לוואטסאפ של המשרד (למטה).`
+      case 'wrong': return `${user.trim() ? 'שם המשתמש או הסיסמה לא נכונים' : 'הסיסמה לא נכונה'}.${err.left != null && err.left <= 5 ? ` נשארו ${err.left} ניסיונות לפני המתנה של רבע שעה.` : ''} אפשר לקבל קישור כניסה לוואטסאפ של המשרד (למטה).`
       case 'too_many': return `יותר מדי ניסיונות מהמחשב הזה. נסו שוב בעוד ${err.waitMin || 15} דקות, או היכנסו עם קישור כניסה לוואטסאפ של המשרד.`
       case 'network': return 'אין חיבור לשרת. בדקו את האינטרנט ונסו שוב.'
       case 'link-used': return 'הקישור הזה כבר שימש לכניסה. אפשר לבקש קישור חדש.'
@@ -122,19 +130,22 @@ export default function AdminLogin({ onSuccess, onClose, dashboard = false }) {
           <p className="lgn-sub">אפיק הנחל · לצוות המשרד בלבד</p>
         </div>
 
-        {linkLogin ? (
+        {choose ? <ChoosePassword onDone={onSuccess}/> : linkLogin ? (
           <div style={{ textAlign: 'center', padding: '8px 0 14px' }} role="status">
             <div className="lgn-spin"/>
             <p className="lgn-sub" style={{ marginTop: 10 }}>נכנסים עם קישור הכניסה…</p>
           </div>
         ) : (
           <form onSubmit={attempt} noValidate>
-            {/* a username field the browser's password manager can tie the saved password to */}
-            <input type="text" name="username" autoComplete="username" value="admin" readOnly hidden aria-hidden="true"/>
+            <label className="lgn-label" htmlFor="lgn-user">שם משתמש <span className="lgn-opt">(המנהל הראשי משאיר ריק)</span></label>
+            <div className="lgn-field" style={{ marginBottom: 12 }}>
+              <input id="lgn-user" type="text" name="username" autoComplete="username" autoCapitalize="off" autoCorrect="off" spellCheck={false}
+                value={user} placeholder="למשל: dana" onChange={e => { setUser(e.target.value); setErr(null) }} dir="ltr"/>
+            </div>
             <label className="lgn-label" htmlFor="lgn-pw">סיסמה</label>
             <div className={`lgn-field${err && err.kind !== 'network' ? ' bad' : ''}`}>
               <input id="lgn-pw" ref={inputRef} type={show ? 'text' : 'password'} name="password" autoComplete="current-password"
-                autoCapitalize="off" autoCorrect="off" spellCheck={false} autoFocus value={pw} placeholder="הקלידו את הסיסמה"
+                autoCapitalize="off" autoCorrect="off" spellCheck={false} autoFocus={!user} value={pw} placeholder="הקלידו את הסיסמה"
                 aria-invalid={!!err} aria-describedby="lgn-msg"
                 onChange={e => { setPw(e.target.value); if (err?.kind !== 'too_many') setErr(null) }}
                 onKeyDown={keyState} onKeyUp={keyState}/>
@@ -179,5 +190,38 @@ export default function AdminLogin({ onSuccess, onClose, dashboard = false }) {
         </div>
       </div>
     </div>
+  )
+}
+
+// a team member's first login (an invitation link, or a password the admin reset): pick a personal password
+function ChoosePassword({ onDone }) {
+  const [a, setA] = useState(''), [b, setB] = useState(''), [show, setShow] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState('')
+  const rules = [['לפחות 8 תווים', a.length >= 8], ['אותיות וגם ספרות', /[a-zA-Z\u05D0-\u05EA]/.test(a) && /\d/.test(a)], ['שתי הפעמים זהות', !!a && a === b]]
+  const go = async e => {
+    e.preventDefault()
+    if (busy) return
+    if (!rules.every(r => r[1])) { setErr('הסיסמה עוד לא עומדת בכל התנאים.'); return }
+    setBusy(true); setErr('')
+    const r = await changePassword(a)
+    setBusy(false)
+    if (r.ok) onDone(); else setErr(r.error || 'השמירה נכשלה')
+  }
+  return (
+    <form onSubmit={go} noValidate>
+      <p className="lgn-sub" style={{ margin: '0 0 14px', textAlign: 'right' }}>ברוכים הבאים. לפני שממשיכים, בוחרים סיסמה אישית. רק אתם תדעו אותה.</p>
+      <input type="text" name="username" autoComplete="username" hidden readOnly value=""/>
+      <label className="lgn-label" htmlFor="lgn-new">סיסמה חדשה</label>
+      <div className="lgn-field" style={{ marginBottom: 10 }}>
+        <input id="lgn-new" type={show ? 'text' : 'password'} autoComplete="new-password" autoFocus value={a} onChange={e => { setA(e.target.value); setErr('') }}/>
+        <button type="button" className="lgn-eye" onClick={() => setShow(s => !s)} aria-label={show ? 'הסתרת הסיסמה' : 'הצגת הסיסמה'}><Eye off={show}/></button>
+      </div>
+      <label className="lgn-label" htmlFor="lgn-new2">שוב, לאימות</label>
+      <div className="lgn-field">
+        <input id="lgn-new2" type={show ? 'text' : 'password'} autoComplete="new-password" value={b} onChange={e => { setB(e.target.value); setErr('') }}/>
+      </div>
+      <ul className="lgn-rules" aria-label="תנאי הסיסמה">{rules.map(([t, ok]) => <li key={t} className={ok ? 'ok' : ''}>{ok ? '✓' : '○'} {t}</li>)}</ul>
+      {err && <div className="lgn-hint err" role="alert">{err}</div>}
+      <button className="lgn-btn" type="submit" disabled={busy}>{busy ? 'שומרים…' : 'שמירה וכניסה'}</button>
+    </form>
   )
 }
