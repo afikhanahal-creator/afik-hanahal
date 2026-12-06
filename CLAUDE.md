@@ -1174,9 +1174,10 @@ measures it live (`debug_token`, `/me/accounts?fields=tasks,instagram_business_a
 least one page — then stored in `app_settings.meta_system_token`, never returned) · `POST connections-page { id, name }` (into the inbox
 + `messages` / `message_echoes` / `messaging_postbacks`, `leadgen` for the leads pages); both writes are main admin / office manager
 (`SETTINGS` in `lib/admin-roles.js`). **The Meta token is plug and play:** `loadMetaToken()` (top of the handler, once a minute) makes a
-pasted token win over Vercel's `META_SYSTEM_USER_TOKEN` (the page-token cache is dropped) — no redeploy. **The fallback token written in
-`api/meta.js` is public** (the repository is public): the screen marks it red ("כתוב בקוד") until a new token is pasted; then revoke the
-old one in Meta and delete `LEGACY_META_TOKEN`. The Marketing Center links its missing permissions here and no longer says "חסרה הרשאה"
+pasted token win over Vercel's `META_SYSTEM_USER_TOKEN` (the page-token cache is dropped) — no redeploy. A Meta token written in `api/meta.js`
+(an old, already invalid fallback) was removed on 2026-12-06 — never put a token in the code again (the repository is public); the
+live check that day: Vercel's token valid, never expiring, every scope above; WhatsApp, Drive, Calendar, GA4 connected; the second
+page (Danielle Wander) has no Instagram linked. The Marketing Center links its missing permissions here and no longer says "חסרה הרשאה"
 while the check is still loading. Live check without a browser: the Lead tick workflow's `auto-tick?connections=1` (levels and counts; page
 rows without names). QA: the scratchpad's `conn/qa.cjs` (desktop light / dark + iPhone: the plan, one-click page, a bad / good token).
 

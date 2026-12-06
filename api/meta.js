@@ -58,9 +58,8 @@ const SUPERMETRICS_API_KEY    = process.env.SUPERMETRICS_API_KEY    || ''
 // vars here: the previous value was invalidated by a password change and still lives
 // in Vercel's env, which would override (poison) this good token. Rotate via the
 // fresh META_SYSTEM_USER_TOKEN env var instead.
-const LEGACY_META_TOKEN = 'EAAnqYHiWM8cBRvFbXjxZAVjg39koOtAVOJuZC0p1YUFVWpPZACkVAt065X4wJ7FdoBOsvMGN7ldvj6LdiyOFfOcKeXirqcmFPY4sSGJMwK22lagJh2oKC6tERZADuRNNnu7S0Y9B212hWWxfyzy5N4VBprMRNlswT3KF9E8MtVyq2qzSkzZAVhlmBwrmN5jyVqBU2cm344AmvzscH9KXZBIgxI2ZASF4ZBTijw2E'   // public in the repository: replaced by a token pasted in "חיבורים" (app_settings.meta_system_token)
-let META_PAGE_ACCESS_TOKEN = process.env.META_SYSTEM_USER_TOKEN || LEGACY_META_TOKEN
-let META_TOKEN_SOURCE = process.env.META_SYSTEM_USER_TOKEN ? 'env' : 'code'
+let META_PAGE_ACCESS_TOKEN = process.env.META_SYSTEM_USER_TOKEN || ''   // or the token pasted in "חיבורים" (app_settings.meta_system_token)
+let META_TOKEN_SOURCE = process.env.META_SYSTEM_USER_TOKEN ? 'env' : 'none'
 const META_APP_SECRET         = process.env.META_APP_SECRET         || ''
 const META_LEADS_VERIFY_TOKEN = process.env.META_LEADS_VERIFY_TOKEN || ''
 const WA_META_TOKEN           = process.env.WA_META_TOKEN           || ''
@@ -1924,8 +1923,7 @@ async function handleAutomations(req, res, action) {
     if (!Auto.tickKeyValid(key)) return res.status(401).json({ error: 'Unauthorized' })
     // ?booknames=dry|run: the office phone's full Hebrew contact names → the leads saved under a first name / in English (the same
     // person only — lib/wa-intel.js bookNameFix). Counts only: the lead-tick workflow's log is public.
-    if (req.query?.connections === '1') { await loadMetaToken(true); const f = await connectionFacts().catch(e => ({ error: e.message })); const plan = f.error ? { items: [] } : Conn.connectionPlan(f); let legacy = null; try { const d = (await graphGet(`/debug_token?input_token=${encodeURIComponent(LEGACY_META_TOKEN)}`, META_PAGE_ACCESS_TOKEN)).data || {}; legacy = { valid: d.is_valid !== false && !d.error, same: process.env.META_SYSTEM_USER_TOKEN === LEGACY_META_TOKEN } } catch (e) { legacy = { valid: false, error: cleanGraphErr(e).slice(0, 80) } }
-      return res.status(200).json({ ok: true, connections: { legacy, error: f.error, source: f.meta?.source, scopes: f.meta?.scopes, counts: plan.counts, items: plan.items.map(i => (i.group === 'pages' ? { id: 'page', level: i.level, ig: !!i.ig, problem: i.ok ? '' : i.summary } : { id: i.id, level: i.level, summary: i.summary })) } }) }
+    if (req.query?.connections === '1') { await loadMetaToken(true); const f = await connectionFacts().catch(e => ({ error: e.message })); const plan = f.error ? { items: [] } : Conn.connectionPlan(f); return res.status(200).json({ ok: true, connections: { error: f.error, source: f.meta?.source, scopes: f.meta?.scopes, counts: plan.counts, items: plan.items.map(i => (i.group === 'pages' ? { id: 'page', level: i.level, ig: !!i.ig, problem: i.ok ? '' : i.summary } : { id: i.id, level: i.level, summary: i.summary })) } }) }
     if (/^[a-f0-9]{64}$/i.test(String(req.query?.namecheck || '')) && SUPABASE_URL && SUPABASE_KEY) return res.status(200).json({ ok: true, namecheck: await WaIntel.nameCheck(sb(), req.query.namecheck, { make: req.query.make === '1', first: req.query.first || '' }).catch(e => ({ error: e.message })) })
     if (req.query?.booknames === 'dry' || req.query?.booknames === 'run') {
       if (!SUPABASE_URL || !SUPABASE_KEY) return res.status(503).json({ error: 'Supabase לא מוגדר' })
