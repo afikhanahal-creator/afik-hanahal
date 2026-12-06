@@ -13,7 +13,7 @@ on:
         description: 'After an outage: bring the messages of the last N minutes (≤ 1440) into the history first'
         default: ''
       leadcheck:
-        description: 'Only this: check = every new lead in Hebrew and in WhatsApp + every WhatsApp number in the system (counts) · run / all = write the names now'
+        description: 'Only this: check = every new lead in Hebrew and in WhatsApp + every WhatsApp number in the system (counts) · run / all = write the names now · wa = read every WhatsApp number of the last 14 days'
         default: ''
       agenttest:
         description: 'Only this: 1 = the publishing agent end to end in TEST mode (nothing public); j… = carry that agent job on and show it'
@@ -50,7 +50,7 @@ jobs:
           KEY="${AUTOMATION_KEY}"
           if [ -z "$KEY" ]; then echo "::warning::AUTOMATION_KEY is not set in the repository secrets. The tick works without it only until ADMIN_PASSWORD is set in Vercel."; fi
           echo "::add-mask::${KEY}"
-          CODE=$(curl -sS --max-time 120 -o out.json -w '%{http_code}' "https://www.afikhanahal.co.il/api/meta/auto-tick?key=${KEY}&catchup=${CATCHUP}&booknames=${BOOKNAMES}&namecheck=${NAMECHECK}&make=${MAKE}&first=${FIRST}&connections=${CONNECTIONS}$( [[ "${LEADCHECK}" == check ]] && echo '&leadcheck=1' )$( [[ "${LEADCHECK}" == run ]] && echo '&contactsync=run' )$( [[ "${LEADCHECK}" == all ]] && echo '&contactsync=run&all=1' )&$( [[ "${AGENTTEST}" == j* ]] && echo agentjob || echo agenttest )=${AGENTTEST}" || echo 000)
+          CODE=$(curl -sS --max-time 120 -o out.json -w '%{http_code}' "https://www.afikhanahal.co.il/api/meta/auto-tick?key=${KEY}&catchup=${CATCHUP}&booknames=${BOOKNAMES}&namecheck=${NAMECHECK}&make=${MAKE}&first=${FIRST}&connections=${CONNECTIONS}$( [[ "${LEADCHECK}" == check ]] && echo '&leadcheck=1' )$( [[ "${LEADCHECK}" == run ]] && echo '&contactsync=run' )$( [[ "${LEADCHECK}" == all ]] && echo '&contactsync=run&all=1' )$( [[ "${LEADCHECK}" == wa ]] && echo '&waintel=14' )&$( [[ "${AGENTTEST}" == j* ]] && echo agentjob || echo agenttest )=${AGENTTEST}" || echo 000)
           # The repository is public: print counts only, never lead details
           echo "HTTP ${CODE}"
           jq -c '{ok, sent, errors, queued, metaNew: .meta.new, metaSynced: .meta.synced, metaError: (.meta.error // null), catchup, booknames, namecheck, connections, agenttest, leadcheck}' out.json 2>/dev/null || true
