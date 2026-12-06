@@ -21,6 +21,7 @@ const SellerSubmissionsTab = lazy(() => import('./SellerSubmissionsTab.jsx'))
 const BookingAdminTab = lazy(() => import('./BookingAdminTab.jsx'))
 const MediaLibraryTab = lazy(() => import('./MediaLibraryTab.jsx'))
 const AssetLibraryTab = lazy(() => import('./AssetLibraryTab.jsx'))
+const PropertyTrash = lazy(() => import('./PropertyTrash.jsx'))
 const SeoTab = lazy(() => import('./SeoTab.jsx'))
 import SmartVoiceInput, { VoiceHost } from './SmartVoiceInput.jsx'
 const VideoStudioTab = lazy(() => import('./VideoStudioTab.jsx'))
@@ -2496,7 +2497,8 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
   // ── Individual property delete — DELETE /api/properties/:id ───────────────
   const deleteProp = async (id) => {
     const base = API_BASE || ''
-    const mirrored = mirrorDelete(id, adminToken())   // the properties table (what the site shows) — Render or not
+    const copy = properties.find(x => String(x.id) === String(id)) || null
+    const mirrored = mirrorDelete(id, adminToken(), copy)   // the properties table (what the site shows) — Render or not; the copy goes to the trash
     try {
       await fetch(`${base}/api/properties/${id}`, {
         method:  'DELETE',
@@ -2610,10 +2612,30 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
   const editProp = p => { if (onEditInWizard) { if (!standalone) onClose?.(); onEditInWizard(p) } else startEdit(p) }
   const [propView, setPropView] = useState(() => { try { return sessionStorage.getItem('afik_props_mode') || 'gallery' } catch { return 'gallery' } })
   const [quickOpen, setQuickOpen] = useState(false)
+  // deleted properties go to the trash (lib/property-trash.js) — "בטל" right after, or "נכסים שנמחקו" for 180 days
+  const [trashOpen, setTrashOpen] = useState(false)
+  const [undoDelProps, setUndoDelProps] = useState(null)   // { ids, at }
+  const undoDelTimer = useRef(null)
+  const offerUndoDel = ids => { setUndoDelProps({ ids: ids.map(String), at: Date.now() }); clearTimeout(undoDelTimer.current); undoDelTimer.current = setTimeout(() => setUndoDelProps(null), 15000) }
+  const onPropRestored = p => {
+    if (!p || p.id == null) return
+    const { restoredAt, ...clean } = p
+    setProperties(prev => prev.some(x => String(x.id) === String(clean.id)) ? prev : [...prev, clean])
+    savePropSilent(clean)   // Render follows too (the table already has it)
+  }
+  const undoPropDelete = async () => {
+    const ids = undoDelProps?.ids || []
+    setUndoDelProps(null)
+    const { restoreProperty } = await import('./PropertyTrash.jsx')
+    let back = 0
+    for (const id of ids) { try { onPropRestored(await restoreProperty(id)); back++ } catch {} }
+    flashNote(back ? `✓ ${back} נכסים הוחזרו` : 'השחזור נכשל — נסו מ"נכסים שנמחקו"')
+  }
   const del = id => {
-    if (!window.confirm('למחוק נכס זה?')) return
+    if (!window.confirm('למחוק נכס זה? אפשר יהיה לשחזר אותו מ"נכסים שנמחקו".')) return
     setProperties(prev => prev.filter(x => x.id !== id))
     deleteProp(id)
+    offerUndoDel([id])
   }
 
   const dup = id => {
@@ -2674,11 +2696,11 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
     flashNote(`✓ ${updated.length} נכסים עודכנו`)
   }
   const bulkDelete = ids => {
-    if (!ids.length || !window.confirm(`למחוק ${ids.length} נכסים לצמיתות?`)) return
+    if (!ids.length || !window.confirm(`למחוק ${ids.length} נכסים? אפשר יהיה לשחזר אותם מ"נכסים שנמחקו".`)) return
     const set = new Set(ids.map(String))
     setProperties(prev => prev.filter(p => !set.has(String(p.id))))
     ids.forEach(id => deleteProp(id))
-    flashNote(`✓ ${ids.length} נכסים נמחקו`)
+    offerUndoDel(ids)
   }
   const refreshOneFromServer = async p => {
     try {
@@ -3329,7 +3351,17 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
               onQuickNew={() => { setEditId(null); setQuickOpen(true) }}
               onSyncAll={() => { if (!window.confirm('לסנכרן את כל הנכסים לשרת עכשיו?')) return; syncProps(properties) }}
               onRefresh={() => { fetchAdminProperties().then(data => { if (Array.isArray(data) && data.length > 0) setProperties(data) }).catch(() => {}) }}
-              onBackup={exportProps}/>
+              onBackup={exportProps} onTrash={() => setTrashOpen(true)}/>
+            {trashOpen && <Suspense fallback={null}><PropertyTrash open onClose={() => setTrashOpen(false)} onRestored={p => { onPropRestored(p); flashNote(`✓ "${p.title || 'הנכס'}" הוחזר`) }} existingIds={new Set(properties.map(p => String(p.id)))}/></Suspense>}
+            {undoDelProps && (
+              <div role="status" style={{ position:'fixed', insetInline:0, bottom:'calc(76px + env(safe-area-inset-bottom))', zIndex:2400, display:'flex', justifyContent:'center', pointerEvents:'none', padding:'0 12px' }}>
+                <div style={{ pointerEvents:'auto', display:'flex', alignItems:'center', gap:14, background:'#1B1D2A', color:'#F3F0E8', borderRadius:12, padding:'10px 12px 10px 16px', boxShadow:'0 12px 32px rgba(0,0,0,.3)', fontSize:14 }}>
+                  <span>{undoDelProps.ids.length === 1 ? 'הנכס נמחק' : `נמחקו ${undoDelProps.ids.length} נכסים`}</span>
+                  <button onClick={undoPropDelete} style={{ minHeight:34, padding:'0 14px', borderRadius:9, border:'1px solid rgba(255,255,255,.3)', background:'transparent', color:'#fff', fontWeight:600, fontFamily:'inherit', cursor:'pointer' }}>בטל</button>
+                  <button onClick={() => { setUndoDelProps(null); setTrashOpen(true) }} style={{ minHeight:34, padding:'0 6px', border:0, background:'transparent', color:'#C9CEF2', fontFamily:'inherit', cursor:'pointer', textDecoration:'underline' }}>נכסים שנמחקו</button>
+                </div>
+              </div>
+            )}
 
             <QuickFormDrawer open={quickOpen || editId !== null} title={editId !== null ? `עריכה מהירה · ${form.title || 'נכס'}` : 'נכס חדש · טופס מהיר'}
               onClose={() => { setQuickOpen(false); if (editId !== null) { setEditId(null); setForm(EMPTY_PROP); try { localStorage.removeItem(ADMIN_DRAFT_KEY) } catch {} } }}

@@ -13,9 +13,12 @@ const clean = s => String(s ?? '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').r
 export const safeName = (s, fallback = 'file') => clean(s).slice(0, 120) || fallback
 
 /** the files of one asset as ZIP / folder entries: [{ path, url, size }] — `kinds` from KIND_GROUPS */
-export function entriesForAsset(asset, { kinds = KIND_GROUPS.all, root = true } = {}) {
+const CAT_ZIP = { interior: 'Interior', exterior: 'Exterior', render: 'Renderings', plan: 'Plans', view: 'Views' }
+export function entriesForAsset(asset, { kinds = KIND_GROUPS.all, root = true, pick = null } = {}) {
   const base = root ? `${safeName(asset.folderName || asset.title, 'property')}/` : ''
-  return (asset.files || []).filter(f => f.url && kinds.includes(f.kind)).map(f => ({ path: `${base}${ZIP_SUB[f.kind] || 'Other'}/${safeName(f.name)}`, url: f.url, size: f.size || 0 }))
+  // a photo with a category goes in its own folder ("Images/Interior", lib/asset-sync.js PHOTO_CATS)
+  const sub = f => (ZIP_SUB[f.kind] || 'Other') + (f.kind === 'image' && CAT_ZIP[f.cat] ? `/${CAT_ZIP[f.cat]}` : '')
+  return (asset.files || []).filter(f => f.url && kinds.includes(f.kind) && (!pick || pick(f))).map(f => ({ path: `${base}${sub(f)}/${safeName(f.name)}`, url: f.url, size: f.size || 0 }))
 }
 /** no two entries with the same path ("a.jpg", "a (2).jpg") */
 export function uniquePaths(entries) {

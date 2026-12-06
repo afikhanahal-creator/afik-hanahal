@@ -1800,6 +1800,27 @@ from Drive by itself (the files are there, by hand). QA: the scratchpad's `asset
 screen, a real ZIP downloaded and tested, the drawer, the history, the bulk bar, the sync calls). In this sandbox a non-ASCII download
 name reads "download" unless Chromium runs with `LANG=C.UTF-8` — a real browser keeps the Hebrew name.
 
+**Photo categories (2026-12-06):** every photo can be פנים · חוץ · הדמיות · תוכניות · נוף ואוויר · כללי (`PHOTO_CATS` in
+`lib/asset-sync.js`, tested) — `app_settings.asset_tags` `{ assetKey: { fileKey: cat } }`, set in the asset drawer per photo, for all
+the photos shown, or by **"מיון אוטומטי"** (`POST /api/meta/assets-classify { key, all }` → `classifyAsset()` in `lib/asset-server.js`:
+Claude `claude-opus-5-5`, effort low, looks at a 512 px copy of each photo through wsrv, ≤ 40 a call, only the photos without a category
+unless `all`); `POST assets-tags { key, tags: { fileKey: cat | null } }` saves by hand. In Drive a photo with a category goes to its own
+sub-folder (`02 – Interior` · `03 – Exterior` · `04 – Renderings` · `07 – Plans`; none / כללי = `01 – Property Images`), and a photo
+already copied is **moved** when its category changes (`Drive.move` — addParents / removeParents; never copied twice, never deleted;
+the copy's `sub` is kept in `asset_sync`). The drawer's chips filter by category (with "בלי קטגוריה"), and a ZIP puts each category in
+`Images/Interior` etc. (`entriesForAsset` takes `pick`).
+
+### Deleted properties — the trash (2026-12-06)
+
+Every property delete (the gallery's ⋯ / the bulk bar → `mirrorDelete(id, token, property)` → `POST /api/properties?remove=<id>`)
+first copies the whole property — the stored row, else the admin's copy sent with it — into `app_settings.property_trash`
+(`lib/property-trash.js`, tested: 180 days, ≤ 80, the newest copy of each id); a failed copy never blocks the delete. Right after a
+delete a bar says "הנכס נמחק · **בטל** · נכסים שנמחקו" (15 s); the properties page's "עוד ▾" → **"נכסים שנמחקו (שחזור)"**
+(`src/PropertyTrash.jsx`: photo, title, place, price, photos, was it live, when deleted, days left) restores one in a click:
+`GET /api/properties?trash=1` · `POST /api/properties?restore=<id>` writes it back into the `properties` table (published as it was),
+leaves the trash, and the admin saves it again everywhere (`onPropRestored` → `savePropSilent`: Render and the site). Photos are never
+deleted with a property, so a restored property has them all. QA: the scratchpad's `trash/qa.cjs` (desktop + iPhone).
+
 ### Contact export (leads board → "ייצוא לאקסל")
 
 `src/ExportDialog.jsx` + `lib/contacts-export.js` (tested) + `lib/xlsx-writer.js` (a dependency-free .xlsx writer: stored zip,

@@ -37,10 +37,11 @@ export async function mirrorProperties(list, token) {
     return await r.json().catch(() => null)
   } catch { return null }
 }
-export async function mirrorDelete(id, token) {
+// the admin's copy goes with it, so the server can keep it in the trash even if the table never had it (lib/property-trash.js)
+export async function mirrorDelete(id, token, property = null) {
   if (!token || id == null) return null
   try {
-    const r = await fetch(`/api/properties?remove=${encodeURIComponent(id)}`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15000) })
+    const r = await fetch(`/api/properties?remove=${encodeURIComponent(id)}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(property ? { property } : {}), signal: AbortSignal.timeout(15000) })
     return await r.json().catch(() => null)
   } catch { return null }
 }

@@ -8,6 +8,7 @@ import { createFeed } from '../lib/property-feed.js'
 import { propertiesChanged } from '../lib/site-rebuild.js'
 import { slimInlinePhotos, slimList } from '../lib/slim-photos.js'
 import { shrinkStoragePhotos, recacheStorage } from '../lib/shrink-photos.js'
+import { createTrash, trashFind, trashRemove, trashView } from '../lib/property-trash.js'
 const RENDER = process.env.RENDER_URL || 'https://afik-hanahal-server.onrender.com'
 const SUPA_KEY = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || ''
 
@@ -213,11 +214,44 @@ async function serveRemove(req, res) {
   const key = (req.headers.authorization || '').replace(/^Bearer\s+/i, '') || String(req.query.key || '')
   if (!adminKeyOk(key)) return res.status(401).json({ error: 'unauthorized' })
   try {
+    // the whole property goes to the trash first (lib/property-trash.js): the stored row, else the admin's copy sent with
+    // the request — a failed copy never blocks the delete, but it is reported
+    let body = req.body
+    if (typeof body === 'string') { try { body = JSON.parse(body) } catch { body = null } }
+    let kept = false
+    try {
+      const stored = await feed.store.one(req.query.remove).catch(() => null)
+      const prop = stored || (body && body.property && String(body.property.id) === String(req.query.remove) ? body.property : null)
+      if (prop) { await trash.add(prop, { by: 'admin' }); kept = true }
+    } catch (e) { console.warn('[properties] trash:', e.message) }
     const r = await feed.store.remove(req.query.remove)
     feed.invalidate()
     const refreshed = await feed.getList().then(x => ({ source: x.source, count: x.list.length }), e => ({ error: e.message }))
-    return res.status(200).json({ ok: true, ...r, list: refreshed })
+    return res.status(200).json({ ok: true, ...r, trash: kept, list: refreshed })
   } catch (e) { return res.status(/positive integer/.test(e.message) ? 400 : 502).json({ ok: false, error: e.message }) }
+}
+
+const trash = createTrash({ supaUrl: SUPA_URL, supaKey: SUPA_KEY })
+// ── GET /api/properties?trash=1 (admin) → { items } the deleted properties (newest first, 180 days)
+// ── POST /api/properties?restore=<id> (admin) → the property back in the properties table, out of the trash
+async function serveTrash(req, res) {
+  res.setHeader('Cache-Control', 'no-store')
+  const key = (req.headers.authorization || '').replace(/^Bearer\s+/i, '') || String(req.query.key || '')
+  if (!adminKeyOk(key)) return res.status(401).json({ error: 'unauthorized' })
+  try {
+    if (req.query.restore !== undefined) {
+      if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
+      const list = await trash.read()
+      const hit = trashFind(list, req.query.restore)
+      if (!hit) return res.status(404).json({ ok: false, error: 'not in the trash' })
+      const property = { ...hit.property, restoredAt: new Date().toISOString() }
+      await feed.store.upsert(property)
+      await trash.put(trashRemove(list, req.query.restore))
+      feed.invalidate()
+      return res.status(200).json({ ok: true, property })
+    }
+    return sendJson(req, res, { items: trashView(await trash.read()) })
+  } catch (e) { return res.status(502).json({ ok: false, error: e.message }) }
 }
 
 // ── /api/properties?one=<id> → a single published property (the page a share link opens) ─────────
@@ -250,6 +284,7 @@ export default async function handler(req, res) {
   if (req.query && req.query.recache !== undefined) return serveRecache(req, res)
   if (req.query && req.query.upsert !== undefined) return serveUpsert(req, res)
   if (req.query && req.query.remove !== undefined) return serveRemove(req, res)
+  if (req.query && (req.query.trash !== undefined || req.query.restore !== undefined)) return serveTrash(req, res)
   res.setHeader('Access-Control-Allow-Origin', '*')
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS')
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization')
