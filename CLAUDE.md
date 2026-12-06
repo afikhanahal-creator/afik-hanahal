@@ -90,7 +90,26 @@ separate from leads:
 one folder per property `<sid>/<kind>/…`) and `property-media` (public: photos copied at publish time).
 Env vars are listed in `.env.example` (`SUPABASE_URL`, `SUPABASE_SERVICE_KEY` are required).
 
-**Pipeline:** draft → new → review → approved → published → inactive / sold. A new submission notifies
+**Pipeline:** draft → new → review → approved → published → inactive / sold.
+**Review → approve → publish (2026-12-06 — the office: "make it clear to the whole team that they are approving and publishing the
+property, and that everything shown is approved by them and will be published"):** `src/IntakePublish.jsx`. The property card shows
+where it stands (`FlowSteps`: התקבל מהמוכר → בדיקת הפרטים → אישור הצוות → באוויר באתר) and one next step in words (`NextStep`: "נכס
+חדש מחכה לבדיקה … שום דבר לא עולה לאתר לפני האישור שלכם" / "הנכס מאושר, ועוד לא באתר" / "הנכס באוויר באתר" / "יש שינויים שעוד לא
+באתר" / sold-inactive); the old status dropdown is a small "שינוי סטטוס ידני" row (for sold / inactive) and the header's publish buttons
+are gone. **Nothing is published without the window "בדיקה ואישור לפרסום באתר"** (`PublishReview`): on one side the property exactly as
+the site will show it (`buildSiteProperty` from `lib/intake-property.js` — the same function the server publishes with, so the
+preview is what goes live), on the other five sections, each with "בדקתי" — 1 title & price (+ the price per m² and its basis), 2
+location & areas (show the exact address or not, built area, balcony, rooms), 3 the description (editable), 4 the photos (all of
+them go up), 5 the contact shown (the office or the seller) — the problems found (`publishChecks()`: stop = no city / title / a
+draft; warn = no or few photos, no price, short description, owner not verified, the seller's "don't publish" note), "לא יתפרסם באתר
+בשום מקרה" (`NEVER_PUBLISHED`: internal prices, notes, legal details, documents) and a final "בדקתי את כל הפרטים … אני מאשר/ת לפרסם
+אותם באתר הציבורי". The publish button opens only when all five are ticked, the final box is ticked and nothing stops it; "אישור בלבד,
+לפרסם אחר כך" saves the review without going live. Approving = the edits saved as overrides + status `approved` (PATCH), then
+`action=publish {confirmed:true}` (the history note says "אושר אחרי בדיקת כל הפרטים"); the window ends with "הנכס פורסם באתר" and a
+link to `/p/<id>`. The list says where each property stands (ממתין לבדיקה · בבדיקה · מאושר · עוד לא באתר · באוויר באתר), its chips
+are לבדיקה · מוכנים לפרסום · באתר · הכל · ממתין לאימות · נמכר / לא פעיל, and it opens on "לבדיקה" when something waits. QA: the
+scratchpad's `intake/qa.cjs` (`PHONE=1`; the flow, focus while typing, the publish gate, the calls).
+ A new submission notifies
 the office (WhatsApp + email) and shows up in the admin panel like a new lead (sidebar badge, toast,
 chime). "פרסם באתר" pushes the property into the existing property generator (`PUT /api/properties/:id`
 on the Render backend); rentals land in the `rentals` category, sales in `apartments` / `land` /
