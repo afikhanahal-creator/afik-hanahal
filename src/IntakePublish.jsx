@@ -11,13 +11,31 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Modal, T } from './automationsUI.jsx'
 import { BIcon } from './brandIcons.jsx'
-import { buildSiteProperty, publishChecks, canPublishNow, NEVER_PUBLISHED } from '../lib/intake-property.js'
+import { buildSiteProperty, publishChecks, canPublishNow, NEVER_PUBLISHED, pricePublish } from '../lib/intake-property.js'
 import { pricePerSqm, sqmBasisText } from '../lib/price-sqm.js'
 
 const fmtILS = n => (Number(n) > 0 ? `₪${Number(n).toLocaleString('he-IL')}` : '')
 const digits = v => String(v ?? '').replace(/[^\d]/g, '')
 
 export const IP_CSS = `
+.ip-pp{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 10px;white-space:nowrap;border:1px solid}
+.ip-pp.green{color:#2F8A5F;background:rgba(47,138,95,.1);border-color:rgba(47,138,95,.4)}
+.ip-pp.red{color:#B4453F;background:rgba(180,69,63,.09);border-color:rgba(180,69,63,.4)}
+.ip-pp.amber{color:#8A6114;background:rgba(192,138,46,.12);border-color:rgba(192,138,46,.45)}
+.ip-pp.mute{color:var(--au-text3);background:rgba(var(--ov),.05);border-color:rgba(var(--ink),.14)}
+html[data-admin-theme=dark] .ip-pp.amber{color:#E2B864}
+.ip-ppbox{display:flex;gap:12px;align-items:flex-start;border-radius:12px;padding:12px 14px;border:2px solid;margin:2px 0 12px}
+.ip-ppbox.green{border-color:rgba(47,138,95,.55);background:rgba(47,138,95,.07)}
+.ip-ppbox.red{border-color:rgba(180,69,63,.55);background:rgba(180,69,63,.06)}
+.ip-ppbox.amber{border-color:rgba(192,138,46,.6);background:rgba(192,138,46,.08)}
+.ip-ppbox.mute{border-color:rgba(var(--ink),.16);background:rgba(var(--ov),.04)}
+.ip-ppbox small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--au-text3)}
+.ip-ppbox b{display:block;font-size:15.5px;color:var(--au-text);margin-top:1px}
+.ip-ppbox p{margin:3px 0 0;font-size:12.5px;color:var(--au-text2);line-height:1.5}
+.ip-seg{display:inline-flex;border:1px solid rgba(var(--ink),.18);border-radius:10px;overflow:hidden;margin-top:8px}
+.ip-seg button{border:0;background:transparent;color:var(--au-text2);font:inherit;font-size:13px;font-weight:700;padding:8px 14px;cursor:pointer;min-height:0}
+.ip-seg button+button{border-inline-start:1px solid rgba(var(--ink),.18)}
+.ip-seg button[aria-pressed="true"]{background:var(--au-brand);color:#fff}
 .ip-flow{display:flex;align-items:stretch;gap:0;margin:16px 0 0;counter-reset:ip}
 .ip-step{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:10px 12px;position:relative;font-size:12.5px;color:var(--au-text3);border-top:3px solid rgba(var(--ink),.1)}
 .ip-step b{font-weight:700;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -230,6 +248,29 @@ function Sec({ id, title, ok, onTick, children }) {
   )
 }
 
+// The seller's "publish with the price or without it?" — a badge for lists, a box for cards (lib/intake-property.js pricePublish)
+export function PriceBadge({ pp, rental }) {
+  if (!pp) return null
+  const words = { show: rental ? 'שכירות: לפרסם' : 'מחיר: לפרסם', hide: 'בלי מחיר', advise: 'מחיר: מבקש המלצה', '': 'מחיר: לא נשאל' }[pp.v]
+  return <span className={`ip-pp ${pp.tone}`} title={pp.he}><BIcon name={pp.v === 'hide' ? 'eyeOff' : pp.v === 'show' ? 'eye' : 'question'} size={12}/>{words}</span>
+}
+export function PriceBox({ answers, overrides, rental, children }) {
+  const pp = pricePublish(answers || {}, overrides || {})
+  const title = { show: rental ? 'המוכר ביקש לפרסם עם דמי השכירות' : 'המוכר ביקש לפרסם עם המחיר', hide: rental ? 'המוכר ביקש לפרסם בלי דמי השכירות' : 'המוכר ביקש לפרסם בלי מחיר', advise: 'המוכר עוד לא החליט ומבקש המלצה שלנו', '': 'המוכר לא נשאל (טופס ישן)' }[pp.v]
+  const now = pp.show ? `באתר וברשתות יופיע ${rental ? 'שכר הדירה' : 'המחיר'}` : 'באתר וברשתות יופיע "מחיר בפנייה"'
+  return (
+    <div className={`ip-ppbox ${pp.tone}`}>
+      <BIcon name={pp.v === 'hide' ? 'eyeOff' : pp.v === 'show' ? 'eye' : 'question'} size={20}/>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <small>פרסום המחיר</small>
+        <b>{title}</b>
+        <p>{now}{pp.decided ? ' · לפי ההחלטה שלכם' : ''}{pp.v === '' ? ' · כדאי לשאול את המוכר' : ''}</p>
+        {children}
+      </div>
+    </div>
+  )
+}
+
 export function PublishReview({ open, onClose, detail, ov, onSubmit }) {
   const [draft, setDraft] = useState({})
   const [ok, setOk] = useState({})
@@ -242,7 +283,7 @@ export function PublishReview({ open, onClose, detail, ov, onSubmit }) {
   const photos = useMemo(() => (detail?.files || []).filter(f => f.kind === 'photos' && f.url).map(f => f.url), [detail])
   const a = detail?.answers || {}
   const prop = useMemo(() => detail ? buildSiteProperty({ ...detail, overrides: draft }, { images: photos, videos: [] }) : null, [detail, draft, photos])
-  const checks = useMemo(() => (detail && prop ? publishChecks(detail, prop) : []), [detail, prop])
+  const checks = useMemo(() => (detail && prop ? publishChecks({ ...detail, overrides: draft }, prop) : []), [detail, prop, draft])
   if (!detail || !prop) return null
   const set = (k, v) => setDraft(d => { const n = { ...d }; if (v === '' || v === undefined) delete n[k]; else n[k] = v; return n })
   const tick = k => setOk(o => ({ ...o, [k]: !o[k] }))
@@ -292,9 +333,15 @@ export function PublishReview({ open, onClose, detail, ov, onSubmit }) {
               <div className="ip-col-h"><BIcon name="checkCircle" size={13}/>מה צריך לבדוק</div>
               {checks.length > 0 && <div style={{ marginBottom: 10 }}>{checks.map(c => <div key={c.id} className={`ip-issue ${c.level}`}><BIcon name={c.level === 'stop' ? 'xCircle' : 'alert'} size={15}/><span>{c.he}</span></div>)}</div>}
               <Sec id="head" ok={ok.head} onTick={tick} title="1. כותרת ומחיר">
+                <PriceBox answers={a} overrides={draft} rental={detail.purpose === 'rental'}>
+                  <div className="ip-seg" role="group" aria-label="פרסום המחיר באתר וברשתות">
+                    <button type="button" aria-pressed={(pricePublish(a, draft).decided || pricePublish(a, draft).v !== 'advise') && pricePublish(a, draft).show} onClick={() => set('showPrice', true)}>עם מחיר</button>
+                    <button type="button" aria-pressed={(pricePublish(a, draft).decided || pricePublish(a, draft).v !== 'advise') && !pricePublish(a, draft).show} onClick={() => set('showPrice', false)}>בלי מחיר ("מחיר בפנייה")</button>
+                  </div>
+                </PriceBox>
                 <div className="ip-grid">
                   <div className="ip-f" style={{ gridColumn: '1 / -1' }}><label htmlFor="ip-title">כותרת באתר</label><input id="ip-title" value={draft.title ?? ''} placeholder={buildSiteProperty({ ...detail, overrides: { ...draft, title: '' } }, { images: [], videos: [] }).title} onChange={e => set('title', e.target.value)}/><small>ריק = הכותרת שמוצגת למטה בתצוגה</small></div>
-                  <div className="ip-f"><label htmlFor="ip-price">{detail.purpose === 'rental' ? 'שכירות חודשית (₪)' : 'מחיר באתר (₪)'}</label><input id="ip-price" inputMode="numeric" dir="ltr" style={{ textAlign: 'right' }} value={draft.price ?? ''} placeholder={digits(a.d_ask)} onChange={e => set('price', digits(e.target.value))}/><small>המוכר ביקש {fmtILS(a.d_ask) || '—'}</small></div>
+                  <div className="ip-f"><label htmlFor="ip-price">{detail.purpose === 'rental' ? 'שכירות חודשית (₪)' : 'מחיר באתר (₪)'}</label><input id="ip-price" inputMode="numeric" dir="ltr" style={{ textAlign: 'right' }} value={draft.price ?? ''} placeholder={digits(a.d_ask)} disabled={!pricePublish(a, draft).show} onChange={e => set('price', digits(e.target.value))}/><small>{pricePublish(a, draft).show ? <>המוכר ביקש {fmtILS(a.d_ask) || '—'}</> : <>לא יוצג. נשאר אצלנו: {fmtILS(a.d_ask) || '—'}</>}</small></div>
                   <div className="ip-f"><label>מחיר למ״ר באתר</label><div className="ip-ro" style={{ marginTop: 0 }}><b>{pricePerSqm(prop, { anyCategory: true }).value ? `₪${pricePerSqm(prop, { anyCategory: true }).value.toLocaleString('he-IL')}` : '—'}</b><br/><span style={{ fontSize: 12 }}>{sqmBasisText(prop)}</span></div></div>
                 </div>
               </Sec>

@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom'
 import { FaFacebook, FaInstagram, FaWhatsapp, FaGoogle } from 'react-icons/fa'
 import { adminToken } from './adminAuth.js'
 import { BIcon } from './brandIcons.jsx'
-import { PLATFORMS, STATUS, OFFICE, fullText, yad2Fields, marketplaceFields, overview as countOverview, suggestPhotos, FB_STYLE_HE, WA_KIND_HE, STYLE_OPTIONS, AUDIENCE_OPTIONS } from '../lib/marketing.js'
+import { PLATFORMS, STATUS, OFFICE, fullText, yad2Fields, marketplaceFields, overview as countOverview, suggestPhotos, FB_STYLE_HE, WA_KIND_HE, STYLE_OPTIONS, AUDIENCE_OPTIONS, ANGLES, angleOf, angleText, angleToContent } from '../lib/marketing.js'
 import { downloadZip, safeName } from './lib/mediaDownload.js'
 import { fileKey } from '../lib/asset-sync.js'
 
@@ -227,6 +227,15 @@ function Platform({ pl, st, acc, busy, say, onGenerate, onDoc, onRecord, onApply
     if (url === null) return
     try { const r = await api('mkt-mark', { method: 'POST', body: JSON.stringify({ id: p.id, platform: pl.id, url, text }) }); onRecord(r.entry); onDoc({ ...doc, content, status: 'published', publishedAt: r.entry.at, liveUrl: url }); say('סומן כפורסם') } catch (e) { say(e.message) }
   }
+  const useAngle = async a => {
+    const next = angleToContent(pl.id, a, content || {})
+    setContent(next)
+    if (pl.id === 'fb_page') setVariant(0)
+    if (pl.id === 'instagram') setVariant('feed')
+    if (pl.id === 'whatsapp') setVariant('new')
+    try { const r = await api('mkt-save', { method: 'POST', body: JSON.stringify({ id: p.id, platform: pl.id, patch: { content: next, ...(pl.id === 'fb_page' ? { variant: 0 } : {}) } }) }); onDoc(r.doc); say(`"${a.label}" הוא עכשיו הטקסט הראשי (הקודם נשמר בגרסאות)`); window.scrollTo?.({ top: 0, behavior: 'smooth' }) }
+    catch (e) { say(`השמירה נכשלה: ${e.message}`) }
+  }
   const fields = pl.id === 'fb_page' ? fbFields(variant) : pl.id === 'instagram' ? (IG_FIELDS[variant] || []) : FIELDS[pl.id] || []
   const checks = doc.checks || {}
   const direct = acc?.canPublish?.[pl.id]
@@ -295,6 +304,7 @@ function Platform({ pl, st, acc, busy, say, onGenerate, onDoc, onRecord, onApply
             {pl.id === 'whatsapp' && <button className="mc-btn go" onClick={() => setPubOpen(true)}><BIcon name="send" size={14}/>שליחה</button>}
             {pl.id === 'site' && <SiteActions p={p} content={content} sheet={sheet} onApplySite={onApplySite} onPublishSite={onPublishSite} onHideSite={onHideSite} onRecord={onRecord} say={say}/>}
           </div>
+          <Angles pl={pl} p={p} doc={doc} ai={st.ai} link={link} say={say} onDoc={onDoc} onUse={useAngle}/>
           {doc.liveUrl && <div className="mc-sub" style={{ marginTop: 8 }}>הפרסום החי: <a href={doc.liveUrl} target="_blank" rel="noopener noreferrer">{doc.liveUrl}</a></div>}
         </>
       )}
@@ -305,6 +315,85 @@ function Platform({ pl, st, acc, busy, say, onGenerate, onDoc, onRecord, onApply
 }
 const photoCats = (tags, images) => { const out = {}; for (const u of images) { const c = tags?.[fileKey(u)]; if (c) out[u] = c } return out }
 
+// "עוד דרכים להציג את הנכס" — editorial angles (lib/marketing.js ANGLES): the same facts told from another side, each with an
+// editor's note on why it fits this property; copy one, make it the main text, ask for another wording, or remove it.
+function Angles({ pl, p, doc, ai, link, say, onDoc, onUse }) {
+  const items = doc.angles?.items || []
+  const [busy, setBusy] = useState('')
+  const [open, setOpen] = useState({})
+  const [editing, setEditing] = useState('')
+  const [draft, setDraft] = useState(null)
+  const left = ANGLES.filter(a => !items.some(x => x.angle === a.id))
+  const run = async (mode, angle = '') => {
+    setBusy(angle || mode)
+    try { const r = await api('mkt-angles', { method: 'POST', body: JSON.stringify({ id: p.id, platform: pl.id, mode, angle }) }); onDoc(r.doc); if (r.note) say(r.note) }
+    catch (e) { say(`הכתיבה נכשלה: ${e.message}`) } finally { setBusy('') }
+  }
+  const saveItems = async list => { try { const r = await api('mkt-save', { method: 'POST', body: JSON.stringify({ id: p.id, platform: pl.id, patch: { angles: list } }) }); onDoc(r.doc) } catch (e) { say(`השמירה נכשלה: ${e.message}`) } }
+  const copy = async a => say((await copyText(angleText(a, { link }))) ? `"${a.label}" הועתק` : 'ההעתקה נכשלה')
+  return (
+    <section className="mc-ang" aria-label="עוד דרכים להציג את הנכס">
+      <div className="mc-row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div>
+          <h3 className="mc-h" style={{ margin: '0 0 2px' }}>עוד דרכים להציג את הנכס</h3>
+          <div className="mc-sub">כל זווית היא החלטת עריכה: אותן עובדות, מצד אחר, עם הסבר למה היא מתאימה לנכס הזה. בוחרים, עורכים, מעתיקים — או הופכים לטקסט הראשי.</div>
+        </div>
+        {items.length > 0 && ai && (
+          <div className="mc-row">
+            {left.length > 0 && <button className="mc-btn" onClick={() => run('more')} disabled={!!busy}><BIcon name="plus" size={14}/>{busy === 'more' ? 'כותבים…' : `עוד ${left.length} זוויות`}</button>}
+            <button className="mc-btn" onClick={() => run('new')} disabled={!!busy}><BIcon name="refresh" size={14}/>{busy === 'new' ? 'כותבים…' : 'הכנה מחדש'}</button>
+          </div>
+        )}
+      </div>
+      {!items.length && (
+        <div className="mc-ang-empty">
+          <div className="mc-ang-list">{ANGLES.map(a => <span key={a.id} className="mc-ang-tag" title={a.hint}>{a.he}</span>)}</div>
+          {ai ? <button className="mc-btn pri" onClick={() => run('new')} disabled={!!busy}><BIcon name="spark" size={15}/>{busy ? 'העורך כותב… (עד דקה)' : `הכנת 5 זוויות ל${pl.short}`}</button>
+            : <div className="mc-sub">כתיבה אוטומטית צריכה את ANTHROPIC_API_KEY ב-Vercel.</div>}
+        </div>
+      )}
+      {items.length > 0 && (
+        <div className="mc-ang-grid">
+          {items.map(a => {
+            const t = angleText(a, { link }), long = t.length > 420, isOpen = open[a.angle]
+            const ed = editing === a.angle
+            return (
+              <article key={a.angle} className="mc-ang-card">
+                <div className="mc-row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                  <b className="mc-ang-t">{a.label}</b>
+                  <span className="mc-ang-tag">{angleOf(a.angle)?.he}</span>
+                  {a.audience && <span className="mc-ang-tag aud">{a.audience}</span>}
+                </div>
+                {a.why && <div className="mc-ang-why"><BIcon name="idea" size={13}/><span><b>הערת עורך:</b> {a.why}</span></div>}
+                {(a.checks?.numbers?.length > 0 || a.checks?.cliches?.length > 0) && <div className="mc-ang-warn">{a.checks.numbers?.length > 0 && <>מספרים שלא בפרטי הנכס: {a.checks.numbers.join(', ')}. </>}{a.checks.cliches?.length > 0 && <>לשקול להחליף: {a.checks.cliches.join(', ')}</>}</div>}
+                {ed ? (
+                  <div className="mc-ang-ed">
+                    <label>שורת פתיחה<input value={draft.hook} onChange={e => setDraft({ ...draft, hook: e.target.value })}/></label>
+                    <label>הטקסט<textarea rows={8} value={draft.body} onChange={e => setDraft({ ...draft, body: e.target.value })}/></label>
+                    <label>הנעה לפעולה<input value={draft.cta} onChange={e => setDraft({ ...draft, cta: e.target.value })}/></label>
+                    <div className="mc-row"><button className="mc-btn pri" onClick={() => { saveItems(items.map(x => (x.angle === a.angle ? { ...x, ...draft } : x))); setEditing('') }}>שמירה</button><button className="mc-btn" onClick={() => setEditing('')}>ביטול</button></div>
+                  </div>
+                ) : (
+                  <div className={`mc-ang-text${long && !isOpen ? ' clip' : ''}`} dir="auto">{t}</div>
+                )}
+                {!ed && long && <button className="mc-link" onClick={() => setOpen(o => ({ ...o, [a.angle]: !isOpen }))}>{isOpen ? 'פחות' : 'הצגת הכל'}</button>}
+                {!ed && (
+                  <div className="mc-ang-acts">
+                    <button className="mc-btn sm pri" onClick={() => onUse(a)}><BIcon name="checkCircle" size={13}/>לטקסט הראשי</button>
+                    <button className="mc-btn sm" onClick={() => copy(a)}><BIcon name="copy" size={13}/>העתקה</button>
+                    <button className="mc-btn sm" onClick={() => { setDraft({ hook: a.hook, body: a.body, cta: a.cta }); setEditing(a.angle) }}><BIcon name="pencil" size={13}/>עריכה</button>
+                    {ai && <button className="mc-btn sm" onClick={() => run('one', a.angle)} disabled={!!busy}><BIcon name="refresh" size={13}/>{busy === a.angle ? 'כותבים…' : 'ניסוח אחר'}</button>}
+                    <button className="mc-btn sm ghost" aria-label={`הסרת ${a.label}`} title="הסרה" onClick={() => saveItems(items.filter(x => x.angle !== a.angle))}><BIcon name="x" size={13}/></button>
+                  </div>
+                )}
+              </article>
+            )
+          })}
+        </div>
+      )}
+    </section>
+  )
+}
 function Seg({ value, onChange, options }) {
   if (!options.length) return null
   return <div className="mc-seg" role="tablist">{options.map(([v, l]) => <button key={v} role="tab" aria-selected={value === v} onClick={() => onChange(v)}>{l}</button>)}</div>
@@ -514,6 +603,26 @@ const CSS = `
 .mc-note a{color:var(--au-brand-text,#2A3383)}
 .mc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .mc-h{font-size:15.5px;font-weight:700;margin:6px 0 10px}
+.mc-ang{margin-top:22px;padding-top:18px;border-top:1px solid var(--au-line,rgba(46,40,32,.12))}
+.mc-ang-empty{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:12px;padding:16px;border:1px dashed var(--au-line2,rgba(46,40,32,.2));border-radius:14px}
+.mc-ang-list{display:flex;flex-wrap:wrap;gap:6px}
+.mc-ang-tag{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(var(--brand-rgb,47,58,143),.08);color:var(--au-brand-text,#2F3A8F);white-space:nowrap}
+.mc-ang-tag.aud{background:rgba(var(--ov,0,0,0),.05);color:var(--au-text2,#555)}
+.mc-ang-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px;margin-top:14px}
+.mc-ang-card{display:flex;flex-direction:column;gap:9px;border:1px solid var(--au-line,rgba(46,40,32,.14));border-radius:14px;padding:14px;background:var(--au-card,#fff);min-width:0}
+.mc-ang-t{font-size:15px}
+.mc-ang-why{display:flex;gap:7px;align-items:flex-start;font-size:12.8px;line-height:1.55;color:var(--au-text2,#555);background:rgba(var(--ov,0,0,0),.035);border-radius:9px;padding:8px 10px}
+.mc-ang-why svg{flex:none;margin-top:3px;color:var(--au-accent,#80613A)}
+.mc-ang-warn{font-size:12.3px;color:#8A6114;background:rgba(192,138,46,.09);border-radius:8px;padding:6px 9px}
+.mc-ang-text{white-space:pre-wrap;font-size:14px;line-height:1.65;color:var(--au-text,#1B1E33);overflow-wrap:anywhere}
+.mc-ang-text.clip{max-height:11.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.mc-ang-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.mc-btn.sm{min-height:32px;padding:0 10px;font-size:12.5px}
+.mc-btn.ghost{border-color:transparent}
+.mc-ang-ed{display:flex;flex-direction:column;gap:8px}
+.mc-ang-ed label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--au-text3,#777)}
+.mc-ang-ed input,.mc-ang-ed textarea{font:inherit;font-size:14px;font-weight:400;border:1px solid var(--au-line2,rgba(46,40,32,.2));border-radius:9px;padding:8px 10px;background:var(--au-bg,#fff);color:var(--au-text,#1B1E33);min-height:0}
+html[data-admin-theme=dark] .mc-ang-warn{color:#E2B864}
 .mc-btn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--au-line2,rgba(46,40,32,.17));background:transparent;color:var(--au-text,#1B1E33);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
 .mc-btn:hover{background:rgba(var(--ov,46,40,32),.05)}
 .mc-btn.pri{background:var(--au-brand,#2F3A8F);border-color:var(--au-brand,#2F3A8F);color:#fff}
