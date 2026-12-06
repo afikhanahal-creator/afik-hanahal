@@ -103,6 +103,14 @@ const AL_CSS = `
 .al-file .pv{aspect-ratio:4/3;background:rgba(var(--ink),.06);display:flex;align-items:center;justify-content:center;color:var(--au-text3)}
 .al-file .pv img{width:100%;height:100%;object-fit:cover}
 .al-file .nm{font-size:12px;padding:6px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.al-cats{display:flex;flex-direction:column;gap:8px;padding:10px 16px;border-bottom:1px solid rgba(var(--ink),.08)}
+.al-chips{display:flex;gap:6px;flex-wrap:wrap}
+.al-chips button{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(var(--ink),.14);background:transparent;color:var(--au-text2);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.al-chips button[aria-pressed="true"]{background:var(--au-brand);border-color:var(--au-brand);color:#fff}
+.al-cat-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.al-cat-sel,.al-cat-one{font:inherit;font-size:12.5px;border:1px solid rgba(var(--ink),.14);border-radius:8px;background:var(--au-s1);color:var(--au-text);min-height:32px;padding:0 8px}
+.al-cat-one{margin:6px 8px 0;min-height:28px;color:var(--au-text3)}
+.al-cat-one.on{color:var(--au-brand-text);border-color:rgba(var(--brand-rgb),.4);font-weight:600}
 .al-file .ft{display:flex;align-items:center;gap:4px;padding:4px 6px 6px}
 .al-log{flex:1;overflow:auto;padding:12px 16px;display:flex;flex-direction:column;gap:6px}
 .al-log div{font-size:12.5px;display:flex;gap:8px;align-items:baseline;border-bottom:1px solid rgba(var(--ink),.06);padding-bottom:6px}
@@ -145,13 +153,25 @@ function StatusChip({ s, connected }) {
   return <span className="al-st" style={{ color: st.c }}><BIcon name={st.ic} size={13}/>{st.l}{s.total ? ` · ${s.synced}/${s.total}` : ''}</span>
 }
 
-function AssetDrawer({ asset, connected, onClose, onRun, onSyncOne, syncing, log, toast }) {
+// photo categories (lib/asset-sync.js PHOTO_CATS — the same keys; the Drive sub-folders follow on the next backup)
+const CATS = [['interior', 'פנים'], ['exterior', 'חוץ'], ['render', 'הדמיות'], ['plan', 'תוכניות'], ['view', 'נוף ואוויר'], ['other', 'כללי']]
+const CAT_LABEL = Object.fromEntries(CATS)
+function AssetDrawer({ asset, connected, onClose, onRun, onSyncOne, syncing, log, toast, onTags, onClassify }) {
   const [tab, setTab] = useState('image')
+  const [cat, setCat] = useState('all')       // the photos filter: all · <cat> · none
+  const [sorting, setSorting] = useState(false)
   const [menu, setMenu] = useState(false)
   const menuBtn = useRef(null)
   useEffect(() => { const k = e => { if (e.key === 'Escape' && !menu) onClose() }; document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k) }, [onClose, menu])
   const tabs = [['image', 'תמונות', ['image']], ['video', 'סרטונים', ['video']], ['doc', 'מסמכים', ['doc', 'plan', 'other']], ['log', 'היסטוריה']]
-  const files = tab === 'log' ? [] : asset.files.filter(f => (tabs.find(t => t[0] === tab)[2]).includes(f.kind))
+  const kindFiles = tab === 'log' ? [] : asset.files.filter(f => (tabs.find(t => t[0] === tab)[2]).includes(f.kind))
+  const photos = asset.files.filter(f => f.kind === 'image')
+  const catCount = k => photos.filter(f => (k === 'none' ? !f.cat : f.cat === k)).length
+  const files = tab === 'image' && cat !== 'all' ? kindFiles.filter(f => (cat === 'none' ? !f.cat : f.cat === cat)) : kindFiles
+  const autoSort = async all => {
+    setSorting(true)
+    try { const n = await onClassify(asset, all); toast(n ? `${n} תמונות מוינו לפי קטגוריה` : 'כל התמונות כבר ממוינות') } catch (e) { toast(`המיון נכשל: ${e.message}`) } finally { setSorting(false) }
+  }
   const myLog = (log || []).filter(l => l.asset === asset.key)
   return (
     <div className="al-drawer-bg" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
@@ -176,9 +196,27 @@ function AssetDrawer({ asset, connected, onClose, onRun, onSyncOne, syncing, log
         <div className="al-tabs" role="tablist">
           {tabs.map(([k, l, kinds]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}{kinds ? ` (${COUNT(asset, kinds)})` : myLog.length ? ` (${myLog.length})` : ''}</button>)}
         </div>
+        {tab === 'image' && photos.length > 0 && (
+          <div className="al-cats">
+            <div className="al-chips" role="group" aria-label="קטגוריית תמונות">
+              <button aria-pressed={cat === 'all'} onClick={() => setCat('all')}>הכל · {photos.length}</button>
+              {CATS.map(([k, l]) => catCount(k) ? <button key={k} aria-pressed={cat === k} onClick={() => setCat(k)}>{l} · {catCount(k)}</button> : null)}
+              {catCount('none') > 0 && <button aria-pressed={cat === 'none'} onClick={() => setCat('none')}>בלי קטגוריה · {catCount('none')}</button>}
+            </div>
+            <div className="al-cat-acts">
+              <button className="al-btn sm" onClick={() => autoSort(false)} disabled={sorting || !catCount('none')} title="Claude מסתכל על כל תמונה ומסווג אותה: פנים, חוץ, הדמיה, תוכנית, נוף">{sorting ? 'ממיין…' : `מיון אוטומטי${catCount('none') ? ` (${catCount('none')})` : ''}`}</button>
+              {files.length > 0 && <select className="al-cat-sel" value="" aria-label="קטגוריה לכל התמונות המוצגות" onChange={e => { const v = e.target.value; if (!v) return; onTags(asset, Object.fromEntries(files.map(f => [f.key, v === 'clear' ? null : v]))) }}>
+                <option value="">{`לכל ${files.length} המוצגות…`}</option>
+                {CATS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                <option value="clear">בלי קטגוריה</option>
+              </select>}
+              {cat !== 'all' && files.length > 0 && <button className="al-btn sm" onClick={() => onRun([asset], 'images', 'zip', f => files.some(x => x.key === f.key))}><BIcon name="download" size={13}/>הורדת {files.length} (ZIP)</button>}
+            </div>
+          </div>
+        )}
         {tab === 'log' ? (
           <div className="al-log">
-            {myLog.length ? myLog.map((l, i) => <div key={i}><b style={{ color: l.ok ? '#2F8A5F' : 'var(--au-red-text)' }}>{l.ok ? (l.adopted ? 'נמצא בדרייב' : 'גובה לדרייב') : 'נכשל'}</b><span>{l.file || 'תיקיית הנכס'}</span>{l.error && <span style={{ color: 'var(--au-text3)' }}>{l.error}</span>}<span style={{ marginInlineStart: 'auto', color: 'var(--au-text3)', whiteSpace: 'nowrap' }}>{ago(l.at)}</span></div>) : <div className="al-empty">עוד אין פעילות גיבוי לנכס הזה.</div>}
+            {myLog.length ? myLog.map((l, i) => <div key={i}><b style={{ color: l.ok ? '#2F8A5F' : 'var(--au-red-text)' }}>{l.ok ? (l.moved ? 'הועבר לתיקייה' : l.adopted ? 'נמצא בדרייב' : 'גובה לדרייב') : 'נכשל'}</b><span>{l.file || 'תיקיית הנכס'}</span>{l.error && <span style={{ color: 'var(--au-text3)' }}>{l.error}</span>}<span style={{ marginInlineStart: 'auto', color: 'var(--au-text3)', whiteSpace: 'nowrap' }}>{ago(l.at)}</span></div>) : <div className="al-empty">עוד אין פעילות גיבוי לנכס הזה.</div>}
           </div>
         ) : files.length ? (
           <div className="al-files">
@@ -188,6 +226,10 @@ function AssetDrawer({ asset, connected, onClose, onRun, onSyncOne, syncing, log
                 <div key={f.key} className="al-file">
                   <div className="pv">{f.kind === 'image' && f.url ? <img src={thumb(f.url, 320)} alt="" loading="lazy"/> : <BIcon name={f.kind === 'video' ? 'film' : 'doc'} size={28}/>}</div>
                   <div className="nm" title={f.name} dir="auto">{f.name}</div>
+                  {f.kind === 'image' && <select className={`al-cat-one${f.cat ? ' on' : ''}`} value={f.cat || ''} aria-label={`קטגוריה: ${f.name}`} onChange={e => onTags(asset, { [f.key]: e.target.value || null })}>
+                    <option value="">בלי קטגוריה</option>
+                    {CATS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                  </select>}
                   <div className="ft">
                     <span title={d.state === 'failed' ? `נכשל: ${d.error || ''}` : d.state === 'synced' ? 'נשמר בדרייב' : 'ממתין לגיבוי'} style={{ color: d.state === 'synced' ? '#2F8A5F' : d.state === 'failed' ? 'var(--au-red-text)' : 'var(--au-text3)', display: 'inline-flex' }}><BIcon name={d.state === 'synced' ? 'checkCircle' : d.state === 'failed' ? 'alert' : 'clock'} size={15}/></span>
                     {f.size ? <span style={{ fontSize: 11, color: 'var(--au-text3)' }}>{fmtBytes(f.size)}</span> : null}
@@ -264,8 +306,8 @@ export default function AssetLibraryTab() {
       setSync(null); toast(uploaded ? `גובו ${uploaded} קבצים לדרייב` : 'הכל כבר מגובה בדרייב')
     } catch (e) { setSync(null); toast(e.code === 'not-connected' ? 'צריך לחבר קודם את Google Drive' : `הגיבוי נעצר: ${e.message}`); load() }
   }
-  const runDownload = async (list, kind, how) => {
-    const entries = list.flatMap(a => entriesForAsset(a, { kinds: KIND_GROUPS[kind] }))
+  const runDownload = async (list, kind, how, pick = null) => {
+    const entries = list.flatMap(a => entriesForAsset(a, { kinds: KIND_GROUPS[kind], pick }))
     if (!entries.length) return toast('אין קבצים להורדה')
     const name = list.length === 1 ? safeName(list[0].folderName || list[0].title) : `אפיק הנחל - ${list.length} נכסים`
     setDl({ done: 0, total: entries.length, label: how === 'folder' ? 'שומר לתיקייה' : 'מכין קובץ ZIP' })
@@ -275,6 +317,20 @@ export default function AssetLibraryTab() {
       toast(r.failed?.length ? `ירדו ${r.files || 0} קבצים · ${r.failed.length} נכשלו (נסו שוב)` : how === 'folder' ? `נשמרו ${r.files} קבצים בתיקייה ${r.folder || ''}` : `ירד קובץ ZIP עם ${r.files} קבצים (${fmtBytes(r.bytes)})`)
     } catch (e) { if (e.name !== 'AbortError') toast(`ההורדה נכשלה: ${e.message}`) }
     finally { setDl(null) }
+  }
+  // photo categories: saved at once (optimistic), the Drive folders follow on the next backup
+  const patchTags = (key, tags) => setData(d => d && ({ ...d, assets: d.assets.map(a => a.key !== key ? a : { ...a, files: a.files.map(f => f.kind !== 'image' ? f : (({ cat, ...rest }) => (tags[f.key] ? { ...rest, cat: tags[f.key] } : rest))(f)) }) }))
+  const setTags = async (asset, changes) => {
+    const cur = Object.fromEntries(asset.files.filter(f => f.cat).map(f => [f.key, f.cat]))
+    const next = { ...cur }; for (const [k, v] of Object.entries(changes)) { if (v) next[k] = v; else delete next[k] }
+    patchTags(asset.key, next)
+    try { const r = await api('assets-tags', { method: 'POST', body: JSON.stringify({ key: asset.key, tags: changes }) }); patchTags(asset.key, r.tags || {}) }
+    catch (e) { patchTags(asset.key, cur); toast(`השמירה נכשלה: ${e.message}`) }
+  }
+  const classify = async (asset, all) => {
+    const r = await api('assets-classify', { method: 'POST', body: JSON.stringify({ key: asset.key, all }) })
+    patchTags(asset.key, r.tags || {})
+    return r.done || 0
   }
   const toggle = k => setSel(s => { const n = new Set(s); n.has(k) ? n.delete(k) : n.add(k); return n })
   const selected = assets.filter(a => sel.has(a.key))
@@ -409,7 +465,7 @@ export default function AssetLibraryTab() {
         </div>
       )}
 
-      {openAsset && <AssetDrawer asset={openAsset} connected={connected} log={data.log} toast={toast} syncing={sync?.only === openAsset.key} onClose={() => setOpen(null)} onRun={runDownload} onSyncOne={a => runSync({ only: a.key })}/>}
+      {openAsset && <AssetDrawer asset={openAsset} connected={connected} log={data.log} toast={toast} syncing={sync?.only === openAsset.key} onClose={() => setOpen(null)} onRun={runDownload} onSyncOne={a => runSync({ only: a.key })} onTags={setTags} onClassify={classify}/>}
       {dl && <div className="al-toast" role="status">{dl.label}… {dl.done}/{dl.total}{dl.bytes ? ` · ${fmtBytes(dl.bytes)}` : ''}{dl.failed ? ` · ${dl.failed} נכשלו` : ''}</div>}
       {!dl && toastMsg && <div className="al-toast" role="status">{toastMsg}</div>}
     </div>

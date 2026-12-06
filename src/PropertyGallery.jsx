@@ -93,7 +93,7 @@ const priceText = p => { const n = Number(String(p.price || '').replace(/[^\d]/g
 const when = t => { const d = new Date(t); return Number.isFinite(d.getTime()) ? d.toLocaleDateString('he-IL', { day: 'numeric', month: 'short' }) : '' }
 
 /** The page header: title, counts, the one primary action and the rest in a menu */
-export function PropertiesHeader({ total, live, hidden, onNew, onQuickNew, onSyncAll, onRefresh, onBackup, syncing, view, setView }) {
+export function PropertiesHeader({ total, live, hidden, onNew, onQuickNew, onSyncAll, onRefresh, onBackup, onTrash, syncing, view, setView }) {
   useCss()
   const [more, setMore] = useState(false)
   const ref = useRef(null)
@@ -127,6 +127,7 @@ export function PropertiesHeader({ total, live, hidden, onNew, onQuickNew, onSyn
               <button role="menuitem" onClick={() => { setMore(false); onRefresh() }}><IconText text="↺ רענון מהשרת" size={15}/></button>
               <button role="menuitem" onClick={() => { setMore(false); onSyncAll() }}><IconText text="↻ סנכרון כל הנכסים לשרת" size={15}/></button>
               <button role="menuitem" onClick={() => { setMore(false); onBackup() }}><IconText text="⬇ גיבוי (קובץ JSON)" size={15}/></button>
+              {onTrash && <button role="menuitem" onClick={() => { setMore(false); onTrash() }}><BIcon name="trash" size={15}/> נכסים שנמחקו (שחזור)</button>}
             </div>
           )}
         </div>

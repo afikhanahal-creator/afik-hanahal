@@ -886,6 +886,14 @@ async function handleAssets(req, res, action) {
       if (r.skipped === 'not-connected') return res.status(409).json({ error: 'Google Drive לא מחובר. חברו אותו כאן (כפתור "חיבור Google Drive").', code: 'not-connected' })
       return res.status(200).json(r)
     }
+    // photo categories: by hand (assets-tags) or by Claude (assets-classify) — lib/asset-sync.js PHOTO_CATS
+    if (action === 'assets-tags' && req.method === 'POST') { const b = req.body || {}; return res.status(200).json({ ok: true, tags: await Assets.setTags(String(b.key || ''), b.tags || {}) }) }
+    if (action === 'assets-classify' && req.method === 'POST') {
+      const b = req.body || {}
+      const r = await Assets.classifyAsset(sb(), String(b.key || ''), { all: !!b.all })
+      if (r.error) return res.status(r.error === 'not found' ? 404 : 502).json({ ok: false, error: r.code === 'no_key' ? 'מיון אוטומטי צריך את ANTHROPIC_API_KEY ב-Vercel' : r.error })
+      return res.status(200).json({ ok: true, ...r })
+    }
     // a live check of the Drive connection: the account answers and the Afik HaNahal folder is there (made if missing)
     if (action === 'assets-drive-test' && req.method === 'POST') return res.status(200).json(await Drive.test())
     return res.status(404).json({ error: 'unknown action' })
