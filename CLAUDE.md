@@ -2086,6 +2086,12 @@ property not on the site yet) is an asset `g:<id>` with a folder of its own. A f
 from before it was published) is **moved** into the property's folder (`Drive.move`), never uploaded twice. Live check (counts only): the
 Lead tick workflow's `assets` input — `check` (`auto-tick?assets=check` → `assetCheck()`: Drive connected, totals, per source, failure
 reasons) / `run` (copy what is missing, ~40 s).
+**The backup runs by itself, in minutes, not hours (2026-12-06):** GitHub fires the "every 15 minutes" tick only every few hours and a
+run copied ~6 files, so a property waited hours (125 of 131 files were still waiting that day). Now `POST /api/meta/assets-kick`
+(`lib/asset-kick.js`, tested: `nextHop()`) answers at once and copies in the background (`waitUntil`, ≤ 45 s, one run at a time —
+`app_settings.asset_sync_lock`), then calls itself again while files are left and the run made progress (≤ 40 hops). It is started by a
+saved property (`api/properties.js` `?changed=1`), an approved / published intake (`api/seller-form.js`), a gallery change
+(`gallery-folders`), the panel's `auto-run` and every `auto-tick` (instead of the old inline 20 s).
 **The asset drawer, fixed (2026-12-06 — the office: "the menu and the tab come out of the window"):** the download menu (`DownloadMenu`)
 is a portal with a fixed position measured from its button — its right edge on the button's (RTL), always inside the window, above the
 button when there is no room below (it was `position:absolute` with `inset-inline-end:0`, so in RTL it opened past the drawer's edge and
