@@ -1832,6 +1832,13 @@ async function handleAutomations(req, res, action) {
   if (action === 'auto-tick') {
     const key = req.query?.key || (req.headers['authorization'] || '').replace(/^Bearer\s+/i, '')
     if (!Auto.tickKeyValid(key)) return res.status(401).json({ error: 'Unauthorized' })
+    // ?booknames=dry|run: the office phone's full Hebrew contact names → the leads saved under a first name / in English (the same
+    // person only — lib/wa-intel.js bookNameFix). Counts only: the lead-tick workflow's log is public.
+    if (req.query?.booknames === 'dry' || req.query?.booknames === 'run') {
+      if (!SUPABASE_URL || !SUPABASE_KEY) return res.status(503).json({ error: 'Supabase לא מוגדר' })
+      const b = await WaIntel.bookNamesPass(sb(), { dry: req.query.booknames !== 'run', budgetMs: 40000 }).catch(e => ({ error: e.message }))
+      return res.status(b.error ? 500 : 200).json({ ok: !b.error, booknames: { book: b.book, leads: b.leads, change: b.change, withProject: b.withProject, renamed: b.renamed, queued: b.queued, synced: b.synced, error: b.error } })
+    }
     // ?catchup=<minutes> (≤ 1440): after an outage, first bring every message of that window into wa_messages (written on the
     // office phone too), so the run below sees who was already contacted by hand (manualContact) — the default covers 3 hours
     const catchupMin = Math.min(1440, Math.max(0, parseInt(req.query?.catchup, 10) || 0))

@@ -1140,7 +1140,7 @@ name is empty / Latin / a number); a name the office confirmed by hand (`nameCon
 settings → "השמות כפי שנשמרו בטלפון המשרד" → `wa-intel-action { op: 'book-names', dry }` → `bookNamesPass()` (the phone's
 `getContacts` now — `phoneBook()` in `lib/automations.js` — over `app_settings.wa_book_names`): a preview, then "תיקון N השמות"
 (`contacts` name + `crm_data.name`, the old name kept in `originalName`, `meta_leads`; the project added only when known, and only those
-go back to WhatsApp through the queue). Probe actions `book-names` (dry) / `book-names-run` — counts only. **Photos from the system to any lead:** the person's panel has "תמונות
+go back to WhatsApp through the queue). Probe actions `book-names` (dry) / `book-names-run`, or the Lead tick workflow's `booknames` input (`dry` / `run` → `auto-tick?booknames=`, with `AUTOMATION_KEY` — the probe's stored `ADMIN_TOKEN` is the old one and answers 401) — counts only. **Photos from the system to any lead:** the person's panel has "תמונות
 מהמערכת · <project>" (the gallery, `PhotoGalleryPicker`, opened on the lead's project) — the photos sit as thumbnails over the reply
 (✕ each) and "שליחה בוואטסאפ · N תמונות" sends them as one album with the text as the caption (`sendGroupRequest` →
 `chat-send-files`); the reply box is always there, also with no AI draft. **Storage, no new table:** `app_settings` `wai:<last 9>` (the latest analysis, status lead / review / ignored, lead id, first / last
