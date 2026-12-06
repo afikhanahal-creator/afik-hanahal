@@ -54,6 +54,7 @@ import { samePost } from '../lib/publish-agent.js'
 import { createStore as createPropStore } from '../lib/property-store.js'
 import { propertiesChanged } from '../lib/site-rebuild.js'
 import { platformOf } from '../lib/marketing.js'
+import * as MktRules from '../lib/marketing.js'
 
 const SUPERMETRICS_API_KEY    = process.env.SUPERMETRICS_API_KEY    || ''
 // System User token (afik-api) — permanent, survives password changes. Used to
@@ -977,19 +978,25 @@ function agentDeps() {
   return {
     state: pid => Mkt.state(sb(), pid),
     generate: (pid, platform) => Mkt.generate(sb(), pid, platform),
+    setPriceMode: async (pid, v) => { const st = await Mkt.state(sb(), pid); await Mkt.saveSettings(sb(), pid, { ...(st.settings || {}), showPrice: v }) },
     record: (pid, platform, entry) => Mkt.record(sb(), pid, platform, entry),
     accounts: acc,
     reachable: async u => { const r = await fetch(u, { method: 'HEAD', signal: AbortSignal.timeout(7000) }).catch(() => null); if (r?.ok) return true; const g = await fetch(u, { headers: { Range: 'bytes=0-0' }, signal: AbortSignal.timeout(7000) }).catch(() => null); return !!(g && (g.ok || g.status === 206)) },
     checkUrl: async u => { const r = await fetch(u, { redirect: 'follow', signal: AbortSignal.timeout(8000) }).catch(() => null); return { ok: !!r?.ok } },
     connectors: {
       site: {
-        async publish({ test, propertyId, siteApplyText }) {
+        async publish({ test, propertyId, siteApplyText, showPrice }) {
           const p = await propStore().one(propertyId)
           if (!p) return { error: 'הנכס לא נמצא בטבלת הנכסים' }
           const did = []
-          if (test) return { id: String(p.id), url: `${SITE_URL}/p/${p.id}`, did: ['בדיקה: לא שיניתי דבר באתר, רק אבדוק את העמוד'] }
+          const sitePrice = Number(p.price) >= 100 ? Number(p.price) : 0
+          const kept = await Mkt.storedPrice(sb(), propertyId).catch(() => 0)
+          if (test) return { id: String(p.id), url: `${SITE_URL}/p/${p.id}`, did: ['בדיקה: לא שיניתי דבר באתר, רק אבדוק את העמוד', showPrice === 'hide' && sitePrice ? 'בפרסום אמיתי המחיר יוסתר באתר ויופיע "מחיר בפנייה"' : showPrice === 'show' && !sitePrice && kept ? 'בפרסום אמיתי המחיר יחזור להופיע באתר' : ''].filter(Boolean) }
           let next = p
           if (p.published === false) { next = { ...next, published: true }; did.push('הפכתי את הנכס לגלוי באתר') }
+          // with the price or without it: the price itself is kept privately (mkt:<id>:price), the site shows "מחיר בפנייה"
+          if (showPrice === 'hide' && sitePrice) { await Mkt.storeRealPrice(sb(), propertyId, sitePrice); next = { ...next, price: 0, priceDisplay: 'מחיר בפנייה' }; did.push('הסתרתי את המחיר באתר — יופיע "מחיר בפנייה" (המחיר נשמר במערכת)') }
+          if (showPrice === 'show' && !sitePrice && kept) { next = { ...next, price: kept, priceDisplay: '' }; did.push(`החזרתי את המחיר לאתר (₪${Number(kept).toLocaleString('he-IL')})`) }
           if (siteApplyText) {
             const st = await Mkt.state(sb(), propertyId).catch(() => null)
             const c = st?.docs?.site?.content
@@ -1002,15 +1009,21 @@ function agentDeps() {
           } else did.push('הנכס כבר מפורסם באתר — לא שיניתי בו דבר')
           return { id: String(p.id), url: `${SITE_URL}/p/${p.id}`, did }
         },
-        async verify({ propertyId, test }) {
+        async verify({ propertyId, test, showPrice }) {
           const p = await propStore().one(propertyId)
           const checks = [{ he: test ? `הנכס ${p?.published === false ? 'מוסתר' : 'גלוי'} באתר (בבדיקה לא משנים)` : 'הנכס מסומן כגלוי במערכת האתר', ok: test ? !!p : !!p && p.published !== false }]
+          const sitePrice = Number(p?.price) >= 100 ? Number(p.price) : 0
+          if (!test && showPrice === 'hide') checks.push({ he: 'באתר: בלי מחיר ("מחיר בפנייה")', ok: !sitePrice })
+          if (!test && showPrice === 'show') checks.push({ he: sitePrice ? `באתר: עם המחיר (₪${sitePrice.toLocaleString('he-IL')})` : 'באתר: עם המחיר', ok: !!sitePrice })
           const r = await fetch(`${SITE_URL}/p/${propertyId}`, { headers: { 'User-Agent': 'facebookexternalhit/1.1' }, signal: AbortSignal.timeout(12000) }).catch(() => null)
           const html = r?.ok ? await r.text().catch(() => '') : ''
           checks.push({ he: `עמוד הנכס עונה (${r?.status || 'אין תשובה'})`, ok: !!r?.ok })
           const words = String(p?.title || '').split(/[\s,·-]+/).filter(w => w.length > 2).slice(0, 3)
           if (html) checks.push({ he: 'כותרת הנכס מופיעה בעמוד', ok: words.length > 0 && words.every(w => html.includes(w)) })
-          return { ok: checks.every(c => c.ok), checks, url: `${SITE_URL}/p/${propertyId}` }
+          // the page itself may still be the last deploy's static copy for a while (the site rebuilds by itself) — said, not failed
+          if (html && !test && sitePrice && showPrice === 'show') { const f = sitePrice.toLocaleString('en-US'); checks.push({ he: html.includes(f) ? 'המחיר מופיע בעמוד הנכס' : 'עמוד הנכס עוד בלי המחיר — יתעדכן בבנייה הבאה של האתר', ok: html.includes(f), soft: true }) }
+          if (html && !test && showPrice === 'hide') { const kept = await Mkt.storedPrice(sb(), propertyId).catch(() => 0); const f = kept ? Number(kept).toLocaleString('en-US') : ''; if (f) checks.push({ he: html.includes(f) ? 'עמוד הנכס עוד מציג את המחיר — יתעדכן בבנייה הבאה של האתר' : 'המחיר לא מופיע בעמוד הנכס', ok: !html.includes(f), soft: true }) }
+          return { ok: checks.every(c => c.ok || c.soft), checks, url: `${SITE_URL}/p/${propertyId}` }
         },
       },
       fb_page: {
@@ -1228,7 +1241,7 @@ async function handleMarketing(req, res, action) {
     if (action === 'mkt-state') { const r = await Mkt.state(sb(), id); return res.status(r.error ? 404 : 200).json(r) }
     if (action === 'agent-preview') return res.status(200).json(await Agent.preview(sb(), id, agentDeps()))
     if (action === 'agent-settings') return res.status(200).json(req.method === 'POST' ? { settings: await Agent.saveSettings(sb(), b.settings || {}) } : { settings: await Agent.getSettings(sb()) })
-    if (action === 'agent-start') { if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' }); const r = await Agent.start(sb(), id, { platforms: Array.isArray(b.platforms) ? b.platforms : [], mode: b.mode, test: !!b.test, siteApplyText: !!b.siteApplyText, again: !!b.again, by: gate(req).who?.name || 'admin' }, agentDeps()); return res.status(r.error ? 400 : 200).json(r) }
+    if (action === 'agent-start') { if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' }); const r = await Agent.start(sb(), id, { platforms: Array.isArray(b.platforms) ? b.platforms : [], mode: b.mode, test: !!b.test, siteApplyText: !!b.siteApplyText, again: !!b.again, by: gate(req).who?.name || 'admin', showPrice: String(b.showPrice || '') }, agentDeps()); return res.status(r.error ? 400 : 200).json(r) }
     if (action === 'agent-job') { const j = await Agent.getJob(sb(), q.job || b.job); return res.status(j ? 200 : 404).json(j ? { job: j } : { error: 'not found' }) }
     if (action === 'agent-run' && req.method === 'POST') return res.status(200).json(await Agent.advance(sb(), String(b.job || ''), agentDeps(), { budgetMs: 40000 }))
     if (action === 'agent-action') { if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' }); const r = await Agent.action(sb(), String(b.job || ''), String(b.platform || ''), String(b.op || ''), { url: String(b.url || ''), by: gate(req).who?.name || 'admin' }, agentDeps()); return res.status(r.error ? 400 : 200).json(r) }
@@ -1245,6 +1258,12 @@ async function handleMarketing(req, res, action) {
       const platform = String(b.platform || ''), text = String(b.text || '').slice(0, 5000)
       const media = (Array.isArray(b.media) ? b.media : []).filter(u => typeof u === 'string' && /^https:/.test(u)).slice(0, 10)
       if (!text.trim()) return res.status(400).json({ error: 'אין טקסט לפרסום' })
+      // the price choice is made before anything goes out, and a text that contradicts it is refused (the screen says the same)
+      if (!b.test) {
+        const st = await Mkt.state(sb(), id).catch(() => null)
+        if (st?.price && !st.price.chosen) return res.status(409).json({ ok: false, error: 'בחרו קודם אם המודעה תתפרסם עם מחיר או בלי מחיר', code: 'price-choice' })
+        if (st?.price?.mode === 'hide' && MktRules.priceLeak(text.replace(/https?:\/\/\S+/g, ''), st.property).length) return res.status(409).json({ ok: false, error: 'בחרתם לפרסם בלי מחיר, אבל המחיר כתוב בטקסט', code: 'price-leak' })
+      }
       const acc = await marketingAccounts()
       const fail = async (error) => { await Mkt.record(sb(), id, platform, { action: 'publish', status: 'failed', text, media, error }); return res.status(502).json({ ok: false, error }) }
       if (platform === 'fb_page') {
@@ -2114,7 +2133,8 @@ async function handleAutomations(req, res, action) {
       const pid = String(req.query.pid || list[0]?.id || '')
       if (!pid) return res.status(200).json({ ok: false, agenttest: { error: 'no published property' } })
       const deps = agentDeps()
-      const r = await Agent.start(sb(), pid, { platforms: ['site', 'fb_page', 'instagram', 'fb_market', 'yad2', 'gbp', 'whatsapp'], mode: 'batch', test: true, by: 'agent-test' }, deps)
+      const pinfo = (await Mkt.state(sb(), pid).catch(() => null))?.price
+      const r = await Agent.start(sb(), pid, { platforms: ['site', 'fb_page', 'instagram', 'fb_market', 'yad2', 'gbp', 'whatsapp'], mode: 'batch', test: true, by: 'agent-test', showPrice: req.query.price === 'hide' || req.query.price === 'show' ? req.query.price : (pinfo?.mode || 'show') }, deps)
       if (r.error) return res.status(200).json({ ok: false, agenttest: { error: r.error } })
       const job = (await Agent.advance(sb(), r.job.id, deps, { budgetMs: 25000 })).job || r.job
       return res.status(200).json({ ok: true, agenttest: agentSummary(job) })

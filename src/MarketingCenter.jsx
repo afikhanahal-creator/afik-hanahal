@@ -7,10 +7,10 @@ import { createPortal } from 'react-dom'
 import { FaFacebook, FaInstagram, FaWhatsapp, FaGoogle } from 'react-icons/fa'
 import { adminToken } from './adminAuth.js'
 import { BIcon } from './brandIcons.jsx'
-import { PLATFORMS, STATUS, OFFICE, fullText, yad2Fields, marketplaceFields, overview as countOverview, suggestPhotos, FB_STYLE_HE, WA_KIND_HE, STYLE_OPTIONS, AUDIENCE_OPTIONS, ANGLES, angleOf, angleText, angleToContent } from '../lib/marketing.js'
+import { PLATFORMS, STATUS, OFFICE, fullText, yad2Fields, marketplaceFields, overview as countOverview, suggestPhotos, FB_STYLE_HE, WA_KIND_HE, STYLE_OPTIONS, AUDIENCE_OPTIONS, ANGLES, angleOf, angleText, angleToContent, asAdvertised, priceInfo } from '../lib/marketing.js'
 import { downloadZip, safeName } from './lib/mediaDownload.js'
 import { fileKey } from '../lib/asset-sync.js'
-import PublishAgent, { PA_CSS } from './PublishAgent.jsx'
+import PublishAgent, { PA_CSS, PriceChoice } from './PublishAgent.jsx'
 
 const api = async (path, opts = {}) => {
   const r = await fetch(`/api/meta/${path}`, { ...opts, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken()}`, ...(opts.headers || {}) } })
@@ -71,11 +71,21 @@ export default function MarketingCenter({ propertyId, onClose, onApplySite, onPu
   }
   const generateAll = () => Promise.all(PLATFORMS.filter(p => !st.docs[p.id]?.content).map(p => generate(p.id)))
   const record = entry => setSt(s => ({ ...s, history: [entry, ...(s.history || [])] }))
+  // with the price or without it — saved on the property's marketing settings; the checks come back recomputed
+  const [priceBusy, setPriceBusy] = useState(false)
+  const setPrice = async v => {
+    setPriceBusy(true)
+    try { await api('mkt-settings', { method: 'POST', body: JSON.stringify({ id: propertyId, settings: { ...(st.settings || {}), showPrice: v } }) }); await load(); say(v === 'hide' ? 'נבחר: בלי מחיר. כל הטקסטים ייבדקו שהמחיר לא מופיע בהם.' : 'נבחר: עם מחיר.') }
+    catch (e) { say(e.message) } finally { setPriceBusy(false) }
+  }
 
   if (err && !st) return <Shell onClose={onClose}><div className="mc-empty">לא הצלחנו לטעון את הנכס: {err} <button className="mc-btn" onClick={load}>ניסיון חוזר</button></div></Shell>
   if (!st) return <Shell onClose={onClose}><div className="mc-empty" role="status">טוען את מרכז השיווק…</div></Shell>
   const p = st.property, sheet = st.sheet
   const price = sheet.rows.find(r => r.key === 'price')?.value || ''
+  const pinfo = st.price || priceInfo(st.settings || {}, p)
+  const conflicts = priceConflicts(st, pinfo)
+  const showBar = tab === 'overview' || PLATFORMS.some(pl => pl.id === tab)
   return (
     <Shell onClose={onClose} head={
       <div className="mc-hd">
@@ -94,13 +104,24 @@ export default function MarketingCenter({ propertyId, onClose, onApplySite, onPu
         <button className={tab === 'settings' ? 'on' : ''} onClick={() => setTab('settings')}><BIcon name="sliders" size={16}/><span>סגנון כתיבה</span></button>
       </nav>
       <div className="mc-main">
+        {showBar && (
+          <div className="mc-pricebar">
+            <PriceChoice info={pinfo} value={pinfo.chosen} onChange={setPrice} busy={priceBusy} compact/>
+            {tab === 'overview' && conflicts.length > 0 && (
+              <div className="mc-note bad" style={{ margin: '8px 0 0' }}>
+                {pinfo.mode === 'hide' ? 'המחיר עדיין כתוב בטקסט של' : 'כתוב "מחיר בפנייה" בטקסט של'} {conflicts.map(id => PLATFORMS.find(x => x.id === id)?.he).join(', ')}.
+                {st.ai && <> <button className="mc-btn sm" onClick={() => Promise.all(conflicts.map(id => generate(id)))} disabled={Object.values(busy).includes('gen')}><BIcon name="refresh" size={13}/>{Object.values(busy).includes('gen') ? 'כותבים…' : `כתיבה מחדש ${pinfo.mode === 'hide' ? 'בלי' : 'עם'} מחיר`}</button></>}
+              </div>
+            )}
+          </div>
+        )}
         {tab === 'overview' && <Overview st={st} acc={acc} busy={busy} onOpen={setTab} onGenerateAll={generateAll} onEditProperty={onEditProperty} onAgent={() => openAgent(null)}/>}
         {tab === 'agent' && <PublishAgent key={(agentPick || []).join(',')} propertyId={propertyId} preselect={agentPick} kit={AGENT_KIT} say={say} onChanged={load} onOpenTab={setTab}/>}
         {tab === 'history' && <History list={st.history || []}/>}
         {tab === 'settings' && <Settings st={st} onSaved={s => { setSt(x => ({ ...x, settings: s })); say('ההגדרות נשמרו. "יצירה מחדש" בכל פלטפורמה תכתוב לפיהן.') }}/>}
         {PLATFORMS.some(pl => pl.id === tab) && (
           <Platform key={tab} pl={PLATFORMS.find(x => x.id === tab)} st={st} acc={acc} busy={busy[tab]} say={say}
-            onAgent={() => openAgent([tab])} onGenerate={fresh => generate(tab, fresh)} onDoc={d => setDoc(tab, d)} onRecord={record}
+            pinfo={pinfo} conflict={conflicts.includes(tab)} onPickPrice={setPrice} onAgent={() => openAgent([tab])} onGenerate={fresh => generate(tab, fresh)} onDoc={d => setDoc(tab, d)} onRecord={record}
             onApplySite={onApplySite} onPublishSite={() => { onPublishSite?.(); say('הנכס עולה לאתר…'); setTimeout(load, 3000) }} onHideSite={() => { onHideSite?.(); say('הנכס מוסתר מהאתר…'); setTimeout(load, 3000) }}/>
         )}
       </div>
@@ -202,7 +223,7 @@ function Accounts({ acc }) {
   )
 }
 
-function Platform({ pl, st, acc, busy, say, onAgent, onGenerate, onDoc, onRecord, onApplySite, onPublishSite, onHideSite }) {
+function Platform({ pl, st, acc, busy, say, pinfo, conflict, onPickPrice, onAgent, onGenerate, onDoc, onRecord, onApplySite, onPublishSite, onHideSite }) {
   const doc = st.docs[pl.id] || {}
   const sheet = st.sheet, p = st.property
   const [content, setContent] = useState(doc.content || null)
@@ -277,6 +298,11 @@ function Platform({ pl, st, acc, busy, say, onAgent, onGenerate, onDoc, onRecord
         </div>
       ) : (
         <>
+          {conflict && (
+            <div className="mc-note bad">
+              <b>{pinfo.mode === 'hide' ? `בחרתם לפרסם בלי מחיר, אבל המחיר כתוב בטקסט${checks.price?.length ? ` (${checks.price.join(', ')})` : ''}.` : 'בחרתם לפרסם עם מחיר, אבל בטקסט כתוב "מחיר בפנייה".'}</b> אפשר לתקן ביד, או{st.ai ? <> <button className="mc-btn sm" onClick={() => onGenerate(false)} disabled={!!busy}>{busy === 'gen' ? 'כותבים…' : `לכתוב מחדש ${pinfo.mode === 'hide' ? 'בלי' : 'עם'} מחיר`}</button></> : ' לכתוב מחדש'}. עד אז אי אפשר לפרסם מכאן.
+            </div>
+          )}
           {(checks.numbers?.length > 0 || checks.cliches?.length > 0) && (
             <div className="mc-note bad">
               {checks.numbers?.length > 0 && <div><b>מספרים שלא מופיעים בפרטי הנכס:</b> {checks.numbers.join(', ')} — בדקו לפני פרסום.</div>}
@@ -288,7 +314,7 @@ function Platform({ pl, st, acc, busy, say, onAgent, onGenerate, onDoc, onRecord
           {pl.id === 'whatsapp' && <Seg value={variant} onChange={setVariant} options={(content.messages || []).filter(m => m.text).map(m => [m.kind, WA_KIND_HE[m.kind] || m.kind])}/>}
           <div className="mc-split">
             <div className="mc-edit">
-              {(pl.id === 'fb_market' || pl.id === 'yad2') && <FieldTable rows={pl.id === 'yad2' ? yad2Fields(p) : marketplaceFields(p)} onCopy={copy}/>}
+              {(pl.id === 'fb_market' || pl.id === 'yad2') && <FieldTable rows={pl.id === 'yad2' ? yad2Fields(asAdvertised(p, pinfo.mode)) : marketplaceFields(asAdvertised(p, pinfo.mode))} onCopy={copy}/>}
               {pl.id === 'whatsapp' ? (
                 <Field label="ההודעה" rows={8} value={(content.messages || []).find(m => m.kind === variant)?.text || ''} onChange={v => edit('messages', (content.messages || []).map(m => (m.kind === variant ? { ...m, text: v } : m)))} onCopy={t => copy(t.replace(/\{link\}/g, link), 'ההודעה')}/>
               ) : pl.id === 'instagram' && variant === 'stories' ? (
@@ -298,7 +324,7 @@ function Platform({ pl, st, acc, busy, say, onAgent, onGenerate, onDoc, onRecord
               ))}
             </div>
             <div className="mc-prev">
-              <Preview pl={pl.id} content={content} variant={variant} text={text} media={media} p={p} link={link}/>
+              <Preview pl={pl.id} content={content} variant={variant} text={text} media={media} p={asAdvertised(p, pinfo.mode)} link={link}/>
             </div>
           </div>
           <MediaPicker images={sheet.images} media={media} onChange={saveMedia} max={{ gbp: 1, whatsapp: 1 }[pl.id] || 20}/>
@@ -319,7 +345,7 @@ function Platform({ pl, st, acc, busy, say, onAgent, onGenerate, onDoc, onRecord
           {doc.liveUrl && <div className="mc-sub" style={{ marginTop: 8 }}>הפרסום החי: <a href={doc.liveUrl} target="_blank" rel="noopener noreferrer">{doc.liveUrl}</a></div>}
         </>
       )}
-      {pubOpen && <PublishDialog pl={pl} p={p} text={text} media={media} acc={acc} onClose={() => setPubOpen(false)} say={say}
+      {pubOpen && <PublishDialog pl={pl} p={p} text={text} media={media} acc={acc} pinfo={pinfo} conflict={conflict} onPickPrice={onPickPrice} onClose={() => setPubOpen(false)} say={say}
         onDone={(entry, ok, url) => { onRecord(entry); if (ok && entry.action !== 'test') onDoc({ ...doc, content, status: 'published', publishedAt: entry.at, liveUrl: url || doc.liveUrl }) }}/>}
     </div>
   )
@@ -501,7 +527,7 @@ function SiteActions({ p, content, sheet, onApplySite, onPublishSite, onHideSite
   )
 }
 
-function PublishDialog({ pl, p, text, media, acc, onClose, onDone, say }) {
+function PublishDialog({ pl, p, text, media, acc, pinfo, conflict, onPickPrice, onClose, onDone, say }) {
   const [body, setBody] = useState(text)
   const [to, setTo] = useState('')
   const [busy, setBusy] = useState(false)
@@ -524,6 +550,8 @@ function PublishDialog({ pl, p, text, media, acc, onClose, onDone, say }) {
       <div className="mc-dlg2" role="dialog" aria-modal="true" aria-label={`פרסום ב${pl.he}`}>
         <h3 className="mc-h">{wa ? 'שליחה בוואטסאפ' : `פרסום ב${pl.he}`}</h3>
         <div className="mc-sub">{wa ? 'קודם הודעת בדיקה לקו של המשרד, ואז למספר. הפצה רחבה = לשונית "שליחות מרובות" באוטומציות.' : pl.id === 'fb_page' ? `יפורסם עכשיו בעמוד ${page?.name || ''}, עם ${media.length} תמונות.` : `יפורסם עכשיו ב-@${acc?.meta?.instagram?.[0]?.username || ''}, ${media.length > 1 ? `קרוסלה של ${Math.min(media.length, 10)} תמונות` : 'תמונה אחת'}.`}</div>
+        <div style={{ margin: '10px 0' }}><PriceChoice info={pinfo} value={pinfo?.chosen} onChange={onPickPrice} compact/></div>
+        {conflict && <div className="mc-note bad">{pinfo?.mode === 'hide' ? 'המחיר כתוב בטקסט, ובחרתם בלי מחיר' : 'בטקסט כתוב "מחיר בפנייה", ובחרתם עם מחיר'} — סגרו את החלון ותקנו את הטקסט קודם.</div>}
         <textarea className="mc-ta" rows={10} value={body} onChange={e => setBody(e.target.value)} dir="auto"/>
         {wa && <input className="mc-in" placeholder="מספר טלפון (05X…)" value={to} onChange={e => setTo(e.target.value)} inputMode="tel" dir="ltr"/>}
         {res && <div className={`mc-note ${res.ok ? 'ok' : 'bad'}`}>{res.msg}{res.url && <> · <a href={res.url} target="_blank" rel="noopener noreferrer">לפרסום החי</a></>}</div>}
@@ -531,8 +559,8 @@ function PublishDialog({ pl, p, text, media, acc, onClose, onDone, say }) {
           <button className="mc-btn" onClick={onClose} disabled={busy}>{res?.ok ? 'סגירה' : 'ביטול'}</button>
           {wa ? <>
             <button className="mc-btn" onClick={() => send({ test: true })} disabled={busy}>{busy ? 'שולח…' : 'הודעת בדיקה למשרד'}</button>
-            <button className="mc-btn go" onClick={() => send({ to })} disabled={busy || to.replace(/\D/g, '').length < 9}>שליחה למספר</button>
-          </> : !res?.ok && <button className="mc-btn go" onClick={() => send()} disabled={busy}>{busy ? 'מפרסם…' : 'כן, לפרסם עכשיו'}</button>}
+            <button className="mc-btn go" onClick={() => send({ to })} disabled={busy || !pinfo?.chosen || conflict || to.replace(/\D/g, '').length < 9}>שליחה למספר</button>
+          </> : !res?.ok && <button className="mc-btn go" onClick={() => send()} disabled={busy || !pinfo?.chosen || conflict} title={!pinfo?.chosen ? 'בחרו קודם עם מחיר או בלי מחיר' : ''}>{busy ? 'מפרסם…' : 'כן, לפרסם עכשיו'}</button>}
         </div>
       </div>
     </div>
@@ -564,7 +592,7 @@ function Settings({ st, onSaved }) {
   const [s, setS] = useState(st.settings)
   const [busy, setBusy] = useState(false)
   const set = (k, v) => setS(x => ({ ...x, [k]: v }))
-  const save = async () => { setBusy(true); try { const r = await api('mkt-settings', { method: 'POST', body: JSON.stringify({ id: st.property.id, settings: s }) }); onSaved(r.settings) } finally { setBusy(false) } }
+  const save = async () => { setBusy(true); try { const r = await api('mkt-settings', { method: 'POST', body: JSON.stringify({ id: st.property.id, settings: { ...s, showPrice: st.settings?.showPrice || '' } }) }); onSaved(r.settings) } finally { setBusy(false) } }
   return (
     <div className="mc-pad" style={{ maxWidth: 760 }}>
       <h3 className="mc-h">איך לכתוב על הנכס הזה</h3>
@@ -580,8 +608,19 @@ function Settings({ st, onSaved }) {
   )
 }
 
+/** the platforms whose text contradicts the price choice (the price written while "without", or "מחיר בפנייה" while "with") */
+function priceConflicts(st, pinfo) {
+  return PLATFORMS.map(pl => pl.id).filter(id => {
+    const d = st.docs?.[id]
+    if (!d?.content || id === 'site') return false
+    if (pinfo.mode === 'hide') return (d.checks?.price || []).length > 0
+    return /מחיר בפנייה/.test(fullText(id, d.content, {}))
+  })
+}
 const AGENT_KIT = { api, PIcon, when, copyText, Seg }
 const CSS = `
+.mc-pricebar{padding:14px 24px 0}
+@media (max-width:640px){.mc-pricebar{padding:12px 14px 0}}
 .mc-agent-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;margin-bottom:14px;border:1px solid rgba(var(--brand-rgb,47,58,143),.22);background:rgba(var(--brand-rgb,47,58,143),.05);border-radius:14px;font-size:14px}
 .mc-root{position:fixed;inset:0;z-index:2600;display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl;background:var(--au-overlay,rgba(27,24,20,.34));font-family:Rubik,Heebo,sans-serif;color:var(--au-text,#1B1E33)}
 .mc-dlg{width:min(1500px,100%);height:min(960px,calc(100dvh - 32px));display:flex;flex-direction:column;background:var(--au-s2,#fff);border:1px solid var(--au-s2-line,rgba(46,40,32,.14));border-radius:18px;box-shadow:var(--au-shadow2,0 24px 60px rgba(40,32,20,.16));overflow:hidden}

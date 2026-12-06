@@ -1987,6 +1987,24 @@ each platform's status, ids and verification lines; `agenttest=j…` = carry tha
 up as 1080 squares (`igJpeg`: Instagram refuses anything outside 4:5 – 1.91:1) and the carousel items are made in parallel. QA: the scratchpad's `agent/qa.cjs` (the real engine behind a mock server with fake
 platforms — desktop light / dark + iPhone 13: setup, confirm, nothing before approval, publish + verify, a failure, manual done, history,
 a test run with cleanup).
+**With the price or without it — chosen before publishing (2026-12-06 — the office: "a toggle in publishing and in the agent: the ad
+with the price or without it; very important; chosen before publishing"):** `PriceChoice` (`src/PublishAgent.jsx`): "פרסום המחיר" —
+**עם מחיר** (the price under it; disabled when the record has none) · **בלי מחיר** ("מחיר בפנייה"); amber until chosen. It sits on top
+of the Marketing Center's overview and every platform tab (`.mc-pricebar`), inside its publish window, and in the agent's setup
+(preselected from the center's choice). Stored as `showPrice: 'show' | 'hide' | ''` in the property's marketing settings
+(`mkt:<id>:settings`, `cleanSettings()`); the rules are `lib/marketing.js` (tested): `priceMode()` (the choice, else no price → without),
+`priceInfo()` (`{ mode, chosen, real, suggested, canShow }`), `asAdvertised(p, mode)` (without = price 0 + "מחיר בפנייה" — what the
+writer's fact sheet, the Yad2 / Marketplace fields and the previews get), `priceLeak(text, p)` (₪4,400,000 / 4.4 מיליון / 4400000 in a
+text that should not carry it) and `checkText()` / `checkContent()` → `checks.price`. `Mkt.state()` recomputes every doc's checks against
+the current choice; a platform whose text contradicts it (the price written while "without", "מחיר בפנייה" while "with") shows a red note
+with "כתיבה מחדש בלי / עם מחיר", and its publish button stays off. **Nothing goes out without the choice:** `agent-start` needs
+`showPrice` (saved to the center's settings, kept on the job, a chip on the run screen, said in the final confirm); `mkt-publish` answers
+409 `price-choice` / `price-leak`. **The agent** re-checks the exact text going out and writes a contradicting text again once
+(`step.priceRewritten`), never publishing it as is; Yad2 / Marketplace packages carry "בלי מחיר" in the price field. **The site:**
+"without" sets the property's price to 0 (the site shows "מחיר בפנייה") and keeps the price privately in `mkt:<id>:price`
+(`storeRealPrice()`; it comes back as `_realPrice`, never in the public list), "with" puts it back; verified on the record, and the page
+itself as a soft check (the static `/p/<id>` copy follows at the next site build). QA: the scratchpad's `price/qa.cjs` (desktop light /
+dark + iPhone 13).
 **Automatic drafts:** a new property published from the wizard calls `mkt-autogen` (all platforms within ~48 s), and `auto-tick`
 writes one missing platform a run for published properties added in the last 30 days (`autoGenerate()`). Nothing is ever published by
 itself.
