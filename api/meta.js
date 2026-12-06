@@ -898,7 +898,9 @@ function runAssetsInBackground(host, hop = 0) {
     const lock = (await Auto.getSetting('asset_sync_lock').catch(() => ({ value: null }))).value
     if (lock && Date.now() - Number(lock.at || 0) < 75000 && lock.hop !== hop - 1) return   // another run is on it
     await Auto.putSetting('asset_sync_lock', { at: Date.now(), hop }).catch(() => {})
-    const r = await Assets.runSync(sb(), { budgetMs: 45000 }).catch(e => ({ ok: false, error: e.message }))
+    // 28 s of starting new files: a video already on its way may take ~20 s more, and the function stops at 60 s — a run cut off
+    // there never called the next one (2026-12-06: the chain stalled at 108 of 131)
+    const r = await Assets.runSync(sb(), { budgetMs: 28000 }).catch(e => ({ ok: false, error: e.message }))
     await Auto.putSetting('asset_sync_lock', { at: 0, hop }).catch(() => {})
     if (nextHop(r, hop)) await kickAssetSync(host, hop + 1)
   })())
