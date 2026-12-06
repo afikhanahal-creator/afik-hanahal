@@ -5,6 +5,24 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { BIcon } from './brandIcons.jsx'
 import { AGENT_PLATFORMS, STEP_STATUS, JOB_STATUS_HE, METHOD_HE, stepActions } from '../lib/publish-agent.js'
 
+// "עם מחיר / בלי מחיר" — chosen before anything is published (the Marketing Center's bar, its publish window, the agent's setup)
+export function PriceChoice({ info, value, onChange, busy = false, compact = false }) {
+  const real = info?.real ? `₪${Number(info.real).toLocaleString('he-IL')}` : ''
+  return (
+    <div className={`pa-price${compact ? ' compact' : ''}${value ? '' : ' unset'}`} role="radiogroup" aria-label="פרסום המחיר">
+      <div className="pa-price-h"><b>פרסום המחיר</b><span>{value ? (value === 'hide' ? 'המודעות יתפרסמו בלי מחיר ("מחיר בפנייה")' : 'המודעות יתפרסמו עם המחיר') : 'בחרו לפני הפרסום: עם מחיר או בלי מחיר'}</span></div>
+      <div className="pa-price-opts">
+        <button type="button" role="radio" aria-checked={value === 'show'} className={value === 'show' ? 'on show' : ''} disabled={busy || !info?.canShow} onClick={() => onChange('show')} title={info?.canShow ? '' : 'אין מחיר בפרטי הנכס — אפשר להוסיף באשף'}>
+          <span className="pa-dot"/><span><b>עם מחיר</b><small>{info?.canShow ? real : 'אין מחיר בנכס'}</small></span>
+        </button>
+        <button type="button" role="radio" aria-checked={value === 'hide'} className={value === 'hide' ? 'on hide' : ''} disabled={busy} onClick={() => onChange('hide')}>
+          <span className="pa-dot"/><span><b>בלי מחיר</b><small>יופיע "מחיר בפנייה"</small></span>
+        </button>
+      </div>
+    </div>
+  )
+}
+
 const ACT_HE = { approve: 'אישור ופרסום', 'approve-warnings': 'המספרים נכונים, להמשיך', retry: 'ניסיון חוזר', skip: 'דילוג', 'manual-done': 'סימון שפורסם' }
 const LIVE = new Set(['running'])
 
@@ -16,6 +34,7 @@ export default function PublishAgent({ propertyId, preselect, kit, say, onChange
   const [mode, setMode] = useState('assisted')
   const [test, setTest] = useState(false)
   const [siteText, setSiteText] = useState(false)
+  const [price, setPrice] = useState('')
   const [confirm, setConfirm] = useState(false)
   const [job, setJob] = useState(null)
   const [busy, setBusy] = useState('')
@@ -27,6 +46,7 @@ export default function PublishAgent({ propertyId, preselect, kit, say, onChange
       if (!Array.isArray(r?.rows)) throw new Error(r?.error || 'השרת לא החזיר את הסיכום')
       setPv(r); setErr('')
       setMode(m => (pv ? m : r.settings?.mode || 'assisted'))
+      setPrice(v => v || r.price?.chosen || '')
       setSel(s => s || new Set((preselect?.length ? preselect : r.settings?.active || []).filter(p => r.rows.some(x => x.platform === p))))
     } catch (e) { setErr(e.message) }
   }, [propertyId]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -50,10 +70,12 @@ export default function PublishAgent({ propertyId, preselect, kit, say, onChange
   const startJob = async (again = false, platforms = null) => {
     const list = platforms || [...(sel || [])]
     if (!list.length) return
+    const showPrice = again ? (job?.showPrice || price) : price
+    if (!showPrice) { say('בחרו קודם: עם מחיר או בלי מחיר'); return }
     if (!test && !again && !confirm) { setConfirm(true); return }
     setBusy('start'); setConfirm(false)
     try {
-      const r = await api('agent-start', { method: 'POST', body: JSON.stringify({ id: propertyId, platforms: list, mode, test, siteApplyText: siteText, again }) })
+      const r = await api('agent-start', { method: 'POST', body: JSON.stringify({ id: propertyId, platforms: list, mode, test, siteApplyText: siteText, again, showPrice }) })
       setJob(r.job); drive(r.job.id)
     } catch (e) { say(e.message) }
     finally { setBusy('') }
@@ -97,6 +119,8 @@ export default function PublishAgent({ propertyId, preselect, kit, say, onChange
         <div><span>סרטונים</span><b>{pv.property.videos}</b></div>
       </div>
 
+      <div style={{ marginTop: 14 }}><PriceChoice info={pv.price} value={price} onChange={v => { setPrice(v); setConfirm(false) }}/></div>
+
       <div className="mc-row" style={{ justifyContent: 'space-between', marginTop: 14 }}>
         <h3 className="mc-h" style={{ margin: 0 }}>איפה לפרסם</h3>
         <div className="mc-row">
@@ -135,7 +159,7 @@ export default function PublishAgent({ propertyId, preselect, kit, say, onChange
       {blocked.length > 0 && <div className="mc-note">ב-{blocked.length} מהפלטפורמות שנבחרו יש משהו שעוצר: הסוכן יעצור בהן ויראה מה לתקן, ושאר הפלטפורמות ימשיכו.</div>}
       {confirm && (
         <div className="mc-note pa-confirm">
-          <b>אישור סופי:</b> הסוכן יפרסם לציבור ב-{direct} פלטפורמות עם חיבור ישיר{picked.length - direct ? ` ויכין ${picked.length - direct} להשלמה ידנית` : ''}{mode === 'assisted' ? ', ויעצור לאישור לפני כל אחת' : ''}.
+          <b>אישור סופי:</b> הסוכן יפרסם לציבור ב-{direct} פלטפורמות עם חיבור ישיר{picked.length - direct ? ` ויכין ${picked.length - direct} להשלמה ידנית` : ''}{mode === 'assisted' ? ', ויעצור לאישור לפני כל אחת' : ''}, <b>{price === 'hide' ? 'בלי מחיר ("מחיר בפנייה")' : `עם המחיר (₪${Number(pv.price?.real || 0).toLocaleString('he-IL')})`}</b>.{sel?.has('site') && price === 'hide' && pv.price?.real ? ' באתר המחיר יוסתר ויופיע "מחיר בפנייה" (המחיר נשמר במערכת).' : ''}
           <div className="mc-row" style={{ marginTop: 8 }}>
             <button className="mc-btn go" onClick={() => startJob()} disabled={!!busy}><BIcon name="check" size={15}/>כן, להתחיל</button>
             <button className="mc-btn" onClick={() => setConfirm(false)}>ביטול</button>
@@ -144,10 +168,10 @@ export default function PublishAgent({ propertyId, preselect, kit, say, onChange
       )}
       {!confirm && (
         <div className="pa-go">
-          <button className="mc-btn pri pa-start" disabled={!picked.length || !!busy} onClick={() => startJob()}>
+          <button className="mc-btn pri pa-start" disabled={!picked.length || !price || !!busy} onClick={() => startJob()}>
             <BIcon name="robot" size={17}/>{busy === 'start' ? 'מתחיל…' : test ? `התחל בדיקה (${picked.length} פלטפורמות)` : 'התחל פרסום באמצעות AI Agent'}
           </button>
-          <span className="mc-sub">{picked.length ? `${picked.length} פלטפורמות · ${direct} ישיר · ${picked.length - direct} ידני` : 'בחרו לפחות פלטפורמה אחת'}</span>
+          <span className="mc-sub">{!price ? 'בחרו קודם: עם מחיר או בלי מחיר' : picked.length ? `${picked.length} פלטפורמות · ${direct} ישיר · ${picked.length - direct} ידני · ${price === 'hide' ? 'בלי מחיר' : 'עם מחיר'}` : 'בחרו לפחות פלטפורמה אחת'}</span>
         </div>
       )}
 
@@ -201,7 +225,7 @@ function Run({ job, kit, busy, act, say, onBack, onOpenTab, onAgain }) {
       <div className="pa-runhd">
         <span className="pa-badge"><BIcon name="robot" size={20}/></span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="pa-runt">Afik AI Publishing Agent {job.test && <span className="mc-pill brand">מצב בדיקה</span>}</div>
+          <div className="pa-runt">Afik AI Publishing Agent {job.test && <span className="mc-pill brand">מצב בדיקה</span>}{job.showPrice && <span className={`mc-pill ${job.showPrice === 'hide' ? 'red' : 'green'}`}>{job.showPrice === 'hide' ? 'בלי מחיר' : 'עם מחיר'}</span>}</div>
           <div className="mc-sub">{JOB_STATUS_HE[st] || st} · {job.mode === 'batch' ? 'אישור אחד לכולן' : 'אישור לכל פלטפורמה'} · התחיל {when(job.createdAt)}</div>
         </div>
         <b className="pa-pct">{job.progress ?? 0}%</b>
@@ -246,7 +270,7 @@ function Step({ p, step = {}, job, kit, busy, act, say, onOpenTab, PIcon, when }
       {step.result?.url && <a className="mc-link" href={step.result.url} target="_blank" rel="noopener noreferrer"><BIcon name="external" size={13}/>{job.test ? 'פתיחת פריט הבדיקה' : 'צפייה בפוסט'}</a>}
       {step.result?.id && <span className="mc-sub" dir="ltr" style={{ marginInlineStart: 8 }}>ID {step.result.id}</span>}
       {step.verify?.checks?.length > 0 && (
-        <ul className="pa-checks">{step.verify.checks.map((c, i) => <li key={i} className={c.ok ? 'ok' : 'no'}><BIcon name={c.ok ? 'check' : 'x'} size={13}/>{c.he}</li>)}</ul>
+        <ul className="pa-checks">{step.verify.checks.map((c, i) => <li key={i} className={c.ok ? 'ok' : c.soft ? 'soft' : 'no'}><BIcon name={c.ok ? 'check' : 'x'} size={13}/>{c.he}</li>)}</ul>
       )}
       {step.error && <div className="pa-x red"><BIcon name="alert" size={13}/>{step.error}</div>}
       {step.fix && <div className="mc-sub">{step.fix}</div>}
@@ -313,6 +337,20 @@ function AgentSettings({ settings, api, say, onSaved }) {
 }
 
 export const PA_CSS = `
+.pa-price{border:1px solid var(--au-line2,rgba(46,40,32,.17));border-radius:14px;padding:12px 14px;background:var(--au-s1,#fff)}
+.pa-price.unset{border-color:rgba(192,138,46,.6);box-shadow:0 0 0 3px rgba(192,138,46,.12)}
+.pa-price-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:14px;margin-bottom:9px}
+.pa-price-h span{font-size:12.8px;color:var(--au-text3)}.pa-price.unset .pa-price-h span{color:var(--au-amber-text,#8A5A12);font-weight:600}
+.pa-price-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pa-price-opts button{display:flex;gap:10px;align-items:center;min-height:52px;padding:8px 12px;border-radius:11px;border:1.5px solid var(--au-line2,rgba(46,40,32,.17));background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:start}
+.pa-price-opts button span:last-child{display:flex;flex-direction:column;line-height:1.35}.pa-price-opts b{font-size:14.5px}.pa-price-opts small{font-size:12.3px;color:var(--au-text3);direction:rtl}
+.pa-price-opts button[disabled]{opacity:.45;cursor:default}
+.pa-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--au-line2,rgba(46,40,32,.3));flex:0 0 auto;display:grid;place-items:center}
+.pa-price-opts button.on .pa-dot::after{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
+.pa-price-opts button.on.show{border-color:#2F8A5F;background:rgba(47,138,95,.08);color:var(--au-green-text,#2A7A52)}
+.pa-price-opts button.on.hide{border-color:#B4453F;background:rgba(180,69,63,.07);color:var(--au-red-text,#9E3A33)}
+.pa-price-opts button.on small{color:inherit;opacity:.85}
+.pa-price.compact{padding:10px 12px}.pa-price.compact .pa-price-opts button{min-height:44px}
 .pa-hero{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid rgba(var(--brand-rgb,47,58,143),.22);background:rgba(var(--brand-rgb,47,58,143),.05);border-radius:14px}
 .pa-badge{width:40px;height:40px;border-radius:11px;background:var(--au-brand,#2F3A8F);color:#fff;display:grid;place-items:center;flex:0 0 auto}
 .pa-sum{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;margin-top:12px}
@@ -347,7 +385,7 @@ export const PA_CSS = `
 .pa-step-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
 .pa-time{margin-inline-start:auto}
 .pa-checks{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:12.8px}
-.pa-checks li{display:flex;gap:5px;align-items:center}.pa-checks li.ok{color:var(--au-green-text,#2A7A52)}.pa-checks li.no{color:var(--au-red-text,#9E3A33)}
+.pa-checks li{display:flex;gap:5px;align-items:center}.pa-checks li.soft{color:var(--au-amber-text,#8A5A12)}.pa-checks li.ok{color:var(--au-green-text,#2A7A52)}.pa-checks li.no{color:var(--au-red-text,#9E3A33)}
 .pa-prep{margin-top:6px;font-size:13px}.pa-prep summary{cursor:pointer;color:var(--au-brand-text,#2A3383)}
 .pa-text{white-space:pre-wrap;margin-top:6px;padding:10px 12px;border-radius:10px;background:rgba(var(--ov,46,40,32),.04);line-height:1.6}
 .pa-pkg{margin-top:8px;display:flex;flex-direction:column;gap:8px}
