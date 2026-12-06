@@ -44,6 +44,7 @@ import { manualLeadRow, cleanTask, withTask } from '../lib/manual-lead.js'
 import { handleSeo } from '../lib/seo-server.js'
 import * as Docs from '../lib/documents-server.js'
 import * as Assets from '../lib/asset-server.js'
+import * as Login from '../lib/admin-login.js'
 
 const SUPERMETRICS_API_KEY    = process.env.SUPERMETRICS_API_KEY    || ''
 // System User token (afik-api) — permanent, survives password changes. Used to
@@ -885,6 +886,8 @@ async function handleAssets(req, res, action) {
       if (r.skipped === 'not-connected') return res.status(409).json({ error: 'Google Drive לא מחובר. חברו אותו כאן (כפתור "חיבור Google Drive").', code: 'not-connected' })
       return res.status(200).json(r)
     }
+    // a live check of the Drive connection: the account answers and the Afik HaNahal folder is there (made if missing)
+    if (action === 'assets-drive-test' && req.method === 'POST') return res.status(200).json(await Drive.test())
     return res.status(404).json({ error: 'unknown action' })
   } catch (e) { return res.status(500).json({ error: e.message }) }
 }
@@ -2499,12 +2502,13 @@ async function handleLeadResearch(req, res) {
 //  admin:  GET booking-admin · POST booking-settings {config} · POST booking-connect → {url} · POST booking-disconnect
 //          POST booking-cancel {id} · POST booking-resend {id} · POST booking-test-email
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
-function oauthPage(ok, text, what = 'היומן') {
+function oauthPage(ok, text, what = 'היומן', extra = null) {
+  const more = extra?.href && /^https:\/\//.test(extra.href) ? `<a href="${esc(extra.href)}" target="_blank" rel="noopener" style="display:inline-block;margin:16px 8px 0;border:1px solid #8490D8;color:#C9CEF2;font-weight:700;padding:11px 22px;border-radius:999px;text-decoration:none">${esc(extra.label || 'פתיחה')}</a>` : ''
   return `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>חיבור ${what}</title></head>
 <body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#09090F;color:#E8E4D8;font-family:Heebo,Arial,sans-serif">
 <div style="max-width:420px;padding:32px;text-align:center"><div style="font-size:44px">${ok ? '✅' : '⚠️'}</div>
 <h1 style="font-size:22px;margin:12px 0">${ok ? `${what} חובר` : 'החיבור לא הצליח'}</h1><p style="line-height:1.7;color:#B9B5AA">${esc(text)}</p>
-<a href="/admin-panel" style="display:inline-block;margin-top:16px;background:#8490D8;color:#09090F;font-weight:700;padding:12px 28px;border-radius:999px;text-decoration:none">חזרה לפאנל</a></div></body></html>`
+${more}<a href="${what === 'Google Drive' ? '/admin-panel/assets' : '/admin-panel/bookings'}" style="display:inline-block;margin:16px 8px 0;background:#8490D8;color:#09090F;font-weight:700;padding:12px 28px;border-radius:999px;text-decoration:none">חזרה לפאנל</a></div></body></html>`
 }
 // ── Documents & digital signatures (admin "מסמכים וחתימות", src/DocumentsTab.jsx; the client's page src/SignPage.jsx) ──────
 //  admin:  GET docs-list[?status=&q=&lead=] → { docs, stats, status } · GET docs-get?id= → { doc, events, chain, urls }
@@ -2670,7 +2674,12 @@ async function handleBooking(req, res, action) {
       if (Drive.isDriveState(q.state)) {   // the documents module's Google Drive connection shares this callback URL
         if (q.error) return res.status(200).end(oauthPage(false, q.error === 'access_denied' ? 'לא אישרתם גישה ל-Google Drive. אפשר לנסות שוב מהגדרות המסמכים.' : `Google: ${q.error}`, 'Google Drive'))
         if (!Drive.stateValid(q.state)) return res.status(400).end(oauthPage(false, 'הקישור פג. לחצו שוב "חיבור Google Drive" בהגדרות המסמכים.', 'Google Drive'))
-        try { const { email } = await Drive.connect(String(q.code || '')); return res.status(200).end(oauthPage(true, `Google Drive של ${email || ''} מחובר. כל מסמך שנשלח או נחתם, וכל התמונות, הסרטונים והמסמכים של הנכסים, נשמרים מעכשיו גם בתיקייה Afik HaNahal.`, 'Google Drive')) } catch (e) { return res.status(200).end(oauthPage(false, e.message, 'Google Drive')) }
+        try {
+          const { email } = await Drive.connect(String(q.code || ''))
+          const t = await Drive.test()   // the token alone isn't enough: the Drive API must be enabled in the Google project
+          if (!t.ok && t.kind === 'api-off') return res.status(200).end(oauthPage(false, `החשבון ${email || ''} אושר, אבל ה-Google Drive API עוד לא מופעל בפרויקט של Google. לחצו על "הפעלת ה-API", אשרו (Enable), ואז במערכת: "מדיה וגיבוי בענן" → "בדיקת החיבור". אין צורך לחבר שוב.`, 'Google Drive', { href: t.link, label: 'הפעלת ה-API ב-Google Cloud' }))
+          return res.status(200).end(oauthPage(true, `Google Drive של ${email || ''} מחובר${t.ok ? ' ונבדק' : ''}. כל מסמך שנשלח או נחתם, וכל התמונות, הסרטונים והמסמכים של הנכסים, נשמרים מעכשיו גם בתיקייה Afik HaNahal${t.ok ? '' : ` (הבדיקה עצמה נכשלה: ${t.error})`}.`, 'Google Drive', t.ok && t.root ? { href: t.root, label: 'פתיחת התיקייה ב-Drive' } : null))
+        } catch (e) { return res.status(200).end(oauthPage(false, e.message, 'Google Drive')) }
       }
       if (q.error) return res.status(200).end(oauthPage(false, q.error === 'access_denied' ? 'לא אישרתם גישה ליומן. אפשר לנסות שוב מהפאנל.' : `Google: ${q.error}`))
       if (!GCal.stateValid(q.state)) return res.status(400).end(oauthPage(false, 'הקישור פג. לחצו שוב "חבר יומן" בפאנל.'))
@@ -2756,19 +2765,76 @@ async function handleKurkoosLead(req, res) {
 // POST {password} → { ok, token } — the token is a signed 30-day session the panel sends as its Bearer.
 // At most 8 wrong tries per IP per 10 minutes (per warm instance; enough against guessing by hand).
 const _loginTries = new Map()
-async function handleAdminLogin(req, res) {
+const ipOf = req => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x'
+const maskIp = ip => String(ip || '').replace(/(\d+)\.(\d+)$/, '*.*').replace(/:[\da-f]*:[\da-f]*$/i, ':*:*').slice(0, 40)
+// who logged in, and how (the last 60) — app_settings.admin_login_log; a refused try is counted, not stored one by one
+async function loginLog(entry) {
+  try {
+    const cur = (await Auto.getSetting('admin_login_log')).value
+    const list = Array.isArray(cur?.list) ? cur.list : []
+    const next = { list: [...list, { at: new Date().toISOString(), ...entry }].slice(-60), refused: (cur?.refused || 0) + (entry.ok ? 0 : 1) }
+    await Auto.putSetting('admin_login_log', next)
+  } catch {}
+}
+// POST admin-login { password } | { link } → { ok, token, setup } · 401 { ok:false, left } · 429 { waitMin } · 410 { why } (a link)
+// POST admin-login-link → a one-time login link to the office's own WhatsApp line + Gmail (lib/admin-login.js)
+// GET  admin-session → { ok } — is the Bearer this browser holds still a valid session?
+async function handleAdminLogin(req, res, path) {
   res.setHeader('Cache-Control', 'no-store')
+  if (path === 'admin-session') return res.status(200).json({ ok: isAdminReq(req), setup: setupMode() })
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
-  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x'
-  const now = Date.now(), t = _loginTries.get(ip) || { n: 0, at: now }
-  if (now - t.at > 10 * 60e3) { t.n = 0; t.at = now }
-  if (t.n >= 8) return res.status(429).json({ ok: false, error: 'too many tries' })
-  await new Promise(r => setTimeout(r, 300))
-  if (!(await passwordOk((req.body || {}).password))) { t.n++; _loginTries.set(ip, t); return res.status(401).json({ ok: false }) }
+  const ip = ipOf(req), now = Date.now()
+  const gate = Login.rateCheck(_loginTries.get(ip), now)
+  if (!gate.ok) return res.status(429).json({ ok: false, error: 'too many tries', waitMin: Math.max(1, Math.ceil(gate.waitMs / 60e3)) })
+  const body = req.body || {}
+
+  if (path === 'admin-login-link') {
+    const cur = (await Auto.getSetting('admin_login_links').catch(() => ({ value: [] }))).value
+    const may = Login.canSendLink(cur, now)
+    if (!may.ok) return res.status(429).json({ ok: false, error: may.why, waitSec: Math.ceil((may.waitMs || 0) / 1000) })
+    const code = Login.codeFromBytes(crypto.randomBytes(24))
+    const hash = crypto.createHash('sha256').update(code).digest('hex')
+    await Auto.putSetting('admin_login_links', Login.addLink(cur, hash, now, maskIp(ip)))
+    const url = `https://www.afikhanahal.co.il/admin-panel?login=${code}`
+    const [wa, mail] = await Promise.all([
+      Auto.notifyTeam(Login.linkMessage(url, { ip: maskIp(ip) })).then(r => !!r?.ok).catch(() => false),
+      sendOfficeMail(Login.linkEmail(url)).then(r => !!r?.ok).catch(() => false),
+    ])
+    loginLog({ ok: true, via: 'link-sent', ip: maskIp(ip), wa, mail })
+    if (!wa && !mail) return res.status(502).json({ ok: false, error: 'not sent' })
+    return res.status(200).json({ ok: true, whatsapp: wa, email: mail, minutes: Login.LINK_MINUTES })
+  }
+
+  await new Promise(r => setTimeout(r, 250))
+  let ok = false, via = 'password', why = ''
+  if (body.link) {
+    via = 'link'
+    const hash = crypto.createHash('sha256').update(Login.cleanCode(body.link)).digest('hex')
+    const cur = (await Auto.getSetting('admin_login_links').catch(() => ({ value: [] }))).value
+    const u = Login.useLink(cur, hash, now)
+    if (u.ok) { await Auto.putSetting('admin_login_links', u.list); ok = true } else why = u.why
+  } else ok = await passwordOk(body.password)
+
+  if (!ok) {
+    const r = Login.rateCheck(_loginTries.get(ip), now, { fail: true }); _loginTries.set(ip, r.rec)
+    loginLog({ ok: false, via, ip: maskIp(ip) })
+    if (via === 'link') return res.status(410).json({ ok: false, why })
+    return res.status(401).json({ ok: false, left: r.left, setup: setupMode() })
+  }
   _loginTries.delete(ip)
   const token = makeSession('admin')
   if (!token) return res.status(500).json({ ok: false, error: 'server secret missing' })
+  loginLog({ ok: true, via, ip: maskIp(ip) })
   return res.status(200).json({ ok: true, token, setup: setupMode() })
+}
+// the office's own Gmail (GMAIL_USER), never an address a request names
+async function sendOfficeMail({ subject, html, text }) {
+  const user = process.env.GMAIL_USER, pass = process.env.GMAIL_APP_PASSWORD
+  if (!user || !pass) return { ok: false, error: 'no gmail' }
+  const { default: nodemailer } = await import('nodemailer')
+  const t = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user, pass: pass.replace(/\s+/g, '') } })
+  await t.sendMail({ from: `"אפיק הנחל" <${user}>`, to: process.env.ADMIN_NOTIFY_EMAIL || user, subject, html, text })
+  return { ok: true }
 }
 
 export default async function handler(req, res) {
@@ -2820,7 +2886,7 @@ export default async function handler(req, res) {
   if (path === 'connect')        return handleConnect(req, res)
   if (path === 'lead-welcome')   return handleLeadWelcome(req, res)
   if (path === 'kurkoos-lead')   return handleKurkoosLead(req, res)
-  if (path === 'admin-login')    return handleAdminLogin(req, res)
+  if (path === 'admin-login' || path === 'admin-login-link' || path === 'admin-session') return handleAdminLogin(req, res, path)
   if (path === 'lead-to-crm' || path === 'crm-sync') return handleMetaCRM(req, res, path)
 
   return res.status(404).json({ error: `Unknown path: ${path}` })

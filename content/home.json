@@ -30,16 +30,16 @@
   },
   "hero": {
     "badge": {
-      "he": "הבית הבא שלכם מתחיל כאן · השרון והמרכז",
-      "en": "Your next home starts here · Sharon & Center"
+      "he": "מומחים בשיווק ותיווך · השרון והמרכז",
+      "en": "Experts in Marketing & Brokerage · Sharon & Center"
     },
     "line1": {
-      "he": "קרקעות, מגרשים ונדל״ן",
-      "en": "Land, Plots & Real Estate"
+      "he": "הבית הבא שלכם",
+      "en": "Your Next Home"
     },
     "line2": {
-      "he": "בשרון ובמרכז",
-      "en": "in the Sharon & Center"
+      "he": "מתחיל כאן",
+      "en": "Starts Here"
     },
     "typewriter": [
       {
@@ -60,8 +60,8 @@
       }
     ],
     "desc": {
-      "he": "אפיק הנחל - ייזום שיווק ותיווך: חברה יזמית מהוד השרון לאיתור, שיווק וליווי עסקאות קרקע, מגרשים ופרויקטים בהוד השרון, כפר סבא, רעננה וכל השרון, מהבדיקה התכנונית ועד הרישום בטאבו.",
-      "en": "Afik Hanahal is a development and brokerage company from Hod Hasharon: we source, market and guide land, plot and project deals in Hod Hasharon, Kfar Saba, Ra'anana and the whole Sharon region, from the planning check to Tabu registration."
+      "he": "אפיק הנחל - ייזום שיווק ותיווך | חברה יזמית מובילה לאיתור, שיווק וליווי עסקאות קרקע בכל רחבי ישראל",
+      "en": "Afik Hanahal – Real estate promotion, marketing and brokerage | Leading company for locating, marketing and accompanying real estate transactions across Israel"
     },
     "cta1": {
       "he": "צפו בנכסים שלנו",
@@ -442,194 +442,6 @@
       "he": "קרקעות, מגרשים, פרוייקטים ודירות בלעדיים בכל רחבי ישראל",
       "en": "Land, plots, projects and exclusive properties throughout Israel"
     }
-  },
-  "landHub": {
-    "badge": {
-      "he": "קרקעות ומגרשים בשרון",
-      "en": "Land & plots in the Sharon"
-    },
-    "title": {
-      "he": "קרקעות, מגרשים ונדל״ן לפי אזור",
-      "en": "Land, plots and real estate by area"
-    },
-    "desc": {
-      "he": "מהוד השרון לכל השרון והמרכז: מה קורה בכל עיר, אילו קרקעות זמינות, ואיך בודקים קרקע לפני שמתחייבים. הכל במקום אחד, בעברית ובאנגלית.",
-      "en": "From Hod Hasharon across the Sharon region and central Israel: what is happening in each town, which land is available, and how to check a plot before you commit."
-    },
-    "areasTitle": {
-      "he": "לפי עיר ואזור",
-      "en": "By town and area"
-    },
-    "servicesTitle": {
-      "he": "שירותי קרקע",
-      "en": "Land services"
-    },
-    "guidesTitle": {
-      "he": "מדריכים ומתחמים",
-      "en": "Guides and compounds"
-    },
-    "links": [
-      {
-        "group": "area",
-        "path": "areas/hod-hasharon",
-        "label": {
-          "he": "נדל״ן וקרקעות בהוד השרון",
-          "en": "Hod Hasharon"
-        }
-      },
-      {
-        "group": "area",
-        "path": "areas/kfar-saba",
-        "label": {
-          "he": "נדל״ן וקרקעות בכפר סבא",
-          "en": "Kfar Saba"
-        }
-      },
-      {
-        "group": "area",
-        "path": "areas/raanana",
-        "label": {
-          "he": "נדל״ן וקרקעות ברעננה",
-          "en": "Ra'anana"
-        }
-      },
-      {
-        "group": "area",
-        "path": "areas/herzliya",
-        "label": {
-          "he": "נדל״ן וקרקעות בהרצליה",
-          "en": "Herzliya"
-        }
-      },
-      {
-        "group": "area",
-        "path": "areas/ramat-hasharon",
-        "label": {
-          "he": "נדל״ן וקרקעות ברמת השרון",
-          "en": "Ramat Hasharon"
-        }
-      },
-      {
-        "group": "area",
-        "path": "areas/sharon-region",
-        "label": {
-          "he": "קרקעות ומגרשים בשרון",
-          "en": "The Sharon region"
-        }
-      },
-      {
-        "group": "area",
-        "path": "areas/central-israel",
-        "label": {
-          "he": "נדל״ן במרכז הארץ",
-          "en": "Central Israel"
-        }
-      },
-      {
-        "group": "service",
-        "path": "services/land-for-sale",
-        "label": {
-          "he": "מגרשים וקרקעות למכירה",
-          "en": "Plots and land for sale"
-        }
-      },
-      {
-        "group": "service",
-        "path": "services/land-brokerage",
-        "label": {
-          "he": "תיווך קרקעות",
-          "en": "Land brokerage"
-        }
-      },
-      {
-        "group": "service",
-        "path": "services/land-investment",
-        "label": {
-          "he": "השקעה בקרקע",
-          "en": "Land investment"
-        }
-      },
-      {
-        "group": "service",
-        "path": "services/real-estate-development",
-        "label": {
-          "he": "ייזום נדל״ן והשבחת קרקע",
-          "en": "Real estate development"
-        }
-      },
-      {
-        "group": "service",
-        "path": "services/sell-your-property",
-        "label": {
-          "he": "מכירת נכס או קרקע",
-          "en": "Selling your property"
-        }
-      },
-      {
-        "group": "guide",
-        "path": "guides/hod-hasharon-1202-land",
-        "label": {
-          "he": "מתחם 1202 בהוד השרון: סטטוס",
-          "en": "Hod Hasharon Compound 1202: status"
-        }
-      },
-      {
-        "group": "guide",
-        "path": "guides/kfar-saba-ben-yehuda-north-land",
-        "label": {
-          "he": "צפון בן יהודה בכפר סבא",
-          "en": "North Ben Yehuda, Kfar Saba"
-        }
-      },
-      {
-        "group": "guide",
-        "path": "guides/raanana-west-land",
-        "label": {
-          "he": "מערב רעננה: קרקע להשקעה",
-          "en": "West Ra'anana land"
-        }
-      },
-      {
-        "group": "guide",
-        "path": "guides/land-due-diligence-checklist",
-        "label": {
-          "he": "בדיקת קרקע לפני קנייה",
-          "en": "Land due diligence checklist"
-        }
-      },
-      {
-        "group": "guide",
-        "path": "guides/how-to-check-building-rights",
-        "label": {
-          "he": "איך בודקים זכויות בנייה",
-          "en": "How to check building rights"
-        }
-      },
-      {
-        "group": "guide",
-        "path": "guides/agricultural-vs-residential-land",
-        "label": {
-          "he": "קרקע חקלאית או קרקע לבנייה",
-          "en": "Agricultural vs. residential land"
-        }
-      },
-      {
-        "group": "guide",
-        "path": "guides/betterment-levy-guide",
-        "label": {
-          "he": "היטל השבחה: המדריך",
-          "en": "The betterment levy"
-        }
-      },
-      {
-        "group": "guide",
-        "path": "guides/land-investment-red-flags",
-        "label": {
-          "he": "סימני אזהרה בהשקעה בקרקע",
-          "en": "Red flags in land investment"
-        }
-      }
-    ]
   },
   "testimonials": {
     "badge": {

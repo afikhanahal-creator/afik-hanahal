@@ -1,5 +1,4 @@
-import { adminToken, adminLogin } from './adminAuth.js'
-import { gaEvent } from './lib/gaEvent.js'
+import { adminToken, adminLogout, checkSession } from './adminAuth.js'
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, createContext, useContext, useMemo, lazy, Suspense, Component, memo } from 'react'
 import { useAdminTheme, ADMIN_DARK_C, ADMIN_LIGHT_C } from './adminTheme.js'
 import { isRealEstateArticle } from '../lib/news/classify.js'
@@ -258,21 +257,6 @@ const makeGlobal = (C, isDark) => `
   .book-pill.sm .bp-ic { width:30px; height:30px; }
   @media (prefers-reduced-motion: reduce) { .book-pill::after { animation:none; display:none; } }
   .book-band { max-width:1040px; margin:56px auto 0; padding:28px 32px; border-radius:20px; border:1px solid ${isDark ? 'rgba(132,144,216,.28)' : 'rgba(63,78,176,.22)'}; background:${isDark ? 'linear-gradient(135deg, rgba(132,144,216,.12), rgba(132,144,216,.04))' : 'linear-gradient(135deg, rgba(63,78,176,.07), rgba(63,78,176,.02))'}; display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; }
-  .land-hub { padding:clamp(56px,8vw,96px) clamp(16px,4vw,48px); }
-  .land-hub-in { max-width:1120px; margin:0 auto; }
-  .land-hub-head { text-align:center; margin-bottom:36px; }
-  .land-hub-badge { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.12em; color:${C.purple}; border:1px solid ${C.purple}55; border-radius:999px; padding:6px 14px; margin-bottom:14px; }
-  .land-hub h2 { margin:0 0 12px; font-size:clamp(26px,3.6vw,40px); font-weight:800; color:${C.cream}; line-height:1.2; }
-  .land-hub-head p { margin:0 auto; max-width:680px; font-size:16px; line-height:1.75; color:${C.cream}B3; }
-  .land-hub-cols { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
-  .land-hub-col { border:1px solid ${isDark ? 'rgba(132,144,216,.22)' : 'rgba(63,78,176,.18)'}; border-radius:18px; padding:22px 22px 14px; background:${isDark ? 'rgba(132,144,216,.05)' : 'rgba(63,78,176,.03)'}; }
-  .land-hub-col h3 { margin:0 0 10px; font-size:17px; font-weight:800; color:${C.cream}; }
-  .land-hub-col ul { list-style:none; margin:0; padding:0; }
-  .land-hub-col li + li { border-top:1px solid ${isDark ? 'rgba(232,228,216,.08)' : 'rgba(30,28,24,.08)'}; }
-  .land-hub-col a { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 0; color:${C.cream}D9; text-decoration:none; font-size:15px; transition:color .2s; }
-  .land-hub-col a:hover, .land-hub-col a:focus-visible { color:${C.purple}; }
-  .land-hub-col a span[aria-hidden] { opacity:.5; }
-  @media (max-width:860px) { .land-hub-cols { grid-template-columns:minmax(0,1fr); } }
   .book-band h3 { margin:0 0 6px; font-size:clamp(19px,2.2vw,24px); font-weight:800; color:${C.cream}; }
   .book-band p { margin:0; font-size:15px; line-height:1.7; color:${C.cream}B3; max-width:560px; }
   .book-solid { display:inline-flex; align-items:center; gap:9px; padding:14px 26px; border-radius:999px; background:${C.purple}; color:${C.bg} !important; font-size:16px; font-weight:800; text-decoration:none; white-space:nowrap; transition:transform .2s ease, filter .2s ease; }
@@ -2399,8 +2383,7 @@ function trackEvent(name, props = {}) {
     localStorage.setItem(ANALYTICS_KEY, JSON.stringify(all.slice(-3000)))
   } catch {}
   // Google Analytics must never receive personal data (its terms): name / email / phone stay out of the event
-  // GA gets its own copy: reserved event names renamed, source / medium / campaign keys moved to site_* (src/lib/gaEvent.js)
-  try { if (window.gtag) { const e = gaEvent(name, props); window.gtag('event', e.name, e.params) } } catch {}
+  try { if (window.gtag) { const { email, phone, name: _n, ...safe } = props; window.gtag('event', name, safe) } } catch {}
   // Meta Pixel + CAPI (deduplication handled inside sendCAPI via event_id)
   if (name === 'contact_form')   sendCAPI('Lead',        { email:props.email, phone:props.phone, name:props.name }, { content_name: props.propTitle || '' })
   if (name === 'property_view')  sendCAPI('ViewContent', {}, { content_name: props.title || '' })
@@ -2671,34 +2654,10 @@ function useTeamToken() {
   }, [])
 }
 
-function PasswordPrompt({ onSuccess, onClose }) {
-  const { C } = useTheme()
-  const [pw, setPw] = useState('')
-  const [err, setErr] = useState(false)
-  const [busy, setBusy] = useState(false)
-  // the password is checked on the server (POST /api/meta/admin-login), never here: the site's code holds no password
-  const attempt = async () => {
-    if (busy || !pw) return
-    setBusy(true)
-    const r = await adminLogin(pw)
-    setBusy(false)
-    if (r.ok) { setErr(false); onSuccess() } else setErr(r.error === 'too_many' ? 'many' : true)
-  }
-  return (
-    <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,.9)', backdropFilter:'blur(12px)', WebkitBackdropFilter:'blur(12px)', zIndex:1000, display:'flex', alignItems:'center', justifyContent:'center' }}>
-      <div style={{ background:C.card, border:`1px solid ${C.purple}33`, borderRadius:20, padding:40, maxWidth:360, width:'90%', direction:'rtl', boxShadow:`0 32px 80px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.1)` }}>
-        <h3 style={{ fontSize:18, fontWeight:700, color:C.cream, marginBottom:20, textAlign:'center', display:'flex', alignItems:'center', justifyContent:'center', gap:8 }}><FaLock size={15} style={{ color:C.purple }}/> כניסת מנהל</h3>
-        <input type="password" value={pw} onChange={e => { setPw(e.target.value); setErr(false) }} onKeyDown={e => { if (e.key==='Enter') attempt() }}
-          placeholder="הכנס סיסמה" autoFocus
-          style={{ width:'100%', padding:'12px 16px', background:'rgba(255,255,255,.05)', border:`1px solid ${err ? '#E05252' : C.purple+'33'}`, borderRadius:10, color:C.cream, fontSize:14, fontFamily:'inherit', outline:'none', marginBottom:err?6:16, direction:'rtl' }}/>
-        {err && <div style={{ color:'#E05252', fontSize:12, marginBottom:12, textAlign:'center' }}>{err === 'many' ? 'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות' : 'סיסמה שגויה'}</div>}
-        <div style={{ display:'flex', gap:12 }}>
-          <button onClick={attempt} className="primary-btn" style={{ flex:1, borderRadius:10, fontSize:14, padding:12 }}>כניסה</button>
-          <button onClick={onClose} style={{ padding:'12px 20px', background:'rgba(255,255,255,.06)', border:`1px solid ${C.purple}33`, borderRadius:10, color:C.cream, cursor:'pointer', fontFamily:'inherit' }}>ביטול</button>
-        </div>
-      </div>
-    </div>
-  )
+// the login screen is its own small chunk (src/AdminLogin.jsx); the password is checked on the server only
+const AdminLogin = lazyWithRetry(() => import('./AdminLogin.jsx'))
+function PasswordPrompt({ onSuccess, onClose, dashboard }) {
+  return <Suspense fallback={null}><AdminLogin onSuccess={onSuccess} onClose={onClose} dashboard={dashboard}/></Suspense>
 }
 
 // ─── TESTIMONIALS ─────────────────────────────────────────────────────────────
@@ -3459,40 +3418,6 @@ function ArchiveModal({ onClose, C, isDark }) {
     </div>
   )
 }
-
-// Land by area (content/home.json → landHub): plain links from the homepage to the area, service and guide pages —
-// the homepage carries the most weight in Google, and these are the pages the land searches land on
-const LandHubSection = memo(function LandHubSection() {
-  const { lang } = useTheme()
-  const h = HOME.landHub
-  if (!h || !Array.isArray(h.links) || !h.links.length) return null
-  const tx = v => (v ? (lang === 'en' ? v.en : v.he) : '')
-  const cols = [['area', h.areasTitle], ['service', h.servicesTitle], ['guide', h.guidesTitle]]
-    .map(([g, title]) => [g, title, h.links.filter(l => l.group === g)]).filter(c => c[2].length)
-  return (
-    <section id="land" className="land-hub" aria-labelledby="land-hub-title">
-      <div className="land-hub-in">
-        <div className="land-hub-head">
-          <span className="land-hub-badge">{tx(h.badge)}</span>
-          <h2 id="land-hub-title">{tx(h.title)}</h2>
-          <p>{tx(h.desc)}</p>
-        </div>
-        <div className="land-hub-cols">
-          {cols.map(([g, title, links]) => (
-            <nav key={g} className="land-hub-col" aria-label={tx(title)}>
-              <h3>{tx(title)}</h3>
-              <ul>
-                {links.map(l => (
-                  <li key={l.path}><a href={hubHref(lang, l.path)}>{tx(l.label)}<span aria-hidden="true">{lang === 'en' ? '→' : '←'}</span></a></li>
-                ))}
-              </ul>
-            </nav>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-})
 
 // memo: the page re-renders on things like the active nav item — this section only when its own props change
 const NewsSection = memo(NewsSectionImpl)
@@ -5370,6 +5295,20 @@ export default function App() {
   const [wizardIntakeId, setWizardIntakeId] = useState(null)   // set when the wizard was opened from a submitted property (repopulate)
   const [adminAuth,    setAdminAuth]    = useState(() => (sessionStorage.getItem('afik_admin_session') === '1' && !!adminToken()))
   const [showPw,       setShowPw]       = useState(false)
+  // a session this browser already holds (30 days) logs in by itself — a new tab no longer asks for the password again;
+  // one the server no longer accepts (expired, the signing key changed) is dropped, and the login screen shows
+  const [authChecking, setAuthChecking] = useState(() => { try { return !!adminToken() && !new URLSearchParams(location.search).get('login') } catch { return false } })
+  useEffect(() => {
+    if (!authChecking) return
+    let live = true
+    checkSession().then(ok => {
+      if (!live) return
+      if (ok === true) { try { sessionStorage.setItem('afik_admin_session', '1') } catch {}; setAdminAuth(true) }
+      else if (ok === false) { adminLogout(); try { sessionStorage.removeItem('afik_admin_session') } catch {}; setAdminAuth(false) }
+      setAuthChecking(false)
+    })
+    return () => { live = false }
+  }, []) // eslint-disable-line
   const [contactProp,  setContactProp]  = useState(null)
   const [showContact,  setShowContact]  = useState(false)
   const [showCalc,     setShowCalc]     = useState(false)
@@ -5991,8 +5930,10 @@ export default function App() {
       <ThemeCtx.Provider value={adminThemeValue}>
         <>
           <style>{GLOBAL}</style>
-          {!adminAuth && (
+          {!adminAuth && authChecking && <div role="status" aria-label="בודקים את הכניסה…" style={{ position:'fixed', inset:0, display:'grid', placeItems:'center', color:'#8A8578', fontFamily:'Rubik, Arial, sans-serif', fontSize:14 }}>בודקים את הכניסה…</div>}
+          {!adminAuth && !authChecking && (
             <PasswordPrompt
+              dashboard
               onSuccess={() => {
                 sessionStorage.setItem('afik_admin_session', '1')
                 setAdminAuth(true)
@@ -6526,9 +6467,6 @@ export default function App() {
           <BookBand src="properties_end"/>
         </div>
       </section>
-
-      {/* ── LAND BY AREA (links to the content pages) ── */}
-      <LandHubSection/>
 
       {/* ── NEWS ────────────────────────────────────── */}
       <NewsSection/>

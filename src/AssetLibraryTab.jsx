@@ -42,6 +42,10 @@ const AL_CSS = `
 .al-sp{flex:1}
 .al-pill{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid rgba(var(--ink),.16);background:var(--au-s1);color:var(--au-text2);white-space:nowrap}
 .al-pill.ok{border-color:rgba(47,138,95,.45);color:#2F8A5F;background:rgba(47,138,95,.07)}
+.al-pill.warn{border-color:rgba(192,138,46,.5);color:var(--au-amber-text,#8A5A12);background:rgba(192,138,46,.08)}
+.al-note{display:flex;gap:12px;align-items:flex-start;border:1px solid rgba(192,138,46,.4);background:rgba(192,138,46,.07);border-radius:14px;padding:14px 16px;margin:0 0 16px;font-size:14px;line-height:1.65;color:var(--au-text)}
+.al-note ol{margin:6px 0 0;padding-inline-start:20px}
+.al-note a{color:var(--au-brand-text);font-weight:600}
 .al-pill.bad{border-color:rgba(180,69,63,.45);color:var(--au-red-text);background:rgba(180,69,63,.07)}
 .al-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 15px;border-radius:10px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;border:1px solid rgba(var(--ink),.18);background:var(--au-s1);color:var(--au-text);text-decoration:none;white-space:nowrap;min-height:0}
 .al-btn:disabled{opacity:.45;cursor:not-allowed}
@@ -236,6 +240,16 @@ export default function AssetLibraryTab() {
     try { const d = await api('docs-drive-connect', { method: 'POST', body: '{}' }); window.open(d.url, '_blank', 'noopener'); toast('אחרי האישור בחלון של Google, חזרו לכאן ולחצו "רענון".') }
     catch (e) { toast(e.message) }
   }
+  const [testing, setTesting] = useState(false)
+  const testDrive = async () => {
+    setTesting(true)
+    try {
+      const r = await api('assets-drive-test', { method: 'POST', body: '{}' })
+      if (r.ok) toast(`Google Drive עובד${r.email ? ` (${r.email})` : ''}. התיקייה Afik HaNahal מוכנה.`)
+      else toast(r.kind === 'api-off' ? 'ה-Drive API עוד לא מופעל ב-Google Cloud (הקישור להפעלה כאן למעלה)' : `הבדיקה נכשלה: ${r.error}`)
+      await load()
+    } catch (e) { toast(e.message) } finally { setTesting(false) }
+  }
   const runSync = async ({ only = '', retryFailed = false } = {}) => {
     setSync({ running: true, uploaded: 0, left: t.pending, only })
     let uploaded = 0
@@ -277,13 +291,31 @@ export default function AssetLibraryTab() {
           <p>כל התמונות, הסרטונים והמסמכים של כל נכס, מכל מקום שבו נקלטו: מהאתר ומטופס הקליטה. הכל מגובה אוטומטית ב-Google Drive של אפיק הנחל, וכל נכס אפשר להוריד למחשב בלחיצה.</p>
         </div>
         <span className="al-sp"/>
-        {connected ? <span className="al-pill ok" title={data.drive.email}><BIcon name="checkCircle" size={14}/>Google Drive מחובר{data.drive.email ? ` · ${data.drive.email}` : ''}</span>
-          : data.drive.error ? <span className="al-pill bad"><BIcon name="alert" size={14}/>{data.drive.error}</span>
+        {connected && !data.drive.error ? <span className="al-pill ok" title={data.drive.email}><BIcon name="checkCircle" size={14}/>Google Drive מחובר{data.drive.email ? ` · ${data.drive.email}` : ''}</span>
+          : connected ? <span className="al-pill warn" title={data.drive.email}><BIcon name="alert" size={14}/>Google Drive מחובר, אבל לא עובד</span>
           : <span className="al-pill"><BIcon name="cloud" size={14}/>Google Drive לא מחובר</span>}
-        {!connected && <button className="al-btn pri" onClick={connectDrive}><BIcon name="link" size={14}/>חיבור Google Drive</button>}
+        {connected && <button className="al-btn" onClick={testDrive} disabled={testing}><BIcon name="checkCircle" size={14}/>{testing ? 'בודק…' : 'בדיקת החיבור'}</button>}
+        {(!connected || /פג|לחבר מחדש/.test(data.drive.error || '')) && <button className="al-btn pri" onClick={connectDrive}><BIcon name="link" size={14}/>{connected ? 'חיבור מחדש' : 'חיבור Google Drive'}</button>}
         <button className="al-btn ic" onClick={load} title="רענון" aria-label="רענון"><BIcon name="refresh" size={15}/></button>
       </div>
 
+      {connected && data.drive.error && (
+        <div className="al-note" role="alert"><BIcon name="alert" size={18}/>
+          <div><b>הגיבוי ל-Google Drive לא עובד כרגע.</b> {data.drive.error}
+            {data.drive.errorLink && <div style={{ marginTop: 8 }}><a href={data.drive.errorLink} target="_blank" rel="noopener noreferrer">הפעלת ה-API ב-Google Cloud ↗</a> · אחרי ההפעלה: "בדיקת החיבור".</div>}
+          </div>
+        </div>
+      )}
+      {!connected && (
+        <div className="al-note"><BIcon name="cloud" size={18}/>
+          <div><b>חיבור Google Drive בשני צעדים:</b>
+            <ol>
+              <li>ב-Google Cloud (הפרויקט של היומן) להפעיל את <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener noreferrer">Google Drive API ↗</a> (כפתור Enable). אם כבר מופעל, אפשר לדלג.</li>
+              <li>ללחוץ "חיבור Google Drive", להיכנס כ-afik.hanahal@gmail.com ולאשר. בסוף לחזור לכאן וללחוץ "בדיקת החיבור".</li>
+            </ol>
+          </div>
+        </div>
+      )}
       <div className="al-kpis">
         <div className="al-kpi"><b>{t.assets || 0}</b><span>נכסים</span></div>
         <div className="al-kpi"><b>{t.files || 0}</b><span>קבצים</span></div>

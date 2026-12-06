@@ -70,17 +70,6 @@ export const CONTENT_AREAS = [
     t('title', 'כותרת', 'Title'),
     t('desc', 'תיאור', 'Description', { multi: true }),
   ] },
-  { id: 'landHub', anchor: 'land', he: 'קרקעות לפי אזור (קישורים לעמודים)', en: 'Land by area (links to pages)', note: { he: 'קישורים מדף הבית לעמודי האזורים, השירותים והמדריכים: הם מה שמחזק את העמודים האלה בגוגל. קבוצה: area · service · guide. כתובת: למשל areas/hod-hasharon.', en: 'Links from the homepage to the area, service and guide pages; they are what strengthens those pages in Google. Group: area · service · guide. Path: e.g. areas/hod-hasharon.' }, fields: [
-    t('badge', 'תגית', 'Badge'),
-    t('title', 'כותרת', 'Title'),
-    t('desc', 'תיאור', 'Description', { multi: true }),
-    t('areasTitle', 'כותרת עמודת האזורים', 'Areas column title'),
-    t('servicesTitle', 'כותרת עמודת השירותים', 'Services column title'),
-    t('guidesTitle', 'כותרת עמודת המדריכים', 'Guides column title'),
-    { key: 'links', type: 'list', he: 'קישורים', en: 'Links', item: { he: 'קישור', en: 'Link' }, title: 'label', fields: [
-      t('label', 'טקסט הקישור', 'Link text'), p('group', 'קבוצה (area / service / guide)', 'Group (area / service / guide)', { ltr: true }), p('path', 'כתובת העמוד (areas/…)', 'Page path (areas/…)', { ltr: true }),
-    ] },
-  ] },
   { id: 'testimonials', anchor: 'testimonials', he: 'המלצות', en: 'Testimonials', fields: [
     t('badge', 'תגית', 'Badge'),
     t('title', 'כותרת', 'Title'),
