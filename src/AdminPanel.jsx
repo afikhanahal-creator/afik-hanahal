@@ -22,6 +22,7 @@ const BookingAdminTab = lazy(() => import('./BookingAdminTab.jsx'))
 const MediaLibraryTab = lazy(() => import('./MediaLibraryTab.jsx'))
 const AssetLibraryTab = lazy(() => import('./AssetLibraryTab.jsx'))
 const PropertyTrash = lazy(() => import('./PropertyTrash.jsx'))
+const MarketingCenter = lazy(() => import('./MarketingCenter.jsx'))
 const SeoTab = lazy(() => import('./SeoTab.jsx'))
 import SmartVoiceInput, { VoiceHost } from './SmartVoiceInput.jsx'
 const VideoStudioTab = lazy(() => import('./VideoStudioTab.jsx'))
@@ -2613,6 +2614,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
   const [propView, setPropView] = useState(() => { try { return sessionStorage.getItem('afik_props_mode') || 'gallery' } catch { return 'gallery' } })
   const [quickOpen, setQuickOpen] = useState(false)
   // deleted properties go to the trash (lib/property-trash.js) — "בטל" right after, or "נכסים שנמחקו" for 180 days
+  const [mktId, setMktId] = useState(null)   // the Marketing & Distribution Center (src/MarketingCenter.jsx) for one property
   const [trashOpen, setTrashOpen] = useState(false)
   const [undoDelProps, setUndoDelProps] = useState(null)   // { ids, at }
   const undoDelTimer = useRef(null)
@@ -3352,6 +3354,10 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
               onSyncAll={() => { if (!window.confirm('לסנכרן את כל הנכסים לשרת עכשיו?')) return; syncProps(properties) }}
               onRefresh={() => { fetchAdminProperties().then(data => { if (Array.isArray(data) && data.length > 0) setProperties(data) }).catch(() => {}) }}
               onBackup={exportProps} onTrash={() => setTrashOpen(true)}/>
+            {mktId && <Suspense fallback={null}><MarketingCenter propertyId={mktId} onClose={() => setMktId(null)}
+              onApplySite={async patch => { const cur = properties.find(x => String(x.id) === mktId); if (!cur) throw new Error('הנכס לא נמצא ברשימה'); const next = { ...cur, ...patch, updatedAt: new Date().toISOString() }; setProperties(list => list.map(x => (String(x.id) === mktId ? next : x))); await savePropSilent(next) }}
+              onPublishSite={() => publish(isNaN(+mktId) ? mktId : +mktId)} onHideSite={() => unpublish(isNaN(+mktId) ? mktId : +mktId)}
+              onEditProperty={() => { const cur = properties.find(x => String(x.id) === mktId); if (cur) { setMktId(null); editProp(cur) } }}/></Suspense>}
             {trashOpen && <Suspense fallback={null}><PropertyTrash open onClose={() => setTrashOpen(false)} onRestored={p => { onPropRestored(p); flashNote(`✓ "${p.title || 'הנכס'}" הוחזר`) }} existingIds={new Set(properties.map(p => String(p.id)))}/></Suspense>}
             {undoDelProps && (
               <div role="status" style={{ position:'fixed', insetInline:0, bottom:'calc(76px + env(safe-area-inset-bottom))', zIndex:2400, display:'flex', justifyContent:'center', pointerEvents:'none', padding:'0 12px' }}>
@@ -3625,7 +3631,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                   thumbImg={thumbImg} imgFallback={imgFallback} lang={lang}
                   onEdit={editProp} onQuickEdit={startEdit}
                   publish={publish} unpublish={unpublish} setStatus={setStatus} dup={dup} del={del} onTop={topProp}
-                  refreshOne={refreshOneFromServer} bulkPatch={bulkPatch} bulkDelete={bulkDelete}
+                  refreshOne={refreshOneFromServer} bulkPatch={bulkPatch} bulkDelete={bulkDelete} onMarketing={p => setMktId(String(p.id))}
                   onNew={() => { if (standalone) { try { localStorage.removeItem('afik_wizard_draft') } catch {}; setWizardOpen(true) } else { onClose(); setTimeout(() => document.dispatchEvent(new CustomEvent('afik:openWizard')), 100) } }}/>
               ) : (
               <PropertyManagerList C={C} list={filteredList} publishedList={publishedList} draftList={draftList}

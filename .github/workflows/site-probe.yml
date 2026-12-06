@@ -56,6 +56,8 @@ jobs:
         env:
           SITE: ${{ inputs.site || 'https://www.afikhanahal.co.il' }}
           ACTIONS: ${{ inputs.actions }}
+          # the admin credential (Vercel's ADMIN_TOKEN, saved as a repository secret); without it every admin action answers 401
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
           AI_LEAD: ${{ inputs.lead }}
           RESTORE_FROM: ${{ inputs.restore_from }}
           ACCOUNT: ${{ inputs.account }}

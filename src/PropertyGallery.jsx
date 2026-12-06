@@ -139,7 +139,7 @@ export function PropertiesHeader({ total, live, hidden, onNew, onQuickNew, onSyn
 
 /** The gallery itself (toolbar, bulk bar, cards) */
 export default function PropertyGallery({ list, publishedList, categories, statuses, thumbImg, imgFallback, lang = 'he',
-  onEdit, onQuickEdit, publish, unpublish, setStatus, dup, del, onTop, refreshOne, bulkPatch, bulkDelete, onNew }) {
+  onEdit, onQuickEdit, publish, unpublish, setStatus, dup, del, onTop, refreshOne, bulkPatch, bulkDelete, onNew, onMarketing }) {
   useCss()
   const init = readView()
   const [q, setQ] = useState(init.q || '')
@@ -263,11 +263,13 @@ export default function PropertyGallery({ list, publishedList, categories, statu
                 <button type="button" className={`pg-tog${live ? ' on' : ''}`} onClick={() => (live ? unpublish(p.id) : publish(p.id))} title={live ? 'הסתרה מהאתר' : 'פרסום באתר'} aria-pressed={live}>
                   <span className="sw" aria-hidden="true"/><span className="t">{live ? 'באוויר' : 'מוסתר'}</span>
                 </button>
+                {onMarketing && <button type="button" className="pg-ico pg-mkt" title="שיווק ופרסום — תוכן לכל הפלטפורמות" aria-label="שיווק ופרסום" onClick={() => onMarketing(p)}><BIcon name="megaphone" size={15}/></button>}
                 <button type="button" className="pg-ico pg-share" title="שיתוף וקידום" aria-label="שיתוף וקידום" onClick={() => setShareProp(p)}>↗</button>
                 <div data-pg-menu style={{ position: 'relative' }}>
                   <button type="button" className="pg-ico" aria-haspopup="menu" aria-expanded={menuId === id} aria-label="פעולות נוספות" title="פעולות נוספות" onClick={() => setMenuId(menuId === id ? null : id)}>⋯</button>
                   {menuId === id && (
                     <div className="pg-menu" role="menu" style={{ bottom: 'calc(100% + 6px)', top: 'auto', insetInlineEnd: 'auto', insetInlineStart: 0, minWidth: 230 }}>
+                      {onMarketing && <button role="menuitem" onClick={() => { setMenuId(null); onMarketing(p) }}><BIcon name="megaphone" size={15}/> שיווק ופרסום</button>}
                       <button role="menuitem" onClick={() => { setMenuId(null); onEdit(p) }}><IconText text="✏️ עריכה באשף" size={15}/></button>
                       {onQuickEdit && <button role="menuitem" onClick={() => { setMenuId(null); onQuickEdit(p) }}><IconText text="⚡ עריכה מהירה (כל השדות)" size={15}/></button>}
                       <button role="menuitem" onClick={() => { setMenuId(null); window.dispatchEvent(new CustomEvent('afik:new-doc', { detail: { propertyId: p.id } })) }}><IconText text="✍️ מסמך לחתימה על הנכס" size={15}/></button>
