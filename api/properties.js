@@ -6,6 +6,8 @@ import { isPreviewBot, renderSharePage, renderLanding, targetUrl } from '../lib/
 import { resolveParcel, govmapParcelUrl } from '../lib/parcel-locate.js'
 import { createFeed } from '../lib/property-feed.js'
 import { propertiesChanged } from '../lib/site-rebuild.js'
+import { kickAssetSync } from '../lib/asset-kick.js'
+import { waitUntil } from '@vercel/functions'
 import { slimInlinePhotos, slimList } from '../lib/slim-photos.js'
 import { shrinkStoragePhotos, recacheStorage } from '../lib/shrink-photos.js'
 import { createTrash, trashFind, trashRemove, trashView } from '../lib/property-trash.js'
@@ -120,6 +122,7 @@ async function serveChanged(req, res) {
   const slim = await slimInlinePhotos({ supaUrl: SUPA_URL, supaKey: SUPA_KEY, budgetMs: 8000, onDone: list => feed.pushSnapshot(list) }).catch(e => ({ error: e.message }))
   await feed.cleanSnapshot().catch(() => {})
   const out = await propertiesChanged({ renderUrl: RENDER, supaUrl: SUPA_URL, supaKey: SUPA_KEY, force: req.query.force === '1' })
+  waitUntil(kickAssetSync(req.headers.host))   // a saved property's photos / videos → its folder in Google Drive (lib/asset-kick.js)
   return res.status(200).json({ ...out, slim: { uploaded: slim.uploaded || 0, remaining: slim.remaining || 0, error: slim.error } })
 }
 

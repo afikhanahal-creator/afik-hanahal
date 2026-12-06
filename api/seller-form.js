@@ -38,6 +38,8 @@ import { archiveEnabled, archiveSubmission, archiveRepoUrl } from '../lib/archiv
 import { videoPack } from '../lib/videoPack.js'
 import { uploadAllowed } from '../lib/supabase-watch.js'
 import { propertiesChanged } from '../lib/site-rebuild.js'
+import { kickAssetSync } from '../lib/asset-kick.js'
+import { waitUntil } from '@vercel/functions'
 import { createStore, numericId } from '../lib/property-store.js'
 import { buildSiteProperty, pricePublish } from '../lib/intake-property.js'
 import { buildSummary, headline, PROPERTY_TYPE_LABEL, DOC_TAG_LABEL, publicAnswers, buildStory, storyText, directionsText, STEPS, INTAKE_STATUSES, purposeOf, roomsOf, visibleSteps, stepQuestion } from '../src/sellerFormSchema.js'
@@ -871,6 +873,7 @@ export default async function handler(req, res) {
       }
       patch.history = history.slice(-200)
       await patchRow(`id=eq.${row.id}`, patch)
+      if (patch.status && patch.status !== row.status) waitUntil(kickAssetSync(req.headers.host))   // approved / published → its folder in Drive
       return res.status(200).json({ ok: true, status: patch.status || row.status, overrides: patch.overrides || row.overrides || {} })
     }
 
@@ -922,6 +925,7 @@ export default async function handler(req, res) {
           meta: { ...(row.meta || {}), publicMedia: media.map, lastPublishStorage: saved?.storage || null },
           history: withHistory(row, { by: 'admin', action: row.status === 'published' ? 'republished' : 'published', note: `property ${property.id} · ${media.images.length} תמונות${(req.body || {}).confirmed ? ' · אושר אחרי בדיקת כל הפרטים' : ''}` }) }
         await patchRow(`id=eq.${row.id}`, patch)
+        waitUntil(kickAssetSync(req.headers.host))   // the published property's folder in Drive (lib/asset-kick.js)
         return res.status(200).json({ ok: true, propertyId: property.id, images: media.images.length, videos: media.videos.length, storage: saved?.storage || null })
       }
       // unpublish: keep the property record in the generator, just hide it on the site

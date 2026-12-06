@@ -40,6 +40,7 @@ import { cleanProjects } from '../lib/projects.js'
 import { cleanCampaignCfg, applyCampaignOps, campaignLabel } from '../lib/campaign-groups.js'
 import { cleanEmailRoutes, routeRecipients, maskEmail } from '../lib/lead-email-routes.js'
 import { cleanFolders, applyFolderOps, galleryStoragePaths } from '../lib/gallery-folders.js'
+import { kickAssetSync, nextHop } from '../lib/asset-kick.js'
 import { parseSocialHook, threadId, parseThreadId, previewText, leadBodyFromThread, cleanSocialPages, inboxPageIds, accountLabels, conversationEvents, threadRowFrom, importJobs } from '../lib/social-hook.js'
 import { manualLeadRow, cleanTask, withTask } from '../lib/manual-lead.js'
 import { handleSeo } from '../lib/seo-server.js'
@@ -678,6 +679,7 @@ async function handleGalleryFolders(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
   const { folders, removed, errors } = applyFolderOps(cur, (req.body || {}).ops)
   try { await Auto.putSetting('gallery_folders', folders) } catch (e) { return res.status(502).json({ error: e.message }) }
+  if (((req.body || {}).ops || []).some(o => o && ['add', 'create', 'rename'].includes(o.op))) runAssetsInBackground(req.headers.host, 0)   // new photos → Drive (lib/asset-kick.js)
   let deleted = 0
   const ours = removed.filter(u => galleryStoragePaths([u]).length)
   if (ours.length && SUPABASE_URL && SUPABASE_KEY) {
@@ -889,12 +891,26 @@ function sb() {
 //   GET assets → every property / intake asset with its files, their Google Drive status and a download URL each
 //   POST assets-sync { only, retryFailed } → one budgeted copy run into Drive (the screen repeats it until `done`)
 // Connecting Drive is the documents module's own connection (docs-drive-connect): one Drive, one consent, `drive.file` only.
+// one background run at a time (a lock row in app_settings, 75 s), then the next hop while it makes progress
+function runAssetsInBackground(host, hop = 0) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return
+  waitUntil((async () => {
+    const lock = (await Auto.getSetting('asset_sync_lock').catch(() => ({ value: null }))).value
+    if (lock && Date.now() - Number(lock.at || 0) < 75000 && lock.hop !== hop - 1) return   // another run is on it
+    await Auto.putSetting('asset_sync_lock', { at: Date.now(), hop }).catch(() => {})
+    const r = await Assets.runSync(sb(), { budgetMs: 45000 }).catch(e => ({ ok: false, error: e.message }))
+    await Auto.putSetting('asset_sync_lock', { at: 0, hop }).catch(() => {})
+    if (nextHop(r, hop)) await kickAssetSync(host, hop + 1)
+  })())
+}
 async function handleAssets(req, res, action) {
   if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
   res.setHeader('Cache-Control', 'no-store')
   if (!SUPABASE_URL || !SUPABASE_KEY) return res.status(503).json({ error: 'Supabase לא מוגדר' })
   try {
     if (action === 'assets' && req.method === 'GET') return res.status(200).json(await Assets.assetsView(sb()))
+    // the background backup (lib/asset-kick.js): answers at once, copies ≤ 45 s, calls itself again while files are left
+    if (action === 'assets-kick' && req.method === 'POST') { const hop = Number(req.query?.hop) || 0; runAssetsInBackground(req.headers.host, hop); return res.status(202).json({ ok: true, queued: true, hop }) }
     if (action === 'assets-sync' && req.method === 'POST') {
       const b = req.body || {}
       const r = await Assets.runSync(sb(), { budgetMs: 42000, only: typeof b.only === 'string' ? b.only.slice(0, 60) : '', retryFailed: !!b.retryFailed })
@@ -2195,7 +2211,7 @@ async function handleAutomations(req, res, action) {
       Auto.syncBookNames().catch(() => null),            // a name changed in the phone's WhatsApp contacts → the lead's name
       Auto.catchUpMessages().catch(() => null).then(() => Promise.all([Auto.scanCallbacks().catch(() => null), Auto.assignProjectsFromChats({ auto: true }).catch(() => null), SUPABASE_URL && SUPABASE_KEY ? WaIntel.tick(sb(), { budgetMs: 25000 }).catch(e => ({ error: e.message })) : null])),   // + numbers the WhatsApp intelligence hasn't read yet (a missed webhook)   // missed webhook rows → wa_messages; then times the leads asked for → tasks, and the project each new conversation is about
       Docs.ready() ? Docs.sweepExpired().catch(() => 0).then(() => Docs.remindUnsigned().catch(() => null)).then(() => Docs.driveTick().catch(() => null)) : null,   // documents: expired links, reminders to signers, the Drive queue
-      SUPABASE_URL && SUPABASE_KEY ? Assets.assetTick(sb(), 20000).catch(() => null) : null,   // the asset library: every property's photos / videos / documents into Google Drive (lib/asset-sync.js)
+      SUPABASE_URL && SUPABASE_KEY ? (runAssetsInBackground(req.headers.host, 0), { queued: true }) : null,   // the asset library: every property's photos / videos / documents into Google Drive (lib/asset-sync.js)
       SUPABASE_URL && SUPABASE_KEY ? Mkt.autoGenerate(sb(), { budgetMs: 25000 }).catch(() => null) : null,   // marketing drafts for a new property, one platform a tick (lib/marketing-server.js)
       SUPABASE_URL && SUPABASE_KEY ? Agent.tick(sb(), agentDeps(), { budgetMs: 20000 }).catch(() => null) : null,   // the publishing agent's open jobs keep going with the screen closed (lib/publish-agent-server.js)
     ])
@@ -2237,6 +2253,7 @@ async function handleAutomations(req, res, action) {
       return res.status(200).json({ ok: true })
     }
     if (action === 'auto-run') {
+      runAssetsInBackground(req.headers.host, 0)   // the Drive backup of every property (lib/asset-kick.js)
       // The panel calls this every 5 minutes while open: also pick up any Meta lead the webhook missed
       if (Docs.ready()) Docs.sweepExpired().catch(() => 0).then(() => Docs.remindUnsigned().catch(() => null)).then(() => Docs.driveTick({ max: 2 }).catch(() => null)).catch(() => null)   // documents: reminders + Drive, best-effort
       const [r, meta] = await Promise.all([Auto.run({ source: 'panel' }), syncRecentMetaLeads({ hours: 6 }).catch(e => ({ error: e.message })), Auto.syncBookNames().catch(() => null), Auto.catchUpMessages().catch(() => null).then(() => Promise.all([Auto.scanCallbacks().catch(() => null), Auto.assignProjectsFromChats({ auto: true }).catch(() => null), SUPABASE_URL && SUPABASE_KEY ? WaIntel.tick(sb(), { budgetMs: 25000 }).catch(() => null) : null])), Booking.retryConfirmations({ client: SUPABASE_URL && SUPABASE_KEY ? sb() : null }).catch(() => null), hebrewThenWhatsApp()])
