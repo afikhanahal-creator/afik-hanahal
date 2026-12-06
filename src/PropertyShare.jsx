@@ -212,7 +212,7 @@ export default function PropertyShare({ prop, onClose, lang = 'he' }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
               <Box title={t.preview} icon={FaShareAlt}>
                 <div style={{ borderRadius: 12, overflow: 'hidden', border: `1px solid ${T.s1Line}`, background: '#F0F2F5' }}>
-                  <img src={meta.image.replace(origin, '')} alt="" style={{ width: '100%', aspectRatio: '1.91/1', objectFit: 'cover', display: 'block', background: '#DDE1EC' }} onError={e => { e.currentTarget.src = '/img/og-default.png' }}/>
+                  <img src={meta.image.replace(origin, '')} alt="" style={{ width: '100%', aspectRatio: '1.91/1', objectFit: 'cover', display: 'block', background: '#DDE1EC' }} onError={e => { e.currentTarget.src = '/img/og-home.jpg' }}/>
                   <div dir="rtl" style={{ padding: '10px 12px', color: '#1C1E21' }}>
                     <div style={{ fontSize: 11.5, color: '#65676B', textTransform: 'uppercase', direction: 'ltr', textAlign: 'right' }}>{origin.replace(/^https?:\/\//, '')}</div>
                     <div style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.35, marginTop: 2 }}>{meta.title}</div>

@@ -3,7 +3,7 @@
 const U = '2026-09-16'
 export const AREAS = [
   {
-    slug: 'hod-hasharon', cta: 'land', updated: U, image: '/img/og-default.png',
+    slug: 'hod-hasharon', cta: 'land', updated: U, image: '/img/og-home.jpg',
     related: { services: ['land-for-sale', 'land-brokerage', 'real-estate-development', 'sell-your-property'], areas: ['kfar-saba', 'raanana', 'sharon-region'], guides: ['how-to-check-building-rights', 'land-due-diligence-checklist', 'rezoning-process', 'how-to-sell-land'], glossary: ['taba', 'private-land', 'detached-house', 'urban-renewal'] },
     he: {
       h1: 'נדל"ן וקרקעות בהוד השרון — יזמות, שיווק ותיווך', cardTitle: 'הוד השרון', placeName: 'הוד השרון',

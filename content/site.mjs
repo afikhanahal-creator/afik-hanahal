@@ -22,8 +22,8 @@ export const SITE = {
              streetEn: '24 HaNagar St., Amy Towers, Tower A' },
   hours: { he: hoursText(HOME, 'he'), en: hoursText(HOME, 'en') },
   social: { instagram: OFFICE.instagram, facebook: OFFICE.facebook },
-  logo: '/img/icon-512.png',
-  ogImage: '/img/og-default.png',
+  logo: '/img/logo-afik-hanahal.png',
+  ogImage: '/img/og-home.jpg',
   // Where the company actually works (site copy: "השרון והמרכז", active nationwide)
   areaServed: { he: ['השרון', 'המרכז', 'ישראל'], en: ['Sharon region', 'Central Israel', 'Israel'] },
   gaId: 'G-X1S3XX7TRV',
