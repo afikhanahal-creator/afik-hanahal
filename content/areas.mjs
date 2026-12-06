@@ -85,7 +85,7 @@ export const AREAS = [
   },
   {
     slug: 'raanana', cta: 'sell', updated: U,
-    related: { services: ['sell-your-property', 'rent-your-property', 'project-marketing'], areas: ['herzliya', 'kfar-saba', 'sharon-region'], guides: ['how-to-sell-property', 'property-valuation'], glossary: ['detached-house', 'penthouse', 'exclusivity', 'appraiser'] },
+    related: { services: ['sell-your-property', 'rent-your-property', 'project-marketing', 'land-investment'], areas: ['herzliya', 'kfar-saba', 'sharon-region'], guides: ['raanana-west-land', 'how-to-sell-property', 'property-valuation'], glossary: ['detached-house', 'penthouse', 'exclusivity', 'appraiser'] },
     he: {
       h1: 'נדל"ן ברעננה — מכירה, השכרה ושיווק נכסים', cardTitle: 'רעננה', placeName: 'רעננה',
       metaTitle: 'נדל"ן ברעננה: מכירת דירות ובתים, השכרה ושיווק נכסים | אפיק הנחל',
