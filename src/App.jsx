@@ -258,6 +258,21 @@ const makeGlobal = (C, isDark) => `
   .book-pill.sm .bp-ic { width:30px; height:30px; }
   @media (prefers-reduced-motion: reduce) { .book-pill::after { animation:none; display:none; } }
   .book-band { max-width:1040px; margin:56px auto 0; padding:28px 32px; border-radius:20px; border:1px solid ${isDark ? 'rgba(132,144,216,.28)' : 'rgba(63,78,176,.22)'}; background:${isDark ? 'linear-gradient(135deg, rgba(132,144,216,.12), rgba(132,144,216,.04))' : 'linear-gradient(135deg, rgba(63,78,176,.07), rgba(63,78,176,.02))'}; display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; }
+  .land-hub { padding:clamp(56px,8vw,96px) clamp(16px,4vw,48px); }
+  .land-hub-in { max-width:1120px; margin:0 auto; }
+  .land-hub-head { text-align:center; margin-bottom:36px; }
+  .land-hub-badge { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.12em; color:${C.purple}; border:1px solid ${C.purple}55; border-radius:999px; padding:6px 14px; margin-bottom:14px; }
+  .land-hub h2 { margin:0 0 12px; font-size:clamp(26px,3.6vw,40px); font-weight:800; color:${C.cream}; line-height:1.2; }
+  .land-hub-head p { margin:0 auto; max-width:680px; font-size:16px; line-height:1.75; color:${C.cream}B3; }
+  .land-hub-cols { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+  .land-hub-col { border:1px solid ${isDark ? 'rgba(132,144,216,.22)' : 'rgba(63,78,176,.18)'}; border-radius:18px; padding:22px 22px 14px; background:${isDark ? 'rgba(132,144,216,.05)' : 'rgba(63,78,176,.03)'}; }
+  .land-hub-col h3 { margin:0 0 10px; font-size:17px; font-weight:800; color:${C.cream}; }
+  .land-hub-col ul { list-style:none; margin:0; padding:0; }
+  .land-hub-col li + li { border-top:1px solid ${isDark ? 'rgba(232,228,216,.08)' : 'rgba(30,28,24,.08)'}; }
+  .land-hub-col a { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 0; color:${C.cream}D9; text-decoration:none; font-size:15px; transition:color .2s; }
+  .land-hub-col a:hover, .land-hub-col a:focus-visible { color:${C.purple}; }
+  .land-hub-col a span[aria-hidden] { opacity:.5; }
+  @media (max-width:860px) { .land-hub-cols { grid-template-columns:minmax(0,1fr); } }
   .book-band h3 { margin:0 0 6px; font-size:clamp(19px,2.2vw,24px); font-weight:800; color:${C.cream}; }
   .book-band p { margin:0; font-size:15px; line-height:1.7; color:${C.cream}B3; max-width:560px; }
   .book-solid { display:inline-flex; align-items:center; gap:9px; padding:14px 26px; border-radius:999px; background:${C.purple}; color:${C.bg} !important; font-size:16px; font-weight:800; text-decoration:none; white-space:nowrap; transition:transform .2s ease, filter .2s ease; }
@@ -3445,6 +3460,40 @@ function ArchiveModal({ onClose, C, isDark }) {
   )
 }
 
+// Land by area (content/home.json → landHub): plain links from the homepage to the area, service and guide pages —
+// the homepage carries the most weight in Google, and these are the pages the land searches land on
+const LandHubSection = memo(function LandHubSection() {
+  const { lang } = useTheme()
+  const h = HOME.landHub
+  if (!h || !Array.isArray(h.links) || !h.links.length) return null
+  const tx = v => (v ? (lang === 'en' ? v.en : v.he) : '')
+  const cols = [['area', h.areasTitle], ['service', h.servicesTitle], ['guide', h.guidesTitle]]
+    .map(([g, title]) => [g, title, h.links.filter(l => l.group === g)]).filter(c => c[2].length)
+  return (
+    <section id="land" className="land-hub" aria-labelledby="land-hub-title">
+      <div className="land-hub-in">
+        <div className="land-hub-head">
+          <span className="land-hub-badge">{tx(h.badge)}</span>
+          <h2 id="land-hub-title">{tx(h.title)}</h2>
+          <p>{tx(h.desc)}</p>
+        </div>
+        <div className="land-hub-cols">
+          {cols.map(([g, title, links]) => (
+            <nav key={g} className="land-hub-col" aria-label={tx(title)}>
+              <h3>{tx(title)}</h3>
+              <ul>
+                {links.map(l => (
+                  <li key={l.path}><a href={hubHref(lang, l.path)}>{tx(l.label)}<span aria-hidden="true">{lang === 'en' ? '→' : '←'}</span></a></li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+})
+
 // memo: the page re-renders on things like the active nav item — this section only when its own props change
 const NewsSection = memo(NewsSectionImpl)
 function NewsSectionImpl() {
@@ -6477,6 +6526,9 @@ export default function App() {
           <BookBand src="properties_end"/>
         </div>
       </section>
+
+      {/* ── LAND BY AREA (links to the content pages) ── */}
+      <LandHubSection/>
 
       {/* ── NEWS ────────────────────────────────────── */}
       <NewsSection/>
