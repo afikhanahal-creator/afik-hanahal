@@ -229,6 +229,21 @@ page links to a draft. **Fixed by the first crawl (2026-12-05):** the static fir
 left the sitemap. The SPA section pages are not judged by HTML word count or their two h1s (the static layer is `aria-hidden`; `#root`'s
 fallback h1 is what a screen reader gets). 53 long titles / 68 long descriptions stay P3 until Search Console shows their CTR — never rewrite
 ranking titles without that evidence. **First Analytics snapshot (2026-12-05, 28 days):** organic search 51 sessions (56 before), 2 contacts; the Hebrew land money pages got ~0 of them (the English guides and glossary got most); AI assistants 3 sessions → 2 contacts (gemini, chatgpt). So every page of the app now links the land pages straight from the footer (`LAND_LINKS` in `App.jsx`, "קרקעות ומגרשים" / "Land & plots") — the homepage carries the most weight. **Eight more guides (2026-12-06, the office: "add and create more pages for exposure" = approval to publish):** the keyword map's gaps and the landowners' side — `undivided-land-musha` (קרקע במושע), `self-build-plot-checklist` (מגרש לבית פרטי), `buying-a-nahala` (נחלה במושב), `buying-land-in-israel-as-a-foreigner`, `betterment-levy-guide` (היטל השבחה — the 140 מ"ר exemption, 45 days to appeal), `how-to-sell-land`, `tabu-vs-ila-leasehold`, `combination-deal-for-landowners` — Hebrew + English in `content/guides.mjs`, linked from the land services, the Sharon / Hod HaSharon areas, the related glossary terms and guides; `src/lib/seoPlan.js` marks those keywords live. Legal / financial facts were checked against public sources that day (the 2011 Israel Lands Law amendment on foreigners — Israel Lands only, the Bank of Israel's 50% LTV for foreign residents, the consumer-protection disclosure for land not available for building, the levy's 45-day routes) and every page sends the reader to a lawyer / appraiser for their case. New pages' titles ≤ 60 and descriptions ≤ 160 characters.
+**Property pages Google can index + listings linked from the content pages (2026-12-06 — Search Console: all 13 `/p/<id>`,
+`/properties/` and `/contact/` "crawled, not indexed"):** the rendered `/p/<id>` was the homepage with the property window on top (the
+static `#afik-pre` layer is removed once the app opens the property), so Google read it as a near-duplicate of `/`. Now: (1)
+`renderLanding` (`lib/share-page.js`) is a full page — breadcrumbs (+ `BreadcrumbList` JSON-LD), the whole description, "פרטי הנכס"
+(`propertyFacts()`: type, status, city, neighbourhood, street, price, rooms, plot / built area, floor, baths, parking, condition, entry,
+view, zoning, rights, gush / helka — numbers in `<bdi dir="ltr">`), "מה יש בנכס" (`propertyFeatures()`), a second call / WhatsApp,
+"נכסים נוספים שאנחנו משווקים" (`related`) and "עוד באתר" (the city page, the service that fits, all properties); `RealEstateListing`
+has `datePosted` + `contentLocation`. Every label has he + en. (2) **A search engine's renderer keeps the page as it is** (dynamic
+rendering — same content as people get first): the inline script sets `window.__afikBot` (Googlebot, Bingbot, Applebot, OAI-SearchBot,
+ChatGPT-User, Perplexity, Claude…), and then the app never boots and the address is not moved to `/properties/?p=`; people are
+unchanged. (3) `lib/listing-links.js` (tested): `listingsFor()` / `listingsBlock()` / `injectListings()` — `scripts/build-properties.mjs`
+puts "נכסים זמינים כעת ב<city>" cards into the Hebrew city pages, the Sharon / Central Israel hubs and `/services/land-for-sale/`
+(before their related links; available listings only); `relatedListings()` / `listingPages()` feed the landing page. (4)
+`/properties/` and `/en/properties/` list every published property in their static layer (`maxCards: 500`), not 9. A new city
+with its own area page = add it to `CITY_AREAS` / `AREA_NAMES` and to the list in `build-properties.mjs`.
 **Setup left to the office:** Search Console → the property → Users and permissions → add the GA4
 service account's email (Restricted); Bing Webmaster Tools (verify, submit the sitemap); Google Business Profile. QA: the scratchpad's
 `seo/serve-and-crawl.mjs` (the agent against a local build, twice — the diff) and `seo/qa-tab.cjs` (the screen, 1440 + iPhone 13, every view).
