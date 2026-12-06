@@ -1131,7 +1131,16 @@ takes it out) and renames `meta_leads` and the WhatsApp contact. **The existing 
 הקיימים" → `wa-intel-action { op: 'project-names', dry }` → `projectNames()`: first a preview (how many would change + examples), then
 "עדכון N השמות" renames `contacts` (name + `crm_data.name`) and `meta_leads`, and queues the WhatsApp contacts in
 `app_settings.wa_name_sync_queue` — `drainNameQueue()` saves a few a run (in `tick`, ~3 every tick) so Green isn't flooded; test leads,
-leads with no known project and Latin names are skipped. **Photos from the system to any lead:** the person's panel has "תמונות
+leads with no known project and Latin names are skipped. **The office phone's contact name is the lead's name (2026-12-06 — the office: "make sure the lead's name is correct Hebrew — it
+is <the full name saved on the phone>"):** `personBookName()` / `bookNameFix()` (`lib/wa-intel.js`, tested): a full Hebrew name of 2–3
+words saved on the office phone for the number (our own " · project" suffix stripped; never a label such as "… לקוחה", a business word
+or a project's words) beats a WhatsApp display name, a Latin name and a lead saved under its first name only — `nameDecision` gives it
+`source: 'book'`, `status: 'verified'`, and an existing lead is renamed by it when it is **the same person** (same first name, or the lead's
+name is empty / Latin / a number); a name the office confirmed by hand (`nameConfirmed`) is never touched. **The existing leads:**
+settings → "השמות כפי שנשמרו בטלפון המשרד" → `wa-intel-action { op: 'book-names', dry }` → `bookNamesPass()` (the phone's
+`getContacts` now — `phoneBook()` in `lib/automations.js` — over `app_settings.wa_book_names`): a preview, then "תיקון N השמות"
+(`contacts` name + `crm_data.name`, the old name kept in `originalName`, `meta_leads`; the project added only when known, and only those
+go back to WhatsApp through the queue). Probe actions `book-names` (dry) / `book-names-run` — counts only. **Photos from the system to any lead:** the person's panel has "תמונות
 מהמערכת · <project>" (the gallery, `PhotoGalleryPicker`, opened on the lead's project) — the photos sit as thumbnails over the reply
 (✕ each) and "שליחה בוואטסאפ · N תמונות" sends them as one album with the text as the caption (`sendGroupRequest` →
 `chat-send-files`); the reply box is always there, also with no AI draft. **Storage, no new table:** `app_settings` `wai:<last 9>` (the latest analysis, status lead / review / ignored, lead id, first / last

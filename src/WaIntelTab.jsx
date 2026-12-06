@@ -394,6 +394,7 @@ function Settings({ data, onSaved }) {
       <label style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><input type="checkbox" checked={s.notify} onChange={e => set('notify', e.target.checked)}/>הודעה לקו המשרד על כל ליד חדש</label>
       <label style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><input type="checkbox" checked={s.syncContact} onChange={e => set('syncContact', e.target.checked)}/>לשמור את השם בעברית גם באנשי הקשר של הוואטסאפ</label>
       <label style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><input type="checkbox" checked={s.projectInName !== false} onChange={e => set('projectInName', e.target.checked)}/>להוסיף את הפרויקט לשם הליד ("לידור · זרובבל 15") — רק כשהפרויקט ודאי</label>
+      <BookNamesPass/>
       <ProjectNamesPass/>
       <div style={{ gridColumn: '1 / -1', display: 'flex', flexDirection: 'column', gap: 6 }}>
         <b style={{ fontSize: 12.5, color: 'var(--au-text2)' }}>אחראי לכל פרויקט (לא חובה)</b>
@@ -426,6 +427,32 @@ function ProjectNamesPass() {
         </>
       )}
       {st && !st.dry && <span className="wi-note" style={{ color: '#2F8A5F' }}>עודכנו {st.renamed} שמות. בוואטסאפ: {st.synced} נשמרו עכשיו{st.queued ? `, ${st.queued} יישמרו בדקות הקרובות` : ''}.</span>}
+      {err && <span className="wi-note" style={{ color: 'var(--au-red-text)' }}>{err}</span>}
+    </div>
+  )
+}
+
+// "השמות כפי שנשמרו בטלפון המשרד": a lead saved under a first name / in English / misspelled gets the full Hebrew name the office
+// phone holds for the same number (only the same person — same first name). Preview first.
+function BookNamesPass() {
+  const [st, setSt] = useState(null), [busy, setBusy] = useState(false), [err, setErr] = useState('')
+  const run = async dry => {
+    setBusy(true); setErr('')
+    try { const r = await api('wa-intel-action', { op: 'book-names', dry }); setSt({ ...r, dry }) } catch (e) { setErr(e.message) } finally { setBusy(false) }
+  }
+  return (
+    <div className="wi-pass">
+      <b style={{ fontSize: 13.5 }}>השמות כפי שנשמרו בטלפון המשרד</b>
+      <span className="wi-note">ליד שנשמר בשם פרטי בלבד, באנגלית או עם שם משפחה שגוי, יקבל את השם המלא בעברית שבאנשי הקשר בטלפון המשרד, רק כשמדובר באותו אדם (אותו שם פרטי). שם שאישרתם ביד לא משתנה. הפרויקט יתווסף לשם רק כשהוא ידוע.</span>
+      {!st && <div><button className="wi-btn sm" disabled={busy} onClick={() => run(true)}>{busy ? 'בודק…' : 'בדיקה: כמה שמות יתוקנו?'}</button></div>}
+      {st?.dry && (
+        <>
+          <span className="wi-note" style={{ color: 'var(--au-text)' }}>{st.change ? `${st.change} שמות יתוקנו לפי טלפון המשרד${st.withProject ? ` (${st.withProject} מהם עם הפרויקט)` : ''}.` : 'כל השמות כבר תואמים את טלפון המשרד.'}</span>
+          {st.samples?.length > 0 && <ul style={{ margin: 0, paddingInlineStart: 18, fontSize: 13, lineHeight: 1.7 }}>{st.samples.map(x => <li key={x.from + x.to}>{x.from || '(בלי שם)'} ← <b>{x.to}</b></li>)}</ul>}
+          {st.change > 0 && <div className="wi-bar"><button className="wi-btn sm pri" disabled={busy} onClick={() => run(false)}>{busy ? 'מעדכן…' : `תיקון ${st.change} השמות`}</button><button className="wi-btn sm ghost" onClick={() => setSt(null)}>ביטול</button></div>}
+        </>
+      )}
+      {st && !st.dry && <span className="wi-note" style={{ color: '#2F8A5F' }}>תוקנו {st.renamed} שמות.</span>}
       {err && <span className="wi-note" style={{ color: 'var(--au-red-text)' }}>{err}</span>}
     </div>
   )
