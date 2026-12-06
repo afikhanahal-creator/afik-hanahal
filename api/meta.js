@@ -1117,7 +1117,9 @@ function agentDeps() {
     },
   }
 }
-const igJpeg = u => `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=1440&h=1800&fit=inside&output=jpg&q=90`
+// Instagram takes only 4:5 – 1.91:1 (a tall phone photo or a panorama is refused: "The aspect ratio is not supported"), and a carousel
+// shows every item in the first one's frame — so every photo goes up as a 1080 × 1080 square, cropped around what matters (attention)
+const igJpeg = u => `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=1080&h=1080&fit=cover&a=attention&output=jpg&q=90`
 // ── WhatsApp Lead Intelligence (lib/wa-intel.js · lib/wa-intel-server.js): the screen "לידים מוואטסאפ" ──────────────────────
 // GET wa-intel → every number read, its lead, the counters, the settings · POST wa-intel-action { phone, op: reanalyze | ignore |
 // unignore | make-lead | set-project | set-name | sync-contact, … } · POST wa-intel-settings { settings } (admin / office manager)
