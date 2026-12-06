@@ -8,6 +8,7 @@
 //   dist/sitemap.xml                  every page, with hreflang alternates
 // Run after `vite build` (see package.json). Pure Node, no dependencies.
 import fs from 'node:fs'
+import { SEARCH_SNIPPETS, SNIPPET_LIMITS } from '../content/search-snippets.mjs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { SITE, UI, CTA } from '../content/site.mjs'
@@ -168,7 +169,7 @@ function graphFor(page, lang, url, crumbs) {
   const nodes = [orgNode(lang), siteNode(lang)]
   const webPage = {
     '@type': page.type === 'guide' ? 'Article' : page.type === 'faq' || page.type === 'hub' ? 'CollectionPage' : 'WebPage',
-    '@id': url + '#page', url, name: t.metaTitle || t.h1, headline: t.h1, description: t.description, inLanguage: lang === 'en' ? 'en' : 'he',
+    '@id': url + '#page', url, name: snippetOf(page, lang)?.title || t.metaTitle || t.h1, headline: t.h1, description: snippetOf(page, lang)?.desc || t.description, inLanguage: lang === 'en' ? 'en' : 'he',
     isPartOf: { '@id': `${ORIGIN}/#website` }, about: { '@id': `${ORIGIN}/#org` }, dateModified: page.updated || TODAY, datePublished: page.published || page.updated || TODAY,
     primaryImageOfPage: abs(page.image || SITE.ogImage),
   }
@@ -297,6 +298,19 @@ const written = []
 function write(relPath, html) { const f = path.join(DIST, relPath, 'index.html'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); written.push(relPath) }
 const sitemap = []  // { he: url, en: url, lastmod }
 
+// Search-result snippet overrides (content/search-snippets.mjs) for pages already on Google's first page
+const snippetOf = (page, lang) => SEARCH_SNIPPETS[`${page.type}/${page.slug}/${lang}`] || null
+function snippetErrors(pages) {
+  const known = new Set(pages.flatMap(p => ['he', 'en'].map(l => `${p.type}/${p.slug}/${l}`)))
+  const errs = []
+  for (const [k, v] of Object.entries(SEARCH_SNIPPETS)) {
+    if (!known.has(k)) errs.push(`${k}: no such page`)
+    if (!v.title || v.title.length > SNIPPET_LIMITS.title) errs.push(`${k}: title must be 1-${SNIPPET_LIMITS.title} characters (${(v.title || '').length})`)
+    if (!v.desc || v.desc.length < SNIPPET_LIMITS.descMin || v.desc.length > SNIPPET_LIMITS.descMax) errs.push(`${k}: description must be ${SNIPPET_LIMITS.descMin}-${SNIPPET_LIMITS.descMax} characters (${(v.desc || '').length})`)
+  }
+  return errs
+}
+
 function buildPage(page, { draft = false } = {}) {
   const pre = draft ? '/drafts' : ''
   const urls = { he: abs(pre + pagePath(page.type, page.slug, 'he')), en: abs(pre + pagePath(page.type, page.slug, 'en')) }
@@ -317,7 +331,7 @@ ${relatedBlock(page, lang)}
 </article>
 ${ctaBlock(page, lang)}
 ${trustBlock(lang)}`
-    let html = shell({ lang, page: { ...page, h1: t.h1 }, url: urls[lang], altUrl: urls[lang === 'he' ? 'en' : 'he'], crumbs, body: body + (page.listings ? landListingsScript(lang) : ''), title: t.metaTitle || `${t.h1} | ${SITE.brand[lang]}`, description: t.description, ogType: page.type === 'guide' ? 'article' : 'website', schema: graphFor(page, lang, urls[lang], crumbs), robots: draft ? 'noindex, nofollow' : '' })
+    let html = shell({ lang, page: { ...page, h1: t.h1 }, url: urls[lang], altUrl: urls[lang === 'he' ? 'en' : 'he'], crumbs, body: body + (page.listings ? landListingsScript(lang) : ''), title: snippetOf(page, lang)?.title || t.metaTitle || `${t.h1} | ${SITE.brand[lang]}`, description: snippetOf(page, lang)?.desc || t.description, ogType: page.type === 'guide' ? 'article' : 'website', schema: graphFor(page, lang, urls[lang], crumbs), robots: draft ? 'noindex, nofollow' : '' })
     // in a draft, every link to another draft's final address opens that draft's preview
     if (draft) for (const d of DRAFTS) for (const l of LANGS) { const f = pagePath(d.type, d.slug, l); html = html.split(`href="${f}"`).join(`href="/drafts${f}"`) }
     write(pre + pagePath(page.type, page.slug, lang).replace(/\/$/, ''), html)
@@ -375,6 +389,7 @@ if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error('dist/index.h
   }
   sitemap.push({ ...urls, lastmod: COMPANY.updated, priority: '0.9' })
 }
+{ const errs = snippetErrors(ALL); if (errs.length) { console.error('[content] search snippets:\n  ' + errs.join('\n  ')); process.exit(1) } }
 for (const p of SERVICES) buildPage({ ...p, type: 'service' })
 for (const p of AREAS) buildPage({ ...p, type: 'area' })
 for (const p of GUIDES) buildPage({ ...p, type: 'guide' })
