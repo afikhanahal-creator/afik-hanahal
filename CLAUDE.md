@@ -1161,6 +1161,25 @@ project → interest; a supplier; two close projects; an English name and a What
 tick). QA: the scratchpad's `waintel/qa.cjs` (desktop light / dark + iPhone 13: the screen, `?lead=`, send, project, make-lead,
 settings). Not built: routing by load, SLA timers, opening voice / photo files from the screen (they are in the chat).
 
+## Connections (admin "חיבורים", `/admin-panel/connections`) — 2026-12-06
+
+The office: "make sure all our pages are connected; if a permission is missing, clear easy steps with links — plug and play".
+`lib/connections.js` (pure, tested): `META_NEEDS` (the scopes per feature — leads, Messenger inbox, Instagram messages, posting to a
+page, posting to Instagram), `connectionPlan(facts)` → items (the Meta token, a row per feature's permissions, a row per page the token
+reaches — in the inbox, messages / leadgen subscribed, its `tasks`, a linked Instagram —, pages in our lists the token doesn't reach,
+WhatsApp (Green), Drive, Calendar, GA4), each `ok | warn | bad | info` with numbered steps and direct links (business.facebook.com
+system users / pages / Instagram accounts, Green's console, the screens) and a one-click `action`. `connectionFacts()` in `api/meta.js`
+measures it live (`debug_token`, `/me/accounts?fields=tasks,instagram_business_account`, each page's `subscribed_apps`, `greenStatus`,
+`Drive.status`, `GCal.status`). API: `GET connections` · `POST connections-token { token }` (checked with Meta — valid and reaching at
+least one page — then stored in `app_settings.meta_system_token`, never returned) · `POST connections-page { id, name }` (into the inbox
++ `messages` / `message_echoes` / `messaging_postbacks`, `leadgen` for the leads pages); both writes are main admin / office manager
+(`SETTINGS` in `lib/admin-roles.js`). **The Meta token is plug and play:** `loadMetaToken()` (top of the handler, once a minute) makes a
+pasted token win over Vercel's `META_SYSTEM_USER_TOKEN` (the page-token cache is dropped) — no redeploy. **The fallback token written in
+`api/meta.js` is public** (the repository is public): the screen marks it red ("כתוב בקוד") until a new token is pasted; then revoke the
+old one in Meta and delete `LEGACY_META_TOKEN`. The Marketing Center links its missing permissions here and no longer says "חסרה הרשאה"
+while the check is still loading. Live check without a browser: the Lead tick workflow's `auto-tick?connections=1` (levels and counts; page
+rows without names). QA: the scratchpad's `conn/qa.cjs` (desktop light / dark + iPhone: the plan, one-click page, a bad / good token).
+
 ## Inbox — WhatsApp + Messenger + Instagram of every page → leads (admin "תיבת הודעות", `/admin-panel/social`)
 
 (2026-11-03) `src/SocialInboxTab.jsx` + `api/meta.js` `handleSocial` / `storeThreadBatch` / `storeSocialEvents` / `syncSocialStep` /

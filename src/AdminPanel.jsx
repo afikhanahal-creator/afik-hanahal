@@ -22,6 +22,7 @@ const BookingAdminTab = lazy(() => import('./BookingAdminTab.jsx'))
 const MediaLibraryTab = lazy(() => import('./MediaLibraryTab.jsx'))
 const AssetLibraryTab = lazy(() => import('./AssetLibraryTab.jsx'))
 const WaIntelTab = lazy(() => import('./WaIntelTab.jsx'))
+const ConnectionsTab = lazy(() => import('./ConnectionsTab.jsx'))
 const PropertyTrash = lazy(() => import('./PropertyTrash.jsx'))
 const MarketingCenter = lazy(() => import('./MarketingCenter.jsx'))
 const TeamUsersTab = lazy(() => import('./TeamUsersTab.jsx'))
@@ -62,7 +63,7 @@ import { notifyPropertiesChanged, mirrorProperty, mirrorProperties, mirrorDelete
 import { fetchAdminProperties, LeadsBoard, GreenAPIChat, MetaLeadsTab, SupermetricsTab, PropertyWizard, API_BASE, CONTACTS_API, condFetchJson, DARK_C, useTheme, TEAM, G, Logo, LEADS_STORE, LEADS_DELETED, LEADS_TRASH, ANALYTICS_KEY, META_LEAD_PAGES_KEY, WA_DEFAULT_TEMPLATE, _cloudSettings, CATEGORIES, EMPTY_PROP, CONDITION_OPTIONS, ENTRY_OPTIONS, ADMIN_DRAFT_KEY, toMapsEmbed, imgFallback, thumbImg, sortByOrder, TEAM_KEY, setCloudSettings } from './App.jsx'
 
 // Tab ↔ URL deep-link mapping (module-level so both AdminPanel and main app can use it)
-const ADMIN_TAB_TO_PATH = { overview:'overview', props:'properties', leads:'leads', sellers:'properties-intake', bookings:'bookings', docs:'documents', media:'media', assets:'assets', waleads:'wa-leads', seo:'seo', studio:'studio', content:'content', chats:'chats', social:'social', automations:'automations', meta:'lead-center', analytics:'analytics', supermetrics:'performance', team:'team', settings:'settings', counters:'counters', live:'live' }
+const ADMIN_TAB_TO_PATH = { overview:'overview', props:'properties', leads:'leads', sellers:'properties-intake', bookings:'bookings', docs:'documents', media:'media', assets:'assets', waleads:'wa-leads', connections:'connections', seo:'seo', studio:'studio', content:'content', chats:'chats', social:'social', automations:'automations', meta:'lead-center', analytics:'analytics', supermetrics:'performance', team:'team', settings:'settings', counters:'counters', live:'live' }
 const ADMIN_PATH_TO_TAB = Object.fromEntries(Object.entries(ADMIN_TAB_TO_PATH).map(([k,v])=>[v,k]))
 // Screens that own the whole content area (their own scrolling, a pinned composer) — no page padding / page scroll around them
 const FULL_TABS = new Set(['chats', 'leads', 'meta', 'content', 'social'])
@@ -3060,6 +3061,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
     { id:'seo',          Icon:bi('seo'),      label:'SEO וחשיפה' },
     { id:'supermetrics', Icon:bi('gauge'),   label:'ביצועים' },
     ...(isMainAdmin ? [{ id:'team',         Icon:bi('key'),         label:'צוות והרשאות' }] : []),
+    { id:'connections', Icon:bi('link'),  label:'חיבורים' },
     { id:'counters', Icon:bi('hash'),label:'מונים' },
     { id:'settings', Icon:bi('sliders'),       label:'הגדרות' },
   ]
@@ -3068,9 +3070,9 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
     { id:'main',  he:'ראשי',            en:'MAIN',        ids:['overview','live','props','sellers','assets','content','media','studio'] },
     { id:'sales', he:'מכירות ולקוחות',  en:'SALES',       ids:['leads','meta','waleads','bookings','docs','chats','social','automations'] },
     { id:'data',  he:'נתונים וביצועים', en:'INSIGHTS',    ids:['analytics','seo','supermetrics'] },
-    { id:'admin', he:'ניהול',           en:'ADMIN',       ids: isMainAdmin ? ['team','counters','settings'] : ['counters','settings'] },
+    { id:'admin', he:'ניהול',           en:'ADMIN',       ids: isMainAdmin ? ['team','connections','counters','settings'] : ['connections','counters','settings'] },
   ]
-  const TAB_LABELS = { waleads:'לידים מוואטסאפ', docs:'ניהול מסמכים', overview:'סקירה כללית', live:'נכסים באוויר', props:'ניהול נכסים', leads:'לידים', sellers:'נכסים שנקלטו', bookings:'תיאום פגישות', media:'תמונות האתר', studio:'סטודיו וידאו', content:'תוכן האתר', chats:'שיחות WhatsApp', social:'תיבת הודעות (וואטסאפ, מסנג׳ר, אינסטגרם)', automations:'אוטומציות וואטסאפ', meta:'מרכז מטא', analytics:'אנליטיקס', supermetrics:'ביצועים', team:'צוות והרשאות', counters:'מונים', settings:'הגדרות' }
+  const TAB_LABELS = { connections:'חיבורים', waleads:'לידים מוואטסאפ', docs:'ניהול מסמכים', overview:'סקירה כללית', live:'נכסים באוויר', props:'ניהול נכסים', leads:'לידים', sellers:'נכסים שנקלטו', bookings:'תיאום פגישות', media:'תמונות האתר', studio:'סטודיו וידאו', content:'תוכן האתר', chats:'שיחות WhatsApp', social:'תיבת הודעות (וואטסאפ, מסנג׳ר, אינסטגרם)', automations:'אוטומציות וואטסאפ', meta:'מרכז מטא', analytics:'אנליטיקס', supermetrics:'ביצועים', team:'צוות והרשאות', counters:'מונים', settings:'הגדרות' }
 
   return (
     <div className="admin-shell admin-scroll" style={standalone
@@ -3339,6 +3341,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
             {tabBtn('media', 'תמונות האתר')}
             {tabBtn('assets', 'מדיה וגיבוי בענן')}
             {tabBtn('waleads', 'לידים מוואטסאפ')}
+            {tabBtn('connections', 'חיבורים')}
             {tabBtn('seo', 'SEO וחשיפה')}
             {tabBtn('studio', 'סטודיו וידאו')}
             {tabBtn('chats', 'צ\'אטים')}
@@ -3685,6 +3688,11 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
         {tab==='seo' && (
           <Suspense fallback={<AdminTabLoader label="טוען את מסך ה-SEO…"/>}>
             <SeoTab lang={lang} leads={leads}/>
+          </Suspense>
+        )}
+        {tab==='connections' && (
+          <Suspense fallback={<AdminTabLoader label="בודקים את החיבורים…"/>}>
+            <ConnectionsTab/>
           </Suspense>
         )}
         {tab==='waleads' && (
