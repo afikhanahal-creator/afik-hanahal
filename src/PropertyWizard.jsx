@@ -450,17 +450,93 @@ export function wizardToProperty(d, isDraft) {
   }
 }
 
+
+// the wizard's frame (2026-12-06 — the office: "match our system, the light theme, a wider window on desktop"):
+// the admin's tokens, a wide dialog with the steps as a side rail on a desktop, one sticky footer
+const PW_CSS = `
+.pw-root{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl;
+  background:var(--au-overlay,rgba(27,24,20,.34));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-family:Rubik,Heebo,sans-serif;
+  --pw-brand:var(--au-brand,#2F3A8F);--pw-brand-t:var(--au-brand-text,#2A3383);--pw-surface:var(--au-s2,#FFFFFF);--pw-card:var(--au-s3,#F9F7F2);
+  --pw-input:var(--au-input,#FFFFFF);--pw-line:var(--au-line2,rgba(46,40,32,.17));--pw-text:var(--au-text,#1B1E33);--pw-muted:var(--au-text3,rgba(27,30,51,.58));
+  --pw-page:var(--au-bg,#F6F4EF)}
+html[data-admin-theme="dark"] .pw-root{--pw-brand:#6C77CB}
+.pw-dlg{width:min(1240px,100%);height:min(940px,calc(100dvh - 40px));display:flex;flex-direction:column;background:var(--pw-surface);color:var(--pw-text);
+  border:1px solid var(--au-s2-line,rgba(46,40,32,.14));border-radius:18px;box-shadow:var(--au-shadow2,0 24px 60px rgba(40,32,20,.16));overflow:hidden}
+.pw-head{position:relative;display:flex;align-items:center;gap:14px;padding:16px 24px 16px;border-bottom:1px solid var(--au-line,rgba(46,40,32,.1))}
+.pw-head>div:first-child{flex:1}
+.pw-title{font-size:19px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pw-title-sub{font-weight:500;color:var(--pw-muted)}
+.pw-sub{font-size:13px;color:var(--pw-muted);margin-top:3px}
+.pw-x{flex:0 0 auto;width:40px;height:40px;border-radius:10px;border:1px solid var(--pw-line);background:transparent;color:var(--pw-text);cursor:pointer;display:grid;place-items:center;min-height:0}
+.pw-x:hover{background:rgba(180,69,63,.08);border-color:rgba(180,69,63,.4);color:var(--au-red-text,#9E3A33)}
+.pw-prog{position:absolute;inset-inline:0;bottom:-1px;height:2px;background:transparent}
+.pw-prog span{display:block;height:100%;background:var(--pw-brand);transition:width .35s ease;margin-inline-start:0}
+.pw-main{flex:1;min-height:0;display:grid;grid-template-columns:232px minmax(0,1fr)}
+.pw-steps{display:flex;flex-direction:column;gap:4px;padding:18px 14px;background:var(--pw-page);border-inline-end:1px solid var(--au-line,rgba(46,40,32,.1));overflow:auto}
+.pw-step{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:11px;background:transparent;color:var(--pw-muted);
+  font:inherit;font-size:14.5px;font-weight:500;text-align:start;cursor:pointer;transition:background .15s,color .15s}
+.pw-step:hover{background:rgba(var(--ov,46,40,32),.05);color:var(--pw-text)}
+.pw-step-n{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;
+  border:1.5px solid var(--pw-line);background:var(--pw-surface);color:var(--pw-muted)}
+.pw-step.on{background:var(--pw-surface);color:var(--pw-text);font-weight:700;box-shadow:0 1px 2px rgba(40,32,20,.06),0 0 0 1px var(--au-line,rgba(46,40,32,.1))}
+.pw-step.on .pw-step-n{background:var(--pw-brand);border-color:var(--pw-brand);color:#fff}
+.pw-step.done{color:var(--pw-text)}
+.pw-step.done .pw-step-n{background:rgba(47,138,95,.12);border-color:rgba(47,138,95,.45);color:var(--au-green-text,#2A7A52)}
+.pw-body{min-height:0;overflow:auto;padding:26px 36px 30px;background:var(--pw-surface)}
+.pw-inner{max-width:960px;margin:0 auto}
+.pw-foot{display:flex;align-items:center;gap:10px;padding:14px 24px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--au-line,rgba(46,40,32,.1));background:var(--pw-surface)}
+.pw-foot-gap{flex:1}
+.pw-b1,.pw-b2,.pw-b3{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:11px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:filter .15s,background .15s,border-color .15s}
+.pw-b1{min-width:200px;border:0;background:var(--pw-brand);color:#fff}
+.pw-b1.go{background:#2F8A5F}
+.pw-b1:not(:disabled):hover{filter:brightness(1.08)}
+.pw-b1:disabled{background:rgba(var(--ink,27,30,51),.1);color:var(--au-text-dis,rgba(27,30,51,.36));cursor:default}
+.pw-b2{border:1px solid var(--pw-line);background:transparent;color:var(--pw-text)}
+.pw-b3{border:1px solid transparent;background:transparent;color:var(--pw-muted);font-size:14px;font-weight:500}
+.pw-b3:hover{color:var(--pw-text);background:rgba(var(--ov,46,40,32),.05)}
+.pw-b3.ok{color:var(--au-green-text,#2A7A52);border-color:rgba(47,138,95,.35);background:rgba(47,138,95,.07)}
+.pw-select option{background:var(--pw-surface)!important;color:var(--pw-text)!important}
+.pw-root input,.pw-root select,.pw-root textarea{color-scheme:inherit}
+.pw-root input::placeholder,.pw-root textarea::placeholder{color:var(--au-text-dis,rgba(27,30,51,.36))}
+@keyframes pw-spin{to{transform:rotate(360deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:1000px){
+  .pw-main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .pw-steps{flex-direction:row;gap:6px;padding:10px 14px;border-inline-end:0;border-bottom:1px solid var(--au-line,rgba(46,40,32,.1));overflow-x:auto;scrollbar-width:none}
+  .pw-steps::-webkit-scrollbar{display:none}
+  .pw-step{width:auto;flex:0 0 auto;min-height:38px;padding:0 12px 0 14px;font-size:13.5px;white-space:nowrap}
+  .pw-step-n{width:22px;height:22px;font-size:11px}
+  .pw-body{padding:20px 22px 26px}
+}
+@media (max-width:640px){
+  .pw-root{padding:0}
+  .pw-dlg{width:100%;height:100%;height:100dvh;border-radius:0;border:0}
+  .pw-head{padding:12px 16px calc(12px) }
+  .pw-title{font-size:17px}
+  .pw-step:not(.on) .pw-step-t{display:none}
+  .pw-step:not(.on){padding:0 8px}
+  .pw-body{padding:16px 16px 22px}
+  .pw-foot{flex-wrap:wrap;padding:10px 14px calc(10px + env(safe-area-inset-bottom));gap:8px}
+  .pw-foot-gap,.pw-foot-sp{display:none}
+  .pw-b1{order:-1;flex:1 1 100%;min-width:0}
+  .pw-b2,.pw-b3{flex:1 1 0;min-height:42px;padding:0 10px}
+}
+@media (prefers-reduced-motion:reduce){.pw-prog span{transition:none}}
+`
+
 // ─── Theme tokens ─────────────────────────────────────────────────────────────
 
-const P      = '#7C87D6'
-const G      = '#74C69A'
-const DARK   = 'rgba(255,255,255,0.05)'
-const BORDER = 'rgba(124,135,214,0.22)'
-const TEXT   = '#ECE8DE'
-const MUTED  = 'rgba(236,232,222,0.5)'
-const BG_CARD = 'rgba(255,255,255,0.04)'
+// the admin's own tokens (src/adminTheme.js), so the wizard follows the system's light / dark theme (2026-12-06);
+// --pw-* are set on .pw-root (PW_CSS) with light fallbacks for a screen that has no admin theme
+const P      = 'var(--pw-brand)'
+const G      = '#2F8A5F'
+const DARK   = 'var(--pw-input)'
+const BORDER = 'var(--pw-line)'
+const TEXT   = 'var(--pw-text)'
+const MUTED  = 'var(--pw-muted)'
+const BG_CARD = 'var(--pw-card)'
 const FONT   = 'Rubik, Heebo, sans-serif'
-const BG_INNER = 'linear-gradient(160deg,#0c0820,#08061a)'
+const BG_INNER = 'var(--pw-surface)'
 
 const fieldStyle = {
   width: '100%', padding: '13px 16px',
@@ -502,7 +578,7 @@ function Select({ label, req, children, value, onChange }) {
     <Field label={label} req={req}>
       <select value={value} onChange={onChange} className="pw-select"
         style={{ ...fieldStyle, appearance: 'none', cursor: 'pointer',
-          color: TEXT, backgroundColor: '#0c0820' }}>
+          color: TEXT, backgroundColor: 'var(--pw-surface)' }}>
         {children}
       </select>
     </Field>
@@ -540,7 +616,7 @@ function ToggleGroup({ label, options, value, onChange }) {
             <button key={o.v || o} onClick={() => onChange(o.v || o)}
               style={{ padding: '8px 18px', borderRadius: 10,
                 border: `1.5px solid ${active ? P : BORDER}`,
-                background: active ? P + '22' : DARK,
+                background: active ? 'rgba(var(--brand-rgb),.13)' : DARK,
                 color: active ? P : TEXT, fontSize: 14, cursor: 'pointer',
                 fontFamily: FONT, fontWeight: active ? 700 : 400, transition: 'all .2s' }}>
               {o.l || o}
@@ -561,7 +637,7 @@ function CheckGrid({ items, checked, onChange }) {
           <button key={it.k} onClick={() => onChange({ ...checked, [it.k]: !on })}
             style={{ padding: '8px 10px', borderRadius: 12,
               border: `1.5px solid ${on ? P : BORDER}`,
-              background: on ? P + '22' : DARK,
+              background: on ? 'rgba(var(--brand-rgb),.13)' : DARK,
               color: on ? P : TEXT, fontSize: 13.5, cursor: 'pointer',
               transition: 'all .18s', textAlign: 'right', fontFamily: FONT,
               display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -619,7 +695,7 @@ function CalendarPicker({ value, onChange, disabled }) {
   }
 
   const dropdownStyle = {
-    background: '#0c0820', border: `1px solid ${BORDER}`, borderRadius: 8,
+    background: 'var(--pw-surface)', border: `1px solid ${BORDER}`, borderRadius: 8,
     color: TEXT, fontSize: 14, fontFamily: FONT, padding: '5px 10px',
     cursor: 'pointer', outline: 'none', fontWeight: 700,
     appearance: 'none', textAlign: 'center',
@@ -643,9 +719,9 @@ function CalendarPicker({ value, onChange, disabled }) {
 
       {/* Inline calendar */}
       {open && (
-        <div style={{ marginTop: 8, background: '#0f0d22',
+        <div style={{ marginTop: 8, background: 'var(--pw-surface)',
           border: `1.5px solid ${BORDER}`, borderRadius: 16, padding: '14px 16px',
-          boxShadow: `0 8px 32px rgba(0,0,0,.7)`, direction: 'ltr' }}>
+          boxShadow: `0 8px 32px rgba(var(--shade),.18)`, direction: 'ltr' }}>
 
           {/* Navigation row — LTR: [‹ prev] [Month ▾] [Year ▾] [next ›] */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8,
@@ -666,7 +742,7 @@ function CalendarPicker({ value, onChange, disabled }) {
                 style={dropdownStyle}
                 className="pw-select">
                 {HE_MONTHS.map((m, i) => (
-                  <option key={i} value={i} style={{ background: '#0c0820', color: TEXT }}>{m}</option>
+                  <option key={i} value={i} style={{ background: 'var(--pw-surface)', color: TEXT }}>{m}</option>
                 ))}
               </select>
               <select
@@ -675,7 +751,7 @@ function CalendarPicker({ value, onChange, disabled }) {
                 style={{...dropdownStyle, minWidth: 68}}
                 className="pw-select">
                 {yearOptions.map(y => (
-                  <option key={y} value={y} style={{ background: '#0c0820', color: TEXT }}>{y}</option>
+                  <option key={y} value={y} style={{ background: 'var(--pw-surface)', color: TEXT }}>{y}</option>
                 ))}
               </select>
             </div>
@@ -708,7 +784,7 @@ function CalendarPicker({ value, onChange, disabled }) {
               return (
                 <button key={day} onClick={() => !isPast && select(day)}
                   style={{ padding: '9px 4px', borderRadius: 8, border: 'none',
-                    background: isSel ? P : isToday ? `${P}30` : 'transparent',
+                    background: isSel ? P : isToday ? 'rgba(var(--brand-rgb),0.19)' : 'transparent',
                     color: isSel ? '#fff' : isPast ? MUTED : isToday ? P : TEXT,
                     fontSize: 13, cursor: isPast ? 'not-allowed' : 'pointer',
                     fontWeight: isSel || isToday ? 700 : 400, fontFamily: FONT,
@@ -722,7 +798,7 @@ function CalendarPicker({ value, onChange, disabled }) {
           {/* Quick actions row */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, paddingTop: 10, borderTop: `1px solid ${BORDER}` }}>
             <button onClick={() => setView({ year: today.getFullYear(), month: today.getMonth() })}
-              style={{ padding: '5px 14px', background: `${P}20`, border: `1px solid ${P}44`,
+              style={{ padding: '5px 14px', background: 'rgba(var(--brand-rgb),0.13)', border: `1px solid rgba(var(--brand-rgb),0.27)`,
                 borderRadius: 8, color: P, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: FONT }}>
               היום
             </button>
@@ -748,9 +824,9 @@ function PublishModal({ onPublish, onDraft, onCancel }) {
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)',
       padding: 20, direction: 'rtl' }}>
-      <div style={{ width: '100%', maxWidth: 440, background: 'linear-gradient(160deg,#0d0b1f,#0a0818)',
+      <div style={{ width: '100%', maxWidth: 440, background: 'var(--pw-surface)',
         border: `1.5px solid ${BORDER}`, borderRadius: 22,
-        padding: '32px 28px', boxShadow: `0 24px 60px rgba(0,0,0,.8), 0 0 0 1px ${P}44`,
+        padding: '32px 28px', boxShadow: `0 24px 60px rgba(var(--shade),.22), 0 0 0 1px rgba(var(--brand-rgb),0.27)`,
         fontFamily: FONT }}>
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
           <div style={{ fontSize: 32, marginBottom: 12 }}>
@@ -771,7 +847,7 @@ function PublishModal({ onPublish, onDraft, onCancel }) {
               background: P, color: '#fff', fontSize: 15, fontWeight: 800,
               cursor: 'pointer', fontFamily: FONT, transition: 'all .2s',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
-              boxShadow: `0 6px 24px ${P}55` }}
+              boxShadow: `0 6px 24px rgba(var(--brand-rgb),0.33)` }}
             onMouseEnter={e => e.currentTarget.style.filter = 'brightness(1.12)'}
             onMouseLeave={e => e.currentTarget.style.filter = 'none'}>
             <FaGlobe size={15} />
@@ -833,7 +909,7 @@ function Step1({ d, upd }) {
           return (
             <button key={o.v} onClick={() => upd('txType', o.v)}
               style={{ padding: '22px 16px', borderRadius: 16,
-                border: `2px solid ${on ? P : BORDER}`, background: on ? P + '18' : DARK,
+                border: `2px solid ${on ? P : BORDER}`, background: on ? 'rgba(var(--brand-rgb),.09)' : DARK,
                 color: on ? P : TEXT, cursor: 'pointer', transition: 'all .22s',
                 textAlign: 'center', fontFamily: FONT }}>
               <o.Icon size={28} style={{ marginBottom: 10, display: 'block', margin: '0 auto 10px' }} />
@@ -848,7 +924,7 @@ function Step1({ d, upd }) {
       <div style={{ marginBottom: 24 }}>
         <div style={{ fontSize: 11, color: MUTED, marginBottom: 10, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: 6 }}>
           קטגוריה
-          <span style={{ fontSize: 10, color: `${P}99`, background: `${P}15`, borderRadius: 4, padding: '2px 7px', letterSpacing: 0, textTransform: 'none', fontWeight: 500 }}>אופציונלי — נקבע אוטומטית לפי סוג הנכס</span>
+          <span style={{ fontSize: 10, color: 'rgba(var(--brand-rgb),0.6)', background: 'rgba(var(--brand-rgb),0.08)', borderRadius: 4, padding: '2px 7px', letterSpacing: 0, textTransform: 'none', fontWeight: 500 }}>אופציונלי — נקבע אוטומטית לפי סוג הנכס</span>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10 }}>
           {WIZARD_CATEGORIES.map(c => {
@@ -856,7 +932,7 @@ function Step1({ d, upd }) {
             return (
               <button key={c.id} onClick={() => upd('category', on ? '' : c.id)}
                 style={{ padding: '14px 8px', borderRadius: 12,
-                  border: `2px solid ${on ? P : BORDER}`, background: on ? P + '18' : DARK,
+                  border: `2px solid ${on ? P : BORDER}`, background: on ? 'rgba(var(--brand-rgb),.09)' : DARK,
                   color: on ? P : TEXT, cursor: 'pointer', transition: 'all .2s',
                   textAlign: 'center', fontFamily: FONT, display: 'flex', flexDirection: 'column',
                   alignItems: 'center', gap: 8 }}>
@@ -871,10 +947,10 @@ function Step1({ d, upd }) {
       <Field label="סוג נכס" req>
         <select value={d.propType} onChange={e => upd('propType', e.target.value)}
           className="pw-select"
-          style={{ ...fieldStyle, appearance: 'none', cursor: 'pointer', color: TEXT, backgroundColor: '#0c0820' }}>
-          <option value="" style={{ background: '#0c0820', color: TEXT }}>בחר סוג נכס...</option>
+          style={{ ...fieldStyle, appearance: 'none', cursor: 'pointer', color: TEXT, backgroundColor: 'var(--pw-surface)' }}>
+          <option value="" style={{ background: 'var(--pw-surface)', color: TEXT }}>בחר סוג נכס...</option>
           {PROPERTY_TYPES.map(t => (
-            <option key={t} value={t} style={{ background: '#0c0820', color: TEXT }}>{t}</option>
+            <option key={t} value={t} style={{ background: 'var(--pw-surface)', color: TEXT }}>{t}</option>
           ))}
         </select>
       </Field>
@@ -905,9 +981,9 @@ function Step1({ d, upd }) {
             return (
               <button key={o.v} onClick={() => upd('publishMode', o.v)}
                 style={{ padding: '16px 12px', borderRadius: 14,
-                  border: `2px solid ${on ? (o.v === 'publish' ? P : '#C9A54A') : BORDER}`,
-                  background: on ? (o.v === 'publish' ? P + '18' : '#C9A54A12') : DARK,
-                  color: on ? (o.v === 'publish' ? P : '#C9A54A') : TEXT,
+                  border: `2px solid ${on ? (o.v === 'publish' ? P : 'var(--au-amber-text,#8A5A12)') : BORDER}`,
+                  background: on ? (o.v === 'publish' ? 'rgba(var(--brand-rgb),.09)' : 'rgba(192,138,46,.08)') : DARK,
+                  color: on ? (o.v === 'publish' ? P : 'var(--au-amber-text,#8A5A12)') : TEXT,
                   cursor: 'pointer', transition: 'all .2s', textAlign: 'center', fontFamily: FONT }}>
                 <o.icon size={20} style={{ marginBottom: 8, display: 'block', margin: '0 auto 8px' }} />
                 <div style={{ fontSize: 14, fontWeight: 800 }}>{o.label}</div>
@@ -963,7 +1039,7 @@ function Step2({ d, upd, govmapToken }) {
       <div style={{ marginTop: 20, padding: '16px 18px', background: DARK, borderRadius: 12, border: `1px solid ${BORDER}` }}>
         <div style={{ fontSize: 13, fontWeight: 700, color: P, marginBottom: 14, fontFamily: FONT, display: 'flex', alignItems: 'center', gap: 6 }}>
           <BIcon name="map" size={15} style={{ display:'inline-block', verticalAlign:'-3px', marginInlineEnd:5 }}/>גוש, חלקה וקישורים
-          <span style={{ fontSize: 10, fontWeight: 500, color: `${P}88`, background: `${P}15`, borderRadius: 4, padding: '2px 8px' }}>אופציונלי</span>
+          <span style={{ fontSize: 10, fontWeight: 500, color: 'rgba(var(--brand-rgb),0.53)', background: 'rgba(var(--brand-rgb),0.08)', borderRadius: 4, padding: '2px 8px' }}>אופציונלי</span>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 0.6fr', gap: 12, marginBottom: 12 }}>
           <div>
@@ -1002,13 +1078,13 @@ function Step2({ d, upd, govmapToken }) {
         {/* GovMap live embed — always visible when token is set */}
         {govmapToken ? (
           <div style={{ marginTop: 16 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: `${P}99`, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: 'rgba(var(--brand-rgb),0.6)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
               <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#3B8F66', display: 'inline-block' }}/>
               מפת GovMap
-              {d.gush && <span style={{ fontWeight: 600, color: `${P}77` }}>
+              {d.gush && <span style={{ fontWeight: 600, color: 'rgba(var(--brand-rgb),0.47)' }}>
                 גוש {d.gush}{d.helka ? ` · חלקה ${d.helka}` : ''}{d.subHelka ? ` · תת ${d.subHelka}` : ''}
               </span>}
-              {!d.gush && <span style={{ fontWeight: 500, color: `${P}55` }}>הכנס גוש וחלקה לניווט אוטומטי לחלקה</span>}
+              {!d.gush && <span style={{ fontWeight: 500, color: 'rgba(var(--brand-rgb),0.33)' }}>הכנס גוש וחלקה לניווט אוטומטי לחלקה</span>}
             </div>
             <GovMapWidget
               gush={d.gush}
@@ -1021,7 +1097,7 @@ function Step2({ d, upd, govmapToken }) {
             />
           </div>
         ) : (
-          <div style={{ marginTop: 12, padding: '10px 14px', background: `${P}10`, border: `1px dashed ${P}33`, borderRadius: 8, fontSize: 11, color: `${P}99`, direction: 'rtl' }}>
+          <div style={{ marginTop: 12, padding: '10px 14px', background: 'rgba(var(--brand-rgb),0.06)', border: `1px dashed rgba(var(--brand-rgb),0.2)`, borderRadius: 8, fontSize: 11, color: 'rgba(var(--brand-rgb),0.6)', direction: 'rtl' }}>
             <BIcon name="idea" size={15} style={{ display:'inline-block', verticalAlign:'-3px', marginInlineEnd:5 }}/>הגדר מפתח GovMap בהגדרות המערכת כדי לראות מפת גוש/חלקה
           </div>
         )}
@@ -1038,9 +1114,9 @@ function Step3({ d, upd }) {
       </h3>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 4 }}>
         <Select label="מספר חדרים" req value={d.rooms} onChange={e => upd('rooms', e.target.value)}>
-          <option value="" style={{ background: '#0c0820', color: TEXT }}>בחר...</option>
+          <option value="" style={{ background: 'var(--pw-surface)', color: TEXT }}>בחר...</option>
           {['1','1.5','2','2.5','3','3.5','4','4.5','5','5.5','6','6.5','7','7.5','8','8.5','9','9.5','10','10+'].map(r => (
-            <option key={r} value={r} style={{ background: '#0c0820', color: TEXT }}>{r} חדרים</option>
+            <option key={r} value={r} style={{ background: 'var(--pw-surface)', color: TEXT }}>{r} חדרים</option>
           ))}
         </Select>
         <Counter label="חדרי מקלחת" value={d.bathrooms} min={0} max={8} onChange={v => upd('bathrooms', v)} />
@@ -1091,8 +1167,8 @@ function Step4({ d, upd }) {
           </div>
         )}
         {d.priceOnInquiry && (
-          <div style={{ padding: '10px 14px', borderRadius: 10, background: `${P}12`,
-            border: `1px solid ${P}30`, color: `${P}CC`, fontSize: 14, fontFamily: FONT, fontWeight: 600 }}>
+          <div style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(var(--brand-rgb),0.07)',
+            border: `1px solid rgba(var(--brand-rgb),0.19)`, color: 'rgba(var(--brand-rgb),0.8)', fontSize: 14, fontFamily: FONT, fontWeight: 600 }}>
             מחיר בפנייה — יוצג ללא מחיר בלוח הנכסים
           </div>
         )}
@@ -1129,8 +1205,8 @@ function Step4({ d, upd }) {
         </div>
       </Field>
 
-      <div style={{ padding: '14px 18px', borderRadius: 12, background: `${G}10`,
-        border: `1px solid ${G}30`, color: `${G}CC`, fontSize: 13.5, lineHeight: 1.7,
+      <div style={{ padding: '14px 18px', borderRadius: 12, background: 'rgba(47,138,95,0.06)',
+        border: `1px solid rgba(47,138,95,0.19)`, color: 'rgba(47,138,95,0.8)', fontSize: 13.5, lineHeight: 1.7,
         display: 'flex', alignItems: 'flex-start', gap: 10, fontFamily: FONT }}>
         <FaLightbulb size={14} style={{ flexShrink: 0, marginTop: 2 }} />
         <span><strong>טיפ:</strong> נכסים עם מחירים ריאליים מקבלים יותר פניות ונמכרים מהר יותר.</span>
@@ -1239,7 +1315,7 @@ function Step5({ d, upd }) {
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
           <SmartVoiceInput value={d.description || ''} onChange={v => upd('description', v)} contextType="property" lang="he" hint={[d.city, d.street].filter(Boolean).join(', ')}/>
           <button onClick={handleAI} disabled={generating}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 16px', background: generating ? `${P}33` : `linear-gradient(135deg,${P},#6E63B5)`, border: 'none', borderRadius: 8, color: '#fff', fontSize: 12.5, fontWeight: 700, cursor: generating ? 'default' : 'pointer', fontFamily: FONT, whiteSpace: 'nowrap', flexShrink: 0, transition: 'opacity .2s', opacity: generating ? .7 : 1 }}>
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 16px', background: generating ? 'rgba(var(--brand-rgb),0.2)' : `var(--au-brand)`, border: 'none', borderRadius: 8, color: '#fff', fontSize: 12.5, fontWeight: 700, cursor: generating ? 'default' : 'pointer', fontFamily: FONT, whiteSpace: 'nowrap', flexShrink: 0, transition: 'opacity .2s', opacity: generating ? .7 : 1 }}>
             {generating ? <FaCircleNotch size={12} style={{ animation: 'spin 1s linear infinite' }}/> : <FaMagic size={12}/>}
             {generating ? 'כותב...' : 'AI שכתוב'}
           </button>
@@ -1253,9 +1329,9 @@ function Step5({ d, upd }) {
           onBlur={e  => e.target.style.borderColor = BORDER} />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 }}>
           <button onClick={handleAI} disabled={generating}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', background: 'transparent', border: `1px solid ${P}44`, borderRadius: 6, color: `${P}CC`, fontSize: 12, fontWeight: 600, cursor: generating ? 'default' : 'pointer', fontFamily: FONT, transition: 'border-color .2s' }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', background: 'transparent', border: `1px solid rgba(var(--brand-rgb),0.27)`, borderRadius: 6, color: 'rgba(var(--brand-rgb),0.8)', fontSize: 12, fontWeight: 600, cursor: generating ? 'default' : 'pointer', fontFamily: FONT, transition: 'border-color .2s' }}
             onMouseEnter={e => !generating && (e.currentTarget.style.borderColor = P)}
-            onMouseLeave={e => e.currentTarget.style.borderColor = `${P}44`}>
+            onMouseLeave={e => e.currentTarget.style.borderColor = 'rgba(var(--brand-rgb),0.27)'}>
             <FaSyncAlt size={11} style={{ animation: generating ? 'spin 1s linear infinite' : 'none' }}/>
             שכתוב נוסף
           </button>
@@ -1267,8 +1343,8 @@ function Step5({ d, upd }) {
           </div>
         )}
       </Field>
-      <div style={{ padding: '14px 18px', borderRadius: 12, background: `${P}10`,
-        border: `1px solid ${P}25`, fontSize: 13.5, color: `${P}CC`, lineHeight: 1.7,
+      <div style={{ padding: '14px 18px', borderRadius: 12, background: 'rgba(var(--brand-rgb),0.06)',
+        border: `1px solid rgba(var(--brand-rgb),0.15)`, fontSize: 13.5, color: 'rgba(var(--brand-rgb),0.8)', lineHeight: 1.7,
         display: 'flex', alignItems: 'flex-start', gap: 10, fontFamily: FONT }}>
         <FaExclamationTriangle size={14} style={{ flexShrink: 0, marginTop: 2 }} />
         <span><strong>שימו לב:</strong> אין לציין מחיר ומספר טלפון בתיאור.</span>
@@ -1403,7 +1479,7 @@ function PdfUploader({ pdfs, onUpdate, adminToken }) {
           onClick={() => !uploading && inputRef.current?.click()}
           style={{
             border: `2px dashed ${isDragOver ? P : BORDER}`,
-            borderRadius: 12, background: isDragOver ? `${P}14` : 'transparent',
+            borderRadius: 12, background: isDragOver ? 'rgba(var(--brand-rgb),0.08)' : 'transparent',
             padding: '20px 16px', display: 'flex', flexDirection: 'column',
             alignItems: 'center', gap: 8, cursor: uploading ? 'default' : 'pointer',
             transition: 'all .2s', marginBottom: pdfs.length ? 12 : 0,
@@ -1443,11 +1519,11 @@ function PdfUploader({ pdfs, onUpdate, adminToken }) {
 
       {/* PDF list */}
       {pdfs.map((pdf, i) => (
-        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', background: `${P}10`, border: `1px solid ${P}30`, borderRadius: 10, marginBottom: 7 }}>
+        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', background: 'rgba(var(--brand-rgb),0.06)', border: `1px solid rgba(var(--brand-rgb),0.19)`, borderRadius: 10, marginBottom: 7 }}>
           <FaFileAlt size={16} style={{ color: P, flexShrink: 0 }} />
           <span style={{ flex: 1, fontSize: 13, color: TEXT, fontFamily: FONT, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pdf.name}</span>
           <a href={pdf.url} target="_blank" rel="noopener noreferrer"
-            style={{ fontSize: 11, color: P, fontWeight: 700, fontFamily: FONT, textDecoration: 'none', padding: '3px 8px', border: `1px solid ${P}44`, borderRadius: 6 }}>
+            style={{ fontSize: 11, color: P, fontWeight: 700, fontFamily: FONT, textDecoration: 'none', padding: '3px 8px', border: `1px solid rgba(var(--brand-rgb),0.27)`, borderRadius: 6 }}>
             תצוגה
           </a>
           <button onClick={() => removePdf(i)}
@@ -1634,7 +1710,7 @@ function Step6({ d, upd, onUploadingChange }) {
           style={{
             border: `2px dashed ${uploading ? P : isDragOver ? P : BORDER}`,
             borderRadius: 16,
-            background: uploading ? `${P}0A` : isDragOver ? `${P}14` : DARK,
+            background: uploading ? 'rgba(var(--brand-rgb),0.04)' : isDragOver ? 'rgba(var(--brand-rgb),0.08)' : DARK,
             padding: '28px 20px',
             display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10,
             cursor: uploading ? 'default' : 'pointer', marginBottom: 14, transition: 'all .2s',
@@ -1645,7 +1721,7 @@ function Step6({ d, upd, onUploadingChange }) {
             <>
               <FaCircleNotch size={26} style={{ color: P, animation: 'spin 0.8s linear infinite' }} />
               <div style={{ fontSize: 13, color: P, fontFamily: FONT, fontWeight: 700 }}>מעלה לענן... {progress}%</div>
-              <div style={{ width: '80%', height: 5, background: `${P}22`, borderRadius: 99, overflow: 'hidden' }}>
+              <div style={{ width: '80%', height: 5, background: 'rgba(var(--brand-rgb),0.13)', borderRadius: 99, overflow: 'hidden' }}>
                 <div style={{ height: '100%', background: P, width: `${progress}%`, transition: 'width .2s', borderRadius: 99 }} />
               </div>
               <div style={{ fontSize: 11, color: MUTED, fontFamily: FONT }}>התמונות מועלות ל-Supabase Storage</div>
@@ -1653,7 +1729,7 @@ function Step6({ d, upd, onUploadingChange }) {
           ) : (
             <>
               <div style={{ width: 56, height: 56, borderRadius: '50%',
-                background: isDragOver ? `${P}22` : `${P}14`,
+                background: isDragOver ? 'rgba(var(--brand-rgb),0.13)' : 'rgba(var(--brand-rgb),0.08)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .2s' }}>
                 <FaCloudUploadAlt size={24} style={{ color: isDragOver ? P : MUTED, transition: 'color .2s' }} />
               </div>
@@ -1680,7 +1756,7 @@ function Step6({ d, upd, onUploadingChange }) {
             disabled={uploading}
             style={{ width: '100%', padding: '14px 16px', borderRadius: 12,
               border: `1.5px dashed ${uploading ? P : BORDER}`,
-              background: uploading ? `${P}0A` : 'transparent',
+              background: uploading ? 'rgba(var(--brand-rgb),0.04)' : 'transparent',
               color: uploading ? P : MUTED, fontSize: 13,
               cursor: uploading ? 'default' : 'pointer', fontFamily: FONT,
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
@@ -1706,14 +1782,14 @@ function Step6({ d, upd, onUploadingChange }) {
 
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 12, color: MUTED, fontFamily: FONT }}>
             <span>סרטונים: {videoCount}/3</span>
-            {videoCount > 0 && <span style={{ color: '#74C69A', fontWeight: 600 }}>✓ הסרטון נשמר בשרת ויוצג תמיד</span>}
+            {videoCount > 0 && <span style={{ color: 'var(--au-green-text,#2A7A52)', fontWeight: 600 }}>✓ הסרטון נשמר בשרת ויוצג תמיד</span>}
           </div>
         </div>
       )}
 
       {uploadErr && (
-        <div style={{ padding: '10px 14px', borderRadius: 10, background: '#ff444418',
-          border: '1px solid #ff444440', color: '#ff8888', fontSize: 13, marginBottom: 16, fontFamily: FONT }}>
+        <div style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(180,69,63,.08)',
+          border: '1px solid rgba(180,69,63,.3)', color: 'var(--au-red-text,#9E3A33)', fontSize: 13, marginBottom: 16, fontFamily: FONT }}>
           {uploadErr}
         </div>
       )}
@@ -1732,7 +1808,7 @@ function Step6({ d, upd, onUploadingChange }) {
               onFocus={e => e.target.style.borderColor = P}
               onBlur={e  => e.target.style.borderColor = BORDER} />
             {d.youtubeUrl && !/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)/.test(d.youtubeUrl) && (
-              <div style={{ marginTop: 4, fontSize: 11.5, color: '#C9A54A', fontFamily: FONT }}>
+              <div style={{ marginTop: 4, fontSize: 11.5, color: 'var(--au-amber-text,#8A5A12)', fontFamily: FONT }}>
                 <BIcon name="alert" size={15} style={{ display:'inline-block', verticalAlign:'-3px', marginInlineEnd:5 }}/>אנא הכנס קישור יוטיוב תקין
               </div>
             )}
@@ -1756,7 +1832,7 @@ function Step6({ d, upd, onUploadingChange }) {
         {d.logo ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
             {/* Live preview — centered */}
-            <div style={{ width: '100%', display: 'flex', justifyContent: 'center', padding: '12px 0', background: 'rgba(255,255,255,.03)', borderRadius: 10, border: `1px dashed ${BORDER}` }}>
+            <div style={{ width: '100%', display: 'flex', justifyContent: 'center', padding: '12px 0', background: 'rgba(var(--ov),.03)', borderRadius: 10, border: `1px dashed ${BORDER}` }}>
               <img src={d.logo} alt="לוגו" style={{ height: d.logoSize || 72, maxWidth: '90%', objectFit: 'contain' }} />
             </div>
             {/* Size slider */}
@@ -1839,12 +1915,12 @@ function Step6({ d, upd, onUploadingChange }) {
                     }
                     <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center',
                       justifyContent: 'center', background: 'rgba(0,0,0,0.35)' }}>
-                      <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'rgba(255,255,255,.2)',
+                      <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'rgba(var(--ov),.2)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)' }}>
                         <FaPlay size={14} style={{ color: '#fff', marginRight: -2 }} />
                       </div>
                     </div>
-                    <div style={{ position: 'absolute', top: 6, right: 6, background: `${P}EE`,
+                    <div style={{ position: 'absolute', top: 6, right: 6, background: 'rgba(var(--brand-rgb),0.93)',
                       color: '#fff', fontSize: 10, fontWeight: 700, padding: '2px 7px',
                       borderRadius: 5, fontFamily: FONT, display: 'flex', alignItems: 'center', gap: 4 }}>
                       <FaVideo size={9} /> וידאו
@@ -1870,7 +1946,7 @@ function Step6({ d, upd, onUploadingChange }) {
       )}
 
       <div style={{ marginTop: 20, padding: '14px 18px', borderRadius: 12,
-        background: `${G}10`, border: `1px solid ${G}25`, color: `${G}CC`, fontSize: 13.5,
+        background: 'rgba(47,138,95,0.06)', border: `1px solid rgba(47,138,95,0.15)`, color: 'rgba(47,138,95,0.8)', fontSize: 13.5,
         lineHeight: 1.7, fontFamily: FONT, display: 'flex', alignItems: 'flex-start', gap: 10 }}>
         <FaCamera size={14} style={{ flexShrink: 0, marginTop: 2 }} />
         <span><strong>המלצות:</strong> אור טבעי, חדרים מסודרים, מבט רחב. תמונת הכניסה / סלון כתמונה ראשית.</span>
@@ -1968,18 +2044,18 @@ function Step7({ d }) {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
         <button onClick={copy}
           style={{ padding: '14px', borderRadius: 14, border: `1.5px solid ${P}`,
-            background: copied ? P : P + '22', color: copied ? '#fff' : P,
+            background: copied ? P : 'rgba(var(--brand-rgb),.13)', color: copied ? '#fff' : P,
             fontSize: 15, fontWeight: 700, cursor: 'pointer', transition: 'all .22s', fontFamily: FONT,
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
           <FaCopy size={14} /> {copied ? 'הועתק!' : 'העתק פרטים'}
         </button>
         <button onClick={() => window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(summaryText)}`, '_blank')}
           style={{ padding: '14px', borderRadius: 14, border: `1.5px solid ${G}`,
-            background: `${G}22`, color: G, fontSize: 15, fontWeight: 700,
+            background: 'rgba(47,138,95,0.13)', color: G, fontSize: 15, fontWeight: 700,
             cursor: 'pointer', transition: 'all .22s', fontFamily: FONT,
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
-          onMouseEnter={e => { e.currentTarget.style.background = G; e.currentTarget.style.color = '#000' }}
-          onMouseLeave={e => { e.currentTarget.style.background = `${G}22`; e.currentTarget.style.color = G }}>
+          onMouseEnter={e => { e.currentTarget.style.background = G; e.currentTarget.style.color = '#fff' }}
+          onMouseLeave={e => { e.currentTarget.style.background = 'rgba(47,138,95,0.13)'; e.currentTarget.style.color = G }}>
           <FaWhatsapp size={16} /> שלח בוואטסאפ
         </button>
       </div>
@@ -2054,154 +2130,68 @@ export default function PropertyWizard({ onClose, onPublish, initialData, editId
   }
 
   const StepComp = STEP_COMPONENTS[step - 1]
+  // the current step stays in view in the phone's strip, and each step opens at its top
+  useEffect(() => {
+    try { document.querySelector('.pw-step.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const b = document.querySelector('.pw-body'); if (b) b.scrollTop = 0 } catch {}
+  }, [step])
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 10000,
-        display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
-        background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
-        padding: '20px 12px 40px', overflowY: 'auto', direction: 'rtl' }}>
+    <div className="pw-root" onMouseDown={e => { if (e.target === e.currentTarget) { /* a click outside never closes: the form keeps its work */ } }}>
+      <style>{PW_CSS}</style>
+      <div className="pw-dlg" role="dialog" aria-modal="true" aria-labelledby="pw-title" onClick={e => e.stopPropagation()}>
 
-      <style>{`
-        .pw-select option { background:#0c0820 !important; color:#ECE8DE !important; }
-        @keyframes pw-glow-pulse {
-          0%,100% { box-shadow:0 0 24px rgba(124,135,214,.35),0 32px 80px rgba(0,0,0,.8); }
-          50%      { box-shadow:0 0 44px rgba(130,246,127,.3), 0 32px 80px rgba(0,0,0,.8); }
-        }
-        @keyframes pw-spin { to { transform:rotate(360deg); } }
-        @keyframes spin { to { transform:rotate(360deg); } }
-        .pw-glow-outer { animation:pw-glow-pulse 3s ease-in-out infinite; }
-        @media (min-height:700px) and (min-width:601px) { .pw-outer { align-self:center; } }
-        .pw-next:not(:disabled):hover { filter:brightness(1.12); }
-      `}</style>
+        {/* ── Header ── */}
+        <div className="pw-head">
+          <div style={{ minWidth: 0 }}>
+            <div className="pw-title" id="pw-title">{editId ? 'עריכת נכס' : 'פרסום נכס חדש'}{data.title ? <span className="pw-title-sub"> · {data.title}</span> : null}</div>
+            <div className="pw-sub">שלב {step} מתוך {STEPS.length} · {STEPS[step - 1].title}</div>
+          </div>
+          <button className="pw-x" onClick={onClose} aria-label="סגירה" title="סגירה (הטיוטה נשמרת)"><FaTimes /></button>
+          <div className="pw-prog" aria-hidden="true"><span style={{ width: `${(step / STEPS.length) * 100}%` }}/></div>
+        </div>
 
-      <div className="pw-outer" style={{ width: '100%', maxWidth: 860 }}>
-        <div ref={glowRef} onMouseMove={handleMouseMove}
-          className="pw-glow-outer" onClick={e => e.stopPropagation()}
-          style={{ background: `linear-gradient(var(--bh-rot,4.2rad),${P}CC,${G}88,#a18affCC,${P}CC)`,
-            borderRadius: 26, padding: '2px' }}>
+        <div className="pw-main">
+          {/* ── Steps: a rail on a wide screen, a strip on a narrow one ── */}
+          <nav className="pw-steps" aria-label="שלבי האשף">
+            {STEPS.map(s => {
+              const done = step > s.id, current = step === s.id
+              return (
+                <button key={s.id} type="button" className={`pw-step${current ? ' on' : ''}${done ? ' done' : ''}`}
+                  aria-current={current ? 'step' : undefined} onClick={() => setStep(s.id)}>
+                  <span className="pw-step-n">{done ? <FaCheck size={10}/> : s.id}</span>
+                  <span className="pw-step-t">{s.title}</span>
+                </button>
+              )
+            })}
+          </nav>
 
-          <div style={{ background: BG_INNER, borderRadius: 24, overflow: 'hidden', fontFamily: FONT }}>
-
-            {/* ── Header ── */}
-            <div style={{ padding: '14px 22px 12px', display: 'flex', alignItems: 'center',
-              justifyContent: 'space-between', borderBottom: `1px solid ${BORDER}` }}>
-              <div>
-                <div style={{ fontSize: 19, fontWeight: 900, color: TEXT, fontFamily: FONT }}>{editId ? 'עריכת נכס' : 'פרסום נכס חדש'}</div>
-                <div style={{ fontSize: 13, color: MUTED, marginTop: 2, fontFamily: FONT }}>
-                  שלב {step} מתוך {STEPS.length}
-                </div>
-              </div>
-              <button onClick={onClose}
-                style={{ width: 36, height: 36, borderRadius: '50%', border: `1px solid ${BORDER}`,
-                  background: DARK, color: TEXT, cursor: 'pointer',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .2s' }}
-                onMouseEnter={e => { e.currentTarget.style.background = '#ff444420'; e.currentTarget.style.borderColor = '#ff4444' }}
-                onMouseLeave={e => { e.currentTarget.style.background = DARK; e.currentTarget.style.borderColor = BORDER }}>
-                <FaTimes />
-              </button>
-            </div>
-
-            {/* ── Step indicator — all 7 always visible ── */}
-            <div style={{ padding: '10px 18px 6px' }}>
-              <div style={{ position: 'relative' }}>
-                {/* progress track */}
-                <div style={{ position: 'absolute', top: 11, right: 11, left: 11, height: 2,
-                  background: BORDER, zIndex: 0, borderRadius: 2 }}>
-                  <div style={{ height: '100%', background: `${G}88`, transition: 'width .4s', borderRadius: 2,
-                    width: `${((step - 1) / (STEPS.length - 1)) * 100}%` }} />
-                </div>
-                {/* grid of dots + labels */}
-                <div style={{ display: 'grid', gridTemplateColumns: `repeat(${STEPS.length},1fr)`,
-                  position: 'relative', zIndex: 1 }}>
-                  {STEPS.map(s => {
-                    const done    = step > s.id
-                    const current = step === s.id
-                    return (
-                      <div key={s.id}
-                        onClick={() => setStep(s.id)}
-                        style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5,
-                          cursor: 'pointer' }}
-                        title={`${s.title}`}>
-                        <div style={{ width: 22, height: 22, borderRadius: '50%',
-                          background: done ? G : current ? P : `${P}28`,
-                          border: `2px solid ${done ? G : current ? P : `${P}55`}`,
-                          color: done ? '#000' : current ? '#fff' : `${P}CC`,
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          fontSize: 10, fontWeight: 800, transition: 'all .3s', flexShrink: 0,
-                          boxShadow: 'none' }}>
-                          {done ? <FaCheck size={9}/> : s.id}
-                        </div>
-                        <span style={{ fontSize: 11, color: current ? TEXT : done ? `${G}BB` : `${P}99`,
-                          fontWeight: current ? 800 : 600, textAlign: 'center', lineHeight: 1.25,
-                          fontFamily: FONT, whiteSpace: 'normal' }}>
-                          {s.title}
-                        </span>
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {/* ── Step content ── */}
-            <div style={{ padding: '14px 28px 18px', minHeight: 300, maxHeight: 'calc(100vh - 260px)', overflowY: 'auto' }}>
+          {/* ── Step content ── */}
+          <div className="pw-body">
+            <div className="pw-inner">
               <StepComp d={data} upd={upd} govmapToken={govmapToken} onUploadingChange={setMediaUploading} />
             </div>
-
-            {/* ── Footer — CTA centered ── */}
-            <div style={{ padding: '12px 22px 16px', borderTop: `1px solid ${BORDER}`,
-              display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-
-              {step < STEPS.length ? (
-                <button onClick={() => !mediaUploading && canNext() && setStep(s => s + 1)}
-                  className="pw-next"
-                  style={{ width: '75%', maxWidth: 300, padding: '13px 26px', borderRadius: 14,
-                    border: 'none', background: (canNext() && !mediaUploading) ? P : `${P}40`,
-                    color: (canNext() && !mediaUploading) ? '#fff' : `${TEXT}60`,
-                    fontSize: 15, fontWeight: 800, cursor: (canNext() && !mediaUploading) ? 'pointer' : 'default',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
-                    fontFamily: FONT, transition: 'all .2s',
-                    boxShadow: (canNext() && !mediaUploading) ? `0 6px 20px ${P}44` : 'none' }}>
-                  {mediaUploading ? <><FaCircleNotch size={13} style={{ animation: 'pw-spin 1s linear infinite' }} /> מעלה...</> : <>המשך <FaChevronLeft size={12} /></>}
-                </button>
-              ) : (
-                <button onClick={!mediaUploading ? handleFinish : undefined}
-                  style={{ width: '75%', maxWidth: 300, padding: '13px 26px', borderRadius: 14,
-                    border: 'none', background: mediaUploading ? `${G}60` : G,
-                    color: '#000', fontSize: 15, fontWeight: 800,
-                    cursor: mediaUploading ? 'default' : 'pointer', fontFamily: FONT,
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
-                    boxShadow: mediaUploading ? 'none' : `0 6px 20px ${G}44`,
-                    transition: 'all .2s' }}>
-                  {mediaUploading ? <><FaCircleNotch size={13} style={{ animation: 'pw-spin 1s linear infinite' }} /> מעלה...</> : <><FaCheck size={13} /> סיום ופרסום</>}
-                </button>
-              )}
-
-              {/* Save draft button */}
-              <button onClick={handleSaveDraft}
-                style={{ width: '75%', maxWidth: 300, padding: '9px 20px', borderRadius: 10,
-                  border: `1.5px solid ${draftSaved ? G : BORDER}`,
-                  background: draftSaved ? `${G}18` : 'transparent',
-                  color: draftSaved ? G : MUTED,
-                  fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: FONT,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7,
-                  transition: 'all .25s' }}>
-                {draftSaved ? <><FaCheck size={11} /> נשמר בטיוטות</> : <><FaSave size={11} /> שמור טיוטה</>}
-              </button>
-
-              {step > 1 && (
-                <button onClick={() => setStep(s => Math.max(1, s - 1))}
-                  style={{ padding: '5px 18px', background: 'none', border: 'none',
-                    color: MUTED, fontSize: 13, cursor: 'pointer', fontFamily: FONT,
-                    display: 'flex', alignItems: 'center', gap: 6, transition: 'color .2s' }}
-                  onMouseEnter={e => e.currentTarget.style.color = TEXT}
-                  onMouseLeave={e => e.currentTarget.style.color = MUTED}>
-                  <FaChevronRight size={11} /> חזרה
-                </button>
-              )}
-            </div>
-
           </div>
+        </div>
+
+        {/* ── Footer ── */}
+        <div className="pw-foot">
+          {step > 1
+            ? <button className="pw-b2" onClick={() => setStep(s => Math.max(1, s - 1))}><FaChevronRight size={11} /> חזרה</button>
+            : <span className="pw-foot-sp"/>}
+          <span className="pw-foot-gap"/>
+          <button className={`pw-b3${draftSaved ? ' ok' : ''}`} onClick={handleSaveDraft}>
+            {draftSaved ? <><FaCheck size={11} /> נשמר בטיוטות</> : <><FaSave size={11} /> שמירת טיוטה</>}
+          </button>
+          {step < STEPS.length ? (
+            <button onClick={() => !mediaUploading && canNext() && setStep(s => s + 1)} className="pw-b1"
+              disabled={!canNext() || mediaUploading}>
+              {mediaUploading ? <><FaCircleNotch size={13} style={{ animation: 'pw-spin 1s linear infinite' }} /> מעלה...</> : <>המשך <FaChevronLeft size={12} /></>}
+            </button>
+          ) : (
+            <button onClick={!mediaUploading ? handleFinish : undefined} className="pw-b1 go" disabled={mediaUploading}>
+              {mediaUploading ? <><FaCircleNotch size={13} style={{ animation: 'pw-spin 1s linear infinite' }} /> מעלה...</> : <><FaCheck size={13} /> סיום ופרסום</>}
+            </button>
+          )}
         </div>
       </div>
 

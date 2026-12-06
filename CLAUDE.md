@@ -1766,6 +1766,16 @@ an office title's trailing space, an office whose price was the placeholder "1" 
 nobody recorded (Yehud, Ra'anana, Hod HaSharon villa, Or Yam, Nesher 9) keep the price per **built** m², said under the number ("לפי
 N מ״ר בנוי") until the office enters `balconySqm`.
 
+### The property wizard's look (2026-12-06 — the office: "match our system, the light theme, a wider window on desktop")
+
+`src/PropertyWizard.jsx` draws with the admin's tokens: the theme constants (`P`, `TEXT`, `BORDER`, `DARK`, `BG_CARD`, `BG_INNER`)
+are `var(--pw-*)`, set on `.pw-root` (`PW_CSS`) from `--au-*` with light fallbacks, so the wizard follows the system's light / dark
+theme (every `${P}xx` hex-alpha became `rgba(var(--brand-rgb), a)`; never append a hex alpha to a CSS variable). The frame: a dialog
+up to 1240 × 940 px, the 7 steps as a side rail on a desktop (a scrolling strip ≤ 1000 px, numbers only except the current step on a
+phone), a thin progress line under the header ("שלב 4 מתוך 7 · מחיר"), the content in one scrolling pane (≤ 960 px wide), and one
+footer — חזרה · שמירת טיוטה · המשך / סיום ופרסום (a full-screen sheet on a phone, the primary button first). The old glowing
+gradient border is gone; a click outside never closes it. QA: the scratchpad's `wiz/qa.cjs` (1440 light / dark, 1024, iPhone).
+
 ### Media & cloud backup (admin "מדיה וגיבוי בענן", `/admin-panel/assets`) — 2026-12-06
 
 The office: "every property's photos, videos and documents saved automatically in our Google Drive, and a way to download them all to
