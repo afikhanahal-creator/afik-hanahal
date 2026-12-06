@@ -2583,7 +2583,7 @@ const EMPTY_PROP = {
   kosher:false, unit:false, doorman:false, boiler:false,
   zoning:'', buildingRights:'', buildYear:'', direction:'',
   propertyTax:'', houseCommittee:'',
-  condition:'', entryDate:'', parkingCount:'', buildSqm:'', balconySqm:'',
+  condition:'', entryDate:'', parkingCount:'', buildSqm:'', balconySqm:'', plotSqm:'',
   price:'', priceNegotiable:false,
   status:'בשיווק', exclusive:false, images:[], logo:'', description:'',
   landingPageUrl:'', videoUrl:'', videoAutoplay:false, mapsUrl:'',
@@ -4306,6 +4306,7 @@ function PropertyModalInner({ prop, onClose, onContact, govmapToken, properties 
     prop.rooms      && { Icon:FaBed,          label:'חדרים',     v:prop.rooms },
     prop.size       && { Icon:FaRulerCombined, label:'מ"ר',       v:prop.size },
     Number(prop.balconySqm) > 0 && { Icon:FaSun, label: lang === 'en' ? 'm² balcony' : 'מ"ר מרפסת', v:prop.balconySqm },
+    Number(prop.plotSqm) > 0    && { Icon:FaLeaf, label: lang === 'en' ? 'm² plot' : 'מ"ר מגרש', v:prop.plotSqm },
     prop.dunams     && { Icon:FaLeaf,          label:'דונמים',    v:prop.dunams },
     prop.floor      && { Icon:FaBuilding,      label:'קומה',      v:`${prop.floor}${prop.totalFloors?' / '+prop.totalFloors:''}` },
     (!prop.floor && prop.totalFloors) && { Icon:FaBuilding, label:'קומות', v:prop.totalFloors },
@@ -4318,15 +4319,16 @@ function PropertyModalInner({ prop, onClose, onContact, govmapToken, properties 
   const sqmEn = lang === 'en'
 
   const extraSpecs = [
-    { label:'סוג העסקה',     v:'מכירה' },
+    { label:'סוג העסקה',     v: isRental ? 'השכרה' : 'מכירה' },
     prop.condition      && { label:'מצב הנכס',       v:prop.condition },
     (prop.buildSqm || prop.size) && { label:'מ"ר בנוי',  v:`${prop.buildSqm || prop.size} מ"ר` },
     Number(prop.balconySqm) > 0 && { label: sqmEn ? 'Balcony' : 'מרפסת', v: sqmEn ? `${prop.balconySqm} m²` : `${prop.balconySqm} מ"ר` },
     Number(prop.gardenSqm) > 0  && { label: sqmEn ? 'Garden' : 'גינה',   v: sqmEn ? `${prop.gardenSqm} m²` : `${prop.gardenSqm} מ"ר` },
     Number(prop.roofSqm) > 0    && { label: sqmEn ? 'Roof' : 'גג',       v: sqmEn ? `${prop.roofSqm} m²` : `${prop.roofSqm} מ"ר` },
+    Number(prop.plotSqm) > 0    && { label: sqmEn ? 'Plot' : 'שטח המגרש', v: sqmEn ? `${prop.plotSqm} m²` : `${prop.plotSqm} מ"ר` },
     prop.totalFloors    && { label:'קומות בבניין',   v:prop.totalFloors },
     prop.parkingCount   && { label:'חניות',           v:prop.parkingCount },
-    priceSqm            && { label:'מחיר למ"ר',      v:`₪${priceSqm.toLocaleString('he-IL')}`, note: Number(prop.balconySqm) > 0 ? sqmBasisText(prop, lang) : '' },
+    priceSqm            && { label: isRental ? 'שכירות למ"ר לחודש' : 'מחיר למ"ר', v:`₪${priceSqm.toLocaleString('he-IL')}`, note: Number(prop.balconySqm) > 0 ? sqmBasisText(prop, lang) : '' },
     prop.entryDate      && { label:'תאריך כניסה',    v:prop.entryDate },
     prop.zoning         && { label:'ייעוד',           v:prop.zoning },
     prop.buildingRights && { label:'זכויות בנייה',   v:prop.buildingRights },
@@ -5122,7 +5124,7 @@ function PropertyCardImpl({ prop, onContact, onSelect }) {
           <div>
             <div className="prop-card-price" style={{ color:C.cream }}>{fmt(prop.price)}</div>
             {prop.priceNegotiable && <div style={{ fontSize:9, color:C.green, fontWeight:700, marginTop:2, letterSpacing:'.04em' }}>✓ מחיר גמיש</div>}
-            {!!ppsqm && !prop.priceNegotiable && <div title={sqmBasisText(prop, lang)} style={{ fontSize:10, color:`${C.cream}99`, marginTop:2, fontWeight:600 }}>₪{ppsqm.toLocaleString('he-IL')} {tt.perSqm}</div>}
+            {!!ppsqm && !prop.priceNegotiable && <div title={sqmBasisText(prop, lang)} style={{ fontSize:10, color:`${C.cream}99`, marginTop:2, fontWeight:600 }}>₪{ppsqm.toLocaleString('he-IL')} {tt.perSqm}{cardIsRental ? (lang === 'en' ? ' / month' : ' לחודש') : ''}</div>}
           </div>
           <button
             onClick={e => { e.stopPropagation(); onSelect(prop) }}
