@@ -1127,7 +1127,7 @@ export const GUIDES = [
   },
   {
     slug: 'hod-hasharon-1202-land', cta: 'land', updated: '2026-12-06', published: '2026-12-06',
-    related: { services: ['land-investment', 'land-brokerage', 'land-for-sale'], areas: ['hod-hasharon', 'sharon-region'], guides: ['land-investment-red-flags', 'undivided-land-musha', 'rezoning-process', 'kfar-saba-ben-yehuda-north-land'], glossary: ['land-thawing', 'district-committee', 'local-committee', 'gush-helka', 'betterment-levy'] },
+    related: { services: ['land-investment', 'land-brokerage', 'land-for-sale'], areas: ['hod-hasharon', 'sharon-region'], guides: ['land-investment-red-flags', 'undivided-land-musha', 'kfar-saba-ben-yehuda-north-land', 'raanana-west-land'], glossary: ['land-thawing', 'district-committee', 'local-committee', 'gush-helka', 'betterment-levy'] },
     he: {
       h1: 'קרקע להשקעה בהוד השרון: מתחם 1202 (מתחם 531) — איפה התוכנית עומדת',
       cardTitle: 'מתחם 1202 בהוד השרון — סטטוס התוכנית',
@@ -1243,7 +1243,7 @@ export const GUIDES = [
   },
   {
     slug: 'kfar-saba-ben-yehuda-north-land', cta: 'land', updated: '2026-12-06', published: '2026-12-06',
-    related: { services: ['land-investment', 'land-brokerage', 'land-for-sale'], areas: ['kfar-saba', 'sharon-region'], guides: ['land-investment-red-flags', 'undivided-land-musha', 'agricultural-land-investment', 'hod-hasharon-1202-land'], glossary: ['vatmal', 'land-thawing', 'agricultural-land', 'gush-helka', 'betterment-levy'] },
+    related: { services: ['land-investment', 'land-brokerage', 'land-for-sale'], areas: ['kfar-saba', 'sharon-region'], guides: ['land-investment-red-flags', 'undivided-land-musha', 'hod-hasharon-1202-land', 'raanana-west-land'], glossary: ['vatmal', 'land-thawing', 'agricultural-land', 'gush-helka', 'betterment-levy'] },
     he: {
       h1: 'קרקע להשקעה בכפר סבא: בן יהודה צפון (תמ"ל 3014) — איפה התוכנית עומדת',
       cardTitle: 'בן יהודה צפון, כפר סבא — סטטוס תמ"ל 3014',
@@ -1346,6 +1346,110 @@ export const GUIDES = [
         { q: 'How many apartments will Ben Yehuda North have?', a: 'The plan presented in November 2025 has about 12,000 apartments plus about 2,400 dioryot. The 2024 declaration spoke of about 7,000. The city opposes the current version, so the final number is not known.' },
         { q: 'Will all land in Ben Yehuda North become building land?', a: 'No. About 455 of the 1,367 dunams are an agricultural park. Check where the specific parcel sits relative to the plan\'s development boundary.' },
         { q: 'Who is promoting the plan?', a: 'The government company Dira Lehaskir, at the Vatmal — the national committee for preferred housing areas. The Kfar Saba municipality did not initiate it and opposes the current version.' },
+      ],
+    },
+  },
+  {
+    slug: 'raanana-west-land', cta: 'land', updated: '2026-12-06', published: '2026-12-06',
+    related: { services: ['land-investment', 'land-brokerage', 'land-for-sale'], areas: ['raanana', 'sharon-region'], guides: ['land-investment-red-flags', 'undivided-land-musha', 'hod-hasharon-1202-land', 'kfar-saba-ben-yehuda-north-land'], glossary: ['land-thawing', 'local-committee', 'gush-helka', 'betterment-levy', 'rezoning'] },
+    he: {
+      h1: 'קרקע ברעננה: מערב רעננה (רע/מק/2020) ומתחם הדיפו — מה מצב התוכניות',
+      cardTitle: 'קרקע ברעננה — מערב רעננה ומתחם הדיפו',
+      metaTitle: 'קרקע ברעננה: מערב רעננה ומתחם הדיפו — סטטוס | אפיק הנחל',
+      description: 'מערב רעננה (רע/מק/2020): 423 דונם, 1,975 יח"ד, איחוד וחלוקה ללא הסכמה. ומתחם הדיפו, שעוד אין לו תוכנית מפורטת. מה מצב התוכניות ומה לבדוק לפני שקונים.',
+      summary: 'ברעננה משווקים היום שני סוגים של קרקע להשקעה. ב**מערב רעננה**, מול פארק רעננה, יש **תוכנית מפורטת**: **רע/מק/2020**, על **423 דונם**, עם **1,975 יחידות דיור** ואיחוד וחלוקה **ללא הסכמת כל הבעלים**. התוכנית **הופקדה**, אבל לפי אתר מינהל התכנון היא **עוד לא אושרה**. **מתחם הדיפו** בצפון-מזרח העיר נשען על **תמ"א 70**. זו תוכנית ארצית שקובעת כללים לתכנון סביב תחנות המטרו, ו**לא נותנת זכויות לחלקה**. בשטח עוד צריך תוכנית מקומית. ההבדל בין שני המתחמים הוא ההבדל בסיכון ובלוח הזמנים.',
+      sections: [
+        { h2: 'מערב רעננה: מה יש בתוכנית', paras: [
+          'התוכנית **רע/מק/2020** (מספר 416-0452573) היא תוכנית מפורטת בסמכות הוועדה המקומית רעננה, ברחוב דרך הפארק, מול פארק רעננה. לפי אתר מינהל התכנון, היא חלה על כ-423 דונם וכוללת איחוד וחלוקה ללא הסכמת כל הבעלים. המשמעות: החלקות הקיימות מאוחדות, וכל בעל זכויות מקבל מגרש חדש לפי טבלת הקצאה.',
+          'לפי ניתוח של נתוני התוכנית, היא מוסיפה כ-1,975 יחידות דיור. בתחומה יש 78 חלקות בייעוד פרטי. ב-50 מהן יותר מחמישית מהשטח מיועד לדרכים ולשטחי ציבור, ובחלקה שנפגעת יותר מכולן מדובר ב-69%. לכן חשוב לבדוק את **השווי שהחלקה מקבלת בטבלה**, לא רק את גודלה.',
+        ] },
+        { h2: 'מערב רעננה: איפה התוכנית עומדת', table: { head: ['שלב', 'מה ידוע'], rows: [
+          ['סוג התוכנית', 'תוכנית מפורטת, שמכוחה אפשר להוציא היתרים אחרי שתאושר'],
+          ['סמכות', 'הוועדה המקומית רעננה'],
+          ['סטטוס באתר מינהל התכנון', 'הפקדה להתנגדויות. בשלב האחרון פורסם תיקון לפי סעיף 106(ב)'],
+          ['טבלאות הקצאה', 'פורסמו בעבר, ותיקון לתוכנית יכול לשנות אותן'],
+          ['מה חסר', 'אישור התוכנית, רישום החלוקה החדשה ואחר כך היתרי בנייה'],
+        ] } },
+        { h2: 'מתחם הדיפו: למה "תמ"א 70" זה עוד לא תוכנית', paras: [
+          'תמ"א 70 היא תוכנית המתאר הארצית לסביבת תחנות המטרו. הממשלה אישרה אותה במאי 2025. היא מעודדת בנייה צפופה ועירוב שימושים סביב התחנות, וקובעת הוראות **להכנת תוכניות מקומיות** באזורים האלה. לכן יחידת קרקע שמשווקים "בתחום תמ"א 70" עדיין צריכה תוכנית מקומית, ואחריה תוכנית מפורטת עם איחוד וחלוקה, לפני שיש לה זכויות בנייה.',
+          'אם הציעו לכם קרקע במתחם הדיפו, בקשו לראות את מספר התוכנית המקומית שחלה על החלקה ובאיזה שלב היא. "צפי" או "פוטנציאל" הם הערכה של מי שמוכר, לא שלב תכנוני.',
+        ] },
+        { h2: 'ובעיר כולה', paras: [
+          'העירייה מקדמת עדכון של תוכנית המתאר, שעשוי להוסיף פוטנציאל לכ-12 אלף דירות לאורך עשורים. זה שלב מוקדם מאוד, של שיתוף ציבור ודיונים. המספר הזה הוא לא מלאי של דירות שייבנו בקרוב, וגם לא זכויות לחלקה מסוימת.',
+        ] },
+        { h2: 'מה לבדוק לפני שקונים קרקע ברעננה', steps: [
+          '**מספר התוכנית שחלה על החלקה**, והשלב שלה באתר מינהל התכנון ([מבא"ת](https://mavat.iplan.gov.il/)).',
+          '**בתוכנית עם איחוד וחלוקה:** איזה מגרש החלקה מקבלת בטבלת ההקצאה, באיזה ייעוד, וכמה מהשטח הולך לדרכים ולציבור.',
+          '**מה בדיוק קונים:** חלק בלתי מסוים במושע, או חלקה שלמה. האם יש הסכם שיתוף, ומה כתוב בו.',
+          '**נסח טאבו:** בעלות, עיקולים והערות אזהרה.',
+          '**עלויות שבדרך:** היטל השבחה, הוצאות פיתוח ותכנון, ודמי ניהול לחברה שמלווה את הבעלים.',
+        ] },
+        { h2: 'איך אנחנו יכולים לעזור', paras: [
+          'קיבלתם הצעה לקרקע ברעננה? שלחו לנו את הגוש, החלקה ואת ההצעה. נבדוק מול מסמכי התוכנית איפה החלקה נמצאת, מה מוקצה לה ומה עוד צריך לברר לפני שחותמים. יש לכם קרקע ואתם שוקלים למכור? [נעזור להבין כמה היא שווה היום](/services/land-brokerage/).',
+          'הסקירה מבוססת על מידע ציבורי מדצמבר 2026. היא לא ייעוץ השקעות ולא ייעוץ משפטי. לפני כל עסקה צריך עורך דין מקרקעין ושמאי.',
+        ] },
+        { h2: 'מקורות', bullets: [
+          '[מינהל התכנון: תוכנית 416-0452573, רע/מק/2020](https://mavat.iplan.gov.il/SV4/1/4000427623/310)',
+          '[goinfo: ניתוח השטח לציבור בחלקות בתוכנית רע/מק/2020](https://goinfo.co.il/hafkaot/plan/416-0452573/)',
+          '[כלכליסט: תמ"א 70 אושרה בממשלה (מאי 2025)](https://www.calcalist.co.il/article/hj8beyk7we)',
+          '[ביזפורטל: עדכון תוכנית המתאר של רעננה (אוקטובר 2026)](https://www.bizportal.co.il/realestates/news/article/20044168)',
+        ] },
+      ],
+      faq: [
+        { q: 'האם תוכנית מערב רעננה (רע/מק/2020) אושרה?', a: 'לפי אתר מינהל התכנון, התוכנית עדיין בשלב ההפקדה, ופורסם לה תיקון לפי סעיף 106(ב). היא עוד לא אושרה. היתרי בנייה יינתנו רק אחרי האישור ורישום החלוקה החדשה.' },
+        { q: 'כמה דירות יהיו במערב רעננה?', a: 'לפי ניתוח של נתוני התוכנית, היא מוסיפה כ-1,975 יחידות דיור על כ-423 דונם. המספר הסופי ייקבע באישור.' },
+        { q: 'האם קרקע במתחם הדיפו ברעננה היא קרקע לבנייה?', a: 'לא, עדיין לא. תמ"א 70 היא תוכנית ארצית שקובעת כללים לתכנון סביב תחנות המטרו. כדי שיהיו זכויות בנייה צריך תוכנית מקומית ואחריה תוכנית מפורטת.' },
+        { q: 'מה זה איחוד וחלוקה ללא הסכמה?', a: 'הליך שבו התוכנית מאחדת את כל החלקות ומחלקת אותן מחדש בין הבעלים לפי שווי, גם בלי הסכמה של כולם. כל בעל זכויות מקבל מגרש לפי טבלת הקצאה, וחלק מהשטח הולך לדרכים ולשטחי ציבור.' },
+      ],
+    },
+    en: {
+      h1: 'Land in Ra\'anana: West Ra\'anana (RA/MK/2020) and the depot area — where the plans stand',
+      cardTitle: 'Land in Ra\'anana — West Ra\'anana and the depot area',
+      metaTitle: 'Ra\'anana Land: West Ra\'anana & Depot Status | Afik Hanahal',
+      description: 'West Ra\'anana (RA/MK/2020): 423 dunams, 1,975 units, reparcelling without consent. And the depot area, with no detailed plan yet. Status and what to check.',
+      summary: 'Two kinds of investment land are marketed in Ra\'anana today. **West Ra\'anana**, facing Ra\'anana Park, has a **detailed plan**: **RA/MK/2020**, about **423 dunams** with **1,975 housing units** and reparcelling **without the consent of all owners**. It **was deposited**, but according to the Planning Administration site it is **not approved yet**. The **depot area** in the north-east relies on **TAMA 70**, the national plan that sets rules for planning around metro stations and **gives no rights to a parcel**: a local plan is still needed there. The difference between the two is the difference in risk and timeline.',
+      sections: [
+        { h2: 'West Ra\'anana: what the plan contains', paras: [
+          '**RA/MK/2020** (no. 416-0452573) is a detailed plan under the Ra\'anana local committee, on Derech HaPark, facing Ra\'anana Park. According to the Planning Administration site, it covers about 423 dunams and includes reparcelling without the consent of all owners: existing parcels are pooled and every rights holder receives a new plot under an allocation table.',
+          'An analysis of the plan data puts the addition at about 1,975 housing units. There are 78 privately designated parcels inside it; for 50 of them more than a fifth of the area is designated for roads and public uses, and for the worst-affected parcel it is 69%. So check **the value the parcel gets in the table**, not just its size.',
+        ] },
+        { h2: 'West Ra\'anana: where the plan stands', table: { head: ['Item', 'What is known'], rows: [
+          ['Plan type', 'Detailed plan; permits can be issued under it once approved'],
+          ['Authority', 'The Ra\'anana local committee'],
+          ['Status on the Planning Administration site', 'Deposited for objections; the latest step is an amendment published under section 106(b)'],
+          ['Allocation tables', 'Published earlier; an amendment to the plan can change them'],
+          ['Still missing', 'Approval, registration of the new parcels, then building permits'],
+        ] } },
+        { h2: 'The depot area: why "TAMA 70" is not a plan yet', paras: [
+          'TAMA 70 is the national outline plan for the areas around metro stations, approved by the government in May 2025. It encourages dense, mixed-use building around the stations and sets provisions **for preparing local plans** there. So a land unit marketed "within TAMA 70" still needs a local plan and then a detailed plan with reparcelling before it has building rights.',
+          'If you were offered land in the depot area, ask for the number of the local plan that applies to the parcel and its stage. "Expected" or "potential" is the seller\'s estimate, not a planning stage.',
+        ] },
+        { h2: 'And the city as a whole', paras: [
+          'The municipality is updating its outline plan, which may add potential for about 12,000 apartments over decades. It is at a very early stage of public participation and hearings; the number is neither housing coming soon nor rights for any particular parcel.',
+        ] },
+        { h2: 'What to check before buying land in Ra\'anana', steps: [
+          '**The plan that applies to the parcel** and its stage on the Planning Administration site ([Mavat](https://mavat.iplan.gov.il/)).',
+          '**In a plan with reparcelling:** which plot the parcel receives in the allocation table, its designation, and how much of its area goes to roads and public uses.',
+          '**What you are buying:** an undivided share of a parcel held in common, or a whole parcel; whether there is a co-ownership agreement and what it says.',
+          '**The Tabu extract:** ownership, liens and caveats.',
+          '**Costs ahead:** betterment levy, development and planning costs, and management fees to the company running the owners\' group.',
+        ] },
+        { h2: 'How we can help', paras: [
+          'Offered land in Ra\'anana? Send us the block, the parcel and the offer. We will check against the plan documents where the parcel sits, what it is allocated and what else to find out before signing. Own land and thinking of selling? [We will help you understand what it is worth today](/en/services/land-brokerage/).',
+          'This review is based on public information as of December 2026. It is not investment or legal advice; use a real-estate lawyer and an appraiser before any deal.',
+        ] },
+        { h2: 'Sources (Hebrew)', bullets: [
+          '[Planning Administration: plan 416-0452573, RA/MK/2020](https://mavat.iplan.gov.il/SV4/1/4000427623/310)',
+          '[goinfo: analysis of the public-use share per parcel in RA/MK/2020](https://goinfo.co.il/hafkaot/plan/416-0452573/)',
+          '[Calcalist: TAMA 70 approved by the government (May 2025)](https://www.calcalist.co.il/article/hj8beyk7we)',
+          '[Bizportal: Ra\'anana\'s outline plan update (October 2026)](https://www.bizportal.co.il/realestates/news/article/20044168)',
+        ] },
+      ],
+      faq: [
+        { q: 'Is the West Ra\'anana plan (RA/MK/2020) approved?', a: 'According to the Planning Administration site it is still at the deposit stage, with an amendment published under section 106(b). It is not approved yet; building permits come only after approval and registration of the new parcels.' },
+        { q: 'How many homes will West Ra\'anana have?', a: 'An analysis of the plan data puts it at about 1,975 housing units on about 423 dunams. The final number is set at approval.' },
+        { q: 'Is land in Ra\'anana\'s depot area building land?', a: 'Not yet. TAMA 70 is a national plan that sets rules for planning around metro stations; building rights need a local plan and then a detailed plan.' },
+        { q: 'What is reparcelling without consent?', a: 'A procedure in which the plan pools all the parcels and divides them again among the owners by value, even without everyone agreeing. Each rights holder gets a plot under an allocation table, and part of the area goes to roads and public uses.' },
       ],
     },
   },
