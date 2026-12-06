@@ -50,6 +50,7 @@ import { homeLegacy } from '../lib/home-content.js'
 import { routeForPath, sectionPath, switchLangPath, routeMeta, propertyHead } from '../lib/site-routes.js'
 import { notifyPropertiesChanged, pushSnapshot, mirrorProperty } from './siteRebuild.js'
 import { externalizeInlinePhotos } from './inlinePhotos.js'
+import { pricePerSqm as sqmPrice, sqmBasisText } from '../lib/price-sqm.js'
 
 // ─── SERVER CONFIG ────────────────────────────────────────────────────────────
 // Set VITE_API_URL in Vercel env vars to point at your Render server.
@@ -2582,7 +2583,7 @@ const EMPTY_PROP = {
   kosher:false, unit:false, doorman:false, boiler:false,
   zoning:'', buildingRights:'', buildYear:'', direction:'',
   propertyTax:'', houseCommittee:'',
-  condition:'', entryDate:'', parkingCount:'', buildSqm:'',
+  condition:'', entryDate:'', parkingCount:'', buildSqm:'', balconySqm:'',
   price:'', priceNegotiable:false,
   status:'בשיווק', exclusive:false, images:[], logo:'', description:'',
   landingPageUrl:'', videoUrl:'', videoAutoplay:false, mapsUrl:'',
@@ -4133,7 +4134,8 @@ function useFavs() {
 // and an instant redirect to /?p=<id>#properties for people (see lib/share-page.js)
 const propertyUrl = p => `${window.location.origin}/p/${encodeURIComponent(p.id)}`
 const isNewProp = p => { const t = Date.parse(p?.createdAt || '') || (typeof p?.createdAt === 'number' ? p.createdAt : 0); return t && Date.now() - t < 14 * 86400000 }
-const pricePerSqm = p => { const n = Number(String(p?.price || '').replace(/[^\d]/g, '')), s = Number(p?.size); return n > 0 && s > 0 && ['apartments', 'rentals', 'commercial', 'projects'].includes(p.category) ? Math.round(n / s) : 0 }
+// the balcony counts at half (lib/price-sqm.js — the office's rule, 2026-12-06)
+const pricePerSqm = p => p?.category ? sqmPrice(p).value : 0
 // Site order = admin drag order. Properties the office has NOT placed yet (no sortOrder — every
 // newly added property) come FIRST, newest first, so a new listing is always visible at the top
 // until it is dragged into place. Then the ordered ones by sortOrder.
@@ -4303,6 +4305,7 @@ function PropertyModalInner({ prop, onClose, onContact, govmapToken, properties 
   const keySpecs = [
     prop.rooms      && { Icon:FaBed,          label:'חדרים',     v:prop.rooms },
     prop.size       && { Icon:FaRulerCombined, label:'מ"ר',       v:prop.size },
+    Number(prop.balconySqm) > 0 && { Icon:FaSun, label: lang === 'en' ? 'm² balcony' : 'מ"ר מרפסת', v:prop.balconySqm },
     prop.dunams     && { Icon:FaLeaf,          label:'דונמים',    v:prop.dunams },
     prop.floor      && { Icon:FaBuilding,      label:'קומה',      v:`${prop.floor}${prop.totalFloors?' / '+prop.totalFloors:''}` },
     (!prop.floor && prop.totalFloors) && { Icon:FaBuilding, label:'קומות', v:prop.totalFloors },
@@ -4310,17 +4313,20 @@ function PropertyModalInner({ prop, onClose, onContact, govmapToken, properties 
     prop.direction  && { Icon:FaCompass,       label:'כיוון',     v:prop.direction },
   ].filter(Boolean)
 
-  const priceSqm = prop.price && prop.size
-    ? Math.round(Number(String(prop.price).replace(/[^\d]/g,'')) / Number(prop.size))
-    : null
+  // the balcony counts at half (lib/price-sqm.js); the basis is said under the number
+  const priceSqm = sqmPrice(prop, { anyCategory: true }).value || null
+  const sqmEn = lang === 'en'
 
   const extraSpecs = [
     { label:'סוג העסקה',     v:'מכירה' },
     prop.condition      && { label:'מצב הנכס',       v:prop.condition },
     (prop.buildSqm || prop.size) && { label:'מ"ר בנוי',  v:`${prop.buildSqm || prop.size} מ"ר` },
+    Number(prop.balconySqm) > 0 && { label: sqmEn ? 'Balcony' : 'מרפסת', v: sqmEn ? `${prop.balconySqm} m²` : `${prop.balconySqm} מ"ר` },
+    Number(prop.gardenSqm) > 0  && { label: sqmEn ? 'Garden' : 'גינה',   v: sqmEn ? `${prop.gardenSqm} m²` : `${prop.gardenSqm} מ"ר` },
+    Number(prop.roofSqm) > 0    && { label: sqmEn ? 'Roof' : 'גג',       v: sqmEn ? `${prop.roofSqm} m²` : `${prop.roofSqm} מ"ר` },
     prop.totalFloors    && { label:'קומות בבניין',   v:prop.totalFloors },
     prop.parkingCount   && { label:'חניות',           v:prop.parkingCount },
-    priceSqm            && { label:'מחיר למ"ר',      v:`₪${priceSqm.toLocaleString('he-IL')}` },
+    priceSqm            && { label:'מחיר למ"ר',      v:`₪${priceSqm.toLocaleString('he-IL')}`, note: Number(prop.balconySqm) > 0 ? sqmBasisText(prop, lang) : '' },
     prop.entryDate      && { label:'תאריך כניסה',    v:prop.entryDate },
     prop.zoning         && { label:'ייעוד',           v:prop.zoning },
     prop.buildingRights && { label:'זכויות בנייה',   v:prop.buildingRights },
@@ -4646,7 +4652,7 @@ function PropertyModalInner({ prop, onClose, onContact, govmapToken, properties 
                     {extraSpecs.map((s, i) => (
                       <div key={i} className="prop-extra-row" style={{ borderLeft: i % 2 === 0 ? '1px solid rgba(255,255,255,.07)' : 'none' }}>
                         <span style={{ color:`${C.cream}99`, fontSize:14, fontWeight:400 }}>{s.label}</span>
-                        <span style={{ color:C.cream, fontWeight:700, fontSize:15 }}>{s.v}</span>
+                        <span style={{ color:C.cream, fontWeight:700, fontSize:15, textAlign:'left', maxWidth:'62%' }}>{s.v}{s.note && <span style={{ display:'block', fontSize:11.5, fontWeight:500, color:`${C.cream}80`, marginTop:2 }}>{s.note}</span>}</span>
                       </div>
                     ))}
                   </div>
@@ -4976,7 +4982,7 @@ function PropertyCardImpl({ prop, onContact, onSelect }) {
     prop.floor      && { Icon:FaBuilding,      v:`קומה ${prop.floor}` },
     prop.zoning     && { Icon:FaFileAlt,       v:prop.zoning },
     prop.parking    && { Icon:FaCar,           v:'חניה' },
-    prop.balcony    && { Icon:FaSun,           v:'מרפסת' },
+    prop.balcony    && { Icon:FaSun,           v: Number(prop.balconySqm) > 0 ? (lang === 'en' ? `${prop.balconySqm} m² balcony` : `מרפסת ${prop.balconySqm} מ"ר`) : (lang === 'en' ? 'Balcony' : 'מרפסת') },
     prop.pool       && { Icon:FaSwimmingPool,  v:'בריכה' },
     prop.garden     && { Icon:FaTree,          v:'גינה' },
     prop.safeRoom   && { Icon:FaShieldAlt,     v:'ממ"ד' },
@@ -5116,7 +5122,7 @@ function PropertyCardImpl({ prop, onContact, onSelect }) {
           <div>
             <div className="prop-card-price" style={{ color:C.cream }}>{fmt(prop.price)}</div>
             {prop.priceNegotiable && <div style={{ fontSize:9, color:C.green, fontWeight:700, marginTop:2, letterSpacing:'.04em' }}>✓ מחיר גמיש</div>}
-            {!!ppsqm && !prop.priceNegotiable && <div style={{ fontSize:10, color:`${C.cream}99`, marginTop:2, fontWeight:600 }}>₪{ppsqm.toLocaleString('he-IL')} {tt.perSqm}</div>}
+            {!!ppsqm && !prop.priceNegotiable && <div title={sqmBasisText(prop, lang)} style={{ fontSize:10, color:`${C.cream}99`, marginTop:2, fontWeight:600 }}>₪{ppsqm.toLocaleString('he-IL')} {tt.perSqm}</div>}
           </div>
           <button
             onClick={e => { e.stopPropagation(); onSelect(prop) }}

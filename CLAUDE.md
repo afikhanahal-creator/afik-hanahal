@@ -1701,6 +1701,21 @@ default**: "טופס מהיר" / "עריכה מהירה" open it in a side windo
 all open, each can be folded (folded = hidden, never unmounted, so an upload keeps going), "פתיחת / סגירת כל הסעיפים", the save
 buttons in a fixed footer; a successful save closes it, Esc / ✕ closes without losing the form.
 
+### Price per m² and the balcony (2026-12-06)
+
+The office: "the price per meter is wrong because there is a balcony; the balcony's size must be in the listing". One rule,
+`lib/price-sqm.js` (tested): the price is divided by the **equivalent area** = the built area (`size`, else `buildSqm`) + **half the
+balcony** (`balconySqm`, the appraisers' practice — the office chose it): Golda Meir 5, 154 + 18 → 163 m² → ₪28,528 (was ₪30,195).
+`sqmBasisText()` says the basis under the number ("לפי 163 מ״ר: 154 בנוי + מחצית המרפסת (18 מ״ר)"), `areaText()` writes "154 מ״ר +
+מרפסת 18 מ״ר". The site: the card's spec "מרפסת 18 מ״ר" and its per-m² line, the property window's spec tile "מ״ר מרפסת", the "פרטים
+נוספים" rows מרפסת / גינה / גג and the per-m² row with its basis; the share / landing pages' area spec. A property's `size` is the
+area **without** the balcony — the wizard (price step: גודל במ״ר (בלי המרפסת) · מ״ר בנוי · מרפסת (מ״ר)) and the quick form
+("מרפסת (מ״ר)") take `balconySqm`. Intake (`lib/intake-property.js`, the publish mapping moved there from `api/seller-form.js`, tested):
+`balconySqm` / `gardenSqm` / `roofSqm` from `p_area` (the office can override `balconySqm`), the title says "+ מרפסת 18", the entry date
+is the seller's answer (6–12 months etc. — it read "לפי הסכם"), street / city spaces are trimmed and a one-word marketing answer
+("הכל") stays out of the description. Fixed live the same day: Golda Meir 5 (balcony, title, entry date, description, street), Katzir 16
+Be'er Ya'akov (size 127 was 110 built + 17 balcony → size 110, balcony 17), Nesher 9 (street spacing).
+
 ### Contact export (leads board → "ייצוא לאקסל")
 
 `src/ExportDialog.jsx` + `lib/contacts-export.js` (tested) + `lib/xlsx-writer.js` (a dependency-free .xlsx writer: stored zip,

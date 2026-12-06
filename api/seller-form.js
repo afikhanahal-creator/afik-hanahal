@@ -39,6 +39,7 @@ import { videoPack } from '../lib/videoPack.js'
 import { uploadAllowed } from '../lib/supabase-watch.js'
 import { propertiesChanged } from '../lib/site-rebuild.js'
 import { createStore, numericId } from '../lib/property-store.js'
+import { buildSiteProperty } from '../lib/intake-property.js'
 import { buildSummary, headline, PROPERTY_TYPE_LABEL, DOC_TAG_LABEL, publicAnswers, buildStory, storyText, directionsText, STEPS, INTAKE_STATUSES, purposeOf, roomsOf, visibleSteps, stepQuestion } from '../src/sellerFormSchema.js'
 
 const SUPA_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
@@ -223,93 +224,6 @@ async function publishMedia(client, row) {
   return { images, videos, map }
 }
 
-// ── property generator mapping (answers + office overrides → site property) ──
-const TYPE_HE = { apartment: 'דירה', garden: 'דירת גן', penthouse: 'פנטהאוז', duplex: 'דופלקס', cottage: 'קוטג׳', house: 'בית פרטי', land: 'מגרש לבנייה', office: 'משרד', commercial: 'נכס מסחרי', other: 'דירה' }
-const CATEGORY = (t, rental) => t === 'land' ? 'land' : (t === 'commercial' || t === 'office') ? 'commercial' : rental ? 'rentals' : 'apartments'
-// labels must match the wizard's CONDITIONS / VIEWS / DIRECTIONS so a prepared property opens fully selected
-const CONDITION_HE = { new: 'חדש מקבלן', secondhand: 'במצב שמור', renovated: 'משופץ', needs: 'דרוש שיפוץ' }
-const VIEW_WIZ = { sea: 'ים', park: 'פארק', urban: 'עיר', open: 'טבע', hills: 'טבע', garden: 'טבע', sunset: 'טבע', none: 'ללא' }
-const ENTRY_HE = { immediate: 'מיידית', flexible: 'כניסה גמישה' }
-const optLabelHe = (id, v) => { const st = STEPS.find(s => s.id === id); const o = st?.opts?.find(x => x.v === v); return o ? o.l : '' }
-function buildSiteProperty(row, media) {
-  const a = row.answers || {}
-  const ov = row.overrides || {}
-  const addr = a.p_address || {}
-  const priv = a.c_privacy || {}
-  const typeHe = ov.type || TYPE_HE[a.p_type] || (a.p_type === 'other' ? (a.p_type_other || 'נכס') : 'נכס')
-  const rooms = ov.rooms ?? roomsOf(a) ?? ''
-  const size = ov.size ?? a.p_area?.built ?? ''
-  const price = num(ov.price) ?? num(a.d_ask) ?? 0
-  const showAddress = ov.showAddress !== undefined ? !!ov.showAddress : !!priv.showAddress
-  const showPhone = ov.showPhone !== undefined ? !!ov.showPhone : !!priv.publishPhone
-  const marketing = [a.m_pros, a.m_unique, a.m_love, a.m_story].filter(Boolean).join('\n\n')
-  const has = (arr, v) => Array.isArray(arr) && arr.includes(v)
-  const pk = Number(a.f_parking?.parking || 0)
-  const rental = purposeOf(a) === 'rental'
-  return {
-    id: numericId(row.published_property_id) || Date.now(),   // the properties table's key is a BIGINT (lib/property-store.js)
-    category: ov.category || CATEGORY(a.p_type, purposeOf(a) === 'rental'),
-    title: ov.title || `${typeHe}${rooms ? `, ${rooms} חד׳` : ''}${size ? `, ${size} מ"ר` : ''} - ${addr.city || ''}`.trim(),
-    type: typeHe,
-    txType: rental ? 'rent' : 'sale',
-    purpose: rental ? 'rental' : 'sale',
-    location: addr.city || '',
-    street: showAddress ? [addr.street, addr.number].filter(Boolean).join(' ') : '',
-    neighborhood: addr.neighborhood || '',
-    region: ov.region || 'השרון',
-    floor: a.p_floor?.floor ?? '',
-    totalFloors: a.p_floor?.totalFloors ?? '',
-    rooms: rooms,
-    bathrooms: a.p_baths?.bathrooms ?? '',
-    size: size,
-    buildSqm: a.p_area?.built ?? '',
-    dunams: a.p_area?.plot ? +(Number(a.p_area.plot) / 1000).toFixed(3) : '',
-    condition: CONDITION_HE[a.p_state] || '',
-    direction: Array.isArray(a.p_directions) && a.p_directions.length ? String(Math.min(4, a.p_directions.length)) : '',
-    directionNames: (Array.isArray(a.p_directions) ? a.p_directions : []).map(d => optLabelHe('p_directions', d)).join(', '),
-    directionText: a.p_directions_note || directionsText(a.p_directions, 'he'),
-    view: (Array.isArray(a.p_view) ? a.p_view : []).map(v => VIEW_WIZ[v]).filter(Boolean).find(v => v !== 'ללא') || (a.p_view?.length ? 'ללא' : ''),
-    viewNames: (Array.isArray(a.p_view) ? a.p_view : []).map(v => optLabelHe('p_view', v)).join(', '),
-    buildYear: a.p_year || '',
-    houseCommittee: a.b_fees?.vaad ? String(a.b_fees.vaad) : '',
-    price,
-    priceDisplay: price ? `₪${price.toLocaleString('he-IL')}${rental ? ' לחודש' : ''}` : 'מחיר בפנייה',
-    priceNegotiable: a.d_flex ? a.d_flex !== 'firm' : false,
-    entryDate: rental ? ({ now: 'מיידית', flex: 'כניסה גמישה' }[a.d_timeline] || (a.d_timeline ? 'לפי הסכם' : '')) : (ENTRY_HE[a.d_vacate] || (a.d_vacate ? 'לפי הסכם' : '')),
-    description: ov.description || marketing,
-    // amenities (same keys the wizard / site cards use)
-    parking: pk > 0, parkingCount: pk ? String(pk) : '',
-    coveredParking: has(a.f_parking_type, 'covered') || has(a.f_parking_type, 'underground'),
-    balcony: !!num(a.p_area?.balcony) || has(a.f_rooms, 'balcony'),
-    elevator: !!a.f_elevator && a.f_elevator !== 'no',
-    storage: a.f_storage === 'yes',
-    pool: has(a.f_rooms, 'pool') || has(a.b_amenities, 'pool'),
-    garden: !!num(a.p_area?.garden) || has(a.f_rooms, 'garden'),
-    safeRoom: a.f_mamad === 'yes',
-    airCon: !!a.f_climate && a.f_climate !== 'none',
-    furnished: ['partial', 'full'].includes(a.f_furniture),
-    renovated: a.k_renovated === 'yes' || a.p_state === 'renovated',
-    accessible: has(a.f_systems, 'accessible') || has(a.b_amenities, 'accessible'),
-    solarBoiler: has(a.f_water, 'solar'),
-    boiler: has(a.f_water, 'electric'),
-    bars: has(a.f_systems, 'bars'),
-    doorman: has(a.b_amenities, 'guard'),
-    unit: has(a.f_rooms, 'unit'),
-    images: media.images,
-    videos: media.videos,
-    videoUrl: media.videos[0]?.url || '',
-    // the site card / wizard always has a contact: the owner when they allowed it, otherwise the office
-    contactName: showPhone && a.c_name ? a.c_name : 'אפיק הנחל',
-    contactPhone: showPhone && a.c_phone ? a.c_phone : '055-981-1814',
-    status: rental ? 'להשכרה' : 'בשיווק',
-    published: true,
-    source: 'intake',
-    intakeRef: row.ref,
-    intakeId: row.id,
-    createdAt: row.published_at || now(),
-    updatedAt: now(),
-  }
-}
 // The property goes into the `properties` table first (lib/property-store.js) — durable, and independent of Render,
 // which sleeps on the free tier and was suspended once for a month. The site reads that table, so the property is
 // live at once. Render's own copy follows: a best-effort PUT now, and it re-reads the table within 5 minutes anyway.
@@ -934,7 +848,7 @@ export default async function handler(req, res) {
       }
       if (typeof b.notes === 'string' && b.notes !== (row.notes || '')) { patch.notes = b.notes.slice(0, 20000); history = [...history, { at: now(), by: 'admin', action: 'notes' }] }
       if (b.overrides && typeof b.overrides === 'object') {
-        const allowed = ['title', 'price', 'description', 'rooms', 'size', 'type', 'category', 'region', 'showAddress', 'showPhone', 'minPrice', 'ai_copy']
+        const allowed = ['title', 'price', 'description', 'rooms', 'size', 'balconySqm', 'type', 'category', 'region', 'showAddress', 'showPhone', 'minPrice', 'ai_copy']
         const next = { ...(row.overrides || {}) }
         const changed = []
         allowed.forEach(k => { if (k in b.overrides) { const v = b.overrides[k]; if (v === '' || v === null || v === undefined) delete next[k]; else if (k === 'ai_copy') { if (typeof v === 'object' && JSON.stringify(v).length <= 40000) next[k] = Object.fromEntries(Object.entries(v).filter(([ck, cv]) => /^[a-z_]{1,24}$/.test(ck) && typeof cv === 'string').map(([ck, cv]) => [ck, cv.slice(0, 6000)])) } else next[k] = typeof v === 'string' ? v.slice(0, 5000) : v; changed.push(k) } })
