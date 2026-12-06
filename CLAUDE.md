@@ -1875,6 +1875,14 @@ from Drive by itself (the files are there, by hand). QA: the scratchpad's `asset
 screen, a real ZIP downloaded and tested, the drawer, the history, the bulk bar, the sync calls). In this sandbox a non-ASCII download
 name reads "download" unless Chromium runs with `LANG=C.UTF-8` — a real browser keeps the Hebrew name.
 
+**The asset drawer, fixed (2026-12-06 — the office: "the menu and the tab come out of the window"):** the download menu (`DownloadMenu`)
+is a portal with a fixed position measured from its button — its right edge on the button's (RTL), always inside the window, above the
+button when there is no room below (it was `position:absolute` with `inset-inline-end:0`, so in RTL it opened past the drawer's edge and
+covered the tabs; inside a card it was clipped by the card's `overflow:hidden`). The photo cards no longer cut their footer (the card had
+`overflow:hidden`, so the file name and the buttons were squeezed out): the drive state is a badge on the photo, the category select is
+full width, the footer reads "בדרייב / ממתין לגיבוי / לא גובה · size". A phone: two columns, full-width action buttons, 16 px selects.
+QA: the scratchpad's `assets/drawer.cjs` (`W=1017` / `W=1440` / `PHONE=1`: the menu inside the drawer, nothing past its edges, the card's
+parts inside the card).
 **Photo categories (2026-12-06):** every photo can be פנים · חוץ · הדמיות · תוכניות · נוף ואוויר · כללי (`PHOTO_CATS` in
 `lib/asset-sync.js`, tested) — `app_settings.asset_tags` `{ assetKey: { fileKey: cat } }`, set in the asset drawer per photo, for all
 the photos shown, or by **"מיון אוטומטי"** (`POST /api/meta/assets-classify { key, all }` → `classifyAsset()` in `lib/asset-server.js`:
