@@ -1089,7 +1089,8 @@ The office: "everyone who writes to 055-981-1814 becomes a lead, in the right pr
 saved on WhatsApp too". **Every incoming message of the office line is read** — the Green webhook (`handleGreenHook` →
 `WaIntel.onIncoming`, in the background with `waitUntil`, next to the callback analysis) and, as a safety net, `auto-tick` (after
 `catchUpMessages`: `WaIntel.tick` reads every number with an incoming message in the last 6 hours that wasn't read yet — a missed
-webhook, a busy lock; ≤ 6 numbers, 25 s), plus the screen's "קריאת הודעות עכשיו" (`POST wa-intel-scan`). Groups, statuses, the office
+webhook, a busy lock; ≤ 6 numbers, 25 s) — and the open panel's `auto-run` (every 15 min) does the same, since GitHub runs the
+lead-tick workflow only a few times a day —, plus the screen's "קריאת הודעות עכשיו" (`POST wa-intel-scan`). Groups, statuses, the office
 line itself, outgoing messages and reactions are never read (`considerMessage()`).
 **Per number** (`lib/wa-intel-server.js` `processPhone`): one worker at a time (`app_settings` row `wai-lock:<last 9>`, taken over
 after 2 min; a busy number is marked `pending` and read once more right after); the same message twice = read once (`lastId`);
