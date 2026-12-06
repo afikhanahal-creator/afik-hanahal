@@ -3,7 +3,8 @@
 // documents: where each one stands in the office's Google Drive (lib/asset-sync.js — copied automatically every 15 minutes,
 // "סנכרון עכשיו" at once), and downloads to the computer — one property or many, everything or one kind, as one ZIP or
 // straight into a folder (src/lib/mediaDownload.js). Nothing here deletes anything: Drive is the backup, never touched back.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { adminToken } from './adminAuth.js'
 import { BIcon } from './brandIcons.jsx'
 import { imageThumb } from './lib/templateImage.js'
@@ -86,33 +87,40 @@ const AL_CSS = `
 .al-row{display:grid;grid-template-columns:28px 64px minmax(0,2fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 12px;border-top:1px solid rgba(var(--ink),.07)}
 .al-row:first-child{border-top:0}
 .al-row img,.al-row .ph{width:64px;height:44px;border-radius:8px;object-fit:cover;background:rgba(var(--ink),.06);display:block}
-.al-menu{position:absolute;z-index:30;min-width:230px;background:var(--au-pop);border:1px solid rgba(var(--ink),.14);border-radius:12px;box-shadow:var(--au-shadow2);padding:6px;display:flex;flex-direction:column}
-.al-menu button{display:flex;align-items:center;gap:8px;padding:9px 10px;border:0;background:none;border-radius:8px;font:inherit;font-size:13.5px;color:var(--au-text);cursor:pointer;text-align:right;min-height:0}
+.al-menu{position:fixed;z-index:2600;direction:rtl;width:max-content;min-width:230px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;background:var(--au-pop);border:1px solid rgba(var(--ink),.14);border-radius:12px;box-shadow:var(--au-shadow2);padding:6px;display:flex;flex-direction:column}
+.al-menu button{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:40px;white-space:nowrap;border:0;background:none;border-radius:8px;font:inherit;font-size:13.5px;color:var(--au-text);cursor:pointer;text-align:right;min-height:0}
 .al-menu button:hover,.al-menu button:focus-visible{background:rgba(var(--brand-rgb),.1)}
-.al-menu small{color:var(--au-text3);margin-inline-start:auto;font-size:12px}
+.al-menu small{color:var(--au-text3);margin-inline-start:auto;padding-inline-start:14px;font-size:12px;font-variant-numeric:tabular-nums}
+.al-menu button:disabled{opacity:.45;cursor:default}
 .al-sel-bar{position:sticky;bottom:0;z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--au-pop);border:1px solid rgba(var(--brand-rgb),.35);box-shadow:var(--au-shadow2)}
 .al-drawer-bg{position:fixed;inset:0;z-index:2400;background:var(--au-overlay);display:flex;justify-content:flex-start}
-.al-drawer{width:min(980px,100vw);height:100%;background:var(--au-bg);display:flex;flex-direction:column;box-shadow:var(--au-shadow3);direction:rtl}
-.al-dh{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-bottom:1px solid rgba(var(--ink),.1);background:var(--au-s1)}
-.al-dh img{width:84px;height:62px;border-radius:10px;object-fit:cover;background:rgba(var(--ink),.06)}
-.al-tabs{display:flex;gap:4px;padding:0 16px;border-bottom:1px solid rgba(var(--ink),.1);overflow-x:auto}
-.al-tabs button{height:42px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--au-text3);cursor:pointer;white-space:nowrap;min-height:0}
+.al-drawer{width:min(1040px,100vw);height:100%;min-width:0;background:var(--au-bg);display:flex;flex-direction:column;box-shadow:var(--au-shadow3);direction:rtl}
+.al-dh{display:flex;gap:14px;align-items:center;padding:14px 20px;border-bottom:1px solid rgba(var(--ink),.1);background:var(--au-s1)}
+.al-dh img,.al-dh .ph{width:84px;height:62px;border-radius:10px;object-fit:cover;background:rgba(var(--ink),.06);flex-shrink:0}
+.al-dh .tt{font-size:17px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.al-dbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 20px;border-bottom:1px solid rgba(var(--ink),.08);background:var(--au-s1)}
+.al-tabs{display:flex;gap:2px;padding:0 20px;border-bottom:1px solid rgba(var(--ink),.1);overflow-x:auto;scrollbar-width:none;background:var(--au-s1);flex-shrink:0}
+.al-tabs::-webkit-scrollbar{display:none}
+.al-tabs button{height:44px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--au-text3);cursor:pointer;white-space:nowrap;min-height:0}
 .al-tabs button[aria-selected="true"]{color:var(--au-brand-text);border-bottom-color:var(--au-brand)}
-.al-files{flex:1;overflow:auto;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;align-content:start}
-.al-file{border:1px solid rgba(var(--ink),.1);border-radius:12px;overflow:hidden;background:var(--au-s1);display:flex;flex-direction:column}
-.al-file .pv{aspect-ratio:4/3;background:rgba(var(--ink),.06);display:flex;align-items:center;justify-content:center;color:var(--au-text3)}
-.al-file .pv img{width:100%;height:100%;object-fit:cover}
-.al-file .nm{font-size:12px;padding:6px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.al-cats{display:flex;flex-direction:column;gap:8px;padding:10px 16px;border-bottom:1px solid rgba(var(--ink),.08)}
+.al-files{flex:1;min-height:0;overflow:auto;padding:16px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));grid-auto-rows:max-content;gap:12px;align-content:start}
+.al-file{border:1px solid rgba(var(--ink),.1);border-radius:12px;background:var(--au-s1);display:flex;flex-direction:column;min-width:0;box-shadow:var(--au-card-shadow)}
+.al-file>*{flex-shrink:0}
+.al-file .pv{position:relative;aspect-ratio:4/3;border-radius:11px 11px 0 0;overflow:hidden;background:rgba(var(--ink),.06);display:flex;align-items:center;justify-content:center;color:var(--au-text3)}
+.al-file .pv img{width:100%;height:100%;object-fit:cover;display:block}
+.al-file .ds{position:absolute;top:6px;inset-inline-start:6px;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.al-file .nm{font-size:12px;line-height:1.4;padding:8px 10px 0;color:var(--au-text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.al-cats{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid rgba(var(--ink),.08);flex-shrink:0}
 .al-chips{display:flex;gap:6px;flex-wrap:wrap}
 .al-chips button{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(var(--ink),.14);background:transparent;color:var(--au-text2);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .al-chips button[aria-pressed="true"]{background:var(--au-brand);border-color:var(--au-brand);color:#fff}
 .al-cat-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.al-cat-sel{min-width:176px;cursor:pointer}
 .al-cat-sel,.al-cat-one{font:inherit;font-size:12.5px;border:1px solid rgba(var(--ink),.14);border-radius:8px;background:var(--au-s1);color:var(--au-text);min-height:32px;padding:0 8px}
-.al-cat-one{margin:6px 8px 0;min-height:28px;color:var(--au-text3)}
+.al-cat-one{margin:8px 10px 0;width:calc(100% - 20px);min-height:34px;color:var(--au-text3);cursor:pointer}
 .al-cat-one.on{color:var(--au-brand-text);border-color:rgba(var(--brand-rgb),.4);font-weight:600}
-.al-file .ft{display:flex;align-items:center;gap:4px;padding:4px 6px 6px}
-.al-log{flex:1;overflow:auto;padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.al-file .ft{display:flex;align-items:center;gap:6px;padding:8px 10px 10px;min-height:48px}
+.al-log{flex:1;min-height:0;overflow:auto;padding:14px 20px;display:flex;flex-direction:column;gap:6px}
 .al-log div{font-size:12.5px;display:flex;gap:8px;align-items:baseline;border-bottom:1px solid rgba(var(--ink),.06);padding-bottom:6px}
 .al-empty{padding:40px 16px;text-align:center;color:var(--au-text3);font-size:14px}
 .al-toast{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:2600;background:#1B1D2A;color:#F3F0E8;padding:10px 16px;border-radius:10px;font-size:13.5px;max-width:92vw;box-shadow:var(--au-shadow2)}
@@ -120,7 +128,13 @@ const AL_CSS = `
   .al-toast{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
   .al-head h2{font-size:19px}.al-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.al-kpi b{font-size:17px}
   .al-grid{grid-template-columns:minmax(0,1fr)}.al-row{grid-template-columns:28px 56px minmax(0,1fr) auto}.al-row .hide-sm{display:none}
-  .al-files{grid-template-columns:repeat(2,minmax(0,1fr))}.al-search{font-size:16px}
+  .al-files{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}.al-search{font-size:16px}
+  .al-dh{padding:12px 14px;gap:10px}.al-dh img,.al-dh .ph{width:60px;height:46px}.al-dh .tt{font-size:15.5px}
+  .al-dbar,.al-cats{padding:10px 14px}.al-tabs{padding:0 8px}.al-tabs button{padding:0 11px}
+  .al-dbar .al-btn{flex:1 1 auto}
+  .al-cat-acts{width:100%}.al-cat-acts>*{flex:1 1 auto}
+  .al-cat-sel,.al-cat-one{font-size:16px}
+  .al-file .nm{padding:6px 8px 0}.al-cat-one{margin:6px 8px 0;width:calc(100% - 16px)}.al-file .ft{padding:6px 8px 8px}
 }`
 
 function DownloadMenu({ asset, assets, onRun, onClose, anchor }) {
@@ -140,11 +154,28 @@ function DownloadMenu({ asset, assets, onRun, onClose, anchor }) {
     ['videos', 'רק סרטונים', n(KIND_GROUPS.videos), 'film'],
     ['docs', 'רק מסמכים', n(KIND_GROUPS.docs), 'doc'],
   ]
-  return (
-    <div className="al-menu" ref={ref} role="menu" style={{ top: '100%', insetInlineEnd: 0, marginTop: 4 }}>
+  // under the button, its right edge on the button's right edge (RTL), always inside the window; above it when there is no room
+  const [pos, setPos] = useState({ top: -9999, left: -9999 })
+  useLayoutEffect(() => {
+    const place = () => {
+      const m = ref.current, a = anchor?.getBoundingClientRect?.()
+      if (!m || !a) return
+      const w = m.offsetWidth, h = m.offsetHeight, W = window.innerWidth, H = window.innerHeight
+      let left = a.right - w
+      left = Math.max(8, Math.min(left, W - w - 8))
+      let top = a.bottom + 6
+      if (top + h > H - 8 && a.top - h - 6 > 8) top = a.top - h - 6
+      setPos({ top: Math.max(8, top), left })
+    }
+    place()
+    window.addEventListener('resize', place); window.addEventListener('scroll', place, true)
+    return () => { window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true) }
+  }, [anchor])
+  return createPortal(
+    <div className="al-menu" ref={ref} role="menu" style={{ top: pos.top, left: pos.left }}>
       {items.map(([k, l, c, ic]) => <button key={k} role="menuitem" disabled={!c} onClick={() => { onClose(); onRun(list, k, 'zip') }}><BIcon name={ic} size={15}/>{l}<small>{c}</small></button>)}
       {canSaveToFolder() && <button role="menuitem" onClick={() => { onClose(); onRun(list, 'all', 'folder') }}><BIcon name="folder" size={15}/>שמירה לתיקייה במחשב<small>{n(KIND_GROUPS.all)}</small></button>}
-    </div>
+    </div>, document.body
   )
 }
 
@@ -177,16 +208,16 @@ function AssetDrawer({ asset, connected, onClose, onRun, onSyncOne, syncing, log
     <div className="al-drawer-bg" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
       <div className="al-drawer" role="dialog" aria-modal="true" aria-label={asset.title}>
         <div className="al-dh">
-          {asset.cover ? <img src={thumb(asset.cover, 200)} alt=""/> : <div style={{ width: 84, height: 62, borderRadius: 10, background: 'rgba(var(--ink),.06)' }}/>}
+          {asset.cover ? <img src={thumb(asset.cover, 200)} alt=""/> : <div className="ph"/>}
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 17, fontWeight: 800, lineHeight: 1.3 }}>{asset.title}</div>
+            <div className="tt">{asset.title}</div>
             <div className="al-sub">{[asset.address, asset.type, asset.source === 'intake' ? `טופס קליטה${asset.ref ? ` · ${asset.ref}` : ''}` : (asset.published ? 'באתר' : 'מוסתר')].filter(Boolean).join(' · ')}</div>
             <div style={{ marginTop: 6 }}><StatusChip s={asset.status} connected={connected}/></div>
           </div>
           <button className="al-btn ic" onClick={onClose} aria-label="סגירה"><BIcon name="x" size={16}/></button>
         </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', padding: '10px 16px', borderBottom: '1px solid rgba(var(--ink),.08)' }}>
-          <div style={{ position: 'relative' }}>
+        <div className="al-dbar">
+          <div style={{ display: 'contents' }}>
             <button ref={menuBtn} className="al-btn pri" onClick={() => setMenu(m => !m)} aria-haspopup="menu" aria-expanded={menu}><BIcon name="download" size={15}/>הורדת כל המדיה</button>
             {menu && <DownloadMenu asset={asset} anchor={menuBtn.current} onRun={onRun} onClose={() => setMenu(false)}/>}
           </div>
@@ -206,7 +237,7 @@ function AssetDrawer({ asset, connected, onClose, onRun, onSyncOne, syncing, log
             <div className="al-cat-acts">
               <button className="al-btn sm" onClick={() => autoSort(false)} disabled={sorting || !catCount('none')} title="Claude מסתכל על כל תמונה ומסווג אותה: פנים, חוץ, הדמיה, תוכנית, נוף">{sorting ? 'ממיין…' : `מיון אוטומטי${catCount('none') ? ` (${catCount('none')})` : ''}`}</button>
               {files.length > 0 && <select className="al-cat-sel" value="" aria-label="קטגוריה לכל התמונות המוצגות" onChange={e => { const v = e.target.value; if (!v) return; onTags(asset, Object.fromEntries(files.map(f => [f.key, v === 'clear' ? null : v]))) }}>
-                <option value="">{`לכל ${files.length} המוצגות…`}</option>
+                <option value="">{`קטגוריה לכל ה-${files.length}…`}</option>
                 {CATS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                 <option value="clear">בלי קטגוריה</option>
               </select>}
@@ -224,15 +255,16 @@ function AssetDrawer({ asset, connected, onClose, onRun, onSyncOne, syncing, log
               const d = f.drive || {}
               return (
                 <div key={f.key} className="al-file">
-                  <div className="pv">{f.kind === 'image' && f.url ? <img src={thumb(f.url, 320)} alt="" loading="lazy"/> : <BIcon name={f.kind === 'video' ? 'film' : 'doc'} size={28}/>}</div>
+                  <div className="pv">{f.kind === 'image' && f.url ? <img src={thumb(f.url, 360)} alt="" loading="lazy"/> : <BIcon name={f.kind === 'video' ? 'film' : 'doc'} size={28}/>}
+                    <span className="ds" title={d.state === 'failed' ? `לא גובה: ${d.error || ''}` : d.state === 'synced' ? 'נשמר בדרייב' : 'ממתין לגיבוי'} style={{ color: d.state === 'synced' ? '#2F8A5F' : d.state === 'failed' ? '#B4453F' : '#6B675E' }}><BIcon name={d.state === 'synced' ? 'checkCircle' : d.state === 'failed' ? 'alert' : 'clock'} size={14}/></span>
+                  </div>
                   <div className="nm" title={f.name} dir="auto">{f.name}</div>
                   {f.kind === 'image' && <select className={`al-cat-one${f.cat ? ' on' : ''}`} value={f.cat || ''} aria-label={`קטגוריה: ${f.name}`} onChange={e => onTags(asset, { [f.key]: e.target.value || null })}>
                     <option value="">בלי קטגוריה</option>
                     {CATS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                   </select>}
                   <div className="ft">
-                    <span title={d.state === 'failed' ? `נכשל: ${d.error || ''}` : d.state === 'synced' ? 'נשמר בדרייב' : 'ממתין לגיבוי'} style={{ color: d.state === 'synced' ? '#2F8A5F' : d.state === 'failed' ? 'var(--au-red-text)' : 'var(--au-text3)', display: 'inline-flex' }}><BIcon name={d.state === 'synced' ? 'checkCircle' : d.state === 'failed' ? 'alert' : 'clock'} size={15}/></span>
-                    {f.size ? <span style={{ fontSize: 11, color: 'var(--au-text3)' }}>{fmtBytes(f.size)}</span> : null}
+                    <span style={{ fontSize: 11.5, color: d.state === 'failed' ? 'var(--au-red-text)' : 'var(--au-text3)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{d.state === 'synced' ? 'בדרייב' : d.state === 'failed' ? 'לא גובה' : 'ממתין לגיבוי'}{f.size ? ` · ${fmtBytes(f.size)}` : ''}</span>
                     <span style={{ flex: 1 }}/>
                     {d.link && <a className="al-btn sm ic" href={d.link} target="_blank" rel="noreferrer" title="פתיחה בדרייב" aria-label="פתיחה בדרייב"><BIcon name="external" size={13}/></a>}
                     {f.url && <button className="al-btn sm ic" title="הורדה" aria-label={`הורדת ${f.name}`} onClick={() => downloadOne(f.url, f.name).catch(e => toast(`ההורדה נכשלה: ${e.message}`))}><BIcon name="download" size={13}/></button>}
