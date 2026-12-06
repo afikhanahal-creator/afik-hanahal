@@ -8,6 +8,8 @@
 //             (ACCOUNT) and campaigns, Green API state, the welcome rule; `connect-fix` also subscribes pages to leadgen
 //   meta-sync — GET /api/meta/sync: saves every Meta lead the webhook missed (UNSUB_PAGES for connect: page ids to unsubscribe)
 //   project-chat / project-chat-run — the project each CRM lead's WhatsApp conversation is about (dry / write; counts only)
+//   book-names / book-names-run — leads named by a first name / in English get the office phone's full Hebrew contact name
+//             for the same person (dry / write; counts only)
 //   crm-sync — POST /api/meta/crm-sync: copies every Meta lead that isn't in the CRM (contacts) yet, quietly (counts only)
 //   wa — the WhatsApp chat page's own calls (chat-status / chat-list / chat-history): HTTP, timing, Green's error text;
 //        `wa-send` also sends one test text through chat-send to the office's own notification number
@@ -389,6 +391,13 @@ if (ACTIONS.includes('project-chat') || ACTIONS.includes('project-chat-run')) {
   const moves = {}
   for (const c of d.changes || []) { const k = `${c.from || '(בלי פרויקט)'} → ${c.project}${c.error ? ' (error)' : ''}`; moves[k] = (moves[k] || 0) + 1 }
   show(`project from chats${dry ? ' (dry)' : ''} (HTTP ${r.status})`, { phones: d.phones, looked: d.looked, assigned: d.assigned, moved: d.moved, pending: d.pending, error: d.error, moves })
+}
+// book-names = how many leads the office phone's contact names would fix (dry); book-names-run = fix them. Counts only — never a name.
+if (ACTIONS.includes('book-names') || ACTIONS.includes('book-names-run')) {
+  const dry = !ACTIONS.includes('book-names-run')
+  const r = await fetch(`${SITE}/api/meta/wa-intel-action`, { method: 'POST', headers: H, body: JSON.stringify({ op: 'book-names', dry }), signal: AbortSignal.timeout(60000) })
+  const d = await r.json().catch(() => ({}))
+  show(`names from the office phone${dry ? ' (dry)' : ''} (HTTP ${r.status})`, { book: d.book, leads: d.leads, change: d.change, withProject: d.withProject, renamed: d.renamed, queued: d.queued, synced: d.synced, error: d.error })
 }
 if (ACTIONS.includes('restore')) {
   const from = String(process.env.RESTORE_FROM || '').replace(/\/$/, '')
