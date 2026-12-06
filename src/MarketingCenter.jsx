@@ -10,6 +10,7 @@ import { BIcon } from './brandIcons.jsx'
 import { PLATFORMS, STATUS, OFFICE, fullText, yad2Fields, marketplaceFields, overview as countOverview, suggestPhotos, FB_STYLE_HE, WA_KIND_HE, STYLE_OPTIONS, AUDIENCE_OPTIONS, ANGLES, angleOf, angleText, angleToContent } from '../lib/marketing.js'
 import { downloadZip, safeName } from './lib/mediaDownload.js'
 import { fileKey } from '../lib/asset-sync.js'
+import PublishAgent, { PA_CSS } from './PublishAgent.jsx'
 
 const api = async (path, opts = {}) => {
   const r = await fetch(`/api/meta/${path}`, { ...opts, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken()}`, ...(opts.headers || {}) } })
@@ -44,6 +45,8 @@ export default function MarketingCenter({ propertyId, onClose, onApplySite, onPu
   const [err, setErr] = useState('')
   const [acc, setAcc] = useState(null)
   const [tab, setTab] = useState('overview')
+  const [agentPick, setAgentPick] = useState(null)   // the platforms the agent opens with (null = the settings' defaults)
+  const openAgent = useCallback((platforms = null) => { setAgentPick(platforms); setTab('agent') }, [])
   const [busy, setBusy] = useState({})          // { [platform]: 'gen' | 'pub' }
   const [toast, setToast] = useState('')
   const toastT = useRef(null)
@@ -84,18 +87,20 @@ export default function MarketingCenter({ propertyId, onClose, onApplySite, onPu
       </div>}>
       <nav className="mc-nav" aria-label="פלטפורמות">
         <button className={tab === 'overview' ? 'on' : ''} onClick={() => setTab('overview')}><BIcon name="grid" size={16}/><span>סקירה</span></button>
+        <button className={`pa-nav${tab === 'agent' ? ' on' : ''}`} onClick={() => openAgent(null)}><BIcon name="robot" size={16}/><span>פרסום בעזרת סוכן</span></button>
         {PLATFORMS.map(pl => { const d = st.docs[pl.id] || {}; const stt = busy[pl.id] === 'gen' ? 'generating' : d.status || (d.content ? 'draft' : 'none')
           return <button key={pl.id} className={tab === pl.id ? 'on' : ''} onClick={() => setTab(pl.id)}><PIcon id={pl.id}/><span>{pl.short}</span><i className={`mc-dot ${STATUS[stt]?.tone}`} title={STATUS[stt]?.he}/></button> })}
         <button className={tab === 'history' ? 'on' : ''} onClick={() => setTab('history')}><BIcon name="clock" size={16}/><span>היסטוריה{st.history?.length ? ` (${st.history.length})` : ''}</span></button>
         <button className={tab === 'settings' ? 'on' : ''} onClick={() => setTab('settings')}><BIcon name="sliders" size={16}/><span>סגנון כתיבה</span></button>
       </nav>
       <div className="mc-main">
-        {tab === 'overview' && <Overview st={st} acc={acc} busy={busy} onOpen={setTab} onGenerateAll={generateAll} onEditProperty={onEditProperty}/>}
+        {tab === 'overview' && <Overview st={st} acc={acc} busy={busy} onOpen={setTab} onGenerateAll={generateAll} onEditProperty={onEditProperty} onAgent={() => openAgent(null)}/>}
+        {tab === 'agent' && <PublishAgent key={(agentPick || []).join(',')} propertyId={propertyId} preselect={agentPick} kit={AGENT_KIT} say={say} onChanged={load} onOpenTab={setTab}/>}
         {tab === 'history' && <History list={st.history || []}/>}
         {tab === 'settings' && <Settings st={st} onSaved={s => { setSt(x => ({ ...x, settings: s })); say('ההגדרות נשמרו. "יצירה מחדש" בכל פלטפורמה תכתוב לפיהן.') }}/>}
         {PLATFORMS.some(pl => pl.id === tab) && (
           <Platform key={tab} pl={PLATFORMS.find(x => x.id === tab)} st={st} acc={acc} busy={busy[tab]} say={say}
-            onGenerate={fresh => generate(tab, fresh)} onDoc={d => setDoc(tab, d)} onRecord={record}
+            onAgent={() => openAgent([tab])} onGenerate={fresh => generate(tab, fresh)} onDoc={d => setDoc(tab, d)} onRecord={record}
             onApplySite={onApplySite} onPublishSite={() => { onPublishSite?.(); say('הנכס עולה לאתר…'); setTimeout(load, 3000) }} onHideSite={() => { onHideSite?.(); say('הנכס מוסתר מהאתר…'); setTimeout(load, 3000) }}/>
         )}
       </div>
@@ -107,7 +112,7 @@ export default function MarketingCenter({ propertyId, onClose, onApplySite, onPu
 function Shell({ children, onClose, head }) {
   return createPortal(
     <div className="mc-root" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
-      <style>{CSS}</style>
+      <style>{CSS + PA_CSS}</style>
       <div className="mc-dlg" role="dialog" aria-modal="true" aria-label="שיווק ופרסום">
         <div className="mc-top">
           <div className="mc-top-l"><span className="mc-kicker">שיווק ופרסום</span>{head}</div>
@@ -118,12 +123,17 @@ function Shell({ children, onClose, head }) {
     </div>, document.body)
 }
 
-function Overview({ st, acc, busy, onOpen, onGenerateAll, onEditProperty }) {
+function Overview({ st, acc, busy, onOpen, onGenerateAll, onEditProperty, onAgent }) {
   const o = st.overview, sheet = st.sheet
   const missingDocs = PLATFORMS.filter(p => !st.docs[p.id]?.content).length
   const anyBusy = Object.values(busy).includes('gen')
   return (
     <div className="mc-pad">
+      <div className="mc-agent-bar">
+        <span className="pa-badge"><BIcon name="robot" size={18}/></span>
+        <div style={{ flex: 1, minWidth: 0 }}><b>פרסום בעזרת סוכן</b><div className="mc-sub">הסוכן מכין, מפרסם בכל הפלטפורמות שתבחרו, מאמת שהפוסט באמת עלה ומדווח — אחרי האישור שלכם.</div></div>
+        <button className="mc-btn pri" onClick={onAgent}><BIcon name="robot" size={15}/>פרסום בעזרת סוכן</button>
+      </div>
       <div className="mc-kpis">
         <div><b>{PLATFORMS.length - o.none}</b><span>פלטפורמות עם תוכן</span></div>
         <div className="g"><b>{o.published}</b><span>פורסמו בפועל</span></div>
@@ -192,7 +202,7 @@ function Accounts({ acc }) {
   )
 }
 
-function Platform({ pl, st, acc, busy, say, onGenerate, onDoc, onRecord, onApplySite, onPublishSite, onHideSite }) {
+function Platform({ pl, st, acc, busy, say, onAgent, onGenerate, onDoc, onRecord, onApplySite, onPublishSite, onHideSite }) {
   const doc = st.docs[pl.id] || {}
   const sheet = st.sheet, p = st.property
   const [content, setContent] = useState(doc.content || null)
@@ -251,6 +261,7 @@ function Platform({ pl, st, acc, busy, say, onGenerate, onDoc, onRecord, onApply
           </div>
         </div>
         <div className="mc-row">
+          <button className="mc-btn" onClick={onAgent} title="הסוכן מכין, מפרסם ומאמת את הפלטפורמה הזו"><BIcon name="robot" size={15}/>פרסום בעזרת סוכן</button>
           {content && st.ai && <button className="mc-btn" onClick={() => onGenerate(true)} disabled={!!busy}><BIcon name="refresh" size={14}/>{busy === 'gen' ? 'כותבים…' : 'גרסה אחרת'}</button>}
           {doc.versions?.length > 0 && <Versions doc={doc} onRestore={async i => { const r = await api('mkt-save', { method: 'POST', body: JSON.stringify({ id: p.id, platform: pl.id, patch: { restore: i } }) }); onDoc(r.doc); say('הגרסה שוחזרה') }}/>}
         </div>
@@ -569,7 +580,9 @@ function Settings({ st, onSaved }) {
   )
 }
 
+const AGENT_KIT = { api, PIcon, when, copyText, Seg }
 const CSS = `
+.mc-agent-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;margin-bottom:14px;border:1px solid rgba(var(--brand-rgb,47,58,143),.22);background:rgba(var(--brand-rgb,47,58,143),.05);border-radius:14px;font-size:14px}
 .mc-root{position:fixed;inset:0;z-index:2600;display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl;background:var(--au-overlay,rgba(27,24,20,.34));font-family:Rubik,Heebo,sans-serif;color:var(--au-text,#1B1E33)}
 .mc-dlg{width:min(1500px,100%);height:min(960px,calc(100dvh - 32px));display:flex;flex-direction:column;background:var(--au-s2,#fff);border:1px solid var(--au-s2-line,rgba(46,40,32,.14));border-radius:18px;box-shadow:var(--au-shadow2,0 24px 60px rgba(40,32,20,.16));overflow:hidden}
 .mc-top{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--au-line,rgba(46,40,32,.1))}
