@@ -21,6 +21,7 @@ const SellerSubmissionsTab = lazy(() => import('./SellerSubmissionsTab.jsx'))
 const BookingAdminTab = lazy(() => import('./BookingAdminTab.jsx'))
 const MediaLibraryTab = lazy(() => import('./MediaLibraryTab.jsx'))
 const AssetLibraryTab = lazy(() => import('./AssetLibraryTab.jsx'))
+const WaIntelTab = lazy(() => import('./WaIntelTab.jsx'))
 const PropertyTrash = lazy(() => import('./PropertyTrash.jsx'))
 const MarketingCenter = lazy(() => import('./MarketingCenter.jsx'))
 const TeamUsersTab = lazy(() => import('./TeamUsersTab.jsx'))
@@ -61,7 +62,7 @@ import { notifyPropertiesChanged, mirrorProperty, mirrorProperties, mirrorDelete
 import { fetchAdminProperties, LeadsBoard, GreenAPIChat, MetaLeadsTab, SupermetricsTab, PropertyWizard, API_BASE, CONTACTS_API, condFetchJson, DARK_C, useTheme, TEAM, G, Logo, LEADS_STORE, LEADS_DELETED, LEADS_TRASH, ANALYTICS_KEY, META_LEAD_PAGES_KEY, WA_DEFAULT_TEMPLATE, _cloudSettings, CATEGORIES, EMPTY_PROP, CONDITION_OPTIONS, ENTRY_OPTIONS, ADMIN_DRAFT_KEY, toMapsEmbed, imgFallback, thumbImg, sortByOrder, TEAM_KEY, setCloudSettings } from './App.jsx'
 
 // Tab ↔ URL deep-link mapping (module-level so both AdminPanel and main app can use it)
-const ADMIN_TAB_TO_PATH = { overview:'overview', props:'properties', leads:'leads', sellers:'properties-intake', bookings:'bookings', docs:'documents', media:'media', assets:'assets', seo:'seo', studio:'studio', content:'content', chats:'chats', social:'social', automations:'automations', meta:'lead-center', analytics:'analytics', supermetrics:'performance', team:'team', settings:'settings', counters:'counters', live:'live' }
+const ADMIN_TAB_TO_PATH = { overview:'overview', props:'properties', leads:'leads', sellers:'properties-intake', bookings:'bookings', docs:'documents', media:'media', assets:'assets', waleads:'wa-leads', seo:'seo', studio:'studio', content:'content', chats:'chats', social:'social', automations:'automations', meta:'lead-center', analytics:'analytics', supermetrics:'performance', team:'team', settings:'settings', counters:'counters', live:'live' }
 const ADMIN_PATH_TO_TAB = Object.fromEntries(Object.entries(ADMIN_TAB_TO_PATH).map(([k,v])=>[v,k]))
 // Screens that own the whole content area (their own scrolling, a pinned composer) — no page padding / page scroll around them
 const FULL_TABS = new Set(['chats', 'leads', 'meta', 'content', 'social'])
@@ -3041,6 +3042,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
   const DASH_TABS = [
     { id:'overview', Icon:bi('home'),        label:'סקירה כללית' },
     { id:'meta',     Icon:bi('funnel'),   label:'Lead Center', badge: metaNewLeads || undefined },
+    { id:'waleads',  Icon:bi('spark'),    label:'לידים מוואטסאפ' },
     { id:'live',     Icon:bi('live'), label:'באוויר',      badge: publishedList.length, live:true },
     { id:'props',    Icon:bi('building'),    label:'ניהול נכסים' },
     { id:'leads',    Icon:bi('people'),   label:'לידים',       badge: leads.length },
@@ -3064,11 +3066,11 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
   const slimBar = !standalone && tab === 'meta' && !tabsOpen
   const DASH_GROUPS = [
     { id:'main',  he:'ראשי',            en:'MAIN',        ids:['overview','live','props','sellers','assets','content','media','studio'] },
-    { id:'sales', he:'מכירות ולקוחות',  en:'SALES',       ids:['leads','meta','bookings','docs','chats','social','automations'] },
+    { id:'sales', he:'מכירות ולקוחות',  en:'SALES',       ids:['leads','meta','waleads','bookings','docs','chats','social','automations'] },
     { id:'data',  he:'נתונים וביצועים', en:'INSIGHTS',    ids:['analytics','seo','supermetrics'] },
     { id:'admin', he:'ניהול',           en:'ADMIN',       ids: isMainAdmin ? ['team','counters','settings'] : ['counters','settings'] },
   ]
-  const TAB_LABELS = { docs:'ניהול מסמכים', overview:'סקירה כללית', live:'נכסים באוויר', props:'ניהול נכסים', leads:'לידים', sellers:'נכסים שנקלטו', bookings:'תיאום פגישות', media:'תמונות האתר', studio:'סטודיו וידאו', content:'תוכן האתר', chats:'שיחות WhatsApp', social:'תיבת הודעות (וואטסאפ, מסנג׳ר, אינסטגרם)', automations:'אוטומציות וואטסאפ', meta:'מרכז מטא', analytics:'אנליטיקס', supermetrics:'ביצועים', team:'צוות והרשאות', counters:'מונים', settings:'הגדרות' }
+  const TAB_LABELS = { waleads:'לידים מוואטסאפ', docs:'ניהול מסמכים', overview:'סקירה כללית', live:'נכסים באוויר', props:'ניהול נכסים', leads:'לידים', sellers:'נכסים שנקלטו', bookings:'תיאום פגישות', media:'תמונות האתר', studio:'סטודיו וידאו', content:'תוכן האתר', chats:'שיחות WhatsApp', social:'תיבת הודעות (וואטסאפ, מסנג׳ר, אינסטגרם)', automations:'אוטומציות וואטסאפ', meta:'מרכז מטא', analytics:'אנליטיקס', supermetrics:'ביצועים', team:'צוות והרשאות', counters:'מונים', settings:'הגדרות' }
 
   return (
     <div className="admin-shell admin-scroll" style={standalone
@@ -3336,6 +3338,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
             {tabBtn('content', 'תוכן האתר')}
             {tabBtn('media', 'תמונות האתר')}
             {tabBtn('assets', 'מדיה וגיבוי בענן')}
+            {tabBtn('waleads', 'לידים מוואטסאפ')}
             {tabBtn('seo', 'SEO וחשיפה')}
             {tabBtn('studio', 'סטודיו וידאו')}
             {tabBtn('chats', 'צ\'אטים')}
@@ -3682,6 +3685,11 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
         {tab==='seo' && (
           <Suspense fallback={<AdminTabLoader label="טוען את מסך ה-SEO…"/>}>
             <SeoTab lang={lang} leads={leads}/>
+          </Suspense>
+        )}
+        {tab==='waleads' && (
+          <Suspense fallback={<AdminTabLoader label="טוען את הלידים מהוואטסאפ…"/>}>
+            <WaIntelTab onOpenChat={c => { setInitialChatLead({ id: c.leadId || `wa:${c.phone}`, name: c.name, phone: c.phone }); setTab('chats') }} onOpenLead={id => { if (leads.some(x => String(x.id) === String(id))) setReminderCardId(String(id)); else window.open(`/admin-panel/leads?lead=${encodeURIComponent(id)}`, '_blank') }}/>
           </Suspense>
         )}
         {tab==='assets' && (

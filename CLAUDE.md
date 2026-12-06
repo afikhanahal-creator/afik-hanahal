@@ -1083,6 +1083,61 @@ filter is used). `auto-tick?key=` (key = `AUTOMATION_KEY`, or the admin token)
 lets an external pinger such as cron-job.org run the engine every 5 minutes, so timing is exact even with the panel closed.
 Sending hours are `[start, end)` per weekday in 0.5-hour steps (Israel time); welcome, replies and stage messages ignore them.
 
+## WhatsApp Lead Intelligence (admin "לידים מוואטסאפ", `/admin-panel/wa-leads`) — 2026-12-06
+
+The office: "everyone who writes to 055-981-1814 becomes a lead, in the right project, with a proper Hebrew name — and the name is
+saved on WhatsApp too". **Every incoming message of the office line is read** — the Green webhook (`handleGreenHook` →
+`WaIntel.onIncoming`, in the background with `waitUntil`, next to the callback analysis) and, as a safety net, `auto-tick` (after
+`catchUpMessages`: `WaIntel.tick` reads every number with an incoming message in the last 6 hours that wasn't read yet — a missed
+webhook, a busy lock; ≤ 6 numbers, 25 s), plus the screen's "קריאת הודעות עכשיו" (`POST wa-intel-scan`). Groups, statuses, the office
+line itself, outgoing messages and reactions are never read (`considerMessage()`).
+**Per number** (`lib/wa-intel-server.js` `processPhone`): one worker at a time (`app_settings` row `wai-lock:<last 9>`, taken over
+after 2 min; a busy number is marked `pending` and read once more right after); the same message twice = read once (`lastId`);
+the last 40 messages of the chat (voice notes transcribed when `OPENAI_API_KEY` / `ELEVENLABS_API_KEY` is set) + the office's
+projects (`lead_projects`) and properties (the `properties` table) + the WhatsApp name (`sender_name`) and the phone-book name
+(`wa_book_names`) → Claude (`claude-opus-5-5`, effort low, structured `SCHEMA`) → checked by the pure rules of `lib/wa-intel.js`
+(tested, `wa-intel.test.mjs`):
+- **who it is** (`leadAction()`): already a lead → **update** (never a second lead for one number — `findLeadByPhone` again right
+  before the insert); a client / business inquiry with ≥ 60 % → **create** (settings `mode: auto`; `suggest` = a person approves;
+  `off`); a supplier / personal / spam it is sure of → **set aside** ("לא לידים", one click makes it a lead); anything doubtful, or
+  Claude unavailable → **"לבדיקה"**. A number the office marked "לא ליד" stays out.
+- **the name** (`nameDecision()`): standard Hebrew from a self-introduction ("היי, כאן לידור"), a signature, the WhatsApp name or the
+  phone book; a word (a surname above all) is kept only when it appears in one of those sources — never invented; a business name is
+  not a person's; ≥ 85 % = saved, below = a suggestion; a lead's existing Hebrew name is never replaced by itself
+  (`nameConfirmed`); the name as it arrived stays in `crm_data.originalName`.
+- **the project** (`projectDecision()`): ≥ 90 % assigned, 70–89 % a suggestion "לבדיקה", below none; the street-name match of
+  `lib/project-chat.js` confirms Claude's pick (→ 95 %) or stands in at 75 %; two close candidates are never guessed (both + the
+  question to ask the person); a property maps to the project its street names. On an existing lead a project chosen by hand or
+  from the ad's campaign is never replaced — another project becomes `crm_data.interests[]`.
+- **what they want**: kind, intents (`INTENTS`), topics, summary, wants, open questions, what was already sent, a stated budget,
+  the next step, a 0–100 interest score with its reasons (never from writing style or anything personal), and **a draft reply**
+  (plural, short, never sent by itself).
+**A new lead** (`manualLeadRow` with `channel: 'whatsapp'` → source `whatsapp`): the Hebrew name, the project when sure, the first
+message, a 💬 note with the conversation, `crm_data.waIntel` (the whole analysis), `origin.by: 'wa-intel'`, the owner from the
+settings (per project / default), a follow-up task in an hour when they asked for a meeting / visit, **no automatic welcome**
+(`auto.skipped.welcome` — a person answers). Then **the name goes into the office phone's WhatsApp contacts** (`saveWaContact` →
+Green `editContact` / `addContact`, read back with `readWaContact`; `crm_data.waIntel.contactSync { ok, name, saved, at, error }`
+— "ok" only when WhatsApp reads the name back; the person's own WhatsApp display name can't be changed by anyone) and the office
+line gets one notice ("ליד חדש מהוואטסאפ: …", project, summary, score, next step, the screen's link). An existing lead is updated
+(`leadPatch()`), and the office hears when a lead comes back after 30 days or crosses 80.
+**Storage, no new table:** `app_settings` `wai:<last 9>` (the latest analysis, status lead / review / ignored, lead id, first / last
+message, transcripts), `wai-lock:<last 9>`, `wa_intel_settings` (`cleanSettings()`: mode, thresholds, notify, syncContact, owners,
+defaultOwner). **API** (admin): `GET wa-intel` (the list with each lead, counters — `intelStats()`, settings, projects) · `POST
+wa-intel-action { phone, op }` (reanalyze · ignore · unignore · make-lead · set-project · set-name (+ WhatsApp) · sync-contact) ·
+`POST wa-intel-scan` · `POST wa-intel-settings` (admin / office manager only — `SETTINGS` in `lib/admin-roles.js`).
+**The screen** (`src/WaIntelTab.jsx`, the sidebar's "לידים מוואטסאפ" under מכירות ולקוחות): counters (this week, today, waiting for a
+decision, high interest, project not sure, waiting for an answer, name not verified — each filters), search, project, filters, the
+list (face, name, summary, lead / to check / project? / waiting tags, score, when) and the person's panel: the name (Hebrew, as it
+arrived, where from, the WhatsApp save state, edit → "שמירה במערכת ובוואטסאפ", retry with the contact-sync tip), the project
+(found / suggested with its certainty and why, alternatives, the question to ask, pick → "אישור ההצעה" / "שמירת השיוך", other
+interests), what they want, the score with its reasons, the draft reply (edit, "שליחה בוואטסאפ" after a confirm → `chat-send`, copy,
+"ניתוח וניסוח מחדש"), "לשיחה" / "כרטיס הליד", and for a number that isn't a lead "הוספה כליד" / "לא ליד". The office's notice links
+`?lead=<id>`. Phones: the list, then the person. Tests: `lib/wa-intel.test.mjs` (11) and `lib/wa-intel-server.test.mjs` (8 — the
+engine with an in-memory database: a new number → a lead + WhatsApp name + notice; a double webhook; a second message updates; another
+project → interest; a supplier; two close projects; an English name and a WhatsApp that didn't keep it; no name / Claude down; the
+tick). QA: the scratchpad's `waintel/qa.cjs` (desktop light / dark + iPhone 13: the screen, `?lead=`, send, project, make-lead,
+settings). Not built: routing by load, SLA timers, opening voice / photo files from the screen (they are in the chat).
+
 ## Inbox — WhatsApp + Messenger + Instagram of every page → leads (admin "תיבת הודעות", `/admin-panel/social`)
 
 (2026-11-03) `src/SocialInboxTab.jsx` + `api/meta.js` `handleSocial` / `storeThreadBatch` / `storeSocialEvents` / `syncSocialStep` /
