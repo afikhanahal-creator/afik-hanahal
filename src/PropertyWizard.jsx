@@ -1,3 +1,4 @@
+import { pricePerSqm as sqmPrice, sqmBasisText } from '../lib/price-sqm.js'
 import { BIcon } from './brandIcons.jsx'
 import { adminToken } from './adminAuth.js'
 import { useState, useRef, useCallback, useEffect, lazy, Suspense } from 'react'
@@ -224,7 +225,7 @@ const INIT = {
   city: '', street: '', houseNum: '', floor: '', totalFloors: '',
   onPilotis: false, neighborhood: '', area: '', district: '',
   rooms: '', bathrooms: 0, parking: 0, balconies: 0,
-  size: '', sqmBuilt: '', condition: '', directions: '', view: '',
+  size: '', sqmBuilt: '', balconySqm: '', condition: '', directions: '', view: '',
   amenities: {},
   price: '', priceOnInquiry: false, entryDate: '', entryFlex: false,
   description: '',
@@ -276,6 +277,7 @@ export function propertyToWizardData(prop) {
     balconies: prop.balconies || 0,
     size: prop.size || '',
     sqmBuilt: prop.buildSqm || '',
+    balconySqm: prop.balconySqm || '',
     condition: CONDITIONS.find(c => c.l === prop.condition)?.v || '',
     directions: prop.direction || '',
     view: prop.view || '',
@@ -410,6 +412,7 @@ export function wizardToProperty(d, isDraft) {
     bathrooms: d.bathrooms,
     size: d.size || '',
     buildSqm: d.sqmBuilt || '',
+    balconySqm: d.balconySqm || '',
     condition: CONDITIONS.find(c => c.v === d.condition)?.l || '',
     direction: d.directions || '',
     view: d.view || '',
@@ -1056,9 +1059,9 @@ function Step3({ d, upd }) {
 }
 
 function Step4({ d, upd }) {
-  const perSqm = d.price && d.size
-    ? Math.round(Number(d.price.replace(/,/g,'')) / Number(d.size)).toLocaleString('he-IL')
-    : ''
+  // the balcony counts at half, as on the site (lib/price-sqm.js)
+  const sqm = sqmPrice({ price: d.price, size: d.size || d.sqmBuilt, balconySqm: d.balconySqm }, { anyCategory: true })
+  const perSqm = sqm.value ? sqm.value.toLocaleString('he-IL') : ''
   return (
     <div>
       <h3 style={{ color: TEXT, fontSize: 20, fontWeight: 800, marginBottom: 24, marginTop: 0, fontFamily: FONT }}>
@@ -1090,17 +1093,20 @@ function Step4({ d, upd }) {
           </div>
         )}
         {perSqm && !d.priceOnInquiry && (
-          <div style={{ marginTop: 6, fontSize: 12.5, color: MUTED, fontFamily: FONT }}>≈ ₪{perSqm} למ"ר</div>
+          <div style={{ marginTop: 6, fontSize: 12.5, color: MUTED, fontFamily: FONT }}>≈ ₪{perSqm} למ"ר · {sqmBasisText({ size: d.size || d.sqmBuilt, balconySqm: d.balconySqm })}</div>
         )}
       </Field>
-      {d.txType === 'sale' && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-          <Input label='גודל במ"ר (לחישוב מחיר למ"ר)' value={d.size} placeholder="לדוג׳: 85"
+      {d.txType === 'sale' && (<>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 16 }}>
+          <Input label='גודל במ"ר (בלי המרפסת)' value={d.size} placeholder="לדוג׳: 85"
             onChange={e => upd('size', e.target.value)} />
           <Input label='מ"ר בנוי' value={d.sqmBuilt} placeholder="לדוג׳: 75"
             onChange={e => upd('sqmBuilt', e.target.value)} />
+          <Input label='מרפסת (מ"ר)' value={d.balconySqm} placeholder="לדוג׳: 12"
+            onChange={e => upd('balconySqm', e.target.value.replace(/[^\d.]/g, ''))} />
         </div>
-      )}
+        <div style={{ marginTop: -8, marginBottom: 14, fontSize: 12, color: MUTED, fontFamily: FONT }}>גודל המרפסת מופיע במודעה, ונספר בחצי במחיר למ"ר (כמו בשמאות).</div>
+      </>)}
 
       <Field label="תאריך כניסה" req>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
