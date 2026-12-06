@@ -31,6 +31,7 @@ import { metaFormAnswers, shortCampaign } from '../src/lib/leadFields.js'
 import { hebrewFullName } from '../lib/hebrew-names.js'
 import { properHebrewName } from '../lib/name-proof.js'
 import { hebrewizeRecentNames } from '../lib/hebrew-lead-names.js'
+import { syncLeadContacts, leadCheck } from '../lib/lead-contact-sync.js'
 import { parseGreenHook, rowToGreen, mergeHistory, historyToRow } from '../lib/green-hook.js'
 import { forwardGreenHook } from '../lib/green-forward.js'
 import { avatarExpiry, avatarFresh, avatarPhone, socialAvatarFresh, socialKey, avatarKey, profileLinkOf } from '../lib/wa-avatar.js'
@@ -2118,6 +2119,11 @@ async function remindKeyValid(key) {
   if (!remindKey.v || key.length !== remindKey.v.length) return false
   return crypto.timingSafeEqual(Buffer.from(key), Buffer.from(remindKey.v))
 }
+// every lead's Hebrew name in the office phone's WhatsApp contacts (lib/lead-contact-sync.js)
+const OFFICE_TAILS9 = [String(process.env.BUSINESS_NOTIFY_CHATID || '972559811814').replace(/\D/g, '').slice(-9), '559811814']
+const contactDeps = () => ({ phoneBook: () => Auto.phoneBook(), saveWaContact: (p, n) => Auto.saveWaContact(p, n), officeTails: OFFICE_TAILS9 })
+/** first the names into Hebrew, then those names into WhatsApp (in this order, so a Latin name is never written to the phone) */
+const hebrewThenWhatsApp = () => (SUPABASE_URL && SUPABASE_KEY ? hebrewizeRecentNames(sb()).catch(() => null).then(h => syncLeadContacts(sb(), contactDeps(), { hours: 72, max: 4, budgetMs: 15000 }).catch(e => ({ error: e.message })).then(c => ({ hebrew: h, contacts: c }))) : Promise.resolve(null))
 async function handleAutomations(req, res, action) {
   if (action === 'auto-tick') {
     const key = req.query?.key || (req.headers['authorization'] || '').replace(/^Bearer\s+/i, '')
@@ -2144,6 +2150,17 @@ async function handleAutomations(req, res, action) {
       const r = await Agent.advance(sb(), String(req.query.agentjob), agentDeps(), { budgetMs: 25000 })
       return res.status(200).json({ ok: !r.error, agenttest: r.job ? agentSummary(r.job) : { error: r.error } })
     }
+    // ?leadcheck=1 — the live check: every lead of the last 14 days (Hebrew name? in the phone's WhatsApp under that name?) and every
+    // number that wrote to the office line (is it in the system?) — counts only. ?contactsync=run[&all=1] — write the names now.
+    if (req.query?.leadcheck === '1' && SUPABASE_URL && SUPABASE_KEY) {
+      const [check, plan] = await Promise.all([leadCheck(sb(), contactDeps()).catch(e => ({ error: e.message })), syncLeadContacts(sb(), contactDeps(), { all: true, dry: true }).catch(e => ({ error: e.message }))])
+      return res.status(200).json({ ok: true, leadcheck: { ...check, plan } })
+    }
+    if (req.query?.contactsync === 'run' && SUPABASE_URL && SUPABASE_KEY) {
+      await hebrewizeRecentNames(sb(), { hours: req.query.all === '1' ? 24 * 365 : 72 }).catch(() => null)
+      const r = await syncLeadContacts(sb(), contactDeps(), { all: req.query.all === '1', max: 25, budgetMs: 45000 }).catch(e => ({ error: e.message }))
+      return res.status(200).json({ ok: !r.error, leadcheck: { run: r } })
+    }
     if (req.query?.connections === '1') { await loadMetaToken(true); const f = await connectionFacts().catch(e => ({ error: e.message })); const plan = f.error ? { items: [] } : Conn.connectionPlan(f); return res.status(200).json({ ok: true, connections: { error: f.error, source: f.meta?.source, scopes: f.meta?.scopes, counts: plan.counts, items: plan.items.map(i => (i.group === 'pages' ? { id: 'page', level: i.level, ig: !!i.ig, problem: i.ok ? '' : i.summary } : { id: i.id, level: i.level, summary: i.summary })) } }) }
     if (/^[a-f0-9]{64}$/i.test(String(req.query?.namecheck || '')) && SUPABASE_URL && SUPABASE_KEY) return res.status(200).json({ ok: true, namecheck: await WaIntel.nameCheck(sb(), req.query.namecheck, { make: req.query.make === '1', first: req.query.first || '' }).catch(e => ({ error: e.message })) })
     if (req.query?.booknames === 'dry' || req.query?.booknames === 'run') {
@@ -2164,7 +2181,7 @@ async function handleAutomations(req, res, action) {
       Auto.run({ source: 'external' }).catch(e => ({ ok: false, error: e.message, sent: [], errors: [], suggestions: [], jobs: {} })),
       syncRecentMetaLeads({ hours: 6 }).catch(e => ({ error: e.message })),   // safety net for the Meta webhook
       Booking.retryConfirmations({ client: SUPABASE_URL && SUPABASE_KEY ? sb() : null }).catch(() => null),  // calendar sync + confirmations Green API refused
-      hebrewizeRecentNames(SUPABASE_URL && SUPABASE_KEY ? sb() : null).catch(() => null),   // any recent lead still named in Latin → Hebrew
+      hebrewThenWhatsApp(),   // any recent lead still named in Latin → Hebrew, then every new lead's Hebrew name into the phone's WhatsApp contacts
       Auto.syncBookNames().catch(() => null),            // a name changed in the phone's WhatsApp contacts → the lead's name
       Auto.catchUpMessages().catch(() => null).then(() => Promise.all([Auto.scanCallbacks().catch(() => null), Auto.assignProjectsFromChats({ auto: true }).catch(() => null), SUPABASE_URL && SUPABASE_KEY ? WaIntel.tick(sb(), { budgetMs: 25000 }).catch(e => ({ error: e.message })) : null])),   // + numbers the WhatsApp intelligence hasn't read yet (a missed webhook)   // missed webhook rows → wa_messages; then times the leads asked for → tasks, and the project each new conversation is about
       Docs.ready() ? Docs.sweepExpired().catch(() => 0).then(() => Docs.remindUnsigned().catch(() => null)).then(() => Docs.driveTick().catch(() => null)) : null,   // documents: expired links, reminders to signers, the Drive queue
@@ -2212,7 +2229,7 @@ async function handleAutomations(req, res, action) {
     if (action === 'auto-run') {
       // The panel calls this every 5 minutes while open: also pick up any Meta lead the webhook missed
       if (Docs.ready()) Docs.sweepExpired().catch(() => 0).then(() => Docs.remindUnsigned().catch(() => null)).then(() => Docs.driveTick({ max: 2 }).catch(() => null)).catch(() => null)   // documents: reminders + Drive, best-effort
-      const [r, meta] = await Promise.all([Auto.run({ source: 'panel' }), syncRecentMetaLeads({ hours: 6 }).catch(e => ({ error: e.message })), Auto.syncBookNames().catch(() => null), Auto.catchUpMessages().catch(() => null).then(() => Promise.all([Auto.scanCallbacks().catch(() => null), Auto.assignProjectsFromChats({ auto: true }).catch(() => null), SUPABASE_URL && SUPABASE_KEY ? WaIntel.tick(sb(), { budgetMs: 25000 }).catch(() => null) : null])), Booking.retryConfirmations({ client: SUPABASE_URL && SUPABASE_KEY ? sb() : null }).catch(() => null), hebrewizeRecentNames(SUPABASE_URL && SUPABASE_KEY ? sb() : null).catch(() => null)])
+      const [r, meta] = await Promise.all([Auto.run({ source: 'panel' }), syncRecentMetaLeads({ hours: 6 }).catch(e => ({ error: e.message })), Auto.syncBookNames().catch(() => null), Auto.catchUpMessages().catch(() => null).then(() => Promise.all([Auto.scanCallbacks().catch(() => null), Auto.assignProjectsFromChats({ auto: true }).catch(() => null), SUPABASE_URL && SUPABASE_KEY ? WaIntel.tick(sb(), { budgetMs: 25000 }).catch(() => null) : null])), Booking.retryConfirmations({ client: SUPABASE_URL && SUPABASE_KEY ? sb() : null }).catch(() => null), hebrewThenWhatsApp()])
       return res.status(200).json({ ...r, meta })
     }
     if (action === 'auto-send')   return res.status(200).json({ results: await Auto.sendItems(Array.isArray(b.items) ? b.items : [], { by: 'manual' }) })

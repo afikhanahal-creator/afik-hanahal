@@ -483,6 +483,23 @@ with it (`renderTemplate`). The existing leads were converted on 2026-10-24 (164
 copy it got earlier — "היום" in the automations (queue rows and the schedule; a message not edited by hand is re-rendered with the
 new name), the automations log, the meetings tab (`BookingAdminTab` gets `leads`, a call shows its lead's name via `leadId`), the
 chats (lead name over the WhatsApp name) and the Lead Center (the server renames `meta_leads` too).
+**Every lead's Hebrew name in the office phone's WhatsApp (2026-12-06 — the office: "every name that comes in as a lead is saved in
+proper Hebrew in WhatsApp too; every lead that writes on WhatsApp is in the system in proper Hebrew; double-check it"):**
+`lib/lead-contact-sync.js` (tested in `lib/lead-contact-sync.test.mjs` with a fake database and a fake WhatsApp). A lead from an ad, the
+site, a booking or by hand used to get its Hebrew name in the CRM only — the phone's contacts followed only a rename or a WhatsApp-born
+lead. Now `auto-tick` / `auto-run` run `hebrewThenWhatsApp()` (`api/meta.js`): first `hebrewizeRecentNames()`, then
+`syncLeadContacts()` — every lead created / changed in the last 72 h, one `getContacts` of the phone (`Auto.phoneBook()`), and
+`contactPlan()` per lead: **write** (`saveWaContact` → Green `editContact` / `addContact`, read back) when the phone has no name, a Latin
+name, a number, the first name alone or a shorter form of this very name; **done** when the phone already holds it; **keep** when the
+office saved another name there (a label, another person — never overwritten); **skip** for no phone, a name that isn't proper Hebrew
+yet (`properHebrew()`: Hebrew letters, no Latin, not a number, not a test — it waits for the Hebrew pass), the office line, or 3 failed
+tries. ≤ 4 writes a run (Green answers ~one call a second). Each lead is stamped `crm_data.waContact { ok, name, at, how: write | book,
+saved, synced, error, tries }` (the row read again right before the write, so nothing else in `crm_data` is lost); a renamed lead is
+written again. **The other direction** (a number that writes to the office line → a lead in proper Hebrew) is WhatsApp Lead Intelligence
+(see below; `mode: auto`). **Live check (counts only):** the Lead tick workflow's `leadcheck` input — `check` (`auto-tick?leadcheck=1` →
+`leadCheck()`: the last 14 days' leads — Hebrew / Latin / other, with a phone, in WhatsApp under the same name / another name / missing,
+stamped, by source — and every number that wrote to the office line: a lead, or why not — `review` / `ignored` / not read yet; plus the
+whole CRM's plan as a dry run), `run` (write the last 72 h now, ≤ 25) and `all` (every lead, ≤ 25 a call — repeat until `todo` is 0).
 **The project from the chats header** (2026-11-03): a chat whose number is a CRM lead has the `ProjectChip` (pick, search or
 create → `onUpdateLead(id, { projectId, projectName })`); a chat that isn't a lead has "שיוך לפרויקט" (`ChatProjectJoin` in
 `src/GreenAPIChat.jsx`) — the same picker, then `POST /api/meta/social-wa-lead { phone, name, projectId, projectName }` saves the
