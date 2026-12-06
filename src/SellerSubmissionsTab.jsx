@@ -376,7 +376,7 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
     if (publish) {
       const r = await fetch(`${API}?action=publish&id=${encodeURIComponent(detail.id)}`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ confirmed: true }) })
       out = await r.json().catch(() => ({}))
-      if (!r.ok || !out.ok) throw new Error(out.error === 'only an approved property can be published' ? 'אפשר לפרסם רק נכס מאושר' : (out.error || `HTTP ${r.status}`))
+      if (!r.ok || !out.ok) throw new Error(out.error === 'only an approved property can be published' ? 'אפשר לפרסם רק נכס מאושר' : out.error === 'edited-in-wizard' ? 'הנכס נערך באשף הנכסים אחרי הקליטה. מעדכנים אותו בעמוד הנכסים, כדי לא למחוק את השינויים.' : (out.error || `HTTP ${r.status}`))
       setStale(false)
     }
     await refreshDetail(detail.id); await load(); onChanged?.()
@@ -690,7 +690,7 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                {onOpenWizard && detail.submitted_at && !detail.backup && <button onClick={openInWizard} disabled={!!busy} title="כל השדות, התמונות והסרטונים נטענים לאשף הנכסים — עוברים, מאשרים ומפרסמים" style={btn()}><FaSyncAlt size={11}/> {busy === 'prepare' ? 'מכין…' : 'עריכה באשף הנכסים'}</button>}
+                {onOpenWizard && detail.submitted_at && !detail.backup && !(detail.site?.source && detail.site.source !== 'intake') && <button onClick={openInWizard} disabled={!!busy} title="כל השדות, התמונות והסרטונים נטענים לאשף הנכסים — עוברים, מאשרים ומפרסמים" style={btn()}><FaSyncAlt size={11}/> {busy === 'prepare' ? 'מכין…' : 'עריכה באשף הנכסים'}</button>}
                 {detail.public_url && <a href={detail.public_url} target="_blank" rel="noreferrer" style={btn()} title="דף הסיכום שהמוכר רואה"><FaLink size={11}/> דף הסיכום</a>}
                 <button onClick={copySummary} style={btn()} title="העתקת כל הפרטים" aria-label="העתקת כל הפרטים"><FaCopy size={11}/></button>
                 <button onClick={exportJson} style={btn()} title="הורדת קובץ JSON" aria-label="הורדת קובץ JSON"><FaDownload size={11}/></button>
