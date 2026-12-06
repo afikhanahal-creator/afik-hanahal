@@ -1152,7 +1152,7 @@ async function handleWaIntel(req, res, action) {
       const r = await WaIntel.act(sb(), req.body || {})
       return res.status(r.error ? 400 : 200).json(r)
     }
-    if (action === 'wa-intel-scan') return res.status(200).json(await WaIntel.tick(sb(), { budgetMs: 45000, max: Math.min(20, +req.body?.max || 10) }))
+    if (action === 'wa-intel-scan') return res.status(200).json(await WaIntel.tick(sb(), { budgetMs: 45000, max: Math.min(20, +req.body?.max || 10), hours: Math.min(720, +req.body?.hours || 6) }))
     return res.status(404).json({ error: 'unknown action' })
   } catch (e) { return res.status(500).json({ error: e.message }) }
 }
@@ -2121,7 +2121,7 @@ async function remindKeyValid(key) {
 }
 // every lead's Hebrew name in the office phone's WhatsApp contacts (lib/lead-contact-sync.js)
 const OFFICE_TAILS9 = [String(process.env.BUSINESS_NOTIFY_CHATID || '972559811814').replace(/\D/g, '').slice(-9), '559811814']
-const contactDeps = () => ({ phoneBook: () => Auto.phoneBook(), saveWaContact: (p, n) => Auto.saveWaContact(p, n), officeTails: OFFICE_TAILS9 })
+const contactDeps = () => { let book = null; return { phoneBook: () => (book ||= Auto.phoneBook().then(b => { if (!b?.size) book = null; return b })), saveWaContact: (p, n) => Auto.saveWaContact(p, n), officeTails: OFFICE_TAILS9 } }   // one read of the phone's contacts per run, shared
 /** first the names into Hebrew, then those names into WhatsApp (in this order, so a Latin name is never written to the phone) */
 const hebrewThenWhatsApp = () => (SUPABASE_URL && SUPABASE_KEY ? hebrewizeRecentNames(sb()).catch(() => null).then(h => syncLeadContacts(sb(), contactDeps(), { hours: 72, max: 4, budgetMs: 15000 }).catch(e => ({ error: e.message })).then(c => ({ hebrew: h, contacts: c }))) : Promise.resolve(null))
 async function handleAutomations(req, res, action) {
@@ -2153,8 +2153,16 @@ async function handleAutomations(req, res, action) {
     // ?leadcheck=1 — the live check: every lead of the last 14 days (Hebrew name? in the phone's WhatsApp under that name?) and every
     // number that wrote to the office line (is it in the system?) — counts only. ?contactsync=run[&all=1] — write the names now.
     if (req.query?.leadcheck === '1' && SUPABASE_URL && SUPABASE_KEY) {
-      const [check, plan] = await Promise.all([leadCheck(sb(), contactDeps()).catch(e => ({ error: e.message })), syncLeadContacts(sb(), contactDeps(), { all: true, dry: true }).catch(e => ({ error: e.message }))])
+      const deps = contactDeps()
+      const check = await leadCheck(sb(), deps).catch(e => ({ error: e.message }))
+      const plan = await syncLeadContacts(sb(), deps, { all: true, dry: true }).catch(e => ({ error: e.message }))
       return res.status(200).json({ ok: true, leadcheck: { ...check, plan } })
+    }
+    // ?waintel=<days> — WhatsApp Lead Intelligence reads every number that wrote in the last <days> days and hasn't been read
+    // (numbers from before it went live): ≤ 8 a call, repeat until todo is 0. Counts only.
+    if (/^\d{1,2}$/.test(String(req.query?.waintel || '')) && SUPABASE_URL && SUPABASE_KEY) {
+      const r = await WaIntel.tick(sb(), { budgetMs: 45000, max: 8, hours: Math.min(30, +req.query.waintel) * 24 }).catch(e => ({ error: e.message }))
+      return res.status(200).json({ ok: !r.error, leadcheck: { waintel: { numbers: r.numbers, todo: r.todo, done: r.done, created: r.created, errors: r.errors, error: r.error, skipped: r.skipped } } })
     }
     if (req.query?.contactsync === 'run' && SUPABASE_URL && SUPABASE_KEY) {
       await hebrewizeRecentNames(sb(), { hours: req.query.all === '1' ? 24 * 365 : 72 }).catch(() => null)

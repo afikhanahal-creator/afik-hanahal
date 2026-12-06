@@ -499,7 +499,11 @@ written again. **The other direction** (a number that writes to the office line 
 (see below; `mode: auto`). **Live check (counts only):** the Lead tick workflow's `leadcheck` input — `check` (`auto-tick?leadcheck=1` →
 `leadCheck()`: the last 14 days' leads — Hebrew / Latin / other, with a phone, in WhatsApp under the same name / another name / missing,
 stamped, by source — and every number that wrote to the office line: a lead, or why not — `review` / `ignored` / not read yet; plus the
-whole CRM's plan as a dry run), `run` (write the last 72 h now, ≤ 25) and `all` (every lead, ≤ 25 a call — repeat until `todo` is 0).
+whole CRM's plan as a dry run), `run` (write the last 72 h now, ≤ 25) and `all` (every lead, ≤ 25 a call — repeat until `todo` is 0). **The
+phone's contacts are read once per run and never trusted empty** (`readBook()`: three tries — Green refuses a second `getContacts`
+within a second, and an empty list read as "no names" would write over the office's own; an unreadable book stops the pass with
+`phone-book-unreadable`). `wa` (`auto-tick?waintel=14`, also `wa-intel-scan { hours }`) has WhatsApp Lead Intelligence read every number
+that wrote in the last 14 days and was never read (it ran only on messages after it went live) — ≤ 8 a call, repeat until `todo` is 0.
 **The project from the chats header** (2026-11-03): a chat whose number is a CRM lead has the `ProjectChip` (pick, search or
 create → `onUpdateLead(id, { projectId, projectName })`); a chat that isn't a lead has "שיוך לפרויקט" (`ChatProjectJoin` in
 `src/GreenAPIChat.jsx`) — the same picker, then `POST /api/meta/social-wa-lead { phone, name, projectId, projectName }` saves the
