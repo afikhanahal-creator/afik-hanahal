@@ -1117,9 +1117,10 @@ function agentDeps() {
       },
       whatsapp: {
         async publish({ text, media, test }) {
-          const r = await Auto.sendText(String(process.env.BUSINESS_NOTIFY_CHATID || '972559811814').replace(/\D/g, ''), `${test ? '[בדיקת סוכן הפרסום] ' : '[סוכן הפרסום · הודעה לפני שליחה רחבה] '}\n${text}`, media[0] ? { image: media[0] } : {})
+          const r = await Auto.sendText(String(process.env.BUSINESS_NOTIFY_CHATID || '972559811814').replace(/\D/g, ''), `${test ? '[בדיקת סוכן הפרסום] ' : '[סוכן הפרסום · הודעה לפני שליחה רחבה] '}\n${text}${media[0] ? '\n\n(בשליחה ללקוחות תצורף תמונה של הנכס)' : ''}`, { linkPreview: false })
+          // text only: a photo sent to the office's own line is saved by the phone's WhatsApp into its photo gallery (the office, 2026-12-06)
           if (!r?.ok) return { error: r?.error || 'השליחה נכשלה' }
-          return { id: r.idMessage || '', url: '', account: 'הקו של המשרד', did: [`שלחתי את ההודעה${media[0] ? ' עם התמונה' : ''} לקו של המשרד לבדיקה (לא ללקוחות)`] }
+          return { id: r.idMessage || '', url: '', account: 'הקו של המשרד', did: ['שלחתי את נוסח ההודעה לקו של המשרד לבדיקה (לא ללקוחות, בלי תמונה — כדי שלא תישמר בגלריה של הטלפון)'] }
         },
         async verify({ id }) {
           let row = null
