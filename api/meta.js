@@ -1834,7 +1834,7 @@ async function handleAutomations(req, res, action) {
     if (!Auto.tickKeyValid(key)) return res.status(401).json({ error: 'Unauthorized' })
     // ?booknames=dry|run: the office phone's full Hebrew contact names → the leads saved under a first name / in English (the same
     // person only — lib/wa-intel.js bookNameFix). Counts only: the lead-tick workflow's log is public.
-    if (/^[a-f0-9]{64}$/i.test(String(req.query?.namecheck || '')) && SUPABASE_URL && SUPABASE_KEY) return res.status(200).json({ ok: true, namecheck: await WaIntel.nameCheck(sb(), req.query.namecheck, { make: req.query.make === '1' }).catch(e => ({ error: e.message })) })
+    if (/^[a-f0-9]{64}$/i.test(String(req.query?.namecheck || '')) && SUPABASE_URL && SUPABASE_KEY) return res.status(200).json({ ok: true, namecheck: await WaIntel.nameCheck(sb(), req.query.namecheck, { make: req.query.make === '1', first: req.query.first || '' }).catch(e => ({ error: e.message })) })
     if (req.query?.booknames === 'dry' || req.query?.booknames === 'run') {
       if (!SUPABASE_URL || !SUPABASE_KEY) return res.status(503).json({ error: 'Supabase לא מוגדר' })
       const b = await WaIntel.bookNamesPass(sb(), { dry: req.query.booknames !== 'run', budgetMs: 40000 }).catch(e => ({ error: e.message }))
