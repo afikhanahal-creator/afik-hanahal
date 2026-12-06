@@ -123,6 +123,23 @@ export function NextStep({ detail, stale, busy, onReview, onUnpublish, onMarkRev
   if (!detail || detail.backup || !detail.submitted_at) return null
   const s = detail.status
   const live = detail.published_property_id ? `/p/${detail.published_property_id}` : ''
+  // edited in the property wizard after intake: updates happen there, never from here (the server refuses too)
+  if (detail.site && detail.site.source && detail.site.source !== 'intake') {
+    const soldOnSite = /נמכר|הושכר/.test(detail.site.status || '')
+    return (
+      <div className={`ip-next ${detail.site.published ? 'live' : 'off'}`}>
+        <div className="ip-next-ic"><BIcon name="building" size={22}/></div>
+        <div className="ip-next-t">
+          <h3>{detail.site.published ? (soldOnSite ? `באתר, מסומן "${detail.site.status}"` : 'הנכס באוויר באתר') : 'הנכס לא מוצג באתר'}{' · מנוהל בעמוד הנכסים'}</h3>
+          <p>אחרי הקליטה הנכס נערך באשף הנכסים (מחיר, תיאור או תמונות). כדי לא למחוק את השינויים האלה, מעדכנים אותו בעמוד הנכסים ולא מכאן.</p>
+        </div>
+        <div className="ip-next-a">
+          <a className="ip-btn sec" href="/admin-panel/properties"><BIcon name="building" size={15}/>לעמוד הנכסים</a>
+          {live && detail.site.published && <a className="ip-btn sec" href={live} target="_blank" rel="noreferrer"><BIcon name="external" size={14}/>צפייה באתר</a>}
+        </div>
+      </div>
+    )
+  }
   if (s === 'published') return (
     <div className={`ip-next ${stale ? 'warn' : 'live'}`}>
       <div className="ip-next-ic"><BIcon name={stale ? 'alert' : 'globe'} size={22}/></div>

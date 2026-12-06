@@ -815,6 +815,12 @@ export default async function handler(req, res) {
         row.public_url = row.share_token ? `${SITE}/newproperty/${row.share_token}` : null
         row.form_url = row.sid ? `${SITE}/newproperty?d=${row.sid}` : null
         row.journey = journeyOf(row)
+        // The property as it is on the site now: once it was edited in the property wizard (source 'wizard'), the intake screen
+        // must not publish over it — the review window would rebuild it from the seller's answers and erase the office's edits
+        if (row.published_property_id) {
+          const cur = await propertyStore().one(row.published_property_id).catch(() => null)
+          row.site = cur ? { source: cur.source || '', status: cur.status || '', published: cur.published !== false, title: cur.title || '', price: cur.price || null, updatedAt: cur.updatedAt || null } : null
+        }
         return res.status(200).json(row)
       }
       const cols = 'id,ref,sid,status,lang,purpose,contact_name,phone,email,city,address,property_type,asking_price,files,notes,created_at,updated_at,submitted_at,draft_updated_at,owner_verified_at,verifications,cur,answers,meta,published_property_id,published_at,share_token'
@@ -897,6 +903,10 @@ export default async function handler(req, res) {
       const client = sb()
       if (action === 'publish') {
         if (!['approved', 'published'].includes(row.status)) return res.status(400).json({ ok: false, error: 'only an approved property can be published' })
+        if (row.published_property_id && !(req.body || {}).force) {
+          const cur = await renderGet(row.published_property_id).catch(() => null)
+          if (cur && cur.source && cur.source !== 'intake') return res.status(409).json({ ok: false, error: 'edited-in-wizard' })
+        }
         const media = await publishMedia(client, row)
         const property = buildSiteProperty(row, media)
         const saved = await renderPut(property)

@@ -109,6 +109,12 @@ draft; warn = no or few photos, no price, short description, owner not verified,
 link to `/p/<id>`. The list says where each property stands (ממתין לבדיקה · בבדיקה · מאושר · עוד לא באתר · באוויר באתר), its chips
 are לבדיקה · מוכנים לפרסום · באתר · הכל · ממתין לאימות · נמכר / לא פעיל, and it opens on "לבדיקה" when something waits. QA: the
 scratchpad's `intake/qa.cjs` (`PHONE=1`; the flow, focus while typing, the publish gate, the calls).
+**A property edited in the wizard after intake is never published over from here (2026-12-06):** the publish rebuilds the property
+from the seller's answers, so for Be'er Ya'akov and Kfar Saba (both edited in the property wizard — price, title, photos) "עדכון באתר"
+would have erased the office's edits. The detail GET now returns `site` (the site's copy: `source`, `status`, `published`, `title`,
+`price`), `action=publish` answers 409 `edited-in-wizard` when the site's copy has a `source` other than `intake` (unless `force`),
+`NextStep` shows "… · מנוהל בעמוד הנכסים" (with the site's sold / rented status) and a link to the properties page instead of the
+review button, and "עריכה באשף הנכסים" (which also rebuilds from the answers) is hidden for those. QA: `intake/qa-site.cjs`.
  A new submission notifies
 the office (WhatsApp + email) and shows up in the admin panel like a new lead (sidebar badge, toast,
 chime). "פרסם באתר" pushes the property into the existing property generator (`PUT /api/properties/:id`
