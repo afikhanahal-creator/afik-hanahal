@@ -225,7 +225,7 @@ const INIT = {
   city: '', street: '', houseNum: '', floor: '', totalFloors: '',
   onPilotis: false, neighborhood: '', area: '', district: '',
   rooms: '', bathrooms: 0, parking: 0, balconies: 0,
-  size: '', sqmBuilt: '', balconySqm: '', condition: '', directions: '', view: '',
+  size: '', sqmBuilt: '', balconySqm: '', plotSqm: '', condition: '', directions: '', view: '',
   amenities: {},
   price: '', priceOnInquiry: false, entryDate: '', entryFlex: false,
   description: '',
@@ -278,6 +278,7 @@ export function propertyToWizardData(prop) {
     size: prop.size || '',
     sqmBuilt: prop.buildSqm || '',
     balconySqm: prop.balconySqm || '',
+    plotSqm: prop.plotSqm || '',
     condition: CONDITIONS.find(c => c.l === prop.condition)?.v || '',
     directions: prop.direction || '',
     view: prop.view || '',
@@ -413,6 +414,7 @@ export function wizardToProperty(d, isDraft) {
     size: d.size || '',
     buildSqm: d.sqmBuilt || '',
     balconySqm: d.balconySqm || '',
+    plotSqm: d.plotSqm || '',
     condition: CONDITIONS.find(c => c.v === d.condition)?.l || '',
     direction: d.directions || '',
     view: d.view || '',
@@ -1104,8 +1106,10 @@ function Step4({ d, upd }) {
             onChange={e => upd('sqmBuilt', e.target.value)} />
           <Input label='מרפסת (מ"ר)' value={d.balconySqm} placeholder="לדוג׳: 12"
             onChange={e => upd('balconySqm', e.target.value.replace(/[^\d.]/g, ''))} />
+          <Input label='שטח המגרש (מ"ר, לבתים)' value={d.plotSqm} placeholder="לדוג׳: 380"
+            onChange={e => upd('plotSqm', e.target.value.replace(/[^\d.]/g, ''))} />
         </div>
-        <div style={{ marginTop: -8, marginBottom: 14, fontSize: 12, color: MUTED, fontFamily: FONT }}>גודל המרפסת מופיע במודעה, ונספר בחצי במחיר למ"ר (כמו בשמאות).</div>
+        <div style={{ marginTop: -8, marginBottom: 14, fontSize: 12, color: MUTED, fontFamily: FONT }}>גודל המרפסת מופיע במודעה, ונספר בחצי במחיר למ"ר (כמו בשמאות). בבית צמוד קרקע: "גודל" = השטח הבנוי, והמגרש בשדה שלו (הוא לא נכנס למחיר למ"ר).</div>
       </>)}
 
       <Field label="תאריך כניסה" req>

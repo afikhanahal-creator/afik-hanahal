@@ -1735,6 +1735,16 @@ is the seller's answer (6–12 months etc. — it read "לפי הסכם"), stree
 ("הכל") stays out of the description. Fixed live the same day: Golda Meir 5 (balcony, title, entry date, description, street), Katzir 16
 Be'er Ya'akov (size 127 was 110 built + 17 balcony → size 110, balcony 17), Nesher 9 (street spacing).
 
+**The audit of every property on the site (2026-12-06):** two houses had the **plot** as their `size`, so the price per m² was divided
+by the plot (Hod HaSharon villa: "380 מ״ר" = the plot, 300 built → ₪33,000 / m², not ₪26,053; Ra'anana: 250 plot, 270 built). A house's
+`size` is the built area; the plot is `plotSqm` (the site: a "מ״ר מגרש" tile and "שטח המגרש" row; the wizard's price step and the
+quick form's projects fields take it; it never enters the price per m²). A garden's size is `gardenSqm` (shown; not in the price per
+m²). Rentals: the property window's transaction type reads "השכרה" (it was always "מכירה"), and the per-m² figure of a rental is "שכירות
+למ״ר לחודש" (card: "למ״ר לחודש"). Fixed in the data the same day: the two houses (size, plot, title), the garden apartment (garden 150),
+an office title's trailing space, an office whose price was the placeholder "1" (→ price on request). Houses with balconies whose size
+nobody recorded (Yehud, Ra'anana, Hod HaSharon villa, Or Yam, Nesher 9) keep the price per **built** m², said under the number ("לפי
+N מ״ר בנוי") until the office enters `balconySqm`.
+
 ### Contact export (leads board → "ייצוא לאקסל")
 
 `src/ExportDialog.jsx` + `lib/contacts-export.js` (tested) + `lib/xlsx-writer.js` (a dependency-free .xlsx writer: stored zip,
@@ -2347,3 +2357,17 @@ and what must not come back:
 - **framer-motion is not used on the public page** (it stays in `SellerForm`, its own chunk); `qrcode` is admin-only
   (`vendor-qrcode`). Check `dist/index.html`'s preloaded chunks after adding a dependency.
 - `.prop-card` has `content-visibility:auto` (off-screen cards aren't laid out / painted).
+- **The font is ours, and nothing paints before it (2026-12-06 — the office: "a tenth of a second of an old font that jumps, also when
+  arriving from Google").** Rubik came from Google Fonts in a stylesheet loaded after the page (`media=print` + `display=swap`, two more
+  servers), and the static first screen (`lib/home-page.js`) and the instant property pages (`lib/share-page.js`) forced the page visible
+  at once (`opacity:1!important`) — so a visitor from Google saw the fallback font, then Rubik. Now `public/fonts/rubik-{hebrew,latin,
+  latin-ext}.woff2` (the variable font, every weight in one file, 9 / 35 / 19 KB, SIL OFL — `public/fonts/LICENSE-Rubik.txt`; one-year
+  `immutable` cache in `vercel.json`) with the `@font-face` rules inline in `index.html` (and `RUBIK_FACES` in
+  `scripts/build-content.mjs` for the static pages), the Hebrew and Latin files preloaded, and the reveal waits for
+  `document.fonts.load()` of Rubik 400 / 700 / 800 in Hebrew + Latin — never longer than 700 ms (`document.fonts.ready` alone resolved
+  before any text was laid out). The static first screen, the landing pages and the content pages wait the same way (the content pages
+  got `html{opacity:0}` + `REVEAL_JS`). The Hebrew face is declared **last**: ₪ (U+20AA) is in both the Hebrew and the Latin-ext ranges,
+  and the last rule wins — declared first, every page downloaded the Latin-ext file for the ₪ alone. Never load Rubik from Google
+  Fonts again. QA: the scratchpad's `font/qa.cjs` (a first visit on Fast 3G / slow 4G: when the page shows, whether Rubik was ready,
+  frames in a fallback font — 0 on /, /process/, /services/…, /p/<id>, /en/; build the static layers with `font/fake.cjs` +
+  `PROPS_SNAPSHOT=1 SITE_ORIGIN=http://127.0.0.1:4799 RENDER_URL=http://127.0.0.1:4799 SKIP_IMAGE_WARM=1 node scripts/build-properties.mjs`).
