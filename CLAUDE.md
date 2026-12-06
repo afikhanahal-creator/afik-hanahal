@@ -1992,7 +1992,8 @@ missing content with `mkt-generate`, checks every photo loads) → manual (a pac
 link; "סימון שפורסם" + an optional link, recorded as manual — never "verified") or awaiting (assisted) → publishing (idempotent: a step
 with a result never publishes again, and `find` looks for the same text already on the page / account first — `samePost()`) → verifying
 (the post is read back: the page post's text / photos / `is_published`, the Instagram media's caption, the site page answering with its
-title, the WhatsApp row in `wa_messages`) → **done only when verified**, else "נדרש טיפול". A failure stops only its platform
+title, the WhatsApp row in `wa_messages`; the WhatsApp step sends the office line **text only** — a photo sent there was saved by the
+phone's WhatsApp into its photo gallery, 2026-12-06) → **done only when verified**, else "נדרש טיפול". A failure stops only its platform
 (`onError: 'stop'` in the settings stops all). Every log line is something the server did. Test mode: the page post is created
 `published:false` and deleted at once, the Instagram container is never published, the site is only read, WhatsApp goes to the office line;
 a test is never recorded as a publication. **The run screen** ("Afik AI Publishing Agent"): progress, a row per platform (status,
