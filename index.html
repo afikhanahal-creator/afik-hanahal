@@ -232,7 +232,9 @@
     <link rel="preconnect" href="https://afik-hanahal-server.onrender.com" />
     <link rel="dns-prefetch" href="https://res.cloudinary.com" />
 
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/img/favicon-96.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png" />
 
@@ -254,12 +256,13 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://www.afikhanahal.co.il/" />
     <meta property="og:locale" content="he_IL" />
-    <meta property="og:site_name" content="אפיק הנחל - ייזום שיווק ותיווך" />
-    <meta property="og:image" content="https://www.afikhanahal.co.il/img/og-default.png" />
+    <meta property="og:site_name" content="אפיק הנחל" />
+    <meta property="og:image" content="https://www.afikhanahal.co.il/img/og-home.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="אפיק הנחל - ייזום, שיווק ותיווך נדל״ן וקרקעות בשרון" />
-    <meta name="twitter:image" content="https://www.afikhanahal.co.il/img/og-default.png" />
+    <meta property="og:image:alt" content="ישראל בן יהודה, מייסד ומנכ״ל אפיק הנחל - ייזום, שיווק ותיווך נדל״ן וקרקעות בשרון ובמרכז" />
+    <meta name="twitter:image" content="https://www.afikhanahal.co.il/img/og-home.jpg" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="alternate" hreflang="he" href="https://www.afikhanahal.co.il/" />
     <link rel="alternate" hreflang="x-default" href="https://www.afikhanahal.co.il/" />
@@ -284,8 +287,19 @@
             "Afik Hanahal Development Marketing & Brokerage Ltd."
           ],
           "url": "https://www.afikhanahal.co.il/",
-          "logo": "https://www.afikhanahal.co.il/img/icon-512.png",
-          "image": "https://www.afikhanahal.co.il/img/og-default.png",
+          "logo": {
+            "@type": "ImageObject",
+            "@id": "https://www.afikhanahal.co.il/#logo",
+            "url": "https://www.afikhanahal.co.il/img/logo-afik-hanahal.png",
+            "contentUrl": "https://www.afikhanahal.co.il/img/logo-afik-hanahal.png",
+            "width": 600,
+            "height": 600,
+            "caption": "אפיק הנחל"
+          },
+          "image": [
+            "https://www.afikhanahal.co.il/img/og-square.jpg",
+            "https://www.afikhanahal.co.il/img/og-home.jpg"
+          ],
           "description": "חברה יזמית מהוד השרון המתמחה בקרקעות פרטיות ומגרשים, ייזום וניהול פרויקטים, ושיווק ומכירת נכסים בשרון ובמרכז. כ-30 שנות ניסיון.",
           "telephone": "+972559811814",
           "email": "afik.hanahal@gmail.com",
@@ -466,7 +480,17 @@
             "@id": "https://www.afikhanahal.co.il/#org"
           },
           "inLanguage": "he",
-          "primaryImageOfPage": "https://www.afikhanahal.co.il/img/og-default.png"
+          "primaryImageOfPage": {
+            "@type": "ImageObject",
+            "url": "https://www.afikhanahal.co.il/img/og-square.jpg",
+            "width": 1200,
+            "height": 1200,
+            "caption": "ישראל בן יהודה, מייסד ומנכ״ל אפיק הנחל"
+          },
+          "image": [
+            "https://www.afikhanahal.co.il/img/og-square.jpg",
+            "https://www.afikhanahal.co.il/img/og-home.jpg"
+          ]
         }
       ]
     }

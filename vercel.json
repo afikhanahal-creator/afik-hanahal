@@ -126,7 +126,7 @@
       ]
     },
     {
-      "source": "/(logo|favicon)\\.svg",
+      "source": "/(logo\\.svg|favicon\\.svg|favicon\\.ico)",
       "headers": [
         {
           "key": "Cache-Control",
