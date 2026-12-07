@@ -286,7 +286,8 @@ async function tableUpdatedAt() {
 }
 export async function newerFromTable(list, stamps, readOne = id => feed.store.one(id)) {
   if (!Array.isArray(stamps) || !stamps.length) return list
-  const t = v => Date.parse(v || '') || 0
+  // updatedAt is stored either as an ISO string or as milliseconds (Date.now() from the admin)
+  const t = v => { const n = Number(v); return Number.isFinite(n) && n > 1e11 ? n : Date.parse(v || '') || 0 }
   const at = new Map(stamps.map(x => [String(x.id), t(x.u)]))
   const newer = list.filter(p => p && (at.get(String(p.id)) || 0) > t(p.updatedAt)).slice(0, 20)
   if (!newer.length) return list
