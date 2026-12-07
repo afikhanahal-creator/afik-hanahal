@@ -34,7 +34,7 @@ on:
         description: 'Only this: check = the media of every property in Google Drive (counts) · run = copy what is missing now (~40 s)'
         default: ''
       wacat:
-        description: 'Only this: probe = the WhatsApp Business catalog (read + one hidden test item, deleted at once)'
+        description: 'Only this: check = the WhatsApp Business catalog (what is in it, what would change — counts) · run = sync it now'
         default: ''
       booknames:
         description: 'Only this: lead names from the office phone contacts — dry (count) or run (fix). Counts only.'
