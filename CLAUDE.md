@@ -1915,6 +1915,16 @@ is the seller's answer (6–12 months etc. — it read "לפי הסכם"), stree
 ("הכל") stays out of the description. Fixed live the same day: Golda Meir 5 (balcony, title, entry date, description, street), Katzir 16
 Be'er Ya'akov (size 127 was 110 built + 17 balcony → size 110, balcony 17), Nesher 9 (street spacing).
 
+**A size typed with the balcony inside it (2026-12-07 — the office: "Golda Meir 5: 154 m² includes the balcony, it isn't on top of it —
+154 − 18; fix it in the property, before publishing, Marketplace, Facebook, the site, Yad2 and the intake"):** `lib/area-fix.js`
+(tested): `balconyIncludedPatch(p, balcony)` → size = size − balcony, `balconySqm`, `buildSqm` when it equalled the size, the title and the
+description's area numbers (`fixAreaText()`: only "154 מ"ר", never 1154 or a price; the balcony said once), `areaIncludedBalcony` = the
+old total (so it runs once); `intakeAreaOverrides()` for the intake row (the seller's answers stay as typed; `buildSiteProperty` now takes
+`buildSqm` from `overrides.size` too). The live run: the Lead tick workflow's `areafix` input = `<property id>:<balcony>:check|run` →
+`auto-tick?areafix=`: the record in the properties table (then the snapshot / static pages — `propertiesChanged`, the WhatsApp catalog and
+the Drive folder name follow), the intake row's overrides, every marketing text that still says the old area written again
+(`Mkt.generate`, ≤ 2 a call — repeat until `left` is 0) and the angles that say it dropped; Marketplace / Yad2 fields are read from the
+record. The intake questionnaire now asks "שטח בנוי (בלי המרפסת)" with the balcony in its own field.
 **The audit of every property on the site (2026-12-06):** two houses had the **plot** as their `size`, so the price per m² was divided
 by the plot (Hod HaSharon villa: "380 מ״ר" = the plot, 300 built → ₪33,000 / m², not ₪26,053; Ra'anana: 250 plot, 270 built). A house's
 `size` is the built area; the plot is `plotSqm` (the site: a "מ״ר מגרש" tile and "שטח המגרש" row; the wizard's price step and the

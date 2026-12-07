@@ -56,6 +56,7 @@ import * as Catalog from '../lib/wa-catalog-server.js'
 import { samePost } from '../lib/publish-agent.js'
 import { createStore as createPropStore } from '../lib/property-store.js'
 import { propertiesChanged } from '../lib/site-rebuild.js'
+import { balconyIncludedPatch, intakeAreaOverrides, mentionsArea } from '../lib/area-fix.js'
 import { platformOf } from '../lib/marketing.js'
 import * as MktRules from '../lib/marketing.js'
 
@@ -2204,6 +2205,54 @@ async function handleAutomations(req, res, action) {
       const out = {}
       for (const r of data || []) { const d = String(r.ts).slice(0, 10); const k = `${d} ${r.direction}${r.direction === 'out' ? (r.by_api ? ' (המערכת)' : ' (הטלפון)') : ''} ${r.type}`; out[k] = (out[k] || 0) + 1 }
       return res.status(200).json({ ok: !error, officemedia: { error: error?.message, total: (data || []).length, byDay: out } })
+    }
+    // ?areafix=<property id>&balcony=<m²>&mode=check|run — a size typed WITH the balcony inside it (lib/area-fix.js): the record
+    // (size − balcony, balconySqm, title, description), its intake row's overrides, the site's snapshot + static pages, and every
+    // marketing text that still says the old area is written again (≤ 2 a call — repeat until `left` is 0). Public listing facts only.
+    if (/^\d{6,20}$/.test(String(req.query?.areafix || '')) && SUPABASE_URL && SUPABASE_KEY) {
+      const t0 = Date.now(), id = String(req.query.areafix), b = Number(req.query.balcony) || 0, run = req.query.mode === 'run'
+      const out = { id, run }
+      const p = await propStore().one(id, { timeout: 8000 }).catch(() => null)
+      if (!p) return res.status(200).json({ ok: false, areafix: { error: 'property not found' } })
+      const total = Number(p.areaIncludedBalcony) || Number(p.size) || 0
+      const patch = balconyIncludedPatch(p, b)
+      out.before = { title: p.title, size: p.size, buildSqm: p.buildSqm, balconySqm: p.balconySqm, published: p.published !== false }
+      out.patch = patch
+      const built = patch ? patch.size : Number(p.size)
+      // the intake row this property came from
+      const ors = [`published_property_id.eq.${id}`]; if (/^\d+$/.test(String(p.intakeId || ''))) ors.push(`id.eq.${p.intakeId}`)
+      const { data: rows } = await sb().from('seller_submissions').select('id,ref,status,overrides,answers').or(ors.join(',')).limit(3)
+      out.intake = (rows || []).map(r => ({ id: r.id, ref: r.ref, status: r.status, built: r.answers?.p_area?.built ?? null, balcony: r.answers?.p_area?.balcony ?? null, ov: { size: r.overrides?.size ?? null, balconySqm: r.overrides?.balconySqm ?? null, title: r.overrides?.title ?? null } }))
+      // marketing texts that still carry the old total as an area
+      const { data: mk } = await sb().from('app_settings').select('key,value').like('key', `mkt:${id}:%`)
+      const stale = (mk || []).filter(r => MktRules.PLATFORM_IDS.includes(r.key.split(':')[2]) && r.value?.content && mentionsArea(JSON.stringify(r.value.content), total)).map(r => r.key.split(':')[2])
+      const staleAngles = (mk || []).filter(r => (r.value?.angles?.items || []).some(a => mentionsArea(JSON.stringify(a), total))).map(r => r.key.split(':')[2])
+      out.marketing = { stale, staleAngles }
+      if (run) {
+        if (patch) {
+          await propStore().upsert({ ...p, ...patch })
+          waitUntil(propertiesChanged({ renderUrl: process.env.RENDER_URL || 'https://afik-hanahal-server.onrender.com', supaUrl: SUPABASE_URL, supaKey: SUPABASE_KEY, force: true }).catch(() => null))
+          runCatalogInBackground(); runAssetsInBackground(req.headers.host, 0)
+          out.saved = true
+        }
+        for (const r of rows || []) {
+          const ov = intakeAreaOverrides(r, built, b || Number(p.balconySqm) || 0, (patch && patch.title) || p.title)
+          const { error } = await sb().from('seller_submissions').update({ overrides: ov }).eq('id', r.id)
+          ;(out.intakeSaved ||= []).push({ id: r.id, ok: !error, error: error?.message })
+        }
+        for (const plat of staleAngles) {
+          const row = (mk || []).find(r => r.key === `mkt:${id}:${plat}`)
+          await Mkt.saveDoc(sb(), id, plat, { angles: (row.value.angles.items || []).filter(a => !mentionsArea(JSON.stringify(a), total)) }).catch(() => null)
+        }
+        out.rewritten = []
+        for (const plat of stale) {
+          if (Date.now() - t0 > 22000) break
+          const g = await Mkt.generate(sb(), id, plat).catch(e => ({ error: e.message }))
+          out.rewritten.push({ platform: plat, ok: !g.error, still: g.doc ? mentionsArea(JSON.stringify(g.doc.content), total) : null, error: g.error || '' })
+        }
+        out.left = stale.length - out.rewritten.filter(x => x.ok).length
+      }
+      return res.status(200).json({ ok: true, areafix: out })
     }
     // ?agentjob=<id>: carry an agent job on (≈25 s) and show where it stands — the same summary
     if (/^j[a-z0-9]{6,20}$/.test(String(req.query?.agentjob || '')) && SUPABASE_URL && SUPABASE_KEY) {
