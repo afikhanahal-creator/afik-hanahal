@@ -1929,7 +1929,14 @@ admin panel reads it, and every admin read stored it as the public snapshot (whi
 the table came back as the old copy. Now `areafix` also PUTs the fixed record to Render (`renderPut` in the answer; `render` /
 `snapshot` show both copies), stamps `updatedAt`, and the admin read (`api/properties.js` `newerFromTable()`, tested in
 `lib/property-overlay.test.mjs`) replaces any Render copy older than the table's (only `id` + `updatedAt` are read each time; a
-full row only for a newer one). A server-side fix to a property must set `updatedAt`.
+full row only for a newer one). A server-side fix to a property must set `updatedAt`. **And every browser's own copy (2026-12-07 — the office still saw 154):** the site keeps the list in `localStorage.afik_data` and
+merged the server's list over it with `if (data.length < prev.length) return prev` — a browser that once held one more property (since
+deleted) kept its whole old copy forever, and a local `updatedAt` stored as an ISO string never compared with the server's milliseconds.
+One merge now, `mergeServerProps()` (`src/lib/propMerge.js`, tested): the server's copy wins unless this browser saved the property more
+recently, a property only the browser has stays only while it is new (< 10 min), and stamps are read as milliseconds or ISO. The `areafix`
+input takes a 4th part, `:touch`, that re-stamps the record (`updatedAt = Date.now()`) and pushes it to Render even when nothing else
+changed. The site probe's `propcheck` action (`prop` = the id) shows every public copy of one property (static page, deploy list, live
+list, `?one=`).
 **The audit of every property on the site (2026-12-06):** two houses had the **plot** as their `size`, so the price per m² was divided
 by the plot (Hod HaSharon villa: "380 מ״ר" = the plot, 300 built → ₪33,000 / m², not ₪26,053; Ra'anana: 250 plot, 270 built). A house's
 `size` is the built area; the plot is `plotSqm` (the site: a "מ״ר מגרש" tile and "שטח המגרש" row; the wizard's price step and the

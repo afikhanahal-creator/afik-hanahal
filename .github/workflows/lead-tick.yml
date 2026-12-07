@@ -37,7 +37,7 @@ on:
         description: 'Only this: check = the WhatsApp Business catalog (what is in it, what would change — counts) · run = sync it now · media = photos / files that reached the office line (counts)'
         default: ''
       areafix:
-        description: 'Only this: <property id>:<balcony m²>:<check|run> = the size was typed with the balcony inside it (split it everywhere)'
+        description: 'Only this: <property id>:<balcony m²>:<check|run>[:touch] = the size was typed with the balcony inside it (split it everywhere)'
         default: ''
       booknames:
         description: 'Only this: lead names from the office phone contacts — dry (count) or run (fix). Counts only.'
@@ -59,7 +59,7 @@ jobs:
           KEY="${AUTOMATION_KEY}"
           if [ -z "$KEY" ]; then echo "::warning::AUTOMATION_KEY is not set in the repository secrets. The tick works without it only until ADMIN_PASSWORD is set in Vercel."; fi
           echo "::add-mask::${KEY}"
-          CODE=$(curl -sS --max-time 120 -o out.json -w '%{http_code}' "https://www.afikhanahal.co.il/api/meta/auto-tick?key=${KEY}&catchup=${CATCHUP}&booknames=${BOOKNAMES}&namecheck=${NAMECHECK}&make=${MAKE}&first=${FIRST}&connections=${CONNECTIONS}&assets=${ASSETS}&wacat=${WACAT}$( [[ -n "${AREAFIX}" ]] && echo "&areafix=${AREAFIX%%:*}&balcony=$(echo ${AREAFIX} | cut -d: -f2)&mode=$(echo ${AREAFIX} | cut -d: -f3)" )$( [[ "${WACAT}" == media ]] && echo '&officemedia=1' )$( [[ "${LEADCHECK}" == check ]] && echo '&leadcheck=1' )$( [[ "${LEADCHECK}" == run ]] && echo '&contactsync=run' )$( [[ "${LEADCHECK}" == all ]] && echo '&contactsync=run&all=1' )$( [[ "${LEADCHECK}" == wa ]] && echo '&waintel=14' )&$( [[ "${AGENTTEST}" == j* ]] && echo agentjob || echo agenttest )=${AGENTTEST}" || echo 000)
+          CODE=$(curl -sS --max-time 120 -o out.json -w '%{http_code}' "https://www.afikhanahal.co.il/api/meta/auto-tick?key=${KEY}&catchup=${CATCHUP}&booknames=${BOOKNAMES}&namecheck=${NAMECHECK}&make=${MAKE}&first=${FIRST}&connections=${CONNECTIONS}&assets=${ASSETS}&wacat=${WACAT}$( [[ -n "${AREAFIX}" ]] && echo "&areafix=${AREAFIX%%:*}&balcony=$(echo ${AREAFIX} | cut -d: -f2)&mode=$(echo ${AREAFIX} | cut -d: -f3)$( [[ "$(echo ${AREAFIX} | cut -d: -f4)" == touch ]] && echo '&touch=1' )" )$( [[ "${WACAT}" == media ]] && echo '&officemedia=1' )$( [[ "${LEADCHECK}" == check ]] && echo '&leadcheck=1' )$( [[ "${LEADCHECK}" == run ]] && echo '&contactsync=run' )$( [[ "${LEADCHECK}" == all ]] && echo '&contactsync=run&all=1' )$( [[ "${LEADCHECK}" == wa ]] && echo '&waintel=14' )&$( [[ "${AGENTTEST}" == j* ]] && echo agentjob || echo agenttest )=${AGENTTEST}" || echo 000)
           # The repository is public: print counts only, never lead details
           echo "HTTP ${CODE}"
           jq -c '{ok, sent, errors, queued, metaNew: .meta.new, metaSynced: .meta.synced, metaError: (.meta.error // null), catchup, booknames, namecheck, connections, agenttest, leadcheck, assets, wacat, officemedia, areafix}' out.json 2>/dev/null || true
