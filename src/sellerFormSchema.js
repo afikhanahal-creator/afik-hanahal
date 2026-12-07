@@ -149,9 +149,9 @@ export const STEPS = [
     ] },
   { id: 'p_area', section: 'property', type: 'group', required: true,
     q: 'מה השטחים של הנכס?', en_q: 'What are the property areas?',
-    help: 'במ״ר. אם אין נתון מדויק — הערכה טובה מספיקה, נאמת מול המסמכים', en_help: 'In square meters. An estimate is fine. We verify against the documents',
+    help: 'במ״ר. השטח הבנוי בלי המרפסת, ואת המרפסת בשדה שלה. אם אין נתון מדויק, הערכה טובה מספיקה ונאמת מול המסמכים', en_help: 'In square meters. The built area without the balcony, and the balcony in its own field. An estimate is fine. We verify against the documents',
     fields: [
-      { k: 'built',   l: 'שטח בנוי',         en: 'Built area',        type: 'number', unit: 'מ״ר', en_unit: 'm²', half: true, required: a => !isLand(a), showIf: a => !isLand(a) },
+      { k: 'built',   l: 'שטח בנוי (בלי המרפסת)', en: 'Built area (without the balcony)',        type: 'number', unit: 'מ״ר', en_unit: 'm²', half: true, required: a => !isLand(a), showIf: a => !isLand(a) },
       { k: 'plot',    l: 'שטח מגרש',         en: 'Plot area',         type: 'number', unit: 'מ״ר', en_unit: 'm²', half: true, required: a => isLand(a), showIf: a => hasPlot(a) },
       { k: 'balcony', l: 'מרפסת',            en: 'Balcony',           type: 'number', unit: 'מ״ר', en_unit: 'm²', half: true, showIf: a => !isLand(a) },
       { k: 'roof',    l: 'גג',               en: 'Roof',              type: 'number', unit: 'מ״ר', en_unit: 'm²', half: true, showIf: a => !isLand(a) },
