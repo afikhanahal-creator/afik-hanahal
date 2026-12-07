@@ -56,7 +56,7 @@ import * as Catalog from '../lib/wa-catalog-server.js'
 import { samePost } from '../lib/publish-agent.js'
 import { createStore as createPropStore } from '../lib/property-store.js'
 import { propertiesChanged } from '../lib/site-rebuild.js'
-import { balconyIncludedPatch, intakeAreaOverrides, mentionsArea } from '../lib/area-fix.js'
+import { balconyIncludedPatch, intakeAreaOverrides, mentionsArea, textsOf } from '../lib/area-fix.js'
 import { platformOf } from '../lib/marketing.js'
 import * as MktRules from '../lib/marketing.js'
 
@@ -2225,10 +2225,11 @@ async function handleAutomations(req, res, action) {
       out.intake = (rows || []).map(r => ({ id: r.id, ref: r.ref, status: r.status, built: r.answers?.p_area?.built ?? null, balcony: r.answers?.p_area?.balcony ?? null, ov: { size: r.overrides?.size ?? null, balconySqm: r.overrides?.balconySqm ?? null, title: r.overrides?.title ?? null } }))
       // marketing texts that still carry the old total as an area
       const { data: mk } = await sb().from('app_settings').select('key,value').like('key', `mkt:${id}:%`)
-      const stale = (mk || []).filter(r => MktRules.PLATFORM_IDS.includes(r.key.split(':')[2]) && r.value?.content && mentionsArea(JSON.stringify(r.value.content), total)).map(r => r.key.split(':')[2])
-      const staleAngles = (mk || []).filter(r => (r.value?.angles?.items || []).some(a => mentionsArea(JSON.stringify(a), total))).map(r => r.key.split(':')[2])
       const bare = new RegExp(`(^|[^\\d.,])${total}(?![\\d.,])`)
-      out.marketing = { stale, staleAngles, docs: (mk || []).filter(r => MktRules.PLATFORM_IDS.includes(r.key.split(':')[2]) && r.value?.content).length, bare: (mk || []).filter(r => MktRules.PLATFORM_IDS.includes(r.key.split(':')[2]) && bare.test(JSON.stringify(r.value?.content || '') + JSON.stringify(r.value?.angles || ''))).map(r => r.key.split(':')[2]) }
+      // the old total as an area, or bare ("שטח: 154") — the record no longer has that number at all
+      const stale = (mk || []).filter(r => MktRules.PLATFORM_IDS.includes(r.key.split(':')[2]) && r.value?.content && (mentionsArea(textsOf(r.value.content), total) || bare.test(textsOf(r.value.content)))).map(r => r.key.split(':')[2])
+      const staleAngles = (mk || []).filter(r => (r.value?.angles?.items || []).some(a => bare.test(textsOf(a)))).map(r => r.key.split(':')[2])
+      out.marketing = { stale, staleAngles, docs: (mk || []).filter(r => MktRules.PLATFORM_IDS.includes(r.key.split(':')[2]) && r.value?.content).length, bare: (mk || []).filter(r => MktRules.PLATFORM_IDS.includes(r.key.split(':')[2]) && bare.test(textsOf(r.value?.content) + textsOf(r.value?.angles))).map(r => r.key.split(':')[2]) }
       if (run) {
         if (patch) {
           await propStore().upsert({ ...p, ...patch })
@@ -2243,13 +2244,13 @@ async function handleAutomations(req, res, action) {
         }
         for (const plat of staleAngles) {
           const row = (mk || []).find(r => r.key === `mkt:${id}:${plat}`)
-          await Mkt.saveDoc(sb(), id, plat, { angles: (row.value.angles.items || []).filter(a => !mentionsArea(JSON.stringify(a), total)) }).catch(() => null)
+          await Mkt.saveDoc(sb(), id, plat, { angles: (row.value.angles.items || []).filter(a => !bare.test(textsOf(a))) }).catch(() => null)
         }
         out.rewritten = []
         for (const plat of stale) {
           if (Date.now() - t0 > 22000) break
           const g = await Mkt.generate(sb(), id, plat).catch(e => ({ error: e.message }))
-          out.rewritten.push({ platform: plat, ok: !g.error, still: g.doc ? mentionsArea(JSON.stringify(g.doc.content), total) : null, error: g.error || '' })
+          out.rewritten.push({ platform: plat, ok: !g.error, still: g.doc ? bare.test(textsOf(g.doc.content)) : null, error: g.error || '' })
         }
         out.left = stale.length - out.rewritten.filter(x => x.ok).length
       }
