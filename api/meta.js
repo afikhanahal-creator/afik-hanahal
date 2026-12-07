@@ -2227,7 +2227,8 @@ async function handleAutomations(req, res, action) {
       const { data: mk } = await sb().from('app_settings').select('key,value').like('key', `mkt:${id}:%`)
       const stale = (mk || []).filter(r => MktRules.PLATFORM_IDS.includes(r.key.split(':')[2]) && r.value?.content && mentionsArea(JSON.stringify(r.value.content), total)).map(r => r.key.split(':')[2])
       const staleAngles = (mk || []).filter(r => (r.value?.angles?.items || []).some(a => mentionsArea(JSON.stringify(a), total))).map(r => r.key.split(':')[2])
-      out.marketing = { stale, staleAngles }
+      const bare = new RegExp(`(^|[^\\d.,])${total}(?![\\d.,])`)
+      out.marketing = { stale, staleAngles, docs: (mk || []).filter(r => MktRules.PLATFORM_IDS.includes(r.key.split(':')[2]) && r.value?.content).length, bare: (mk || []).filter(r => MktRules.PLATFORM_IDS.includes(r.key.split(':')[2]) && bare.test(JSON.stringify(r.value?.content || '') + JSON.stringify(r.value?.angles || ''))).map(r => r.key.split(':')[2]) }
       if (run) {
         if (patch) {
           await propStore().upsert({ ...p, ...patch })
