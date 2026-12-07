@@ -52,6 +52,7 @@ import * as Mkt from '../lib/marketing-server.js'
 import * as WaIntel from '../lib/wa-intel-server.js'
 import * as Conn from '../lib/connections.js'
 import * as Agent from '../lib/publish-agent-server.js'
+import * as Catalog from '../lib/wa-catalog-server.js'
 import { samePost } from '../lib/publish-agent.js'
 import { createStore as createPropStore } from '../lib/property-store.js'
 import { propertiesChanged } from '../lib/site-rebuild.js'
@@ -904,6 +905,31 @@ function runAssetsInBackground(host, hop = 0) {
     await Auto.putSetting('asset_sync_lock', { at: 0, hop }).catch(() => {})
     if (nextHop(r, hop)) await kickAssetSync(host, hop + 1)
   })())
+}
+// The office line's WhatsApp Business catalog ← the site's properties (lib/wa-catalog.js rules, lib/wa-catalog-server.js engine):
+//   GET wa-catalog → every property with its catalog state · POST wa-catalog { op: sync | add (ids) | remove (ids) | settings }
+//   POST wa-catalog-kick (internal) → a background run right after a property was saved
+const catalogDeps = () => ({ client: sb(), properties: () => propStore().list({}).then(l => l || []), notify: Catalog.notifyOffice })
+function runCatalogInBackground(opts = {}) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return
+  waitUntil(Catalog.syncCatalog(catalogDeps(), { budgetMs: 20000, max: 3, ...opts }).catch(e => ({ ok: false, error: e.message })))
+}
+async function handleCatalog(req, res, action) {
+  if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
+  res.setHeader('Cache-Control', 'no-store')
+  if (!SUPABASE_URL || !SUPABASE_KEY) return res.status(503).json({ error: 'Supabase לא מוגדר' })
+  try {
+    if (action === 'wa-catalog-kick' && req.method === 'POST') { runCatalogInBackground(); return res.status(202).json({ ok: true, queued: true }) }
+    if (action !== 'wa-catalog') return res.status(404).json({ error: 'not found' })
+    if (req.method === 'GET') return res.status(200).json(await Catalog.catalogView(catalogDeps()))
+    if (req.method !== 'POST') return res.status(405).json({ error: 'method' })
+    const b = req.body || {}
+    const ids = v => (Array.isArray(v) ? v : [v]).map(x => String(x || '')).filter(x => /^\d{1,20}$/.test(x)).slice(0, 40)
+    if (b.op === 'settings') { await Catalog.putSettings({ ...(await Catalog.getSettings()), ...(b.settings || {}) }); return res.status(200).json(await Catalog.catalogView(catalogDeps())) }
+    const add = b.op === 'add' ? ids(b.ids) : [], remove = b.op === 'remove' ? ids(b.ids) : []
+    const r = await Catalog.syncCatalog(catalogDeps(), { budgetMs: 40000, max: Math.max(3, add.length + remove.length), add, remove })
+    return res.status(200).json({ ...r, view: await Catalog.catalogView(catalogDeps()) })
+  } catch (e) { return res.status(500).json({ error: e.message }) }
 }
 async function handleAssets(req, res, action) {
   if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
@@ -2164,32 +2190,12 @@ async function handleAutomations(req, res, action) {
       const job = (await Agent.advance(sb(), r.job.id, deps, { budgetMs: 25000 })).job || r.job
       return res.status(200).json({ ok: true, agenttest: agentSummary(job) })
     }
-    // ?wacat=probe — the WhatsApp Business catalog through Green: read the catalog, then one HIDDEN test item (created and deleted at
-    // once) to learn what the line accepts. The answer = statuses and Green's own messages (no client data).
-    if (req.query?.wacat === 'probe' && GREEN_INSTANCE && GREEN_TOKEN) {
-      const chatId = `${String(process.env.BUSINESS_NOTIFY_CHATID || '972559811814').replace(/\D/g, '')}@c.us`
-      const call = async (m, body) => { try { const r = await greenFetchRaw(greenUrl(m), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) }); const t = await r.text(); let j = null; try { j = JSON.parse(t) } catch {} return { m, status: r.status, j, msg: j?.message || (r.status === 200 ? '' : t.slice(0, 200)) } } catch (e) { return { m, error: e.message } } }
-      const wait = () => new Promise(ok => setTimeout(ok, 1500))
-      const out = {}
-      const sum = x => ({ id: x.id, retailer: x.retailer_id || '', name: x.name || '', url: x.url || '', price: x.price || '', hidden: x.is_hidden, imgs: (x.media?.images || []).length, avail: x.availability })
-      const read = await call('getProducts', { chatId, productLimit: 100 })
-      out.read = { status: read.status, msg: read.msg, paging: !!read.j?.paging?.after, keys: read.j?.products?.[0] ? Object.keys(read.j.products[0]) : [], products: (read.j?.products || []).map(sum) }
-      await wait(); const pg = await call('getProducts', { chatId, productLimit: 100, after: read.j?.paging?.after || '' }); out.page2 = { status: pg.status, msg: pg.msg, n: (pg.j?.products || []).length, more: !!pg.j?.paging?.after, products: (pg.j?.products || []).map(sum) }
-      const img = u => `https://wsrv.nl/?url=www.afikhanahal.co.il/img/${u}&w=800&output=jpg`
-      await wait(); const c = await call('createProduct', { name: 'בדיקה - לא לפרסום', description: 'בדיקת מערכת', price: '1', currency: 'ILS', countryCode: 'IL', isHidden: true, retailerId: 'afik-test', url: 'https://www.afikhanahal.co.il/', imageUrl: img('og-square.jpg') })
-      out.create = { status: c.status, msg: c.msg, id: c.j?.productId }
-      const id = c.j?.productId
-      if (id) {
-        await wait(); const g = await call('getProduct', { chatId, productId: id }); out.get = g.j ? { ...sum(g.j), keys: Object.keys(g.j) } : { status: g.status, msg: g.msg }
-        await wait(); const e = await call('editProduct', { productId: id, name: 'בדיקה - נערך', description: 'בדיקת עריכה', price: '2', currency: 'ILS', countryCode: 'IL', isHidden: true, retailerId: 'afik-test', url: 'https://www.afikhanahal.co.il/', imageUrl: img('og-home.jpg') })
-        out.edit = { status: e.status, msg: e.msg, j: e.j }
-        await wait(); const g2 = await call('getProduct', { chatId, productId: id }); out.get2 = g2.j ? sum(g2.j) : { status: g2.status, msg: g2.msg }
-        await wait(); const e2 = await call('editProduct', { productId: id, name: 'בדיקה - נערך 2', isHidden: true })
-        out.editPartial = { status: e2.status, msg: e2.msg }
-        await wait(); const d = await call('deleteProduct', { productIds: [id] }); out.del = { status: d.status, msg: d.msg, j: d.j }
-        await wait(); const g3 = await call('getProduct', { chatId, productId: id }); out.after = { status: g3.status, msg: g3.msg, found: !!g3.j?.id }
-      }
-      return res.status(200).json({ ok: true, wacat: out })
+    // ?wacat=check | run — the WhatsApp Business catalog (lib/wa-catalog-server.js): what is in it / would change (counts), or a run now
+    if ((req.query?.wacat === 'check' || req.query?.wacat === 'run') && SUPABASE_URL && SUPABASE_KEY) {
+      const r = await Catalog.syncCatalog(catalogDeps(), { dry: req.query.wacat === 'check', budgetMs: 40000, max: 6 }).catch(e => ({ ok: false, error: e.message }))
+      const v = await Catalog.catalogView(catalogDeps()).catch(() => null)
+      const by = {}; for (const x of v?.rows || []) by[x.status] = (by[x.status] || 0) + 1
+      return res.status(200).json({ ok: r.ok !== false, wacat: { totals: r.totals, work: (r.work || []).map(w => w.op), ran: (r.ran || []).map(x => ({ op: x.op, ok: x.ok, error: x.error || '' })), left: r.left, skipped: r.skipped, error: r.error, catalog: v?.catalog, status: by, mode: v?.settings?.mode } })
     }
     // ?agentjob=<id>: carry an agent job on (≈25 s) and show where it stands — the same summary
     if (/^j[a-z0-9]{6,20}$/.test(String(req.query?.agentjob || '')) && SUPABASE_URL && SUPABASE_KEY) {
@@ -2240,6 +2246,7 @@ async function handleAutomations(req, res, action) {
       Auto.syncBookNames().catch(() => null),            // a name changed in the phone's WhatsApp contacts → the lead's name
       Auto.catchUpMessages().catch(() => null).then(() => Promise.all([Auto.scanCallbacks().catch(() => null), Auto.assignProjectsFromChats({ auto: true }).catch(() => null), SUPABASE_URL && SUPABASE_KEY ? WaIntel.tick(sb(), { budgetMs: 25000 }).catch(e => ({ error: e.message })) : null])),   // + numbers the WhatsApp intelligence hasn't read yet (a missed webhook)   // missed webhook rows → wa_messages; then times the leads asked for → tasks, and the project each new conversation is about
       Docs.ready() ? Docs.sweepExpired().catch(() => 0).then(() => Docs.remindUnsigned().catch(() => null)).then(() => Docs.driveTick().catch(() => null)) : null,   // documents: expired links, reminders to signers, the Drive queue
+      SUPABASE_URL && SUPABASE_KEY ? (runCatalogInBackground(), { queued: true }) : null,   // new properties on the site → the office line's WhatsApp Business catalog (lib/wa-catalog-server.js)
       SUPABASE_URL && SUPABASE_KEY ? (runAssetsInBackground(req.headers.host, 0), { queued: true }) : null,   // the asset library: every property's photos / videos / documents into Google Drive (lib/asset-sync.js)
       SUPABASE_URL && SUPABASE_KEY ? Mkt.autoGenerate(sb(), { budgetMs: 25000 }).catch(() => null) : null,   // marketing drafts for a new property, one platform a tick (lib/marketing-server.js)
       SUPABASE_URL && SUPABASE_KEY ? Agent.tick(sb(), agentDeps(), { budgetMs: 20000 }).catch(() => null) : null,   // the publishing agent's open jobs keep going with the screen closed (lib/publish-agent-server.js)
@@ -2283,6 +2290,7 @@ async function handleAutomations(req, res, action) {
     }
     if (action === 'auto-run') {
       runAssetsInBackground(req.headers.host, 0)   // the Drive backup of every property (lib/asset-kick.js)
+      runCatalogInBackground()   // the WhatsApp Business catalog (lib/wa-catalog-server.js)
       // The panel calls this every 5 minutes while open: also pick up any Meta lead the webhook missed
       if (Docs.ready()) Docs.sweepExpired().catch(() => 0).then(() => Docs.remindUnsigned().catch(() => null)).then(() => Docs.driveTick({ max: 2 }).catch(() => null)).catch(() => null)   // documents: reminders + Drive, best-effort
       const [r, meta] = await Promise.all([Auto.run({ source: 'panel' }), syncRecentMetaLeads({ hours: 6 }).catch(e => ({ error: e.message })), Auto.syncBookNames().catch(() => null), Auto.catchUpMessages().catch(() => null).then(() => Promise.all([Auto.scanCallbacks().catch(() => null), Auto.assignProjectsFromChats({ auto: true }).catch(() => null), SUPABASE_URL && SUPABASE_KEY ? WaIntel.tick(sb(), { budgetMs: 25000 }).catch(() => null) : null])), Booking.retryConfirmations({ client: SUPABASE_URL && SUPABASE_KEY ? sb() : null }).catch(() => null), hebrewThenWhatsApp()])
@@ -3530,6 +3538,7 @@ export default async function handler(req, res) {
   if (path.startsWith('media-')) return handleMedia(req, res, path)
   if (path === 'assets' || path.startsWith('assets-')) return handleAssets(req, res, path)
   if (path.startsWith('mkt-') || path.startsWith('agent-')) return handleMarketing(req, res, path)
+  if (path === 'wa-catalog' || path === 'wa-catalog-kick') return handleCatalog(req, res, path)
   if (path.startsWith('wa-intel')) return handleWaIntel(req, res, path)
   if (path.startsWith('seo-')) return handleSeo(req, res, path, { client: sb(), isAdmin: checkAuth, keyOk: Auto.tickKeyValid })
   if (path === 'supermetrics')   return handleSupermetrics(req, res)

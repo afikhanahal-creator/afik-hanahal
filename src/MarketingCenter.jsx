@@ -11,6 +11,7 @@ import { PLATFORMS, STATUS, OFFICE, fullText, yad2Fields, marketplaceFields, ove
 import { downloadZip, safeName } from './lib/mediaDownload.js'
 import { fileKey } from '../lib/asset-sync.js'
 import PublishAgent, { PA_CSS, PriceChoice } from './PublishAgent.jsx'
+import WaCatalogCard from './WaCatalogCard.jsx'
 
 const api = async (path, opts = {}) => {
   const r = await fetch(`/api/meta/${path}`, { ...opts, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken()}`, ...(opts.headers || {}) } })
@@ -189,6 +190,7 @@ function Overview({ st, acc, busy, onOpen, onGenerateAll, onEditProperty, onAgen
           )
         })}
       </div>
+      <div style={{ marginBottom: 18 }}><WaCatalogCard propertyId={st.property?.id}/></div>
       <Accounts acc={acc}/>
     </div>
   )

@@ -38,7 +38,7 @@ import { archiveEnabled, archiveSubmission, archiveRepoUrl } from '../lib/archiv
 import { videoPack } from '../lib/videoPack.js'
 import { uploadAllowed } from '../lib/supabase-watch.js'
 import { propertiesChanged } from '../lib/site-rebuild.js'
-import { kickAssetSync } from '../lib/asset-kick.js'
+import { kickAssetSync, kickCatalog } from '../lib/asset-kick.js'
 import { waitUntil } from '@vercel/functions'
 import { createStore, numericId } from '../lib/property-store.js'
 import { buildSiteProperty, pricePublish } from '../lib/intake-property.js'
@@ -926,6 +926,7 @@ export default async function handler(req, res) {
           history: withHistory(row, { by: 'admin', action: row.status === 'published' ? 'republished' : 'published', note: `property ${property.id} · ${media.images.length} תמונות${(req.body || {}).confirmed ? ' · אושר אחרי בדיקת כל הפרטים' : ''}` }) }
         await patchRow(`id=eq.${row.id}`, patch)
         waitUntil(kickAssetSync(req.headers.host))   // the published property's folder in Drive (lib/asset-kick.js)
+        waitUntil(kickCatalog(req.headers.host))   // the published property → the WhatsApp Business catalog
         return res.status(200).json({ ok: true, propertyId: property.id, images: media.images.length, videos: media.videos.length, storage: saved?.storage || null })
       }
       // unpublish: keep the property record in the generator, just hide it on the site

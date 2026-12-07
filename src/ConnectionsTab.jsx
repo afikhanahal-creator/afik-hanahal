@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { adminToken } from './adminAuth.js'
 import { BIcon } from './brandIcons.jsx'
+import WaCatalogCard from './WaCatalogCard.jsx'
 
 const H = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken()}` })
 async function api(path, body) {
@@ -135,6 +136,7 @@ export default function ConnectionsTab() {
           </section>
         )
       })}
+      {data && <WaCatalogCard/>}
     </div>
   )
 }

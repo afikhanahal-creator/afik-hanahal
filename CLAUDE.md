@@ -2041,6 +2041,34 @@ scopes (`debug_token`), the pages and their Instagram accounts, and `canPublish`
 and the "פרסום עכשיו" button stays off until it exists. QA: the scratchpad's `mkt/qa.cjs` (desktop light / dark + iPhone: overview,
 Facebook, Yad2 generate + number warning + autosave + manual mark, Instagram stories, WhatsApp test, history).
 
+### The WhatsApp Business catalog (2026-12-07 — the office: "make it easy to put the photos and the details of every new property on the site into our WhatsApp Business catalog")
+
+The office line (055-981-1814, the WhatsApp Business app behind Green API) has a catalog, and Green manages it — measured live
+with the Lead tick workflow's `wacat` input (a hidden test item, created, edited and deleted): `createProduct { name, description,
+price (₪ as a string; read back ×1000), currency, countryCode, isHidden, retailerId, url, imageUrl }` → `{ productId }` — **one
+photo per item** (`images` is refused); `editProduct { productId, … }`; `deleteProduct { productIds: [] }`; `getProducts { chatId,
+productLimit }` → the newest 10 + `paging` (`after` is refused, so older items can't be read). Rules `lib/wa-catalog.js` (tested):
+`catalogItem()` = the title, the price as the Marketing Center's "עם מחיר / בלי מחיר" choice says (`mkt:<id>:settings.showPrice`;
+hidden or 0 → no price and "מחיר בפנייה" in the text), the place (no street when the address is hidden), the facts in one line, the
+office's description cut on a sentence, "לפרטים ולתיאום ביקור: 055-981-1814", the link `/p/<id>?utm_source=whatsapp&utm_medium=catalog`
+and the main photo as a JPEG through wsrv; `retailerId` = `afik-<id>`; `catalogPlan()` → create / update (`itemHash` changed) /
+delete (hidden, sold, rented, deleted) / keep. Engine `lib/wa-catalog-server.js`: state `app_settings.wa_catalog` (`installedAt`,
+`items { [id]: { productId, hash, status, error, tries, by, linked } }`, `log`), settings `wa_catalog_settings` (`mode: auto | off`,
+`notify`), one worker (`wa_catalog_lock`), ≤ 3 changes a run (WhatsApp throttles catalog changes). **A property that goes live after
+`installedAt` (its id is its creation time) is added by itself**; one that was on the site before waits for "הוספה לקטלוג" — the
+office had made items by hand in the app, and an item whose link is the property's `/p/<id>` / `?p=<id>` or whose name is the
+property's title is `linked`: never edited or deleted from here. Runs: every `auto-tick` / `auto-run` and right after a property is
+saved or an intake is published (`POST wa-catalog-kick`, `kickCatalog()` in `lib/asset-kick.js`). An added item sends the office a
+**text** notice (never a photo). API (admin): `GET wa-catalog` (every property with its state: in · stale · linked · pending · offer ·
+removed · error · off) · `POST wa-catalog { op: add | remove | settings, ids }`. UI `src/WaCatalogCard.jsx`: the Marketing Center's
+overview (this property: state, "הוספה לקטלוג עכשיו" / "עדכון עכשיו" / "הסרה מהקטלוג") and the "חיבורים" screen (counts, "נכס חדש
+נכנס לבד / רק בלחיצה", the properties already on the site that aren't in it with "הוספת כל ה-N"); the catalog link is
+`https://wa.me/c/972559811814`. Live check: the Lead tick workflow's `wacat` = `check` (counts) / `run`. QA: the scratchpad's
+`wcat/qa.cjs` and `mkt/qa-cat.cjs`.
+**Every connection proven the same day** (`agenttest=1`): the Facebook page (an unpublished post with 10 photos, read back and
+deleted), Instagram (a 10-photo carousel container processed, never published), the site, WhatsApp (a text to the office line, stored);
+Meta token never expiring with every scope, Drive, Calendar and GA4 connected; the second page (Danielle Wander) has no Instagram linked.
+
 ### Media & cloud backup (admin "מדיה וגיבוי בענן", `/admin-panel/assets`) — 2026-12-06
 
 The office: "every property's photos, videos and documents saved automatically in our Google Drive, and a way to download them all to
