@@ -2168,20 +2168,26 @@ async function handleAutomations(req, res, action) {
     // once) to learn what the line accepts. The answer = statuses and Green's own messages (no client data).
     if (req.query?.wacat === 'probe' && GREEN_INSTANCE && GREEN_TOKEN) {
       const chatId = `${String(process.env.BUSINESS_NOTIFY_CHATID || '972559811814').replace(/\D/g, '')}@c.us`
-      const call = async (m, body) => { try { const r = await greenFetchRaw(greenUrl(m), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) }); const t = await r.text(); return { m, status: r.status, body: t.slice(0, 600) } } catch (e) { return { m, error: e.message } } }
-      const out = { read: await call('getProducts', { chatId, productLimit: 3 }) }
-      try { const j = JSON.parse(out.read.body || 'null'); const list = Array.isArray(j) ? j : (j?.products || j?.data || []); out.count = list.length; out.keys = list[0] ? Object.keys(list[0]) : []; out.read.body = out.read.body.slice(0, 120) } catch {}
-      const img = 'https://wsrv.nl/?url=www.afikhanahal.co.il/img/og-square.jpg&w=800&output=jpg'
-      const base = { name: 'בדיקה - לא לפרסום', description: 'בדיקת מערכת', price: '1', currency: 'ILS', countryCode: 'IL', isHidden: true, retailerId: 'afik-test', url: 'https://www.afikhanahal.co.il/' }
-      out.tries = []
-      for (const body of [{ ...base, images: [img] }, { ...base, images: [{ url: img }] }, { ...base, imageUrl: img }]) {
-        await new Promise(ok => setTimeout(ok, 1500))
-        const r = await call('createProduct', body); out.tries.push({ shape: Object.keys(body).filter(k => !(k in base)).join(',') + (Array.isArray(body.images) ? (typeof body.images[0]) : ''), ...r })
-        let id = ''; try { const j = JSON.parse(r.body || '{}'); id = j.productId || j.id || j.product_id || '' } catch {}
-        if (r.status === 200 && id) {
-          await new Promise(ok => setTimeout(ok, 1500)); out.get = await call('getProduct', { chatId, productId: id }); if (out.get.body) out.get.body = out.get.body.slice(0, 600)
-          await new Promise(ok => setTimeout(ok, 1500)); out.del = await call('deleteProduct', { productId: id }); break
-        }
+      const call = async (m, body) => { try { const r = await greenFetchRaw(greenUrl(m), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) }); const t = await r.text(); let j = null; try { j = JSON.parse(t) } catch {} return { m, status: r.status, j, msg: j?.message || (r.status === 200 ? '' : t.slice(0, 200)) } } catch (e) { return { m, error: e.message } } }
+      const wait = () => new Promise(ok => setTimeout(ok, 1500))
+      const out = {}
+      const sum = x => ({ id: x.id, retailer: x.retailer_id || '', name: x.name || '', url: x.url || '', price: x.price || '', hidden: x.is_hidden, imgs: (x.media?.images || []).length, avail: x.availability })
+      const read = await call('getProducts', { chatId, productLimit: 100 })
+      out.read = { status: read.status, msg: read.msg, paging: !!read.j?.paging?.after, keys: read.j?.products?.[0] ? Object.keys(read.j.products[0]) : [], products: (read.j?.products || []).map(sum) }
+      await wait(); out.delOld = await call('deleteProduct', { productIds: ['29354485340889847'] }); delete out.delOld.j
+      const img = u => `https://wsrv.nl/?url=www.afikhanahal.co.il/img/${u}&w=800&output=jpg`
+      await wait(); const c = await call('createProduct', { name: 'בדיקה - לא לפרסום', description: 'בדיקת מערכת', price: '1', currency: 'ILS', countryCode: 'IL', isHidden: true, retailerId: 'afik-test', url: 'https://www.afikhanahal.co.il/', imageUrl: img('og-square.jpg'), images: [img('og-home.jpg')], additionalImageUrls: [img('og-home.jpg')], imageUrls: [img('og-square.jpg'), img('og-home.jpg')] })
+      out.create = { status: c.status, msg: c.msg, id: c.j?.productId }
+      const id = c.j?.productId
+      if (id) {
+        await wait(); const g = await call('getProduct', { chatId, productId: id }); out.get = g.j ? { ...sum(g.j), keys: Object.keys(g.j) } : { status: g.status, msg: g.msg }
+        await wait(); const e = await call('editProduct', { productId: id, name: 'בדיקה - נערך', description: 'בדיקת עריכה', price: '2', currency: 'ILS', countryCode: 'IL', isHidden: true, retailerId: 'afik-test', url: 'https://www.afikhanahal.co.il/', imageUrl: img('og-square.jpg') })
+        out.edit = { status: e.status, msg: e.msg, j: e.j }
+        await wait(); const g2 = await call('getProduct', { chatId, productId: id }); out.get2 = g2.j ? sum(g2.j) : { status: g2.status, msg: g2.msg }
+        await wait(); const e2 = await call('editProduct', { productId: id, name: 'בדיקה - נערך 2', isHidden: true })
+        out.editPartial = { status: e2.status, msg: e2.msg }
+        await wait(); const d = await call('deleteProduct', { productIds: [id] }); out.del = { status: d.status, msg: d.msg, j: d.j }
+        await wait(); const g3 = await call('getProduct', { chatId, productId: id }); out.after = { status: g3.status, msg: g3.msg, found: !!g3.j?.id }
       }
       return res.status(200).json({ ok: true, wacat: out })
     }
