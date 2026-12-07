@@ -2164,6 +2164,27 @@ async function handleAutomations(req, res, action) {
       const job = (await Agent.advance(sb(), r.job.id, deps, { budgetMs: 25000 })).job || r.job
       return res.status(200).json({ ok: true, agenttest: agentSummary(job) })
     }
+    // ?wacat=probe — the WhatsApp Business catalog through Green: read the catalog, then one HIDDEN test item (created and deleted at
+    // once) to learn what the line accepts. The answer = statuses and Green's own messages (no client data).
+    if (req.query?.wacat === 'probe' && GREEN_INSTANCE && GREEN_TOKEN) {
+      const chatId = `${String(process.env.BUSINESS_NOTIFY_CHATID || '972559811814').replace(/\D/g, '')}@c.us`
+      const call = async (m, body) => { try { const r = await greenFetchRaw(greenUrl(m), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) }); const t = await r.text(); return { m, status: r.status, body: t.slice(0, 600) } } catch (e) { return { m, error: e.message } } }
+      const out = { read: await call('getProducts', { chatId, productLimit: 3 }) }
+      try { const j = JSON.parse(out.read.body || 'null'); const list = Array.isArray(j) ? j : (j?.products || j?.data || []); out.count = list.length; out.keys = list[0] ? Object.keys(list[0]) : []; out.read.body = out.read.body.slice(0, 120) } catch {}
+      const img = 'https://wsrv.nl/?url=www.afikhanahal.co.il/img/og-square.jpg&w=800&output=jpg'
+      const base = { name: 'בדיקה - לא לפרסום', description: 'בדיקת מערכת', price: '1', currency: 'ILS', countryCode: 'IL', isHidden: true, retailerId: 'afik-test', url: 'https://www.afikhanahal.co.il/' }
+      out.tries = []
+      for (const body of [{ ...base, images: [img] }, { ...base, images: [{ url: img }] }, { ...base, imageUrl: img }]) {
+        await new Promise(ok => setTimeout(ok, 1500))
+        const r = await call('createProduct', body); out.tries.push({ shape: Object.keys(body).filter(k => !(k in base)).join(',') + (Array.isArray(body.images) ? (typeof body.images[0]) : ''), ...r })
+        let id = ''; try { const j = JSON.parse(r.body || '{}'); id = j.productId || j.id || j.product_id || '' } catch {}
+        if (r.status === 200 && id) {
+          await new Promise(ok => setTimeout(ok, 1500)); out.get = await call('getProduct', { chatId, productId: id }); if (out.get.body) out.get.body = out.get.body.slice(0, 600)
+          await new Promise(ok => setTimeout(ok, 1500)); out.del = await call('deleteProduct', { productId: id }); break
+        }
+      }
+      return res.status(200).json({ ok: true, wacat: out })
+    }
     // ?agentjob=<id>: carry an agent job on (≈25 s) and show where it stands — the same summary
     if (/^j[a-z0-9]{6,20}$/.test(String(req.query?.agentjob || '')) && SUPABASE_URL && SUPABASE_KEY) {
       const r = await Agent.advance(sb(), String(req.query.agentjob), agentDeps(), { budgetMs: 25000 })
