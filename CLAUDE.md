@@ -2069,6 +2069,18 @@ overview (this property: state, "הוספה לקטלוג עכשיו" / "עדכו
 deleted), Instagram (a 10-photo carousel container processed, never published), the site, WhatsApp (a text to the office line, stored);
 Meta token never expiring with every scope, Drive, Calendar and GA4 connected; the second page (Danielle Wander) has no Instagram linked.
 
+### Nothing with a photo to the office's own line (2026-12-07 — the office: "don't save photos in our WhatsApp gallery")
+
+The office phone's WhatsApp saves every photo / file it **receives** into the phone's gallery, so anything the system sent there with
+media — the templates tab's test send (`sendTest` → the office line by default, with the template's picture), the Marketing Center's
+WhatsApp send, a bulk send or chat send that included the office number — landed in the gallery. One guard at the only send point,
+`sendText()` (`lib/automations.js`): `officeSafe()` / `isOfficeLine()` (`lib/wa-actions.js`, tested) turn every send to the office line
+(`BUSINESS_NOTIFY_CHATID`, 972559811814) into **text only**, with "(בלי תמונה: לקו של המשרד נשלח רק טקסט…)" (`OFFICE_MEDIA_NOTE`);
+`chat-forward` refuses the office line as a target. Notices, reminders and the catalog's notice were always text. Photos that **clients**
+send to the office line are saved by the phone itself — that is WhatsApp's own setting on the phone (iPhone: Settings → Chats → "Save to
+Photos" off; Android: Settings → Chats → "Media visibility" off). Live check (counts only): the Lead tick workflow's `wacat` = `media`
+(`auto-tick?officemedia=1`: the photos / files in the office line's chat in the last 30 days, per day, ours vs the phone's).
+
 ### Media & cloud backup (admin "מדיה וגיבוי בענן", `/admin-panel/assets`) — 2026-12-06
 
 The office: "every property's photos, videos and documents saved automatically in our Google Drive, and a way to download them all to
