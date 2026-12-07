@@ -2088,7 +2088,7 @@ the computer". An **asset** = a property on the site (the `properties` table, pu
 (`seller_submissions`, not a draft — the seller's originals in the private bucket). `lib/asset-sync.js` (pure, tested with a fake Drive in
 `lib/asset-sync.test.mjs`): `assetFromProperty()` / `assetFromIntake()` (photos numbered in the gallery's order, videos, PDFs, the logo;
 inline `data:` photos left out; upload prefixes stripped from names), `assetStatus()` / `fileStatus()` / `syncTotals()`, and
-`syncAssets(deps, { budgetMs, only, retryFailed })`: each asset gets **`Afik HaNahal / Assets / <title · id> / 01 – Property Images ·
+`syncAssets(deps, { budgetMs, only, retryFailed })`: each asset gets **`Afik HaNahal / <address · size> / 01 – Property Images ·
 05 – Videos · 06 – Documents · 08 – Other Files`** in the office's Drive (made with its first file; renamed when the property's title
 changes); every file is copied **once, in its original bytes** (> 4.5 MB through a resumable session — `Drive.uploadResumable`), keyed
 by a hash of its URL / storage path; a copy already in the folder (a run that died before saving) is **adopted, never uploaded twice**
@@ -2141,6 +2141,13 @@ covered the tabs; inside a card it was clipped by the card's `overflow:hidden`).
 full width, the footer reads "בדרייב / ממתין לגיבוי / לא גובה · size". A phone: two columns, full-width action buttons, 16 px selects.
 QA: the scratchpad's `assets/drawer.cjs` (`W=1017` / `W=1440` / `PHONE=1`: the menu inside the drawer, nothing past its edges, the card's
 parts inside the card).
+**Folder names = the address and the size, no "Assets" level (2026-12-07 — the office: "show the property's address and size, short;
+the Assets folder is unnecessary"):** `propertyFolderName()` (`lib/asset-sync.js`, tested): "גולדה מאיר 5, הוד השרון · 154 מ״ר" (street,
+city — not twice — and `size` / `buildSqm`, else "מגרש N מ״ר" / "N דונם"); no street → "<type>, <city>", else the title; an intake →
+"<address, city> · קליטה AH-N"; the gallery's own folder → its name; the same name twice → " (2)" by id (`uniqueFolderNames()`).
+`ASSET_ROOT` = `['Afik HaNahal']`: `syncAssets()` moves every folder still under `LEGACY_ROOT` (`Afik HaNahal / Assets`) up
+(`st.root`), renames it, and once none is left sends the empty "Assets" folder to Drive's trash (`Drive.trashIfEmpty()` — never
+anything with files in it; `state.legacyCleared`). The Documents folder stays as it was.
 **Photo categories (2026-12-06):** every photo can be פנים · חוץ · הדמיות · תוכניות · נוף ואוויר · כללי (`PHOTO_CATS` in
 `lib/asset-sync.js`, tested) — `app_settings.asset_tags` `{ assetKey: { fileKey: cat } }`, set in the asset drawer per photo, for all
 the photos shown, or by **"מיון אוטומטי"** (`POST /api/meta/assets-classify { key, all }` → `classifyAsset()` in `lib/asset-server.js`:
