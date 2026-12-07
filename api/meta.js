@@ -2174,14 +2174,14 @@ async function handleAutomations(req, res, action) {
       const sum = x => ({ id: x.id, retailer: x.retailer_id || '', name: x.name || '', url: x.url || '', price: x.price || '', hidden: x.is_hidden, imgs: (x.media?.images || []).length, avail: x.availability })
       const read = await call('getProducts', { chatId, productLimit: 100 })
       out.read = { status: read.status, msg: read.msg, paging: !!read.j?.paging?.after, keys: read.j?.products?.[0] ? Object.keys(read.j.products[0]) : [], products: (read.j?.products || []).map(sum) }
-      await wait(); out.delOld = await call('deleteProduct', { productIds: ['29354485340889847'] }); delete out.delOld.j
+      await wait(); const pg = await call('getProducts', { chatId, productLimit: 100, after: read.j?.paging?.after || '' }); out.page2 = { status: pg.status, msg: pg.msg, n: (pg.j?.products || []).length, more: !!pg.j?.paging?.after, products: (pg.j?.products || []).map(sum) }
       const img = u => `https://wsrv.nl/?url=www.afikhanahal.co.il/img/${u}&w=800&output=jpg`
-      await wait(); const c = await call('createProduct', { name: 'בדיקה - לא לפרסום', description: 'בדיקת מערכת', price: '1', currency: 'ILS', countryCode: 'IL', isHidden: true, retailerId: 'afik-test', url: 'https://www.afikhanahal.co.il/', imageUrl: img('og-square.jpg'), images: [img('og-home.jpg')], additionalImageUrls: [img('og-home.jpg')], imageUrls: [img('og-square.jpg'), img('og-home.jpg')] })
+      await wait(); const c = await call('createProduct', { name: 'בדיקה - לא לפרסום', description: 'בדיקת מערכת', price: '1', currency: 'ILS', countryCode: 'IL', isHidden: true, retailerId: 'afik-test', url: 'https://www.afikhanahal.co.il/', imageUrl: img('og-square.jpg') })
       out.create = { status: c.status, msg: c.msg, id: c.j?.productId }
       const id = c.j?.productId
       if (id) {
         await wait(); const g = await call('getProduct', { chatId, productId: id }); out.get = g.j ? { ...sum(g.j), keys: Object.keys(g.j) } : { status: g.status, msg: g.msg }
-        await wait(); const e = await call('editProduct', { productId: id, name: 'בדיקה - נערך', description: 'בדיקת עריכה', price: '2', currency: 'ILS', countryCode: 'IL', isHidden: true, retailerId: 'afik-test', url: 'https://www.afikhanahal.co.il/', imageUrl: img('og-square.jpg') })
+        await wait(); const e = await call('editProduct', { productId: id, name: 'בדיקה - נערך', description: 'בדיקת עריכה', price: '2', currency: 'ILS', countryCode: 'IL', isHidden: true, retailerId: 'afik-test', url: 'https://www.afikhanahal.co.il/', imageUrl: img('og-home.jpg') })
         out.edit = { status: e.status, msg: e.msg, j: e.j }
         await wait(); const g2 = await call('getProduct', { chatId, productId: id }); out.get2 = g2.j ? sum(g2.j) : { status: g2.status, msg: g2.msg }
         await wait(); const e2 = await call('editProduct', { productId: id, name: 'בדיקה - נערך 2', isHidden: true })
