@@ -2057,7 +2057,7 @@ delete (hidden, sold, rented, deleted) / keep. Engine `lib/wa-catalog-server.js`
 `notify`), one worker (`wa_catalog_lock`), ≤ 3 changes a run (WhatsApp throttles catalog changes). **A property that goes live after
 `installedAt` (its id is its creation time) is added by itself**; one that was on the site before waits for "הוספה לקטלוג" — the
 office had made items by hand in the app, and an item whose link is the property's `/p/<id>` / `?p=<id>` or whose name is the
-property's title is `linked`: never edited or deleted from here. Runs: every `auto-tick` / `auto-run` and right after a property is
+property's title is `linked`: never edited or deleted from here (the card names the item it matched — `linkedTo` — and "זה לא אותו נכס, להוסיף בכל זאת" makes it ours: `unlinked`). Runs: every `auto-tick` / `auto-run` and right after a property is
 saved or an intake is published (`POST wa-catalog-kick`, `kickCatalog()` in `lib/asset-kick.js`). An added item sends the office a
 **text** notice (never a photo). API (admin): `GET wa-catalog` (every property with its state: in · stale · linked · pending · offer ·
 removed · error · off) · `POST wa-catalog { op: add | remove | settings, ids }`. UI `src/WaCatalogCard.jsx`: the Marketing Center's
