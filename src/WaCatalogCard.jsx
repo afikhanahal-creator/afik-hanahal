@@ -39,6 +39,7 @@ const CSS = `
 .wcat-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--au-line,rgba(46,40,32,.12));background:var(--au-card,#fff);color:var(--au-text);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;text-decoration:none}
 .wcat-btn.pri{background:var(--au-brand,#2F3A8F);border-color:var(--au-brand,#2F3A8F);color:#fff}.wcat-btn:disabled{opacity:.55;cursor:default}
 .wcat-msg{font-size:13px;line-height:1.55}.wcat-msg.bad{color:var(--au-red-text,#9E3A33)}.wcat-msg.ok{color:var(--au-green-text,#2A7A52)}
+.wcat-link{background:none;border:0;padding:0;min-height:0;font:inherit;font-weight:700;color:var(--au-brand-text,#2A3383);text-decoration:underline;cursor:pointer}
 .wcat-note{font-size:12.5px;color:var(--au-text3,var(--au-text2));line-height:1.6}
 .wcat-list{display:flex;flex-direction:column;border:1px solid var(--au-line,rgba(46,40,32,.08));border-radius:12px;overflow:hidden}
 .wcat-list .wcat-row{padding:6px 12px;border-bottom:1px solid var(--au-line,rgba(46,40,32,.06))}.wcat-list .wcat-row:last-child{border-bottom:0}
@@ -89,7 +90,7 @@ export default function WaCatalogCard({ propertyId = '' }) {
             <span className={`wcat-pill ${tone}`}>{label}</span>
           </div>
           {row.status === 'error' && <div className="wcat-msg bad">{row.error}</div>}
-          {row.status === 'linked' && <div className="wcat-note">הפריט נוסף ידנית באפליקציה של וואטסאפ, ולכן המערכת לא משנה ולא מוחקת אותו.</div>}
+          {row.status === 'linked' && <div className="wcat-note">בקטלוג יש פריט שהוספתם ידנית באפליקציה{row.linkedTo ? <>: <b>"{row.linkedTo}"</b></> : ''}. המערכת לא משנה ולא מוחקת אותו. <button className="wcat-link" disabled={!!busy} onClick={() => { if (window.confirm('זה לא אותו נכס? המערכת תוסיף לקטלוג פריט נפרד לנכס הזה.')) act('add', [row.id], 'הנכס נוסף לקטלוג כפריט נפרד.') }}>זה לא אותו נכס, להוסיף בכל זאת</button></div>}
           {row.status === 'stale' && <div className="wcat-note">הפרטים באתר השתנו. הפריט בקטלוג יתעדכן לבד תוך כמה דקות, או עכשיו בלחיצה.</div>}
           <div className="wcat-btns">
             {canAdd && <button className="wcat-btn pri" disabled={!!busy} onClick={() => act('add', [row.id], 'הנכס נוסף לקטלוג בוואטסאפ.')}><BIcon name="plus" size={14}/>{busy ? 'מוסיפים…' : row.status === 'error' ? 'ניסיון חוזר' : 'הוספה לקטלוג עכשיו'}</button>}
@@ -135,6 +136,7 @@ export default function WaCatalogCard({ propertyId = '' }) {
           </div>
         </>}
         {Msg}
+        {by('linked').length > 0 && <details className="wcat-note"><summary style={{ cursor: 'pointer', fontWeight: 600 }}>{by('linked').length} נכסים כבר בקטלוג כפריטים שהוספתם ידנית</summary>{by('linked').map(r => <div key={r.id}>{r.title}{r.linkedTo ? ` ← "${r.linkedTo}"` : ''}</div>)}</details>}
         {v.log?.length > 0 && <div className="wcat-note">אחרון: {v.log[0].op === 'create' ? 'נוסף' : v.log[0].op === 'update' ? 'עודכן' : 'הוסר'} "{v.log[0].name}" · {when(v.log[0].at)}{v.log[0].ok ? '' : ' (נכשל)'}</div>}
         <div className="wcat-note">המחיר בכל פריט הולך לפי הבחירה "עם מחיר / בלי מחיר" במרכז השיווק של הנכס. כשנכס עולה לאתר נשלחת למשרד הודעת טקסט קצרה, בלי תמונות.</div>
       </div>

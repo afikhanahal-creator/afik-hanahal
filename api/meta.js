@@ -2195,7 +2195,7 @@ async function handleAutomations(req, res, action) {
       const r = await Catalog.syncCatalog(catalogDeps(), { dry: req.query.wacat === 'check', budgetMs: 40000, max: 6 }).catch(e => ({ ok: false, error: e.message }))
       const v = await Catalog.catalogView(catalogDeps()).catch(() => null)
       const by = {}; for (const x of v?.rows || []) by[x.status] = (by[x.status] || 0) + 1
-      return res.status(200).json({ ok: r.ok !== false, wacat: { totals: r.totals, work: (r.work || []).map(w => w.op), ran: (r.ran || []).map(x => ({ op: x.op, ok: x.ok, error: x.error || '' })), left: r.left, skipped: r.skipped, error: r.error, catalog: v?.catalog, status: by, mode: v?.settings?.mode, offers: (v?.rows || []).filter(x => ['offer', 'pending', 'linked', 'in'].includes(x.status)).map(x => `${x.status}: ${x.title}`) } })
+      return res.status(200).json({ ok: r.ok !== false, wacat: { totals: r.totals, work: (r.work || []).map(w => w.op), ran: (r.ran || []).map(x => ({ op: x.op, ok: x.ok, error: x.error || '' })), left: r.left, skipped: r.skipped, error: r.error, catalog: v?.catalog, status: by, mode: v?.settings?.mode, offers: (v?.rows || []).filter(x => ['offer', 'pending', 'linked', 'in'].includes(x.status)).map(x => `${x.status}: ${x.title}${x.linkedTo ? ` ← ${x.linkedTo}` : ''}`) } })
     }
     // ?agentjob=<id>: carry an agent job on (≈25 s) and show where it stands — the same summary
     if (/^j[a-z0-9]{6,20}$/.test(String(req.query?.agentjob || '')) && SUPABASE_URL && SUPABASE_KEY) {
