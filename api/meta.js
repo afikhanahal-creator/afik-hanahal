@@ -35,7 +35,7 @@ import { syncLeadContacts, leadCheck } from '../lib/lead-contact-sync.js'
 import { parseGreenHook, rowToGreen, mergeHistory, historyToRow } from '../lib/green-hook.js'
 import { forwardGreenHook } from '../lib/green-forward.js'
 import { avatarExpiry, avatarFresh, avatarPhone, socialAvatarFresh, socialKey, avatarKey, profileLinkOf } from '../lib/wa-avatar.js'
-import { forwardRequest, fileGroupRequest, cleanMsgId, cleanReaction, isHandled, withHandled, withoutHandled } from '../lib/wa-actions.js'
+import { isOfficeLine, forwardRequest, fileGroupRequest, cleanMsgId, cleanReaction, isHandled, withHandled, withoutHandled } from '../lib/wa-actions.js'
 import { cleanProjects } from '../lib/projects.js'
 import { cleanCampaignCfg, applyCampaignOps, campaignLabel } from '../lib/campaign-groups.js'
 import { cleanEmailRoutes, routeRecipients, maskEmail } from '../lib/lead-email-routes.js'
@@ -2197,6 +2197,14 @@ async function handleAutomations(req, res, action) {
       const by = {}; for (const x of v?.rows || []) by[x.status] = (by[x.status] || 0) + 1
       return res.status(200).json({ ok: r.ok !== false, wacat: { totals: r.totals, work: (r.work || []).map(w => w.op), ran: (r.ran || []).map(x => ({ op: x.op, ok: x.ok, error: x.error || '' })), left: r.left, skipped: r.skipped, error: r.error, catalog: v?.catalog, status: by, mode: v?.settings?.mode, offers: (v?.rows || []).filter(x => ['offer', 'pending', 'linked', 'in'].includes(x.status)).map(x => `${x.status}: ${x.title}${x.linkedTo ? ` ← ${x.linkedTo}` : ''}`) } })
     }
+    // ?officemedia=1 — photos / files that reached the office's own line (they land in the phone's gallery): counts per day, ours vs the phone's
+    if (req.query?.officemedia === '1' && SUPABASE_URL && SUPABASE_KEY) {
+      const since = new Date(Date.now() - 30 * 864e5).toISOString()
+      const { data, error } = await sb().from('wa_messages').select('ts,type,by_api,direction').in('phone', ['972559811814', `972${OFFICE_TAILS9[0]}`]).neq('type', 'textMessage').gte('ts', since).limit(2000)
+      const out = {}
+      for (const r of data || []) { const d = String(r.ts).slice(0, 10); const k = `${d} ${r.direction}${r.direction === 'out' ? (r.by_api ? ' (המערכת)' : ' (הטלפון)') : ''} ${r.type}`; out[k] = (out[k] || 0) + 1 }
+      return res.status(200).json({ ok: !error, officemedia: { error: error?.message, total: (data || []).length, byDay: out } })
+    }
     // ?agentjob=<id>: carry an agent job on (≈25 s) and show where it stands — the same summary
     if (/^j[a-z0-9]{6,20}$/.test(String(req.query?.agentjob || '')) && SUPABASE_URL && SUPABASE_KEY) {
       const r = await Agent.advance(sb(), String(req.query.agentjob), agentDeps(), { budgetMs: 25000 })
@@ -2643,6 +2651,8 @@ async function handleChat(req, res, action) {
       const results = []
       for (const [i, to] of fr.to.entries()) {
         if (i) await new Promise(ok => setTimeout(ok, 700))
+        // the office's own line: nothing forwarded to it (a forwarded photo lands in the phone's gallery)
+        if (isOfficeLine(to, OFFICE_TAILS9)) { results.push({ phone: to, ok: false, error: 'לקו של המשרד לא מעבירים הודעות, כדי שלא יישמרו תמונות בגלריה של הטלפון' }); continue }
         try {
           const r = await greenFetch(greenUrl('forwardMessages'), { method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ chatId: `${to}@c.us`, chatIdFrom: `${fr.from}@c.us`, messages: fr.ids }), signal: AbortSignal.timeout(15000) })
