@@ -275,6 +275,26 @@ async function serveOne(req, res) {
   }
 }
 
+// Render's list with each property replaced by the table's copy when the table's is newer (updatedAt). Only the
+// stamps are read on every admin load (a few bytes a row); a full row only for a property that really is newer.
+async function tableUpdatedAt() {
+  if (!SUPA_URL || !SUPA_KEY) return null
+  try {
+    const r = await fetch(`${SUPA_URL}/rest/v1/properties?select=id,u:data->>updatedAt`, { headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}` }, signal: AbortSignal.timeout(3000) })
+    return r.ok ? await r.json() : null
+  } catch { return null }
+}
+export async function newerFromTable(list, stamps, readOne = id => feed.store.one(id)) {
+  if (!Array.isArray(stamps) || !stamps.length) return list
+  const t = v => Date.parse(v || '') || 0
+  const at = new Map(stamps.map(x => [String(x.id), t(x.u)]))
+  const newer = list.filter(p => p && (at.get(String(p.id)) || 0) > t(p.updatedAt)).slice(0, 20)
+  if (!newer.length) return list
+  const rows = new Map()
+  await Promise.all(newer.map(p => readOne(p.id).then(row => { if (row) rows.set(String(p.id), row) }, () => {})))
+  return list.map(p => rows.get(String(p && p.id)) || p)
+}
+
 export default async function handler(req, res) {
   if (await roleGate(req, res)) return   // the person's role (lib/admin-roles.js)
   if (req.query && req.query.img !== undefined) return serveImage(req, res, req.query.img)
@@ -312,6 +332,7 @@ export default async function handler(req, res) {
     }
   }
 
+  const tableStamps = tableUpdatedAt()
   try {
     const r = await fetch(`${RENDER}/api/properties`, {
       headers: { Authorization: authHeader },
@@ -319,7 +340,10 @@ export default async function handler(req, res) {
     })
     if (r.ok) {
       const body = await r.text()
-      const data = JSON.parse(body)
+      let data = JSON.parse(body)
+      // The properties table is the source of truth: a property fixed there more recently than Render's copy (a server-side
+      // fix, Render's memory not refreshed yet) wins — else the old copy reaches the admin, its next save and the snapshot
+      if (Array.isArray(data)) data = await newerFromTable(data, await tableStamps)
       // Admin reads always bypass the cache so edits show at once — and every good admin read also keeps the
       // public snapshot current (the admin panel is the one client that talks to Render all day).
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate')

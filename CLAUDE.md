@@ -1924,7 +1924,12 @@ old total (so it runs once); `intakeAreaOverrides()` for the intake row (the sel
 `auto-tick?areafix=`: the record in the properties table (then the snapshot / static pages — `propertiesChanged`, the WhatsApp catalog and
 the Drive folder name follow), the intake row's overrides, every marketing text that still says the old area written again
 (`Mkt.generate`, ≤ 2 a call — repeat until `left` is 0) and the angles that say it dropped; Marketplace / Yad2 fields are read from the
-record. The intake questionnaire now asks "שטח בנוי (בלי המרפסת)" with the balcony in its own field.
+record. The intake questionnaire now asks "שטח בנוי (בלי המרפסת)" with the balcony in its own field. **Render's copy follows (2026-12-07 — the site still showed 154 after the fix):** Render keeps the list in memory, the
+admin panel reads it, and every admin read stored it as the public snapshot (which `?one=<id>` serves first) — so a fix made in
+the table came back as the old copy. Now `areafix` also PUTs the fixed record to Render (`renderPut` in the answer; `render` /
+`snapshot` show both copies), stamps `updatedAt`, and the admin read (`api/properties.js` `newerFromTable()`, tested in
+`lib/property-overlay.test.mjs`) replaces any Render copy older than the table's (only `id` + `updatedAt` are read each time; a
+full row only for a newer one). A server-side fix to a property must set `updatedAt`.
 **The audit of every property on the site (2026-12-06):** two houses had the **plot** as their `size`, so the price per m² was divided
 by the plot (Hod HaSharon villa: "380 מ״ר" = the plot, 300 built → ₪33,000 / m², not ₪26,053; Ra'anana: 250 plot, 270 built). A house's
 `size` is the built area; the plot is `plotSqm` (the site: a "מ״ר מגרש" tile and "שטח המגרש" row; the wizard's price step and the

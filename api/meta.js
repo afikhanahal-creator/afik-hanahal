@@ -13,7 +13,7 @@ import { createClient } from '@supabase/supabase-js'
 import crypto from 'crypto'
 import * as Auto from '../lib/automations.js'
 import { kurkoosWelcomeText } from '../lib/kurkoos-welcome.js'
-import { isAdminReq, adminKeyOk, passwordOk, makeSession, setupMode, roleGate, gate, loadUsers, whoOfKey, bearerOf, hashPassword, checkPassword, cachedUsers } from '../lib/admin-auth.js'
+import { isAdminReq, adminKeyOk, passwordOk, makeSession, setupMode, roleGate, gate, loadUsers, whoOfKey, bearerOf, hashPassword, checkPassword, cachedUsers, renderToken } from '../lib/admin-auth.js'
 import { getTemplate } from '../lib/automations-shared.js'
 import * as GA4 from '../lib/ga4.js'
 import { analyzeLead, buildDossier } from '../lib/lead-analyze.js'
@@ -2230,12 +2230,28 @@ async function handleAutomations(req, res, action) {
       const stale = (mk || []).filter(r => MktRules.PLATFORM_IDS.includes(r.key.split(':')[2]) && r.value?.content && (mentionsArea(textsOf(r.value.content), total) || bare.test(textsOf(r.value.content)))).map(r => r.key.split(':')[2])
       const staleAngles = (mk || []).filter(r => (r.value?.angles?.items || []).some(a => bare.test(textsOf(a)))).map(r => r.key.split(':')[2])
       out.marketing = { stale, staleAngles, docs: (mk || []).filter(r => MktRules.PLATFORM_IDS.includes(r.key.split(':')[2]) && r.value?.content).length, bare: (mk || []).filter(r => MktRules.PLATFORM_IDS.includes(r.key.split(':')[2]) && bare.test(textsOf(r.value?.content) + textsOf(r.value?.angles))).map(r => r.key.split(':')[2]) }
+      // Render's copy (the admin panel reads it, and every admin read stores it as the public snapshot) and the snapshot
+      const RENDER_URL = (process.env.RENDER_URL || 'https://afik-hanahal-server.onrender.com').replace(/\/$/, '')
+      const brief = x => x ? { size: x.size ?? null, balconySqm: x.balconySqm ?? null, title: x.title ?? null } : null
+      const rList = await fetch(`${RENDER_URL}/api/properties`, { headers: { Authorization: `Bearer ${renderToken()}` }, signal: AbortSignal.timeout(20000) }).then(r => r.ok ? r.json() : { status: r.status }).catch(e => ({ error: e.message }))
+      const rItem = Array.isArray(rList) ? rList.find(x => String(x.id) === id) : null
+      out.render = Array.isArray(rList) ? brief(rItem) || 'missing' : rList
+      const { data: snapRow } = await sb().from('app_settings').select('value').eq('key', 'public_properties').maybeSingle()
+      const snapList = snapRow?.value?.list || (Array.isArray(snapRow?.value) ? snapRow.value : null)
+      out.snapshot = Array.isArray(snapList) ? brief(snapList.find(x => String(x.id) === id)) || 'missing' : 'unreadable'
       if (run) {
+        const fixed = patch ? { ...p, ...patch, updatedAt: new Date().toISOString() } : p
         if (patch) {
-          await propStore().upsert({ ...p, ...patch })
+          await propStore().upsert(fixed)
           waitUntil(propertiesChanged({ renderUrl: process.env.RENDER_URL || 'https://afik-hanahal-server.onrender.com', supaUrl: SUPABASE_URL, supaKey: SUPABASE_KEY, force: true }).catch(() => null))
           runCatalogInBackground(); runAssetsInBackground(req.headers.host, 0)
           out.saved = true
+        }
+        // Render's copy follows the table (it holds the property in memory; an old copy there flows back into the
+        // snapshot on every admin read and into the admin's next save)
+        if (rItem && (rItem.size !== fixed.size || rItem.balconySqm !== fixed.balconySqm || rItem.title !== fixed.title)) {
+          out.renderPut = await fetch(`${RENDER_URL}/api/properties/${encodeURIComponent(id)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${renderToken()}` }, body: JSON.stringify(fixed), signal: AbortSignal.timeout(15000) }).then(r => r.ok ? 'ok' : `HTTP ${r.status}`).catch(e => e.message)
+          if (!patch) waitUntil(propertiesChanged({ renderUrl: RENDER_URL, supaUrl: SUPABASE_URL, supaKey: SUPABASE_KEY, force: true }).catch(() => null))
         }
         for (const r of rows || []) {
           const ov = intakeAreaOverrides(r, built, b || Number(p.balconySqm) || 0, (patch && patch.title) || p.title)
