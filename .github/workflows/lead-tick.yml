@@ -33,6 +33,9 @@ on:
       assets:
         description: 'Only this: check = the media of every property in Google Drive (counts) · run = copy what is missing now (~40 s)'
         default: ''
+      wacat:
+        description: 'Only this: probe = the WhatsApp Business catalog (read + one hidden test item, deleted at once)'
+        default: ''
       booknames:
         description: 'Only this: lead names from the office phone contacts — dry (count) or run (fix). Counts only.'
         default: ''
@@ -53,10 +56,10 @@ jobs:
           KEY="${AUTOMATION_KEY}"
           if [ -z "$KEY" ]; then echo "::warning::AUTOMATION_KEY is not set in the repository secrets. The tick works without it only until ADMIN_PASSWORD is set in Vercel."; fi
           echo "::add-mask::${KEY}"
-          CODE=$(curl -sS --max-time 120 -o out.json -w '%{http_code}' "https://www.afikhanahal.co.il/api/meta/auto-tick?key=${KEY}&catchup=${CATCHUP}&booknames=${BOOKNAMES}&namecheck=${NAMECHECK}&make=${MAKE}&first=${FIRST}&connections=${CONNECTIONS}&assets=${ASSETS}$( [[ "${LEADCHECK}" == check ]] && echo '&leadcheck=1' )$( [[ "${LEADCHECK}" == run ]] && echo '&contactsync=run' )$( [[ "${LEADCHECK}" == all ]] && echo '&contactsync=run&all=1' )$( [[ "${LEADCHECK}" == wa ]] && echo '&waintel=14' )&$( [[ "${AGENTTEST}" == j* ]] && echo agentjob || echo agenttest )=${AGENTTEST}" || echo 000)
+          CODE=$(curl -sS --max-time 120 -o out.json -w '%{http_code}' "https://www.afikhanahal.co.il/api/meta/auto-tick?key=${KEY}&catchup=${CATCHUP}&booknames=${BOOKNAMES}&namecheck=${NAMECHECK}&make=${MAKE}&first=${FIRST}&connections=${CONNECTIONS}&assets=${ASSETS}&wacat=${WACAT}$( [[ "${LEADCHECK}" == check ]] && echo '&leadcheck=1' )$( [[ "${LEADCHECK}" == run ]] && echo '&contactsync=run' )$( [[ "${LEADCHECK}" == all ]] && echo '&contactsync=run&all=1' )$( [[ "${LEADCHECK}" == wa ]] && echo '&waintel=14' )&$( [[ "${AGENTTEST}" == j* ]] && echo agentjob || echo agenttest )=${AGENTTEST}" || echo 000)
           # The repository is public: print counts only, never lead details
           echo "HTTP ${CODE}"
-          jq -c '{ok, sent, errors, queued, metaNew: .meta.new, metaSynced: .meta.synced, metaError: (.meta.error // null), catchup, booknames, namecheck, connections, agenttest, leadcheck, assets}' out.json 2>/dev/null || true
+          jq -c '{ok, sent, errors, queued, metaNew: .meta.new, metaSynced: .meta.synced, metaError: (.meta.error // null), catchup, booknames, namecheck, connections, agenttest, leadcheck, assets, wacat}' out.json 2>/dev/null || true
           [ "$CODE" = "200" ]
         env:
           AUTOMATION_KEY: ${{ secrets.AUTOMATION_KEY }}
@@ -68,4 +71,5 @@ jobs:
           CONNECTIONS: ${{ github.event.inputs.connections || '' }}
           ASSETS: ${{ github.event.inputs.assets || '' }}
           AGENTTEST: ${{ github.event.inputs.agenttest || '' }}
+          WACAT: ${{ github.event.inputs.wacat || '' }}
           LEADCHECK: ${{ github.event.inputs.leadcheck || '' }}
