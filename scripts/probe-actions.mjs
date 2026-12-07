@@ -31,6 +31,21 @@ const H = { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json'
 const show = (label, v) => console.log(`${label}: ${JSON.stringify(v, null, 1).slice(0, 1800)}`)
 
 if (!ACTIONS.length) { console.log('no actions requested'); process.exit(0) }
+// propcheck — where a property's public copies stand (PROP_ID): the static page, the deploy-time list, the live list, ?one=
+if (ACTIONS.includes('propcheck')) {
+  const id = process.env.PROP_ID || ''
+  const ua = { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' }
+  const pick = x => x ? { size: x.size, buildSqm: x.buildSqm, balconySqm: x.balconySqm, title: x.title, updatedAt: x.updatedAt } : null
+  for (const [label, path, kind] of [['static page', `/p/${id}/`, 'html'], ['share page', `/p/${id}`, 'html'], ['deploy list', '/properties.json', 'list'], ['live list', `/api/properties?t=${Date.now()}`, 'list'], ['live list (cached)', '/api/properties', 'list'], ['one', `/api/properties?one=${id}`, 'one'], ['one (fresh)', `/api/properties?one=${id}&t=${Date.now()}`, 'one']]) {
+    try {
+      const r = await fetch(SITE + path, { headers: ua, redirect: 'manual', signal: AbortSignal.timeout(20000) })
+      const head = { status: r.status, cache: r.headers.get('x-vercel-cache'), age: r.headers.get('age'), src: r.headers.get('x-feed-source'), loc: r.headers.get('location') }
+      const t = await r.text()
+      if (kind === 'html') console.log(label, JSON.stringify({ ...head, has154: /154\s*מ/.test(t), has136: /136\s*מ/.test(t), title: (t.match(/<title>([^<]*)/) || [])[1] }))
+      else { let j = null; try { j = JSON.parse(t) } catch {} ; const it = kind === 'one' ? j : (Array.isArray(j) ? j.find(x => String(x.id) === id) : null); console.log(label, JSON.stringify({ ...head, item: pick(it) })) }
+    } catch (e) { console.log(label, 'error', e.message) }
+  }
+}
 if (ACTIONS.includes('slim')) {
   for (let i = 1; i <= 8; i++) {
     const r = await fetch(`${SITE}/api/properties?slim=1`, { method: 'POST', headers: H, signal: AbortSignal.timeout(40000) })

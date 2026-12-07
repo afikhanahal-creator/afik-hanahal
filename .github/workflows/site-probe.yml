@@ -62,6 +62,7 @@ jobs:
           RESTORE_FROM: ${{ inputs.restore_from }}
           ACCOUNT: ${{ inputs.account }}
           UNSUB_PAGES: ${{ inputs.unsub_pages }}
+          PROP_ID: ${{ inputs.prop }}
         run: node scripts/probe-actions.mjs
       - uses: actions/upload-artifact@v4
         if: always()
