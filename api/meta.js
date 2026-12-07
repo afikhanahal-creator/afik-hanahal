@@ -2240,8 +2240,10 @@ async function handleAutomations(req, res, action) {
       const snapList = snapRow?.value?.list || (Array.isArray(snapRow?.value) ? snapRow.value : null)
       out.snapshot = Array.isArray(snapList) ? brief(snapList.find(x => String(x.id) === id)) || 'missing' : 'unreadable'
       if (run) {
-        const fixed = patch ? { ...p, ...patch, updatedAt: new Date().toISOString() } : p
-        if (patch) {
+        // updatedAt in milliseconds (the admin's own format): every browser's stored copy of the list is older than this one
+        const touch = req.query.touch === '1'
+        const fixed = patch || touch ? { ...p, ...(patch || {}), updatedAt: Date.now() } : p
+        if (patch || touch) {
           await propStore().upsert(fixed)
           waitUntil(propertiesChanged({ renderUrl: process.env.RENDER_URL || 'https://afik-hanahal-server.onrender.com', supaUrl: SUPABASE_URL, supaKey: SUPABASE_KEY, force: true }).catch(() => null))
           runCatalogInBackground(); runAssetsInBackground(req.headers.host, 0)
@@ -2249,9 +2251,9 @@ async function handleAutomations(req, res, action) {
         }
         // Render's copy follows the table (it holds the property in memory; an old copy there flows back into the
         // snapshot on every admin read and into the admin's next save)
-        if (rItem && (rItem.size !== fixed.size || rItem.balconySqm !== fixed.balconySqm || rItem.title !== fixed.title)) {
+        if (rItem && (touch || rItem.size !== fixed.size || rItem.balconySqm !== fixed.balconySqm || rItem.title !== fixed.title)) {
           out.renderPut = await fetch(`${RENDER_URL}/api/properties/${encodeURIComponent(id)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${renderToken()}` }, body: JSON.stringify(fixed), signal: AbortSignal.timeout(15000) }).then(r => r.ok ? 'ok' : `HTTP ${r.status}`).catch(e => e.message)
-          if (!patch) waitUntil(propertiesChanged({ renderUrl: RENDER_URL, supaUrl: SUPABASE_URL, supaKey: SUPABASE_KEY, force: true }).catch(() => null))
+          if (!patch && !touch) waitUntil(propertiesChanged({ renderUrl: RENDER_URL, supaUrl: SUPABASE_URL, supaKey: SUPABASE_KEY, force: true }).catch(() => null))
         }
         for (const r of rows || []) {
           const ov = intakeAreaOverrides(r, built, b || Number(p.balconySqm) || 0, (patch && patch.title) || p.title)

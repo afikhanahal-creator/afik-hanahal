@@ -1,4 +1,5 @@
 import { adminToken, adminLogout, checkSession, adminUser } from './adminAuth.js'
+import { mergeServerProps } from './lib/propMerge.js'
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, createContext, useContext, useMemo, lazy, Suspense, Component, memo } from 'react'
 import { useAdminTheme, ADMIN_DARK_C, ADMIN_LIGHT_C } from './adminTheme.js'
 import { isRealEstateArticle } from '../lib/news/classify.js'
@@ -5533,15 +5534,7 @@ export default function App() {
             if (isAdminSession) pushSnapshot(data, adminToken())   // keeps the public snapshot current (see src/siteRebuild.js)
             setProperties(prev => {
               if (!prev.length || !hadCache) return data  // no local cache (maybe the static list): trust server
-              if (data.length < prev.length) return prev  // server lost data (restart): keep local
-              // Server has same/more: server list is authoritative for IDs, merge per-property
-              const localById = new Map(prev.map(p => [String(p.id), p]))
-              return data.map(serverProp => {
-                const localProp = localById.get(String(serverProp.id))
-                if (!localProp) return serverProp
-                const serverNewer = (serverProp.updatedAt || 0) >= (localProp.updatedAt || 0)
-                return serverNewer ? { ...localProp, ...serverProp } : localProp
-              })
+              return mergeServerProps(prev, data)
             })
           }
           propsLoaded.current = true
@@ -5587,17 +5580,7 @@ export default function App() {
     fetchAdminProperties()
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
-          setProperties(prev => {
-            if (!prev.length) return data
-            if (data.length < prev.length) return prev
-            const localById = new Map(prev.map(p => [String(p.id), p]))
-            return data.map(serverProp => {
-              const localProp = localById.get(String(serverProp.id))
-              if (!localProp) return serverProp
-              const serverNewer = (serverProp.updatedAt || 0) >= (localProp.updatedAt || 0)
-              return serverNewer ? { ...localProp, ...serverProp } : localProp
-            })
-          })
+          setProperties(prev => mergeServerProps(prev, data))
         }
         if (Array.isArray(data)) propsLoaded.current = true
       })
@@ -5618,17 +5601,7 @@ export default function App() {
         .then(data => {
           if (!Array.isArray(data) || !data.length) return
           // Use same merge as initial fetch — never blindly overwrite optimistic updates
-          setProperties(prev => {
-            if (!prev.length) return data
-            if (data.length < prev.length) return prev
-            const localById = new Map(prev.map(p => [String(p.id), p]))
-            return data.map(serverProp => {
-              const localProp = localById.get(String(serverProp.id))
-              if (!localProp) return serverProp
-              const serverNewer = (serverProp.updatedAt || 0) >= (localProp.updatedAt || 0)
-              return serverNewer ? { ...localProp, ...serverProp } : localProp
-            })
-          })
+          setProperties(prev => mergeServerProps(prev, data))
         })
         .catch(() => {})
     }
@@ -5925,16 +5898,7 @@ export default function App() {
                   return fetchAdminProperties()
                     .then(data => {
                       if (Array.isArray(data) && data.length > 0) {
-                        setProperties(prev => {
-                          if (!prev.length) return data
-                          if (data.length < prev.length) return prev
-                          const localById = new Map(prev.map(p => [String(p.id), p]))
-                          return data.map(sp => {
-                            const lp = localById.get(String(sp.id))
-                            if (!lp) return sp
-                            return ((sp.updatedAt || 0) >= (lp.updatedAt || 0)) ? { ...lp, ...sp } : lp
-                          })
-                        })
+                        setProperties(prev => mergeServerProps(prev, data))
                       }
                     })
                 })
