@@ -2126,7 +2126,11 @@ each) used to start every lead without an analysis at once; it now asks, with th
 research moved from `claude-opus-5` to `claude-opus-5-5` (the current Opus, cheaper). **The old Meta Cloud API bot** (`api/whatsapp.js`)
 answered every customer with Claude by itself and an unauthenticated POST made it call the API: it is off unless `WA_BOT_ENABLED=true`,
 and its Meta token was removed from the code (it stays in the public repository's history — revoke it in Meta if it still works). Never
-add a Claude call without `feature`, and mark anything that runs without a person's click `auto: true`.
+add a Claude call without `feature`, and mark anything that runs without a person's click `auto: true`. **The automatic reads run on Haiku 5.5** (the office chose it, 2026-12-08; $0.10 / $0.50 per million tokens, ~40× less than
+Opus): WhatsApp Lead Intelligence (`MODEL` in `lib/wa-intel-server.js`), the callback-time reading (`aiTimeAnalysis()`) and name proofing
+(`properHebrewName()`); everything a person clicks stays on Opus 5.5. Haiku has no server-side refusal fallback, so `claudeJson()` sends
+`fallbacks` / its beta only to the other models. Live check: the Lead tick input `aiusage=haiku` (one tiny call on Haiku, the way the
+automatic reads send it).
 
 ### Media & cloud backup (admin "מדיה וגיבוי בענן", `/admin-panel/assets`) — 2026-12-06
 
