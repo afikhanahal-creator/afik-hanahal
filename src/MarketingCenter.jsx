@@ -12,6 +12,9 @@ import { downloadZip, safeName } from './lib/mediaDownload.js'
 import { fileKey } from '../lib/asset-sync.js'
 import PublishAgent, { PA_CSS, PriceChoice } from './PublishAgent.jsx'
 import WaCatalogCard from './WaCatalogCard.jsx'
+import { DndContext, DragOverlay, closestCenter, useSensor, useSensors, MouseSensor, TouchSensor, KeyboardSensor, useDraggable, useDroppable } from '@dnd-kit/core'
+import { SortableContext, rectSortingStrategy, sortableKeyboardCoordinates, useSortable, arrayMove } from '@dnd-kit/sortable'
+import { CSS as DndCSS } from '@dnd-kit/utilities'
 
 const api = async (path, opts = {}) => {
   const r = await fetch(`/api/meta/${path}`, { ...opts, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken()}`, ...(opts.headers || {}) } })
@@ -463,27 +466,105 @@ function Versions({ doc, onRestore }) {
     </span>
   )
 }
-function MediaPicker({ images, media, onChange, max }) {
+// The photos of one platform, in the order they go out (2026-12-08 — the office: "edit and arrange the photos, accessible,
+// drag and drop"): the chosen photos are a sortable grid (drag with the mouse, hold on a phone, Space + arrows on the keyboard,
+// or the ‹ › buttons), the first is the main one; the property's other photos sit under it — a click or a drag into the grid
+// adds one. Every change is saved at once (onChange → mkt-save) and the preview follows the same order.
+const DND_SAY = {
+  draggable: 'להזזת תמונה: רווח כדי להרים, חיצים כדי להזיז, רווח כדי להניח, Escape לביטול.',
+}
+function photoNo(media, id) { const i = media.indexOf(String(id)); return i >= 0 ? i + 1 : 0 }
+function SortPhoto({ u, i, n, onMove, onMain, onRemove }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: u })
+  return (
+    <li ref={setNodeRef} className={`mc-sp${i === 0 ? ' main' : ''}${isDragging ? ' drag' : ''}`} style={{ transform: DndCSS.Transform.toString(transform), transition }}>
+      <div className="mc-sp-img" {...attributes} {...listeners} aria-roledescription="תמונה שאפשר להזיז" aria-label={`תמונה ${i + 1} מתוך ${n}${i === 0 ? ', התמונה הראשית' : ''}. ${DND_SAY.draggable}`}>
+        <img src={thumb(u, 260)} alt="" loading="lazy" draggable={false}/>
+        <b className="mc-sp-no">{i + 1}</b>
+        {i === 0 && <span className="mc-sp-tag"><BIcon name="star" size={11}/>ראשית</span>}
+        <span className="mc-sp-grip" aria-hidden="true"><BIcon name="grid" size={13}/></span>
+      </div>
+      <div className="mc-sp-bar">
+        <button type="button" onClick={() => onMove(i, i - 1)} disabled={i === 0} aria-label={`הקדמת תמונה ${i + 1}`} title="מקום אחד קדימה"><BIcon name="chevronRight" size={14}/></button>
+        {i > 0
+          ? <button type="button" className="txt" onClick={() => onMain(i)} aria-label={`תמונה ${i + 1} תהיה הראשית`} title="לתמונה הראשית"><BIcon name="star" size={13}/>לראשית</button>
+          : <span className="mc-sp-first" aria-hidden="true"/>}
+        <button type="button" onClick={() => onMove(i, i + 1)} disabled={i === n - 1} aria-label={`הזזת תמונה ${i + 1} אחורה`} title="מקום אחד אחורה"><BIcon name="chevronLeft" size={14}/></button>
+        <button type="button" className="rm" onClick={() => onRemove(i)} aria-label={`הוצאת תמונה ${i + 1} מהפרסום`} title="להוציא מהפרסום"><BIcon name="x" size={13}/></button>
+      </div>
+    </li>
+  )
+}
+function PoolPhoto({ u, full, onAdd }) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `pool:${u}`, disabled: full })
+  return (
+    <li ref={setNodeRef} className={`mc-pp${isDragging ? ' drag' : ''}`}>
+      <button type="button" {...attributes} {...listeners} onClick={() => !full && onAdd(u)} disabled={full} aria-label={full ? 'הגעתם למספר התמונות המרבי' : 'הוספת התמונה לפרסום'} title={full ? 'הגעתם למקסימום' : 'הוספה לפרסום (או גררו למעלה)'}>
+        <img src={thumb(u, 200)} alt="" loading="lazy" draggable={false}/>
+        {!full && <span className="mc-pp-add"><BIcon name="plus" size={14}/></span>}
+      </button>
+    </li>
+  )
+}
+function SelectedZone({ children, empty }) {
+  const { setNodeRef, isOver } = useDroppable({ id: 'mc-sel-zone' })
+  return <ol ref={setNodeRef} className={`mc-sgrid${isOver ? ' over' : ''}${empty ? ' empty' : ''}`}>{children}</ol>
+}
+function MediaPicker({ images: all, media, onChange, max }) {
+  const images = useMemo(() => [...new Set(all || [])], [all])   // one photo once: the order list is keyed by its URL
+  const [live, setLive] = useState('')
+  const [dragId, setDragId] = useState(null)
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }),   // phones: hold a photo to drag it, a swipe still scrolls
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }))
   if (!images.length) return <div className="mc-note">אין לנכס תמונות. מוסיפים אותן באשף (שלב "מדיה").</div>
-  const toggle = u => onChange(media.includes(u) ? media.filter(x => x !== u) : media.length >= max ? [...media.slice(0, max - 1), u] : [...media, u])
-  const first = u => onChange([u, ...media.filter(x => x !== u)])
+  const chosen = media.filter(u => images.includes(u))
+  const pool = images.filter(u => !chosen.includes(u))
+  const full = chosen.length >= max
+  const set = (list, msg) => { onChange(list); if (msg) setLive(msg) }
+  const move = (from, to) => { if (to < 0 || to >= chosen.length || from === to) return; set(arrayMove(chosen, from, to), `תמונה הועברה למקום ${to + 1} מתוך ${chosen.length}`) }
+  const main = i => set([chosen[i], ...chosen.filter((_, k) => k !== i)], 'התמונה היא עכשיו הראשית')
+  const remove = i => set(chosen.filter((_, k) => k !== i), `התמונה הוצאה מהפרסום · נשארו ${chosen.length - 1}`)
+  const add = (u, at = chosen.length) => { if (full || chosen.includes(u)) return; const next = [...chosen]; next.splice(at, 0, u); set(next, `התמונה נוספה במקום ${at + 1}`) }
+  const onEnd = ({ active, over }) => {
+    setDragId(null)
+    if (!over) return
+    const a = String(active.id), o = String(over.id)
+    if (a.startsWith('pool:')) { const u = a.slice(5); const at = o === 'mc-sel-zone' ? chosen.length : chosen.indexOf(o); if (at >= 0 || o === 'mc-sel-zone') add(u, at < 0 ? chosen.length : at); return }
+    const from = chosen.indexOf(a), to = chosen.indexOf(o)
+    if (from >= 0 && to >= 0) move(from, to)
+  }
+  const announcements = {
+    onDragStart: ({ active }) => String(active.id).startsWith('pool:') ? 'הרמתם תמונה מהתמונות הנוספות' : `הרמתם את תמונה ${photoNo(chosen, active.id)}`,
+    onDragOver: ({ active, over }) => over ? (String(over.id) === 'mc-sel-zone' ? 'מעל התמונות לפרסום' : `מעל מקום ${photoNo(chosen, over.id)}`) : 'מחוץ לרשימה',
+    onDragEnd: ({ over }) => over ? 'התמונה הונחה' : 'ההזזה בוטלה',
+    onDragCancel: () => 'ההזזה בוטלה',
+  }
+  const dragUrl = dragId ? (String(dragId).startsWith('pool:') ? String(dragId).slice(5) : String(dragId)) : null
   return (
     <div className="mc-media">
-      <div className="mc-field-h"><span>תמונות לפלטפורמה הזו ({media.length} נבחרו · הראשונה = תמונה ראשית)</span>
-        <button className="mc-mini" onClick={() => onChange(images.slice(0, max))}>כל התמונות</button><button className="mc-mini" onClick={() => onChange([])}>ניקוי</button></div>
-      <div className="mc-strip">
-        {images.map(u => { const i = media.indexOf(u)
-          return (
-            <div key={u} className={`mc-ph${i >= 0 ? ' on' : ''}`}>
-              <button className="mc-ph-b" onClick={() => toggle(u)} aria-pressed={i >= 0} aria-label={i >= 0 ? `תמונה ${i + 1} נבחרה` : 'בחירת התמונה'}><img src={thumb(u, 220)} alt="" loading="lazy"/>{i >= 0 && <b>{i + 1}</b>}</button>
-              {i > 0 && <button className="mc-ph-main" onClick={() => first(u)}>לראשית</button>}
-            </div>
-          ) })}
-      </div>
+      <div className="mc-field-h"><span>תמונות לפלטפורמה הזו <span className="mc-count">{chosen.length} מתוך {Math.min(max, images.length)} · גררו לשינוי הסדר · הראשונה = תמונה ראשית</span></span>
+        {max > 1 && <button type="button" className="mc-mini" onClick={() => set(images.slice(0, max), 'כל התמונות נבחרו, בסדר של האתר')}>כל התמונות</button>}
+        <button type="button" className="mc-mini" onClick={() => set([], 'כל התמונות הוצאו')} disabled={!chosen.length}>ניקוי</button></div>
+      <DndContext sensors={sensors} collisionDetection={closestCenter} accessibility={{ announcements, screenReaderInstructions: DND_SAY }}
+        onDragStart={e => setDragId(e.active.id)} onDragCancel={() => setDragId(null)} onDragEnd={onEnd}>
+        <SortableContext items={chosen} strategy={rectSortingStrategy}>
+          <SelectedZone empty={!chosen.length}>
+            {chosen.length ? chosen.map((u, i) => <SortPhoto key={u} u={u} i={i} n={chosen.length} onMove={move} onMain={main} onRemove={remove}/>)
+              : <li className="mc-sgrid-empty">לא נבחרו תמונות. לחצו על תמונה למטה, או גררו אותה לכאן.</li>}
+          </SelectedZone>
+        </SortableContext>
+        {pool.length > 0 && <>
+          <div className="mc-pool-h">תמונות נוספות של הנכס ({pool.length}){full ? ` · הגעתם למקסימום (${max}) — הוציאו תמונה כדי להוסיף אחרת` : ' · לחיצה או גרירה למעלה מוסיפה'}</div>
+          <ul className="mc-pool">{pool.map(u => <PoolPhoto key={u} u={u} full={full} onAdd={add}/>)}</ul>
+        </>}
+        {createPortal(<DragOverlay dropAnimation={null}>{dragUrl ? <div className="mc-sp-ghost"><img src={thumb(dragUrl, 260)} alt=""/></div> : null}</DragOverlay>, document.body)}
+      </DndContext>
+      <div className="mc-sr" role="status" aria-live="polite">{live}</div>
     </div>
   )
 }
-
 function Preview({ pl, content, variant, text, media, p, link }) {
   const img = media[0]
   if (pl === 'whatsapp') return <div className="mc-wa"><div className="mc-wa-b">{img && <img src={thumb(img, 480)} alt=""/>}<div style={{ whiteSpace: 'pre-wrap' }} dir="auto">{text}</div><span className="mc-wa-t">12:00 ✓✓</span></div></div>
@@ -682,6 +763,7 @@ html[data-admin-theme=dark] .mc-ang-warn{color:#E2B864}
 .mc-btn.pri{background:var(--au-brand,#2F3A8F);border-color:var(--au-brand,#2F3A8F);color:#fff}
 .mc-btn.go{background:#2F8A5F;border-color:#2F8A5F;color:#fff}
 .mc-btn[disabled]{opacity:.5;cursor:default}
+.mc-mini:disabled{opacity:.4;cursor:default}
 .mc-link,.mc-mini{background:none;border:0;color:var(--au-brand-text,#2A3383);font:inherit;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:0;padding:2px 4px}
 .mc-link{text-decoration:underline;font-size:13.5px}
 .mc-table{border:1px solid var(--au-line,rgba(46,40,32,.1));border-radius:12px;overflow:hidden;margin-bottom:18px}
@@ -735,13 +817,42 @@ html[data-admin-theme=dark] .mc-ang-warn{color:#E2B864}
 .mc-gbtn{display:inline-block;margin-top:10px;color:#1a73e8;font-weight:600}
 .mc-serp{border-top:1px solid #eee;padding:10px 12px}.mc-serp .t{display:block;color:#1a0dab;font-size:16px}.mc-serp .d{display:block;color:#4d5156;font-size:13px}
 .mc-media{margin-top:16px}
-.mc-strip{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px}
-.mc-ph{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;align-items:center}
-.mc-ph-b{position:relative;width:118px;aspect-ratio:4/3;border-radius:9px;overflow:hidden;border:2px solid transparent;padding:0;background:rgba(var(--ov),.06);cursor:pointer;min-height:0}
-.mc-ph-b img{width:100%;height:100%;object-fit:cover;opacity:.55}
-.mc-ph.on .mc-ph-b{border-color:var(--au-brand,#2F3A8F)}.mc-ph.on .mc-ph-b img{opacity:1}
-.mc-ph-b b{position:absolute;top:5px;inset-inline-start:5px;min-width:22px;height:22px;border-radius:50%;background:var(--au-brand,#2F3A8F);color:#fff;font-size:12px;display:grid;place-items:center}
-.mc-ph-main{font:inherit;font-size:11.5px;border:0;background:none;color:var(--au-brand-text);cursor:pointer;min-height:0;padding:0}
+.mc-sgrid{list-style:none;margin:0;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;border:1px dashed transparent;border-radius:14px;background:rgba(var(--ov),.03);transition:border-color .15s,background .15s}
+.mc-sgrid.over{border-color:var(--au-brand,#2F3A8F);background:rgba(var(--brand-rgb),.06)}
+.mc-sgrid.empty{border-color:var(--au-line);grid-template-columns:1fr}
+.mc-sgrid-empty{padding:22px 12px;text-align:center;color:var(--au-text3);font-size:13px}
+.mc-sp{display:flex;flex-direction:column;gap:4px;min-width:0;border-radius:12px;background:var(--au-pop,#fff);border:1px solid var(--au-line);padding:4px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.mc-sp.main{border-color:var(--au-brand,#2F3A8F);box-shadow:0 0 0 1px var(--au-brand,#2F3A8F)}
+.mc-sp.drag{opacity:.35}
+.mc-sp-img{position:relative;aspect-ratio:4/3;border-radius:9px;overflow:hidden;cursor:grab;touch-action:manipulation;background:rgba(var(--ov),.06);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mc-sp-img:active{cursor:grabbing}
+.mc-sp-img:focus-visible{outline:2px solid var(--au-brand,#2F3A8F);outline-offset:2px}
+.mc-sp-img img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.mc-sp-no{position:absolute;top:6px;inset-inline-start:6px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--au-brand,#2F3A8F);color:#fff;font-size:12.5px;display:grid;place-items:center}
+.mc-sp-tag{position:absolute;bottom:6px;inset-inline-start:6px;display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:9px;background:rgba(12,13,20,.72);color:#fff;font-size:11px;font-weight:600}
+.mc-sp-grip{position:absolute;top:6px;inset-inline-end:6px;width:24px;height:24px;border-radius:7px;background:rgba(12,13,20,.55);color:#fff;display:grid;place-items:center;opacity:.85}
+.mc-sp-bar{display:flex;align-items:center;gap:2px}
+.mc-sp-bar button{min-height:0;height:30px;min-width:30px;padding:0 6px;border:0;border-radius:8px;background:none;color:var(--au-text2);display:inline-flex;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:11.5px;cursor:pointer}
+.mc-sp-bar button:hover:not(:disabled){background:rgba(var(--ov),.07);color:var(--au-text)}
+.mc-sp-bar button:disabled{opacity:.3;cursor:default}
+.mc-sp-bar button:focus-visible{outline:2px solid var(--au-brand,#2F3A8F);outline-offset:1px}
+.mc-sp-bar .txt{flex:1;color:var(--au-brand-text,#2A3383)}
+.mc-sp-bar .rm:hover:not(:disabled){color:var(--au-red,#B4453F)}
+.mc-sp-first{flex:1}
+.mc-sp-ghost{width:150px;aspect-ratio:4/3;border-radius:10px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.28);transform:rotate(-2deg);cursor:grabbing}
+.mc-sp-ghost img{width:100%;height:100%;object-fit:cover}
+.mc-pool-h{margin:12px 0 6px;font-size:12.5px;color:var(--au-text3)}
+.mc-pool{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.mc-pp button{position:relative;display:block;width:100%;aspect-ratio:4/3;border-radius:9px;overflow:hidden;border:1px solid var(--au-line);padding:0;background:rgba(var(--ov),.06);cursor:pointer;min-height:0;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mc-pp button:disabled{cursor:not-allowed}
+.mc-pp button:disabled img{opacity:.35}
+.mc-pp button:focus-visible{outline:2px solid var(--au-brand,#2F3A8F);outline-offset:2px}
+.mc-pp img{width:100%;height:100%;object-fit:cover;opacity:.7;pointer-events:none;display:block}
+.mc-pp button:hover:not(:disabled) img{opacity:1}
+.mc-pp.drag{opacity:.35}
+.mc-pp-add{position:absolute;bottom:6px;inset-inline-end:6px;width:24px;height:24px;border-radius:50%;background:var(--au-brand,#2F3A8F);color:#fff;display:grid;place-items:center}
+.mc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:640px){.mc-sgrid{grid-template-columns:repeat(2,minmax(0,1fr));padding:6px;gap:8px}.mc-sp-bar button{height:36px;min-width:36px}.mc-pool{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .mc-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--au-line)}
 .mc-menu{position:absolute;top:calc(100% + 4px);inset-inline-end:0;z-index:5;min-width:230px;background:var(--au-pop,#fff);border:1px solid var(--au-line2);border-radius:10px;box-shadow:var(--au-shadow3);padding:4px}
 .mc-menu button{display:block;width:100%;text-align:start;border:0;background:none;font:inherit;font-size:13px;padding:8px 10px;border-radius:7px;cursor:pointer;color:var(--au-text)}.mc-menu button:hover{background:rgba(var(--ov),.06)}

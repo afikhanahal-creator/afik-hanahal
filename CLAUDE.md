@@ -2049,6 +2049,14 @@ with "כתיבה מחדש בלי / עם מחיר", and its publish button stays 
 (`storeRealPrice()`; it comes back as `_realPrice`, never in the public list), "with" puts it back; verified on the record, and the page
 itself as a soft check (the static `/p/<id>` copy follows at the next site build). QA: the scratchpad's `price/qa.cjs` (desktop light /
 dark + iPhone 13).
+**The photos of each platform, drag and drop (2026-12-08 — the office: "edit and arrange the photos, accessible, drag and drop"):**
+`MediaPicker` in `src/MarketingCenter.jsx` (@dnd-kit, like the leads board): the chosen photos are a numbered grid in the order they go
+out — drag with the mouse, hold on a phone (`TouchSensor` 220 ms, a swipe still scrolls), Space + arrows + Space on the keyboard (Hebrew
+screen-reader instructions and announcements), or each tile's ‹ › / "לראשית" / ✕ buttons; the first is marked "ראשית". The property's
+other photos sit under it ("תמונות נוספות של הנכס"): a click or a drag into the grid adds one (at the place it was dropped), up to the
+platform's max (Google / WhatsApp 1, else 20). Every change saves at once (`mkt-save { media }`) and the preview follows; a status line
+(`aria-live`) says what happened. QA: the scratchpad's `mkt/qa-dnd.cjs` (desktop light / dark + iPhone 13: buttons, mouse drag, keyboard,
+long-press touch drag, add from the pool, remove, nothing off screen).
 **Automatic drafts:** a new property published from the wizard calls `mkt-autogen` (all platforms within ~48 s), and `auto-tick`
 writes one missing platform a run for published properties added in the last 30 days (`autoGenerate()`). Nothing is ever published by
 itself.
