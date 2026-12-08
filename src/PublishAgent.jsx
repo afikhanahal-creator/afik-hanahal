@@ -23,7 +23,7 @@ export function PriceChoice({ info, value, onChange, busy = false, compact = fal
   )
 }
 
-const ACT_HE = { approve: 'אישור ופרסום', 'approve-warnings': 'המספרים נכונים, להמשיך', retry: 'ניסיון חוזר', skip: 'דילוג', 'manual-done': 'סימון שפורסם' }
+const ACT_HE = { approve: 'אישור ופרסום', 'approve-warnings': 'המספרים נכונים, להמשיך', 'approve-deal': 'הטקסט נכון, להמשיך', retry: 'ניסיון חוזר', skip: 'דילוג', 'manual-done': 'סימון שפורסם' }
 const LIVE = new Set(['running'])
 
 export default function PublishAgent({ propertyId, preselect, kit, say, onChanged, onOpenTab }) {
@@ -88,7 +88,7 @@ export default function PublishAgent({ propertyId, preselect, kit, say, onChange
     try {
       const r = await api('agent-action', { method: 'POST', body: JSON.stringify({ job: job.id, platform, op, ...extra }) })
       setJob(r.job)
-      if (['approve', 'approve-warnings', 'retry', 'resume'].includes(op)) drive(job.id)
+      if (['approve', 'approve-warnings', 'approve-deal', 'retry', 'resume'].includes(op)) drive(job.id)
     } catch (e) { say(e.message) }
     finally { setBusy('') }
   }

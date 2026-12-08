@@ -1311,6 +1311,9 @@ async function handleMarketing(req, res, action) {
         const st = await Mkt.state(sb(), id).catch(() => null)
         if (st?.price && !st.price.chosen) return res.status(409).json({ ok: false, error: 'בחרו קודם אם המודעה תתפרסם עם מחיר או בלי מחיר', code: 'price-choice' })
         if (st?.price?.mode === 'hide' && MktRules.priceLeak(text.replace(/https?:\/\/\S+/g, ''), st.property).length) return res.status(409).json({ ok: false, error: 'בחרתם לפרסם בלי מחיר, אבל המחיר כתוב בטקסט', code: 'price-leak' })
+        // sale or rent is said up front, and the other one never (2026-12-08)
+        const dl = st?.property ? MktRules.dealText(text.replace(/https?:\/\/\S+/g, ''), st.property, { anywhere: platform === 'whatsapp' }) : null
+        if (dl && (!dl.ok || dl.wrong.length)) return res.status(409).json({ ok: false, error: dl.wrong.length ? `בטקסט כתוב "${dl.wrong.join('", "')}", אבל הנכס ${dl.he}` : `כתבו בפתיחה שהנכס ${dl.he}`, code: 'deal' })
       }
       const acc = await marketingAccounts()
       const fail = async (error) => { await Mkt.record(sb(), id, platform, { action: 'publish', status: 'failed', text, media, error }); return res.status(502).json({ ok: false, error }) }

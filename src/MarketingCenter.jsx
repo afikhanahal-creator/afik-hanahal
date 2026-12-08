@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom'
 import { FaFacebook, FaInstagram, FaWhatsapp, FaGoogle } from 'react-icons/fa'
 import { adminToken } from './adminAuth.js'
 import { BIcon } from './brandIcons.jsx'
-import { PLATFORMS, STATUS, OFFICE, fullText, yad2Fields, marketplaceFields, overview as countOverview, suggestPhotos, FB_STYLE_HE, WA_KIND_HE, STYLE_OPTIONS, AUDIENCE_OPTIONS, ANGLES, angleOf, angleText, angleToContent, asAdvertised, priceInfo } from '../lib/marketing.js'
+import { PLATFORMS, STATUS, OFFICE, fullText, yad2Fields, marketplaceFields, overview as countOverview, suggestPhotos, FB_STYLE_HE, WA_KIND_HE, STYLE_OPTIONS, AUDIENCE_OPTIONS, ANGLES, angleOf, angleText, angleToContent, asAdvertised, priceInfo, dealCheck, dealText, addDeal } from '../lib/marketing.js'
 import { downloadZip, safeName } from './lib/mediaDownload.js'
 import { fileKey } from '../lib/asset-sync.js'
 import PublishAgent, { PA_CSS, PriceChoice } from './PublishAgent.jsx'
@@ -89,6 +89,13 @@ export default function MarketingCenter({ propertyId, onClose, onApplySite, onPu
   const price = sheet.rows.find(r => r.key === 'price')?.value || ''
   const pinfo = st.price || priceInfo(st.settings || {}, p)
   const conflicts = priceConflicts(st, pinfo)
+  const dealIssues = PLATFORMS.filter(x => st.docs?.[x.id]?.content && dealCheck(x.id, st.docs[x.id].content, p).missing.length > 0).map(x => x.id)
+  const fixDealAll = async () => {
+    for (const id of dealIssues) {
+      try { const r = await api('mkt-save', { method: 'POST', body: JSON.stringify({ id: p.id, platform: id, patch: { content: addDeal(id, st.docs[id].content, p) } }) }); setDoc(id, r.doc) } catch {}
+    }
+    say(`נוסף "${dealCheck('site', {}, p).he}" לפתיחה ב-${dealIssues.length} פלטפורמות`)
+  }
   const showBar = tab === 'overview' || PLATFORMS.some(pl => pl.id === tab)
   return (
     <Shell onClose={onClose} head={
@@ -111,6 +118,12 @@ export default function MarketingCenter({ propertyId, onClose, onApplySite, onPu
         {showBar && (
           <div className="mc-pricebar">
             <PriceChoice info={pinfo} value={pinfo.chosen} onChange={setPrice} busy={priceBusy} compact/>
+            {tab === 'overview' && dealIssues.length > 0 && (
+              <div className="mc-note bad mc-deal" style={{ margin: '8px 0 0' }}>
+                <BIcon name="alert" size={15}/>
+                <div>לא כתוב בפתיחה שהנכס {dealCheck('site', {}, p).he} ב: {dealIssues.map(id => PLATFORMS.find(x => x.id === id)?.he).join(', ')}. <button className="mc-btn sm" onClick={fixDealAll}>הוספה בכולן</button></div>
+              </div>
+            )}
             {tab === 'overview' && conflicts.length > 0 && (
               <div className="mc-note bad" style={{ margin: '8px 0 0' }}>
                 {pinfo.mode === 'hide' ? 'המחיר עדיין כתוב בטקסט של' : 'כתוב "מחיר בפנייה" בטקסט של'} {conflicts.map(id => PLATFORMS.find(x => x.id === id)?.he).join(', ')}.
@@ -240,6 +253,12 @@ function Platform({ pl, st, acc, busy, say, pinfo, conflict, onPickPrice, onAgen
   useEffect(() => { setContent(doc.content || null) }, [doc.content])
   const link = sheet.published ? sheet.link : ''
   const text = content ? fullText(pl.id, content, { variant, link }) : ''
+  const deal = content ? dealCheck(pl.id, content, p) : null
+  const fixDeal = async () => {
+    const next = addDeal(pl.id, content, p)
+    setContent(next); clearTimeout(timer.current)
+    try { const r = await api('mkt-save', { method: 'POST', body: JSON.stringify({ id: p.id, platform: pl.id, patch: { content: next } }) }); onDoc(r.doc); say(`נוסף "${deal.he}" לפתיחה`) } catch (e) { say(`השמירה נכשלה: ${e.message}`) }
+  }
 
   const edit = (path, value) => {
     const next = setPath(content, path, value)
@@ -306,6 +325,15 @@ function Platform({ pl, st, acc, busy, say, pinfo, conflict, onPickPrice, onAgen
           {conflict && (
             <div className="mc-note bad">
               <b>{pinfo.mode === 'hide' ? `בחרתם לפרסם בלי מחיר, אבל המחיר כתוב בטקסט${checks.price?.length ? ` (${checks.price.join(', ')})` : ''}.` : 'בחרתם לפרסם עם מחיר, אבל בטקסט כתוב "מחיר בפנייה".'}</b> אפשר לתקן ביד, או{st.ai ? <> <button className="mc-btn sm" onClick={() => onGenerate(false)} disabled={!!busy}>{busy === 'gen' ? 'כותבים…' : `לכתוב מחדש ${pinfo.mode === 'hide' ? 'בלי' : 'עם'} מחיר`}</button></> : ' לכתוב מחדש'}. עד אז אי אפשר לפרסם מכאן.
+            </div>
+          )}
+          {deal && !deal.ok && (
+            <div className="mc-note bad mc-deal" role="alert">
+              <BIcon name="alert" size={15}/>
+              <div>
+                {deal.missing.length > 0 && <div><b>לא כתוב בפתיחה שהנכס {deal.he}</b> ({deal.missing.join(', ')}). כך לא יגיעו שאלות לא ברורות. <button className="mc-btn sm" onClick={fixDeal}>הוספת "{deal.he}" לפתיחה</button></div>}
+                {deal.wrong.length > 0 && <div><b>בטקסט כתוב "{deal.wrong.join('", "')}", אבל הנכס {deal.he}.</b> תקנו ביד{st.ai ? <>, או <button className="mc-btn sm" onClick={() => onGenerate(false)} disabled={!!busy}>{busy === 'gen' ? 'כותבים…' : 'כתיבה מחדש'}</button></> : ''}.</div>}
+              </div>
             </div>
           )}
           {(checks.numbers?.length > 0 || checks.cliches?.length > 0) && (
@@ -407,6 +435,7 @@ function Angles({ pl, p, doc, ai, link, say, onDoc, onUse }) {
                   {a.audience && <span className="mc-ang-tag aud">{a.audience}</span>}
                 </div>
                 {a.why && <div className="mc-ang-why"><BIcon name="idea" size={13}/><span><b>הערת עורך:</b> {a.why}</span></div>}
+                {a.checks?.deal && !a.checks.deal.ok && <div className="mc-ang-warn">{a.checks.deal.wrong?.length ? `כתוב "${a.checks.deal.wrong.join('", "')}", אבל הנכס ${a.checks.deal.he}.` : `לא כתוב בפתיחה שהנכס ${a.checks.deal.he}.`}</div>}
                 {(a.checks?.numbers?.length > 0 || a.checks?.cliches?.length > 0) && <div className="mc-ang-warn">{a.checks.numbers?.length > 0 && <>מספרים שלא בפרטי הנכס: {a.checks.numbers.join(', ')}. </>}{a.checks.cliches?.length > 0 && <>לשקול להחליף: {a.checks.cliches.join(', ')}</>}</div>}
                 {ed ? (
                   <div className="mc-ang-ed">
@@ -628,6 +657,8 @@ function PublishDialog({ pl, p, text, media, acc, pinfo, conflict, onPickPrice, 
     } finally { setBusy(false) }
   }
   const page = acc?.meta?.pages?.find(x => !x.error)
+  const dl = dealText(String(body || '').replace(/https?:\/\/\S+/g, ''), p, { anywhere: wa })
+  const dealBad = !dl.ok || dl.wrong.length > 0
   return (
     <div className="mc-dlg2-bg" onMouseDown={e => { if (e.target === e.currentTarget && !busy) onClose() }}>
       <div className="mc-dlg2" role="dialog" aria-modal="true" aria-label={`פרסום ב${pl.he}`}>
@@ -635,6 +666,7 @@ function PublishDialog({ pl, p, text, media, acc, pinfo, conflict, onPickPrice, 
         <div className="mc-sub">{wa ? 'קודם הודעת בדיקה לקו של המשרד, ואז למספר. הפצה רחבה = לשונית "שליחות מרובות" באוטומציות.' : pl.id === 'fb_page' ? `יפורסם עכשיו בעמוד ${page?.name || ''}, עם ${media.length} תמונות.` : `יפורסם עכשיו ב-@${acc?.meta?.instagram?.[0]?.username || ''}, ${media.length > 1 ? `קרוסלה של ${Math.min(media.length, 10)} תמונות` : 'תמונה אחת'}.`}</div>
         <div style={{ margin: '10px 0' }}><PriceChoice info={pinfo} value={pinfo?.chosen} onChange={onPickPrice} compact/></div>
         {conflict && <div className="mc-note bad">{pinfo?.mode === 'hide' ? 'המחיר כתוב בטקסט, ובחרתם בלי מחיר' : 'בטקסט כתוב "מחיר בפנייה", ובחרתם עם מחיר'} — סגרו את החלון ותקנו את הטקסט קודם.</div>}
+        {dealBad && <div className="mc-note bad">{dl.wrong.length ? `בטקסט כתוב "${dl.wrong.join('", "')}", אבל הנכס ${dl.he}.` : `כתבו בפתיחה שהנכס ${dl.he}, כדי שלא יגיעו שאלות לא ברורות.`}</div>}
         <textarea className="mc-ta" rows={10} value={body} onChange={e => setBody(e.target.value)} dir="auto"/>
         {wa && <input className="mc-in" placeholder="מספר טלפון (05X…)" value={to} onChange={e => setTo(e.target.value)} inputMode="tel" dir="ltr"/>}
         {res && <div className={`mc-note ${res.ok ? 'ok' : 'bad'}`}>{res.msg}{res.url && <> · <a href={res.url} target="_blank" rel="noopener noreferrer">לפרסום החי</a></>}</div>}
@@ -642,8 +674,8 @@ function PublishDialog({ pl, p, text, media, acc, pinfo, conflict, onPickPrice, 
           <button className="mc-btn" onClick={onClose} disabled={busy}>{res?.ok ? 'סגירה' : 'ביטול'}</button>
           {wa ? <>
             <button className="mc-btn" onClick={() => send({ test: true })} disabled={busy}>{busy ? 'שולח…' : 'הודעת בדיקה למשרד'}</button>
-            <button className="mc-btn go" onClick={() => send({ to })} disabled={busy || !pinfo?.chosen || conflict || to.replace(/\D/g, '').length < 9}>שליחה למספר</button>
-          </> : !res?.ok && <button className="mc-btn go" onClick={() => send()} disabled={busy || !pinfo?.chosen || conflict} title={!pinfo?.chosen ? 'בחרו קודם עם מחיר או בלי מחיר' : ''}>{busy ? 'מפרסם…' : 'כן, לפרסם עכשיו'}</button>}
+            <button className="mc-btn go" onClick={() => send({ to })} disabled={busy || !pinfo?.chosen || conflict || dealBad || to.replace(/\D/g, '').length < 9}>שליחה למספר</button>
+          </> : !res?.ok && <button className="mc-btn go" onClick={() => send()} disabled={busy || !pinfo?.chosen || conflict || dealBad} title={!pinfo?.chosen ? 'בחרו קודם עם מחיר או בלי מחיר' : ''}>{busy ? 'מפרסם…' : 'כן, לפרסם עכשיו'}</button>}
         </div>
       </div>
     </div>
@@ -817,6 +849,7 @@ html[data-admin-theme=dark] .mc-ang-warn{color:#E2B864}
 .mc-gbtn{display:inline-block;margin-top:10px;color:#1a73e8;font-weight:600}
 .mc-serp{border-top:1px solid #eee;padding:10px 12px}.mc-serp .t{display:block;color:#1a0dab;font-size:16px}.mc-serp .d{display:block;color:#4d5156;font-size:13px}
 .mc-media{margin-top:16px}
+.mc-deal{display:flex;gap:8px;align-items:flex-start}.mc-deal>svg{flex:none;margin-top:2px}.mc-deal .mc-btn{margin-inline-start:4px}
 .mc-sgrid{list-style:none;margin:0;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;border:1px dashed transparent;border-radius:14px;background:rgba(var(--ov),.03);transition:border-color .15s,background .15s}
 .mc-sgrid.over{border-color:var(--au-brand,#2F3A8F);background:rgba(var(--brand-rgb),.06)}
 .mc-sgrid.empty{border-color:var(--au-line);grid-template-columns:1fr}
