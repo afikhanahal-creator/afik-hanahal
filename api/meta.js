@@ -56,6 +56,7 @@ import * as Catalog from '../lib/wa-catalog-server.js'
 import { samePost } from '../lib/publish-agent.js'
 import { createStore as createPropStore } from '../lib/property-store.js'
 import { propertiesChanged } from '../lib/site-rebuild.js'
+import * as AiUsage from '../lib/ai-usage.js'
 import { balconyIncludedPatch, intakeAreaOverrides, mentionsArea, textsOf } from '../lib/area-fix.js'
 import { platformOf } from '../lib/marketing.js'
 import * as MktRules from '../lib/marketing.js'
@@ -2198,6 +2199,8 @@ async function handleAutomations(req, res, action) {
       const by = {}; for (const x of v?.rows || []) by[x.status] = (by[x.status] || 0) + 1
       return res.status(200).json({ ok: r.ok !== false, wacat: { totals: r.totals, work: (r.work || []).map(w => w.op), ran: (r.ran || []).map(x => ({ op: x.op, ok: x.ok, error: x.error || '' })), left: r.left, skipped: r.skipped, error: r.error, catalog: v?.catalog, status: by, mode: v?.settings?.mode, offers: (v?.rows || []).filter(x => ['offer', 'pending', 'linked', 'in'].includes(x.status)).map(x => `${x.status}: ${x.title}${x.linkedTo ? ` ← ${x.linkedTo}` : ''}`) } })
     }
+    // ?aiusage=<days> — what the Claude API cost per day and per feature (dollars, calls, tokens — no content)
+    if (/^\d{1,2}$/.test(String(req.query?.aiusage || ''))) return res.status(200).json({ ok: true, aiusage: await AiUsage.usageReport(Number(req.query.aiusage) || 7) })
     // ?officemedia=1 — photos / files that reached the office's own line (they land in the phone's gallery): counts per day, ours vs the phone's
     if (req.query?.officemedia === '1' && SUPABASE_URL && SUPABASE_KEY) {
       const since = new Date(Date.now() - 30 * 864e5).toISOString()
@@ -3618,6 +3621,18 @@ export default async function handler(req, res) {
   if (path === 'assets' || path.startsWith('assets-')) return handleAssets(req, res, path)
   if (path.startsWith('mkt-') || path.startsWith('agent-')) return handleMarketing(req, res, path)
   if (path === 'wa-catalog' || path === 'wa-catalog-kick') return handleCatalog(req, res, path)
+  // What the Claude API cost per day and per feature, and the daily caps (lib/ai-usage.js) — GET the report, POST { autoUsd, totalUsd }
+  if (path === 'ai-usage') {
+    if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
+    res.setHeader('Cache-Control', 'no-store')
+    if (req.method === 'POST') {
+      const b = AiUsage.cleanBudget(req.body || {})
+      const { error } = await sb().from('app_settings').upsert({ key: 'ai_budget', value: b, updated_at: new Date().toISOString() })
+      if (error) return res.status(502).json({ error: error.message })
+      return res.status(200).json({ ok: true, budget: b })
+    }
+    return res.status(200).json(await AiUsage.usageReport(Math.min(60, Number(req.query?.days) || 14)))
+  }
   if (path.startsWith('wa-intel')) return handleWaIntel(req, res, path)
   if (path.startsWith('seo-')) return handleSeo(req, res, path, { client: sb(), isAdmin: checkAuth, keyOk: Auto.tickKeyValid })
   if (path === 'supermetrics')   return handleSupermetrics(req, res)

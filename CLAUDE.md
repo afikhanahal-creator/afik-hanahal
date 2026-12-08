@@ -2103,6 +2103,31 @@ send to the office line are saved by the phone itself — that is WhatsApp's own
 Photos" off; Android: Settings → Chats → "Media visibility" off). Live check (counts only): the Lead tick workflow's `wacat` = `media`
 (`auto-tick?officemedia=1`: the photos / files in the office line's chat in the last 30 days, per day, ours vs the phone's).
 
+### What the Claude API costs us — a meter and a daily cap (2026-12-08 — the office: "make sure you aren't eating our API credits")
+
+The Console said $2.40 left. **Every Claude call is metered** (`lib/ai-usage.js`, tested in `lib/ai-usage.test.mjs`): `claudeJson()` takes
+`feature` (what it is for) and `auto` (it runs by itself, no person clicked), records the answer's `usage` priced per model (`PRICES`:
+Opus 5.5 $4 / $20, Opus 5 $5 / $25, Sonnet 5.5 $2 / $10, Haiku 5.5 $0.10 / $0.50 per million tokens; thinking counts as output; a web
+search $0.01) into `app_settings.ai_usage:<Israel date>` (`{ usd, auto, calls, features: { [feature]: { calls, in, out, searches, usd } } }`);
+the lead research and the SEO AI check (the SDK directly, with web search) record theirs with `sumUsage()`. **Caps** (`app_settings.ai_budget`
+`{ autoUsd, totalUsd }`, default $1 / $4 a day — `cleanBudget()`): once today's automatic spend reaches `autoUsd` every automatic call answers
+`code: 'budget'` until tomorrow (WhatsApp lead reading, the callback-time reading, name proofing, automatic marketing drafts, the weekly SEO
+check), and at `totalUsd` every call does (a person's click too); a failed read of the row never blocks. Features: `wa-intel` · `callback-time`
+· `name-proof` · `marketing-auto` (auto) and `chat-summary` · `lead-analyze` · `lead-research` · `marketing` · `marketing-angles` ·
+`doc-extract` · `asset-classify` (a person's click). API: `GET /api/meta/ai-usage?days=14` (admin) · `POST { autoUsd, totalUsd }` (main
+admin / office manager). Live check without a browser: the Lead tick workflow's `aiusage` input = days → `auto-tick?aiusage=` (dollars and
+counts only). **Where it went, and what changed the same day:** WhatsApp Lead Intelligence read the whole conversation with Opus on
+**every** incoming message — now `analysisDue()` (`lib/wa-intel.js`, tested): a first message at once, then at most every 20 minutes
+(`READ_COOLDOWN_MS`; messages meanwhile wait, `pending`, and are read together), at most 6 reads a number a day (`READS_PER_DAY`), never
+for a number the office set aside, never for a message with nothing to read (`trivialMessage()`: "תודה", "👍", "אוקי"; a voice note / file is
+always read); "ניתוח מחדש" from the screen always runs. The automatic marketing drafts rest 6 hours after a failure (`mkt_auto_pause`) —
+a failing platform was tried again on every tick. "העשרה" on the leads board (a web-search research + a briefing per lead, ≈ $0.10–0.30
+each) used to start every lead without an analysis at once; it now asks, with the cost, and does the newest 10. The lead analysis and
+research moved from `claude-opus-5` to `claude-opus-5-5` (the current Opus, cheaper). **The old Meta Cloud API bot** (`api/whatsapp.js`)
+answered every customer with Claude by itself and an unauthenticated POST made it call the API: it is off unless `WA_BOT_ENABLED=true`,
+and its Meta token was removed from the code (it stays in the public repository's history — revoke it in Meta if it still works). Never
+add a Claude call without `feature`, and mark anything that runs without a person's click `auto: true`.
+
 ### Media & cloud backup (admin "מדיה וגיבוי בענן", `/admin-panel/assets`) — 2026-12-06
 
 The office: "every property's photos, videos and documents saved automatically in our Google Drive, and a way to download them all to

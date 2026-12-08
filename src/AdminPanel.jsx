@@ -2857,8 +2857,15 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
   }
 
   // Analyze every lead that has no up-to-date analysis — two at a time, so the AI isn't flooded
+  // Each analysis = a web-search research + a Claude briefing (≈ $0.10–0.30). "העשרה" used to start it for EVERY lead without an
+  // analysis at once (hundreds); now it asks first and does the newest 10 at most per click.
   const enrichAllLeads = async () => {
-    const queue = leads.filter(l => l.enrichment?.version !== 2 && l.enrichment?.status !== 'enriching')
+    const all = leads.filter(l => l.enrichment?.version !== 2 && l.enrichment?.status !== 'enriching')
+      .sort((a, b) => (Date.parse(b.created_at || b.createdAt || 0) || 0) - (Date.parse(a.created_at || a.createdAt || 0) || 0))
+    if (!all.length) return
+    const n = Math.min(10, all.length)
+    if (!window.confirm(`ניתוח חכם ל-${n} הלידים החדשים ביותר שעוד לא נותחו${all.length > n ? ` (מתוך ${all.length})` : ''}?\nכל ניתוח עולה בערך 0.10–0.30$ בקרדיטים של Claude.`)) return
+    const queue = all.slice(0, n)
     const worker = async () => { while (queue.length) await enrichLead(queue.shift()) }
     await Promise.all([worker(), worker()])
   }
