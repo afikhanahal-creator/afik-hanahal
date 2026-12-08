@@ -2200,6 +2200,12 @@ async function handleAutomations(req, res, action) {
       return res.status(200).json({ ok: r.ok !== false, wacat: { totals: r.totals, work: (r.work || []).map(w => w.op), ran: (r.ran || []).map(x => ({ op: x.op, ok: x.ok, error: x.error || '' })), left: r.left, skipped: r.skipped, error: r.error, catalog: v?.catalog, status: by, mode: v?.settings?.mode, offers: (v?.rows || []).filter(x => ['offer', 'pending', 'linked', 'in'].includes(x.status)).map(x => `${x.status}: ${x.title}${x.linkedTo ? ` ← ${x.linkedTo}` : ''}`) } })
     }
     // ?aiusage=<days> — what the Claude API cost per day and per feature (dollars, calls, tokens — no content)
+    // ?aiusage=haiku — one tiny structured call on Haiku 5.5 the way the automatic reads send it (works? which code if not?)
+    if (req.query?.aiusage === 'haiku') {
+      const t0 = Date.now()
+      const r = await claudeJson({ system: 'Return the Hebrew first name you are given, in standard Hebrew spelling.', user: 'Name: Ronen', schema: { type: 'object', properties: { first_he: { type: 'string' } }, required: ['first_he'], additionalProperties: false }, model: 'claude-haiku-5-5', effort: 'low', maxTokens: 800, timeout: 20000, feature: 'probe', auto: true })
+      return res.status(200).json({ ok: !r.error, aiusage: { ok: !r.error, model: r.model || null, answer: r.data || null, code: r.code || null, error: r.error ? String(r.error).slice(0, 200) : null, ms: Date.now() - t0 } })
+    }
     if (/^\d{1,2}$/.test(String(req.query?.aiusage || ''))) return res.status(200).json({ ok: true, aiusage: await AiUsage.usageReport(Number(req.query.aiusage) || 7) })
     // ?officemedia=1 — photos / files that reached the office's own line (they land in the phone's gallery): counts per day, ours vs the phone's
     if (req.query?.officemedia === '1' && SUPABASE_URL && SUPABASE_KEY) {
