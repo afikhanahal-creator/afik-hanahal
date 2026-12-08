@@ -2049,6 +2049,17 @@ with "כתיבה מחדש בלי / עם מחיר", and its publish button stays 
 (`storeRealPrice()`; it comes back as `_realPrice`, never in the public list), "with" puts it back; verified on the record, and the page
 itself as a soft check (the static `/p/<id>` copy follows at the next site build). QA: the scratchpad's `price/qa.cjs` (desktop light /
 dark + iPhone 13).
+**Sale or rent, said up front (2026-12-08 — the office: "the content must make clear whether it's for sale or for rent, so we don't get
+unclear questions later"):** `lib/marketing.js` (tested): `dealOf(p)` (rentals category / "השכרה" → rent), `dealText(text, p)` (the first two
+lines say "למכירה" / "להשכרה" — or מכירה / שכירות —, and the other deal's word, "להשכרה" / "למכירה" incl. hashtags, appears nowhere),
+`dealCheck(platform, content, p)` per part (Marketplace's ad, each Facebook version, Instagram's post / reel / stories, the site page,
+WhatsApp's new / seeker / clients messages, GBP; Yad2 has its own deal field) → `{ missing, wrong }`, carried in `checkContent().deal`,
+and `addDeal()` — the instant fix with no AI ("למכירה: " before the hook / title; WhatsApp after the greeting). The writer is told in
+`SYSTEM` and in every prompt to write the deal in the first line and never the other one. The screen: a red note in the platform tab
+("לא כתוב בפתיחה שהנכס למכירה" + "הוספת 'למכירה' לפתיחה", or the wrong word + "כתיבה מחדש"), a note on the overview with "הוספה בכולן",
+the angle cards, and the publish window blocks the button; `mkt-publish` answers 409 `deal`. The agent adds the word when it is missing,
+writes a text with the wrong word again once, then stops with "הטקסט נכון, להמשיך" (`approve-deal`, for a real "אפשרות להשכרה של
+היחידה"). QA: the scratchpad's `mkt/qa-deal.cjs`.
 **The photos of each platform, drag and drop (2026-12-08 — the office: "edit and arrange the photos, accessible, drag and drop"):**
 `MediaPicker` in `src/MarketingCenter.jsx` (@dnd-kit, like the leads board): the chosen photos are a numbered grid in the order they go
 out — drag with the mouse, hold on a phone (`TouchSensor` 220 ms, a swipe still scrolls), Space + arrows + Space on the keyboard (Hebrew
