@@ -1014,7 +1014,10 @@ approval queue, bulk jobs (per recipient), `sendItems`, the chats' templates win
 quick editor — which reads the stored template, never the lead's picked one): "התמונה הראשית נשלחת ל" (every lead / only one project's
 leads), "תמונה אחרת לכל פרויקט" (a row per project: the name with the office's projects to pick from, its picture, ✕) and "+ תמונה
 לפרויקט". Live: the Lead tick workflow's `tplimg` input (`check[|<id>]` · `set|<id>|<project>|<url>` · `owner|<id>|<project>` ·
-`unset|<id>|<project>`). Set the same day: `int_direction` ("מתעניין – יש כיוון או לא?") — Henrietta Szold's leads get
+`unset|<id>|<project>`; `prop|<text>` = a property's published facts, to write its templates from) and `tpladd` (base64 of `{ templates: [{ id,
+cat, project, he_title, en_title, he, en }] }` → written with `withTemplate()`, the same id again = an update). **Golda Meir 5's ten templates
+(2026-12-09, `golda5_01`–`golda5_10`, project "גולדה מאיר 5", with the price ₪4,650,000 written in — change them there when the price
+changes).** Set the same day: `int_direction` ("מתעניין – יש כיוון או לא?") — Henrietta Szold's leads get
 `/img/wa/kurkoos-mini-neighborhood.jpg` (in the repository, served by the site), Zerubavel's picture only Zerubavel's leads. QA: the
 scratchpad's `tpi/qa.cjs`.
 **Categories in the pipeline's order, opened on the lead's stage** (2026-10-26): `CATEGORIES` (`lib/automations-shared.js`) runs
