@@ -2208,8 +2208,31 @@ async function handleAutomations(req, res, action) {
     //   set|<id>|<project>|<https url>   that project's leads get this picture with the template
     //   owner|<id>|<project>  the template's own picture belongs to that project ('' = every lead)
     //   unset|<id>|<project>
+    // ?tpladd=1 + body { templates: [{ id, cat, project, he_title, en_title, he, en, image? }] } — ready-made templates for a
+    // property / project, written into the office's library (the same withTemplate() as the editors; the same id again = an update)
+    if (req.query?.tpladd) {
+      const list = Array.isArray(req.body?.templates) ? req.body.templates.slice(0, 40) : []
+      const cats = new Set(['welcome', 'contacted', 'interested', 'progress', 'followup', 'personal', 'deal', 'closing', 'general'])
+      const ok = t => /^[a-z0-9_]{3,40}$/.test(String(t?.id || '')) && cats.has(t.cat) && String(t.he || '').trim() && String(t.en || '').trim() && String(t.he_title || '').trim()
+      const bad = list.filter(t => !ok(t)).map(t => String(t?.id || '?'))
+      if (!list.length || bad.length) return res.status(200).json({ ok: false, tpladd: { error: list.length ? 'invalid templates' : 'no templates', bad } })
+      let { cfg } = await Auto.loadConfig({ fresh: true })
+      for (const t of list) cfg = withTemplate(cfg, { id: t.id }, { cat: t.cat, he: String(t.he).slice(0, 1500), en: String(t.en).slice(0, 1500), he_title: String(t.he_title).slice(0, 90),
+        en_title: String(t.en_title || t.he_title).slice(0, 90), project: String(t.project || '').slice(0, 80), image: isImageUrl(t.image) ? t.image : '' })
+      await Auto.saveConfig(cfg)
+      const saved = getTemplate((await Auto.loadConfig({ fresh: true })).cfg, list[0].id)
+      return res.status(200).json({ ok: !!saved, tpladd: { saved: list.length, ids: list.map(t => t.id), titles: list.map(t => t.he_title), check: !!saved } })
+    }
     if (req.query?.tplimg) {
       const [op, id = '', proj = '', url = ''] = String(req.query.tplimg).split('|').map(x => x.trim())
+      // prop|<text> — the published facts of the properties whose title / street has <text> (for writing a property's templates)
+      if (op === 'prop') {
+        const all = (await propStore().list({}).catch(() => [])) || []
+        const hit = all.filter(p => `${p.title || ''} ${p.street || ''} ${p.location || ''}`.includes(id)).slice(0, 5)
+        return res.status(200).json({ ok: true, tplimg: { props: hit.map(p => ({ id: p.id, title: p.title, street: p.street, city: p.location, neighborhood: p.neighborhood, price: p.price,
+          rooms: p.rooms, size: p.size, balconySqm: p.balconySqm, floor: p.floor, totalFloors: p.totalFloors, parking: p.parkingCount || p.parking, elevator: p.elevator, safeRoom: p.safeRoom,
+          storage: p.storage, condition: p.condition, entry: p.entryDate, published: p.published, status: p.status, category: p.category, description: String(p.description || '').slice(0, 900) })) } })
+      }
       const { cfg } = await Auto.loadConfig({ fresh: true })
       const tpl = id ? getTemplate(cfg, id) : null
       const show = t => t && { id: t.id, title: t.he_title, image: t.image || '', project: t.project || '', imageProject: t.imageProject || '', images: templateImages(t) }

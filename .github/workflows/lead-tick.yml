@@ -39,6 +39,9 @@ on:
       tplimg:
         description: 'A template picture per project: check[|<id>] · set|<id>|<project>|<https url> · owner|<id>|<project> · unset|<id>|<project>'
         default: ''
+      tpladd:
+        description: 'Ready-made templates: base64 of {"templates":[{id,cat,project,he_title,en_title,he,en}]}'
+        default: ''
       aiusage:
         description: 'Only this: what the Claude API cost — the last N days (e.g. 7), per feature. Dollars and counts only.'
         default: ''
@@ -65,6 +68,12 @@ jobs:
           KEY="${AUTOMATION_KEY}"
           if [ -z "$KEY" ]; then echo "::warning::AUTOMATION_KEY is not set in the repository secrets. The tick works without it only until ADMIN_PASSWORD is set in Vercel."; fi
           echo "::add-mask::${KEY}"
+          if [ -n "${TPLADD}" ]; then
+            echo "${TPLADD}" | base64 -d > body.json
+            CODE=$(curl -sS -X POST --max-time 60 -o out.json -w '%{http_code}' -H 'Content-Type: application/json' --data-binary @body.json "https://www.afikhanahal.co.il/api/meta/auto-tick?key=${KEY}&tpladd=1" || echo 000)
+            echo "HTTP ${CODE}"; jq -c '{ok, tpladd}' out.json 2>/dev/null || true
+            [ "$CODE" = "200" ]; exit $?
+          fi
           if [ -n "${TPLIMG}" ]; then
             CODE=$(curl -sS -G --max-time 60 -o out.json -w '%{http_code}' "https://www.afikhanahal.co.il/api/meta/auto-tick" --data-urlencode "key=${KEY}" --data-urlencode "tplimg=${TPLIMG}" || echo 000)
             echo "HTTP ${CODE}"; jq -c '{ok, tplimg}' out.json 2>/dev/null || true
@@ -89,4 +98,5 @@ jobs:
           AREAFIX: ${{ github.event.inputs.areafix || '' }}
           AIUSAGE: ${{ github.event.inputs.aiusage || '' }}
           TPLIMG: ${{ github.event.inputs.tplimg || '' }}
+          TPLADD: ${{ github.event.inputs.tpladd || '' }}
           LEADCHECK: ${{ github.event.inputs.leadcheck || '' }}
