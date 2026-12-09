@@ -5346,7 +5346,10 @@ export default function App() {
   })
   const [logoNavSize,  setLogoNavSizeRaw] = useState(() => Number(localStorage.getItem('logoNavSize')) || 70)
   const setLogoNavSize = (v) => { const n = Math.max(20, Math.min(200, Number(v))); localStorage.setItem('logoNavSize', n); setLogoNavSizeRaw(n) }
-  const adminThemeValue = { C: adminTheme.isDark ? ADMIN_DARK_C : ADMIN_LIGHT_C, isDark: adminTheme.isDark, toggleTheme: adminTheme.toggle, lang, setLang, logoNavSize, setLogoNavSize }
+  // The admin is always in Hebrew and right-to-left (2026-12-09 — the office: "why are all the templates in English?"): it used
+  // to follow the public site's language, so one visit to /en/ (kept in localStorage.afik_lang) turned the whole admin
+  // English. A message's language is chosen per message (the templates window's עב / EN, the lead's own language).
+  const adminThemeValue = { C: adminTheme.isDark ? ADMIN_DARK_C : ADMIN_LIGHT_C, isDark: adminTheme.isDark, toggleTheme: adminTheme.toggle, lang: 'he', setLang, logoNavSize, setLogoNavSize }
   // A stable context value: consumers (every property card…) re-render only when the theme or language changes
   // A keyboard user never lands on something still invisible (a section that fades in on scroll): show its faded
   // ancestors at once (WCAG 2.4.7)
@@ -5618,12 +5621,12 @@ export default function App() {
 
   // ── Language direction switch ──
   useEffect(() => {
-    const isRtl = lang === 'he'
+    const isRtl = lang === 'he' || DASHBOARD_MODE || (showAdmin && adminAuth)
     document.documentElement.dir = isRtl ? 'rtl' : 'ltr'
     document.documentElement.lang = isRtl ? 'he' : 'en'
     document.body.style.direction = isRtl ? 'rtl' : 'ltr'
     document.body.style.textAlign = isRtl ? 'right' : 'left'
-  }, [lang])
+  }, [lang, showAdmin, adminAuth])
 
   // ── UI/UX Pro Max: parallax scroll listener ──
   // Moves the hero blobs straight through their style, once per frame and only while the hero is on

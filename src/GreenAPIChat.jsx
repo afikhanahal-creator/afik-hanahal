@@ -15,6 +15,7 @@ import TemplateQuickEdit from './TemplateQuickEdit.jsx'
 import SaveFilesToTemplate from './SaveFilesToTemplate.jsx'
 import { FORWARD_MAX_MSGS } from '../lib/wa-actions.js'
 import { renderTemplate, leadLang as leadLangOf, leadProperty } from '../lib/automations-shared.js'
+import { useMsgLang } from './lib/msgLang.js'
 import { messageToTemplate } from '../lib/template-edit.js'
 import ChatMsgMenu from './ChatMsgMenu.jsx'
 import ChatForward from './ChatForward.jsx'
@@ -837,6 +838,7 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
     return { ...row, name: row?.name && !/^[\d+\-\s]+$/.test(row.name) ? row.name : '', phone: contact.phone }
   }, [leads, contact, chatPhone])
   const formCard = useMemo(() => leadFormCard(chatLead, lang), [chatLead, lang])
+  const [chatMsgLang] = useMsgLang(chatLead)   // the language this person is written to (src/lib/msgLang.js)
   // the CRM row itself: notes and follow-ups written here are the lead card's (src/FollowUpTask.jsx)
   const crmRow = useMemo(() => (contact ? leads.find(l => intlPhone(l.phone) === chatPhone) || null : null), [leads, contact, chatPhone])
   const projects = useProjects()
@@ -1537,7 +1539,7 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
                 changed={boxChanged} onSaveTemplate={() => openEdit(inserted.tpl, { [inserted.lang]: untemplate(input, inserted.marked) }, inserted.lang, true)}
                 onClear={() => { setInput(''); setInserted(null); setTplImg(null); inputRef.current?.focus() }}
                 savedNote={tplSaved}
-                msgLang={chatLead ? leadLangOf(chatLead) : undefined} bookingBase={cfgEff?.vars?.bookingLink}
+                msgLang={chatLead ? chatMsgLang : undefined} bookingBase={cfgEff?.vars?.bookingLink}
                 emojiOpen={emoji} onToggleEmoji={() => setEmoji(v => !v)} onPickFile={() => fileRef.current?.click()} onOpenGallery={() => { setGallery(true); setEmoji(false) }}
                 templatesOpen={quickOpen} onToggleTemplates={() => { setQuickOpen(v => !v); setEmoji(false) }}/>
               {gallery && <PhotoGalleryPicker open lang={lang} onClose={() => setGallery(false)} room={MAX_FILES - att.items.length}
