@@ -14,7 +14,7 @@ import TemplateQuickEdit from './TemplateQuickEdit.jsx'
 import SaveFilesToTemplate from './SaveFilesToTemplate.jsx'
 import { FORWARD_MAX_MSGS } from '../lib/wa-actions.js'
 import Splitter, { SPLITTER_CSS } from './Splitter.jsx'
-import { CATEGORIES, getTemplate, mergeConfig, leadLang, stageCategory, leadProperty } from '../lib/automations-shared.js'
+import { CATEGORIES, getTemplate, mergeConfig, stageCategory, leadProperty } from '../lib/automations-shared.js'
 import { messageToTemplate } from '../lib/template-edit.js'
 import ChatMsgMenu from './ChatMsgMenu.jsx'
 import ChatForward from './ChatForward.jsx'
@@ -22,6 +22,7 @@ import { useSharedLeads } from './lib/leadsStore.js'
 import { mergeConversation, templateOptions, sendErrorText } from './lib/leadConversation.js'
 import { imageThumb } from './lib/templateImage.js'
 import { Icon, CatTile } from './uiIcons.jsx'
+import { useMsgLang } from './lib/msgLang.js'
 import { insertBooking } from './lib/bookingLink.js'
 import { useAttachments, useFileDrop, pasteFiles, DropOverlay, AttachTray } from './ChatAttachments.jsx'
 import { CHAT_ACCEPT, sendFiles, sendGroupRequest, templateAttachments } from './lib/chatFiles.js'
@@ -176,7 +177,7 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
   const fileRef = useRef(null)
   const addFiles = list => { if (att.add(list)) { setImg(''); setTimeout(() => inputRef.current?.focus(), 30) } }
   const drop = useFileDrop(addFiles)
-  const [tplLang, setTplLang] = useState(() => leadLang(tplLead))
+  const [tplLang, setTplLang] = useMsgLang(tplLead)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [cfgLocal, setCfgLocal] = useState(null)
@@ -686,7 +687,7 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
             <div className="lcv-qhead">
               <label className="lcv-qsearch">{I.search}<input autoFocus value={qq} onChange={e => setQq(e.target.value)} placeholder={t.search} aria-label={t.search} aria-controls="lcv-qlist" aria-activedescendant={qFlat[qActive] ? `lcv-q-${qFlat[qActive].id}` : undefined}/></label>
               <div className="lcv-seg" role="group" aria-label="language">
-                {['he', 'en'].map(l => <button key={l} type="button" aria-pressed={tplLang === l} onClick={() => setTplLang(l)}>{l === 'he' ? 'עב' : 'EN'}</button>)}
+                {['he', 'en'].map(l => <button key={l} type="button" aria-pressed={tplLang === l} title={'ההודעה תיכתב בשפה הזו · נשמר לאדם הזה, גם לאוטומציות'} onClick={() => setTplLang(l)}>{l === 'he' ? 'עברית' : 'English'}</button>)}
               </div>
               <button type="button" className="lcv-ib" style={{ width: 34, height: 34 }} onClick={() => closeQuick()} aria-label={lang === 'en' ? 'Close' : 'סגירה'}>{I.close}</button>
             </div>
@@ -774,7 +775,7 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
                   {first && <>{tplTitle ? ' · ' : ''}<b style={{ color: teal }}>{t.firstNote}</b></>}
                 </span>
                 <div className="lcv-seg" role="group" aria-label="language">
-                  {['he', 'en'].map(l => <button key={l} type="button" aria-pressed={tplLang === l} onClick={() => setTplLang(l)}>{l === 'he' ? 'עב' : 'EN'}</button>)}
+                  {['he', 'en'].map(l => <button key={l} type="button" aria-pressed={tplLang === l} title={'ההודעה תיכתב בשפה הזו · נשמר לאדם הזה, גם לאוטומציות'} onClick={() => setTplLang(l)}>{l === 'he' ? 'עברית' : 'English'}</button>)}
                 </div>
                 {curTpl && <button type="button" className="lcv-ib" style={{ width: 30, height: 30 }} onClick={() => setEditTpl({ tpl: curTpl, initial: null, lang: tplLang, fromChat: false })} aria-label={t.editTpl} title={t.editTpl}>{I.pencil}</button>}
                 {input && <button type="button" className="lcv-ib" style={{ width: 30, height: 30 }} onClick={() => { setInput(''); setTplId(''); setImg(''); inserted.current = ''; inputRef.current?.focus() }} aria-label={t.clearTip} title={t.clearTip}>{I.close}</button>}

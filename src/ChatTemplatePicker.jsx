@@ -12,12 +12,13 @@
 // Templates already sent in this chat are marked. Icons are line icons (src/uiIcons.jsx), never emoji.
 import { useState, useMemo, useEffect, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { templateList, renderTemplate, templateImage, templateFiles, CATEGORIES, leadLang, stageCategory, leadProperty, sameProject } from '../lib/automations-shared.js'
+import { templateList, renderTemplate, templateImage, templateFiles, CATEGORIES, stageCategory, leadProperty, sameProject } from '../lib/automations-shared.js'
 import { templateAttachments } from './lib/chatFiles.js'
 import { bestPersonalTemplateId } from '../lib/lead-needs.js'
 import { untemplate } from '../lib/template-edit.js'
 import { imageThumb } from './lib/templateImage.js'
 import { Icon, CatTile } from './uiIcons.jsx'
+import { useMsgLang } from './lib/msgLang.js'
 
 const TR = {
   he: {
@@ -25,14 +26,14 @@ const TR = {
     edit: 'עריכת התבנית', editTip: 'שינוי הנוסח של התבנית עצמה, לכל הלידים', sent: 'נשלח', sentNow: 'נשלח', reset: 'שחזור הנוסח', none: 'לא נמצאו תבניות',
     close: 'סגירה', back: 'חזרה לרשימה', preview: 'תצוגה מקדימה', for: n => (n ? `כך ${n} יקבלו את ההודעה` : 'כך הליד יקבל את ההודעה'),
     keys: 'Enter הכנסה לתיבה · Ctrl+Enter שליחה', count: n => `${n} תבניות`, noImg: 'בלי התמונה', withImg: 'עם התמונה', editable: 'אפשר לערוך את הטקסט כאן לפני השליחה',
-    he: 'עב', en: 'EN', langLabel: 'שפת ההודעה',
+    he: 'עברית', en: 'English', langLabel: 'שפת ההודעה',
   },
   en: {
     title: 'Templates', search: 'Search by name or a word in the message', all: 'All', rec: 'Recommended', send: 'Send now', sending: 'Sending…', insert: 'Put in the box',
     edit: 'Edit the template', editTip: 'Change the template itself, for every lead', sent: 'Sent', sentNow: 'Sent', reset: 'Restore wording', none: 'No templates found',
     close: 'Close', back: 'Back to the list', preview: 'Preview', for: n => (n ? `What ${n} will receive` : 'What the lead will receive'),
     keys: 'Enter to the box · Ctrl+Enter send', count: n => `${n} templates`, noImg: 'Without the picture', withImg: 'With the picture', editable: 'You can edit the text here before sending',
-    he: 'עב', en: 'EN', langLabel: 'Message language',
+    he: 'עברית', en: 'English', langLabel: 'Message language',
   },
 }
 const norm = s => String(s || '').replace(/\s+/g, ' ').trim()
@@ -175,7 +176,7 @@ export default function ChatTemplatePicker({ WA, lead, msgs = [], autoConfig, la
   const rootRef = useRef(null), listRef = useRef(null), areaRef = useRef(null)
   const width = useWidth(rootRef)
   const wide = width >= 860, split = width >= 600
-  const [tplLang, setTplLang] = useState(() => leadLang(lead))
+  const [tplLang, setTplLang] = useMsgLang(lead)
   const [viewPick, setView] = useState('')            // '' = the category of the lead's stage
   const [q, setQ] = useState('')
   const [selKey, setSelKey] = useState('')
@@ -246,7 +247,7 @@ export default function ChatTemplatePicker({ WA, lead, msgs = [], autoConfig, la
       </div>}
       <label className="ctp-search"><Icon name="search" size={16}/><input value={q} onChange={e => setQ(e.target.value)} placeholder={t.search} aria-label={t.search} autoFocus/></label>
       <div className="ctp-seg" role="group" aria-label={t.langLabel}>
-        {['he', 'en'].map(l => <button key={l} type="button" aria-pressed={tplLang === l} onClick={() => setTplLang(l)}>{t[l]}</button>)}
+        {['he', 'en'].map(l => <button key={l} type="button" aria-pressed={tplLang === l} title={'ההודעה תיכתב בשפה הזו · נשמר לאדם הזה, גם לאוטומציות'} onClick={() => setTplLang(l)}>{t[l]}</button>)}
       </div>
       <button type="button" className="ctp-ib" onClick={onClose} aria-label={t.close} title={t.close}><Icon name="x" size={18}/></button>
     </div>
@@ -356,7 +357,7 @@ export function ChatQuickChips({ WA, lead, msgs = [], autoConfig, lang = 'he', o
   useCtpCss()
   const t = QT[lang] || QT.he
   const rtl = lang !== 'en'
-  const tplLang = leadLang(lead)
+  const [tplLang] = useMsgLang(lead)
   const { recommended, propTpls, leadProp } = useTemplateData({ lead, msgs, autoConfig, tplLang })
   const [busy, setBusy] = useState(null)
   const [open, setOpen] = useState(false)
@@ -436,14 +437,13 @@ export function ChatTemplateMenu({ WA, lead, msgs = [], autoConfig, lang = 'he',
   const t = MT[lang] || MT.he
   const rtl = lang !== 'en'
   const [open, setOpen] = useState(false)
-  const [tplLang, setTplLang] = useState(() => leadLang(lead))
+  const [tplLang, setTplLang] = useMsgLang(lead)
   const [q, setQ] = useState('')
   const [active, setActive] = useState(0)
   const [busy, setBusy] = useState(null)
   const [pos, setPos] = useState(null)
   const btnRef = useRef(null), menuRef = useRef(null), listRef = useRef(null)
   const { all, sentIds, recommended, stageCat } = useTemplateData({ lead, msgs, autoConfig, tplLang })
-  useEffect(() => { setTplLang(leadLang(lead)) }, [lead?.phone]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // sections: recommended, then personal, then every other category (search = one flat list)
   const ql = q.trim().toLowerCase()
@@ -499,8 +499,8 @@ export function ChatTemplateMenu({ WA, lead, msgs = [], autoConfig, lang = 'he',
           <div style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 8, borderBottom: '1px solid var(--ctp-line)' }}>
             <div style={{ display: 'flex', gap: 8 }}>
               <label className="ctp-search" style={{ height: 36 }}><Icon name="search" size={15}/><input value={q} onChange={e => setQ(e.target.value)} placeholder={t.search} autoFocus aria-label={t.search}/></label>
-              <div className="ctp-seg" role="group" aria-label="language">
-                {['he', 'en'].map(l => <button key={l} type="button" aria-pressed={tplLang === l} onClick={() => setTplLang(l)}>{l === 'he' ? 'עב' : 'EN'}</button>)}
+              <div className="ctp-seg" role="group" aria-label="שפת ההודעה">
+                {['he', 'en'].map(l => <button key={l} type="button" aria-pressed={tplLang === l} title={'ההודעה תיכתב בשפה הזו · נשמר לאדם הזה, גם לאוטומציות'} onClick={() => setTplLang(l)}>{l === 'he' ? 'עברית' : 'English'}</button>)}
               </div>
             </div>
             <div style={{ fontSize: 11.5, color: 'var(--ctp-sub)' }}>{t.count(all.length)}{typeof window !== 'undefined' && window.innerWidth > 700 ? ` · ${t.hint}` : ''}</div>

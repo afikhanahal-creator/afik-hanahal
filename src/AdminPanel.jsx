@@ -1687,6 +1687,19 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
     window.addEventListener('afik:bulk-send', h)
     return () => window.removeEventListener('afik:bulk-send', h)
   }, [])
+  // A templates window switched a person's message language (src/lib/msgLang.js): saved on the CRM lead as msgLang, so
+  // every screen and the automations write to them in that language (a chat that isn't a lead keeps it in the browser)
+  const msgLangRef = useRef(null)
+  useEffect(() => {
+    const h = e => {
+      const { id, lang } = e.detail || {}
+      const cur = msgLangRef.current; if (!cur || (lang !== 'he' && lang !== 'en')) return
+      const l = cur.leads.find(x => String(x.id) === String(id))
+      if (l && (l.msgLang || l.crm_data?.msgLang || '') !== lang) cur.updateLead(l.id, { msgLang: lang })
+    }
+    window.addEventListener('afik:lead-msg-lang', h)
+    return () => window.removeEventListener('afik:lead-msg-lang', h)
+  }, [])
   const [cardLeadId, setCardLeadId]   = useState(null)    // the lead card opened over the Lead Center
   // "מסמכים וחתימות": the lead card's "+ מסמך חדש" (and /admin-panel/documents?lead=<id>) open the wizard on that lead
   // "מסמך לחתימה" on a property (the gallery's ⋯ menu, /admin-panel/documents?property=<id>) opens the quick document on it
@@ -2795,6 +2808,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
       body: JSON.stringify(patch),
     }).then(r => r.json()).catch(() => null)
   }
+  msgLangRef.current = { leads, updateLead }
 
   // Smart lead analysis: the server gathers the whole dossier (message, form answers, WhatsApp history,
   // automations, repeat inquiries, the listing) → transparent rule score + Claude briefing (lib/lead-analyze.js).

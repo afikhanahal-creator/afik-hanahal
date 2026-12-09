@@ -1020,6 +1020,16 @@ cat, project, he_title, en_title, he, en }] }` → written with `withTemplate()`
 changes).** Set the same day: `int_direction` ("מתעניין – יש כיוון או לא?") — Henrietta Szold's leads get
 `/img/wa/kurkoos-mini-neighborhood.jpg` (in the repository, served by the site), Zerubavel's picture only Zerubavel's leads. QA: the
 scratchpad's `tpi/qa.cjs`.
+**The admin is always Hebrew; the message language is per person (2026-12-09 — the office: "why are all the templates in English?
+make them Hebrew again, with an option to turn them into English when we talk to an English speaker"):** the admin used to take the
+public site's language (`localStorage.afik_lang`), so one visit to `/en/` turned every admin screen English and left-to-right.
+Now `adminThemeValue` in `App.jsx` gives the admin `lang: 'he'`, and the page stays `dir="rtl"` in the dashboard and while the in-site
+admin is open. The language a message is written in is chosen per person: `leadLang()` reads the office's choice `crm_data.msgLang`
+first (then the English site's `origin.lang`, else Hebrew), so the automations follow it too (tested in `lib/lead-lang.test.mjs`).
+Every templates window — the chats' window / menu / suggestions, the Lead Center and lead card quick replies — has "עברית | English"
+(`useMsgLang()` in `src/lib/msgLang.js`): a switch is remembered for that person — on the CRM lead (`afik:lead-msg-lang` → the admin's
+`updateLead(id, { msgLang })`) and, for a chat that isn't a lead, in this browser by phone (`localStorage.afik_msg_lang_v1`); every
+open window of the same person follows it.
 **Categories in the pipeline's order, opened on the lead's stage** (2026-10-26): `CATEGORIES` (`lib/automations-shared.js`) runs
 פתיחה · נוצר קשר · מתעניין · רוצה להתקדם · לא ענה · אישי · עסקה · לא מעוניין · כללי (`short` / `en_short` = the button labels), and
 `stageCategory(lead, { hasOut, hasIn })` (tested) says which one fits now: nothing sent → פתיחה; a new lead who got our message and
