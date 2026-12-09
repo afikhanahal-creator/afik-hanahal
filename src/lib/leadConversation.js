@@ -85,7 +85,7 @@ export function templateOptions(autoConfig, lead, lang = 'he', { outTexts = [], 
   const all = templateList(cfg).map(t => {
     const text = renderTemplate(t, lead || {}, cfg, lang)
     const sig = sigOf(text)
-    return { id: t.id, cat: t.cat || 'general', title: lang === 'en' ? (t.en_title || t.he_title) : (t.he_title || t.en_title), text, image: templateImage(t), files: templateFiles(t), project: t.project || '', isDefault: t.id === defId, sent: sig.length > 12 && out.includes(sig) }
+    return { id: t.id, cat: t.cat || 'general', title: lang === 'en' ? (t.en_title || t.he_title) : (t.he_title || t.en_title), text, image: templateImage(t, lead), files: templateFiles(t), project: t.project || '', isDefault: t.id === defId, sent: sig.length > 12 && out.includes(sig) }
   }).filter(x => x.text.trim() || x.image)
   // the pipeline's order (lib/automations-shared.js CATEGORIES); the window opens on the lead's stage (stageCategory)
   const catOrder = categories.map(c => c.id)

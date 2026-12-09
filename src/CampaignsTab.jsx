@@ -448,7 +448,7 @@ function Wizard({ t, lang, cfg, tpls, leads, states, stageName, init, pingActive
                   const many = chosen.length > 1, idx = Math.min(pIdx, Math.max(0, chosen.length - 1))
                   const sample = chosen[idx]?.l || { name: isEn ? 'Dana' : 'דנה' }
                   const pl = custom && variants.length === 1 ? ctTab : chosen[idx] ? leadLang(sample) : 'he'
-                  const img = variants.length === 1 && noImage ? '' : templateImage(showTpl)
+                  const img = variants.length === 1 && noImage ? '' : templateImage(showTpl, asLead(sample))
                   const steps = jobSendSteps(renderTemplate(showTpl, asLead(sample), cfg, custom && variants.length === 1 ? ctTab : undefined), { image: img, files })
                   const tImg = variants.length === 1 ? templateImage(tpl) : ''
                   const insertVar = key => {

@@ -8,6 +8,7 @@ import { renderTemplate, VARIABLES, unknownPlaceholders, CATEGORIES, templateLis
 import { withTemplate, withoutOverride, newTemplateId, autoTitle, titleIdeas, knownProjects } from '../lib/template-edit.js'
 import { autoApi } from './AutomationsApi.jsx'
 import TemplateImageField from './TemplateImageField.jsx'
+import TemplateProjectImages from './TemplateProjectImages.jsx'
 import TemplateFilesField from './TemplateFilesField.jsx'
 import { imageThumb } from './lib/templateImage.js'
 import { Icon } from './uiIcons.jsx'
@@ -39,7 +40,11 @@ export default function TemplateQuickEdit({ WA, lang = 'he', lead, tpl, initial 
   const [tab, setTab] = useState(initialLang || (lang === 'en' ? 'en' : 'he'))
   const [text, setText] = useState({ he: initial?.he ?? tpl.he ?? '', en: initial?.en ?? tpl.en ?? '' })
   const [title, setTitle] = useState({ he: tpl.he_title || '', en: tpl.en_title || '' })
-  const [image, setImage] = useState(tpl.image || '')
+  // the stored template itself — a list item carries the picture already picked for this lead's project (templateImage),
+  // and saving that back would replace the template's own picture
+  const stored = useMemo(() => (autoConfig && tpl.id ? templateList(autoConfig).find(x => x.id === tpl.id) : null) || tpl, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const [image, setImage] = useState(stored.image || '')
+  const [pimg, setPimg] = useState({ images: stored.images || {}, imageProject: stored.imageProject || '' })
   const [files, setFiles] = useState(() => (Array.isArray(tpl.files) ? tpl.files : []))
   const [cat, setCat] = useState(tpl.cat || 'personal')
   const [project, setProject] = useState(tpl.project || '')
@@ -78,11 +83,11 @@ export default function TemplateQuickEdit({ WA, lang = 'he', lead, tpl, initial 
         id = newTemplateId()
         const p = project.trim()
         const he_title = title.he.trim() || ideas[0] || autoTitle(p, text.he || text.en)
-        next = withTemplate(fresh, tpl, { id, cat, he: text.he, en: text.en, he_title, en_title: title.en.trim() || he_title, image, project: p, files })
+        next = withTemplate(fresh, tpl, { id, cat, he: text.he, en: text.en, he_title, en_title: title.en.trim() || he_title, image, project: p, files, ...pimg })
         if (projWelcome && p) next = { ...next, rules: { ...(next.rules || {}), welcome: { ...(next.rules?.welcome || {}), byProject: { ...(next.rules?.welcome?.byProject || {}), [p]: id } } } }
       }
-      else if (mode === 'new') { id = newTemplateId(); next = withTemplate(fresh, tpl, { id, he: text.he, en: text.en, he_title: `${title.he || tpl.he_title || ''} (עותק)`, en_title: `${title.en || tpl.en_title || ''} (copy)`, image, project: project.trim(), files }) }
-      else next = withTemplate(fresh, tpl, { he: text.he, en: text.en, he_title: title.he || tpl.he_title, en_title: title.en || tpl.en_title, image, project: project.trim(), files })
+      else if (mode === 'new') { id = newTemplateId(); next = withTemplate(fresh, tpl, { id, he: text.he, en: text.en, he_title: `${title.he || tpl.he_title || ''} (עותק)`, en_title: `${title.en || tpl.en_title || ''} (copy)`, image, project: project.trim(), files, ...pimg }) }
+      else next = withTemplate(fresh, tpl, { he: text.he, en: text.en, he_title: title.he || tpl.he_title, en_title: title.en || tpl.en_title, image, project: project.trim(), files, ...pimg })
       await autoApi.post('auto-config', { config: next })
       setState({ phase: 'saved' })
       onSaved?.(next, id)
@@ -147,6 +152,7 @@ export default function TemplateQuickEdit({ WA, lang = 'he', lead, tpl, initial 
               {QUICK_VARS.map(k => { const v = VARIABLES.find(x => x.key === k); return v && <button key={k} type="button" onClick={() => insertVar(k)} title={`{${k}}`} style={{ border: `1px solid ${WA.border}`, background: WA.inputBg, color: WA.bodyText, borderRadius: 999, padding: '3px 9px', fontSize: 11.5, cursor: 'pointer', fontFamily: 'inherit', minHeight: 0 }}>{lang === 'en' ? v.en : v.he}</button> })}
             </div>
             <TemplateImageField value={image} onChange={setImage} lang={lang} compact pal={{ text: WA.bodyText, sub: WA.subText, line: WA.border, bg: WA.inputBg, accent: WA.green }}/>
+            <TemplateProjectImages image={image} images={pimg.images} imageProject={pimg.imageProject} projects={projects} lang={lang} compact onChange={setPimg} pal={{ text: WA.bodyText, sub: WA.subText, line: WA.border, bg: WA.inputBg, accent: WA.green }}/>
             <TemplateFilesField value={files} onChange={setFiles} lang={lang} compact pal={{ text: WA.bodyText, sub: WA.subText, line: WA.border, bg: WA.inputBg, accent: WA.green }}/>
             {create && tab === 'en' && !text.en.trim() && <div style={{ fontSize: 11.5, color: WA.subText }}>{t.enHint}</div>}
             {/\[\[/.test(text[tab]) && <div style={{ fontSize: 11.5, color: WA.subText }}>{t.cond}</div>}

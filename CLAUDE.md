@@ -1003,6 +1003,20 @@ templates tab's editor and the chat's quick editor), compressed in the browser t
 always through wsrv.nl `imageThumb()`); `withTemplate()` keeps it. The phone preview, the library cards ("עם תמונה"), the "היום"
 rows, the ⚡ panel, the header menu and the Lead Center's quick replies show it; a template put in the box brings its picture
 as a chip ("תמונה מהתבנית", ✕ = send without it).
+**A picture per project on one template (2026-12-09 — the office: "the template about Henrietta Szold goes with this picture, not
+Zerubavel's"):** a template keeps `images` { "<project>": https url } and `imageProject` (the project its own `image` belongs to; '' =
+every lead). `templateImage(tpl, lead)` (`lib/automations-shared.js`, tested in `lib/template-image.test.mjs`): the lead's project
+(`leadProperty()`, `sameProject()`) picks its picture; else the template's own — but only for a lead of `imageProject` (else
+`project`) when one is set: a lead of another project gets the text alone, **never another project's picture**; without a lead (the
+library, the editor) the template's own. Every send passes the lead: the automatic welcome, stage / no-reply / re-engagement sends, the
+approval queue, bulk jobs (per recipient), `sendItems`, the chats' templates window / chips / menu and the Lead Center's quick replies
+(`templateOptions`). `withTemplate()` keeps both fields. The editors (`src/TemplateProjectImages.jsx` in the templates tab and the chat's
+quick editor — which reads the stored template, never the lead's picked one): "התמונה הראשית נשלחת ל" (every lead / only one project's
+leads), "תמונה אחרת לכל פרויקט" (a row per project: the name with the office's projects to pick from, its picture, ✕) and "+ תמונה
+לפרויקט". Live: the Lead tick workflow's `tplimg` input (`check[|<id>]` · `set|<id>|<project>|<url>` · `owner|<id>|<project>` ·
+`unset|<id>|<project>`). Set the same day: `int_direction` ("מתעניין – יש כיוון או לא?") — Henrietta Szold's leads get
+`/img/wa/kurkoos-mini-neighborhood.jpg` (in the repository, served by the site), Zerubavel's picture only Zerubavel's leads. QA: the
+scratchpad's `tpi/qa.cjs`.
 **Categories in the pipeline's order, opened on the lead's stage** (2026-10-26): `CATEGORIES` (`lib/automations-shared.js`) runs
 פתיחה · נוצר קשר · מתעניין · רוצה להתקדם · לא ענה · אישי · עסקה · לא מעוניין · כללי (`short` / `en_short` = the button labels), and
 `stageCategory(lead, { hasOut, hasIn })` (tested) says which one fits now: nothing sent → פתיחה; a new lead who got our message and

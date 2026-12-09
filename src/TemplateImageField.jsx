@@ -10,7 +10,7 @@ const TR = {
   en: { label: 'Picture', optional: 'optional', add: 'Add a picture', drop: 'Drop a picture here, paste (Ctrl+V) or click to choose', hint: 'The message goes out as a picture, with the text under it', change: 'Replace', remove: 'Remove', uploading: 'Uploading…', open: 'Open full size' },
 }
 
-export default function TemplateImageField({ value = '', onChange, lang = 'he', pal = {}, compact = false }) {
+export default function TemplateImageField({ value = '', onChange, lang = 'he', pal = {}, compact = false, label = '' }) {
   const t = TR[lang] || TR.he
   const P = { text: 'var(--au-text)', sub: 'var(--au-text3)', line: 'rgba(var(--ink),.14)', bg: 'rgba(var(--ov),.03)', accent: 'var(--au-brand)', danger: '#A63D37', ...pal }
   const [busy, setBusy] = useState(false)
@@ -28,7 +28,7 @@ export default function TemplateImageField({ value = '', onChange, lang = 'he', 
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }} onPaste={onPaste}>
-      <div style={{ fontSize: 12, fontWeight: 700, color: P.sub, display: 'flex', alignItems: 'center', gap: 6 }}><Icon name="image" size={14}/>{t.label} <span style={{ fontWeight: 500 }}>· {t.optional}</span></div>
+      <div style={{ fontSize: 12, fontWeight: 700, color: P.sub, display: 'flex', alignItems: 'center', gap: 6 }}><Icon name="image" size={14}/>{label || t.label} {!label && <span style={{ fontWeight: 500 }}>· {t.optional}</span>}</div>
       {value ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 8, border: `1px solid ${P.line}`, borderRadius: 12, background: P.bg }}>
           <a href={value} target="_blank" rel="noreferrer" title={t.open} style={{ flex: 'none', lineHeight: 0 }}>

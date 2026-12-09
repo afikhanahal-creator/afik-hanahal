@@ -45,7 +45,7 @@ const firstName = lead => String(lead?.name || '').trim().split(/\s+/)[0] || ''
 // The library rendered for one lead + what was already sent + what fits now (shared by the window, the menu and the chips)
 function useTemplateData({ lead, msgs, autoConfig, tplLang }) {
   const cfg = autoConfig || undefined
-  const all = useMemo(() => templateList(cfg).map(x => ({ ...x, image: templateImage(x), files: templateFiles(x), text: renderTemplate(x, lead, cfg, tplLang) })), [cfg, lead, tplLang])
+  const all = useMemo(() => templateList(cfg).map(x => ({ ...x, image: templateImage(x, lead || undefined), files: templateFiles(x), text: renderTemplate(x, lead, cfg, tplLang) })), [cfg, lead, tplLang])
   // the templates saved for a property (their `project`), the lead's own property first
   const leadProp = leadProperty(lead || {})
   const propTpls = useMemo(() => all.filter(x => String(x.project || '').trim())
