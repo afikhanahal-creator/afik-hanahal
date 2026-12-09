@@ -9,6 +9,7 @@ import { CATEGORIES, VARIABLES, DEFAULT_TEMPLATES, renderTemplate, templateUsage
 import { autoApi } from './AutomationsApi.jsx'
 import { withTemplate, knownProjects, titleIdeas } from '../lib/template-edit.js'
 import TemplateImageField from './TemplateImageField.jsx'
+import TemplateProjectImages from './TemplateProjectImages.jsx'
 import TemplateFilesField from './TemplateFilesField.jsx'
 import { imageThumb } from './lib/templateImage.js'
 import { Icon, CatTile } from './uiIcons.jsx'
@@ -102,7 +103,7 @@ export default function TemplatesTab({ lang = 'he', cfg, tpls, leads, states = {
   const saveTpl = async x => {
     const { builtIn, isNew, id, ...rest } = x
     // withTemplate keeps the picture, the property (`project`) and the files, and drops a template from the deleted list
-    await persist(c => Object.assign(c, withTemplate(c, { id }, { cat: rest.cat, he: rest.he, en: rest.en, he_title: rest.he_title, en_title: rest.en_title, image: rest.image || '', project: rest.project || '', files: rest.files || [] })))
+    await persist(c => Object.assign(c, withTemplate(c, { id }, { cat: rest.cat, he: rest.he, en: rest.en, he_title: rest.he_title, en_title: rest.en_title, image: rest.image || '', project: rest.project || '', files: rest.files || [], images: rest.images || {}, imageProject: rest.imageProject || '' })))
   }
   const restore = async x => { await persist(c => { c.templates = { ...(c.templates || {}) }; delete c.templates[x.id] }); toast(t.restored) }
   const copyText = async x => { try { await navigator.clipboard.writeText(renderTemplate(x, sample, cfg, isEn ? 'en' : 'he')); toast(t.copied) } catch {} }
@@ -421,6 +422,7 @@ function TemplateEditor({ t, lang, cfg, tpl, tpls = [], leads, onClose, onSave, 
         {tooLong ? <div style={{ color: T.redText }}>{t.tooLong}</div> : text.length > 220 ? <div style={{ color: T.amberText }}>{t.longHint}</div> : null}
       </div>
       <TemplateImageField value={x.image || ''} onChange={v => set({ image: v })} lang={lang}/>
+      <TemplateProjectImages image={x.image || ''} images={x.images || {}} imageProject={x.imageProject || ''} projects={projects} lang={lang} onChange={v => set(v)}/>
       <TemplateFilesField value={x.files || []} onChange={v => set({ files: v })} lang={lang}/>
     </div>
   )

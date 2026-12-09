@@ -14,7 +14,8 @@ import crypto from 'crypto'
 import * as Auto from '../lib/automations.js'
 import { kurkoosWelcomeText } from '../lib/kurkoos-welcome.js'
 import { isAdminReq, adminKeyOk, passwordOk, makeSession, setupMode, roleGate, gate, loadUsers, whoOfKey, bearerOf, hashPassword, checkPassword, cachedUsers, renderToken } from '../lib/admin-auth.js'
-import { getTemplate } from '../lib/automations-shared.js'
+import { getTemplate, templateList, templateImage, templateImages, leadProperty, isImageUrl } from '../lib/automations-shared.js'
+import { withTemplate } from '../lib/template-edit.js'
 import * as GA4 from '../lib/ga4.js'
 import { analyzeLead, buildDossier } from '../lib/lead-analyze.js'
 import { summarizeChat } from '../lib/chat-summary.js'
@@ -2201,6 +2202,35 @@ async function handleAutomations(req, res, action) {
       const v = await Catalog.catalogView(catalogDeps()).catch(() => null)
       const by = {}; for (const x of v?.rows || []) by[x.status] = (by[x.status] || 0) + 1
       return res.status(200).json({ ok: r.ok !== false, wacat: { totals: r.totals, work: (r.work || []).map(w => w.op), ran: (r.ran || []).map(x => ({ op: x.op, ok: x.ok, error: x.error || '' })), left: r.left, skipped: r.skipped, error: r.error, catalog: v?.catalog, status: by, mode: v?.settings?.mode, offers: (v?.rows || []).filter(x => ['offer', 'pending', 'linked', 'in'].includes(x.status)).map(x => `${x.status}: ${x.title}${x.linkedTo ? ` ← ${x.linkedTo}` : ''}`) } })
+    }
+    // ?tplimg=… — a template's picture per project (lib/automations-shared.js templateImage), from the Lead tick workflow:
+    //   check[|<id>]          the templates with a picture (+ the one asked about in full) and the projects the leads are in
+    //   set|<id>|<project>|<https url>   that project's leads get this picture with the template
+    //   owner|<id>|<project>  the template's own picture belongs to that project ('' = every lead)
+    //   unset|<id>|<project>
+    if (req.query?.tplimg) {
+      const [op, id = '', proj = '', url = ''] = String(req.query.tplimg).split('|').map(x => x.trim())
+      const { cfg } = await Auto.loadConfig({ fresh: true })
+      const tpl = id ? getTemplate(cfg, id) : null
+      const show = t => t && { id: t.id, title: t.he_title, image: t.image || '', project: t.project || '', imageProject: t.imageProject || '', images: templateImages(t) }
+      if (op === 'check') {
+        const { data: rows } = await sb().from('contacts').select('source,prop_title,pn:crm_data->>projectName,cn:crm_data->>campaignName,ml:crm_data->>metaLeadId').limit(3000)
+        const projects = {}
+        for (const r of rows || []) { const p = leadProperty({ source: r.source, prop_title: r.prop_title, crm_data: { projectName: r.pn || '', campaignName: r.cn || '', metaLeadId: r.ml || '' } }); if (p) projects[p] = (projects[p] || 0) + 1 }
+        const withPic = templateList(cfg).filter(t => t.image || Object.keys(templateImages(t)).length).map(show)
+        return res.status(200).json({ ok: true, tplimg: { template: show(tpl), withPicture: withPic, projects: Object.entries(projects).sort((a, b) => b[1] - a[1]).slice(0, 40) } })
+      }
+      if (!tpl) return res.status(200).json({ ok: false, tplimg: { error: 'no such template', id } })
+      const images = { ...templateImages(tpl) }
+      let imageProject = tpl.imageProject || ''
+      if (op === 'set') { if (!proj || !isImageUrl(url)) return res.status(200).json({ ok: false, tplimg: { error: 'project and an https url are needed' } }); images[proj] = url }
+      else if (op === 'unset') delete images[proj]
+      else if (op === 'owner') imageProject = proj
+      else return res.status(200).json({ ok: false, tplimg: { error: 'op = check | set | unset | owner' } })
+      await Auto.saveConfig(withTemplate(cfg, tpl, { images, imageProject }))
+      const after = getTemplate((await Auto.loadConfig({ fresh: true })).cfg, id)
+      const sample = p => templateImage(after, { projectName: p })
+      return res.status(200).json({ ok: true, tplimg: { template: show(after), picks: Object.fromEntries([...new Set([proj, imageProject, ...Object.keys(images)].filter(Boolean))].map(p => [p, sample(p)])), noProject: templateImage(after, {}) } })
     }
     // ?aiusage=<days> — what the Claude API cost per day and per feature (dollars, calls, tokens — no content)
     // ?aiusage=haiku — one tiny structured call on Haiku 5.5 the way the automatic reads send it (works? which code if not?)
