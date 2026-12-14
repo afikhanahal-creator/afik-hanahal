@@ -13,7 +13,7 @@ import { T, Button, IconButton, StatTile, FilterChip, Badge, EmptyState, Field, 
 import { autoApi } from './AutomationsApi.jsx'
 import DocSheet, { DOC_CSS } from './DocPreview.jsx'
 import { onSync } from './lib/syncBus.js'
-import { canRevise, canRestore, amountKnown, clauseSet, agentOfDoc, docAgent, defaultAgent, agentsFromSettings, clientLegalIssues, SIGN_MESSAGES, SIGN_MESSAGE_IDS, signMessage, signMessageList, signMessageCtx, renderWording, WORDING_GROUPS, WORDING_VARS, signMessagePreview, suggestSignMessage, docFunnel, fmtHours, docMonthKey, verifyLabel, computeFees, renderClauses, cleanDocInput, DEFAULT_CLAUSES, DOC_TYPES, CLIENT_ROLES, DEAL_TYPES, FEE_MODES, STATUS_HE, EVENT_HE, DEFAULT_VAT, docStats, effectiveStatus, fmtMoney, fmtPct, whenHe, todayHe, placeholderValues, PLACEHOLDERS, SIGNER_ROLES, MAX_SIGNERS, signerProgressText, signerInfo, DEFAULT_REMINDERS, DEFAULT_NOTIFY_ON, propertyToDoc, cleanNote, feeShare, REMIND_MESSAGES, REMIND_GROUPS, remindMessageList, reminderPreview, suggestReminder, shortWhenHe } from '../lib/documents.js'
+import { canRevise, canRestore, amountKnown, clauseSet, agentOfDoc, docAgent, defaultAgent, agentsFromSettings, clientLegalIssues, SIGN_MESSAGES, SIGN_MESSAGE_IDS, signMessage, signMessageList, signMessageCtx, renderWording, WORDING_GROUPS, WORDING_VARS, signMessagePreview, suggestSignMessage, docFunnel, fmtHours, docMonthKey, verifyLabel, computeFees, renderClauses, cleanDocInput, DEFAULT_CLAUSES, DOC_TYPES, CLIENT_ROLES, DEAL_TYPES, FEE_MODES, PCT_MODES, STATUS_HE, EVENT_HE, DEFAULT_VAT, docStats, effectiveStatus, fmtMoney, fmtPct, whenHe, todayHe, placeholderValues, PLACEHOLDERS, SIGNER_ROLES, MAX_SIGNERS, signerProgressText, signerInfo, DEFAULT_REMINDERS, DEFAULT_NOTIFY_ON, propertyToDoc, cleanNote, feeShare, REMIND_MESSAGES, REMIND_GROUPS, remindMessageList, reminderPreview, suggestReminder, shortWhenHe } from '../lib/documents.js'
 import { leadProperty } from '../lib/automations-shared.js'
 import { useProjects } from './lib/projectsStore.js'
 import { projectOfLead } from '../lib/projects.js'
@@ -299,7 +299,7 @@ const leadMatch = (l, q) => { const s = q.trim().toLowerCase(); if (!s) return t
 const splitName = n => { const w = String(n || '').trim().split(/\s+/); return { firstName: w[0] || '', lastName: w.slice(1).join(' ') } }
 const STEP_LABEL = { tpl: 'תבנית', client: 'לקוח ופרויקט', property: 'נכס', fees: 'תנאי התיווך', fields: 'פרטי המסמך', preview: 'תצוגה מקדימה', send: 'שליחה' }
 const FEE_KEYS = ['PRICE', 'COMMISSION', 'COMMISSION_PCT', 'COMMISSION_BASIS', 'VAT', 'VAT_RATE', 'TOTAL', 'TERMS']
-const emptyForm = settings => ({ templateId: 'brokerage', projectId: '', projectName: '', fields: {}, leadId: '', propertyId: '', client: { firstName: '', lastName: '', name: '', idNumber: '', phone: '', email: '', address: '', role: 'buyer' }, property: { address: '', city: '', desc: '', type: '', dealType: 'sale', price: '', notes: '', link: '', units: [], unitsTitle: '' }, fees: { mode: 'percent', pct: 2, fixed: '', months: 1, vatRate: settings?.vatRate ?? DEFAULT_VAT }, agent: { ...(settings?.agent || { name: '', license: '', phone: '', email: '' }) }, logo: { ...(settings?.logo || { show: true, url: '', size: 'm', align: 'right' }) }, terms: '', note: '', expiryDays: settings?.expiryDays || 14, title: '', signers: [] })
+const emptyForm = settings => ({ templateId: 'brokerage', projectId: '', projectName: '', fields: {}, leadId: '', propertyId: '', client: { firstName: '', lastName: '', name: '', idNumber: '', phone: '', email: '', address: '', role: 'buyer' }, property: { address: '', city: '', desc: '', type: '', dealType: 'sale', price: '', notes: '', link: '', units: [], unitsTitle: '' }, fees: { mode: 'percent', pct: 2, fixed: '', months: 1, landCost: '', vatRate: settings?.vatRate ?? DEFAULT_VAT }, agent: { ...(settings?.agent || { name: '', license: '', phone: '', email: '' }) }, logo: { ...(settings?.logo || { show: true, url: '', size: 'm', align: 'right' }) }, terms: '', note: '', expiryDays: settings?.expiryDays || 14, title: '', signers: [] })
 
 /** the view the preview draws, from the wizard's form and its template (same rules as the server) */
 function formView(form, tpl, number = '') {
@@ -484,7 +484,7 @@ export default function DocumentsTab({ lang = 'he', leads = [], properties = [],
                 <td>{d.project_name ? <button type="button" className="dt-link" onClick={e => { e.stopPropagation(); setProject(d.project_id || ''); setArea('docs') }}>{d.project_name}</button> : '—'}</td>
                 <td>{propLine(d.data) || '—'}</td>
                 <td style={{ fontSize: 12.5 }}>{d.agent_name || d.data?.agent?.name || '—'}</td>
-                <td>{d.type === 'custom' && !f.price ? '—' : <><span className="dt-num">{f.mode === 'percent' ? fmtPct(f.pct) : f.basis}</span>{amountKnown(f) && <> · <span className="dt-num">{fmtMoney(f.total)}</span></>}</>}</td>
+                <td>{d.type === 'custom' && !f.price ? '—' : <><span className="dt-num">{f.mode === 'percent' ? fmtPct(f.pct) : f.mode === 'land' ? `${fmtPct(f.pct)} מהקרקע` : f.basis}</span>{amountKnown(f) && <> · <span className="dt-num">{fmtMoney(f.total)}</span></>}</>}</td>
                 <td><span className="dt-num">{todayHe(d.created_at)}</span></td>
                 <td><span className="dt-num">{d.sent_at ? todayHe(d.sent_at) : '—'}</span></td>
                 <td style={{ fontSize: 12 }}>{via.map(v => v === 'whatsapp' ? 'וואטסאפ' : 'אימייל').join(' + ') || '—'}</td>
@@ -505,7 +505,7 @@ export default function DocumentsTab({ lang = 'he', leads = [], properties = [],
           <div className="dt-cards">{list.map(d => { const st = effectiveStatus(d), f = computeFees(d.data?.fees || {}); return (
             <div key={d.id} className="dt-card" onClick={() => openDoc(d)} role="button" tabIndex={0}>
               <div className="r"><b style={{ fontWeight: 600 }}>{d.client_name || '—'}</b><span className="dt-st" style={{ background: `${TONE[st]}1F`, color: TONE[st] }}>{t.st[st]}</span></div>
-              <div className="r" style={{ fontSize: 12.5, color: 'var(--au-text3)' }}><span>{propLine(d.data) || d.number}</span><span className="dt-num">{amountKnown(f) ? fmtMoney(f.total) : f.mode === 'percent' ? fmtPct(f.pct) : ''}</span></div>
+              <div className="r" style={{ fontSize: 12.5, color: 'var(--au-text3)' }}><span>{propLine(d.data) || d.number}</span><span className="dt-num">{amountKnown(f) ? fmtMoney(f.total) : PCT_MODES.includes(f.mode) ? fmtPct(f.pct) : ''}</span></div>
               <div className="r" style={{ fontSize: 12, color: 'var(--au-text3)' }}><span className="dt-num">{d.number}{d.project_name ? ` · ${d.project_name}` : ''}</span><span className="dt-del-row"><span className="dt-num">{todayHe(d.created_at)}</span><button type="button" className="dt-ib" aria-label={`צפייה ב-${d.number}`} title="צפייה במסמך והורדה" onClick={e => { e.stopPropagation(); setViewFile({ id: d.id, number: d.number, title: d.data?.title, signed: st === 'signed' }) }}><FileText size={13}/></button><button type="button" className="dt-ib dt-ib-del" aria-label={`מחיקה ${d.number}`} onClick={e => { e.stopPropagation(); deleteDoc(d) }}><Trash2 size={13}/></button></span></div>
               {d.sent_at && <div className="r dt-card-open">{d.opened_at ? <span className="dt-opened"><Eye size={12}/> נפתח {shortWhenHe(d.opened_at)}</span> : st === 'signed' || st === 'opened' ? <span className="dt-opened"><Eye size={12}/> נפתח</span> : <span>עוד לא נפתח</span>}<span>נשלח {shortWhenHe(d.sent_at)}</span></div>}
               {canRestore(d) && <div className="r dt-linkdown-row"><AlertTriangle size={13}/> נפתח לתיקון ולא נשלח שוב · הקישור ללקוח כבוי</div>}
@@ -1111,7 +1111,7 @@ function DocWizard({ t, leads, properties, projects = [], templates = [], settin
     </>,
     <>
       <Field label={t.fees.mode}><div className="dw-chips">{Object.entries(FEE_MODES).map(([k, v]) => <button type="button" key={k} className={`dw-chip${form.fees.mode === k ? ' on' : ''}`} onClick={() => set('fees.mode', k)}>{v}</button>)}</div></Field>
-      {form.fees.mode === 'percent' && <Field label={t.fees.pct}>
+      {PCT_MODES.includes(form.fees.mode) && <Field label={t.fees.pct}>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           <span style={{ fontSize: 12, color: 'var(--au-text3)' }}>{t.fees.quick}</span>
           {[1, 1.5, 2, 2.5].map(p => <button type="button" key={p} className={`dw-chip${Number(form.fees.pct) === p ? ' on' : ''}`} onClick={() => set('fees.pct', p)}>{p}%</button>)}
@@ -1121,16 +1121,18 @@ function DocWizard({ t, leads, properties, projects = [], templates = [], settin
       {form.fees.mode !== 'months' && <FeeShekels fees={fees} form={form} set={set}/>}
       {form.fees.mode === 'months' && <Field label={t.fees.months}><input className="dt-input" dir="ltr" inputMode="decimal" style={{ width: 120 }} value={form.fees.months} aria-label={t.fees.months} onChange={e => set('fees.months', e.target.value.replace(/[^\d.]/g, ''))}/></Field>}
       <div className="dw-grid">
-        <Field label={t.property.price}><input className="dt-input" dir="ltr" inputMode="numeric" value={form.property.price} aria-label={t.property.price} onChange={e => set('property.price', e.target.value.replace(/[^\d.]/g, ''))}/></Field>
+        {form.fees.mode === 'land'
+          ? <Field label={LAND_LABEL}><input className="dt-input" dir="ltr" inputMode="numeric" value={form.fees.landCost || ''} aria-label="עלויות הקרקע" placeholder="למשל 3000000" onChange={e => set('fees.landCost', e.target.value.replace(/[^\d.]/g, ''))}/></Field>
+          : <Field label={t.property.price}><input className="dt-input" dir="ltr" inputMode="numeric" value={form.property.price} aria-label={t.property.price} onChange={e => set('property.price', e.target.value.replace(/[^\d.]/g, ''))}/></Field>}
         <Field label={t.fees.vat}><input className="dt-input" dir="ltr" inputMode="decimal" value={form.fees.vatRate} aria-label={t.fees.vat} onChange={e => set('fees.vatRate', e.target.value.replace(/[^\d.]/g, ''))}/></Field>
       </div>
       <div className="dw-sum" aria-label={t.fees.summary}>
-        {fees.price > 0 ? <><span>{fees.basis}</span><b>{fmtMoney(fees.price)}</b></> : <><span>{fees.basis}</span><b>—</b></>}
+        {(fees.mode === 'land' ? fees.landCost : fees.price) > 0 ? <><span>{fees.basis}</span><b>{fmtMoney(fees.mode === 'land' ? fees.landCost : fees.price)}</b></> : <><span>{fees.basis}</span><b>—</b></>}
         {amountKnown(fees) ? <>
           <span>דמי תיווך לפני מע"מ</span><b>{fmtMoney(fees.commission)}</b>
           <span>מע"מ {fmtPct(fees.vatRate)}</span><b>{fmtMoney(fees.vat)}</b>
           <div className="t"><span>סה"כ כולל מע"מ</span><b>{fmtMoney(fees.total)}</b></div>
-        </> : <div className="t"><span>בלי מחיר עסקה: במסמך יופיע {fees.basis} + מע"מ, בלי סכומים</span><b>—</b></div>}
+        </> : <div className="t"><span>{fees.mode === 'land' ? 'בלי עלויות הקרקע' : 'בלי מחיר עסקה'}: במסמך יופיע {fees.basis} + מע"מ, בלי סכומים</span><b>—</b></div>}
       </div>
       <DealNoteField value={form.note} onChange={v => set('note', v)}/>
       <LongTextField label={t.fees.terms} value={form.terms} limit={LONG_LIMITS.terms} minRows={3} onChange={v => set('terms', v)}/>
@@ -1245,6 +1247,7 @@ function LogoFields({ t, logo, onChange, push }) {
 const qdCover = p => { const u = Array.isArray(p?.images) ? p.images.find(x => typeof x === 'string' && /^https?:/.test(x)) : ''; return u ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=360&h=240&fit=cover&q=70&output=webp` : '' }
 const qdPrice = p => { const n = Number(String(p?.price || '').replace(/[^\d]/g, '')); return n ? `₪${n.toLocaleString('he-IL')}` : '' }
 const QD_PCT = [1, 1.5, 2, 2.5, 3]
+const LAND_LABEL = 'עלויות הקרקע לפני מע"מ (₪, לא חובה)'
 const MANUAL = { id: '', manual: true, title: 'מסמך חדש' }
 // The fee in shekels, next to the percent chips: typing a sum switches the fee to "סכום בשקלים" (it needs no deal price); in that
 // mode the share of the price shows under it when the price is known ("≈ 1.75% ממחיר העסקה")
@@ -1345,7 +1348,7 @@ function QuickDoc({ t, leads, properties, projects = [], templates = [], setting
   }
   const savePreset = async () => {
     if (!remember || !propId || manual) return
-    const pr = { templateId: form.templateId || 'brokerage', fees: { mode: form.fees.mode, pct: form.fees.pct, months: form.fees.months, fixed: form.fees.fixed }, terms: form.terms, note: form.note, expiryDays: form.expiryDays, projectId: form.projectId, projectName: form.projectName, role: form.client.role, agentId: form.agent?.id || '' }
+    const pr = { templateId: form.templateId || 'brokerage', fees: { mode: form.fees.mode, pct: form.fees.pct, months: form.fees.months, fixed: form.fees.fixed, landCost: form.fees.landCost }, terms: form.terms, note: form.note, expiryDays: form.expiryDays, projectId: form.projectId, projectName: form.projectName, role: form.client.role, agentId: form.agent?.id || '' }
     try { const r = await api.post('docs-settings', { presets: { [propId]: pr } }); if (r.settings) onPresetSaved?.(r.settings) } catch { /* the document itself is what matters */ }
   }
   const go = async (andSend) => {
@@ -1379,7 +1382,7 @@ function QuickDoc({ t, leads, properties, projects = [], templates = [], setting
         <div className="qd-grid" role="list">
           {list.map(p => { const pr = settings?.presets?.[String(p.id)]; const img = qdCover(p); return (
             <button type="button" role="listitem" key={p.id} className="qd-card" onClick={() => setPropId(String(p.id))}>
-              <div className="qd-img">{img ? <img src={img} alt="" loading="lazy"/> : <Building2 size={26}/>}{pr && <span className="qd-tag">שמור · {pr.fees?.mode === 'percent' && pr.fees?.pct ? fmtPct(pr.fees.pct) : pr.fees?.mode === 'months' ? `${pr.fees.months || 1} חודשי שכ״ד` : 'קבוע'}</span>}</div>
+              <div className="qd-img">{img ? <img src={img} alt="" loading="lazy"/> : <Building2 size={26}/>}{pr && <span className="qd-tag">שמור · {PCT_MODES.includes(pr.fees?.mode) && pr.fees?.pct ? `${fmtPct(pr.fees.pct)}${pr.fees.mode === 'land' ? ' מהקרקע' : ''}` : pr.fees?.mode === 'months' ? `${pr.fees.months || 1} חודשי שכ״ד` : 'קבוע'}</span>}</div>
               <b>{p.title || 'נכס ללא שם'}</b>
               <small>{[p.location, p.street].filter(Boolean).join(' · ') || '—'}</small>
               <span className="qd-meta">{[p.category === 'rentals' ? 'להשכרה' : 'למכירה', p.rooms && `${p.rooms} חד׳`, p.size && `${p.size} מ״ר`].filter(Boolean).join(' · ')}{qdPrice(p) ? <em>{qdPrice(p)}</em> : null}</span>
@@ -1443,12 +1446,13 @@ function QuickDoc({ t, leads, properties, projects = [], templates = [], setting
             {usesFees && <div className="qd-sec"><h4><span>{manual ? 3 : 2}</span>דמי התיווך ותוקף</h4>
               <div className="dw-chips">{Object.entries(FEE_MODES).map(([k, v]) => <button type="button" key={k} className={`dw-chip${form.fees.mode === k ? ' on' : ''}`} onClick={() => set('fees.mode', k)}>{v}</button>)}</div>
               <div className="dw-grid">
-                {form.fees.mode === 'percent' && <Field label="אחוז"><div className="dw-chips">{QD_PCT.map(p => <button type="button" key={p} className={`dw-chip${Number(form.fees.pct) === p ? ' on' : ''}`} onClick={() => set('fees.pct', p)}>{fmtPct(p)}</button>)}<input className="dt-input" style={{ width: 80, height: 32 }} dir="ltr" inputMode="decimal" value={form.fees.pct} aria-label="אחוז אחר" onChange={e => set('fees.pct', e.target.value.replace(/[^\d.]/g, ''))}/></div></Field>}
+                {PCT_MODES.includes(form.fees.mode) && <Field label="אחוז"><div className="dw-chips">{QD_PCT.map(p => <button type="button" key={p} className={`dw-chip${Number(form.fees.pct) === p ? ' on' : ''}`} onClick={() => set('fees.pct', p)}>{fmtPct(p)}</button>)}<input className="dt-input" style={{ width: 80, height: 32 }} dir="ltr" inputMode="decimal" value={form.fees.pct} aria-label="אחוז אחר" onChange={e => set('fees.pct', e.target.value.replace(/[^\d.]/g, ''))}/></div></Field>}
                 {form.fees.mode === 'months' && <Field label="חודשי שכירות"><input className="dt-input" dir="ltr" inputMode="decimal" value={form.fees.months} aria-label="חודשי שכירות" onChange={e => set('fees.months', e.target.value.replace(/[^\d.]/g, ''))}/></Field>}
                 {form.fees.mode !== 'months' && <FeeShekels fees={fees} form={form} set={set}/>}
-                {!manual && <Field label={form.fees.mode === 'months' ? 'שכר דירה חודשי (₪, לא חובה)' : 'מחיר העסקה לפני מע"מ (₪, לא חובה)'}><input className="dt-input" dir="ltr" inputMode="numeric" value={form.property.price} aria-label="מחיר העסקה" onChange={e => set('property.price', e.target.value.replace(/[^\d]/g, ''))}/></Field>}
+                {form.fees.mode === 'land' && <div className="full"><Field label={LAND_LABEL}><input className="dt-input" dir="ltr" inputMode="numeric" value={form.fees.landCost || ''} aria-label="עלויות הקרקע" placeholder="למשל 3000000" onChange={e => set('fees.landCost', e.target.value.replace(/[^\d]/g, ''))}/></Field></div>}
+                {!manual && form.fees.mode !== 'land' && <Field label={form.fees.mode === 'months' ? 'שכר דירה חודשי (₪, לא חובה)' : 'מחיר העסקה לפני מע"מ (₪, לא חובה)'}><input className="dt-input" dir="ltr" inputMode="numeric" value={form.property.price} aria-label="מחיר העסקה" onChange={e => set('property.price', e.target.value.replace(/[^\d]/g, ''))}/></Field>}
               </div>
-              <div className="qd-sum">{amountKnown(fees) ? <>{fees.mode === 'fixed' ? 'סכום בשקלים' : fees.basis} · דמי תיווך <b>{fmtMoney(fees.commission)}</b> + מע"מ {fmtMoney(fees.vat)} = <b>{fmtMoney(fees.total)}</b></> : <>בלי מחיר עסקה: במסמך יופיע <b>{fees.basis} + מע"מ</b>, בלי סכומים</>}</div>
+              <div className="qd-sum">{amountKnown(fees) ? <>{fees.mode === 'fixed' ? 'סכום בשקלים' : fees.basis} · דמי תיווך <b>{fmtMoney(fees.commission)}</b> + מע"מ {fmtMoney(fees.vat)} = <b>{fmtMoney(fees.total)}</b></> : <>{fees.mode === 'land' ? 'בלי עלויות הקרקע' : 'בלי מחיר עסקה'}: במסמך יופיע <b>{fees.basis} + מע"מ</b>, בלי סכומים</>}</div>
               <DealNoteField value={form.note} onChange={v => set('note', v)}/>
               <Field label="תוקף הקישור לחתימה (ימים)"><div className="dw-chips">{[7, 14, 30].map(d => <button type="button" key={d} className={`dw-chip${Number(form.expiryDays) === d ? ' on' : ''}`} onClick={() => set('expiryDays', d)}>{d} ימים</button>)}<input className="dt-input" style={{ width: 80, height: 32 }} dir="ltr" inputMode="numeric" value={form.expiryDays} aria-label="תוקף הקישור" onChange={e => set('expiryDays', e.target.value.replace(/\D/g, ''))}/></div></Field>
             </div>}

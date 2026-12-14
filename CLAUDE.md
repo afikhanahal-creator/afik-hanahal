@@ -1740,6 +1740,14 @@ reminders are **off** — `DEFAULT_REMINDERS.enabled = false` and `cleanReminder
 answers `skipped: 'off'` and nothing goes to a client by itself. The office's own send stays: the drawer's "שליחת תזכורת עכשיו"
 (`docs-remind { now }` = `force`), with the wordings library. The settings switch ("תזכורות והתראות") turns the automatic ones back
 on; never default it to on again.
+**A fee on the land costs (2026-12-14 — the office: "another option in the fee basis: the land costs"):** `FEE_MODES.land` ("אחוז
+מעלויות הקרקע", `PCT_MODES` = percent + land) — the percent is taken of `fees.landCost`, never of the price (`computeFees`, tested).
+`amountKnown()` needs the land costs; without them the clause and the table read "2% מעלויות הקרקע + מע"מ" with no amounts. Clause 6 and
+the broker's clause 6 have a `[[עלויות הקרקע לצורך החישוב: {landCost} לפני מע"מ.]]` line (`{price}` is left empty in this mode, so "מחיר
+העסקה לצורך החישוב" drops); `feeRows()` shows "עלויות הקרקע לפני מע"מ"; the template field is `LAND_COST` (`emptyStandardKeys` asks for
+it only in this mode, and for `PRICE` only in the others). The wizard and the quick document show the same percent chips and a "עלויות
+הקרקע לפני מע"מ (₪, לא חובה)" field in place of the deal price; a property's preset keeps `landCost`. An office-edited clause 6 without
+the new line still gets the land costs in the fee table. QA: the scratchpad's `qadoc/qa-land.cjs` (`PHONE=1`).
 **Long descriptions, notes and a table of units (2026-12-14 — the office: "more lines and more room in the description and the notes:
 a breakdown of the units with their prices, notes about the timetable; a more professional editor"):** the description and the notes
 were squeezed into one line and cut at 400 characters (`str()`), so a breakdown came out as one run-on paragraph. Now `cleanLong()`
