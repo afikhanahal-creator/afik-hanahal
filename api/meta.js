@@ -2278,7 +2278,7 @@ async function handleAutomations(req, res, action) {
         const r = d ? await Docs.restoreDoc(d.id, { req, by: 'admin' }) : { error: 'not found in the last 7 days' }
         out.restore = r.error ? { error: r.error } : { ok: true, after: row(await Docs.getDoc(d.id, { full: true })) }
       }
-      for (const d of out.docs.slice(0, 8)) { const x = (rows || []).find(r => r.number === d.number); const ev = x ? await Docs.listEvents(x.id).catch(() => []) : []; d.events = ev.slice(-5).map(e => `${e.type}@${String(e.created_at || e.at || '').slice(5, 16)}`) }
+      for (const d of out.docs.slice(0, 8)) { const x = (rows || []).find(r => r.number === d.number); const ev = x ? await Docs.listEvents(x.id).catch(() => []) : []; d.events = ev.slice(-5).map(e => `${e.type}@${String(e.created_at || e.at || '').slice(5, 16)}`); const officeIps = new Set(ev.filter(e => ['created', 'updated', 'sent_whatsapp', 'sent_email', 'reopened'].includes(e.type) && e.ip).map(e => e.ip)); const op = ev.find(e => e.type === 'opened'); if (op) d.openedFromOfficeIp = officeIps.has(op.ip) }
       return res.status(200).json({ ok: !error, docs: out })
     }
     // ?officemedia=1 — photos / files that reached the office's own line (they land in the phone's gallery): counts per day, ours vs the phone's
