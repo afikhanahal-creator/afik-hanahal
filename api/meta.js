@@ -2263,6 +2263,24 @@ async function handleAutomations(req, res, action) {
       return res.status(200).json({ ok: !r.error, aiusage: { ok: !r.error, model: r.model || null, answer: r.data || null, code: r.code || null, error: r.error ? String(r.error).slice(0, 200) : null, ms: Date.now() - t0 } })
     }
     if (/^\d{1,2}$/.test(String(req.query?.aiusage || ''))) return res.status(200).json({ ok: true, aiusage: await AiUsage.usageReport(Number(req.query.aiusage) || 7) })
+    // ?docs=check — the documents touched in the last 7 days: can the client sign each one now? (number, status, link on / off,
+    // a reopen that can be undone, expiry, the last events — never a name or a phone). ?docs=restore:<number> — undo a reopen that
+    // wasn't sent again (Docs.restoreDoc: the client's own link works again, nothing is sent).
+    if (/^(check|restore:AH-\d{4}-\d{4})$/.test(String(req.query?.docs || '')) && SUPABASE_URL && SUPABASE_KEY) {
+      const D = await import('../lib/documents.js')
+      const now = Date.now(), since = new Date(now - 7 * 864e5).toISOString()
+      const { data: rows, error } = await sb().from('documents').select('id,number,status,token_hash,expires_at,sent_at,opened_at,signed_at,updated_at,data').gte('updated_at', since).order('updated_at', { ascending: false }).limit(15)
+      const row = d => ({ number: d.number, status: d.status, effective: D.effectiveStatus(d, now), link: !!d.token_hash, canSign: D.canSign(d, now).ok, why: D.canSign(d, now).why || null, reopenedNotSent: d.status === 'draft' && !!d.data?.reopened, canRestore: D.canRestore(d, now), revision: Number(d.data?.revision) || 0, expires: d.expires_at, sent: d.sent_at, opened: d.opened_at, signed: d.signed_at, updated: d.updated_at })
+      const out = { error: error?.message || null, docs: (rows || []).map(row) }
+      const want = String(req.query.docs).startsWith('restore:') ? String(req.query.docs).slice(8) : ''
+      if (want) {
+        const d = (rows || []).find(x => x.number === want)
+        const r = d ? await Docs.restoreDoc(d.id, { req, by: 'admin' }) : { error: 'not found in the last 7 days' }
+        out.restore = r.error ? { error: r.error } : { ok: true, after: row(await Docs.getDoc(d.id, { full: true })) }
+      }
+      for (const d of out.docs.slice(0, 8)) { const x = (rows || []).find(r => r.number === d.number); const ev = x ? await Docs.listEvents(x.id).catch(() => []) : []; d.events = ev.slice(-5).map(e => `${e.type}@${String(e.created_at || e.at || '').slice(5, 16)}`) }
+      return res.status(200).json({ ok: !error, docs: out })
+    }
     // ?officemedia=1 — photos / files that reached the office's own line (they land in the phone's gallery): counts per day, ours vs the phone's
     if (req.query?.officemedia === '1' && SUPABASE_URL && SUPABASE_KEY) {
       const since = new Date(Date.now() - 30 * 864e5).toISOString()

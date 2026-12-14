@@ -48,6 +48,9 @@ on:
       areafix:
         description: 'Only this: <property id>:<balcony m²>:<check|run>[:touch] = the size was typed with the balcony inside it (split it everywhere)'
         default: ''
+      docs:
+        description: 'Only this: documents of the last 7 days — check (can the client sign?) or restore:AH-YYYY-NNNN (undo a reopen that was not sent). No names.'
+        default: ''
       booknames:
         description: 'Only this: lead names from the office phone contacts — dry (count) or run (fix). Counts only.'
         default: ''
@@ -72,6 +75,11 @@ jobs:
             echo "${TPLADD}" | base64 -d > body.json
             CODE=$(curl -sS -X POST --max-time 60 -o out.json -w '%{http_code}' -H 'Content-Type: application/json' --data-binary @body.json "https://www.afikhanahal.co.il/api/meta/auto-tick?key=${KEY}&tpladd=1" || echo 000)
             echo "HTTP ${CODE}"; jq -c '{ok, tpladd}' out.json 2>/dev/null || true
+            [ "$CODE" = "200" ]; exit $?
+          fi
+          if [ -n "${DOCS}" ]; then
+            CODE=$(curl -sS -G --max-time 60 -o out.json -w '%{http_code}' "https://www.afikhanahal.co.il/api/meta/auto-tick" --data-urlencode "key=${KEY}" --data-urlencode "docs=${DOCS}" || echo 000)
+            echo "HTTP ${CODE}"; jq -c '{ok, docs}' out.json 2>/dev/null || true
             [ "$CODE" = "200" ]; exit $?
           fi
           if [ -n "${TPLIMG}" ]; then
@@ -100,3 +108,4 @@ jobs:
           TPLIMG: ${{ github.event.inputs.tplimg || '' }}
           TPLADD: ${{ github.event.inputs.tpladd || '' }}
           LEADCHECK: ${{ github.event.inputs.leadcheck || '' }}
+          DOCS: ${{ github.event.inputs.docs || '' }}
