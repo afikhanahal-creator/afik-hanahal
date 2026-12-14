@@ -22,6 +22,11 @@ import TemplateEditor, { TemplateUpload, TE_CSS } from './TemplateEditor.jsx'
 import { templateValues, renderBlocks, missingFields, brokerageTemplate, templateKeys, STANDARD_FIELDS } from '../lib/doc-templates.js'
 
 import { DocFileViewer, openDocFile, downloadDocFile } from './DocFileViewer.jsx'
+import { LongTextField, UnitsEditor, LONG_CSS } from './DocLongText.jsx'
+import { LONG_LIMITS } from '../lib/documents.js'
+const DESC_PH = 'למשל: מגרש 605 – דירות למכירה בפרויקט חדש.\n- נכס 1 · בניין 1 · 3 חדרים · קומה 6 · דרום מזרח\n- נכס 2 · בניין 5 · 3 חדרים · קומה 2 · צפון'
+const NOTES_PH = 'למשל: לוחות הזמנים משוערים:\n1. הגשת הבקשה להיתר – עד מרץ 2027\n2. יעד לקבלת היתר בנייה – יוני–יולי 2027'
+const firstLine = v => { const t = String(v || '').split('\n').map(x => x.trim()).find(Boolean) || ''; return t.length > 90 ? `${t.slice(0, 90)}…` : t }
 const AUTH = { get Authorization() { return `Bearer ${adminToken()}` } }
 const TR = {
   he: {
@@ -294,7 +299,7 @@ const leadMatch = (l, q) => { const s = q.trim().toLowerCase(); if (!s) return t
 const splitName = n => { const w = String(n || '').trim().split(/\s+/); return { firstName: w[0] || '', lastName: w.slice(1).join(' ') } }
 const STEP_LABEL = { tpl: 'תבנית', client: 'לקוח ופרויקט', property: 'נכס', fees: 'תנאי התיווך', fields: 'פרטי המסמך', preview: 'תצוגה מקדימה', send: 'שליחה' }
 const FEE_KEYS = ['PRICE', 'COMMISSION', 'COMMISSION_PCT', 'COMMISSION_BASIS', 'VAT', 'VAT_RATE', 'TOTAL', 'TERMS']
-const emptyForm = settings => ({ templateId: 'brokerage', projectId: '', projectName: '', fields: {}, leadId: '', propertyId: '', client: { firstName: '', lastName: '', name: '', idNumber: '', phone: '', email: '', address: '', role: 'buyer' }, property: { address: '', city: '', desc: '', type: '', dealType: 'sale', price: '', notes: '', link: '' }, fees: { mode: 'percent', pct: 2, fixed: '', months: 1, vatRate: settings?.vatRate ?? DEFAULT_VAT }, agent: { ...(settings?.agent || { name: '', license: '', phone: '', email: '' }) }, logo: { ...(settings?.logo || { show: true, url: '', size: 'm', align: 'right' }) }, terms: '', note: '', expiryDays: settings?.expiryDays || 14, title: '', signers: [] })
+const emptyForm = settings => ({ templateId: 'brokerage', projectId: '', projectName: '', fields: {}, leadId: '', propertyId: '', client: { firstName: '', lastName: '', name: '', idNumber: '', phone: '', email: '', address: '', role: 'buyer' }, property: { address: '', city: '', desc: '', type: '', dealType: 'sale', price: '', notes: '', link: '', units: [], unitsTitle: '' }, fees: { mode: 'percent', pct: 2, fixed: '', months: 1, vatRate: settings?.vatRate ?? DEFAULT_VAT }, agent: { ...(settings?.agent || { name: '', license: '', phone: '', email: '' }) }, logo: { ...(settings?.logo || { show: true, url: '', size: 'm', align: 'right' }) }, terms: '', note: '', expiryDays: settings?.expiryDays || 14, title: '', signers: [] })
 
 /** the view the preview draws, from the wizard's form and its template (same rules as the server) */
 function formView(form, tpl, number = '') {
@@ -402,7 +407,7 @@ export default function DocumentsTab({ lang = 'he', leads = [], properties = [],
   const cur = docs.find(d => d.id === open) || null
   return (
     <div className="dt">
-      <style>{DOCS_CSS}{DOC_CSS}{TE_CSS}</style>
+      <style>{DOCS_CSS}{DOC_CSS}{TE_CSS}{LONG_CSS}</style>
       <div className="dt-head">
         <div><h2><FileSignature size={20}/>{t.title}</h2><p>{t.sub}</p></div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -1098,9 +1103,10 @@ function DocWizard({ t, leads, properties, projects = [], templates = [], settin
         <Field label={t.property.type}><input className="dt-input" value={form.property.type} aria-label={t.property.type} onChange={e => set('property.type', e.target.value)} placeholder="דירה / בית פרטי / מגרש / משרד…"/></Field>
         <Field label={t.property.dealType}><div className="dw-chips">{Object.entries(DEAL_TYPES).map(([k, v]) => <button type="button" key={k} className={`dw-chip${form.property.dealType === k ? ' on' : ''}`} onClick={() => { set('property.dealType', k); if (k === 'rent' && form.fees.mode === 'percent') set('fees.mode', 'months') }}>{v}</button>)}</div></Field>
         <Field label={t.property.price}><input className="dt-input" dir="ltr" inputMode="numeric" value={form.property.price} aria-label={t.property.price} onChange={e => set('property.price', e.target.value.replace(/[^\d.]/g, ''))}/></Field>
-        <div className="full"><Field label={t.property.desc}><textarea className="dt-input" value={form.property.desc} aria-label={t.property.desc} onChange={e => set('property.desc', e.target.value)}/></Field></div>
         <Field label={t.property.link}><input className="dt-input" dir="ltr" value={form.property.link} aria-label={t.property.link} onChange={e => set('property.link', e.target.value)}/></Field>
-        <Field label={t.property.notes}><input className="dt-input" value={form.property.notes} aria-label={t.property.notes} onChange={e => set('property.notes', e.target.value)}/></Field>
+        <div className="full"><LongTextField label={t.property.desc} value={form.property.desc} limit={LONG_LIMITS.desc} onChange={v => set('property.desc', v)} placeholder={DESC_PH}/></div>
+        <div className="full"><UnitsEditor units={form.property.units || []} title={form.property.unitsTitle || ''} onChange={u => set('property.units', u)} onTitle={v => set('property.unitsTitle', v)}/></div>
+        <div className="full"><LongTextField label={t.property.notes} value={form.property.notes} limit={LONG_LIMITS.notes} minRows={3} onChange={v => set('property.notes', v)} placeholder={NOTES_PH}/></div>
       </div>
     </>,
     <>
@@ -1127,7 +1133,7 @@ function DocWizard({ t, leads, properties, projects = [], templates = [], settin
         </> : <div className="t"><span>בלי מחיר עסקה: במסמך יופיע {fees.basis} + מע"מ, בלי סכומים</span><b>—</b></div>}
       </div>
       <DealNoteField value={form.note} onChange={v => set('note', v)}/>
-      <Field label={t.fees.terms}><textarea className="dt-input" value={form.terms} aria-label={t.fees.terms} onChange={e => set('terms', e.target.value)}/></Field>
+      <LongTextField label={t.fees.terms} value={form.terms} limit={LONG_LIMITS.terms} minRows={3} onChange={v => set('terms', v)}/>
       <SectionHead title={t.fees.agent}/>
       <div className="dw-grid">
         <Field label={t.fees.agentName}><input className="dt-input" value={form.agent.name} aria-label={t.fees.agentName} onChange={e => set('agent.name', e.target.value)}/></Field>
@@ -1256,13 +1262,10 @@ function FeeShekels({ fees, form, set }) {
 }
 // "הערה לתנאי העסקה": a box of the office's own words, printed right after the fee table on every copy (PDF, Word, the signing page)
 function DealNoteField({ value, onChange }) {
-  const n = String(value || '').length
   return (
     <div className="qd-note">
       <div className="qd-note-h"><b>הערה לתנאי העסקה</b><small>תופיע במסמך במסגרת בולטת, מיד אחרי דמי התיווך — שהלקוח יראה אותה לפני החתימה</small></div>
-      <textarea className="dt-input" rows={3} maxLength={800} value={value || ''} aria-label="הערה לתנאי העסקה" placeholder='למשל: דמי התיווך ישולמו במעמד חתימת החוזה. העמלה כוללת ליווי עד קבלת המפתח.'
-        onChange={e => onChange(e.target.value)}/>
-      {n > 0 && <small className="qd-note-n">{n}/800</small>}
+      <LongTextField label="נוסח ההערה" value={value || ''} limit={LONG_LIMITS.note} minRows={3} onChange={onChange} placeholder='למשל: דמי התיווך ישולמו במעמד חתימת החוזה. העמלה כוללת ליווי עד קבלת המפתח.'/>
     </div>
   )
 }
@@ -1418,7 +1421,8 @@ function QuickDoc({ t, leads, properties, projects = [], templates = [], setting
                 <Field label="עיר"><input className="dt-input" value={form.property.city} aria-label="עיר" onChange={e => set('property.city', e.target.value)}/></Field>
                 <Field label="סוג העסקה"><select className="dt-input" value={form.property.dealType} aria-label="סוג העסקה" onChange={e => { set('property.dealType', e.target.value); if (e.target.value === 'rent' && form.fees.mode === 'percent') set('fees.mode', 'months') }}>{Object.entries(DEAL_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
                 <Field label={form.property.dealType === 'rent' ? 'שכר דירה חודשי (₪, לא חובה)' : 'מחיר העסקה לפני מע"מ (₪, לא חובה)'}><input className="dt-input" dir="ltr" inputMode="numeric" value={form.property.price} aria-label="מחיר העסקה" onChange={e => set('property.price', e.target.value.replace(/[^\d]/g, ''))}/></Field>
-                <div className="full"><Field label="פרטי העסקה / תיאור הנכס"><input className="dt-input" value={form.property.desc} aria-label="תיאור הנכס" placeholder="דירת 4 חדרים, קומה 3, חניה ומחסן…" onChange={e => set('property.desc', e.target.value)}/></Field></div>
+                <div className="full"><LongTextField label="פרטי העסקה / תיאור הנכס" value={form.property.desc} limit={LONG_LIMITS.desc} minRows={3} onChange={v => set('property.desc', v)} placeholder={DESC_PH}/></div>
+                <div className="full"><UnitsEditor units={form.property.units || []} title={form.property.unitsTitle || ''} onChange={u => set('property.units', u)} onTitle={v => set('property.unitsTitle', v)}/></div>
               </div>
             </div>}
             {(templates.length > 0 || manual) && <Field label="איזה מסמך"><div className="dw-chips">{[{ id: 'brokerage', name: DOC_TYPES.brokerage.name }, ...templates].map(tp => <button type="button" key={tp.id} className={`dw-chip${(form.templateId || 'brokerage') === tp.id ? ' on' : ''}`} onClick={() => set('templateId', tp.id)}>{tp.name}</button>)}</div></Field>}
@@ -1454,16 +1458,17 @@ function QuickDoc({ t, leads, properties, projects = [], templates = [], setting
             </div>}
             <button type="button" className="qd-more" onClick={() => setMore(m => !m)} aria-expanded={more}>{more ? '▾' : '◂'} {manual ? 'הערות, פרויקט ותנאים נוספים' : 'פרטי הנכס, פרויקט ותנאים נוספים'}</button>
             {more && <div className="qd-sec">
-              {manual ? <Field label="הערות (גוש / חלקה, קישור לנכס…)"><input className="dt-input" value={form.property.notes} aria-label="הערות" onChange={e => set('property.notes', e.target.value)}/></Field> : !editProp ? <div className="qd-fixed"><span>{propLine({ property: form.property })}</span><span>{form.property.desc}</span>{form.property.notes && <span>{form.property.notes}</span>}<button type="button" className="dt-link" onClick={() => setEditProp(true)}>עריכה</button></div>
+              {manual ? <LongTextField label="הערות (לוחות זמנים, גוש / חלקה, קישור לנכס…)" value={form.property.notes} limit={LONG_LIMITS.notes} minRows={3} onChange={v => set('property.notes', v)} placeholder={NOTES_PH}/> : !editProp ? <div className="qd-fixed"><span>{propLine({ property: form.property })}</span><span>{firstLine(form.property.desc)}</span>{form.property.notes && <span>{firstLine(form.property.notes)}</span>}{form.property.units?.length > 0 && <span>{form.property.units.length} נכסים בטבלה</span>}<button type="button" className="dt-link" onClick={() => setEditProp(true)}>עריכה</button></div>
                 : <div className="dw-grid">
                   <Field label="כתובת הנכס"><input className="dt-input" value={form.property.address} aria-label="כתובת הנכס" onChange={e => set('property.address', e.target.value)}/></Field>
                   <Field label="עיר"><input className="dt-input" value={form.property.city} aria-label="עיר" onChange={e => set('property.city', e.target.value)}/></Field>
-                  <div className="full"><Field label="תיאור הנכס"><input className="dt-input" value={form.property.desc} aria-label="תיאור הנכס" onChange={e => set('property.desc', e.target.value)}/></Field></div>
                   <Field label="סוג העסקה"><select className="dt-input" value={form.property.dealType} aria-label="סוג העסקה" onChange={e => set('property.dealType', e.target.value)}>{Object.entries(DEAL_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
-                  <Field label="הערות"><input className="dt-input" value={form.property.notes} aria-label="הערות" onChange={e => set('property.notes', e.target.value)}/></Field>
+                  <div className="full"><LongTextField label="תיאור הנכס" value={form.property.desc} limit={LONG_LIMITS.desc} minRows={3} onChange={v => set('property.desc', v)} placeholder={DESC_PH}/></div>
+                  <div className="full"><UnitsEditor units={form.property.units || []} title={form.property.unitsTitle || ''} onChange={u => set('property.units', u)} onTitle={v => set('property.unitsTitle', v)}/></div>
+                  <div className="full"><LongTextField label="הערות" value={form.property.notes} limit={LONG_LIMITS.notes} minRows={3} onChange={v => set('property.notes', v)} placeholder={NOTES_PH}/></div>
                 </div>}
               <Field label="פרויקט"><ProjectSelect value={form.projectId} projects={projects} onChange={(id, p) => setForm(f => ({ ...f, projectId: id || '', projectName: p?.name || '' }))}/></Field>
-              <Field label="תנאים נוספים"><textarea className="dt-input" value={form.terms} aria-label="תנאים נוספים" onChange={e => set('terms', e.target.value)}/></Field>
+              <LongTextField label="תנאים נוספים" value={form.terms} limit={LONG_LIMITS.terms} minRows={3} onChange={v => set('terms', v)}/>
             </div>}
             <div className="qd-sec"><h4><span><Send size={12}/></span>שליחה</h4>
               <div className="dw-chips">

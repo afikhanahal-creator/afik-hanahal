@@ -1740,6 +1740,26 @@ reminders are **off** — `DEFAULT_REMINDERS.enabled = false` and `cleanReminder
 answers `skipped: 'off'` and nothing goes to a client by itself. The office's own send stays: the drawer's "שליחת תזכורת עכשיו"
 (`docs-remind { now }` = `force`), with the wordings library. The settings switch ("תזכורות והתראות") turns the automatic ones back
 on; never default it to on again.
+**Long descriptions, notes and a table of units (2026-12-14 — the office: "more lines and more room in the description and the notes:
+a breakdown of the units with their prices, notes about the timetable; a more professional editor"):** the description and the notes
+were squeezed into one line and cut at 400 characters (`str()`), so a breakdown came out as one run-on paragraph. Now `cleanLong()`
+(`lib/documents.js`, tested) keeps every line — `LONG_LIMITS`: description 4000 characters / 80 lines, notes, terms and the deal note
+3000 / 60 (the deal note was 800 / 12). `textLines()` reads a line starting with "-" / "•" as a bullet and "1." / "1)" as a numbered
+item; `isLongValue()` (a line break or > 140 characters) draws the value under its label across the whole width — the PDF (`longRow`
+in `lib/doc-pdf.js`, page breaks between lines), the Word file (`longPars` in `lib/doc-docx.js`) and the sheet / signing page
+(`LongText`, `tr.dsh-long` in `src/DocPreview.jsx`). Clause 2 ("הנכס נשוא ההזמנה: …") takes only the description's first line +
+"(כמפורט בפרטי הנכס)" (`clauseDesc()`, also `PROPERTY_DESC` in `lib/doc-templates.js`), never the whole list. **"פירוט נכסים
+ומחירים"** = `property.units` (≤ 60 rows of `UNIT_COLS`: unit · type · rooms · floor · direction · area · price, `cleanUnits()`) and
+`property.unitsTitle` (default `UNITS_TITLE`), drawn after the property details as a real table (`unitsTable()`: only the columns that
+have a value, the price as ₪, bold, on the left; the PDF repeats the header on a new page, the Word header row repeats; on a phone the
+table fits the width). **The editor** (`src/DocLongText.jsx`, `LONG_CSS`): `LongTextField` — grows with its text up to ~18 lines, a
+toolbar (• רשימה · 1. מספור on the selected lines — `toggleList()` · "חלון גדול" = a full-window editor, Esc closes only it), Enter
+continues a list and Enter on an empty item ends it, a counter against the limit; icon-only buttons in a narrow column (a container
+query). `UnitsEditor` — "+ הוספת טבלה", rows edited in place (add · duplicate · move · delete), a table pasted from Excel / Google
+Sheets into any cell or into "הדבקה מאקסל" (`parseUnitsPaste()`: tabs, "|" or commas; a header row is matched by name in any order),
+the count and the price range, the table's title. Used in the wizard's property step, the quick document (typed and from a property)
+and for "תנאים נוספים" / "הערה לתנאי העסקה". QA: the scratchpad's `qadoc/qa.cjs` (`PHONE=1`: list keys, growth, numbering, the big
+window, paste / duplicate / move, the preview's table and lists, no sideways overflow) and `docl/render.mjs` (PDF + Word → PNG).
 **Flow:** `docs-create` cleans the input (`cleanDocInput`), links the CRM lead (the given id, else the newest lead with that phone /
 email — never a new lead), numbers the document and writes `created` on the lead. `docs-send {id, via}` makes the private token
 (kept only as a hash), freezes the clauses on the row, renders the PDF the client signs (stored, its SHA-256 on the row), and
