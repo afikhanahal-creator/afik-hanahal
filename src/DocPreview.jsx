@@ -2,7 +2,7 @@
 // signing page (/sign/<token>). One component, one look, fed by a `view` (lib/documents.js publicView(): number, title, client,
 // property, fees, agent, logo, terms, clauses, signature). Pure RTL HTML, so it reads right on any phone; the PDF (lib/doc-pdf.js)
 // follows the same order and sections.
-import { COMPANY, CLIENT_ROLES, DEAL_TYPES, fmtMoney, fmtPct, fmtPhone, todayHe, whenHe, feeRows, amountKnown } from '../lib/documents.js'
+import { COMPANY, CLIENT_ROLES, DEAL_TYPES, fmtMoney, fmtPct, fmtPhone, todayHe, whenHe, feeRows, amountKnown, isLongValue, textLines, unitsTable, UNITS_TITLE } from '../lib/documents.js'
 
 export const DOC_CSS = `
 .dsh{--dsh-ink:#17172B;--dsh-mute:#5E5B6E;--dsh-line:#E6E1D6;--dsh-soft:#F6F3EE;--dsh-brand:#3F4EB0;background:#fff;color:var(--dsh-ink);direction:rtl;font-family:Rubik,Heebo,Arial,sans-serif;width:210mm;max-width:100%;min-height:297mm;box-sizing:border-box;padding:18mm 17mm 20mm;margin:0 auto;box-shadow:0 8px 40px rgba(0,0,0,.14);border-radius:4px;font-size:10.6pt;line-height:1.6;position:relative}
@@ -39,10 +39,30 @@ export const DOC_CSS = `
 .dsh-box.ask{border-color:#9AA3D8}
 .dsh-ask{display:block;margin:0 auto;border:none;background:none;color:#3F4EB0;font:inherit;font-size:9pt;font-weight:600;padding:2px 6px;cursor:pointer;min-height:0;text-decoration:underline;text-underline-offset:3px}
 .dsh-stamp{position:absolute;top:14mm;left:17mm;border:2px solid #128C4A;color:#128C4A;border-radius:6px;padding:3px 10px;font-weight:700;font-size:10pt;transform:rotate(-6deg);background:rgba(255,255,255,.9)}
+.dsh-rows tr.dsh-long td,.dsh-rows tr.dsh-long td:first-child{padding:8px 0 9px;color:var(--dsh-ink);font-weight:400;width:auto;min-width:0;font-size:10pt;line-height:1.6}
+.dsh-lk{display:block;color:var(--dsh-mute);font-weight:600;font-size:9.5pt;margin-bottom:4px}
+.dsh-lt p{margin:0 0 3px;line-height:1.62}.dsh-lt p.gap{height:6px;margin:0}
+.dsh-lt p.li,.dsh-lt p.num{position:relative;padding-inline-start:16px}
+.dsh-lt p.li::before{content:'•';position:absolute;inset-inline-start:2px;color:var(--dsh-brand);font-weight:700}
+.dsh-lt p.num i{position:absolute;inset-inline-start:0;font-style:normal;font-weight:600;color:var(--dsh-mute)}
+.dsh-units-wrap{overflow-x:auto;margin:2px 0 10px;-webkit-overflow-scrolling:touch}
+.dsh-units{width:100%;border-collapse:collapse;font-size:9.5pt;min-width:420px}
+.dsh-units th{background:#ECEDF6;color:var(--dsh-brand);font-weight:700;text-align:right;padding:6px 8px;border-bottom:1.5px solid var(--dsh-brand);white-space:nowrap}
+.dsh-units td{padding:6px 8px;border-bottom:1px solid var(--dsh-line);vertical-align:top}
+.dsh-units tr:nth-child(even) td{background:var(--dsh-soft)}
+.dsh-units td.pr,.dsh-units th.pr{text-align:left;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:640px){.dsh-units{min-width:0;font-size:12px}.dsh-units th,.dsh-units td{padding:6px 4px}.dsh-units th{white-space:normal;font-size:11px}}
 @media (max-width:640px){.dsh{padding:16px 14px 50px;min-height:0;font-size:14px;width:100%;box-shadow:none;border-radius:0}.dsh-sig{grid-template-columns:1fr}.dsh-rows td:first-child{width:96px}.dsh h1{font-size:21px}.dsh-foot{position:static;margin-top:16px}.dsh-head{flex-wrap:wrap}.dsh-logo.m{height:48px}.dsh-logo.l{height:64px}}
 @media print{.dsh{box-shadow:none;margin:0;width:auto;min-height:0}}
 `
-const Row = ({ k, v, ltr }) => (v == null || v === '' ? null : <tr><td>{k}</td><td dir={ltr ? 'ltr' : undefined} style={ltr ? { textAlign: 'right' } : undefined}>{v}</td></tr>)
+// a long value (several lines, a breakdown, a timetable) takes the row's full width under its label; "-" / "•" lines are bullets
+export const LongText = ({ v }) => <div className="dsh-lt">{textLines(v).map((x, i) => x.kind === 'gap' ? <p key={i} className="gap"/> : <p key={i} className={x.kind}>{x.kind === 'num' && <i>{x.mark}</i>}{x.text}</p>)}</div>
+const Row = ({ k, v, ltr }) => (v == null || v === '' ? null : !ltr && isLongValue(v) ? <tr className="dsh-long"><td colSpan={2}><span className="dsh-lk">{k}</span><LongText v={v}/></td></tr> : <tr><td>{k}</td><td dir={ltr ? 'ltr' : undefined} style={ltr ? { textAlign: 'right' } : undefined}>{v}</td></tr>)
+// "פירוט הנכסים והמחירים" — the units of a project with their prices
+export function UnitsTable({ units, title }) {
+  const t = unitsTable(units); if (!t.rows.length) return null
+  return <><h2>{title || UNITS_TITLE}</h2><div className="dsh-units-wrap"><table className="dsh-units"><thead><tr>{t.head.map(c => <th key={c.k} className={c.k === 'price' ? 'pr' : undefined}>{c.he}</th>)}</tr></thead><tbody>{t.rows.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j} className={t.head[j].k === 'price' ? 'pr' : undefined}>{v}</td>)}</tr>)}</tbody></table></div></>
+}
 
 export default function DocSheet({ view, signatureUrl = '', logoSrc = '/logo-black.svg', className = '', onSignHere = null, agentSignatureUrl = '', highlight = false }) {
   if (!view) return null
@@ -73,14 +93,14 @@ export default function DocSheet({ view, signatureUrl = '', logoSrc = '/logo-bla
       {sec.property && <><h2>פרטי הנכס</h2>
       <table className="dsh-rows"><tbody>
         <Row k="כתובת" v={[p.address, p.city].filter(Boolean).join(', ')}/><Row k="תיאור" v={p.desc}/><Row k="סוג הנכס" v={p.type}/><Row k="סוג העסקה" v={DEAL_TYPES[p.dealType]}/><Row k='מחיר העסקה (לפני מע"מ)' v={f.price ? fmtMoney(f.price) : ''} ltr/><Row k="הערות" v={p.notes}/><Row k="קישור לנכס" v={p.link} ltr/>
-      </tbody></table></>}
+      </tbody></table><UnitsTable units={p.units} title={p.unitsTitle}/></>}
       {brokerage && blocks.length > 0 && <h2>תנאי ההתקשרות</h2>}
       {blocks.map((b, i) => b.t === 'h' ? <h2 key={i} className="dsh-h">{b.text}</h2> : b.t === 'clause' ? <div className="dsh-cl" key={i}><b>{b.n}. {b.title}</b><p>{hl(b.text)}</p></div> : <p className="dsh-p" key={i}>{hl(b.text)}</p>)}
       {sec.fees && <><h2>{c.role === 'broker' ? 'התשלום למתווך מהעסקה' : 'דמי התיווך'}</h2>
       <table className="dsh-fees"><tbody>
         {feeRows(f, { client: c }).map(([k, v], i, all) => <tr key={i} className={i === all.length - 1 && amountKnown(f) ? 't' : undefined}><td>{k}</td><td dir="rtl" style={{ textAlign: 'left' }}>{v}</td></tr>)}
       </tbody></table>
-      {view.terms && <><h2>תנאים נוספים</h2><p style={{ margin: '0 0 8px', whiteSpace: 'pre-wrap' }}>{view.terms}</p></>}</>}
+      {view.terms && <><h2>תנאים נוספים</h2><LongText v={view.terms}/></>}</>}
       {view.note && <div className="dsh-note"><b>הערה לתנאי העסקה</b><p>{view.note}</p></div>}
       <h2>חתימות</h2>
       <div className="dsh-sig">
