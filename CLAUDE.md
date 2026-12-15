@@ -2268,6 +2268,12 @@ needs the person's own one-time sign-in; until then it reports `runner: 'login'`
 `view` = `ads` | `plan`): four numbers, "מה כדאי לעשות עכשיו" (whole groups, one button each: no ad, another price, weak, two weeks without a renewal, sold), one card = one AD with
 its photo, state, clicks since it went up, "העלאה מחדש" and "תזמון"; the photos and the rest open on a click. One dialog for now / a date / a repeating renewal. "לוח זמנים" = what
 will happen by day and hour, and what was done. Someone who isn't a manager sees everything and the buttons say why they are closed.
+**Stage 8: write an ad, delete an ad, only on a whole sync** (2026-12-15). `syncProblem()` (`lib/market-now.js`): `publish`, `repost` and `remove` need an account that is connected and
+whose last read was complete and under 36 hours old; refused when asked, and one already in the queue waits (it isn't cancelled). `remove` = one ad for good: the screen's confirmation
+(`sure`), at most 10 a request, also for a sold property, outside the daily cap and the hour between two, agent version 4+. "מודעה חדשה" / "עריכה והעלאה מחדש" (`Write` in
+`src/MarketAds.jsx`): `POST market-draft { pid }` returns the cloud's text and publishes nothing; a person changes title, text and the order of photos, and `cleanAd()` puts it on the job as
+`pack` with `by` (this property's photos only; the price always from the system). Still one open ad a property. Every job carries its `account`; the agent checks Chrome is signed in to it. One computer is paired
+at a time and the daily cap is shared, so a second Facebook account needs a Chrome of its own, which isn't built yet.
 
 ### Ads & refresh — Afik Hanahal Marketplace AI, phase 1 (admin "מודעות ופרסום", `/admin-panel/ads`) — 2026-12-15
 
