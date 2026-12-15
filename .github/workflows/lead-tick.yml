@@ -51,6 +51,9 @@ on:
       docs:
         description: 'Only this: documents of the last 7 days — check (can the client sign?) or restore:AH-YYYY-NNNN (undo a reopen that was not sent). No names.'
         default: ''
+      leadmail:
+        description: 'Only this: campaign lead-email routes, privately (hashes only) — check:<h> · find:<h>[,<h>] · send:<h>:<lead ids>. No names or addresses.'
+        default: ''
       ads:
         description: 'Only this: the ads registry — check (counts by channel / status, clicks, leads, advice kinds) or tick (run its refresh tick now). No names.'
         default: ''
@@ -78,6 +81,11 @@ jobs:
             echo "${TPLADD}" | base64 -d > body.json
             CODE=$(curl -sS -X POST --max-time 60 -o out.json -w '%{http_code}' -H 'Content-Type: application/json' --data-binary @body.json "https://www.afikhanahal.co.il/api/meta/auto-tick?key=${KEY}&tpladd=1" || echo 000)
             echo "HTTP ${CODE}"; jq -c '{ok, tpladd}' out.json 2>/dev/null || true
+            [ "$CODE" = "200" ]; exit $?
+          fi
+          if [ -n "${LEADMAIL}" ]; then
+            CODE=$(curl -sS -G --max-time 60 -o out.json -w '%{http_code}' "https://www.afikhanahal.co.il/api/meta/auto-tick" --data-urlencode "key=${KEY}" --data-urlencode "leadmail=${LEADMAIL}" || echo 000)
+            echo "HTTP ${CODE}"; jq -c '{ok, leadmail}' out.json 2>/dev/null || true
             [ "$CODE" = "200" ]; exit $?
           fi
           if [ -n "${ADS}" ]; then
@@ -118,3 +126,4 @@ jobs:
           LEADCHECK: ${{ github.event.inputs.leadcheck || '' }}
           DOCS: ${{ github.event.inputs.docs || '' }}
           ADS: ${{ github.event.inputs.ads || '' }}
+          LEADMAIL: ${{ github.event.inputs.leadmail || '' }}

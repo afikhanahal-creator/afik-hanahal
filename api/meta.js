@@ -816,7 +816,7 @@ async function leadEmailExtras({ campaign, form }, exclude) {
   return routeRecipients(emailRoutesCache.routes, { campaign, form, label }, exclude)
 }
 
-async function sendMetaLeadEmail({ name, phone, email, campaign, form, message, ts, fields, test = false, only = null }) {
+async function sendMetaLeadEmail({ name, phone, email, campaign, form, message, ts, fields, test = false, only = null, resend = false }) {
   const user = process.env.GMAIL_USER
   const pass = process.env.GMAIL_APP_PASSWORD
   const office = process.env.ADMIN_NOTIFY_EMAIL || user
@@ -843,7 +843,7 @@ async function sendMetaLeadEmail({ name, phone, email, campaign, form, message, 
       to,
       // the campaign's extra recipients get the same email as Bcc (they never see each other or the office's address)
       ...(!only && extra.length ? { bcc: extra.join(', ') } : {}),
-      subject: `${test ? '[בדיקה] ' : ''}🔔 ליד Meta חדש: ${name || phone || 'אנונימי'} — אפיק הנחל`,
+      subject: `${test ? '[בדיקה] ' : resend ? '[שליחה חוזרת] ' : ''}🔔 ליד Meta חדש: ${name || phone || 'אנונימי'} — אפיק הנחל`,
       // what they asked about (the campaign's short name) and every answer they left in the form
       html:    buildLeadEmailHtml({ name, phone, email, campaign, message, ts: timestamp, badge: 'ליד חדש ממטא',
         interest: shortCampaign(campaign || '') || '', answers: metaFormAnswers(fields || [], 'he').filter(x => !message || x.a !== message) }),
@@ -2327,6 +2327,48 @@ async function handleAutomations(req, res, action) {
     // ?docs=check — the documents touched in the last 7 days: can the client sign each one now? (number, status, link on / off,
     // a reopen that can be undone, expiry, the last events — never a name or a phone). ?docs=restore:<number> — undo a reopen that
     // wasn't sent again (Docs.restoreDoc: the client's own link works again, nothing is sent).
+    // ?leadmail=check:<h> · find:<h>[,<h>] · send:<h>:<lead ids> — the campaign email routes, privately: <h> = the first 16 hex of
+    // sha256(lower-case address) or of a lead's normalized name / first name, so no address or name ever appears in the public workflow
+    // input or log. send = the real lead emails (meta_leads rows) to that ONE route address (it must already be in a route), marked "[שליחה חוזרת]".
+    if (/^(check|find|send):/.test(String(req.query?.leadmail || '')) && SUPABASE_URL && SUPABASE_KEY) {
+      const [op, a = '', b = ''] = String(req.query.leadmail).split(':')
+      const H = v => crypto.createHash('sha256').update(String(v || '')).digest('hex').slice(0, 16)
+      const nm = v => String(v || '').normalize('NFC').replace(/\s+/g, ' ').trim()
+      const routes = cleanEmailRoutes((await Auto.getSetting('lead_email_routes').catch(() => ({ value: null })))?.value)
+      const addrOf = h => routes.flatMap(r => r.to).find(e => H(e) === h) || ''
+      if (op === 'check') {
+        const sample = 'ראיתה | סרטון תדמית #1 | לידים'
+        const since = new Date(Date.now() - 14 * 864e5).toISOString()
+        const { data: recent } = await sb().from('meta_leads').select('id,campaign_name,form_name,created_at').gte('created_at', since).order('created_at', { ascending: false }).limit(300)
+        const rec = recent || []
+        return res.status(200).json({ ok: true, leadmail: { mail: !!(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD),
+          routes: routes.map(r => ({ id: r.id, match: r.match, on: r.on, count: r.to.length, hasTarget: r.to.some(e => H(e) === a) })),
+          sampleRecipients: routeRecipients(routes, { campaign: sample }).length, sampleHasTarget: routeRecipients(routes, { campaign: sample }).some(e => H(e) === a),
+          recentByRoute: routes.map(r => ({ id: r.id, leads14d: rec.filter(l => routeRecipients([r], { campaign: l.campaign_name || '', form: l.form_name || '' }).length).length })),
+          raita14d: rec.filter(l => /ראיתה/.test(`${l.campaign_name} ${l.form_name}`)).map(l => ({ id: l.id, at: l.created_at })) } })
+      }
+      if (op === 'find') {
+        const hs = a.split(',').filter(Boolean)
+        const since = new Date(Date.now() - 21 * 864e5).toISOString()
+        const { data } = await sb().from('meta_leads').select('id,name,campaign_name,created_at').gte('created_at', since).order('created_at', { ascending: false }).limit(1000)
+        const hit = (data || []).filter(l => { const n = nm(l.name); const first = n.split(' ')[0]; return hs.includes(H(n)) || hs.includes(H(first)) })
+        return res.status(200).json({ ok: true, leadmail: hit.map(l => ({ id: l.id, at: l.created_at, campaign: shortCampaign(l.campaign_name || ''), by: hs.indexOf(hs.find(h => h === H(nm(l.name)) || h === H(nm(l.name).split(' ')[0]))) })) })
+      }
+      if (op === 'send') {
+        const to = addrOf(a)
+        if (!to) return res.status(200).json({ ok: false, leadmail: { error: 'the address is not in any route' } })
+        const ids = b.split(',').map(x => x.replace(/\D/g, '')).filter(Boolean).slice(0, 10)
+        const out = []
+        for (const id of ids) {
+          const { data: l } = await sb().from('meta_leads').select('*').eq('id', id).maybeSingle()
+          if (!l) { out.push({ id, ok: false, error: 'not found' }); continue }
+          const ts = new Date(l.created_at).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+          const r = await sendMetaLeadEmail({ name: l.name, phone: l.phone, email: l.email, campaign: l.campaign_name || l.form_name, form: l.form_name, ts, fields: Array.isArray(l.raw_fields) ? l.raw_fields : [], only: [to], resend: true })
+          out.push({ id, ok: !!r?.ok, error: r?.error || '' })
+        }
+        return res.status(200).json({ ok: out.every(x => x.ok), leadmail: { to: maskEmail(to), sent: out } })
+      }
+    }
     // ?ads=check — the ads registry in counts (channels, statuses, clicks, leads, the kinds of advice; never a name) · ?ads=tick — its tick now
     if (/^(check|tick)$/.test(String(req.query?.ads || '')) && SUPABASE_URL && SUPABASE_KEY) {
       const tickOut = req.query.ads === 'tick' ? await Ads.tick(sb(), adsDeps(), { budgetMs: 40000 }).catch(e => ({ error: e.message })) : null
