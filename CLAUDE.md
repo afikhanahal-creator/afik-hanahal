@@ -2223,7 +2223,10 @@ whole (`leadsByCode`, `clicksByBase`). The property's general Marketplace link s
 "מקור במרקטפלייס" (`src/LeadMarketAd.jsx`, `GET market-ads`) → `crm_data.marketAd { ref, title, at } | { none: true }` and `crm_data.qualified`
 (yes / no; empty = by the stage: meeting, negotiating, won). **The screen:** leads and link clicks per ad, the leads with how each one was tied;
 "לא נמדד" until the link is in the ad (`linkedAt` through `market-action { op: 'linked' }`, or a click on it), and "לא זמין" when the leads
-couldn't be read. Links are put in the ads' texts by a person or the local agent, after the office approves.
+couldn't be read. **The answer for the chat** (`replyOf()`, "העתקת תשובה" on every open ad of
+a marketed property): Facebook on a computer shows a link inside an ad's text as plain text (checked 2026-12-15), so a person pastes this answer
+in the buyer's chat — the ad's own link, in the ad's language (Hebrew, English, French; `?lang=en` opens the English page), no price. Nothing is
+sent to a buyer by the system or the agent. "המחיר באתר שונה" warns when the page the link opens shows another price.
 
 ### Ads & refresh — Afik Hanahal Marketplace AI, phase 1 (admin "מודעות ופרסום", `/admin-panel/ads`) — 2026-12-15
 
