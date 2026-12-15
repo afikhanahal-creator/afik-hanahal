@@ -2187,6 +2187,17 @@ scopes (`debug_token`), the pages and their Instagram accounts, and `canPublish`
 and the "פרסום עכשיו" button stays off until it exists. QA: the scratchpad's `mkt/qa.cjs` (desktop light / dark + iPhone: overview,
 Facebook, Yad2 generate + number warning + autosave + manual mark, Instagram stories, WhatsApp test, history).
 
+**The publishing guard (2026-12-15 — the office: "up to 3 a day per account, an hour apart, one at a time, stop by itself on an error or a
+limit, a simulation mode"):** `lib/publish-guard.js` (tested). **Every** page / Instagram post goes through `guarded()`: the ads and "פרסום
+עכשיו" (`mktPublishDirect()` wraps `mktPublishRaw()`), and the publishing agent (`agentDeps()` wraps `agentDepsRaw()`'s connectors); a test
+fails when a new call publishes around it. One post at a time (a lock row, insert = atomic, freed after 3 min), per account a daily cap
+(default 3, 1–10, Israel day) and a gap (≥ 60 min). Meta's permission / token / rate / block codes (`isStop()`) **halt that account** until a
+manager resumes on the ads screen, and the office line gets one text. An answer that never came counts and is told as "may be up" —
+nothing is ever retried. It fails closed. Simulation checks and logs but answers `code: 'simulation'`, never "published"; live is the default, so the
+office's current publishing keeps working. An automatic refresh held by the hour or the cap waits for the next tick. Marketplace / Yad2
+marks are recorded and counted (`noteManual()`), never refused: they already happened. Agent **test** runs publish nothing and aren't held.
+Storage `app_settings` `publish_guard` / `_log` (400) / `_lock`; `GET / POST ads-guard` (POST managers only); card `GuardCard` in `src/AdsTab.jsx`.
+
 ### Ads & refresh — Afik Hanahal Marketplace AI, phase 1 (admin "מודעות ופרסום", `/admin-panel/ads`) — 2026-12-15
 
 The office: "an automatic marketing manager inside the CRM: manage every ad, refresh old ones, rotate photos, measure what brings
