@@ -199,7 +199,7 @@ export default function AdsTab({ propertyId = '', onOpenMarketing }) {
                   <td><Pill ad={a}/></td>
                   <td className="ads-num">{a.publishedAt ? ago(a.m.age) : '—'}</td>
                   <td className="ads-num">{cycleHe(a.refreshDays)}{a.refreshDays && a.status === 'live' ? <div className="ads-muted">{day(nextRefreshAt(a))}</div> : null}</td>
-                  <td className="ads-num">{a.m.tracked ? fmt(a.m.clicks.d30) : <span className="ads-muted">אין קישור</span>}</td>
+                  <td className="ads-num">{a.m.tracked ? fmt(a.m.clicks.d30) : <span className="ads-muted" title={a.m.linkMissing ? 'הגרסה שבאוויר פורסמה בלי קישור המעקב. ברענון הבא הוא ייכנס.' : 'בערוץ הזה אין קישור לחיץ'}>{a.m.linkMissing ? 'מהרענון הבא' : 'אין קישור'}</span>}</td>
                   <td className="ads-num">{fmt(a.m.leads.total)}</td>
                   <td className="ads-num">{a.m.reach == null ? '—' : fmt(a.m.reach)}</td>
                   <td onClick={e => e.stopPropagation()}>{a.status === 'due' ? <button className="ads-btn sm pri" onClick={() => setOpen(a.key)}>לרענון</button> : a.status === 'stop' ? <button className="ads-btn sm red" onClick={() => setOpen(a.key)}>להסרה</button> : null}</td>
@@ -269,7 +269,7 @@ function AdDrawer({ ad, busy, paused, onClose, onAct, onChanged, onOpenMarketing
               <div className="ads-stat"><span>תגובות ולייקים</span><b>{m.engagement == null ? '—' : fmt(m.engagement)}</b></div>
             </div>
             <p className="ads-muted" style={{ margin: '10px 0 0', lineHeight: 1.6 }}>
-              {m.tracked ? <>הקלקות נספרות בקישור המעקב של המודעה{ad.trackUrl ? <> · <button className="ads-btn sm" onClick={() => copy(ad.trackUrl, 'link')}><BIcon name="copy" size={13}/>{copied === 'link' ? 'הועתק' : 'העתקת הקישור'}</button></> : null}</> : `ב${ch.short} אין קישור לחיץ, אז אין ספירת הקלקות.`}
+              {m.linkMissing ? <>הגרסה שבאוויר פורסמה לפני שהיו קישורי מעקב, אז ההקלקות שלה לא נספרות. מהרענון הבא הקישור נכנס לבד{ad.trackUrl ? <> · <button className="ads-btn sm" onClick={() => copy(ad.trackUrl, 'link')}><BIcon name="copy" size={13}/>{copied === 'link' ? 'הועתק' : 'העתקת הקישור'}</button></> : null}</> : m.tracked ? <>הקלקות נספרות בקישור המעקב של המודעה{ad.trackUrl ? <> · <button className="ads-btn sm" onClick={() => copy(ad.trackUrl, 'link')}><BIcon name="copy" size={13}/>{copied === 'link' ? 'הועתק' : 'העתקת הקישור'}</button></> : null}</> : `ב${ch.short} אין קישור לחיץ, אז אין ספירת הקלקות.`}
               {ad.insights?.error ? <><br/>{ad.insights.error}</> : null}
             </p>
           </div>
