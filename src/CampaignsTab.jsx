@@ -328,7 +328,7 @@ function Wizard({ t, lang, cfg, tpls, leads, states, stageName, init, pingActive
     return { l, id: String(l.id), phone, lang: leadLang(l), stage: l.leadStatus || 'new', optOut: !!s?.optOut, replied: !!s?.replied, noPhone: !phone || phone.length < 11, got: variants.some(id => !!s?.sent?.[`tpl:${id}`]) }
   }), [leads, states, variants])
   const preIds = init.preselect ? new Set(init.preselect.map(String)) : null
-  const filtered = rows.filter(r => (preIds && !touchedFilters ? preIds.has(r.id) : stages.size ? stages.has(r.stage) : r.stage !== 'irrelevant') && (!noReply || !r.replied) && (!days || !r.l.ts || Date.now() - r.l.ts <= days * 864e5) && (lng === 'all' || r.lang === lng)
+  const filtered = rows.filter(r => (preIds && !touchedFilters ? preIds.has(r.id) : stages.size ? stages.has(r.stage) : !['irrelevant', 'partner'].includes(r.stage)) && (!noReply || !r.replied) && (!days || !r.l.ts || Date.now() - r.l.ts <= days * 864e5) && (lng === 'all' || r.lang === lng)
     && (!q || `${r.l.name || ''} ${r.l.phone || ''} ${r.l.propTitle || ''}`.toLowerCase().includes(q.toLowerCase())))
   const eligible = filtered.filter(r => !r.optOut && !r.noPhone && !(skipGot && r.got))
   useEffect(() => { if (!touched) setSel(new Set(eligible.map(r => r.id))) }, [stages, days, lng, skipGot, q, tplId, noReply]) // eslint-disable-line react-hooks/exhaustive-deps

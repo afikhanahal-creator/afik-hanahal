@@ -7,6 +7,8 @@ export const PIPELINE = [
   { id: 'meeting', he: 'נקבעה פגישה', en: 'Meeting set', color: '#4B57AE' },
   { id: 'negotiating', he: 'במו"מ', en: 'In Negotiation', color: '#B8693A' },
   { id: 'won', he: 'סגירה', en: 'Closed Won', color: '#2F8A5F' },
+  // partners, not clients: brokers, developers, suppliers we work with (2026-12-15)
+  { id: 'partner', he: 'שיתופי פעולה', en: 'Partnerships', color: '#9A4F82' },
   { id: 'lost', he: 'ללא מענה', en: 'No Answer', color: '#8E8A80' },
   { id: 'irrelevant', he: 'לא רלוונטי', en: 'Not relevant', color: '#5F5B54' },
   { id: 'nurture', he: 'לחזור בעוד כמה חודשים', en: 'Nurture (later)', color: '#3E8E9C' },

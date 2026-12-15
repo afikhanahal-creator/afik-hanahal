@@ -809,7 +809,7 @@ function SignMessageField({ doc, lead, value, onChange, resend = false, compact 
 }
 
 /** One lead search for the whole tab: name / phone, the lead's project, stage and phone on every row, ↑ ↓ Enter Esc. */
-const STAGE_HE = { new: 'חדש', contacted: 'נוצר קשר', discovery: 'מתעניין', meeting: 'נקבעה פגישה', negotiating: 'רוצה להתקדם', won: 'עסקה', lost: 'ללא מענה', nurture: 'לחזור בהמשך', irrelevant: 'לא רלוונטי' }
+const STAGE_HE = { new: 'חדש', contacted: 'נוצר קשר', discovery: 'מתעניין', meeting: 'נקבעה פגישה', negotiating: 'רוצה להתקדם', won: 'עסקה', partner: 'שיתופי פעולה', lost: 'ללא מענה', nurture: 'לחזור בהמשך', irrelevant: 'לא רלוונטי' }
 function LeadFinder({ leads, value = '', onPick, placeholder = 'חיפוש ליד לפי שם או טלפון…', allowNone = false, noneLabel = 'ללא ליד (לקוח חדש)', openOnFocus = true, autoFocus = false, max = 40, inputClass = 'dt-input' }) {
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)

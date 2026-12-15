@@ -19,7 +19,7 @@ async function api(path, body) {
 }
 const KIND = { client: 'פנייה של לקוח', business: 'פנייה עסקית / מתווך', supplier: 'ספק או נותן שירות', personal: 'אישי / לא עסקי', spam: 'ספאם', unclear: 'לא ברור עדיין' }
 const INTENT = { buy: 'רכישה', details: 'פרטים', price: 'מחיר', plans: 'תוכניות', media: 'תמונות', meeting: 'פגישה', visit: 'לראות את הנכס', developer: 'על היזם', timeline: 'מועדים', invest: 'השקעה', sell: 'מוכר נכס', rent: 'שכירות', partnership: 'שיתוף פעולה', supplier: 'ספק', other: 'אחר' }
-const STAGE = { new: 'חדש', contacted: 'נוצר קשר', discovery: 'מתעניין', meeting: 'נקבעה פגישה', negotiating: 'במו״מ', won: 'נסגר', lost: 'ללא מענה', nurture: 'לחזור בהמשך', irrelevant: 'לא רלוונטי' }
+const STAGE = { new: 'חדש', contacted: 'נוצר קשר', discovery: 'מתעניין', meeting: 'נקבעה פגישה', negotiating: 'במו״מ', won: 'נסגר', partner: 'שיתופי פעולה', lost: 'ללא מענה', nurture: 'לחזור בהמשך', irrelevant: 'לא רלוונטי' }
 const fmtPhone = p => { const d = String(p || '').replace(/\D/g, ''); const l = d.startsWith('972') ? '0' + d.slice(3) : d; return l.length === 10 ? `${l.slice(0, 3)}-${l.slice(3, 6)}-${l.slice(6)}` : l }
 const ago = iso => { if (!iso) return ''; const m = Math.round((Date.now() - Date.parse(iso)) / 60000); if (m < 1) return 'עכשיו'; if (m < 60) return `לפני ${m} דק׳`; if (m < 1440) return `לפני ${Math.round(m / 60)} שע׳`; return new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', timeZone: 'Asia/Jerusalem' }) }
 const pct = v => `${Math.round((Number(v) || 0) * 100)}%`
