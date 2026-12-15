@@ -55,6 +55,7 @@ import * as Conn from '../lib/connections.js'
 import * as Agent from '../lib/publish-agent-server.js'
 import * as Guard from '../lib/publish-guard.js'
 import * as Market from '../lib/market-sync-server.js'
+import * as Renew from '../lib/market-refresh-server.js'
 import * as Ads from '../lib/ads-server.js'
 import * as Catalog from '../lib/wa-catalog-server.js'
 import { samePost } from '../lib/publish-agent.js'
@@ -1392,11 +1393,12 @@ function adsDeps() {
 
 // ── Marketplace Control Center (admin "מרקטפלייס", src/MarketTab.jsx; rules lib/market-sync.js · lib/market-sync-server.js) ─────────────
 // GET market · GET market-ads (the choice on a lead card) · POST market-action { op } · POST market-settings (managers) — the office. POST market-agent-pair { code } · market-agent-beat ·
-// market-agent-sync — the office's own computer, with a token that opens nothing else (agent/README.md).
+// GET market-refresh · POST market-refresh-action { op: plan | job } · POST market-refresh-settings (managers) — renewing ads (lib/market-refresh-server.js).
+// market-agent-sync · market-agent-next / -acting / -result (a renewal) — the office's own computer, with a token that opens nothing else (agent/README.md).
 async function handleMarket(req, res, action) {
   res.setHeader('Cache-Control', 'no-store')
   if (!SUPABASE_URL || !SUPABASE_KEY) return res.status(503).json({ error: 'Supabase לא מוגדר' })
-  const deps = { properties: () => propStore().list({ timeout: 8000 }) }, b = req.body || {}
+  const deps = { properties: () => propStore().list({ timeout: 8000 }), notify: text => Auto.notifyTeam(text) }, b = req.body || {}
   try {
     if (action.startsWith('market-agent-')) {
       if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
@@ -1404,13 +1406,15 @@ async function handleMarket(req, res, action) {
       if (what === 'pair') { const token = await Market.pair(sb(), String(b.code || '')); return token ? res.status(200).json({ token }) : res.status(401).json({ error: 'הקוד לא תקף. הפיקו קוד חדש במסך "מרקטפלייס"' }) }
       const token = String(req.headers?.authorization || '').replace(/^Bearer\s+/i, '')
       if (!(await Market.agentOk(sb(), token))) return res.status(401).json({ error: 'המחשב לא מחובר ל-CRM. חברו אותו מחדש במסך "מרקטפלייס"' })
-      const r = await Market.agent(sb(), deps, what, b)
+      const r = ['next', 'acting', 'result'].includes(what) ? await Renew.agent(sb(), deps, what, b) : await Market.agent(sb(), deps, what, b)
       return res.status(r.error ? 400 : 200).json(r)
     }
     if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
     if (action === 'market' && req.method === 'GET') return res.status(200).json(await Market.desk(sb(), deps))
+    if (action === 'market-refresh' && req.method === 'GET') return res.status(200).json(await Renew.desk(sb(), deps))
     if (action === 'market-ads' && req.method === 'GET') return res.status(200).json(await Market.pick(sb(), deps))
     if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
+    if (action === 'market-refresh-settings' || action === 'market-refresh-action') { const by = gate(req).who?.name || 'admin', r = await (action === 'market-refresh-action' ? Renew.act : Renew.settings)(sb(), deps, b, { by }); return res.status(r.error ? 409 : 200).json(r) }
     if (action === 'market-settings') return res.status(200).json(await Market.settings(sb(), b))
     if (action === 'market-action') { const r = await Market.act(sb(), deps, b, { by: gate(req).who?.name || 'admin' }); return res.status(r.error ? 409 : 200).json(r) }
     return res.status(404).json({ error: 'unknown action' })

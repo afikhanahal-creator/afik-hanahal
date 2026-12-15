@@ -5,6 +5,9 @@
 //   node market-agent.mjs beat            am I needed? → prints { due }
 //   node market-agent.mjs sync <folder>   listings.txt + ids.txt + read.json [+ chats.txt] [+ stats.txt] → parsed, checked, sent
 //   node market-agent.mjs check <folder>  the same, but only prints what would be sent
+//   node market-agent.mjs next            the next renewal to do, or why there is none
+//   node market-agent.mjs acting <id>     right before the click: { go } — without go: true nothing is pressed
+//   node market-agent.mjs result <id> <file.json>   what happened: { outcome, verified, note, availableOn, before, after }
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -50,7 +53,7 @@ export function parseListings(text, { ids = [], today }) {
 export const parseChats = text => String(text).split(/\r?\n/).map(l => /^\s*(\d+)\t(.+)$/.exec(l)).filter(Boolean).map(m => ({ n: Number(m[1]), title: m[2].trim().slice(0, 200) }))
 
 /** "<id>\t<title>\t<days>\t<clicks>\t<saves>\t<shares>" per line, from each ad's statistics window; a number that wasn't there stays empty */
-export const parseStats = text => String(text).split(/\r?\n/).map(l => l.split('\t')).filter(p => p.length === 6 && /^\d+$/.test(p[2])).map(([post, title, days, clicks, saves, shares]) => { const n = v => (/^\d+$/.test(v.trim()) ? Number(v) : null); return { post: /^\d{6,25}$/.test(post) ? post : '', title: title.trim().slice(0, 200), days: Number(days), clicks: n(clicks), saves: n(saves), shares: n(shares) } })
+export const parseStats = text => String(text).split(/\r?\n/).map(l => l.split('\t')).filter(p => p.length === 6 && /^\d+$/.test(p[2])).map(([post, title, days, clicks, saves, shares]) => { const n = v => (/^\d+$/.test(v.trim()) ? Number(v) : null); return { post: /^\d{6,25}$/.test(post) ? post : '', title: title.replace(/^[·\s]+/, '').trim().slice(0, 200), days: Number(days), clicks: n(clicks), saves: n(saves), shares: n(shares) } })
 
 export function build(dir, { today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date()) } = {}) {
   const file = n => (existsSync(join(dir, n)) ? readFileSync(join(dir, n), 'utf8') : null)
@@ -72,7 +75,7 @@ async function post(path, body, token) {
   if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`)
   return d
 }
-async function main([cmd, arg]) {
+async function main([cmd, arg, file]) {
   if (cmd === 'check') { const b = build(arg); return { account: b.account, checks: b.checks, complete: b.complete, note: b.note, listings: b.listings?.length, withId: b.listings?.filter(l => l.post).length, noClicks: b.listings?.filter(l => l.clicks == null).length, chats: b.chats?.reduce((n, c) => n + c.n, 0) ?? null, stats: b.periods?.length ?? null } }
   if (cmd === 'pair') {
     if (!arg) throw new Error('חסר קוד. מפיקים אותו במסך "מרקטפלייס" ← חיבור מחשב')
@@ -84,6 +87,9 @@ async function main([cmd, arg]) {
   const { token } = JSON.parse(readFileSync(FILE, 'utf8'))
   if (cmd === 'beat') return post('market-agent-beat', { version: VERSION }, token)
   if (cmd === 'sync') return post('market-agent-sync', build(arg), token)
-  throw new Error('pair <code> | beat | check <folder> | sync <folder>')
+  if (cmd === 'next') return post('market-agent-next', {}, token)
+  if (cmd === 'acting' && arg) return post('market-agent-acting', { id: arg }, token)
+  if (cmd === 'result' && arg && file) return post('market-agent-result', { ...JSON.parse(readFileSync(file, 'utf8')), id: arg }, token)
+  throw new Error('pair <code> | beat | check <folder> | sync <folder> | next | acting <id> | result <id> <file.json>')
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2)).then(r => console.log(JSON.stringify(r, null, 1)), e => { console.error(e.message); process.exitCode = 1 })
