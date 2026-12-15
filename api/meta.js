@@ -39,7 +39,7 @@ import { avatarExpiry, avatarFresh, avatarPhone, socialAvatarFresh, socialKey, a
 import { isOfficeLine, forwardRequest, fileGroupRequest, cleanMsgId, cleanReaction, isHandled, withHandled, withoutHandled } from '../lib/wa-actions.js'
 import { cleanProjects } from '../lib/projects.js'
 import { cleanCampaignCfg, applyCampaignOps, campaignLabel } from '../lib/campaign-groups.js'
-import { cleanEmailRoutes, routeRecipients, maskEmail } from '../lib/lead-email-routes.js'
+import { cleanEmailRoutes, routeRecipients, maskEmail, normCampaign } from '../lib/lead-email-routes.js'
 import { cleanFolders, applyFolderOps, galleryStoragePaths } from '../lib/gallery-folders.js'
 import { kickAssetSync, nextHop } from '../lib/asset-kick.js'
 import { parseSocialHook, threadId, parseThreadId, previewText, leadBodyFromThread, cleanSocialPages, inboxPageIds, accountLabels, conversationEvents, threadRowFrom, importJobs } from '../lib/social-hook.js'
@@ -2330,7 +2330,7 @@ async function handleAutomations(req, res, action) {
     // ?leadmail=check:<h> · find:<h>[,<h>] · send:<h>:<lead ids> — the campaign email routes, privately: <h> = the first 16 hex of
     // sha256(lower-case address) or of a lead's normalized name / first name, so no address or name ever appears in the public workflow
     // input or log. send = the real lead emails (meta_leads rows) to that ONE route address (it must already be in a route), marked "[שליחה חוזרת]".
-    if (/^(check|find|send):/.test(String(req.query?.leadmail || '')) && SUPABASE_URL && SUPABASE_KEY) {
+    if (/^(check|find|send|route):/.test(String(req.query?.leadmail || '')) && SUPABASE_URL && SUPABASE_KEY) {
       const [op, a = '', b = ''] = String(req.query.leadmail).split(':')
       const H = v => crypto.createHash('sha256').update(String(v || '')).digest('hex').slice(0, 16)
       const nm = v => String(v || '').normalize('NFC').replace(/\s+/g, ' ').trim()
@@ -2353,6 +2353,16 @@ async function handleAutomations(req, res, action) {
         const { data } = await sb().from('meta_leads').select('id,name,campaign_name,created_at').gte('created_at', since).order('created_at', { ascending: false }).limit(1000)
         const hit = (data || []).filter(l => { const n = nm(l.name); const first = n.split(' ')[0]; return hs.includes(H(n)) || hs.includes(H(first)) })
         return res.status(200).json({ ok: true, leadmail: hit.map(l => ({ id: l.id, at: l.created_at, campaign: shortCampaign(l.campaign_name || ''), by: hs.indexOf(hs.find(h => h === H(nm(l.name)) || h === H(nm(l.name).split(' ')[0]))) })) })
+      }
+      // route:<h>:<campaign words> — every new lead of that campaign also goes to that address (one already in a route)
+      if (op === 'route') {
+        const to = addrOf(a), match = String(b || '').trim().slice(0, 80)
+        if (!to || !match) return res.status(200).json({ ok: false, leadmail: { error: !to ? 'the address is not in any route' : 'no campaign words' } })
+        const cur = routes.find(r => normCampaign(r.match) === normCampaign(match))
+        const next = cur ? routes.map(r => (r === cur ? { ...r, on: true, to: [...new Set([...r.to, to])] } : r)) : [...routes, { id: `r_${Date.now().toString(36)}`, match, to: [to], on: true }]
+        await Auto.putSetting('lead_email_routes', cleanEmailRoutes(next)); emailRoutesCache.at = 0
+        const saved = cleanEmailRoutes(next)
+        return res.status(200).json({ ok: true, leadmail: { routes: saved.map(r => ({ id: r.id, match: r.match, on: r.on, count: r.to.length, hasTarget: r.to.some(e => H(e) === a) })), sample: routeRecipients(saved, { campaign: 'ראיתה | סרטון תדמית #1 | לידים' }).some(e => H(e) === a) } })
       }
       if (op === 'send') {
         const to = addrOf(a)
