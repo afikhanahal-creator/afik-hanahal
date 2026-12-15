@@ -2213,7 +2213,17 @@ nothing else). **The same ad is one row** (`reconcile()`): Facebook id, else tit
 משויכת", and a person's choice always wins. No real-estate word = a personal item, left out of the numbers. **Honest numbers:** an account is
 "מחובר" only when all six checks were proven in the last 30 hours; a partial read, or a "full" one that lost more than half the ads, marks
 nothing as gone and doesn't count as the sync; a number Facebook doesn't show is `null` → "לא זמין". Chats are counts per ad title; names and
-messages never leave the computer. Next stages: leads per ad, a dashboard per property, refresh planning, comparisons.
+messages never leave the computer. Next stages: a dashboard per property, refresh planning, comparisons.
+
+**Stage 2: which ad brought a lead** (2026-12-15, `lib/market-leads.js`, tested in `lib/market-leads.test.mjs`). Two sources only, and the screen
+says which: the ad's own link or a person's choice, which wins; otherwise "לא משויך" — never a guess by property, time or words. **The link:**
+`/m/<property code>-<ad code>` (`linkOf()`; the ad code is a hash of its row's key, so a new title or property keeps it) → `/p/<id>` with
+`utm_content=ad-<code>`, kept on the lead. `parseCode()` in `lib/ads.js` reads both forms, and "מודעות ופרסום" still counts the property as a
+whole (`leadsByCode`, `clicksByBase`). The property's general Marketplace link says "from Marketplace", not which ad. **By hand:** lead card →
+"מקור במרקטפלייס" (`src/LeadMarketAd.jsx`, `GET market-ads`) → `crm_data.marketAd { ref, title, at } | { none: true }` and `crm_data.qualified`
+(yes / no; empty = by the stage: meeting, negotiating, won). **The screen:** leads and link clicks per ad, the leads with how each one was tied;
+"לא נמדד" until the link is in the ad (`linkedAt` through `market-action { op: 'linked' }`, or a click on it), and "לא זמין" when the leads
+couldn't be read. Links are put in the ads' texts by a person or the local agent, after the office approves.
 
 ### Ads & refresh — Afik Hanahal Marketplace AI, phase 1 (admin "מודעות ופרסום", `/admin-panel/ads`) — 2026-12-15
 

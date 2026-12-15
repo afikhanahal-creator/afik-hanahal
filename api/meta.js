@@ -1391,7 +1391,7 @@ function adsDeps() {
 }
 
 // ── Marketplace Control Center (admin "מרקטפלייס", src/MarketTab.jsx; rules lib/market-sync.js · lib/market-sync-server.js) ─────────────
-// GET market · POST market-action { op } · POST market-settings (managers) — the office. POST market-agent-pair { code } · market-agent-beat ·
+// GET market · GET market-ads (the choice on a lead card) · POST market-action { op } · POST market-settings (managers) — the office. POST market-agent-pair { code } · market-agent-beat ·
 // market-agent-sync — the office's own computer, with a token that opens nothing else (agent/README.md).
 async function handleMarket(req, res, action) {
   res.setHeader('Cache-Control', 'no-store')
@@ -1409,6 +1409,7 @@ async function handleMarket(req, res, action) {
     }
     if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
     if (action === 'market' && req.method === 'GET') return res.status(200).json(await Market.desk(sb(), deps))
+    if (action === 'market-ads' && req.method === 'GET') return res.status(200).json(await Market.pick(sb(), deps))
     if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
     if (action === 'market-settings') return res.status(200).json(await Market.settings(sb(), b))
     if (action === 'market-action') { const r = await Market.act(sb(), deps, b, { by: gate(req).who?.name || 'admin' }); return res.status(r.error ? 409 : 200).json(r) }
