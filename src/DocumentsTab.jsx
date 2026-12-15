@@ -548,7 +548,7 @@ const SAMPLE_DOC = { data: { client: { name: 'רונן כהן', role: 'buyer' },
 /** the two wording libraries: the message sent with the signing link, and the follow-up reminders to whoever hasn't signed */
 const WORD_KINDS = {
   sign: { list: signMessageList, groups: WORDING_GROUPS, key: 'signMessages', builtins: SIGN_MESSAGES, prefix: 'w_', defGroup: 'buy', title: 'נוסחי ההודעה לשליחה לחתימה',
-    sub: 'ההודעה שהלקוח מקבל עם הקישור, בוואטסאפ ובאימייל. כל נוסח ניתן לעריכה, ואפשר להוסיף משלכם. הפתיחה ("היי <שם>,"), שורת הקישור, התוקף והחתימה נוספים לבד.',
+    sub: 'ההודעה שהלקוח מקבל עם הקישור, בוואטסאפ ובאימייל. כל נוסח ניתן לעריכה, ואפשר להוסיף משלכם. הפתיחה ("היי <שם>,"), שורת הקישור והחתימה נוספים לבד, בלי תאריך התוקף. בנוסחים הקצרים נוספים רק הפתיחה והקישור.',
     preview: (doc, id, s) => signMessagePreview(doc, { messageId: id }, s), frame: 'הפתיחה, הקישור והחתימה נוספים לבד', newPh: 'למשל: קונים, לפני סיור' },
   remind: { list: remindMessageList, groups: REMIND_GROUPS, key: 'remindMessages', builtins: REMIND_MESSAGES, prefix: 'wr_', defGroup: 'first', title: 'תזכורות למי שעוד לא חתם',
     sub: 'הודעות פולואפ קצרות ונחמדות לחותם שעוד לא חתם. נשלחות לבד לפי ההגדרות (תזכורות והתראות), או ידנית מכרטיס המסמך עם "שליחת תזכורת". הפתיחה ("היי <שם>,") והקישור נוספים לבד.',

@@ -1750,6 +1750,15 @@ the link, the signatures, the signing state, the send log, Drive, revisions / re
 new client may be someone else — `docs-create` links the lead by phone / email). The wizard starts on the client step with "עותק של מסמך
 AH-…" (a note that says what was copied and that the original doesn't change) and "עותק של AH-…" in its bar; "שמירת טיוטה" / the send
 create the new document. QA: the scratchpad's `qadoc/qa-copy.cjs` (`PHONE=1`).
+**Short wordings, more brokerage ones, no validity date in the messages (2026-12-15 — the office: "more brokerage templates, very
+short personal ones after a call; the link's validity needn't be in the messages"):** `WORDING_GROUPS` starts with `short` ("קצר ואישי
+אחרי שיחה", 10 wordings `call_*`) — for these `signMessageLines()` sends only the greeting, the one line and the link (no "הקישור האישי"
+line, no "answer here", no team sign-off; ≤ 3 lines, ≤ 200 characters — tested). New brokerage wordings: `referral`, `returning`,
+`cosigners`, `buyer_search`, `buyer_second`, `buyer_land`, `buyer_commercial`, `landlord_again`, `seller_valuation`,
+`seller_open_house`, `seller_land` (43 in all). The link's last day left every message: the signing WhatsApp / email (its "בתוקף עד" row),
+the next signer's and the reminders' email footer — `{expires}` stays a placeholder for a wording that wants it (the "last reminder"
+ones), and the signing page still shows it. The email drops the sign-off by value (`SIGN_OFF`), not as the last line. QA: the
+scratchpad's `qadoc/qa-words.cjs` (`PHONE=1`).
 **Appendices (2026-12-15 — the office: "let me attach appendices to the documents I prepare; a file I upload counts as an appendix"):**
 `AnnexesField` (`src/DocAnnexes.jsx`, `ANNEX_CSS`) in the quick document (after the deal note) and the wizard's preview step: "צירוף
 נספח" (pick or drop; several at once) → `POST docs-annex-url { name, type, size }` → a signed upload URL into the **private** `documents`
