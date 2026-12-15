@@ -69,6 +69,10 @@
       "destination": "/api/properties?share=:id"
     },
     {
+      "source": "/m/:code",
+      "destination": "/api/properties?go=:code"
+    },
+    {
       "source": "/p/:id/:slug*",
       "destination": "/api/properties?share=:id"
     },

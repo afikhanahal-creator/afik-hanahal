@@ -2,7 +2,7 @@
 // copywriter from the record's own facts (lib/marketing.js), edited here, copied in one click, published where an approved API
 // exists (the office's Facebook page, Instagram, WhatsApp), and a copy-ready package where it doesn't (Marketplace, Yad2,
 // Google Business). Nothing goes out without a person pressing the button; every publish / send / manual mark is in the history.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { FaFacebook, FaInstagram, FaWhatsapp, FaGoogle } from 'react-icons/fa'
 import { adminToken } from './adminAuth.js'
@@ -12,6 +12,8 @@ import { downloadZip, safeName } from './lib/mediaDownload.js'
 import { fileKey } from '../lib/asset-sync.js'
 import PublishAgent, { PA_CSS, PriceChoice } from './PublishAgent.jsx'
 import WaCatalogCard from './WaCatalogCard.jsx'
+import { adLink } from '../lib/ads.js'
+const AdsTab = lazy(() => import('./AdsTab.jsx'))
 import { DndContext, DragOverlay, closestCenter, useSensor, useSensors, MouseSensor, TouchSensor, KeyboardSensor, useDraggable, useDroppable } from '@dnd-kit/core'
 import { SortableContext, rectSortingStrategy, sortableKeyboardCoordinates, useSortable, arrayMove } from '@dnd-kit/sortable'
 import { CSS as DndCSS } from '@dnd-kit/utilities'
@@ -207,6 +209,7 @@ function Overview({ st, acc, busy, onOpen, onGenerateAll, onEditProperty, onAgen
         })}
       </div>
       <div style={{ marginBottom: 18 }}><WaCatalogCard propertyId={st.property?.id}/></div>
+      <div style={{ marginBottom: 18 }}><h3 style={{ margin: '0 0 10px', fontSize: 15 }}>המודעות של הנכס ומה הן מביאות</h3><Suspense fallback={null}><AdsTab propertyId={String(st.property?.id || '')}/></Suspense></div>
       <Accounts acc={acc}/>
     </div>
   )
@@ -251,7 +254,7 @@ function Platform({ pl, st, acc, busy, say, pinfo, conflict, onPickPrice, onAgen
   const [pubOpen, setPubOpen] = useState(false)
   const timer = useRef(null)
   useEffect(() => { setContent(doc.content || null) }, [doc.content])
-  const link = sheet.published ? sheet.link : ''
+  const link = sheet.published ? adLink(sheet.link, pl.id, p.id) : ''   // the ad's tracking link where a link can be clicked (lib/ads.js)
   const text = content ? fullText(pl.id, content, { variant, link }) : ''
   const deal = content ? dealCheck(pl.id, content, p) : null
   const fixDeal = async () => {
