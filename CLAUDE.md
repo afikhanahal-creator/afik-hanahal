@@ -2213,7 +2213,7 @@ nothing else). **The same ad is one row** (`reconcile()`): Facebook id, else tit
 משויכת", and a person's choice always wins. No real-estate word = a personal item, left out of the numbers. **Honest numbers:** an account is
 "מחובר" only when all six checks were proven in the last 30 hours; a partial read, or a "full" one that lost more than half the ads, marks
 nothing as gone and doesn't count as the sync; a number Facebook doesn't show is `null` → "לא זמין". Chats are counts per ad title; names and
-messages never leave the computer. Next stages: refresh planning, comparisons and recommendations.
+messages never leave the computer. Next stage: comparisons and recommendations.
 
 **Stage 2: which ad brought a lead** (2026-12-15, `lib/market-leads.js`, tested in `lib/market-leads.test.mjs`). Two sources only, and the screen
 says which: the ad's own link or a person's choice, which wins; otherwise "לא משויך" — never a guess by property, time or words. **The link:**
@@ -2229,7 +2229,15 @@ the periods; the number on its ads list is the **14-day** one, not since posting
 `stats.txt` → `addPeriods()` → `periods` + `hist` (120 days) on the ad's row. Chats per ad title are kept per day by a hash (`mkt_chat_days`, 60
 days): new chats = the difference, only when there is a reading from the period's start. `GET market` → `board { 7, 14, 30 }`: open ads' sums with
 how many were read and the oldest reading's time, leads by the day they came in, rates with both numbers (`rate()`). Leads are "לא זמין" until a
-link was used or an ad was chosen by hand. **The answer for the chat** (`replyOf()`, "העתקת תשובה" on every open ad of
+link was used or an ad was chosen by hand. **Stage 4: renewing ads** (2026-12-15, `lib/market-refresh.js` ·
+`lib/market-refresh-server.js`, tested in `lib/market-refresh.test.mjs`; `src/MarketRefresh.jsx`). A plan per property (`rfp:<id>`: on, every 2–90 days,
+hour, start, which ad), a queue (`rfj:<id>`), one job at a time (`refresh_running` is the lock). **Three steps, enforced by the server:** simulation (the
+agent looks, never presses) → **one real renewal of one ad a manager chose** → automatic, refused until that one was verified (`tested`). It starts
+paused. The agent takes a job (`market-agent-next`), asks again right before the click (`-acting`: paused, sold, a new price → no) and reports
+(`-result`): `refreshed` counts only when verified, "not offered" waits for Facebook's date, what may have happened waits for a person and isn't tried
+again, a CAPTCHA or a warning pauses everything and tells the office. The daily cap and the hour between two are ours (`lib/publish-guard.js`), and
+ads posted today count too. Never renewed: an ad whose price or deal differs from the property, or that no sync saw for 3 days. Renewal means
+Facebook's own "Renew"; never a copy, a relist or delete and post again. **The answer for the chat** (`replyOf()`, "העתקת תשובה" on every open ad of
 a marketed property): Facebook on a computer shows a link inside an ad's text as plain text (checked 2026-12-15), so a person pastes this answer
 in the buyer's chat — the ad's own link, in the ad's language (Hebrew, English, French; `?lang=en` opens the English page), no price. Nothing is
 sent to a buyer by the system or the agent. "המחיר באתר שונה" warns when the page the link opens shows another price.

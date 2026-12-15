@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { adminToken } from './adminAuth.js'
 import { BIcon } from './brandIcons.jsx'
 import MarketBoard from './MarketBoard.jsx'
+import MarketRefresh from './MarketRefresh.jsx'
 import { LEAD_HOW, replyOf } from '../lib/market-leads.js'
 import { PIPELINE } from './lib/pipelineStages.js'
 import { ACCOUNT_STATUS, CHECKS, LISTING_STATUS, HOW, isOpen } from '../lib/market-sync.js'
@@ -87,6 +88,8 @@ export default function MarketTab() {
       </div>}
 
       {!!d.runs.length && d.board && <MarketBoard d={d} name={name}/>}
+
+      {!!d.runs.length && <MarketRefresh key={d.at} api={api} properties={d.properties} name={name} agent={d.agent}/>}
 
       <section className="mk-card"><h3>חשבונות וערוצי פרסום</h3>
         {!d.accounts.length && <p className="mk-mute">עוד לא אומת אף חשבון.</p>}
