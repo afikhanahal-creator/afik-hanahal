@@ -11,6 +11,8 @@ import { waitUntil } from '@vercel/functions'
 import { slimInlinePhotos, slimList } from '../lib/slim-photos.js'
 import { shrinkStoragePhotos, recacheStorage } from '../lib/shrink-photos.js'
 import { createTrash, trashFind, trashRemove, trashView } from '../lib/property-trash.js'
+import { goTarget } from '../lib/ads.js'
+import { countClickRest } from '../lib/ads-server.js'
 const RENDER = process.env.RENDER_URL || 'https://afik-hanahal-server.onrender.com'
 const SUPA_KEY = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || ''
 
@@ -300,6 +302,14 @@ export default async function handler(req, res) {
   if (await roleGate(req, res)) return   // the person's role (lib/admin-roles.js)
   if (req.query && req.query.img !== undefined) return serveImage(req, res, req.query.img)
   if (req.query && req.query.share !== undefined) return serveShare(req, res)
+  // an ad's tracking link /m/<code> (vercel.json): straight on to the property's page with the ad's UTM; the click is counted after
+  // the answer (a link preview / crawler apart) — lib/ads.js
+  if (req.query && req.query.go !== undefined) {
+    const code = String(req.query.go || '').slice(0, 20)
+    res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex')
+    waitUntil(countClickRest({ supaUrl: SUPA_URL, supaKey: SUPA_KEY }, code, req.headers['user-agent'] || '').catch(() => null))
+    return res.redirect(302, goTarget(code))
+  }
   if (req.query && req.query.parcel !== undefined) return serveParcel(req, res)
   if (req.query && req.query.one !== undefined) return serveOne(req, res)
   if (req.query && req.query.changed !== undefined) return serveChanged(req, res)

@@ -2172,6 +2172,40 @@ scopes (`debug_token`), the pages and their Instagram accounts, and `canPublish`
 and the "פרסום עכשיו" button stays off until it exists. QA: the scratchpad's `mkt/qa.cjs` (desktop light / dark + iPhone: overview,
 Facebook, Yad2 generate + number warning + autosave + manual mark, Instagram stories, WhatsApp test, history).
 
+### Ads & refresh — Afik Hanahal Marketplace AI, phase 1 (admin "מודעות ופרסום", `/admin-panel/ads`) — 2026-12-15
+
+The office: "an automatic marketing manager inside the CRM: manage every ad, refresh old ones, rotate photos, measure what brings
+inquiries; separate the publishing engine from the intelligence". **No browser agent on a logged-in Facebook / Yad2 account** (Meta's
+terms, and the page brings the leads) — Marketplace, Yad2 and Google are refreshed by a person with a ready package. Rules
+`lib/ads.js` (tested), engine `lib/ads-server.js` (tested with a fake database in `lib/ads-server.test.mjs`), screen `src/AdsTab.jsx`
+(also embedded in the Marketing Center's overview for one property). **An ad = one property on one channel** (`fb_market` · `fb_page` ·
+`instagram` · `yad2` · `gbp`; the site and WhatsApp messages are not ads), row `app_settings` `mad:<pid>:<platform>`: every version that
+went out (text, photos, link, post id, the price at the time, who, refresh / angle), cycle `refreshDays` (0 · 3 · 5 · 7 · 14), `auto`
+(API channels only), status live · due · paused · stop · removed, `prepared` (the next version), `insights` (Meta). **Registration is
+automatic:** `Mkt.record()` (every publish / manual mark of the Marketing Center and the publishing agent) → `registerPublish()`; the first
+list / tick backfills the existing `mkt:<id>:history` once (`mkt_ads_settings.backfilled`). **Tracking links:** `/m/<code>` (`adCode()` =
+the property id in base 36 + the channel's letter; `vercel.json` → `api/properties.js?go=` → 302 to `/p/<id>?utm_source…&utm_content=ad-
+<code>`, the click counted after the answer in `adclk:<code>` by day, link previews / bots apart — `isBot()`). The Marketing Center's texts
+and the agent's use it on channels with a clickable link (`adLink()`: Marketplace, the page, Google, WhatsApp; not Instagram captions or
+Yad2). A lead whose `crm_data.origin.utm.utm_content` is `ad-<code>` counts for that ad (`leadsByCode()`). **Clicks (ours), leads (CRM)
+and reach / engagement (Meta: page post insights need `read_insights`, Instagram `instagram_manage_insights` — a missing scope is said on
+the ad) are separate numbers, never added.** **Refresh:** `refreshDue()` → the tick (`Ads.tick` in `auto-tick`, also `?ads=tick`) prepares
+the next version without AI (`nextMedia()`: another main photo, the set changes, no duplicates; `nextAngle()`: an angle the Marketing
+Center already wrote that the ad hasn't used, else the main text) and checks it (`refreshChecks()`: stop = sold / rented / hidden / deleted
+property, everything paused, another live ad of the same property + channel; approve = the price changed since the last version) — an
+`auto` page / Instagram ad with clean checks goes out by itself (`mktPublishDirect()` in `api/meta.js`, the same code as "פרסום עכשיו"),
+anything else becomes "due" and the office gets one **text** notice (`dueNotice()`). A sold / hidden property's live ads become "stop" with
+a notice. "ניסוח חדש עם AI" (a person's click) writes new angles with Claude (`marketing-angles`). Actions (`POST ads-action { key | keys,
+op: settings · pause · resume · prepare · publish · mark · restore, patch, approve, url }`, `POST ads-remove` — a page post is deleted on
+Facebook, elsewhere marked removed; the copy stays in `versions`); `GET ads-list[?id=]`; `GET / POST ads-settings { paused, defaultRefresh,
+notify }` (managers). **Global pause** (the screen's "השהיית כל פעולות הסוכן"): the tick does nothing and publish / mark are refused.
+**Advice** (`recommendations()`, from the numbers only): stop (sold property, ad still up) · hook (reach ≥ 400, CTR < 1 %) · version (the new
+version brings < 60 % of the previous one's clicks a day) · leads (≥ 25 clicks in 30 days, no lead) · quiet (5 days, no click) · refresh (a
+manual ad 7 days old with no cycle). Filters: הכל · פעילות · לרענון · לא חודשו שבוע · הקלקות בלי פניות · נכס שנמכר / הוסתר · הוסרו. Live
+check (counts only): the Lead tick workflow's `ads` input (`check` / `tick`). Not built (phase 2+): Marketplace / Yad2 performance (no
+API), automatic A/B between versions, cost per lead of paid campaigns, natural-language commands. QA: the scratchpad's `ads/qa.cjs`
+(`PHONE=1`; fixture from the real engine, `ads/fixture.mjs`).
+
 ### The WhatsApp Business catalog (2026-12-07 — the office: "make it easy to put the photos and the details of every new property on the site into our WhatsApp Business catalog")
 
 The office line (055-981-1814, the WhatsApp Business app behind Green API) has a catalog, and Green manages it — measured live
