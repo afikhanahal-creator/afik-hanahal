@@ -39,6 +39,8 @@ const CSS = `
 .mk-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--au-line)}.mk-item:first-of-type{border-top:0}.mk-item b,.mk-tbl b{overflow-wrap:anywhere}
 .mk-wrap{overflow-x:auto}.mk-tbl{width:100%;border-collapse:collapse;min-width:1060px}.mk-tbl th{font-size:12.5px;text-align:right;color:var(--au-text2);font-weight:600;padding:8px}.mk-tbl td{padding:10px 8px;border-top:1px solid var(--au-line);vertical-align:middle}.mk-num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .mk-prop{display:flex;gap:9px;align-items:center}.mk-prop img{width:46px;height:36px;border-radius:7px;object-fit:cover;flex:none}.mk-code{direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:13px;padding:10px 12px;border-radius:10px;border:1px solid var(--au-line2);overflow-wrap:anywhere;user-select:all}
+/* the site's own stylesheet takes the native look off every field (App.jsx), so a checkbox was invisible and a list had no arrow */
+.mk input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none;border-radius:4px;accent-color:var(--au-brand);cursor:pointer}.mk select,.mk input[type=date],.mk input[type=time]{appearance:auto;-webkit-appearance:auto}
 @media(max-width:640px){.mk-item{grid-template-columns:minmax(0,1fr)}.mk-in{font-size:16px}.mk-item .mk-in{width:100%}}
 `
 
