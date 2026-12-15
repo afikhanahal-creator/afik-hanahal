@@ -312,7 +312,7 @@ export default function SignPage() {
         <p style={{ margin: '-2px 0 2px', fontSize: 13.5 }}>החתימה תופיע במסמך במקום המסומן "הלקוח", יחד עם השם והתאריך.</p>
         <SignaturePad name={form.name} onChange={s => setForm(f => ({ ...f, signature: s }))}/>
       </section>
-      <label className={`sg-chk${form.agree ? ' on' : ''}`}><input type="checkbox" checked={form.agree} onChange={e => setForm(f => ({ ...f, agree: e.target.checked }))}/><span>קראתי את המסמך, הבנתי את תוכנו ואני מסכים/ה לחתום עליו בחתימה אלקטרונית. מועד החתימה וכתובת ה-IP יתועדו כחלק מהמסמך.</span></label>
+      <label className={`sg-chk${form.agree ? ' on' : ''}`}><input type="checkbox" checked={form.agree} onChange={e => setForm(f => ({ ...f, agree: e.target.checked }))}/><span>קראתי את המסמך{v?.annexes?.length ? ' ואת נספחיו' : ''}, הבנתי את תוכנו ואני מסכים/ה לחתום עליו בחתימה אלקטרונית. מועד החתימה וכתובת ה-IP יתועדו כחלק מהמסמך.</span></label>
       {err && <div className="sg-err" role="alert">{err}</div>}
       {!(form.name.trim().length > 1 && idOk && (!needAddr || form.address.trim().length > 3) && form.signature && form.agree) && <div className="sg-need" aria-live="polite"><b style={{ fontWeight: 600 }}>לפני החתימה:</b>
         <span className={form.name.trim().length > 1 ? 'ok' : ''}>{form.name.trim().length > 1 ? '✓' : '○'} שם מלא</span>
@@ -345,7 +345,7 @@ export default function SignPage() {
           <div className="sg-intro-dl"><span>הורדת עותק:</span><a href={file(pdfKind)} download><DlIcon/>PDF</a><a href={file('docx')} download><DlIcon/>Word</a></div>
         </div>}
         <div className="sg-wrap">
-          <div className="sg-doc" ref={docRef}><div className="sg-doc-in" style={{ transform: `scale(${scale * zoom})`, width: 794 }}><DocSheet view={v} signatureUrl={isSigned ? file('signature', false) : ''} agentSignatureUrl={isSigned && v.agentSigned ? file('agent', false) : ''} onSignHere={!isSigned && !st.blocked && !done ? () => document.getElementById('sign-pad')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) : null}/></div></div>
+          <div className="sg-doc" ref={docRef}><div className="sg-doc-in" style={{ transform: `scale(${scale * zoom})`, width: 794 }}><DocSheet view={v} signatureUrl={isSigned ? file('signature', false) : ''} agentSignatureUrl={isSigned && v.agentSigned ? file('agent', false) : ''} onAnnex={i => window.open(file(`annex${i}`, false), '_blank', 'noopener')} onSignHere={!isSigned && !st.blocked && !done ? () => document.getElementById('sign-pad')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) : null}/></div></div>
           <aside className="sg-side" ref={sideRef} id="sign">{side}</aside>
         </div>
       </>)}

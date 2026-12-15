@@ -1740,6 +1740,22 @@ reminders are **off** — `DEFAULT_REMINDERS.enabled = false` and `cleanReminder
 answers `skipped: 'off'` and nothing goes to a client by itself. The office's own send stays: the drawer's "שליחת תזכורת עכשיו"
 (`docs-remind { now }` = `force`), with the wordings library. The settings switch ("תזכורות והתראות") turns the automatic ones back
 on; never default it to on again.
+**Appendices (2026-12-15 — the office: "let me attach appendices to the documents I prepare; a file I upload counts as an appendix"):**
+`AnnexesField` (`src/DocAnnexes.jsx`, `ANNEX_CSS`) in the quick document (after the deal note) and the wizard's preview step: "צירוף
+נספח" (pick or drop; several at once) → `POST docs-annex-url { name, type, size }` → a signed upload URL into the **private** `documents`
+bucket at `annex/<16 hex>/<name>` → the browser PUTs the file (no function carries the bytes). Rules in `lib/documents.js` (tested):
+`annexProblem()` (PDF / JPG / PNG, ≤ 15 MB; a Word / Excel file is told to save as PDF, a HEIC to send a JPG), `cleanAnnexes()` (only
+`ANNEX_PATH` paths, ≤ `ANNEX_MAX` 10, a title each — `annexTitleFrom()` the file name), `annexLetter()` / `annexLabel()` ("נספח א' –
+תוכנית הדירה"), kept as `data.annexes` (`cleanDocInput`), in `publicView` (label / type / size — never the path) and in a property's
+preset. Each row: the letter, an editable title, the file, view (`docs-annex?path=`, with the login), move up / down, remove. **In the
+document:** a "נספחים" list before the signatures + "הנספחים המצורפים למסמך זה מהווים חלק בלתי נפרד ממנו" (PDF, Word, the sheet / the
+signing page — there each one is a button that opens it: `sign-file?kind=annex<i>`), and **the files themselves are merged into every
+PDF** after the signatures (`renderPdf(…, { annexes: [{ bytes }] })`, loaded by `annexBytesOf()` in `lib/documents-server.js`): a PDF's
+own pages copied as they are, each stamped at the top "נספח א' – … · עמוד 1 מתוך 2 · AH-… · עמוד 3 מתוך 5" (a rotated scan keeps no
+stamp), a photo on a page of its own under its title; page numbers count every page. So the PDF that is sent, its hash and the signed
+copy carry the appendices. A missing / unreadable appendix stops the preview and the send in words (`annexCheck()`: also ≤ 30 MB
+together). The consent reads "קראתי את המסמך ואת נספחיו". The Word file lists them (the files are in the PDF). Deleting a document leaves
+the appendix files (a preset may use them). QA: the scratchpad's `qadoc/qa-annex.cjs` (`PHONE=1`) and `annex/render.mjs` (a sample PDF).
 **A fee on the land costs (2026-12-14 — the office: "another option in the fee basis: the land costs"):** `FEE_MODES.land` ("אחוז
 מעלויות הקרקע", `PCT_MODES` = percent + land) — the percent is taken of `fees.landCost`, never of the price (`computeFees`, tested).
 `amountKnown()` needs the land costs; without them the clause and the table read "2% מעלויות הקרקע + מע"מ" with no amounts. Clause 6 and

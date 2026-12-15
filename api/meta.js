@@ -3246,7 +3246,7 @@ async function handleDocs(req, res, action) {
       if (action === 'sign-open') { const office = isAdminReq(req) || req.query?.office === '1'; const r = await Docs.openByToken(t, req, { office }); return res.status(r.code || 200).json(r) }
       if (action === 'sign-otp') { const r = await Docs.sendOtp(t, b.via, req); return res.status(r.code || 200).json(r) }
       if (action === 'sign-submit') { const r = await Docs.submitSignature(t, b, req); return res.status(r.code || 200).json(r) }
-      if (action === 'sign-file') return sendFile(await Docs.signedFileByToken(t, ['signed', 'signature', 'docx', 'agent'].includes(req.query?.kind) ? req.query.kind : 'original'))
+      if (action === 'sign-file') return sendFile(await Docs.signedFileByToken(t, ['signed', 'signature', 'docx', 'agent'].includes(req.query?.kind) || /^annex\d{1,2}$/.test(String(req.query?.kind || '')) ? req.query.kind : 'original'))
       return res.status(404).json({ error: `Unknown path: ${action}` })
     }
     if (action === 'docs-list') {
@@ -3284,12 +3284,17 @@ async function handleDocs(req, res, action) {
     if (action === 'docs-cancel') { const r = await Docs.cancelDoc(b.id, { req }); return res.status(r.error ? 400 : 200).json(r) }
     if (action === 'docs-delete') { const r = await Docs.deleteDoc(b.id, { req }); return res.status(r.error ? 400 : 200).json(r) }
     if (action === 'docs-file') return sendFile(await Docs.docFile(req.query?.id, req.query?.kind || 'original'))
+    // appendices: POST docs-annex-url { name, type, size } → { path, signedUrl } (the browser PUTs the file there) · GET docs-annex?path= (view one)
+    if (action === 'docs-annex-url') { const r = await Docs.annexUploadUrl(b); return res.status(r.error ? 400 : 200).json(r) }
+    if (action === 'docs-annex') return sendFile(await Docs.annexFile(req.query?.path))
     if (action === 'docs-preview') {
       const { cleanDocInput } = await import('../lib/documents.js')
       const settings = await Docs.getSettings()
       const ptp = b.templateId && b.templateId !== 'brokerage' ? await Docs.getTemplate(b.templateId).catch(() => null) : null
       const { data, errors } = cleanDocInput({ ...b, fees: { vatRate: settings.vatRate, ...(b.fees || {}) }, agent: b.agent?.name ? b.agent : settings.agent, logo: b.logo || settings.logo }, ptp ? { requireProperty: !!ptp.sections.property, requireFees: !!ptp.sections.fees, requireAgent: false } : {})
       if (errors.length) return res.status(400).json({ errors })
+      const annexWhy = await Docs.annexCheck(data)
+      if (annexWhy) return res.status(400).json({ errors: [annexWhy] })
       return sendFile({ bytes: await Docs.renderCurrent({ number: b.number || 'טיוטה', status: 'draft', data, created_at: new Date().toISOString(), template_id: b.templateId && b.templateId !== 'brokerage' ? b.templateId : null, project_name: data.projectName }), type: 'application/pdf', name: 'preview.pdf' })
     }
     if (action === 'docs-agent-signature') { if (req.method !== 'POST') return res.status(200).json(await Docs.agentSignatureInfo()); const r = await Docs.saveAgentSignature(b); return res.status(r.code || 200).json(r) }
