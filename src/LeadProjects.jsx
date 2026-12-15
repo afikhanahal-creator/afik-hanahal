@@ -26,7 +26,7 @@ const TXT = {
     mergeTitle: 'מיזוג פרויקטים', mergeKeep: 'איזה שם נשאר?', mergeOwn: 'שם אחר:', mergeWhat: (n, name) => `${n} לידים יהיו תחת "${name}". שמות הקמפיינים של כל הפרויקטים נשמרים, כך שלידים חדשים מהם ייכנסו אליו לבד.`,
     mergeGo: 'מיזוג', mergeDone: (n, name, m) => `מוזגו ${n} פרויקטים לתוך "${name}"${m ? ` · ${m} לידים הועברו` : ''}`, cancelSel: 'ביטול הבחירה',
     showLeads: 'הצגת הלידים', empty: 'עוד אין פרויקטים. צרו את הראשון, או בחרו קמפיין מהרשימה.', saving: 'שומר…',
-    stages: { new: 'חדש', contacted: 'נוצר קשר', discovery: 'מתעניין', meeting: 'פגישה', negotiating: 'מו״מ', won: 'נסגר', lost: 'ללא מענה', nurture: 'בהמשך', irrelevant: 'לא רלוונטי' },
+    stages: { new: 'חדש', contacted: 'נוצר קשר', discovery: 'מתעניין', meeting: 'פגישה', negotiating: 'מו״מ', won: 'נסגר', lost: 'ללא מענה', partner: 'שיתופי פעולה', nurture: 'בהמשך', irrelevant: 'לא רלוונטי' },
     // new lead
     nlTitle: 'ליד חדש', nlName: 'שם', nlPhone: 'טלפון', nlEmail: 'אימייל', nlProject: 'פרויקט', nlStage: 'שלב', nlSource: 'מאיפה הגיע',
     nlDetail: 'פרטים (מי הפנה, איזו מודעה…)', nlNote: 'הערה ראשונה', nlNotePh: 'מה מחפשים, תקציב, מה סוכם…', nlWelcome: 'לשלוח הודעת פתיחה בוואטסאפ',
@@ -47,15 +47,15 @@ const TXT = {
     mergeTitle: 'Merge projects', mergeKeep: 'Which name stays?', mergeOwn: 'Another name:', mergeWhat: (n, name) => `${n} leads will be under "${name}". Every project's campaign names are kept, so new leads from them join it by themselves.`,
     mergeGo: 'Merge', mergeDone: (n, name, m) => `${n} projects merged into "${name}"${m ? ` · ${m} leads moved` : ''}`, cancelSel: 'Clear selection',
     showLeads: 'Show its leads', empty: 'No projects yet. Create the first one, or pick a campaign from the list.', saving: 'Saving…',
-    stages: { new: 'New', contacted: 'Contacted', discovery: 'Interested', meeting: 'Meeting', negotiating: 'Negotiating', won: 'Won', lost: 'No answer', nurture: 'Later', irrelevant: 'Not relevant' },
+    stages: { new: 'New', contacted: 'Contacted', discovery: 'Interested', meeting: 'Meeting', negotiating: 'Negotiating', won: 'Won', lost: 'No answer', nurture: 'Later', partner: 'Partnerships', irrelevant: 'Not relevant' },
     nlTitle: 'New lead', nlName: 'Name', nlPhone: 'Phone', nlEmail: 'Email', nlProject: 'Project', nlStage: 'Stage', nlSource: 'Where from',
     nlDetail: 'Details (who referred, which ad…)', nlNote: 'First note', nlNotePh: 'What they look for, budget, what was agreed…', nlWelcome: 'Send the WhatsApp welcome',
     nlSave: 'Add the lead', nlNeed: 'A phone or an email is needed', nlErr: 'Saving failed', nlSaved: 'Lead added',
     sources: { phone: 'Phone call', referral: 'Referral', 'walk-in': 'Walk-in', website: 'Website', meta: 'Facebook / Instagram', yad2: 'Yad2', other: 'Other' },
   },
 }
-const STAGE_ORDER = ['new', 'contacted', 'discovery', 'meeting', 'negotiating', 'won', 'lost', 'nurture', 'irrelevant']
-const STAGE_COLOR = { new: '#579BFC', contacted: '#C9963A', discovery: '#7A5FAE', meeting: '#0EA5E9', negotiating: '#B4485A', won: '#3B8F66', lost: '#808080', nurture: '#66CCFF', irrelevant: '#9AA0B5' }
+const STAGE_ORDER = ['new', 'contacted', 'discovery', 'meeting', 'negotiating', 'won', 'partner', 'lost', 'nurture', 'irrelevant']
+const STAGE_COLOR = { partner: '#9A4F82', new: '#579BFC', contacted: '#C9963A', discovery: '#7A5FAE', meeting: '#0EA5E9', negotiating: '#B4485A', won: '#3B8F66', lost: '#808080', nurture: '#66CCFF', irrelevant: '#9AA0B5' }
 const tOf = lang => TXT[lang === 'en' ? 'en' : 'he']
 // a project's color as CSS variables: the color, a soft fill and a line (hex + alpha, so Safari 15.4 shows them too)
 const pv = c => (c ? { '--pc': c, '--pcb': `${c}1F`, '--pcs': `${c}12`, '--pcl': `${c}66` } : undefined)
@@ -232,7 +232,7 @@ function StageBar({ byStage, total, t }) {
 }
 
 
-const STAGE_COLORS = { new: '#46769F', contacted: '#0891B2', discovery: '#9333EA', meeting: '#A9741F', negotiating: '#DB2777', won: '#2B7D56', lost: '#94A3B8', nurture: '#65A30D', irrelevant: '#CBD5E1' }
+const STAGE_COLORS = { partner: '#9A4F82', new: '#46769F', contacted: '#0891B2', discovery: '#9333EA', meeting: '#A9741F', negotiating: '#DB2777', won: '#2B7D56', lost: '#94A3B8', nurture: '#65A30D', irrelevant: '#CBD5E1' }
 /** Every project in one list (right to left, the busiest first): search, all leads, each project with its town, leads, open
  *  and stage bar, without a project; ↑ ↓ Enter Esc */
 function ProjectsDropdown({ rect, t, lang, active, counts, total, value, onPick, onClose, onNew, onManage }) {

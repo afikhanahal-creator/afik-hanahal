@@ -16,7 +16,7 @@ import { leadCampaign, prettyLeadText } from './lib/leadFields.js'
 import DateTimePicker from './DateTimePicker.jsx'
 
 const FUNNEL = ['new', 'contacted', 'discovery', 'meeting', 'negotiating', 'won']
-const OUTCOMES = ['lost', 'irrelevant', 'nurture']
+const OUTCOMES = ['lost', 'irrelevant', 'nurture', 'partner']
 const OPEN = ['new', 'contacted', 'discovery', 'meeting', 'negotiating']
 const DAY = 864e5, HOUR = 36e5
 const PALETTE = {

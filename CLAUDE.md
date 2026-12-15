@@ -2517,6 +2517,14 @@ Every field saves on its own through `updateLead` → `PATCH /api/contacts` (mer
 chat as a third column — the Lead Center's `LeadConversation` (history, templates, sending through `/api/meta/chat-send`, the
 automations config read once per session); "הסתר שיחה" hides it (`localStorage.afik_lead_card_conv`). Narrower screens get it
 inside the "שיחת וואטסאפ" tab under the AI summary (`LeadChatTab hideConversation`).
+**"שיתופי פעולה" — partners, not clients (2026-12-15, the office: "a stage to tell them apart from regular clients"):** stage id
+`partner` (color `#9A4F82`, right after "סגירה") in every stage list — `GROUPS` (board), `PIPELINE` (`src/lib/pipelineStages.js`, the Lead
+Center / chats menus), `STAGES` (`lib/automations-shared.js`, `AdminHome.jsx`, `lib/manual-lead.js`), the projects screen, the automations'
+stage list, the documents' and WhatsApp-leads' labels, "הוספה כליד" from a chat. A partner gets no client automation: a reply's intent never
+moves its stage (`lib/automations.js`), its stage message is off, bulk sends leave it out unless the stage is picked (`CampaignsTab`), the
+sales dashboard counts it as an outcome (not in the funnel) and a project's "open" count leaves it out (`lib/projects.js` `CLOSED`); the
+status chip reads "נוצר קשר" (`lib/lead-status-sync.js`); the templates open on "אישי"; follow-up reminders work as for anyone. The AI chat
+summary may suggest it (`lib/chat-summary.js`: a broker, developer, contractor or supplier working with the office).
 **Stages** (`GROUPS` in `src/LeadsBoard.jsx`, `STAGES` in `lib/automations-shared.js` / `src/AdminHome.jsx`): new · contacted ("נוצר קשר" — it read "ניצור קשר" until 2026-12-06; a stored `stageLabels` copy with the old name reads the new one, `fixLabels` in `AdminPanel.jsx`) ·
 discovery · **meeting** ("נקבעה פגישה", between discovery and negotiating; its stage message defaults to `meeting_confirm`, off) · negotiating · won · lost · **nurture** ("לחזור בעוד כמה חודשים": moving a lead there sets a follow-up 3 months
 out unless a future one exists — `updateLeadStatus`; its automation rule defaults to off) · **irrelevant** ("לא רלוונטי": its board column starts collapsed — a narrow drop strip,

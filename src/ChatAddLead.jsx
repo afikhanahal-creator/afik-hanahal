@@ -11,7 +11,7 @@ import { PIPELINE, stageLabel } from './lib/pipelineStages.js'
 import { followUpPresets, defaultFollowUpText, describeDue } from '../lib/follow-up.js'
 
 const L = (lang, he, en) => (lang === 'en' ? en : he)
-const STAGE_IDS = ['new', 'contacted', 'discovery', 'meeting', 'nurture']
+const STAGE_IDS = ['new', 'contacted', 'discovery', 'meeting', 'nurture', 'partner']
 const WHEN_IDS = ['1h', 'today17', 'tom9', 'tom14', '2d']
 
 /** POST social-wa-lead → { lead, existing, task } (throws with the server's words) */

@@ -46,6 +46,7 @@ const STAGES = [
   { id: 'meeting', he: 'נקבעה פגישה', en: 'Meeting set', color: '#4B57AE' },
   { id: 'negotiating', he: 'במו״מ', en: 'Negotiating', color: '#B8693A' },
   { id: 'won', he: 'סגירה', en: 'Won', color: '#2F8A5F' },
+  { id: 'partner', he: 'שיתופי פעולה', en: 'Partnerships', color: '#9A4F82' },
   { id: 'lost', he: 'ללא מענה', en: 'No answer', color: '#8E8A80' },
   { id: 'irrelevant', he: 'לא רלוונטי', en: 'Not relevant', color: '#5F5B54' },
   { id: 'nurture', he: 'לחזור בהמשך', en: 'Nurture', color: '#3E8E9C' },

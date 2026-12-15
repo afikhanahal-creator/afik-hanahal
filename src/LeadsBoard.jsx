@@ -41,6 +41,8 @@ const GROUPS = [
   { id: 'meeting',     label: 'נקבעה פגישה', en: 'Meeting set',  color: '#4B57AE' },
   { id: 'negotiating', label: 'במו"מ',     en: 'In Negotiation', color: '#B8693A' },
   { id: 'won',         label: 'סגירה',     en: 'Closed Won',     color: '#2F8A5F' },
+  // Partners, not clients (brokers, developers, suppliers): no client automations, left out of bulk sends and the sales funnel
+  { id: 'partner',     label: 'שיתופי פעולה', en: 'Partnerships', color: '#9A4F82' },
   { id: 'lost',        label: 'ללא מענה',  en: 'No Answer',      color: '#8E8A80' },
   // Leads that turned out not to fit: the column starts collapsed, they're left out of bulk sends by default
   { id: 'irrelevant',  label: 'לא רלוונטי', en: 'Not relevant',  color: '#5F5B54', collapsedByDefault: true },
