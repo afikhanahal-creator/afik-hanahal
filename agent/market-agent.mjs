@@ -3,14 +3,14 @@
 // and never talks to Facebook (agent/README.md). The token is kept only on this computer, in the user's own folder.
 //   node market-agent.mjs pair <code>     once, with the code from the CRM screen
 //   node market-agent.mjs beat            am I needed? → prints { due }
-//   node market-agent.mjs sync <folder>   listings.txt + ids.txt + read.json [+ chats.txt] → parsed, checked, sent
+//   node market-agent.mjs sync <folder>   listings.txt + ids.txt + read.json [+ chats.txt] [+ stats.txt] → parsed, checked, sent
 //   node market-agent.mjs check <folder>  the same, but only prints what would be sent
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-export const VERSION = '1'
+export const VERSION = '2'
 const API = process.env.AFIK_API || 'https://www.afikhanahal.co.il/api/meta'
 const FILE = join(homedir(), '.afik', 'market-agent.json')
 
@@ -49,6 +49,9 @@ export function parseListings(text, { ids = [], today }) {
 /** "<count>\t<title>" per line — titles and counts only */
 export const parseChats = text => String(text).split(/\r?\n/).map(l => /^\s*(\d+)\t(.+)$/.exec(l)).filter(Boolean).map(m => ({ n: Number(m[1]), title: m[2].trim().slice(0, 200) }))
 
+/** "<id>\t<title>\t<days>\t<clicks>\t<saves>\t<shares>" per line, from each ad's statistics window; a number that wasn't there stays empty */
+export const parseStats = text => String(text).split(/\r?\n/).map(l => l.split('\t')).filter(p => p.length === 6 && /^\d+$/.test(p[2])).map(([post, title, days, clicks, saves, shares]) => { const n = v => (/^\d+$/.test(v.trim()) ? Number(v) : null); return { post: /^\d{6,25}$/.test(post) ? post : '', title: title.trim().slice(0, 200), days: Number(days), clicks: n(clicks), saves: n(saves), shares: n(shares) } })
+
 export function build(dir, { today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date()) } = {}) {
   const file = n => (existsSync(join(dir, n)) ? readFileSync(join(dir, n), 'utf8') : null)
   const read = JSON.parse(file('read.json') || '{}'), text = file('listings.txt')
@@ -59,8 +62,8 @@ export function build(dir, { today = new Intl.DateTimeFormat('en-CA', { timeZone
   // an id is tied to its ad by order, so when the counts differ none is used rather than a wrong one
   const aligned = p.boosts === ids.length
   if (!aligned) for (const l of p.listings) l.post = ''
-  const chats = file('chats.txt')
-  return { ...body, listings: p.listings, expected: p.listings.length + p.skipped, complete: read.complete === true && p.skipped === 0 && aligned, note: [body.note, p.skipped ? `${p.skipped} מודעות לא נקראו` : '', aligned ? '' : 'מזהי המודעות לא תאמו'].filter(Boolean).join(' · '), ...(chats != null ? { chats: parseChats(chats), chatsComplete: read.chatsComplete === true } : {}) }
+  const chats = file('chats.txt'), stats = file('stats.txt')
+  return { ...body, listings: p.listings, expected: p.listings.length + p.skipped, complete: read.complete === true && p.skipped === 0 && aligned, note: [body.note, p.skipped ? `${p.skipped} מודעות לא נקראו` : '', aligned ? '' : 'מזהי המודעות לא תאמו'].filter(Boolean).join(' · '), ...(chats != null ? { chats: parseChats(chats), chatsComplete: read.chatsComplete === true } : {}), ...(stats != null ? { periods: parseStats(stats) } : {}) }
 }
 
 async function post(path, body, token) {
@@ -70,7 +73,7 @@ async function post(path, body, token) {
   return d
 }
 async function main([cmd, arg]) {
-  if (cmd === 'check') { const b = build(arg); return { account: b.account, checks: b.checks, complete: b.complete, note: b.note, listings: b.listings?.length, withId: b.listings?.filter(l => l.post).length, noClicks: b.listings?.filter(l => l.clicks == null).length, chats: b.chats?.reduce((n, c) => n + c.n, 0) ?? null } }
+  if (cmd === 'check') { const b = build(arg); return { account: b.account, checks: b.checks, complete: b.complete, note: b.note, listings: b.listings?.length, withId: b.listings?.filter(l => l.post).length, noClicks: b.listings?.filter(l => l.clicks == null).length, chats: b.chats?.reduce((n, c) => n + c.n, 0) ?? null, stats: b.periods?.length ?? null } }
   if (cmd === 'pair') {
     if (!arg) throw new Error('חסר קוד. מפיקים אותו במסך "מרקטפלייס" ← חיבור מחשב')
     const { token } = await post('market-agent-pair', { code: arg })

@@ -2213,7 +2213,7 @@ nothing else). **The same ad is one row** (`reconcile()`): Facebook id, else tit
 משויכת", and a person's choice always wins. No real-estate word = a personal item, left out of the numbers. **Honest numbers:** an account is
 "מחובר" only when all six checks were proven in the last 30 hours; a partial read, or a "full" one that lost more than half the ads, marks
 nothing as gone and doesn't count as the sync; a number Facebook doesn't show is `null` → "לא זמין". Chats are counts per ad title; names and
-messages never leave the computer. Next stages: a dashboard per property, refresh planning, comparisons.
+messages never leave the computer. Next stages: refresh planning, comparisons and recommendations.
 
 **Stage 2: which ad brought a lead** (2026-12-15, `lib/market-leads.js`, tested in `lib/market-leads.test.mjs`). Two sources only, and the screen
 says which: the ad's own link or a person's choice, which wins; otherwise "לא משויך" — never a guess by property, time or words. **The link:**
@@ -2223,7 +2223,13 @@ whole (`leadsByCode`, `clicksByBase`). The property's general Marketplace link s
 "מקור במרקטפלייס" (`src/LeadMarketAd.jsx`, `GET market-ads`) → `crm_data.marketAd { ref, title, at } | { none: true }` and `crm_data.qualified`
 (yes / no; empty = by the stage: meeting, negotiating, won). **The screen:** leads and link clicks per ad, the leads with how each one was tied;
 "לא נמדד" until the link is in the ad (`linkedAt` through `market-action { op: 'linked' }`, or a click on it), and "לא זמין" when the leads
-couldn't be read. **The answer for the chat** (`replyOf()`, "העתקת תשובה" on every open ad of
+couldn't be read. **Stage 3: numbers per property** (2026-12-15, `lib/market-board.js`, tested in
+`lib/market-board.test.mjs`; `src/MarketBoard.jsx`). Facebook shows an ad's clicks, saves and shares for the last 7 / 14 / 30 days only, so those are
+the periods; the number on its ads list is the **14-day** one, not since posting — never subtract two readings of it. The reader sends
+`stats.txt` → `addPeriods()` → `periods` + `hist` (120 days) on the ad's row. Chats per ad title are kept per day by a hash (`mkt_chat_days`, 60
+days): new chats = the difference, only when there is a reading from the period's start. `GET market` → `board { 7, 14, 30 }`: open ads' sums with
+how many were read and the oldest reading's time, leads by the day they came in, rates with both numbers (`rate()`). Leads are "לא זמין" until a
+link was used or an ad was chosen by hand. **The answer for the chat** (`replyOf()`, "העתקת תשובה" on every open ad of
 a marketed property): Facebook on a computer shows a link inside an ad's text as plain text (checked 2026-12-15), so a person pastes this answer
 in the buyer's chat — the ad's own link, in the ad's language (Hebrew, English, French; `?lang=en` opens the English page), no price. Nothing is
 sent to a buyer by the system or the agent. "המחיר באתר שונה" warns when the page the link opens shows another price.

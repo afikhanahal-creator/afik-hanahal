@@ -23,6 +23,14 @@ is kept in `~/.afik/market-agent.json` and opens only `market-agent-*`. "נית�
    [...document.querySelectorAll('[aria-label^="Boost listing for"]')].map(a => (/target_id=(\d+)/.exec(a.href || '') || [])[1]).join(',')
    ```
 4. `/marketplace/you/insights`: the four account numbers for the last 7 days.
+   Then each open real-estate ad's own statistics, with ordinary clicks in the page: on "Your listings" click the ad's title, then the
+   "Insights" tab, and for each of "Past 7 days", "Past 14 days" and "Past 30 days" in its menu wait for the numbers and run this. Every result is
+   one line of `stats.txt`. Close the window with its X. Never press anything else in it: the same window has "Mark as sold" and "Delete listing".
+   An ad that wouldn't open is left out.
+   ```js
+   const d = [...document.querySelectorAll('[role=dialog]')].find(x => /Marketplace insights/.test(x.innerText)), t = d.innerText, n = k => { const m = new RegExp('([\\d,.]+)(K?) ' + k).exec(t.slice(t.indexOf('Marketplace insights'))); return m ? Math.round(m[1].replace(/,/g, '') * (m[2] ? 1000 : 1)) : '' };
+   [(/target_id=(\d+)/.exec(d.querySelector('a[href*="target_id="]')?.href || '') || [])[1] || '', (t.split('\n').find((x, i, a) => /^₪/.test(a[i + 1] || '')) || '').trim(), (/Past (\d+) days/.exec(t) || [])[1], n('clicks? on listing'), n('listing saves?'), n('listing shares?')].join('\t')
+   ```
 5. `/marketplace/inbox/`: how many chats per ad title. This returns titles and counts; buyers' names and messages are never read out,
    saved or sent. Save the result in `chats.txt`; `settled: false` means `chatsComplete` is false.
    ```js
@@ -41,6 +49,7 @@ An ad that can't be parsed, or ids that don't match the ads in number, makes the
 
 ## What Facebook shows (checked 2026-12-15)
 
-Per ad: clicks, which Facebook defines as views of the ad's page, so views and clicks are the same number. Per account only: saves, shares,
-followers (7 / 14 / 30 days). Chats can be counted by title; ads with the same title share one count. Not found on the screens checked:
-impressions, contact-button clicks, or any history per ad, so the CRM keeps each day's clicks itself.
+Per ad: clicks, saves and shares of the last 7, 14 or 30 days, in the ad's "Insights" tab. A click is a view of the ad's page, so views and clicks
+are the same number. The number on the "Your listings" card is the 14-day one, not since the ad was posted. Per account: the same and followers.
+Chats can be counted by title; ads with the same title share one count. Not found on the screens checked: impressions, contact-button clicks, other
+periods or any history, so the CRM keeps each day's reading itself.
