@@ -308,7 +308,7 @@ export default async function handler(req, res) {
     const code = String(req.query.go || '').slice(0, 30)
     res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex')
     waitUntil(countClickRest({ supaUrl: SUPA_URL, supaKey: SUPA_KEY }, code, req.headers['user-agent'] || '').catch(() => null))
-    return res.redirect(302, goTarget(code))
+    return res.redirect(302, goTarget(code, undefined, String(req.query.lang || '')))
   }
   if (req.query && req.query.parcel !== undefined) return serveParcel(req, res)
   if (req.query && req.query.one !== undefined) return serveOne(req, res)
