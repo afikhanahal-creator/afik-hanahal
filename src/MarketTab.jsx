@@ -4,6 +4,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { adminToken } from './adminAuth.js'
 import { BIcon } from './brandIcons.jsx'
+import { LEAD_HOW } from '../lib/market-leads.js'
+import { PIPELINE } from './lib/pipelineStages.js'
 import { ACCOUNT_STATUS, CHECKS, LISTING_STATUS, HOW, isOpen } from '../lib/market-sync.js'
 
 async function api(path, body) {
@@ -17,13 +19,15 @@ const at = iso => (iso ? new Date(iso).toLocaleString('he-IL', { day: 'numeric',
 const day = d => (d ? d.split('-').reverse().join('.') : '')
 const money = n => (n == null ? 'לא זמין' : `₪${Number(n).toLocaleString('he-IL')}`)
 const thumb = u => (u ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=120&h=90&fit=cover&output=webp` : '')
+const STAGE = Object.fromEntries(PIPELINE.map(s => [s.id, s.he || s.label || s.id]))
+const PAIR = code => `node "$HOME\\.claude\\scheduled-tasks\\afik-marketplace-agent\\market-agent.mjs" pair ${code}`
 const TYPE = { profile: 'פרופיל אישי', page: 'עמוד עסקי' }
 
 const CSS = `
 .mk{direction:rtl;display:flex;flex-direction:column;gap:16px;color:var(--au-text);font-size:14px}.mk h2{margin:0;font-size:21px;font-weight:700}.mk h3{margin:0;font-size:15px;font-weight:700}.mk p{margin:0;line-height:1.55}
 .mk-mute{color:var(--au-text2);font-size:13px}.mk-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mk-sp{flex:1}
 .mk-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--au-line2);background:var(--au-s1);color:var(--au-text);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
-.mk-btn:disabled{opacity:.5;cursor:not-allowed}.mk-btn.pri{background:var(--au-brand);border-color:transparent;color:#fff}.mk-btn:focus-visible,.mk-in:focus-visible{outline:2px solid var(--au-brand);outline-offset:2px}
+.mk-btn.sm{min-height:32px;padding:0 10px;font-size:12.5px}.mk-chk{display:flex;gap:5px;align-items:center;white-space:nowrap;margin-top:5px}.mk-btn:disabled{opacity:.5;cursor:not-allowed}.mk-btn.pri{background:var(--au-brand);border-color:transparent;color:#fff}.mk-btn:focus-visible,.mk-in:focus-visible{outline:2px solid var(--au-brand);outline-offset:2px}
 .mk-card{border:1px solid var(--au-line);border-radius:14px;background:var(--au-s1);padding:14px 16px;display:flex;flex-direction:column;gap:11px;min-width:0}
 .mk-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.mk-kpi{border:1px solid var(--au-line);border-radius:12px;background:var(--au-s1);padding:11px 13px}.mk-kpi b{display:block;font-size:23px;font-weight:700;font-variant-numeric:tabular-nums}.mk-kpi span{font-size:12.5px;color:var(--au-text2)}
 .mk-tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;background:rgba(var(--ov),.08);color:var(--au-text2)}.mk-tag.green{background:rgba(47,138,95,.14);color:var(--au-green-text,#2F8A5F)}.mk-tag.amber{background:rgba(192,138,46,.15);color:var(--au-amber-text,#8A5A12)}.mk-tag.red{background:rgba(180,69,63,.13);color:var(--au-red-text,#9A3A35)}
@@ -31,7 +35,7 @@ const CSS = `
 .mk-in{min-height:38px;border-radius:10px;border:1px solid var(--au-line2);background:var(--au-s2,var(--au-s1));color:var(--au-text);padding:0 10px;font:inherit;font-size:14px;max-width:100%}
 .mk-checks{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px}.mk-checks .no{color:var(--au-red-text,#9A3A35);font-weight:700}.mk-checks .un{color:var(--au-text3)}
 .mk-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--au-line)}.mk-item:first-of-type{border-top:0}.mk-item b,.mk-tbl b{overflow-wrap:anywhere}
-.mk-wrap{overflow-x:auto}.mk-tbl{width:100%;border-collapse:collapse;min-width:820px}.mk-tbl th{font-size:12.5px;text-align:right;color:var(--au-text2);font-weight:600;padding:8px}.mk-tbl td{padding:10px 8px;border-top:1px solid var(--au-line);vertical-align:middle}.mk-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mk-wrap{overflow-x:auto}.mk-tbl{width:100%;border-collapse:collapse;min-width:1000px}.mk-tbl th{font-size:12.5px;text-align:right;color:var(--au-text2);font-weight:600;padding:8px}.mk-tbl td{padding:10px 8px;border-top:1px solid var(--au-line);vertical-align:middle}.mk-num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .mk-prop{display:flex;gap:9px;align-items:center}.mk-prop img{width:46px;height:36px;border-radius:7px;object-fit:cover;flex:none}.mk-code{direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:13px;padding:10px 12px;border-radius:10px;border:1px solid var(--au-line2);overflow-wrap:anywhere;user-select:all}
 @media(max-width:640px){.mk-item{grid-template-columns:minmax(0,1fr)}.mk-in{font-size:16px}.mk-item .mk-in{width:100%}}
 `
@@ -44,6 +48,8 @@ export default function MarketTab() {
   const [show, setShow] = useState('open')
   const [acc, setAcc] = useState('')
   const [q, setQ] = useState('')
+  const [copied, setCopied] = useState('')
+  const copy = async (key, text) => { try { await navigator.clipboard.writeText(text); setCopied(key); setTimeout(() => setCopied(''), 2500) } catch { setErr('ההעתקה נחסמה בדפדפן. אפשר לסמן את הטקסט ולהעתיק ידנית.') } }
   const load = useCallback(async () => { try { setD(await api('market')); setErr('') } catch (e) { setErr(e.message) } }, [])
   useEffect(() => { load() }, [load])
   const run = async (key, fn) => { setBusy(key); setErr(''); try { await fn(); await load() } catch (e) { setErr(e.message) } finally { setBusy('') } }
@@ -76,6 +82,7 @@ export default function MarketTab() {
         <div className="mk-kpi"><b>{r.properties}</b><span>נכסים עם מודעה</span></div>
         <div className="mk-kpi"><b>{r.without.length}</b><span>נכסים בשיווק בלי מודעה</span></div>
         <div className="mk-kpi"><b>{r.unassigned.length}</b><span>מודעות לא משויכות</span></div>
+        <div className="mk-kpi"><b>{d.leads ? d.leads.total : 'לא זמין'}</b><span>לידים ממרקטפלייס{d.leads?.loose ? `, ${d.leads.loose} בלי מודעה` : ''}</span></div>
       </div>}
 
       <section className="mk-card"><h3>חשבונות וערוצי פרסום</h3>
@@ -90,7 +97,7 @@ export default function MarketTab() {
         <div className="mk-item"><div><b>המחשב המקומי</b><p className="mk-mute">{!d.agent.paired ? 'לא מחובר' : d.agent.online ? `פעיל, נראה ${at(d.agent.at)}` : d.agent.at ? `לא פעיל עכשיו, נראה לאחרונה ${at(d.agent.at)}` : 'חובר, עוד לא דיווח'}</p></div>
           <div className="mk-row"><button className="mk-btn" disabled={!!busy} onClick={() => { if (!d.agent.paired || window.confirm('לחבר מחשב במקום הנוכחי? המחשב הקודם יתנתק אחרי החיבור החדש.')) run('pair', async () => setCode((await api('market-settings', { pair: true })).code)) }}>{d.agent.paired ? 'חיבור מחשב אחר' : 'חיבור מחשב'}</button>
             {d.agent.paired && <button className="mk-btn" disabled={!!busy} onClick={() => { if (window.confirm('לנתק את המחשב? הסנכרון ייעצר עד חיבור מחדש.')) run('unpair', () => api('market-settings', { unpair: true })) }}>ניתוק</button>}</div></div>
-        {code && <div className="mk-note"><p>הקוד תקף ל-10 דקות ולשימוש אחד. מריצים במחשב המשרד, בתיקיית הסוכן:</p><div className="mk-code">node market-agent.mjs pair {code}</div><button className="mk-btn" style={{ marginTop: 8 }} onClick={() => { setCode(''); load() }}>סיימתי</button></div>}
+        {code && <div className="mk-note"><p>הקוד תקף ל-10 דקות ולשימוש אחד. במחשב המשרד פותחים PowerShell (או את לוח Terminal באפליקציית Claude), מדביקים את השורה ולוחצים Enter. כשמופיע "המחשב חובר ל-CRM", לוחצים "סיימתי".</p><div className="mk-code">{PAIR(code)}</div><div className="mk-row" style={{ marginTop: 8 }}><button className="mk-btn pri" onClick={() => copy('pair', PAIR(code))}>{copied === 'pair' ? 'הועתק' : 'העתקת השורה'}</button><button className="mk-btn" onClick={() => { setCode(''); load() }}>סיימתי</button></div></div>}
         <label className="mk-row mk-mute">תדירות הסנכרון <select className="mk-in" value={s.every} disabled={!!busy} onChange={e => run('every', () => api('market-settings', { every: Number(e.target.value) }))}><option value={24}>פעם ביום</option><option value={12}>כל 12 שעות</option><option value={0}>ידני בלבד</option></select></label>
       </section>
 
@@ -105,18 +112,27 @@ export default function MarketTab() {
         {r.priceGaps.map(k => { const l = d.listings.find(x => x.key === k); return <p key={`p${k}`}><span className="mk-tag amber">מחיר שונה</span> <bdi>{l.title}</bdi>: במודעה {money(l.price)}, במערכת {money(prop[l.pid]?.price)}</p> })}
         {r.duplicates.map(x => <p key={`d${x.pid}`}><span className="mk-tag">כמה מודעות</span> {name(prop[x.pid])}: {x.n} מודעות פתוחות</p>)}</section>}
 
+      {!!d.runs.length && <section className="mk-card"><h3>לידים ממרקטפלייס{d.leads ? ` (${d.leads.total})` : ''}</h3>
+        <p className="mk-mute">ליד נספר רק אם נכנס דרך קישור המעקב של המודעה, או אם בחרתם את המודעה בכרטיס הליד. שיחות במסנג'ר של פייסבוק לא נכנסות למערכת כלידים.</p>
+        {!d.leads ? <div className="mk-note red" role="alert">הלידים לא נקראו, ולכן המספרים לא זמינים. <button className="mk-btn" onClick={load}>ניסיון חוזר</button></div> : !d.leads.total ? <p className="mk-mute">עוד אין לידים עם מקור ודאי. מתחילים בהוספת קישור המעקב לטקסט של כל מודעה.</p> : d.leads.people.slice(0, 50).map(x => { const l = d.listings.find(y => `${y.account}:${y.key}` === x.ref); return <div className="mk-item" key={x.id}><div><b><a href={`/admin-panel/leads?lead=${encodeURIComponent(x.id)}`} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}><bdi>{x.name || 'ליד בלי שם'}</bdi></a></b>
+          <p className="mk-mute">{l ? <bdi>{l.title}</bdi> : x.ref ? 'מודעה שכבר לא ברשימה' : `לא ידוע מאיזו מודעה${prop[x.pid] ? `, נכנס לדף של ${name(prop[x.pid])}` : ''}`}</p><p className="mk-mute">{at(x.at)} · {LEAD_HOW[x.how]}</p></div><div className="mk-row"><span className="mk-tag">{STAGE[x.stage] || x.stage}</span>{x.good && <span className="mk-tag green">איכותי</span>}</div></div> })}
+        {d.leads?.people.length > 50 && <p className="mk-mute">מוצגים 50 האחרונים.</p>}</section>}
+
       {!!d.listings.length && <section className="mk-card">
         <div className="mk-row"><h3>כל המודעות</h3><span className="mk-sp"/>
           <select className="mk-in" value={show} onChange={e => setShow(e.target.value)} aria-label="אילו מודעות"><option value="open">נדל"ן, פתוחות</option><option value="closed">נדל"ן, סגורות</option><option value="personal">פריטים אישיים</option><option value="all">הכול</option></select>
           {d.accounts.length > 1 && <select className="mk-in" value={acc} onChange={e => setAcc(e.target.value)} aria-label="חשבון"><option value="">כל החשבונות</option>{d.accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select>}
           <input className="mk-in" placeholder="חיפוש…" value={q} onChange={e => setQ(e.target.value)} aria-label="חיפוש מודעה"/></div>
-        <div className="mk-wrap"><table className="mk-tbl"><thead><tr><th>מודעה</th><th>נכס</th><th>מחיר</th><th>מצב</th><th>פורסמה</th><th title="פייסבוק: כמה פעמים נצפה דף המודעה">קליקים</th></tr></thead>
+        <div className="mk-wrap"><table className="mk-tbl"><thead><tr><th>מודעה</th><th>נכס</th><th>מחיר</th><th>מצב</th><th>פורסמה</th><th title="פייסבוק: כמה פעמים נצפה דף המודעה">קליקים</th><th>קישור מעקב</th><th>לידים</th></tr></thead>
           <tbody>{rows.map(l => <tr key={`${l.account}:${l.key}`}>
             <td><b dir="auto" style={{ display: 'block', textAlign: 'right' }}>{l.title}</b>{d.accounts.length > 1 && <div className="mk-mute">{accName(l.account)}</div>}</td>
             <td>{l.pid ? <>{name(prop[l.pid])}<div className="mk-mute">{HOW[l.how]}</div></> : <span className="mk-mute">{l.kind === 'personal' ? 'לא של העסק' : 'לא משויכת'}</span>}{l.how === 'person' ? <button className="mk-btn" style={{ minHeight: 30, padding: '0 9px', fontSize: 12.5 }} disabled={!!busy} onClick={() => action('assign', { op: 'assign', account: l.account, key: l.key })}>ביטול השיוך</button> : l.kind === 'personal' && <button className="mk-btn" style={{ minHeight: 30, padding: '0 9px', fontSize: 12.5 }} disabled={!!busy} onClick={() => action('assign', { op: 'assign', account: l.account, key: l.key, kind: 'unassigned' })}>זה של העסק</button>}</td>
             <td className="mk-num">{money(l.price)}</td><td><span className={`mk-tag ${l.status === 'active' ? 'green' : l.status === 'pending' ? 'amber' : ''}`}>{LISTING_STATUS[l.status]}</span></td><td className="mk-num">{day(l.listedAt) || 'לא זמין'}</td>
-            <td className="mk-num">{l.clicks ?? 'לא זמין'}<div className="mk-mute">{at(l.seenAt)}</div></td></tr>)}</tbody></table></div>
+            <td className="mk-num">{l.clicks ?? 'לא זמין'}<div className="mk-mute">{at(l.seenAt)}</div></td>
+            <td>{!l.link ? <span className="mk-mute">{l.kind === 'personal' ? '' : 'אחרי שיוך לנכס'}</span> : <><button className="mk-btn sm" onClick={() => copy(l.key, l.link)} aria-label={`העתקת קישור המעקב של ${l.title}`}>{copied === l.key ? 'הועתק' : 'העתקה'}</button><label className="mk-mute mk-chk"><input type="checkbox" checked={l.linkIn} disabled={!!busy || (l.linkIn && !l.linkedAt)} onChange={e => action('linked', { op: 'linked', account: l.account, key: l.key, on: e.target.checked })}/> נמצא במודעה</label>{l.linkIn && <div className="mk-mute">{l.linkClicks == null ? 'קליקים: לא זמין' : `${l.linkClicks} קליקים בקישור`}</div>}</>}</td>
+            <td className="mk-num">{l.kind === 'personal' ? '' : !l.leads ? 'לא זמין' : l.leads.total ? <><b>{l.leads.total}</b><div className="mk-mute">{l.leads.qualified} איכותיים</div><div className="mk-mute">{[l.leads.link && `${l.leads.link} מהקישור`, l.leads.person && `${l.leads.person} ידנית`].filter(Boolean).join(', ')}</div></> : l.linkIn ? 0 : <span className="mk-mute">לא נמדד</span>}</td></tr>)}</tbody></table></div>
         {!rows.length && <p className="mk-mute">אין מודעות בסינון הזה.</p>}
+        <p className="mk-mute">"לא נמדד": קישור המעקב עוד לא במודעה, אז אי אפשר לדעת אם הגיעו ממנה לידים. קליק בקישור הוא כניסה לדף הנכס באתר, ולא אותו דבר כמו קליק בפייסבוק.</p>
         <p className="mk-mute">הקליקים נקראו מפייסבוק, שמגדירה אותם כצפיות בדף המודעה. חשיפות לא מוצגות בפייסבוק למודעה.{s.chats ? ` שיחות: ${s.chats.total} נספרו ב-${at(s.chats.at)}${s.chats.complete ? '' : ' (ספירה חלקית)'}, בלי שמות ובלי תוכן.` : ''}</p>
       </section>}
 

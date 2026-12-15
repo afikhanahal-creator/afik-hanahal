@@ -12,6 +12,7 @@ import { FaTimes, FaPhone, FaEnvelope, FaMagic, FaUser, FaStickyNote, FaTasks, F
 import { T } from './automationsUI.jsx'
 import { sourceLabel, sourceColor, originLines, leadCampaign, leadCampaignTag, leadCampaignFull, leadProject, toggleProjectInName, lastContact, lastContactText } from './lib/leadFields.js'
 import LeadChatTab from './LeadChatTab.jsx'
+import LeadMarketAd from './LeadMarketAd.jsx'
 import LeadConversation from './LeadConversation.jsx'
 import { ProjectChip } from './LeadProjects.jsx'
 import { useProjects } from './lib/projectsStore.js'
@@ -458,6 +459,7 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
           <Field label={t.f.propLocation}><EditInput value={lead.propLocation} onSave={set('propLocation')}/></Field>
         </div>
       </Section>
+      <Section title="מקור במרקטפלייס" icon={FaBullseye}><LeadMarketAd lead={lead} onSave={save}/></Section>
       <Section title={t.sec.msg} icon={FaComments}>
         <EditInput value={lead.msg} onSave={set('msg')} multiline rows={4}/>
       </Section>
