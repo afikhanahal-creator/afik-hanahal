@@ -78,6 +78,8 @@ A `repost`, a `publish` or a `remove` exists only because a manager of the offic
 
 ### `renew`
 
+An ad at ₪1 is the office's choice: it is never a price difference and never corrected.
+
 1. Open "Your listings" (https://www.facebook.com/marketplace/you/selling) and find the ad: `ad.post` is the Boost link's number, else title, date
    and price together. Compare title, price, city, rooms and deal with `property`. No ad → `not-found`; something differs → `mismatch` with what. Both
    end the job and nothing is pressed.
@@ -97,8 +99,9 @@ A repost is: the new ad goes up, it is seen on Facebook, and only then the old o
 2. A repost: find the old ad, by `ad.lid` (https://www.facebook.com/marketplace/item/<lid>/) or `ad.post`, else title, date and price together. None →
    `not-found`; more than one that fits → `mismatch`. Nothing is changed. Copy its title, text, price and photo order to the log first.
 3. `node market-agent.mjs acting <id>`. Anything but `"go": true` → report `failed` with the reason.
-4. Publish the new ad by the publishing rules of the agent's own instructions: the property's photos from the system (a real, clear photo first), its price,
-   its city chosen from the list, facts from the system only, the street and number in the title. A job with `pack` brings the title, the text and the photos in order, written in the cloud: use
+4. Publish the new ad by the publishing rules of the agent's own instructions: the property's photos from the system (a real, clear photo first), its price
+   (a job with `askPrice`: exactly that number, usually 1, in the price field and nothing else; the office chose it, and the text says the price is on request. The system's price may be missing then, and that
+   isn't a mismatch), its city chosen from the list, facts from the system only, the street and number in the title. A job with `pack` brings the title, the text and the photos in order, written in the cloud: use
    them, after comparing every fact with `property`. `pack.writtenBy` means a person of the office wrote or approved these words: use them as they are, and when a fact
    contradicts `property`, publish nothing and report `mismatch` with what. No groups, no boost. Press Publish once.
 5. Reload "Your listings". The new ad is there with the right title, price and first photo (being reviewed is fine) → go on. Not there → report

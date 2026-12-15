@@ -1393,7 +1393,7 @@ function adsDeps() {
 
 // ── Marketplace Control Center (admin "מרקטפלייס", src/MarketTab.jsx; rules lib/market-sync.js · lib/market-sync-server.js) ─────────────
 // GET market · GET market-ads (the choice on a lead card) · POST market-action { op } · POST market-settings (managers) — the office. POST market-agent-pair { code } · market-agent-beat ·
-// POST market-refresh-now { kind: renew | repost | publish | remove, items, at, ad, sure } (managers) · market-draft { pid } = a text to edit, publishes nothing — what a person asked for with a button (lib/market-now.js).
+// POST market-refresh-now { kind: renew | repost | publish | remove, items, at, ad, sure, symbolic } (managers) · market-draft { pid } = a text to edit, publishes nothing — what a person asked for with a button (lib/market-now.js).
 // GET market-refresh · POST market-refresh-action { op: plan | job } · POST market-refresh-settings (managers) — renewing ads (lib/market-refresh-server.js).
 // market-agent-sync · market-agent-next / -acting / -result (a renewal) — the office's own computer, with a token that opens nothing else (agent/README.md).
 /** the ad as the cloud writes it: the office's own Marketplace draft (kept when it still matches the record), photos ordered for Marketplace */
