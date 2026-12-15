@@ -13,7 +13,7 @@ import { T, Button, IconButton, StatTile, FilterChip, Badge, EmptyState, Field, 
 import { autoApi } from './AutomationsApi.jsx'
 import DocSheet, { DOC_CSS } from './DocPreview.jsx'
 import { onSync } from './lib/syncBus.js'
-import { canRevise, canRestore, amountKnown, clauseSet, agentOfDoc, docAgent, defaultAgent, agentsFromSettings, clientLegalIssues, SIGN_MESSAGES, SIGN_MESSAGE_IDS, signMessage, signMessageList, signMessageCtx, renderWording, WORDING_GROUPS, WORDING_VARS, signMessagePreview, suggestSignMessage, docFunnel, fmtHours, docMonthKey, verifyLabel, computeFees, renderClauses, cleanDocInput, DEFAULT_CLAUSES, DOC_TYPES, CLIENT_ROLES, DEAL_TYPES, FEE_MODES, PCT_MODES, STATUS_HE, EVENT_HE, DEFAULT_VAT, docStats, effectiveStatus, fmtMoney, fmtPct, whenHe, todayHe, placeholderValues, PLACEHOLDERS, SIGNER_ROLES, MAX_SIGNERS, signerProgressText, signerInfo, DEFAULT_REMINDERS, DEFAULT_NOTIFY_ON, propertyToDoc, cleanNote, feeShare, REMIND_MESSAGES, REMIND_GROUPS, remindMessageList, reminderPreview, suggestReminder, shortWhenHe } from '../lib/documents.js'
+import { canRevise, canRestore, amountKnown, clauseSet, agentOfDoc, docAgent, defaultAgent, agentsFromSettings, clientLegalIssues, SIGN_MESSAGES, SIGN_MESSAGE_IDS, signMessage, signMessageList, signMessageCtx, renderWording, WORDING_GROUPS, WORDING_VARS, signMessagePreview, suggestSignMessage, docFunnel, fmtHours, docMonthKey, verifyLabel, computeFees, renderClauses, cleanDocInput, DEFAULT_CLAUSES, DOC_TYPES, CLIENT_ROLES, DEAL_TYPES, FEE_MODES, PCT_MODES, annexLabel, STATUS_HE, EVENT_HE, DEFAULT_VAT, docStats, effectiveStatus, fmtMoney, fmtPct, whenHe, todayHe, placeholderValues, PLACEHOLDERS, SIGNER_ROLES, MAX_SIGNERS, signerProgressText, signerInfo, DEFAULT_REMINDERS, DEFAULT_NOTIFY_ON, propertyToDoc, cleanNote, feeShare, REMIND_MESSAGES, REMIND_GROUPS, remindMessageList, reminderPreview, suggestReminder, shortWhenHe } from '../lib/documents.js'
 import { leadProperty } from '../lib/automations-shared.js'
 import { useProjects } from './lib/projectsStore.js'
 import { projectOfLead } from '../lib/projects.js'
@@ -23,6 +23,7 @@ import { templateValues, renderBlocks, missingFields, brokerageTemplate, templat
 
 import { DocFileViewer, openDocFile, downloadDocFile } from './DocFileViewer.jsx'
 import { LongTextField, UnitsEditor, LONG_CSS } from './DocLongText.jsx'
+import AnnexesField, { ANNEX_CSS } from './DocAnnexes.jsx'
 import { LONG_LIMITS } from '../lib/documents.js'
 const DESC_PH = 'למשל: מגרש 605 – דירות למכירה בפרויקט חדש.\n- נכס 1 · בניין 1 · 3 חדרים · קומה 6 · דרום מזרח\n- נכס 2 · בניין 5 · 3 חדרים · קומה 2 · צפון'
 const NOTES_PH = 'למשל: לוחות הזמנים משוערים:\n1. הגשת הבקשה להיתר – עד מרץ 2027\n2. יעד לקבלת היתר בנייה – יוני–יולי 2027'
@@ -299,7 +300,7 @@ const leadMatch = (l, q) => { const s = q.trim().toLowerCase(); if (!s) return t
 const splitName = n => { const w = String(n || '').trim().split(/\s+/); return { firstName: w[0] || '', lastName: w.slice(1).join(' ') } }
 const STEP_LABEL = { tpl: 'תבנית', client: 'לקוח ופרויקט', property: 'נכס', fees: 'תנאי התיווך', fields: 'פרטי המסמך', preview: 'תצוגה מקדימה', send: 'שליחה' }
 const FEE_KEYS = ['PRICE', 'COMMISSION', 'COMMISSION_PCT', 'COMMISSION_BASIS', 'VAT', 'VAT_RATE', 'TOTAL', 'TERMS']
-const emptyForm = settings => ({ templateId: 'brokerage', projectId: '', projectName: '', fields: {}, leadId: '', propertyId: '', client: { firstName: '', lastName: '', name: '', idNumber: '', phone: '', email: '', address: '', role: 'buyer' }, property: { address: '', city: '', desc: '', type: '', dealType: 'sale', price: '', notes: '', link: '', units: [], unitsTitle: '' }, fees: { mode: 'percent', pct: 2, fixed: '', months: 1, landCost: '', vatRate: settings?.vatRate ?? DEFAULT_VAT }, agent: { ...(settings?.agent || { name: '', license: '', phone: '', email: '' }) }, logo: { ...(settings?.logo || { show: true, url: '', size: 'm', align: 'right' }) }, terms: '', note: '', expiryDays: settings?.expiryDays || 14, title: '', signers: [] })
+const emptyForm = settings => ({ templateId: 'brokerage', projectId: '', projectName: '', fields: {}, leadId: '', propertyId: '', client: { firstName: '', lastName: '', name: '', idNumber: '', phone: '', email: '', address: '', role: 'buyer' }, property: { address: '', city: '', desc: '', type: '', dealType: 'sale', price: '', notes: '', link: '', units: [], unitsTitle: '' }, fees: { mode: 'percent', pct: 2, fixed: '', months: 1, landCost: '', vatRate: settings?.vatRate ?? DEFAULT_VAT }, agent: { ...(settings?.agent || { name: '', license: '', phone: '', email: '' }) }, logo: { ...(settings?.logo || { show: true, url: '', size: 'm', align: 'right' }) }, terms: '', note: '', annexes: [], expiryDays: settings?.expiryDays || 14, title: '', signers: [] })
 
 /** the view the preview draws, from the wizard's form and its template (same rules as the server) */
 function formView(form, tpl, number = '') {
@@ -307,7 +308,7 @@ function formView(form, tpl, number = '') {
   const fees = computeFees({ ...form.fees, price: form.property.price })
   const d = { ...data, fees, client: { ...data.client, name: data.client.name || [form.client.firstName, form.client.lastName].filter(Boolean).join(' ') } }
   const values = templateValues(d, { number, project: form.projectName ? { name: form.projectName } : null })
-  return { number, status: 'draft', signer: signerInfo({ data: d, status: 'draft' }), title: d.title || tpl.title || DOC_TYPES.brokerage.name, created_at: new Date().toISOString(), client: d.client, property: d.property, fees, agent: d.agent, logo: d.logo?.url || d.logo?.show === false ? d.logo : { ...tpl.logo, ...(d.logo || {}) }, terms: d.terms, note: cleanNote(d.note), project: form.projectName, kind: tpl.kind, blocks: renderBlocks(tpl, values), sections: tpl.sections, values }
+  return { number, status: 'draft', signer: signerInfo({ data: d, status: 'draft' }), title: d.title || tpl.title || DOC_TYPES.brokerage.name, created_at: new Date().toISOString(), client: d.client, property: d.property, fees, agent: d.agent, logo: d.logo?.url || d.logo?.show === false ? d.logo : { ...tpl.logo, ...(d.logo || {}) }, terms: d.terms, note: cleanNote(d.note), annexes: (d.annexes || []).map((a, i) => ({ i, title: a.title, label: annexLabel(a, i), type: a.type, size: a.size })), project: form.projectName, kind: tpl.kind, blocks: renderBlocks(tpl, values), sections: tpl.sections, values }
 }
 const fieldInput = (f, v, on) => f.type === 'checkbox' ? <label className="te-tog"><input type="checkbox" checked={v === true || v === 'true'} onChange={e => on(e.target.checked)}/>{f.label}</label>
   : f.type === 'select' ? <select className="dt-input" value={v || ''} onChange={e => on(e.target.value)} aria-label={f.label}><option value="">—</option>{(f.options || []).map(o => <option key={o} value={o}>{o}</option>)}</select>
@@ -407,7 +408,7 @@ export default function DocumentsTab({ lang = 'he', leads = [], properties = [],
   const cur = docs.find(d => d.id === open) || null
   return (
     <div className="dt">
-      <style>{DOCS_CSS}{DOC_CSS}{TE_CSS}{LONG_CSS}</style>
+      <style>{DOCS_CSS}{DOC_CSS}{TE_CSS}{LONG_CSS}{ANNEX_CSS}</style>
       <div className="dt-head">
         <div><h2><FileSignature size={20}/>{t.title}</h2><p>{t.sub}</p></div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -1146,6 +1147,7 @@ function DocWizard({ t, leads, properties, projects = [], templates = [], settin
       <LogoFields t={t} logo={form.logo} onChange={l => set('logo', l)} push={push}/>
     </>,
     <>
+      <AnnexesField value={form.annexes || []} onChange={v => set('annexes', v)}/>
       <p style={{ margin: 0, fontSize: 13, color: 'var(--au-text3)' }}>{t.previewHint}</p>
       <div className="dw-chips">
         {docId && <button type="button" className="dw-chip" onClick={() => openDocFile(docId, 'original').catch(e => push(e.message))}>{t.openPdf}</button>}
@@ -1315,7 +1317,7 @@ function QuickDoc({ t, leads, properties, projects = [], templates = [], setting
       const proj = pr?.projectId ? projects.find(x => x.id === pr.projectId) : null
       return { ...base, client: f.client, leadId: f.leadId, signers: f.signers, propertyId: pd.propertyId, property: { ...base.property, ...pd.property },
         templateId: pr?.templateId || 'brokerage', fees: { ...base.fees, ...pd.fees, ...(pr?.fees || {}), vatRate: settings?.vatRate ?? DEFAULT_VAT },
-        terms: pr?.terms || '', note: pr?.note || '', expiryDays: pr?.expiryDays || base.expiryDays,
+        terms: pr?.terms || '', note: pr?.note || '', annexes: Array.isArray(pr?.annexes) ? pr.annexes : [], expiryDays: pr?.expiryDays || base.expiryDays,
         agent: (() => { const a = pr?.agentId && (settings?.agents || []).find(x => x.id === pr.agentId); return a ? docAgent(a) : f.agent?.name ? f.agent : base.agent })(),
         projectId: proj?.id || f.projectId || '', projectName: proj?.name || pr?.projectName || f.projectName || '',
         ...(pr?.role ? { client: { ...f.client, role: pr.role } } : pd.property.dealType === 'rent' ? { client: { ...f.client, role: 'renter' } } : {}) }
@@ -1348,7 +1350,7 @@ function QuickDoc({ t, leads, properties, projects = [], templates = [], setting
   }
   const savePreset = async () => {
     if (!remember || !propId || manual) return
-    const pr = { templateId: form.templateId || 'brokerage', fees: { mode: form.fees.mode, pct: form.fees.pct, months: form.fees.months, fixed: form.fees.fixed, landCost: form.fees.landCost }, terms: form.terms, note: form.note, expiryDays: form.expiryDays, projectId: form.projectId, projectName: form.projectName, role: form.client.role, agentId: form.agent?.id || '' }
+    const pr = { templateId: form.templateId || 'brokerage', fees: { mode: form.fees.mode, pct: form.fees.pct, months: form.fees.months, fixed: form.fees.fixed, landCost: form.fees.landCost }, terms: form.terms, note: form.note, annexes: form.annexes || [], expiryDays: form.expiryDays, projectId: form.projectId, projectName: form.projectName, role: form.client.role, agentId: form.agent?.id || '' }
     try { const r = await api.post('docs-settings', { presets: { [propId]: pr } }); if (r.settings) onPresetSaved?.(r.settings) } catch { /* the document itself is what matters */ }
   }
   const go = async (andSend) => {
@@ -1454,9 +1456,10 @@ function QuickDoc({ t, leads, properties, projects = [], templates = [], setting
               </div>
               <div className="qd-sum">{amountKnown(fees) ? <>{fees.mode === 'fixed' ? 'סכום בשקלים' : fees.basis} · דמי תיווך <b>{fmtMoney(fees.commission)}</b> + מע"מ {fmtMoney(fees.vat)} = <b>{fmtMoney(fees.total)}</b></> : <>{fees.mode === 'land' ? 'בלי עלויות הקרקע' : 'בלי מחיר עסקה'}: במסמך יופיע <b>{fees.basis} + מע"מ</b>, בלי סכומים</>}</div>
               <DealNoteField value={form.note} onChange={v => set('note', v)}/>
+              <AnnexesField value={form.annexes || []} onChange={v => set('annexes', v)}/>
               <Field label="תוקף הקישור לחתימה (ימים)"><div className="dw-chips">{[7, 14, 30].map(d => <button type="button" key={d} className={`dw-chip${Number(form.expiryDays) === d ? ' on' : ''}`} onClick={() => set('expiryDays', d)}>{d} ימים</button>)}<input className="dt-input" style={{ width: 80, height: 32 }} dir="ltr" inputMode="numeric" value={form.expiryDays} aria-label="תוקף הקישור" onChange={e => set('expiryDays', e.target.value.replace(/\D/g, ''))}/></div></Field>
             </div>}
-            {!usesFees && <div className="qd-sec"><DealNoteField value={form.note} onChange={v => set('note', v)}/></div>}
+            {!usesFees && <div className="qd-sec"><DealNoteField value={form.note} onChange={v => set('note', v)}/><AnnexesField value={form.annexes || []} onChange={v => set('annexes', v)}/></div>}
             {tpl.fields.length > 0 && <div className="qd-sec"><h4><span>{(manual ? 2 : 1) + (usesFees ? 2 : 1)}</span>פרטי המסמך</h4>
               <div className="dw-fields">{tpl.fields.map(f => <div key={f.key} className={f.type === 'checkbox' ? 'full' : ''}><Field label={f.type === 'checkbox' ? '' : `${f.label}${f.required ? ' *' : ''}`}>{fieldInput(f, form.fields?.[f.key] ?? f.default ?? '', v => setForm(x => ({ ...x, fields: { ...(x.fields || {}), [f.key]: v } })))}</Field></div>)}</div>
             </div>}

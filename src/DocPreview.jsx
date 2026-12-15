@@ -22,6 +22,12 @@ export const DOC_CSS = `
 .dsh-p{margin:0 0 12px;white-space:pre-wrap;text-align:justify;line-height:1.66}.dsh-h{border:none;padding:0;font-size:12.5pt}
 .dsh-cl{margin:0 0 14px}.dsh-cl b{display:block;font-size:11pt;margin-bottom:3px}.dsh-cl p{margin:0;padding-inline-start:14px;white-space:pre-wrap;text-align:justify;text-justify:inter-word;line-height:1.66}
 .dsh-fees{border-collapse:collapse;width:400px;max-width:100%;margin:4px 0 10px;border-top:1.5px solid var(--dsh-ink)}
+.dsh-annex{list-style:none;margin:0 0 4px;padding:0}
+.dsh-annex li{padding:5px 0;border-bottom:1px solid #E7E3DC;font-size:10.2pt}
+.dsh-annex button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:baseline;justify-content:space-between;width:100%;color:#2F3A8F;font-weight:600}
+.dsh-annex button span{font-size:9pt;font-weight:500;color:#5E5C6E;white-space:nowrap}
+.dsh-annex button:focus-visible{outline:2px solid #2F3A8F;outline-offset:2px;border-radius:4px}
+.dsh-annex-p{margin:4px 0 12px;font-size:9.6pt;color:#5E5C6E}
 .dsh-note{margin:12px 0 14px;padding:10px 14px;background:#F6F3EE;border:1px solid #3F4EB0;border-inline-start:4px solid #3F4EB0;border-radius:6px;break-inside:avoid}
 .dsh-note b{display:block;color:#3F4EB0;font-size:10.5pt;margin-bottom:4px}
 .dsh-note p{margin:0;white-space:pre-wrap;font-size:10pt;line-height:1.6}
@@ -64,7 +70,7 @@ export function UnitsTable({ units, title }) {
   return <><h2>{title || UNITS_TITLE}</h2><div className="dsh-units-wrap"><table className="dsh-units"><thead><tr>{t.head.map(c => <th key={c.k} className={c.k === 'price' ? 'pr' : undefined}>{c.he}</th>)}</tr></thead><tbody>{t.rows.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j} className={t.head[j].k === 'price' ? 'pr' : undefined}>{v}</td>)}</tr>)}</tbody></table></div></>
 }
 
-export default function DocSheet({ view, signatureUrl = '', logoSrc = '/logo-black.svg', className = '', onSignHere = null, agentSignatureUrl = '', highlight = false }) {
+export default function DocSheet({ view, signatureUrl = '', logoSrc = '/logo-black.svg', className = '', onSignHere = null, agentSignatureUrl = '', highlight = false, onAnnex = null }) {
   if (!view) return null
   // the admin preview marks every blank still to fill (the client's signing page never does)
   const hl = t => highlight && /_{6,}/.test(String(t || '')) ? String(t).split(/(_{6,})/).map((x, i) => i % 2 ? <mark key={i} className="dsh-miss">{x}</mark> : x) : t
@@ -102,6 +108,7 @@ export default function DocSheet({ view, signatureUrl = '', logoSrc = '/logo-bla
       </tbody></table>
       {view.terms && <><h2>תנאים נוספים</h2><LongText v={view.terms}/></>}</>}
       {view.note && <div className="dsh-note"><b>הערה לתנאי העסקה</b><p>{view.note}</p></div>}
+      {view.annexes?.length > 0 && <><h2>נספחים</h2><ul className="dsh-annex">{view.annexes.map((a, i) => <li key={i}>{onAnnex ? <button type="button" onClick={() => onAnnex(i)}>{a.label}<span>{a.type === 'application/pdf' ? 'PDF' : 'תמונה'} · צפייה</span></button> : <span>{a.label}</span>}</li>)}</ul><p className="dsh-annex-p">הנספחים המצורפים למסמך זה מהווים חלק בלתי נפרד ממנו.</p></>}
       <h2>חתימות</h2>
       <div className="dsh-sig">
         <div className={`dsh-box${onSignHere && !signed ? ' ask' : ''}`}><b>הלקוח</b>{signed && signatureUrl ? <img src={signatureUrl} alt="חתימת הלקוח"/> : onSignHere ? <><div className="ln"/><button type="button" className="dsh-ask" onClick={onSignHere}>לחתימה</button></> : <div className="ln"/>}<small>{signed ? <>{view.signature.name}<br/>נחתם דיגיטלית {whenHe(view.signature.at)}</> : <>{c.name}<br/>שם, חתימה ותאריך</>}</small></div>
