@@ -13,7 +13,7 @@ import { T, Button, IconButton, StatTile, FilterChip, Badge, EmptyState, Field, 
 import { autoApi } from './AutomationsApi.jsx'
 import DocSheet, { DOC_CSS } from './DocPreview.jsx'
 import { onSync } from './lib/syncBus.js'
-import { canRevise, canRestore, amountKnown, clauseSet, agentOfDoc, docAgent, defaultAgent, agentsFromSettings, clientLegalIssues, SIGN_MESSAGES, SIGN_MESSAGE_IDS, signMessage, signMessageList, signMessageCtx, renderWording, WORDING_GROUPS, WORDING_VARS, signMessagePreview, suggestSignMessage, docFunnel, fmtHours, docMonthKey, verifyLabel, computeFees, renderClauses, cleanDocInput, DEFAULT_CLAUSES, DOC_TYPES, CLIENT_ROLES, DEAL_TYPES, FEE_MODES, PCT_MODES, annexLabel, STATUS_HE, EVENT_HE, DEFAULT_VAT, docStats, effectiveStatus, fmtMoney, fmtPct, whenHe, todayHe, placeholderValues, PLACEHOLDERS, SIGNER_ROLES, MAX_SIGNERS, signerProgressText, signerInfo, DEFAULT_REMINDERS, DEFAULT_NOTIFY_ON, propertyToDoc, cleanNote, feeShare, REMIND_MESSAGES, REMIND_GROUPS, remindMessageList, reminderPreview, suggestReminder, shortWhenHe } from '../lib/documents.js'
+import { canRevise, canRestore, amountKnown, clauseSet, agentOfDoc, docAgent, defaultAgent, agentsFromSettings, clientLegalIssues, SIGN_MESSAGES, SIGN_MESSAGE_IDS, signMessage, signMessageList, signMessageCtx, renderWording, WORDING_GROUPS, WORDING_VARS, signMessagePreview, suggestSignMessage, docFunnel, fmtHours, docMonthKey, verifyLabel, computeFees, renderClauses, cleanDocInput, DEFAULT_CLAUSES, DOC_TYPES, CLIENT_ROLES, DEAL_TYPES, FEE_MODES, PCT_MODES, annexLabel, duplicateInput, STATUS_HE, EVENT_HE, DEFAULT_VAT, docStats, effectiveStatus, fmtMoney, fmtPct, whenHe, todayHe, placeholderValues, PLACEHOLDERS, SIGNER_ROLES, MAX_SIGNERS, signerProgressText, signerInfo, DEFAULT_REMINDERS, DEFAULT_NOTIFY_ON, propertyToDoc, cleanNote, feeShare, REMIND_MESSAGES, REMIND_GROUPS, remindMessageList, reminderPreview, suggestReminder, shortWhenHe } from '../lib/documents.js'
 import { leadProperty } from '../lib/automations-shared.js'
 import { useProjects } from './lib/projectsStore.js'
 import { projectOfLead } from '../lib/projects.js'
@@ -110,6 +110,7 @@ export const DOCS_CSS = `
 .dw-body{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
 .dw-foot{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:12px 16px;border-top:1px solid var(--au-line);background:var(--au-card)}
 .dw-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dw-copy{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-radius:12px;background:rgba(var(--brand-rgb),.07);border:1px solid rgba(var(--brand-rgb),.22);color:var(--au-brand-text);margin-bottom:12px}.dw-copy>svg{flex:none;margin-top:2px}.dw-copy div{display:flex;flex-direction:column;gap:2px}.dw-copy b{font-size:14px}.dw-copy span{font-size:12.5px;color:var(--au-text2);line-height:1.55}
 .qd{display:flex;flex-direction:column;min-height:0}
 .qd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px 10px}
 .qd-head h3{margin:0;font-size:18px;font-weight:600;display:flex;gap:8px;align-items:center}.qd-head p{margin:4px 0 0;color:var(--au-text3);font-size:13.5px}
@@ -391,6 +392,8 @@ export default function DocumentsTab({ lang = 'he', leads = [], properties = [],
   // edit from the list (a phone has no drawer button in view): a draft opens the wizard; a sent, unsigned one is reopened first
   const editable = d => ['draft', 'failed'].includes(d.status) || canRevise(d)
   const [editBusy, setEditBusy] = useState('')
+  // a copy of any document (signed ones too) opens the wizard as a NEW document with the same content — only the client and what changes are edited
+  const copyDoc = d => { setOpen(null); setWizard({ prefill: duplicateInput(d), copyOf: d.number }) }
   const editDoc = async d => {
     if (['draft', 'failed'].includes(d.status)) { setOpen(null); setWizard({ doc: d }); return }
     if (!canRevise(d)) { push(d.status === 'signed' ? 'מסמך חתום לא עורכים — אפשר ליצור מסמך חדש' : 'אי אפשר לערוך את המסמך הזה'); return }
@@ -499,6 +502,7 @@ export default function DocumentsTab({ lang = 'he', leads = [], properties = [],
                   {editable(d) && <button type="button" className="dt-ib" title={d.status === 'draft' ? 'עריכה' : t.revise} aria-label={`עריכה ${d.number}`} disabled={editBusy === d.id} onClick={() => editDoc(d)}><PenLine size={14}/></button>}
                   {['sent', 'opened', 'expired', 'failed', 'draft'].includes(st) && <button type="button" className="dt-ib" title={t.resend} aria-label={t.resend} onClick={() => setOpen(d.id)}><Send size={14}/></button>}
                   <button type="button" className="dt-ib" title={t.open} aria-label={t.open} onClick={() => openDoc(d)}><Eye size={14}/></button>
+                  <button type="button" className="dt-ib" title="שכפול — מסמך חדש עם אותם פרטים" aria-label={`שכפול ${d.number}`} onClick={() => copyDoc(d)}><Copy size={14}/></button>
                   <button type="button" className="dt-ib dt-ib-del" title="מחיקה" aria-label={`מחיקה ${d.number}`} onClick={() => deleteDoc(d)}><Trash2 size={14}/></button>
                 </div></td>
               </tr>) })}</tbody>
@@ -513,10 +517,11 @@ export default function DocumentsTab({ lang = 'he', leads = [], properties = [],
               {canRestore(d) && <div className="dt-card-acts" onClick={e => e.stopPropagation()}>
                 <button type="button" className="dt-card-btn" disabled={editBusy === d.id} onClick={() => restoreDoc(d)}><Undo2 size={14}/>ביטול העריכה</button>
               </div>}
-              {editable(d) && <div className="dt-card-acts" onClick={e => e.stopPropagation()}>
-                <button type="button" className="dt-card-btn" disabled={editBusy === d.id} onClick={() => editDoc(d)}><PenLine size={14}/>{editBusy === d.id ? 'פותח…' : d.status === 'draft' || d.status === 'failed' ? 'עריכה' : t.revise}</button>
-                <button type="button" className="dt-card-btn" onClick={() => openDoc(d)}><Send size={14}/>{d.status === 'draft' ? 'שליחה' : t.resend}</button>
-              </div>}
+              <div className="dt-card-acts" onClick={e => e.stopPropagation()}>
+                {editable(d) && <button type="button" className="dt-card-btn" disabled={editBusy === d.id} onClick={() => editDoc(d)}><PenLine size={14}/>{editBusy === d.id ? 'פותח…' : d.status === 'draft' || d.status === 'failed' ? 'עריכה' : t.revise}</button>}
+                {editable(d) && <button type="button" className="dt-card-btn" onClick={() => openDoc(d)}><Send size={14}/>{d.status === 'draft' ? 'שליחה' : t.resend}</button>}
+                <button type="button" className="dt-card-btn" onClick={() => copyDoc(d)}><Copy size={14}/>שכפול</button>
+              </div>
             </div>) })}</div>
         </>
       ))}
@@ -529,7 +534,7 @@ export default function DocumentsTab({ lang = 'he', leads = [], properties = [],
           {tplEditor.upload ? <TemplateUpload push={push} onCancel={() => setTplEditor(null)} onReady={r => setTplEditor({ ...r, ready: true })}/> : <TemplateEditor initial={tplEditor.template ? { template: tplEditor.template } : tplEditor} onClose={() => setTplEditor(null)} onSaved={() => { loadTemplates(); setArea('templates') }}/>}
         </div>
       </Modal>}
-      <DocDrawer t={t} doc={cur} onClose={() => setOpen(null)} onChanged={load} push={push} onOpenLead={onOpenLead} settings={settings} onDelete={deleteDoc} leads={leads} onEdit={d => { setOpen(null); setWizard({ doc: d }) }}/>
+      <DocDrawer t={t} doc={cur} onClose={() => setOpen(null)} onChanged={load} push={push} onOpenLead={onOpenLead} settings={settings} onDelete={deleteDoc} leads={leads} onEdit={d => { setOpen(null); setWizard({ doc: d }) }} onCopy={copyDoc}/>
       {settingsOpen && <DocSettings t={t} tab={settingsOpen === 'clauses' ? 'clauses' : 'general'} settings={settings} wiring={wiring} onClose={() => setSettingsOpen(false)} onSaved={s => { setSettings(s); push(t.settingsT.saved) }}/>}
       {toasts}
     </div>
@@ -967,7 +972,7 @@ function DocWizard({ t, leads, properties, projects = [], templates = [], settin
   const [form, setForm] = useState(() => {
     const f = emptyForm(settings)
     if (init.doc) { const d = init.doc.data || {}; return { ...f, ...d, client: { ...f.client, ...d.client, ...splitName(d.client?.name) }, property: { ...f.property, ...d.property, price: d.fees?.price || '' }, fees: { ...f.fees, ...d.fees }, agent: { ...f.agent, ...d.agent }, logo: { ...f.logo, ...d.logo }, leadId: init.doc.lead_id || '', propertyId: init.doc.property_id || '', templateId: init.doc.template_id || 'brokerage', projectId: init.doc.project_id || '', projectName: init.doc.project_name || d.projectName || '', fields: d.fields || {} } }
-    if (init.prefill) return { ...f, ...init.prefill, client: { ...f.client, ...init.prefill.client }, property: { ...f.property, ...init.prefill.property }, fees: { ...f.fees, ...init.prefill.fees } }
+    if (init.prefill) return { ...f, ...init.prefill, client: { ...f.client, ...init.prefill.client, ...(init.prefill.client?.name && !init.prefill.client?.firstName ? splitName(init.prefill.client.name) : {}) }, property: { ...f.property, ...init.prefill.property }, fees: { ...f.fees, ...init.prefill.fees } }
     return { ...f, templateId: init.templateId || 'brokerage', projectId: init.projectId || '', projectName: init.projectId ? (projects.find(p => p.id === init.projectId)?.name || '') : '' }
   })
   const [docId, setDocId] = useState(init.doc?.id || '')
@@ -1063,6 +1068,7 @@ function DocWizard({ t, leads, properties, projects = [], templates = [], settin
   )
   const stepUi = [
     <>
+      {init.copyOf && <div className="dw-copy" role="note"><Copy size={16}/><div><b>עותק של מסמך {init.copyOf}</b><span>הנכס, התיאור, ההערות, דמי התיווך, התנאים והנספחים הועתקו. עדכנו כאן את הלקוח / המוכר, ובשלבים הבאים את מה שמשתנה — המסמך המקורי לא משתנה.</span></div></div>}
       <Field label={t.project}><ProjectSelect projects={projects} value={form.projectId} lang="he" onChange={(id, p) => setForm(f => ({ ...f, projectId: id || '', projectName: p?.name || '' }))}/></Field>
       <AgentPicker agents={settings?.agents || []} value={form.agent} onPick={a => setForm(f => ({ ...f, agent: docAgent(a) }))}/>
       <div className="dw-lead">
@@ -1178,7 +1184,7 @@ function DocWizard({ t, leads, properties, projects = [], templates = [], settin
     <Modal open onClose={onClose} title={null} full xl dir="rtl" label={t.newDoc} closeOnBackdrop={false}>
       <div className={`dw${showPrev ? ' show-prev' : ''}`} style={{ height: '100%' }}>
         <div className="dw-form">
-          <ModalBar title={`${STEP_LABEL[cur]}${number ? ` · ${number}` : ''}`} sub={`${revision ? 'תיקון מסמך שנשלח · גרסה מתוקנת' : init.doc ? 'עריכת מסמך' : t.newDoc} · שלב ${step + 1} מתוך ${flow.length}`} onClose={onClose} pct={Math.round((step + 1) / flow.length * 100)}
+          <ModalBar title={`${STEP_LABEL[cur]}${number ? ` · ${number}` : ''}`} sub={`${revision ? 'תיקון מסמך שנשלח · גרסה מתוקנת' : init.doc ? 'עריכת מסמך' : init.copyOf ? `עותק של ${init.copyOf}` : t.newDoc} · שלב ${step + 1} מתוך ${flow.length}`} onClose={onClose} pct={Math.round((step + 1) / flow.length * 100)}
             right={step >= 1 && cur !== 'send' && cur !== 'preview' ? <Button size="sm" variant="ghost" loading={busy === 'save'} onClick={async () => { const d = await save(); if (d) onDone(`${t.saveDraft} ✓ ${d.number}`) }}>{t.saveDraft}</Button> : null}/>
           <div className="dw-steps" role="list">{flow.map((id, i) => <div key={id} role="listitem" className={`dw-step${i === step ? ' on' : i < step ? ' done' : ''}`} title={STEP_LABEL[id]}><i>{i < step ? '✓' : i + 1}</i><span className="lbl">{STEP_LABEL[id]}</span></div>)}</div>
           <div className="dw-body">{cur === 'tpl' ? tplStep : cur === 'fields' ? fieldsStep : stepUi[{ client: 0, property: 1, fees: 2, preview: 3, send: 4 }[cur]]}{!!errs.length && <div className="dw-err" role="alert">{errs.map((e, i) => <div key={i}>{e}</div>)}</div>}</div>
@@ -1513,7 +1519,7 @@ function DriveMark({ t, doc }) {
   const label = t.drive[dr.status] || dr.status
   return f?.link ? <a className="dt-ib" href={f.link} target="_blank" rel="noreferrer" title={`${label} · ${f.name}`} aria-label={label} style={{ color }}><Cloud size={14}/></a> : <span className="dt-ib" title={dr.error || label} aria-label={label} style={{ color, cursor: 'default' }}><Cloud size={14}/></span>
 }
-function DocDrawer({ t, doc, onClose, onChanged, push, onOpenLead, leads, onEdit, settings = null, onDelete }) {
+function DocDrawer({ t, doc, onClose, onChanged, push, onOpenLead, leads, onEdit, onCopy = null, settings = null, onDelete }) {
   const [full, setFull] = useState(null)
   const [busy, setBusy] = useState('')
   const [link, setLink] = useState('')
@@ -1572,6 +1578,7 @@ function DocDrawer({ t, doc, onClose, onChanged, push, onOpenLead, leads, onEdit
           {canResend && <Button size="sm" variant="ghost" icon={<Link2 size={12}/>} loading={busy === 'docs-link'} onClick={() => act('docs-link', {}, t.linkReady)}>{t.link}</Button>}
           {st === 'draft' && <Button size="sm" variant="ghost" icon={<PenLine size={12}/>} onClick={() => onEdit(doc)}>עריכה</Button>}
           {canRestore(doc) && <Button size="sm" variant="brand" icon={<Undo2 size={12}/>} loading={busy === 'docs-restore'} title="המסמך חוזר בדיוק למה שנשלח, והקישור שהלקוח קיבל עובד שוב. לא נשלחת הודעה." onClick={() => { if (window.confirm('לבטל את העריכה? המסמך יחזור למה שנשלח ללקוח, הקישור שיש לו יעבוד שוב, ושינויים מאז הפתיחה לתיקון יימחקו.')) act('docs-restore', {}, 'הקישור שהלקוח קיבל פעיל שוב') }}>ביטול העריכה · החזרת הקישור</Button>}
+          {onCopy && <Button size="sm" variant="ghost" icon={<Copy size={12}/>} title="מסמך חדש עם אותם פרטים, תיאור, הערות ונספחים — מחליפים רק את מה שמשתנה" onClick={() => onCopy(doc)}>שכפול המסמך</Button>}
           {canRevise(doc) && <Button size="sm" variant="brand" icon={<PenLine size={12}/>} loading={busy === 'docs-reopen'} title="פותח את המסמך לעריכה; הקישור שנשלח ללקוח מפסיק לעבוד, ואחרי התיקון שולחים לו גרסה מתוקנת" onClick={async () => { if (!window.confirm(t.reviseAsk)) return; const r = await act('docs-reopen', {}, ''); if (r?.doc) onEdit(r.doc) }}>{t.revise}</Button>}
           {['draft', 'sent', 'opened', 'expired', 'failed'].includes(st) && <Button size="sm" variant="danger" icon={<Trash2 size={12}/>} loading={busy === 'docs-cancel'} onClick={() => { if (window.confirm(t.cancelAsk)) act('docs-cancel', {}, t.cancelled) }}>{t.cancel}</Button>}
           <Button size="sm" variant="ghost" icon={<Trash2 size={12}/>} loading={busy === 'docs-delete'} title="מחיקה לצמיתות — גם מסמך חתום" onClick={async () => { setBusy('docs-delete'); try { if (await onDelete(doc)) onClose() } finally { setBusy('') } }}>מחיקה לצמיתות</Button>

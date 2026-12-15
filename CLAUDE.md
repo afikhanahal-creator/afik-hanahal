@@ -1740,6 +1740,16 @@ reminders are **off** — `DEFAULT_REMINDERS.enabled = false` and `cleanReminder
 answers `skipped: 'off'` and nothing goes to a client by itself. The office's own send stays: the drawer's "שליחת תזכורת עכשיו"
 (`docs-remind { now }` = `force`), with the wordings library. The settings switch ("תזכורות והתראות") turns the automatic ones back
 on; never default it to on again.
+**Duplicating a document (2026-12-15 — the office: "let me duplicate an existing document; then I change the broker's or the seller's
+name and other details, and the notes and the description stay part of it"):** "שכפול" on every document — a copy icon on each table
+row, a button on each phone card (every status, signed ones too) and "שכפול המסמך" in the drawer → `copyDoc()` opens the wizard on
+`duplicateInput(doc)` (`lib/documents.js`, tested) as a **new** document: the client (name split into first / last), the property
+(description, notes, units table, price), the fee (mode, percent, months, shekels, land costs), the agent, the logo, the terms, the deal
+note, the appendices, the template, the project, the other signers and the template's own fields. Never copied: the number, the status,
+the link, the signatures, the signing state, the send log, Drive, revisions / reopen snapshots, the broker's stamp and the lead link (the
+new client may be someone else — `docs-create` links the lead by phone / email). The wizard starts on the client step with "עותק של מסמך
+AH-…" (a note that says what was copied and that the original doesn't change) and "עותק של AH-…" in its bar; "שמירת טיוטה" / the send
+create the new document. QA: the scratchpad's `qadoc/qa-copy.cjs` (`PHONE=1`).
 **Appendices (2026-12-15 — the office: "let me attach appendices to the documents I prepare; a file I upload counts as an appendix"):**
 `AnnexesField` (`src/DocAnnexes.jsx`, `ANNEX_CSS`) in the quick document (after the deal note) and the wizard's preview step: "צירוף
 נספח" (pick or drop; several at once) → `POST docs-annex-url { name, type, size }` → a signed upload URL into the **private** `documents`
