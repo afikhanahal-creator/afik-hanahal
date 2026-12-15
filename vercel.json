@@ -59,6 +59,12 @@
       "maxDuration": 60
     }
   },
+  "redirects": [
+    { "source": "/admin", "destination": "/admin-panel", "permanent": false },
+    { "source": "/admin/", "destination": "/admin-panel", "permanent": false },
+    { "source": "/office", "destination": "/admin-panel", "permanent": false },
+    { "source": "/office/", "destination": "/admin-panel", "permanent": false }
+  ],
   "rewrites": [
     {
       "source": "/media/:path*",

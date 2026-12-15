@@ -193,6 +193,46 @@
 @font-face{font-family:Rubik;font-style:normal;font-weight:300 900;font-display:swap;src:url(/fonts/rubik-hebrew.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
     </style>
 
+    <!-- ── Boot guard (2026-12-15): the text fallback in #root is for crawlers / no-JS only. With JavaScript it is never shown —
+         the app's own addresses get a loading screen instead; an old cached copy of the page whose files are gone (a script 404),
+         or an old service worker, is cleared and the page loads fresh once; if it still can't load, the screen says so with a retry. -->
+    <style>
+      html.afik-js #root>main.afik-fallback{display:none}
+      #afik-boot{display:none}
+      html.afik-app #afik-boot{display:flex;position:fixed;inset:0;z-index:2147483000;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#F6F4EF;color:#1F1E2B;font-family:Rubik,Arial,sans-serif;text-align:center;padding:24px}
+      @media (prefers-color-scheme:dark){html.afik-app #afik-boot{background:#0C0D14;color:#ECE8DE}}
+      #afik-boot img{width:64px;height:64px;border-radius:16px}
+      #afik-boot .ab-t{font-size:16px;font-weight:600}
+      #afik-boot .ab-bar{width:120px;height:3px;border-radius:3px;background:rgba(127,127,127,.2);overflow:hidden}
+      #afik-boot .ab-bar i{display:block;width:40%;height:100%;border-radius:3px;background:#3F4EB0;animation:abm 1.1s ease-in-out infinite}
+      @keyframes abm{0%{transform:translateX(160%)}100%{transform:translateX(-260%)}}
+      @media (prefers-reduced-motion:reduce){#afik-boot .ab-bar i{animation:none;width:100%}}
+      #afik-boot .ab-err{display:none;max-width:320px;font-size:14px;line-height:1.6}
+      #afik-boot.fail .ab-err{display:block}#afik-boot.fail .ab-bar,#afik-boot.fail .ab-t{display:none}
+      #afik-boot button{margin-top:12px;min-height:46px;padding:0 22px;border-radius:12px;border:0;background:#3F4EB0;color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+    </style>
+    <script>
+    (function(){
+      var d=document.documentElement,L=location;d.classList.add('afik-js');
+      var app=/^\/(admin|admin-panel|dashboard|newproperty|sell|seller-form|book|booking|meet|s|sign)(\/|$)/.test(L.pathname);
+      if(app)d.classList.add('afik-app');
+      var mounted=function(){var r=document.getElementById('root');return !!(r&&!r.querySelector('main.afik-fallback'))};
+      var fresh=function(){try{sessionStorage.setItem('afik_boot_retry',String(Date.now()))}catch(e){}
+        var go=function(){var u=new URL(L.href);u.searchParams.set('_v',Date.now().toString(36));L.replace(u.toString())};
+        var p=[];try{if(window.caches&&caches.keys)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}))}catch(e){}
+        try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)p.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}))}catch(e){}
+        Promise.all(p).then(go,go);setTimeout(go,1500)};
+      var showFail=function(){var b=document.getElementById('afik-boot');if(!b)return;d.classList.add('afik-app');b.className='fail'};
+      window.__afikBootFail=function(){if(mounted())return;var t=0;try{t=+sessionStorage.getItem('afik_boot_retry')||0}catch(e){}
+        if(Date.now()-t>60000)fresh();else showFail()};
+      window.__afikBootRetry=fresh;
+      // a script of this page that isn't there any more = an old copy of the page
+      window.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='SCRIPT'&&/\/assets\//.test(t.src||''))window.__afikBootFail()},true);
+      // an old service worker (this site has none now) is the classic stale-cache cause: remove it and load fresh once
+      try{if(navigator.serviceWorker&&navigator.serviceWorker.controller)window.__afikBootFail()}catch(e){}
+      setTimeout(function(){if(!mounted())window.__afikBootFail()},app?15000:25000);
+    })();
+    </script>
     <!-- ── Reveal page once Rubik is ready (max 700 ms fallback) ── -->
     <script>
     (function(){
@@ -616,12 +656,18 @@
     <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1311196023271539&ev=PageView&noscript=1" alt=""/></noscript>
     <div id="root">
       <!-- Server-less fallback: what crawlers and no-JS visitors see before React mounts. Replaced on hydration. -->
-      <main style="max-width:860px;margin:0 auto;padding:48px 20px;color:#E8E4D8;font-family:Rubik,Arial,sans-serif;line-height:1.7">
+      <main class="afik-fallback" style="max-width:860px;margin:0 auto;padding:48px 20px;color:#E8E4D8;font-family:Rubik,Arial,sans-serif;line-height:1.7">
         <h1 style="font-size:32px;margin:0 0 12px">אפיק הנחל - ייזום, שיווק ותיווך נדל״ן וקרקעות בשרון ובמרכז</h1>
         <p>אפיק הנחל היא חברה יזמית מהוד השרון המתמחה בקרקעות פרטיות ומגרשים, ייזום וניהול פרויקטים עם ביצוע ופיקוח, ושיווק ומכירת נכסים בשרון ובמרכז - הוד השרון, כפר סבא, רעננה, הרצליה ורמת השרון. בראשה עומד ישראל בן-יהודה, עם כ-30 שנות ניסיון בשוק הנדל״ן והקרקעות בישראל.</p>
         <p>טלפון: <a href="tel:+972559811814" style="color:#82F67F">055-981-1814</a> · <a href="https://wa.me/972559811814" style="color:#82F67F">WhatsApp</a> · <a href="mailto:afik.hanahal@gmail.com" style="color:#82F67F">afik.hanahal@gmail.com</a></p>
         <nav aria-label="תוכן האתר"><ul style="padding-inline-start:20px"><li><a href="/services/" style="color:#8490D8">השירותים שלנו</a></li><li><a href="/areas/" style="color:#8490D8">אזורי פעילות</a></li><li><a href="/guides/" style="color:#8490D8">מדריכים</a></li><li><a href="/glossary/" style="color:#8490D8">מילון מונחים</a></li><li><a href="/tools/" style="color:#8490D8">כלים ומחשבונים</a></li><li><a href="/faq/" style="color:#8490D8">שאלות נפוצות</a></li><li><a href="/company/" style="color:#8490D8">על החברה</a></li><li><a href="/en/company/" style="color:#8490D8">English</a></li></ul></nav>
       </main>
+    </div>
+    <div id="afik-boot" role="status" aria-live="polite">
+      <img src="/img/admin-icon-180.png" alt="אפיק הנחל" width="64" height="64"/>
+      <div class="ab-t">טוען…</div>
+      <div class="ab-bar"><i></i></div>
+      <div class="ab-err">הטעינה לוקחת יותר מהרגיל. בדקו שיש אינטרנט ונסו שוב.<br/><button type="button" onclick="window.__afikBootRetry&&window.__afikBootRetry()">טעינה מחדש</button></div>
     </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
