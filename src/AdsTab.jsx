@@ -159,6 +159,8 @@ export default function AdsTab({ propertyId = '', onOpenMarketing }) {
       {st.paused && <div className="ads-paused"><BIcon name="pause" size={16}/>הסוכן מושהה: אין רענון, אין פרסום ואין הודעות, עד שמחזירים אותו לפעולה.</div>}
       {note && <div className={`ads-msg${note.bad ? ' err' : ''}`} role="status">{note.text}</div>}
 
+      {!propertyId && <GuardCard/>}
+
       <div className="ads-kpis">
         <div className="ads-kpi"><span>מודעות פעילות</span><b>{fmt(t.live)}</b><i>{t.due ? `${t.due} ממתינות לרענון` : 'אין מודעות שממתינות'}</i></div>
         <div className="ads-kpi"><span>הקלקות על הקישור · 30 יום</span><b>{fmt(t.clicks30)}</b><i>מקישורי המעקב שלנו</i></div>
@@ -226,6 +228,35 @@ export default function AdsTab({ propertyId = '', onOpenMarketing }) {
         </div>
       )}
       {openAd && <AdDrawer ad={openAd} busy={busy} paused={st.paused} onClose={() => setOpen(null)} onAct={act} onChanged={replace} onOpenMarketing={onOpenMarketing}/>}
+    </div>
+  )
+}
+
+// the publishing limits (lib/publish-guard.js): where every account stands today, what is stopped, and the managers' settings
+const RESULT_HE = { published: 'פורסם', manual: 'סומן ידנית', failed: 'נכשל', unknown: 'לא ידוע אם עלה', simulated: 'סימולציה' }
+function GuardCard() {
+  const [g, setG] = useState(null)
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { api('ads-guard').then(setG, e => setErr(e.message)) }, [])
+  const save = async body => { setBusy(true); try { setG(await api('ads-guard', body)); setErr('') } catch (e) { setErr(e.message) } finally { setBusy(false) } }
+  const hm = iso => new Date(iso).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' })
+  if (!g) return err ? <div className="ads-msg err" role="alert">מגבלות הפרסום לא נטענו: {err}</div> : null
+  const s = g.settings, halted = Object.entries(s.halted)
+  return (
+    <div className="ads-card">
+      <div className="ads-card-h"><BIcon name="shield" size={16}/>מגבלות פרסום{s.mode === 'simulation' && <span className="ads-pill" style={{ background: 'rgba(192,138,46,.14)', color: 'var(--au-amber-text,#8A5A12)' }}>סימולציה: שום דבר לא מתפרסם</span>}</div>
+      <div style={{ padding: '10px 16px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {err && <div className="ads-msg err" role="alert">{err}</div>}
+        {halted.map(([id, h]) => <div className="ads-msg err" role="alert" key={id}><b>הפרסום ב-<bdi>{h.name || id}</bdi> נעצר:</b> {h.reason} <button className="ads-btn sm" disabled={busy} onClick={() => { if (window.confirm('בדקתם בחשבון שאין הגבלה פתוחה, ואפשר להמשיך לפרסם?')) save({ resume: id }) }}>בדקתי, להמשיך</button></div>)}
+        <div className="ads-bar">{g.accounts.map(a => <span key={a.account} className="ads-muted"><b><bdi>{a.name}</bdi></b>: {a.used}/{a.cap} היום{!s.halted[a.account] && a.nextAt && a.left ? ` · הבא מ-${hm(a.nextAt)}` : ''}{a.manual && a.used > a.cap ? ' · מעל המכסה' : ''}</span>)}</div>
+        <div className="ads-bar">
+          <label className="ads-muted">פרסומים ביום לחשבון <select className="ads-sel" value={s.dailyCap} disabled={busy} onChange={e => save({ dailyCap: Number(e.target.value) })}>{[1, 2, 3, 4, 5, 6, 8, 10].concat([1, 2, 3, 4, 5, 6, 8, 10].includes(s.dailyCap) ? [] : [s.dailyCap]).map(n => <option key={n}>{n}</option>)}</select></label>
+          <label className="ads-muted">מרווח <select className="ads-sel" value={s.gapMin} disabled={busy} onChange={e => save({ gapMin: Number(e.target.value) })}>{[...new Set([60, 90, 120, 180, 240, s.gapMin])].map(n => <option key={n} value={n}>{n} דקות</option>)}</select></label>
+          <label className="ads-sw"><input type="checkbox" className="ads-cb" checked={s.mode === 'simulation'} disabled={busy} onChange={e => { if (e.target.checked || window.confirm('לכבות את הסימולציה? מעכשיו פרסומים יעלו באמת.')) save({ mode: e.target.checked ? 'simulation' : 'live' }) }}/>סימולציה</label>
+        </div>
+        {!!g.log.length && <details><summary className="ads-muted" style={{ cursor: 'pointer' }}>יומן הפרסומים האחרונים</summary>{g.log.map((e, i) => <div key={i} className="ads-muted" style={{ padding: '5px 0', overflowWrap: 'anywhere' }}>{new Date(e.at).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' })} · {AD_CHANNELS[e.platform]?.short || e.platform} · {RESULT_HE[e.result] || e.result}{e.by ? ` · ${e.by}` : ''}{e.error ? ` · ${e.error}` : ''}</div>)}</details>}
+      </div>
     </div>
   )
 }
