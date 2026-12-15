@@ -1334,6 +1334,21 @@ and a bottom sheet (`.dtp-sheet`, `.au-sheet`) sits on the keyboard (`bottom: va
 `touch-action: manipulation` (it was `none`, so a swipe that started on a card couldn't scroll the column). QA: the scratchpad's
 `qa-kb-dialogs.cjs` (iPhone 390 px, iOS's panned visual viewport faked: the window, the field and the save button inside the visible
 area — new lead, call summary, lead card).
+**Never the text fallback, a short address to keep (2026-12-15 — the office sent a screenshot of the plain-text page "אפיק הנחל - ייזום,
+שיווק…" with its link list: "make sure this cache and this screen never show again; first login on a phone must be easy; a dedicated link to
+bookmark"):** `#root`'s fallback (`main.afik-fallback` in `index.html`) is for crawlers / no-JS only — a head script adds `html.afik-js` and
+CSS hides it whenever JavaScript runs. The app's own addresses (`/admin`, `/admin-panel`, `/dashboard`, `/newproperty`, `/sell`, `/book`, `/s`,
+`/sign` …, `html.afik-app`) get a loading screen instead (`#afik-boot`: the AH app icon, "טוען…", a thin bar), removed by `src/main.jsx`
+right after the first draw (`bootDone`, which also drops a `_v` the recovery added). **Recovery (the boot guard):** a script of the page that
+404s (an old cached copy whose `/assets/` file is gone), a page still controlled by a service worker (this site has none — an old one is the
+classic stale cache), or no app after 15 s (25 s elsewhere) → the browser's Cache Storage is emptied, any service worker unregistered and
+the page loaded fresh once (`?_v=`, at most once a minute — `sessionStorage.afik_boot_retry`); failing again → "הטעינה לוקחת יותר מהרגיל"
+with "טעינה מחדש", never an endless reload. **The address to bookmark:** `https://www.afikhanahal.co.il/admin` (also `/office`) → 307 to
+`/admin-panel` (`vercel.json` `redirects`); the admin's title is "אפיק הנחל · מערכת ניהול" (the bookmark's / home screen's name), and the
+login screen says the address with "העתקה" and the phone's own steps (Safari: Share → Add to Home Screen; Chrome: ⋮ → Add to Home screen;
+desktop: Ctrl / ⌘ + D) — `BookmarkHint` in `src/AdminLogin.jsx`. QA: the scratchpad's `boot/qa.cjs` (iPhone 13: no fallback on the admin,
+the loading screen, the login, the title; an old copy → fresh once → login, the address clean; always failing → the message, two loads only;
+the homepage unchanged).
 **A tab never stays on an old deploy (2026-11-10 — "the screen that shows and jumps on entering"):** a tab left open across a deploy
 (or restored from memory) kept running the old build; its screens' files were gone, and the SPA rewrite answered them with
 `index.html` under `/assets/…` — which `vercel.json` caches for a year (`immutable`), so a missing file stayed broken in that

@@ -21,6 +21,7 @@ if (/^\/(admin-panel|dashboard)(\/|$)/.test(location.pathname)) {
     add('meta', { name: 'mobile-web-app-capable', content: 'yes' })
     add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' })
     add('meta', { name: 'apple-mobile-web-app-title', content: 'אפיק הנחל' })
+    document.title = 'אפיק הנחל · מערכת ניהול'   // the bookmark's / home screen's name (the site's long SEO title otherwise)
     add('meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'default' })
     const touch = head.querySelector('link[rel="apple-touch-icon"]'); if (touch) touch.href = '/img/admin-icon-180.png'
     const vp = head.querySelector('meta[name="viewport"]'); if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover'
@@ -112,6 +113,12 @@ if (isSellerForm || summaryToken || isBooking || signToken) {
   document.querySelector('link[rel="canonical"]')?.remove()
 }
 
+// the boot screen (index.html) leaves once the app is drawn; the "_v" a fresh reload added is taken off the address
+const bootDone = () => {
+  try { document.getElementById('afik-boot')?.remove(); document.documentElement.classList.remove('afik-app'); sessionStorage.removeItem('afik_boot_retry') } catch {}
+  try { const u = new URL(location.href); if (u.searchParams.has('_v')) { u.searchParams.delete('_v'); history.replaceState(history.state, '', u.pathname + (u.search || '') + u.hash) } } catch {}
+}
+requestAnimationFrame(() => requestAnimationFrame(bootDone))
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ErrorBoundary>

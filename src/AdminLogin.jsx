@@ -184,11 +184,28 @@ export default function AdminLogin({ onSuccess, onClose, dashboard = false, must
           )}
         </div>
 
+        <BookmarkHint/>
         <div className="lgn-row">
           <span className="lgn-sub" style={{ fontSize: 12.5 }}>הכניסה נשמרת במכשיר הזה ל-30 יום</span>
           {onClose && <button type="button" className="lgn-link mute" onClick={onClose}>חזרה לאתר</button>}
         </div>
       </div>
+    </div>
+  )
+}
+
+// the short address to keep: www.afikhanahal.co.il/admin (vercel.json redirects it to /admin-panel) — copy it, or the phone's own steps
+export const ADMIN_SHORT = 'https://www.afikhanahal.co.il/admin'
+function BookmarkHint() {
+  const [copied, setCopied] = useState(false)
+  const ios = typeof navigator !== 'undefined' && /iPhone|iPad|iPod/.test(navigator.userAgent)
+  const phone = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 640px)').matches
+  const copy = async () => { try { await navigator.clipboard.writeText(ADMIN_SHORT); setCopied(true); setTimeout(() => setCopied(false), 2200) } catch {} }
+  return (
+    <div className="lgn-hint" style={{ display: "block", marginTop: 14, fontSize: 13, lineHeight: 1.6 }}>
+      <b>הכתובת לכניסה:</b> <bdi dir="ltr" style={{ fontWeight: 600 }}>afikhanahal.co.il/admin</bdi>{' '}
+      <button type="button" className="lgn-link" onClick={copy}>{copied ? 'הועתק' : 'העתקה'}</button>
+      <div>{phone ? (ios ? 'שמרו אותה במסך הבית: כפתור השיתוף בספארי ← "הוספה למסך הבית".' : 'שמרו אותה במסך הבית: התפריט ⋮ בכרום ← "הוספה למסך הבית".') : 'שמרו אותה במועדפים: Ctrl+D (במק ⌘+D).'}</div>
     </div>
   )
 }
