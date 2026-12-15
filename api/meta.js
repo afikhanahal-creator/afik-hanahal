@@ -1393,12 +1393,22 @@ function adsDeps() {
 
 // ── Marketplace Control Center (admin "מרקטפלייס", src/MarketTab.jsx; rules lib/market-sync.js · lib/market-sync-server.js) ─────────────
 // GET market · GET market-ads (the choice on a lead card) · POST market-action { op } · POST market-settings (managers) — the office. POST market-agent-pair { code } · market-agent-beat ·
+// POST market-refresh-now { kind: renew | repost | publish, items, at } (managers) — what a person asked for with a button (lib/market-now.js).
 // GET market-refresh · POST market-refresh-action { op: plan | job } · POST market-refresh-settings (managers) — renewing ads (lib/market-refresh-server.js).
 // market-agent-sync · market-agent-next / -acting / -result (a renewal) — the office's own computer, with a token that opens nothing else (agent/README.md).
+/** the ad as the cloud writes it: the office's own Marketplace draft (kept when it still matches the record), photos ordered for Marketplace */
+async function marketWrite(pid) {
+  const wrong = d => { const k = d?.checks || {}; return [...(k.deal?.wrong || []), ...(k.numbers || [])].map(String) }
+  let st = await Mkt.state(sb(), pid)
+  if (st.error) return st
+  if (!st.docs.fb_market?.content || wrong(st.docs.fb_market).length) { const g = await Mkt.generate(sb(), pid, 'fb_market'); if (g.error) return g; st = await Mkt.state(sb(), pid) }
+  const doc = st.docs.fb_market
+  return { title: doc.content.title, text: doc.content.description, photos: MktRules.suggestPhotos(st.property.images || [], st.photoTags, 'fb_market'), warn: wrong(doc) }
+}
 async function handleMarket(req, res, action) {
   res.setHeader('Cache-Control', 'no-store')
   if (!SUPABASE_URL || !SUPABASE_KEY) return res.status(503).json({ error: 'Supabase לא מוגדר' })
-  const deps = { properties: () => propStore().list({ timeout: 8000 }), notify: text => Auto.notifyTeam(text) }, b = req.body || {}
+  const deps = { properties: () => propStore().list({ timeout: 8000 }), notify: text => Auto.notifyTeam(text), write: marketWrite }, b = req.body || {}
   try {
     if (action.startsWith('market-agent-')) {
       if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
@@ -1406,7 +1416,7 @@ async function handleMarket(req, res, action) {
       if (what === 'pair') { const token = await Market.pair(sb(), String(b.code || '')); return token ? res.status(200).json({ token }) : res.status(401).json({ error: 'הקוד לא תקף. הפיקו קוד חדש במסך "מרקטפלייס"' }) }
       const token = String(req.headers?.authorization || '').replace(/^Bearer\s+/i, '')
       if (!(await Market.agentOk(sb(), token))) return res.status(401).json({ error: 'המחשב לא מחובר ל-CRM. חברו אותו מחדש במסך "מרקטפלייס"' })
-      const r = ['next', 'acting', 'result'].includes(what) ? await Renew.agent(sb(), deps, what, b) : await Market.agent(sb(), deps, what, b)
+      const r = ['ready', 'next', 'acting', 'result'].includes(what) ? await Renew.agent(sb(), deps, what, b) : await Market.agent(sb(), deps, what, b)
       return res.status(r.error ? 400 : 200).json(r)
     }
     if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
@@ -1414,7 +1424,7 @@ async function handleMarket(req, res, action) {
     if (action === 'market-refresh' && req.method === 'GET') return res.status(200).json(await Renew.desk(sb(), deps))
     if (action === 'market-ads' && req.method === 'GET') return res.status(200).json(await Market.pick(sb(), deps))
     if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
-    if (action === 'market-refresh-settings' || action === 'market-refresh-action') { const by = gate(req).who?.name || 'admin', r = await (action === 'market-refresh-action' ? Renew.act : Renew.settings)(sb(), deps, b, { by }); return res.status(r.error ? 409 : 200).json(r) }
+    if (['market-refresh-settings', 'market-refresh-action', 'market-refresh-now'].includes(action)) { const by = gate(req).who?.name || 'admin', r = await ({ 'market-refresh-action': Renew.act, 'market-refresh-now': Renew.ask }[action] || Renew.settings)(sb(), deps, b, { by }); if (action === 'market-refresh-now' && r.made?.length) waitUntil(Renew.prepare(sb(), deps, r.made).catch(() => null)); return res.status(r.error ? 409 : 200).json(r) }
     if (action === 'market-settings') return res.status(200).json(await Market.settings(sb(), b))
     if (action === 'market-action') { const r = await Market.act(sb(), deps, b, { by: gate(req).who?.name || 'admin' }); return res.status(r.error ? 409 : 200).json(r) }
     return res.status(404).json({ error: 'unknown action' })
@@ -2597,6 +2607,7 @@ async function handleAutomations(req, res, action) {
       Docs.ready() ? Docs.sweepExpired().catch(() => 0).then(() => Docs.remindUnsigned().catch(() => null)).then(() => Docs.driveTick().catch(() => null)) : null,   // documents: expired links, reminders to signers, the Drive queue
       SUPABASE_URL && SUPABASE_KEY ? (runCatalogInBackground(), { queued: true }) : null,   // new properties on the site → the office line's WhatsApp Business catalog (lib/wa-catalog-server.js)
       SUPABASE_URL && SUPABASE_KEY ? (runAssetsInBackground(req.headers.host, 0), { queued: true }) : null,   // the asset library: every property's photos / videos / documents into Google Drive (lib/asset-sync.js)
+      SUPABASE_URL && SUPABASE_KEY ? Renew.watch(sb(), { properties: () => propStore().list({ timeout: 8000 }), notify: text => Auto.notifyTeam(text), write: marketWrite }).catch(() => null) : null,   // Marketplace: texts for what waits, and a word to the office when the computer doesn't take it
       SUPABASE_URL && SUPABASE_KEY ? Mkt.autoGenerate(sb(), { budgetMs: 25000 }).catch(() => null) : null,   // marketing drafts for a new property, one platform a tick (lib/marketing-server.js)
       SUPABASE_URL && SUPABASE_KEY ? Agent.tick(sb(), agentDeps(), { budgetMs: 20000 }).catch(() => null) : null,   // the publishing agent's open jobs keep going with the screen closed (lib/publish-agent-server.js)
       SUPABASE_URL && SUPABASE_KEY ? Ads.tick(sb(), adsDeps(), { budgetMs: 18000 }).catch(() => null) : null,   // the ads registry: refresh cycles, sold properties' ads, Meta's numbers (lib/ads-server.js)

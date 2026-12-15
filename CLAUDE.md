@@ -2236,11 +2236,38 @@ agent looks, never presses) → **one real renewal of one ad a manager chose** �
 paused. The agent takes a job (`market-agent-next`), asks again right before the click (`-acting`: paused, sold, a new price → no) and reports
 (`-result`): `refreshed` counts only when verified, "not offered" waits for Facebook's date, what may have happened waits for a person and isn't tried
 again, a CAPTCHA or a warning pauses everything and tells the office. The daily cap and the hour between two are ours (`lib/publish-guard.js`), and
-ads posted today count too. Never renewed: an ad whose price or deal differs from the property, or that no sync saw for 3 days. Renewal means
-Facebook's own "Renew"; never a copy, a relist or delete and post again. **The answer for the chat** (`replyOf()`, "העתקת תשובה" on every open ad of
+ads posted today count too. Never renewed: an ad whose price or deal differs from the property, or that no sync saw for 3 days. The schedule means
+Facebook's own "Renew" only; it never copies, relists or deletes. **Stage 5: buttons** (2026-12-15, the office: "photos of every property, is the ad
+running or not, one button to remove and upload again, several at once, scheduling, everything clear"; `lib/market-now.js`, tested end to end in
+`lib/market-now.test.mjs`; `src/MarketAds.jsx`, the screen's first two inner tabs, rebuilt in stage 7). A card per property: the system's photos (Facebook's own
+image links are signed and expire), running / in review / not running (`adState()`; not seen for 36 hours → the card says from when it is), and per
+ad "הסרה והעלאה מחדש", "חידוש", a link to Facebook; no open ad → "פרסום". `POST market-refresh-now { kind: renew | repost | publish, items, at }`
+(**managers only**, up to 30, now or a date and hour) puts `manual` jobs in the same queue: they go first, don't depend on the schedule's mode or
+pause, and obey the same cap and hour between two. **A repost is safe by order, enforced by the server:** `-acting` → the new ad is published and seen
+→ `-acting { step: 'remove', newAd }` (refused without a verified new ad) → only then the old one is deleted; half of it is "צריך שתבדקו", never a
+success. Deleting is never on a repeating schedule. An agent older than version 3 gets renewals only. A verified renewal by hand is also the proof
+that opens the automatic schedule. `stopped` ("עצירת הכול", or a warning of Facebook) stops people's requests too; `paused` only the schedule.
+`forecast()` estimates the visit: every 5 minutes with the doorbell (`AGENT_HOURS` / `AGENT_EVERY`), else `VISITS` = the daily visits of the app's scheduled task; change them together.
+**Stage 6: the cloud's part, and clicks since the ad went up** (2026-12-15). The office asked for an agent in the cloud. Marketplace has no API for a
+profile's ads and Claude in Chrome needs the office's own browser, so pressing the buttons stays there (no Facebook session in the cloud). Everything else is
+in the cloud: the moment a repost or a new ad is asked for, `prepare()` writes its title, text and photo order (`marketWrite()` in `api/meta.js`, the Marketing
+Center's own `fb_market` draft, kept while it matches the record) onto the job as `pack`, shown on the card; `watch()` runs with `auto-tick` every 15
+minutes: missing texts, the schedule's new jobs, and one message a day to the office when nobody took a request for 75 minutes. The computer looks at the
+queue without AI (stage 7). **Clicks since** (`lib/market-since.js`, tested; `src/MarketSince.jsx`): Facebook
+shows 7 / 14 / 30 days only, but while an ad is younger than a period, that period is its whole life: only then are two readings subtracted. `starts` on the ad's row
+= posted, then each renewal (Facebook's newer date, or a verified job) → a new count from that date, with the rate before it; a repost is compared with the ad it replaced
+(`replacedBy`). Past 30 days: "the last N days", never an invented total. "חלשה" / "טובה" = against the median of our own ads, after 3 days. **The answer for the chat** (`replyOf()`, "העתקת תשובה" on every open ad of
 a marketed property): Facebook on a computer shows a link inside an ad's text as plain text (checked 2026-12-15), so a person pastes this answer
 in the buyer's chat — the ad's own link, in the ad's language (Hebrew, English, French; `?lang=en` opens the English page), no price. Nothing is
 sent to a buyer by the system or the agent. "המחיר באתר שונה" warns when the page the link opens shows another price.
+**Stage 7: no credits for looking, and a screen anyone understands** (2026-12-15, the office: "don't check every half hour, don't burn our credits"). **The doorbell**
+(`agent/queue-watch.mjs`, registered by `agent/install-watch.ps1` as the Windows task `AfikMarketplaceQueue`): plain Node, every 5 minutes, 08:00-22:00, one small
+`market-agent-ready`; with nothing due the server answers before reading properties or ads. Only a due request with Chrome open starts Claude once (`queue-task.md`, a narrow
+`--allowedTools`, never a permission bypass). `decide()`: at most 6 starts a day, an hour's rest after one that did nothing, two of those → tomorrow. Claude's command line
+needs the person's own one-time sign-in; until then it reports `runner: 'login'`, the screen says so, and the daily visits take the queue. **The screen** (`src/MarketAds.jsx`,
+`view` = `ads` | `plan`): four numbers, "מה כדאי לעשות עכשיו" (whole groups, one button each: no ad, another price, weak, two weeks without a renewal, sold), one card = one AD with
+its photo, state, clicks since it went up, "העלאה מחדש" and "תזמון"; the photos and the rest open on a click. One dialog for now / a date / a repeating renewal. "לוח זמנים" = what
+will happen by day and hour, and what was done. Someone who isn't a manager sees everything and the buttons say why they are closed.
 
 ### Ads & refresh — Afik Hanahal Marketplace AI, phase 1 (admin "מודעות ופרסום", `/admin-panel/ads`) — 2026-12-15
 

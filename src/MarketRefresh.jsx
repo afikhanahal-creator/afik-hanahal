@@ -20,7 +20,7 @@ function Every({ value, disabled, onPick }) {
 
 export default function MarketRefresh({ api, properties, name, agent }) {
   const [d, setD] = useState(null), [err, setErr] = useState(''), [busy, setBusy] = useState(false), [pick, setPick] = useState([]), [bulk, setBulk] = useState(7), [all, setAll] = useState(false)
-  const load = useCallback(async () => { try { setD(await api('market-refresh')); setErr('') } catch (e) { setErr(e.message) } }, [api])
+  const load = useCallback(async () => { try { const x = await api('market-refresh'); setD({ ...x, jobs: x.jobs.filter(j => !j.manual) }); setErr('') } catch (e) { setErr(e.message) } }, [api])
   useEffect(() => { load() }, [load])
   const run = async (path, body) => { setBusy(true); setErr(''); let e1 = ''; try { await api(path, body) } catch (e) { e1 = e.message } await load(); if (e1) setErr(e1); setBusy(false) }
   const plan = (pid, patch) => run('market-refresh-action', { op: 'plan', pid, patch }), set = b => run('market-refresh-settings', b), prop = Object.fromEntries(properties.map(p => [p.id, p])), title = pid => name(prop[pid]) || pid
@@ -29,7 +29,7 @@ export default function MarketRefresh({ api, properties, name, agent }) {
   const test = r => { if (window.confirm(`בדיקה אמיתית אחת: הסוכן ילחץ על "Renew" של פייסבוק במודעה של ${title(r.pid)}, ויאמת את התוצאה. אי אפשר לבטל חידוש אחרי שבוצע. להמשיך?`)) set({ test: r.pid }) }
   return <section className="mk-card"><style>{CSS}</style>
     <div className="mk-row"><h3>חידוש מודעות</h3><span className={`mk-tag ${s.paused ? 'amber' : 'green'}`}>{s.paused ? 'מושהה' : MODE[s.mode]}</span><span className="mk-sp"/>
-      {s.paused ? <button className="mk-btn pri" disabled={busy || !on.length} onClick={() => set({ paused: false })}>{s.mode === 'live' ? 'המשך החידוש האוטומטי' : 'הפעלת הדמיה'}</button> : <button className="mk-btn" disabled={busy} onClick={() => set({ paused: true })}>עצירת הכול</button>}</div>
+      {s.paused ? <button className="mk-btn pri" disabled={busy || !on.length} onClick={() => set({ paused: false })}>{s.mode === 'live' ? 'המשך החידוש האוטומטי' : 'הפעלת הדמיה'}</button> : <button className="mk-btn" disabled={busy} onClick={() => set({ paused: true })}>השהיית החידוש האוטומטי</button>}</div>
     {err && <div className="mk-note red" role="alert">{err}</div>}
     {s.paused && s.reason && <p className="mk-mute">{s.reason}</p>}
     <div className="mr-steps">

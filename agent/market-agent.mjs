@@ -7,13 +7,14 @@
 //   node market-agent.mjs check <folder>  the same, but only prints what would be sent
 //   node market-agent.mjs next            the next renewal to do, or why there is none
 //   node market-agent.mjs acting <id>     right before the click: { go } — without go: true nothing is pressed
+//   node market-agent.mjs removing <id> <file.json>   a repost only: the new ad is up ({ title, verified: true }), may the old one come down? { go }
 //   node market-agent.mjs result <id> <file.json>   what happened: { outcome, verified, note, availableOn, before, after }
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-export const VERSION = '2'
+export const VERSION = '3'
 const API = process.env.AFIK_API || 'https://www.afikhanahal.co.il/api/meta'
 const FILE = join(homedir(), '.afik', 'market-agent.json')
 
@@ -45,15 +46,19 @@ export function parseListings(text, { ids = [], today }) {
     const post = boost ? ids[boosts++] || '' : ''
     if (!title || !status || !listed) { skipped++; continue }
     const clicks = rest.map(clicksOf).find(x => x != null)
-    out.push({ post, title, price, ...(was ? { was } : {}), status, listedAt: dayOf(listed[1], today), clicks: clicks ?? null, groups: rest.some(r => /at least 1 group/.test(r)), rental: rest.includes('Mark as rented') })
+    // Facebook's own line above the title. The wording of a refusal wasn't seen yet, so the usual words are looked for
+    const notice = lines[i - 2] || '', review = /^This listing is being reviewed/i.test(notice), rejected = /^(This|Your) listing .*(reject|declin|not approved|removed|goes against|violat)/i.test(notice)
+    out.push({ post, title, price, ...(was ? { was } : {}), status, listedAt: dayOf(listed[1], today), clicks: clicks ?? null, groups: rest.some(r => /at least 1 group/.test(r)), rental: rest.includes('Mark as rented'), review, rejected })
   }
   return { listings: out, skipped, boosts }
 }
 /** "<count>\t<title>" per line — titles and counts only */
 export const parseChats = text => String(text).split(/\r?\n/).map(l => /^\s*(\d+)\t(.+)$/.exec(l)).filter(Boolean).map(m => ({ n: Number(m[1]), title: m[2].trim().slice(0, 200) }))
 
-/** "<id>\t<title>\t<days>\t<clicks>\t<saves>\t<shares>" per line, from each ad's statistics window; a number that wasn't there stays empty */
-export const parseStats = text => String(text).split(/\r?\n/).map(l => l.split('\t')).filter(p => p.length === 6 && /^\d+$/.test(p[2])).map(([post, title, days, clicks, saves, shares]) => { const n = v => (/^\d+$/.test(v.trim()) ? Number(v) : null); return { post: /^\d{6,25}$/.test(post) ? post : '', title: title.replace(/^[·\s]+/, '').trim().slice(0, 200), days: Number(days), clicks: n(clicks), saves: n(saves), shares: n(shares) } })
+/** "<listing id>" of every ad whose window was opened, by its Boost id — the seventh column of stats.txt: the ad's own page on Facebook */
+export const parseLids = text => new Map(String(text).split(/\r?\n/).map(l => l.split('\t')).filter(p => /^\d{6,25}$/.test(p[0]) && /^\d{6,25}$/.test((p[6] || '').trim())).map(p => [p[0], p[6].trim()]))
+/** "<id>\t<title>\t<days>\t<clicks>\t<saves>\t<shares>[\t<listing id>]" per line, from each ad's statistics window; a number that wasn't there stays empty */
+export const parseStats = text => String(text).split(/\r?\n/).map(l => l.split('\t')).filter(p => (p.length === 6 || p.length === 7) && /^\d+$/.test(p[2])).map(([post, title, days, clicks, saves, shares]) => { const n = v => (/^\d+$/.test(v.trim()) ? Number(v) : null); return { post: /^\d{6,25}$/.test(post) ? post : '', title: title.replace(/^[·\s]+/, '').trim().slice(0, 200), days: Number(days), clicks: n(clicks), saves: n(saves), shares: n(shares) } })
 
 export function build(dir, { today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date()) } = {}) {
   const file = n => (existsSync(join(dir, n)) ? readFileSync(join(dir, n), 'utf8') : null)
@@ -66,10 +71,11 @@ export function build(dir, { today = new Intl.DateTimeFormat('en-CA', { timeZone
   const aligned = p.boosts === ids.length
   if (!aligned) for (const l of p.listings) l.post = ''
   const chats = file('chats.txt'), stats = file('stats.txt')
+  if (stats != null) { const lids = parseLids(stats); for (const l of p.listings) if (l.post && lids.has(l.post)) l.lid = lids.get(l.post) }
   return { ...body, listings: p.listings, expected: p.listings.length + p.skipped, complete: read.complete === true && p.skipped === 0 && aligned, note: [body.note, p.skipped ? `${p.skipped} מודעות לא נקראו` : '', aligned ? '' : 'מזהי המודעות לא תאמו'].filter(Boolean).join(' · '), ...(chats != null ? { chats: parseChats(chats), chatsComplete: read.chatsComplete === true } : {}), ...(stats != null ? { periods: parseStats(stats) } : {}) }
 }
 
-async function post(path, body, token) {
+export async function post(path, body, token) {
   const r = await fetch(`${API}/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body), signal: AbortSignal.timeout(45000) })
   const d = await r.json().catch(() => ({}))
   if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`)
@@ -87,9 +93,11 @@ async function main([cmd, arg, file]) {
   const { token } = JSON.parse(readFileSync(FILE, 'utf8'))
   if (cmd === 'beat') return post('market-agent-beat', { version: VERSION }, token)
   if (cmd === 'sync') return post('market-agent-sync', build(arg), token)
-  if (cmd === 'next') return post('market-agent-next', {}, token)
+  if (cmd === 'ready') return post('market-agent-ready', { version: VERSION }, token)
+  if (cmd === 'next') return post('market-agent-next', { version: VERSION }, token)
   if (cmd === 'acting' && arg) return post('market-agent-acting', { id: arg }, token)
+  if (cmd === 'removing' && arg && file) return post('market-agent-acting', { id: arg, step: 'remove', newAd: JSON.parse(readFileSync(file, 'utf8')) }, token)
   if (cmd === 'result' && arg && file) return post('market-agent-result', { ...JSON.parse(readFileSync(file, 'utf8')), id: arg }, token)
-  throw new Error('pair <code> | beat | check <folder> | sync <folder> | next | acting <id> | result <id> <file.json>')
+  throw new Error('pair <code> | beat | check <folder> | sync <folder> | next | ready | acting <id> | removing <id> <file.json> | result <id> <file.json>')
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2)).then(r => console.log(JSON.stringify(r, null, 1)), e => { console.error(e.message); process.exitCode = 1 })
