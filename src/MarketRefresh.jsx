@@ -9,7 +9,7 @@ const day = d => (d ? d.split('-').reverse().join('.') : '')
 const CSS = `
 .mr-steps{display:flex;gap:8px;flex-wrap:wrap}.mr-step{flex:1 1 200px;border:1px solid var(--au-line);border-radius:12px;padding:10px 13px;font-size:13px;line-height:1.5;color:var(--au-text2)}.mr-step b{display:block;font-size:14px;color:var(--au-text)}.mr-step.on{border-color:var(--au-brand);box-shadow:inset 0 0 0 1px var(--au-brand)}.mr-step.ok b::after{content:' ✓';color:var(--au-green-text,#2F8A5F)}
 .mr-row{border-top:1px solid var(--au-line);padding:12px 0;display:grid;grid-template-columns:auto minmax(0,1.3fr) minmax(0,2fr);gap:10px 14px;align-items:start}.mr-row:first-of-type{border-top:0}.mr-f{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:end}.mr-f label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--au-text2);min-width:0}.mr-f .wide{flex:1 1 220px}.mr-f .wide select{width:100%}
-.mr-on{display:inline-flex;gap:7px;align-items:center;font-size:13.5px;font-weight:600;min-height:32px;cursor:pointer}.mr-on input,.mr-pick{width:18px;height:18px;accent-color:var(--au-brand)}
+.mr-on{display:inline-flex;gap:7px;align-items:center;font-size:13.5px;font-weight:600;min-height:32px;cursor:pointer}.mr-pick{align-self:start}
 @media(max-width:760px){.mr-row{grid-template-columns:auto minmax(0,1fr)}.mr-row>.mr-f{grid-column:1/-1}}
 `
 function Every({ value, disabled, onPick }) {
