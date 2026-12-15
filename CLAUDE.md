@@ -2198,6 +2198,23 @@ office's current publishing keeps working. An automatic refresh held by the hour
 marks are recorded and counted (`noteManual()`), never refused: they already happened. Agent **test** runs publish nothing and aren't held.
 Storage `app_settings` `publish_guard` / `_log` (400) / `_lock`; `GET / POST ads-guard` (POST managers only); card `GuardCard` in `src/AdsTab.jsx`.
 
+### Marketplace Control Center, stage 1: accounts and inventory (admin "מרקטפלייס", `/admin-panel/marketplace`) — 2026-12-15
+
+The office: "every Facebook account really verified, every ad found and tied to a property, real numbers only". **The ads are read by Claude
+Code + Claude in Chrome on the office's computer** (`agent/README.md`, `agent/market-agent.mjs`); Vercel can't open Chrome, so the screen only
+asks ("סנכרון עכשיו" waits for the computer). Reading never changes anything on Facebook. Rules `lib/market-sync.js`, engine
+`lib/market-sync-server.js` (tested together with the reader's parser in `lib/market-sync.test.mjs`), screen `src/MarketTab.jsx`.
+
+**Storage, `app_settings`, no new table:** `mkl:<account>:<key>` one ad (clicks per day, changes, old titles) · `mka:<account>` · `mkt_sync` ·
+`mkt_sync_runs` (60) · `mkt_agent` (token hash, last beat) · `mkt_agent_pair`. **API:** `GET market` · `POST market-action { op: assign | default |
+request }` · `POST market-settings { every | pair | unpair }` (managers) · `POST market-agent-pair | -beat | -sync` (the computer's own token, opens
+nothing else). **The same ad is one row** (`reconcile()`): Facebook id, else title + date, else a title only one ad has. **Its property**
+(`matcher()`): the street (`projectKeys()` of `lib/project-chat.js`), else city + rooms + built area when exactly one property fits; else "לא
+משויכת", and a person's choice always wins. No real-estate word = a personal item, left out of the numbers. **Honest numbers:** an account is
+"מחובר" only when all six checks were proven in the last 30 hours; a partial read, or a "full" one that lost more than half the ads, marks
+nothing as gone and doesn't count as the sync; a number Facebook doesn't show is `null` → "לא זמין". Chats are counts per ad title; names and
+messages never leave the computer. Next stages: leads per ad, a dashboard per property, refresh planning, comparisons.
+
 ### Ads & refresh — Afik Hanahal Marketplace AI, phase 1 (admin "מודעות ופרסום", `/admin-panel/ads`) — 2026-12-15
 
 The office: "an automatic marketing manager inside the CRM: manage every ad, refresh old ones, rotate photos, measure what brings
