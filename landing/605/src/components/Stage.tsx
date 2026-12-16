@@ -22,6 +22,7 @@ export default function Stage() {
       const way = (s: number) => gsap.utils.clamp(0, 1, (s - 0.3) / 0.62);
       const look = { x: 0 }; // the mouse turns the building a little on top of the scroll
       const draw = () => { turn.current = cam.p + look.x * 0.07; turn.draw?.(); };
+      const from = innerWidth < 768 ? 98 : 64; // where the colour starts: the top of the picture, or just under the figures
       const digits = gsap.utils.toArray<HTMLElement>(".digit", root.current!);
       const sway = (e: PointerEvent) => {
         if (e.pointerType !== "mouse" || scrollY > innerHeight * 3) return;
@@ -46,7 +47,10 @@ export default function Stage() {
         .fromTo(".stage-building", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06 }, 0.28)
         .fromTo(".stage-building", { scale: 0.8, yPercent: 18 }, { scale: 1, yPercent: 0, duration: 0.16, ease: "power2.out" }, 0.28)
         .fromTo(".stage-place", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.29)
-        .fromTo(".stage-place img", { scale: 1.16, xPercent: -3 }, { scale: 1.04, xPercent: 2, duration: 0.71 }, 0.29)
+        .fromTo([".stage-place img", ".stage-color img"], { scale: 1.16, xPercent: -3 }, { scale: 1.04, xPercent: 2, duration: 0.71 }, 0.29)
+        // the full colour runs down the picture, from the sea to the fields, as far as the reader has scrolled. Two opposite moves: the soft edge travels, the picture stands still
+        .fromTo(".stage-wipe", { y: 0, yPercent: -from }, { y: 0, yPercent: 0, duration: 0.54 }, 0.38)
+        .fromTo(".stage-still", { y: 0, yPercent: from }, { y: 0, yPercent: 0, duration: 0.54 }, 0.38)
         .fromTo(".facts-label", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.07 }, 0.41)
         .fromTo(".fact", { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.1, stagger: 0.08 }, 0.42)
         .to({}, { duration: 0.1 }, 0.9);
@@ -75,6 +79,7 @@ export default function Stage() {
         <div className="hero-copy pointer-events-none absolute inset-x-0 top-0 h-svh bg-gradient-to-t from-[#0d1433] via-[#0d143366] via-35% to-transparent to-60%" />
         {/* the place itself, in soft colour, strongest at the sea: the sea, Netanya and the neighborhood behind the model */}
         <div aria-hidden className="stage-place"><Pic wide src="/media/stage-place.webp" alt="" fill fetchPriority="low" sizes="(min-width:768px) 100vw, 260vw" className="object-cover" /></div>
+        <div aria-hidden className="stage-color"><div className="stage-wipe"><div className="stage-still"><Pic wide src="/media/stage-place.webp" alt="" fill fetchPriority="low" sizes="(min-width:768px) 100vw, 260vw" className="object-cover" /></div></div></div>
         <BuildingSequence turn={turn} label={t("הדמיית תלת־ממד של חמשת הבניינים במגרש 605", "3D rendering of the five buildings on Plot 605")} className="stage-building absolute left-1/2 max-w-none -translate-x-1/2 motion-reduce:relative motion-reduce:bottom-0" />
         <div className="hero-copy absolute inset-x-0 bottom-0 flex items-end p-6 pb-24 text-white md:px-16 md:pb-28 motion-reduce:bottom-auto motion-reduce:top-0 motion-reduce:h-svh motion-reduce:content-end">
           <p className="hero-line max-w-[17ch] text-2xl leading-snug md:text-3xl">{t("132 דירות בחבצלת השרון, קרוב לים", "132 homes in Havatzelet HaSharon, close to the sea")}</p>

@@ -29,6 +29,17 @@
 @layer components {
   .stage-place { position: absolute; inset: 7svh 0 auto; height: 70svh; overflow: hidden; mask-image: linear-gradient(#0000 1%, #000 8%, #000 19%, #0008 29%, #0005 52%, #0000); }
   .stage-place > picture > img { opacity: .7; }
+  /* the same picture in full colour, over the soft one; Stage.tsx opens it from the top down */
+  .stage-color { position: absolute; inset: 7svh 0 auto; height: 70svh; overflow: hidden; mask-image: linear-gradient(#0000 1%, #000 12%); }
+  .stage-wipe { position: absolute; inset: 0; transform: translateY(-98%); mask-image: linear-gradient(#000 54%, #0009 76%, #0000 97%); }
+  .stage-still { position: absolute; inset: 0; transform: translateY(98%); }
+  /* on a wide screen the figures stand on the picture, so the colour opens under them and goes down to the end of the screen, below the model */
+  @media (min-width: 768px) {
+    .stage-place, .stage-color { height: 93svh; }
+    .stage-place { mask-image: linear-gradient(#0000 1%, #000 6%, #000 14%, #0008 22%, #0005 39%, #0000 75%); }
+    .stage-color { mask-image: linear-gradient(#0000 34%, #000 58%); }
+    .stage-wipe { mask-image: linear-gradient(#000 62%, #0009 82%, #0000 99%); }
+  }
   .stage-building { width: 110vw; bottom: 31svh; }
   @media (min-width: 768px) { .stage-building { width: min(100vw, 118svh); bottom: -2svh; } }
   .btn { display: inline-block; border: 1px solid var(--fg); border-radius: 99px; padding: .9rem 1.6rem; font-size: 1.125rem; line-height: 1; background: var(--fg); color: var(--bg); transition: opacity .2s; }
@@ -368,7 +379,7 @@
 html.a11y-t1 { font-size: 110%; } html.a11y-t2 { font-size: 120%; } html.a11y-t3 { font-size: 130%; } html.a11y-t4 { font-size: 150%; }
 html.a11y-hi, html.a11y-hi .lead-card { --bg: #000 !important; --fg: #fff !important; --accent: #ffd700 !important; color-scheme: dark; }
 html.a11y-hi :is(main, footer) :is(p, span, dt, dd, a, label, figcaption, bdi) { opacity: 1; }
-html.a11y-hi :is(.stage-place, .types-bg, .evening) { display: none; }
+html.a11y-hi :is(.stage-place, .stage-color, .types-bg, .evening) { display: none; }
 html.a11y-hi [class*="border-fg/"] { border-color: #fff; }
 html.a11y-hi .lead-card { outline: 2px solid #fff; outline-offset: .75rem; }
 html:is(.a11y-t3, .a11y-t4) .gap-row { flex-wrap: wrap; } html[class*="a11y-t"] .type dd { white-space: nowrap; }
