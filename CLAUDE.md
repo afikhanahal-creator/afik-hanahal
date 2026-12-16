@@ -2273,7 +2273,12 @@ whose last read was complete and under 36 hours old; refused when asked, and one
 (`sure`), at most 10 a request, also for a sold property, outside the daily cap and the hour between two, agent version 4+. "מודעה חדשה" / "עריכה והעלאה מחדש" (`Write` in
 `src/MarketAds.jsx`): `POST market-draft { pid }` returns the cloud's text and publishes nothing; a person changes title, text and the order of photos, and `cleanAd()` puts it on the job as
 `pack` with `by` (this property's photos only; the price always from the system). **An ad at ₪1** (`symbolic` on the request and the job → `askPrice: 1` for the agent, version 5+): the office's choice per ad, also for a property with no price in the
-system; `withAskLine()` makes the text say "המחיר בפנייה"; an ad at ₪1 (`SYMBOLIC`) is never a price gap. The real price stays the default. Still one open ad a property. Every job carries its `account`; the agent checks Chrome is signed in to it. One computer is paired
+system; `withAskLine()` makes the text say "המחיר בפנייה"; an ad at ₪1 (`SYMBOLIC`) is never a price gap. The real price stays the default. **Groups (stage 9)**, `lib/market-groups.js` + `src/MarketGroups.jsx`: a manager marks the Facebook groups a
+property may go to (`mkg:<pid>` = { groups, auto, posted }; the account's groups, as the agent read them in Facebook's own "List to more places" window = `mkt_groups`, known by name because the window shows no ids).
+Job kind `groups` (agent version 6+): up to `PASS` = 5 groups a pass, one pass a day for the whole account, never inside the hour after an ad went up, and a property rests 30 days in a group; `auto` queues a pass
+after every verified repost or publish, which waits until the new ad is read as active. `suggest()` ranks by place, deal and kind of property; names that say "no brokers" can't be chosen, and a group whose rules the agent
+read as forbidding is `blocked` for every property. What wasn't verified rests too, so nothing is posted twice on a guess. It is outside the ads' daily cap (`uncapped()`). Don't raise PASS or spread a pass to hide it:
+few and relevant is the point. Still one open ad a property. Every job carries its `account`; the agent checks Chrome is signed in to it. One computer is paired
 at a time and the daily cap is shared, so a second Facebook account needs a Chrome of its own, which isn't built yet.
 
 ### Ads & refresh — Afik Hanahal Marketplace AI, phase 1 (admin "מודעות ופרסום", `/admin-panel/ads`) — 2026-12-15
