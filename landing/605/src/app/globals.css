@@ -44,7 +44,7 @@
   .way { transition: padding .25s; } .way:hover { padding-inline-start: .75rem; }
   .field { display: block; width: 100%; background: none; font-size: clamp(1.25rem, .9rem + 1.2vw, 1.5rem); line-height: 1.5; outline: none; }
   /* phone: the still building fills its box edge to edge, without the empty air around it */
-  @media (max-width: 767px) { .unit-still { object-fit: cover; object-position: 50% 100%; scale: 1.26; } }
+  @media (max-width: 767px) { .unit-still { object-position: 50% 80%; scale: 1.15; } }
   .unit { transition: padding .25s; }
   .unit[data-hot="true"] { color: var(--accent); padding-inline-start: .75rem; }
   .tag { position: absolute; top: 0; left: 0; visibility: hidden; pointer-events: none; white-space: nowrap; border-radius: 99px; background: #dbe7ef; color: #17214d; padding: .3rem .7rem; font-size: .875rem; line-height: 1; }

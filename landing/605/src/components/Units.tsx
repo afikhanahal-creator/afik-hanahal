@@ -49,7 +49,7 @@ export default function Units() {
       <div className="mt-5 grid gap-6 md:mt-12 md:gap-8 lg:grid-cols-[1fr_22rem] lg:gap-12">
         <div>
         <div ref={box} data-live={live === "on"} className="relative max-md:-mx-6 max-md:aspect-[11/6] max-md:overflow-hidden max-md:data-[live=true]:aspect-[6/5] md:aspect-[7/5] lg:aspect-auto lg:h-[40rem]">
-          {!ready && <Pic src="/media/picker-poster.webp" alt={t("הדמיית המתחם ממזרח", "Rendering of the complex from the east")} fill sizes="(min-width:1024px) 70vw, 100vw" className="unit-still object-contain" />}
+          {!ready && <Pic src="/media/picker-poster.webp" alt={t("הדמיית המתחם ממזרח", "Rendering of the complex from the east")} fill sizes="(min-width:1024px) 70vw, 100vw" className="unit-still object-cover md:object-contain" />}
           {live === "on" && <Scene sel={sel} hover={hover} night={night} explore={explore} active={inView || !ready} onPick={pick} onHover={setHover} onReady={() => setReady(true)} />}
           {live === "on" && (
             <div className="absolute inset-x-0 bottom-0 z-10 flex flex-wrap justify-center gap-2">
