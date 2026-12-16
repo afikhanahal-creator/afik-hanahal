@@ -5,6 +5,8 @@ import { asset } from "@/lib/asset";
 import { V } from "@/lib/image-loader";
 
 const font = IBM_Plex_Sans_Hebrew({ weight: "400", subsets: ["hebrew", "latin"], variable: "--font-plex" });
+// the bold is used only in the cost tables, so it loads when one of them is opened
+const bold = IBM_Plex_Sans_Hebrew({ weight: "600", subsets: ["hebrew", "latin"], variable: "--font-plex-bold", preload: false });
 const SITE = "https://www.afikhanahal.co.il";
 const url = (l: Lang) => SITE + asset(l === "he" ? "/" : "/en/");
 
@@ -43,7 +45,7 @@ function graph(lang: Lang) {
 
 export default function Document({ lang, children }: { lang: Lang; children: React.ReactNode }) {
   return (
-    <html lang={lang} dir={lang === "he" ? "rtl" : "ltr"} data-theme="dark" suppressHydrationWarning className={font.variable}>
+    <html lang={lang} dir={lang === "he" ? "rtl" : "ltr"} data-theme="dark" suppressHydrationWarning className={`${font.variable} ${bold.variable}`}>
       <head>
         <link rel="preload" as="image" type="image/avif" media="(max-width: 767px)" href={asset("/media/dusk-west-p.avif") + "?v=" + V} fetchPriority="high" />
         <link rel="preload" as="image" type="image/avif" media="(min-width: 768px)" href={asset("/media/dusk-west-w.avif") + "?v=" + V} fetchPriority="high" />

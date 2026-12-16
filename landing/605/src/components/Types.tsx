@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Pic from "./Pic";
 import { useState } from "react";
-import { PLANS, TYPES, nis } from "@/lib/data";
+import { PLANS, TYPES, marketGap, nis, type Cost } from "@/lib/data";
 import { useLang, useT, type Txt } from "@/lib/i18n";
 import PlanZoom from "./PlanZoom";
 import Solo from "./Solo";
@@ -33,7 +33,7 @@ export default function Types() {
             </summary>
             {x.cost ? (
               <div className="grid gap-8 pb-8 pt-2 md:grid-cols-2 md:gap-16">
-                <Rows title={t("עלות משוערת", "Estimated cost")} rows={[[t("קרקע", "Land"), x.cost.land], [t("בנייה וכלליות", "Construction and general"), x.cost.build], [t("סך הכול", "Total"), x.cost.total], [t("שווי שוק מוערך", "Estimated market value"), x.cost.market]]} />
+                <Rows main={2} after={<Gap cost={x.cost} />} note={marketGap(x.cost) && t("ההשוואה מבוססת על שווי שוק מוערך ואינה מהווה התחייבות למחיר מימוש.", "The comparison is based on an estimated market value and is not a commitment to a sale price.")} title={t("עלות משוערת", "Estimated cost")} rows={[[t("קרקע", "Land"), x.cost.land], [t("בנייה וכלליות", "Construction and general"), x.cost.build], [t("סך הכול", "Total"), x.cost.total], [t("שווי שוק מוערך", "Estimated market value"), x.cost.market]]} />
                 <Rows title={t("תשלומי הקרקע", "Land payments")} rows={STAGES.map((s, i) => [t(s), x.cost!.stages[i]])} />
               </div>
             ) : <p className="pb-8 text-lg">{t("עוד אין אומדן עלות לדירה הזו.", "There is no cost estimate for this apartment yet.")} <a className="link" href="#contact">{t("השאירו פרטים ונחזור עם תשובה", "Leave your details and we will get back to you")}</a></p>}
@@ -62,12 +62,24 @@ export default function Types() {
     </section>
   );
 }
-function Rows({ title, rows }: { title: string; rows: (string | number)[][] }) {
+/** The gap between the estimated total and the estimated market value: one quiet line under the figures it comes from. */
+function Gap({ cost }: { cost: Cost }) {
+  const t = useT(), g = marketGap(cost);
+  if (!g) return null;
+  return (
+    <div className="gap-row">
+      <dt><svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 17l6-6 4 4 8-9M15 6h6v6" /></svg>{t("פער מול שווי שוק מוערך", "Below estimated value")}</dt>
+      <dd><b><bdi dir="ltr">₪{g.sum.toLocaleString("en-US")}</bdi></b><span>{t(`כ־${g.pct}%`, `~${g.pct}%`)}</span></dd>
+    </div>
+  );
+}
+function Rows({ title, rows, main, after, note }: { title: string; rows: (string | number)[][]; main?: number; after?: React.ReactNode; note?: string | null }) {
   const lang = useLang();
   return (
     <div>
       <h4 className="mb-2 text-lg">{title}</h4>
-      <dl>{rows.map(([k, v]) => <div key={k} className="flex justify-between border-t border-fg/20 py-2 text-lg"><dt>{k}</dt><dd className="tabular-nums">{nis(v as number, lang)}</dd></div>)}</dl>
+      <dl>{rows.map(([k, v], i) => <div key={k} className={"flex items-baseline justify-between border-t border-fg/20 py-2 " + (i === main ? "strong text-[1.375rem]" : "text-lg")}><dt>{k}</dt><dd className="tabular-nums">{nis(v as number, lang)}</dd></div>)}{after}</dl>
+      {note && <p className="mt-2 text-sm opacity-80">{note}</p>}
     </div>
   );
 }

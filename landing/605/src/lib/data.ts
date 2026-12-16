@@ -89,4 +89,9 @@ export const waLink = (lang: Lang) => `https://wa.me/${OFFICE.wa}?text=` + encod
 /** The site's own booking page, connected to the office calendar. */
 export const bookLink = (lang: Lang) => "/book?ref=page_project_605" + (lang === "he" ? "" : "&lang=en");
 
+/** How far the estimated total is below the estimated market value, always worked out from the two figures. Null when there is no gap to show. */
+export function marketGap(c: Cost) {
+  const sum = c.market - c.total;
+  return sum > 0 ? { sum, pct: String(Math.round((sum / c.market) * 1000) / 10) } : null;
+}
 export const nis = (n: number, lang: Lang = "he") => (lang === "he" ? n.toLocaleString("en-US") + " ₪" : "₪" + n.toLocaleString("en-US"));

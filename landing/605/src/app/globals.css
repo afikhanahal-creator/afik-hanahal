@@ -54,6 +54,16 @@
   .chip { border: 1px solid var(--fg); border-radius: 99px; padding: .7rem 1.2rem; line-height: 1; }
   .chip[aria-pressed="true"], .chip:hover, .pill:hover { background: var(--fg); color: var(--bg); }
   .pill:focus-visible { outline-offset: -4px; }
+  .strong, .gap-row b { font-family: var(--font-plex-bold), var(--font-plex), "Arial Hebrew", Arial, sans-serif; font-weight: 600; }
+  /* apartment costs: the gap to the market value, one line in deep teal */
+  .gap-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-inline: -.75rem; padding: .55rem .75rem; border-radius: 10px; background: #0a6b671c; color: #075e5a; }
+  .gap-row dt { display: flex; align-items: center; gap: .4rem; font-size: .9375rem; line-height: 1.25; }
+  .gap-row svg { flex: none; width: 1.1rem; height: 1.1rem; }
+  .gap-row dd { display: flex; align-items: baseline; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .gap-row b { font-size: 1.25rem; line-height: 1.2; }
+  .gap-row dd span { margin-inline-start: .5rem; padding-inline-start: .5rem; border-inline-start: 1px solid #075e5a66; font-size: .9375rem; }
+  @media (max-width: 767px) { .gap-row { gap: .5rem; } .gap-row dt { font-size: .8125rem; gap: .3rem; } .gap-row svg { width: .95rem; height: .95rem; } .gap-row b { font-size: 1.125rem; } .gap-row dd span { font-size: .8125rem; margin-inline-start: .4rem; padding-inline-start: .4rem; } }
+  @media (max-width: 374px) { .gap-row svg { display: none; } .gap-row dt, .gap-row dd span { font-size: .78rem; } }
   .link { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
   /* a thin line that is drawn bright from the mouse outwards */
   .line-fx { position: relative; --lx: 50%; }
