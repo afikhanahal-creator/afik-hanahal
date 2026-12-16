@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Image from "next/image";
 import BuildingSequence, { type Turn } from "./BuildingSequence";
+import Pic from "./Pic";
 import { Label } from "./ui";
 import { FACTS, bookLink } from "@/lib/data";
 import { asset } from "@/lib/asset";
@@ -28,10 +28,6 @@ export default function Stage() {
         gsap.to(look, { x, duration: 1.1, ease: "power3.out", overwrite: true, onUpdate: draw });
         digits.forEach((d, i) => gsap.to(d, { x: -x * (18 + i * 14), y: -y * (10 + i * 8), duration: 1.2, ease: "power3.out", overwrite: "auto" }));
       };
-      gsap.set(digits, { yPercent: 60, rotate: 12, opacity: 0 });
-      const open = () => { clearTimeout(late); gsap.to(digits, { yPercent: 0, rotate: 0, opacity: 1, duration: 1.2, ease: "back.out(1.5)", stagger: 0.09, delay: 0.25 }); gsap.from(".hero-pic", { scale: 1.12, duration: 2.2, ease: "power3.out" }); };
-      const late = setTimeout(open, 6000);
-      addEventListener("page-open", open, { once: true });
       addEventListener("pointermove", sway, { passive: true });
       gsap.timeline({
         defaults: { ease: "none" },
@@ -45,10 +41,10 @@ export default function Stage() {
         .to(".hero-copy", { autoAlpha: 0, duration: 0.08 }, 0.05)
         .to([".hero-sky", ".hero-scene", ".hero-num"], { autoAlpha: 0, duration: 0.13 }, 0.15)
         .fromTo(".stage-building", { autoAlpha: 0, scale: 0.8 }, { autoAlpha: 1, scale: 1, duration: 0.18 }, 0.16)
-        .from(".facts-label", { autoAlpha: 0, duration: 0.08 }, 0.4)
-        .from(".fact", { autoAlpha: 0, y: 60, duration: 0.12, stagger: 0.12 }, 0.42)
+        .fromTo(".facts-label", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.4)
+        .fromTo(".fact", { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.12, stagger: 0.12 }, 0.42)
         .to({}, { duration: 0.1 }, 0.9);
-      return () => { clearTimeout(late); removeEventListener("page-open", open); removeEventListener("pointermove", sway); gsap.killTweensOf(look); };
+      return () => { removeEventListener("pointermove", sway); gsap.killTweensOf(look); };
     });
     return () => mm.revert();
   }, [turn]);
@@ -59,12 +55,12 @@ export default function Stage() {
       <div id="project" className="absolute top-[62%] motion-reduce:top-1/2" />
       <div className="sticky top-0 h-svh overflow-hidden motion-reduce:static motion-reduce:h-auto motion-reduce:pb-16">
         <div className="hero-sky absolute inset-x-0 top-0 h-svh" />
-        <div className="hero-scene back"><Image src="/media/dusk-west.webp" alt={t("הדמיה של בנייני מגרש 605 בשעת שקיעה", "Rendering of the Plot 605 buildings at sunset")} fill priority fetchPriority="high" sizes="(min-width:768px) 100vw, 105vw" className="hero-pic" /></div>
+        <div className="hero-scene back"><Pic wide src="/media/dusk-west.webp" alt={t("הדמיה של בנייני מגרש 605 בשעת שקיעה", "Rendering of the Plot 605 buildings at sunset")} fill loading="eager" fetchPriority="high" sizes="(min-width:768px) 100vw, 105vw" className="hero-pic" /></div>
         <h1 className="hero-num absolute inset-x-0 top-[max(5.25rem,9svh)] text-center text-white motion-reduce:relative motion-reduce:top-0 motion-reduce:h-svh motion-reduce:pt-[12svh]">
           <span className="hero-word block text-[clamp(2.25rem,min(4.6vw,7svh),4.25rem)] leading-none">{t("מגרש", "Plot")}</span>
-          <span className="block text-[min(50vw,56svh)] leading-[.86] md:-mt-[.07em] md:text-[min(48vw,54svh)] tracking-[-.04em]"><span className="sr-only">605</span><span aria-hidden className="inline-flex" dir="ltr">{["6", "0", "5", "*"].map((d) => <span key={d} className={"drift inline-block" + (d === "*" ? " text-[#ffc98a] max-md:text-[.5em]" : "")}><span className="digit inline-block">{d}</span></span>)}</span></span>
+          <span className="block text-[min(50vw,56svh)] leading-[.86] md:-mt-[.07em] md:text-[min(48vw,54svh)] tracking-[-.04em]"><span className="sr-only">605</span><span aria-hidden className="inline-flex" dir="ltr">{["6", "0", "5", "*"].map((d, i) => <span key={d} className={"drift inline-block" + (d === "*" ? " text-[#ffc98a] max-md:text-[.5em]" : "")}><span className="digit inline-block" style={{ animationDelay: `${0.05 + i * 0.07}s` }}>{d}</span></span>)}</span></span>
         </h1>
-        <div aria-hidden className="hero-scene front pointer-events-none" style={{ maskImage: `url(${asset("/media/dusk-west-mask.webp")})` }}><Image src="/media/dusk-west.webp" alt="" fill priority fetchPriority="high" sizes="(min-width:768px) 100vw, 105vw" className="hero-pic" /></div>
+        <div aria-hidden className="hero-scene front pointer-events-none" style={{ maskImage: `url(${asset("/media/dusk-west-mask.webp")})` }}><Pic wide src="/media/dusk-west.webp" alt="" fill loading="eager" fetchPriority="high" sizes="(min-width:768px) 100vw, 105vw" className="hero-pic" /></div>
         <div className="hero-copy pointer-events-none absolute inset-x-0 top-0 h-svh bg-gradient-to-t from-[#0d1433] via-[#0d143366] via-35% to-transparent to-60%" />
         <BuildingSequence turn={turn} label={t("הדמיית תלת־ממד של חמשת הבניינים במגרש 605", "3D rendering of the five buildings on Plot 605")} className="stage-building absolute left-1/2 max-w-none -translate-x-1/2 motion-reduce:relative motion-reduce:bottom-0" />
         <div className="hero-copy absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-5 p-6 pb-24 text-white md:px-16 md:pb-28 motion-reduce:bottom-auto motion-reduce:top-0 motion-reduce:h-svh motion-reduce:content-end">

@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import Pic from "./Pic";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { DIR_NAME, UNITS, nis, unitInfo } from "@/lib/data";
@@ -47,7 +48,7 @@ export default function Units() {
       <h2 data-reveal className="mt-4 max-w-[16ch] text-[clamp(2.5rem,6vw,6rem)] leading-[1.08]">{t("שמונה דירות 5 חדרים למכירה", "Eight 5-room apartments for sale")}</h2>
       <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_22rem] lg:gap-12">
         <div ref={box} className="relative aspect-square md:aspect-[7/5] lg:aspect-auto lg:h-[40rem]">
-          {!ready && <Image src="/media/picker-poster.webp" alt={t("הדמיית המתחם ממזרח", "Rendering of the complex from the east")} fill sizes="(min-width:1024px) 70vw, 100vw" className="object-contain" />}
+          {!ready && <Pic src="/media/picker-poster.webp" alt={t("הדמיית המתחם ממזרח", "Rendering of the complex from the east")} fill sizes="(min-width:1024px) 70vw, 100vw" className="object-contain" />}
           {live === "on" && <Scene sel={sel} hover={hover} night={night} explore={explore} active={inView || !ready} onPick={pick} onHover={setHover} onReady={() => setReady(true)} />}
           {live === "ask" && <button type="button" className="btn absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap" onClick={() => setLive("on")}>{t("הצגה בתלת־ממד", "View in 3D")}</button>}
           {live === "on" && (

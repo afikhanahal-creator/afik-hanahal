@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import Pic from "./Pic";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -49,8 +50,8 @@ export default function Location() {
       <div ref={root} className="h-[210svh] motion-reduce:h-auto">
         <div className="sticky top-0 h-svh overflow-hidden bg-[#070e2c]">
           <div className="blue-scene">
-            <Image src="/media/blue-hood.webp" alt={t("הדמיה של השכונה בשעה הכחולה: הים במערב, נתניה משמאל", "Rendering of the neighborhood at blue hour: the sea to the west, Netanya on the left")} fill sizes="(min-width:768px) 100vw, 326vw" />
-            {["a", "b"].map((k) => <div key={k} className={`lights-${k} absolute inset-0`}><Image src={`/media/blue-lights-${k}.webp`} alt="" fill sizes="(min-width:768px) 100vw, 326vw" className={`twinkle twinkle-${k}`} /></div>)}
+            <Pic wide src="/media/blue-hood.webp" alt={t("הדמיה של השכונה בשעה הכחולה: הים במערב, נתניה משמאל", "Rendering of the neighborhood at blue hour: the sea to the west, Netanya on the left")} fill sizes="(min-width:768px) 100vw, 326vw" />
+            {["a", "b"].map((k) => <div key={k} className={`lights-${k} absolute inset-0`}><Pic wide src={`/media/blue-lights-${k}.webp`} alt="" fill sizes="(min-width:768px) 100vw, 326vw" className={`twinkle twinkle-${k}`} /></div>)}
             <svg aria-hidden viewBox="0 0 2560 1848" className="absolute inset-0 size-full">
               {STARS.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill="#fff" className="star-dot" style={{ animationDelay: `${-(i * 0.73) % 5}s` }} />)}
               {CARS.map((c, i) => (
@@ -75,8 +76,8 @@ export default function Location() {
           <div className="mt-10"><CircleLink href="#map">{t("מפה", "Map")}</CircleLink></div>
         </div>
         <div className="dn relative aspect-[1920/1180] max-md:-mx-[12%]">
-          <Image src="/media/night.webp" alt={t("הדמיית הפרויקט בשעות הלילה, מבט ממערב", "Rendering of the project at night, seen from the west")} fill sizes="(min-width:768px) 55vw, 125vw" className="night object-contain" />
-          <Image src="/media/day.webp" alt="" fill sizes="(min-width:768px) 55vw, 125vw" className="day object-contain motion-reduce:hidden" />
+          <Pic wide src="/media/night.webp" alt={t("הדמיית הפרויקט בשעות הלילה, מבט ממערב", "Rendering of the project at night, seen from the west")} fill sizes="(min-width:768px) 55vw, 125vw" className="night object-contain" />
+          <Pic wide src="/media/day.webp" alt="" fill sizes="(min-width:768px) 55vw, 125vw" className="day object-contain motion-reduce:hidden" />
         </div>
       </div>
       <div id="map" className="maps scroll-mt-24 px-6 pb-6 md:px-16 md:pb-24">

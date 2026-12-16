@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import Pic from "./Pic";
 import { useState } from "react";
 import { PLANS, TYPES, nis } from "@/lib/data";
 import { useLang, useT, type Txt } from "@/lib/i18n";
@@ -14,7 +15,7 @@ export default function Types() {
   const p = PLANS[plan];
   return (
     <section id="types" data-theme-zone="light" className="relative isolate px-6 py-24 md:px-16 md:py-36">
-      <div aria-hidden className="types-bg"><Image src="/media/hood-south.webp" alt="" fill sizes="(min-width:768px) 100vw, 170vw" className="object-cover" /></div>
+      <div aria-hidden className="types-bg"><Pic wide src="/media/hood-south.webp" alt="" fill sizes="(min-width:768px) 100vw, 170vw" className="object-cover" /></div>
       <div className="relative md:min-h-[min(52vw,46rem)]">
       <Label>{t("דירות ועלויות", "Apartments and costs")}</Label>
       <h2 data-reveal className="mt-4 max-w-[16ch] text-[clamp(2.5rem,6vw,6rem)] leading-[1.08]">{t("מ־3 חדרים ועד פנטהאוז", "From 3 rooms to a penthouse")}</h2>

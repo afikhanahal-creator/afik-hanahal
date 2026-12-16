@@ -38,14 +38,14 @@ export default function Marquee() {
   }, []);
   const toggle = () => { stop.current = !paused; setPaused(!paused); };
   return (
-    <section ref={root} data-theme-zone="light" aria-label={t("השותפים בפרויקט", "The project partners")} className="relative overflow-hidden pb-16 pt-10 md:pb-20 md:pt-14" dir="ltr">
+    <section ref={root} data-theme-zone="light" aria-label={t("השותפים בפרויקט", "The project partners")} className="relative overflow-hidden pb-4 pt-8 md:pb-20 md:pt-14" dir="ltr">
       <p className="sr-only" dir={dir}>{PARTNERS.map((p) => t(p.org)).join(", ")}, {t(OFFICE.name)}. {line}</p>
       <div aria-hidden className="band-track flex w-max max-md:hidden">
         {Array.from({ length: SETS }, (_, i) => (
           <div key={i} className="flex shrink-0 items-center">
             {PARTNERS.map((p) => (
               <div key={p.logo} className="flex items-center">
-                <span className="capsule" style={{ background: p.bg }}><Image src={p.logo} width={p.w} height={p.h} alt="" loading="eager" className="h-full w-auto max-w-none" style={p.inset ? { paddingBlock: p.inset } : undefined} /></span>
+                <span className="capsule" style={{ background: p.bg }}><Image src={p.logo} width={p.w} height={p.h} alt="" loading="lazy" className="h-full w-auto max-w-none" style={p.inset ? { paddingBlock: p.inset } : undefined} /></span>
                 <Star />
               </div>
             ))}
@@ -62,7 +62,7 @@ export default function Marquee() {
           </div>
         ))}
       </div>
-      <button type="button" onClick={toggle} aria-label={paused ? t("הפעלת התנועה", "Play the motion") : t("עצירת התנועה", "Pause the motion")} className="round absolute bottom-3 left-24 bg-bg motion-reduce:hidden md:left-28">
+      <button type="button" onClick={toggle} aria-label={paused ? t("הפעלת התנועה", "Play the motion") : t("עצירת התנועה", "Pause the motion")} className="round absolute bottom-3 left-28 bg-bg max-md:hidden motion-reduce:hidden">
         <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden><path d={paused ? "M7 4v16l13-8z" : "M6 4h4v16H6zM14 4h4v16h-4z"} /></svg>
       </button>
     </section>

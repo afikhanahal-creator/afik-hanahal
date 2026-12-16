@@ -1,8 +1,8 @@
 "use client";
-import Image from "next/image";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Pic from "./Pic";
 import { useT } from "@/lib/i18n";
 
 /**
@@ -30,8 +30,8 @@ export default function Break({ src, dusk, alt, caption, pos }: { src: string; d
       <figure className="sticky top-0 h-svh overflow-hidden motion-reduce:relative">
         <div className="frame absolute inset-0 overflow-hidden">
           <div className="tone absolute inset-0"><div className="pic absolute inset-0">
-            <Image src={src} alt={alt} fill sizes="(min-width:768px) 100vw, 170vw" className="object-cover" style={{ objectPosition: pos }} />
-            {dusk && <Image src={dusk} alt="" fill sizes="(min-width:768px) 100vw, 170vw" className="dusk object-cover" style={{ objectPosition: pos }} />}
+            <Pic wide src={src} alt={alt} fill sizes="(min-width:768px) 100vw, 170vw" className="object-cover" style={{ objectPosition: pos }} />
+            {dusk && <Pic wide src={dusk} alt="" fill sizes="(min-width:768px) 100vw, 170vw" className="dusk object-cover" style={{ objectPosition: pos }} />}
           </div></div>
           <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#0d1433]/85 to-transparent" />
           <figcaption className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-x-8 gap-y-2 p-6 pb-24 text-white md:px-16 md:pb-28">

@@ -14,8 +14,10 @@ export function loadFrames() {
   // coarse to fine: the orbit is usable after 9 frames and gets smoother as the rest arrive
   const order: number[] = [];
   for (const s of still ? [24] : [8, 4, 2, 1]) for (let i = 0; i < COUNT; i += s) if (!order.includes(i)) order.push(i);
-  let next = 0, ext = "avif";
+  const FIRST = dir === "m" ? 18 : 36;
+  let next = 0, ext = "avif", all = false;
   const pump = () => {
+    if (!all && next >= FIRST) return;
     const i = order[next++];
     if (i === undefined) return;
     const im = new Image();
@@ -23,7 +25,13 @@ export function loadFrames() {
     im.decode().then(() => { imgs![i] = im; subs.forEach((f) => f()); pump(); }, () => { if (ext === "avif") { ext = "webp"; order.push(i); } pump(); });
   };
   // the first screen is a picture: it gets the whole connection, the building streams in right behind it
-  heroReady().then(() => { for (let k = 0; k < 12; k++) pump(); });
+  heroReady().then(() => {
+    for (let k = 0; k < 6; k++) pump();
+    const rest = () => { if (all) return; all = true; for (const e of MOVES) removeEventListener(e, rest); for (let k = 0; k < 8; k++) pump(); };
+    const MOVES = ["scroll", "touchstart", "pointerdown", "keydown"];
+    for (const e of MOVES) addEventListener(e, rest, { passive: true });
+    setTimeout(rest, 8000);
+  });
 }
 let hero: Promise<void> | null = null;
 /** Resolves once the first picture is decoded (or after 2.5s on a very slow line). */

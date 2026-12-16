@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Sans_Hebrew } from "next/font/google";
 import type { Lang } from "@/lib/i18n";
 import { asset } from "@/lib/asset";
+import { V } from "@/lib/image-loader";
 
 const font = IBM_Plex_Sans_Hebrew({ weight: "400", subsets: ["hebrew", "latin"], variable: "--font-plex" });
 const SITE = "https://www.afikhanahal.co.il";
@@ -22,9 +23,9 @@ export function metadataFor(lang: Lang): Metadata {
   };
 }
 
-/** Same Analytics and Meta Pixel ids as the rest of the site; they only run on the live domain. */
-const TRACKING = `if(/(^|\\.)afikhanahal\\.co\\.il$/.test(location.hostname)){var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id=G-X1S3XX7TRV';document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-X1S3XX7TRV');
-window.addEventListener('load',function(){setTimeout(function(){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1341264237748951');fbq('init','1311196023271539');fbq('track','PageView')},1500)});
+/** Same Analytics and Meta Pixel ids as the rest of the site; they only run on the live domain, and load once the page itself is up (clicks made before that wait in the queue). */
+const TRACKING = `if(/(^|\\.)afikhanahal\\.co\\.il$/.test(location.hostname)){window.addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id=G-X1S3XX7TRV';document.head.appendChild(s)},1200)});window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-X1S3XX7TRV');
+window.addEventListener('load',function(){setTimeout(function(){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1341264237748951');fbq('init','1311196023271539');fbq('track','PageView')},2500)});
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(a){gtag('event','phone_click',{page_type:'project',page_slug:'605'});if(window.fbq)fbq('track','Contact',{method:'phone'})}})}`;
 
 /** What the page is about, for search engines. Facts from the page only. */
@@ -43,8 +44,11 @@ function graph(lang: Lang) {
 export default function Document({ lang, children }: { lang: Lang; children: React.ReactNode }) {
   return (
     <html lang={lang} dir={lang === "he" ? "rtl" : "ltr"} data-theme="dark" suppressHydrationWarning className={font.variable}>
+      <head>
+        <link rel="preload" as="image" type="image/avif" media="(max-width: 767px)" href={asset("/media/dusk-west-p.avif") + "?v=" + V} fetchPriority="high" />
+        <link rel="preload" as="image" type="image/avif" media="(min-width: 768px)" href={asset("/media/dusk-west-w.avif") + "?v=" + V} fetchPriority="high" />
+      </head>
       <body>
-        <noscript><style>{".loader{display:none!important}"}</style></noscript>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph(lang)) }} />
         <script dangerouslySetInnerHTML={{ __html: TRACKING }} />
         {children}

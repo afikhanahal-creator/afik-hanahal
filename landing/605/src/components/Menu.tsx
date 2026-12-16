@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import Image from "next/image";
+import Pic from "./Pic";
 import gsap from "gsap";
 import { asset } from "@/lib/asset";
 import { OFFICE, bookLink } from "@/lib/data";
@@ -79,8 +80,8 @@ export default function Menu({ dlg, links, cur, open, onClose }: Props) {
     <dialog ref={dlg} data-lenis-prevent onClose={() => { setHot(null); onClose(); }} aria-label={t("תפריט", "Menu")} className="menu curtain m-0 h-dvh max-h-none w-full max-w-none overflow-hidden text-white">
       <div aria-hidden className="menu-view">
         {open && <>
-          <Image src="/media/blue-hood.webp" alt="" fill loading="eager" sizes="(min-width:768px) 100vw, 230vw" className="object-cover" />
-          {["a", "b"].map((k) => <Image key={k} src={`/media/blue-lights-${k}.webp`} alt="" fill loading="eager" sizes="(min-width:768px) 100vw, 230vw" className={`object-cover twinkle twinkle-${k}`} />)}
+          <Pic wide src="/media/blue-hood.webp" alt="" fill loading="eager" sizes="(min-width:768px) 100vw, 230vw" className="object-cover" />
+          {["a", "b"].map((k) => <Pic wide key={k} src={`/media/blue-lights-${k}.webp`} alt="" fill loading="eager" sizes="(min-width:768px) 100vw, 230vw" className={`object-cover twinkle twinkle-${k}`} />)}
         </>}
       </div>
       <div aria-hidden className="menu-art">
