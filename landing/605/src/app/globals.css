@@ -212,11 +212,11 @@
   .map img { transition: filter .4s; }
   .plot { position: absolute; inset: 0; width: 100%; height: 100%; }
   .plot-dim { fill: #0d1433; opacity: 0; transition: opacity .35s; }
-  .plot-area { fill: #ff1f1f; fill-opacity: 0; stroke: #ff1f1f; stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .7s ease-out, fill-opacity .4s .15s; }
+  .plot-area { fill: #ff1f1f; fill-opacity: 0; stroke: #ff1f1f; stroke-width: 3; stroke-linejoin: round; stroke-opacity: 0; transition: stroke-opacity .4s, fill-opacity .4s .15s; }
   .map .pin { transition: translate .4s; }
   .map .pin b { font-size: clamp(.8rem, 1vw, 1rem); }
   :is(.map:focus-visible, .map[data-lit="true"]) .plot-dim { opacity: .38; }
-  :is(.map:focus-visible, .map[data-lit="true"]) .plot-area { fill-opacity: .42; stroke-dashoffset: 0; }
+  :is(.map:focus-visible, .map[data-lit="true"]) .plot-area { fill-opacity: .42; stroke-opacity: 1; }
   /* the tag steps up so the red plot is seen whole */
   :is(.map:focus-visible, .map[data-lit="true"]) .pin[data-over] { --by: clamp(1.9rem, 2.6vw, 2.4rem); translate: -50% calc(-50% - var(--by)); }
   :is(.map:focus-visible, .map[data-lit="true"]) .pin[data-over="down"] { translate: -50% calc(-50% + var(--by)); }
@@ -227,7 +227,21 @@
   .map-big .map { cursor: zoom-out; }
   .map-big { margin: auto; max-width: 96vw; background: none; overflow: visible; }
   .map-big::backdrop { background: #0d1433ee; }
+  .map-big:focus-visible { outline: none; }
+  .map-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: .75rem; color: #fff; }
+  .map-hint { display: none; }
   .map-pane { max-width: 92vw; max-height: 80svh; overflow: auto; overscroll-behavior: contain; border-radius: .5rem; }
+  .map-pane .map { width: max(min(92vw, 78svh * var(--ar)), 46rem); }
+  .map-big .plot-dim { opacity: .2 !important; }
+  /* phone: a screen of its own. The map runs from edge to edge and is dragged sideways */
+  @media (max-width: 767px) {
+    .map-big[open] { display: flex; flex-direction: column; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; background: #0d1433; overflow: hidden; }
+    .map-big::backdrop { background: #0d1433; }
+    .map-bar { padding: max(1rem, env(safe-area-inset-top)) 1rem 1rem; font-size: 1.0625rem; line-height: 1.35; }
+    .map-pane { flex: none; max-width: none; max-height: none; margin-block: auto; border-radius: 0; overflow-y: hidden; scrollbar-width: none; }
+    .map-pane .map { width: max(100vw, min(46rem, 66svh * var(--ar))); border-radius: 0; }
+    .map-hint { display: block; padding: 1rem 1rem max(1.5rem, env(safe-area-inset-bottom)); text-align: center; font-size: .9375rem; color: #dbe7efcc; }
+  }
 
   .a11y-fab { position: fixed; bottom: 1rem; left: 1rem; z-index: 30; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 99px; background: #fff; color: #17214d; box-shadow: 0 4px 18px #0005; transition: background .2s, color .2s; }
   .a11y-fab:hover { background: #17214d; color: #fff; }

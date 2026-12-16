@@ -41,16 +41,17 @@ export default function MapFigure(p: MapProps) {
       <dialog ref={dlg} aria-label={t(p.caption)} onClose={() => setBig(false)} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }} className="map-big">
         {big && (
           <>
-            <div className="flex items-center justify-between gap-4 pb-3 text-white">
+            <div className="map-bar">
               <p>{t(p.caption)}</p>
-              <button type="button" onClick={() => dlg.current!.close()} className="flex shrink-0 items-center gap-2 rounded-full border border-white bg-[#0d1433] px-5 py-3 leading-none">{t("סגירה", "Close")}<svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="m5 5 14 14M19 5 5 19" /></svg></button>
+              <button type="button" onClick={() => dlg.current!.close()} className="flex shrink-0 items-center gap-2 rounded-full border border-white bg-[#0d1433] px-4 py-2.5 leading-none md:px-5 md:py-3">{t("סגירה", "Close")}<svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="m5 5 14 14M19 5 5 19" /></svg></button>
             </div>
             <div ref={pane} onClick={() => dlg.current!.close()} data-lenis-prevent className="map-pane" dir="ltr">
-              <div className="map relative" data-lit="true" style={{ width: `max(min(92vw, ${(78 * p.w) / p.h}svh), 46rem)` }}>
+              <div className="map relative" data-lit="true" style={{ "--ar": p.w / p.h } as React.CSSProperties}>
                 <Image src={p.src} width={p.w} height={p.h} alt={t(p.alt)} sizes="100vw" className="block w-full" />
                 {mark}{pin}
               </div>
             </div>
+            <p className="map-hint" onClick={() => dlg.current!.close()}>{t("אפשר לגרור את המפה לצדדים", "Drag the map sideways")}</p>
           </>
         )}
       </dialog>
