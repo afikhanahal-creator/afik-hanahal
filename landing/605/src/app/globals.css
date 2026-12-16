@@ -210,6 +210,8 @@
   .blue-scene { position: absolute; --w: max(100vw, 151svh); width: var(--w); aspect-ratio: 2560 / 1848; top: calc(47svh - var(--w) * .3148); left: max(100vw - var(--w), 50vw - var(--w) * .57); transform-origin: 57% 47%; }
   /* phone: the whole view at a smaller size, melting into the night above and below */
   @media (max-width: 767px) { .blue-scene { --w: 96svh; mask-image: linear-gradient(#0000, #000 26%, #000 78%, #0000); } }
+  /* a short phone: the view sits a little lower, so its label stays clear of the title */
+  @media (max-width: 767px) and (max-height: 760px) { .blue-scene { top: calc(55svh - var(--w) * .3148); } }
   .twinkle-a { animation: twinkle 3.4s ease-in-out infinite alternate; }
   .twinkle-b { animation: twinkle 4.6s -1.7s ease-in-out infinite alternate; }
   .star-dot { animation: twinkle 2.6s ease-in-out infinite alternate; }

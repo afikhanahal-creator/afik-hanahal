@@ -70,10 +70,10 @@ export default function Location() {
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-1 gap-12 px-6 pb-12 pt-14 md:grid-cols-[1fr_1.2fr] md:items-center md:px-16 md:py-32">
+      <div className="relative grid grid-cols-1 gap-12 px-6 pb-8 max-md:-mt-[9svh] md:grid-cols-[1fr_1.2fr] md:items-center md:px-16 md:py-32">
         <div>
           <p data-fill className="max-w-[26ch] text-[clamp(1.75rem,3.2vw,3.25rem)] leading-[1.25]">{t("המגרש נמצא בקצה הצפון־מערבי של השכונה, ליד הפארק המתוכנן. בשכונה מתוכננים גם בתי ספר, גני ילדים ומסוף תחבורה.", "The plot sits at the north-western edge of the neighborhood, next to the planned park. Schools, kindergartens and a transport terminal are planned too.")}</p>
-          <div className="mt-10"><CircleLink href="#map">{t("מפה", "Map")}</CircleLink></div>
+          <div className="mt-7 md:mt-10"><CircleLink href="#map">{t("מפה", "Map")}</CircleLink></div>
         </div>
         <div className="dn relative aspect-[1920/1180] max-md:hidden">
           <Pic wide src="/media/night.webp" alt={t("הדמיית הפרויקט בשעות הלילה, מבט ממערב", "Rendering of the project at night, seen from the west")} fill sizes="(min-width:768px) 55vw, 125vw" className="night object-contain" />
