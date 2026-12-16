@@ -21,37 +21,37 @@ export default function Contact() {
     try { await submitLead({ name: d.name, phone: d.phone, email: d.email, unit: d.unit }, lang); setState("sent"); } catch { setState("error"); }
   }
   return (
-    <section id="contact" data-theme-zone="dark" className="relative isolate scroll-mt-12 px-6 pb-12 pt-10 md:px-16 md:pb-16 md:pt-12">
+    <section id="contact" data-theme-zone="dark" className="relative isolate scroll-mt-12 px-6 pb-10 pt-8 md:px-16 md:pb-16 md:pt-12">
       <div aria-hidden className="evening max-lg:hidden"><Pic wide src="/media/blue-hood.webp" alt="" fill sizes="100vw" className="object-cover object-[50%_30%]" /></div>
-      <div className="grid gap-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_34rem] lg:gap-[clamp(3rem,7vw,9rem)]">
+      <div className="grid gap-10 md:gap-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_34rem] lg:gap-[clamp(3rem,7vw,9rem)]">
         <div className="flex flex-col justify-between">
           <div>
-          <h2 className="relative text-[clamp(3rem,8vw,8.5rem)] leading-none"><span className="underline decoration-accent decoration-2 underline-offset-[.16em]">{t("דברו איתנו", "Talk to us")}</span></h2>
-          <p data-fill className="relative mt-6 max-w-[28ch] text-xl md:mt-8 md:text-[clamp(1.5rem,1.9vw,2.1rem)] md:leading-snug">{t("מעוניינים לשמוע פרטים נוספים על המגרש בחבצלת השרון? השאירו פרטים ונחזור אליכם.", "Would you like to hear more about the plot in Havatzelet HaSharon? Leave your details and we will get back to you.")}</p>
+          <h2 className="relative text-[clamp(2.375rem,8vw,8.5rem)] leading-none"><span className="underline decoration-accent decoration-2 underline-offset-[.16em]">{t("דברו איתנו", "Talk to us")}</span></h2>
+          <p data-fill className="relative mt-5 max-w-[32ch] text-[1.0625rem] leading-relaxed md:mt-8 md:max-w-[28ch] md:text-[clamp(1.5rem,1.9vw,2.1rem)] md:leading-snug">{t("מעוניינים לשמוע פרטים נוספים על המגרש בחבצלת השרון? השאירו פרטים ונחזור אליכם.", "Would you like to hear more about the plot in Havatzelet HaSharon? Leave your details and we will get back to you.")}</p>
           </div>
-          <ul className="mt-8 border-t border-fg/30 text-lg xl:mt-14 xl:grid xl:grid-cols-[1.45fr_1fr] xl:gap-x-12 xl:border-t-0">
+          <ul className="mt-6 border-t border-fg/30 text-[.9375rem] md:mt-8 md:text-lg xl:mt-14 xl:grid xl:grid-cols-[1.45fr_1fr] xl:gap-x-12 xl:border-t-0">
             {[
-              { href: bookLink(lang), k: t("קביעת שיחה עם ישראל בן יהודה", "Book a call with Israel Ben-Yehuda"), v: t("בחירת יום ושעה ביומן", "Pick a day and time") },
+              { href: bookLink(lang), k: t("קביעת שיחה עם ישראל בן יהודה", "Book a call with Israel Ben-Yehuda"), v: t("בחירת מועד", "Pick a time") },
               { href: `tel:${OFFICE.tel}`, k: t("שיחת טלפון", "Phone call"), v: OFFICE.tel },
               { href: waLink(lang), k: t("וואטסאפ", "WhatsApp"), v: t("הודעה ישר למשרד", "Message the office"), out: true },
               { href: `mailto:${OFFICE.email}?subject=${encodeURIComponent(t("מגרש 605, חבצלת השרון", "Plot 605, Havatzelet HaSharon"))}`, k: t("שליחת מייל", "Send an email"), v: OFFICE.email },
             ].map((x) => (
-              <li key={x.k} className="border-b border-fg/30"><a href={x.href} {...(x.out ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="way line-fx flex flex-wrap items-baseline justify-between gap-x-6 py-4 xl:flex-col xl:items-start xl:gap-1 xl:py-5"><span className="text-xl 2xl:text-2xl">{x.k}</span><bdi className="opacity-80">{x.v}</bdi></a></li>
+              <li key={x.k} className="border-b border-fg/30"><a href={x.href} {...(x.out ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="way line-fx flex flex-wrap items-baseline justify-between gap-x-6 py-3.5 md:py-4 xl:flex-col xl:items-start xl:gap-1 xl:py-5"><span className="text-[1.0625rem] md:text-xl 2xl:text-2xl">{x.k}</span><bdi className="opacity-80">{x.v}</bdi></a></li>
             ))}
           </ul>
         </div>
         <form onSubmit={send} className="lead-card">
-          <h3 className="pb-2 text-2xl lg:text-3xl">{t("השארת פרטים", "Leave your details")}</h3>
+          <h3 className="pb-1 text-xl md:pb-2 md:text-2xl lg:text-3xl">{t("השארת פרטים", "Leave your details")}</h3>
           <Field name="name" label={t("שם מלא", "Full name")} autoComplete="name" />
           <Field name="phone" label={t("טלפון", "Phone")} type="tel" autoComplete="tel" pattern="[0-9+\-\s\(\)]{9,}" title={t("מספר טלפון, לפחות 9 ספרות", "Phone number, at least 9 digits")} ltr />
           <Field name="email" label={t("אימייל (לא חובה)", "Email (optional)")} type="email" autoComplete="email" ltr required={false} />
-          <label className="line-fx block border-b border-fg/50 py-3">
-            <span className="text-base opacity-80">{t("דירה שמעניינת אותי (לא חובה)", "Apartment I am interested in (optional)")}</span>
+          <label className="line-fx block border-b border-fg/50 pb-2 pt-3 md:pb-3">
+            <span className="text-[.9375rem] opacity-80 md:text-base">{t("דירה שמעניינת אותי (לא חובה)", "Apartment I am interested in (optional)")}</span>
             <input name="unit" value={unit} onChange={(e) => setUnit(e.target.value)} className="field" />
           </label>
-          <button disabled={state === "busy"} data-magnetic className="btn mt-8 lg:w-full lg:py-5 lg:text-xl">{state === "busy" ? t("שולח…", "Sending…") : t("שליחת פרטים", "Send details")}</button>
-          <div role="status" className="mt-5 min-h-14 text-lg lg:min-h-0">
-            {state === "idle" && <span className="text-base opacity-80">{t("הפרטים נשמרים אצלנו בלבד ומשמשים לחזרה אליכם.", "Your details stay with us and are used only to get back to you.")}</span>}
+          <button disabled={state === "busy"} data-magnetic className="btn mt-6 max-md:text-base md:mt-8 lg:w-full lg:py-5 lg:text-xl">{state === "busy" ? t("שולח…", "Sending…") : t("שליחת פרטים", "Send details")}</button>
+          <div role="status" className="mt-4 min-h-12 md:mt-5 md:min-h-14 text-lg lg:min-h-0">
+            {state === "idle" && <span className="text-[.9375rem] opacity-80 md:text-base">{t("הפרטים נשמרים אצלנו בלבד ומשמשים לחזרה אליכם.", "Your details stay with us and are used only to get back to you.")}</span>}
             {state === "sent" && t("קיבלנו את הפרטים ונחזור אליכם.", "We received your details and will get back to you.")}
             {state === "error" && <>
               {t("השליחה נכשלה. אפשר להתקשר אלינו:", "The form could not be sent. You can call us:")} <a className="link" dir="ltr" href={`tel:${OFFICE.tel}`}>{OFFICE.tel}</a>
@@ -64,8 +64,8 @@ export default function Contact() {
 }
 function Field({ label, ltr, required = true, ...p }: { label: string; ltr?: boolean } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <label className="line-fx block border-b border-fg/50 py-3">
-      <span className="text-base opacity-80">{label}</span>
+    <label className="line-fx block border-b border-fg/50 pb-2 pt-3 md:pb-3">
+      <span className="text-[.9375rem] opacity-80 md:text-base">{label}</span>
       <input {...p} required={required} dir={ltr ? "ltr" : undefined} className={"field " + (ltr ? "text-end" : "")} />
     </label>
   );
