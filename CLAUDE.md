@@ -2278,7 +2278,11 @@ property may go to (`mkg:<pid>` = { groups, auto, posted }; the account's groups
 Job kind `groups` (agent version 6+): up to `PASS` = 5 groups a pass, one pass a day for the whole account, never inside the hour after an ad went up, and a property rests 30 days in a group; `auto` queues a pass
 after every verified repost or publish, which waits until the new ad is read as active. `suggest()` ranks by place, deal and kind of property; names that say "no brokers" can't be chosen, and a group whose rules the agent
 read as forbidding is `blocked` for every property. What wasn't verified rests too, so nothing is posted twice on a guess. It is outside the ads' daily cap (`uncapped()`). Don't raise PASS or spread a pass to hide it:
-few and relevant is the point. Still one open ad a property. Every job carries its `account`; the agent checks Chrome is signed in to it. One computer is paired
+few and relevant is the point. **The autopilot (stage 10)**, `lib/market-pilot.js` (tested) + `src/MarketPilot.jsx`, the office: "like an autopilot that bumps the ads again and again, and every action clear". One row `mkt_pilot`
+= { on, every 7 | 10 | 14, relist, pids, at, by }, set by managers through `market-refresh-settings { pilot }`. `pilotPlan()` gives every running ad of the chosen properties a turn, longest wait first, `PER_DAY` = 2, never two ads of one
+property on a day, and says why an ad has none; the same function draws the preview before it is switched on. `fly()` (from `tick()`, 08:00-19:00) makes ordinary `manual` jobs marked `pilot`, after people's own requests and under the same cap, gap, sync
+check and stop. Facebook's Renew comes first; `repost` only with `relist` (its own confirmation), for an ad of 14+ days that is weak or wasn't offered a renewal, or with another price, and never for one that is `good`. A failure twice in a row, pending, in review or
+deleted on request = no turn. Don't shorten the rhythm: high frequency is what Meta calls spam. It took the place of "חידוש קבוע" on the screen (`MarketRefresh.jsx` is gone; its plans still work on the server, and none was in use). Still one open ad a property. Every job carries its `account`; the agent checks Chrome is signed in to it. One computer is paired
 at a time and the daily cap is shared, so a second Facebook account needs a Chrome of its own, which isn't built yet.
 
 ### Ads & refresh — Afik Hanahal Marketplace AI, phase 1 (admin "מודעות ופרסום", `/admin-panel/ads`) — 2026-12-15
