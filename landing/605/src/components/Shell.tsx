@@ -41,7 +41,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       });
       // words fill in as they are read
       gsap.utils.toArray<HTMLElement>("[data-fill]").forEach((el) => {
-        SplitText.create(el, { type: "words", aria: "none", onSplit: (s) => gsap.from(s.words, { opacity: 0.15, ease: "none", stagger: 0.12, duration: 0.3, scrollTrigger: { trigger: el, start: "top 85%", end: "bottom 45%", scrub: true } }) });
+        SplitText.create(el, { type: "words", aria: "none", onSplit: (s) => gsap.from(s.words, { opacity: 0.55, ease: "none", stagger: 0.12, duration: 0.3, scrollTrigger: { trigger: el, start: "top 85%", end: "bottom 45%", scrub: true } }) });
       });
       gsap.utils.toArray<HTMLElement>("[data-slash]").forEach((el) => gsap.from(el, { xPercent: 150, rotate: 60, opacity: 0, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 90%", once: true } }));
       gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => gsap.fromTo(el, { yPercent: -6 }, { yPercent: 6, ease: "none", scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: true } }));

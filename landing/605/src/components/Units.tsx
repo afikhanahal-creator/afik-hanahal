@@ -4,16 +4,11 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { DIR_NAME, UNITS, nis, unitInfo } from "@/lib/data";
 import { useLang, useT } from "@/lib/i18n";
+import { capable } from "@/lib/capable";
 import { Label } from "./ui";
 
 const load = () => import("./UnitScene");
 const Scene = dynamic(load, { ssr: false });
-
-function capable() {
-  const n = navigator as Navigator & { deviceMemory?: number };
-  if ((n.deviceMemory ?? 8) <= 2 || n.hardwareConcurrency <= 2) return false;
-  try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; }
-}
 
 export default function Units() {
   const t = useT(), lang = useLang();

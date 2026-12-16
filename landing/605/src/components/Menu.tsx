@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type RefObject } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { asset } from "@/lib/asset";
 import { OFFICE, bookLink } from "@/lib/data";
@@ -74,12 +75,16 @@ export default function Menu({ dlg, links, cur, open, onClose }: Props) {
     };
   }, [open, dlg, links, turn]);
 
-  const name = t(links[hot ? +hot.split("-")[1] : cur][1]);
   return (
     <dialog ref={dlg} data-lenis-prevent onClose={() => { setHot(null); onClose(); }} aria-label={t("תפריט", "Menu")} className="menu curtain m-0 h-dvh max-h-none w-full max-w-none overflow-hidden text-white">
+      <div aria-hidden className="menu-view">
+        {open && <>
+          <Image src="/media/blue-hood.webp" alt="" fill loading="eager" sizes="(min-width:768px) 100vw, 230vw" className="object-cover" />
+          {["a", "b"].map((k) => <Image key={k} src={`/media/blue-lights-${k}.webp`} alt="" fill loading="eager" sizes="(min-width:768px) 100vw, 230vw" className={`object-cover twinkle twinkle-${k}`} />)}
+        </>}
+      </div>
       <div aria-hidden className="menu-art">
         <BuildingSequence turn={turn} className="w-full" />
-        <div className="menu-band"><div className="menu-band-in">{Array.from({ length: 24 }, (_, i) => <span key={i}>/ {name}</span>)}</div></div>
       </div>
       <nav className="loop absolute inset-0 overflow-hidden" onScroll={(e) => { e.currentTarget.scrollTop = 0; }}>
         <div ref={list} className="loop-list">

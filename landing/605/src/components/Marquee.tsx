@@ -39,7 +39,7 @@ export default function Marquee() {
   }, []);
   const toggle = () => { stop.current = !paused; setPaused(!paused); };
   return (
-    <section ref={root} data-theme-zone="light" aria-label={t("השותפים בפרויקט", "The project partners")} className="relative overflow-hidden py-14 md:py-20" dir="ltr">
+    <section ref={root} data-theme-zone="light" aria-label={t("השותפים בפרויקט", "The project partners")} className="relative overflow-hidden py-12 md:py-16" dir="ltr">
       <p className="sr-only" dir={dir}>{PARTNERS.map((p) => t(p.org)).join(", ")}, {t(OFFICE.name)}. {line}</p>
       <div aria-hidden className="band-track flex w-max">
         {Array.from({ length: SETS }, (_, i) => (
@@ -50,7 +50,7 @@ export default function Marquee() {
                 <Star />
               </div>
             ))}
-            <span className="capsule gap-3 bg-white text-[#0b0b0f]" dir={dir}><Mark /><span className="whitespace-nowrap text-[clamp(1.2rem,1.7vw,1.6rem)] leading-none">{t(OFFICE.name)}</span></span>
+            <span className="capsule gap-2 bg-white text-[#0b0b0f]" dir={dir}><Mark /><span className="whitespace-nowrap text-[clamp(.95rem,1.1vw,1.2rem)] leading-none">{t(OFFICE.name)}</span></span>
             <Star />
           </div>
         ))}

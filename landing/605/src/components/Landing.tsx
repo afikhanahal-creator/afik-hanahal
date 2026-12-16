@@ -25,7 +25,7 @@ function Sections() {
       <main>
         <Stage />
         <Marquee />
-        <section data-theme-zone="light" className="grid gap-12 px-6 py-24 md:grid-cols-[1fr_auto] md:items-end md:px-16 md:py-36">
+        <section data-theme-zone="light" className="grid grid-cols-1 gap-12 px-6 py-24 md:grid-cols-[1fr_auto] md:items-end md:px-16 md:py-36">
           <p data-fill className="max-w-[24ch] text-[clamp(2rem,4.8vw,4.75rem)] leading-[1.2]">{t("שכונת מגורים חדשה מתוכננת מצפון לנתניה ומדרום לחבצלת השרון. במגרש 605 יש דירות 3, 4 ו־5 חדרים, דירות גן ופנטהאוזים.", "A new neighborhood is planned north of Netanya and south of Havatzelet HaSharon. Plot 605 has 3, 4 and 5 room apartments, garden apartments and penthouses.")}</p>
           <CircleLink href="#types">{t("דירות ועלויות", "Apartments and costs")}</CircleLink>
         </section>

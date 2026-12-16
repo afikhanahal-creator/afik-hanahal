@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { PLANS, TYPES, nis } from "@/lib/data";
 import { useLang, useT, type Txt } from "@/lib/i18n";
+import Solo from "./Solo";
 import { Label } from "./ui";
 
 const STAGES: Txt[] = [["תשלום ראשון", "First payment"], ["השלמה ל־50%", "Up to 50%"], ["השלמה ל־100%", "Up to 100%"]];
@@ -13,9 +14,12 @@ export default function Types() {
   const p = PLANS[plan];
   return (
     <section id="types" data-theme-zone="light" className="px-6 py-24 md:px-16 md:py-36">
+      <div className="relative md:min-h-[min(52vw,46rem)]">
       <Label>{t("דירות ועלויות", "Apartments and costs")}</Label>
       <h2 data-reveal className="mt-4 max-w-[16ch] text-[clamp(2.5rem,6vw,6rem)] leading-[1.08]">{t("מ־3 חדרים ועד פנטהאוז", "From 3 rooms to a penthouse")}</h2>
-      <div className="mt-14 border-t border-fg/30">
+      <Solo className="max-md:mx-auto max-md:mt-6 max-md:w-[min(82vw,24rem)] md:absolute md:bottom-0 md:end-0 md:w-[min(46vw,41rem)]" />
+      </div>
+      <div className="relative mt-6 border-t border-fg/30">
         {TYPES.map((x) => (
           <details key={x.id} name="types" className="type border-b border-fg/30">
             <summary className="grid cursor-pointer grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 py-5 md:grid-cols-[1.4fr_1.4fr_1fr_auto]">

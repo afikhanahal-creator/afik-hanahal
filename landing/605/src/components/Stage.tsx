@@ -37,7 +37,10 @@ export default function Stage() {
         defaults: { ease: "none" },
         scrollTrigger: { trigger: root.current, start: "top top", end: "bottom bottom", scrub: true, onUpdate: (s) => { p = s.progress; draw(); } },
       })
-        .to(".hero-num", { yPercent: -35, duration: 0.24 }, 0)
+        // the title loosens as the page moves: every figure rises at its own pace and the star turns
+        .to(".hero-num", { yPercent: -18, duration: 0.28 }, 0)
+        .to(".hero-word", { yPercent: -60, duration: 0.28 }, 0)
+        .to(".drift", { yPercent: (i: number) => [-14, -30, -20, -46][i], xPercent: (i: number) => [-7, -1, 5, 16][i], rotate: (i: number) => [-3, 0, 3, 70][i], duration: 0.28 }, 0)
         .to(".hero-scene", { scale: 1.22, duration: 0.28 }, 0)
         .to(".hero-copy", { autoAlpha: 0, duration: 0.08 }, 0.05)
         .to([".hero-sky", ".hero-scene", ".hero-num"], { autoAlpha: 0, duration: 0.13 }, 0.15)
@@ -56,16 +59,16 @@ export default function Stage() {
       <div id="project" className="absolute top-[62%] motion-reduce:top-1/2" />
       <div className="sticky top-0 h-svh overflow-hidden motion-reduce:static motion-reduce:h-auto motion-reduce:pb-16">
         <div className="hero-sky absolute inset-x-0 top-0 h-svh" />
-        <div className="hero-scene back"><Image src="/media/dusk-west.webp" alt={t("הדמיה של בנייני מגרש 605 בשעת שקיעה", "Rendering of the Plot 605 buildings at sunset")} fill priority sizes="(min-width:768px) 100vw, 235vw" className="hero-pic" /></div>
-        <h1 className="hero-num absolute inset-x-0 top-[12svh] text-center text-white motion-reduce:relative motion-reduce:top-0 motion-reduce:h-svh motion-reduce:pt-[12svh]">
-          <span className="block text-[clamp(1.5rem,3.4vw,3rem)] leading-tight">{t("מגרש", "Plot")}</span>
-          <span className="block text-[min(44vw,46svh)] leading-[.82] tracking-[-.04em]"><span className="sr-only">605</span><span aria-hidden className="inline-flex" dir="ltr">{["6", "0", "5", "*"].map((d) => <span key={d} className={"digit inline-block" + (d === "*" ? " text-[#ffc98a]" : "")}>{d}</span>)}</span></span>
+        <div className="hero-scene back"><Image src="/media/dusk-west.webp" alt={t("הדמיה של בנייני מגרש 605 בשעת שקיעה", "Rendering of the Plot 605 buildings at sunset")} fill priority fetchPriority="high" sizes="(min-width:768px) 100vw, 105vw" className="hero-pic" /></div>
+        <h1 className="hero-num absolute inset-x-0 top-[max(5.25rem,9svh)] text-center text-white motion-reduce:relative motion-reduce:top-0 motion-reduce:h-svh motion-reduce:pt-[12svh]">
+          <span className="hero-word block text-[clamp(2.25rem,min(4.6vw,7svh),4.25rem)] leading-none">{t("מגרש", "Plot")}</span>
+          <span className="block text-[min(50vw,56svh)] leading-[.86] md:-mt-[.07em] md:text-[min(48vw,54svh)] tracking-[-.04em]"><span className="sr-only">605</span><span aria-hidden className="inline-flex" dir="ltr">{["6", "0", "5", "*"].map((d) => <span key={d} className={"drift inline-block" + (d === "*" ? " text-[#ffc98a] max-md:text-[.5em]" : "")}><span className="digit inline-block">{d}</span></span>)}</span></span>
         </h1>
-        <div aria-hidden className="hero-scene front pointer-events-none" style={{ maskImage: `url(${asset("/media/dusk-west-mask.webp")})` }}><Image src="/media/dusk-west.webp" alt="" fill priority sizes="(min-width:768px) 100vw, 235vw" className="hero-pic" /></div>
+        <div aria-hidden className="hero-scene front pointer-events-none" style={{ maskImage: `url(${asset("/media/dusk-west-mask.webp")})` }}><Image src="/media/dusk-west.webp" alt="" fill priority fetchPriority="high" sizes="(min-width:768px) 100vw, 105vw" className="hero-pic" /></div>
         <div className="hero-copy pointer-events-none absolute inset-x-0 top-0 h-svh bg-gradient-to-t from-[#0d1433] via-[#0d143366] via-35% to-transparent to-60%" />
         <BuildingSequence turn={turn} label={t("הדמיית תלת־ממד של חמשת הבניינים במגרש 605", "3D rendering of the five buildings on Plot 605")} className="stage-building absolute left-1/2 max-w-none -translate-x-1/2 motion-reduce:relative motion-reduce:bottom-0" />
         <div className="hero-copy absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-5 p-6 pb-24 text-white md:px-16 md:pb-28 motion-reduce:bottom-auto motion-reduce:top-0 motion-reduce:h-svh motion-reduce:content-end">
-          <p className="max-w-[17ch] text-2xl leading-snug md:text-3xl">{t("132 דירות בחבצלת השרון, קרוב לים", "132 homes in Havatzelet HaSharon, close to the sea")}</p>
+          <p className="hero-line max-w-[17ch] text-2xl leading-snug md:text-3xl">{t("132 דירות בחבצלת השרון, קרוב לים", "132 homes in Havatzelet HaSharon, close to the sea")}</p>
           <div className="flex flex-wrap gap-2.5">
             <a href="#contact" data-magnetic className="btn border-white! bg-white! text-navy!">{t("השארת פרטים", "Leave your details")}</a>
             <a href={bookLink(lang)} data-magnetic className="btn btn-line">{t("קביעת שיחה עם ישראל בן יהודה", "Book a call with Israel Ben-Yehuda")}</a>

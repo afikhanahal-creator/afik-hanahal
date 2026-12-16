@@ -27,11 +27,25 @@ const TRACKING = `if(/(^|\\.)afikhanahal\\.co\\.il$/.test(location.hostname)){va
 window.addEventListener('load',function(){setTimeout(function(){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1341264237748951');fbq('init','1311196023271539');fbq('track','PageView')},1500)});
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(a){gtag('event','phone_click',{page_type:'project',page_slug:'605'});if(window.fbq)fbq('track','Contact',{method:'phone'})}})}`;
 
+/** What the page is about, for search engines. Facts from the page only. */
+function graph(lang: Lang) {
+  const he = lang === "he", m = metadataFor(lang), name = he ? "מגרש 605, חבצלת השרון" : "Plot 605, Havatzelet HaSharon", org = { "@id": SITE + "/#org" };
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebPage", "@id": url(lang) + "#page", url: url(lang), name: m.title, description: m.description, inLanguage: lang, publisher: org, about: { "@id": url("he") + "#project" }, primaryImageOfPage: { "@type": "ImageObject", url: SITE + asset("/media/og.jpg"), width: 1200, height: 630 } },
+      { "@type": "ApartmentComplex", "@id": url("he") + "#project", name, url: url(lang), image: [SITE + asset("/media/og.jpg"), SITE + asset("/media/facade-west.webp")], numberOfAccommodationUnits: 132, address: { "@type": "PostalAddress", addressLocality: he ? "חבצלת השרון" : "Havatzelet HaSharon", addressCountry: "IL" } },
+      { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: he ? "אפיק הנחל" : "Afik Hanahal", item: SITE + (he ? "/" : "/en/") }, { "@type": "ListItem", position: 2, name, item: url(lang) }] },
+    ],
+  };
+}
+
 export default function Document({ lang, children }: { lang: Lang; children: React.ReactNode }) {
   return (
     <html lang={lang} dir={lang === "he" ? "rtl" : "ltr"} data-theme="dark" suppressHydrationWarning className={font.variable}>
       <body>
         <noscript><style>{".loader{display:none!important}"}</style></noscript>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph(lang)) }} />
         <script dangerouslySetInnerHTML={{ __html: TRACKING }} />
         {children}
       </body>

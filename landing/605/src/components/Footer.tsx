@@ -3,7 +3,7 @@ import Image from "next/image";
 import { OFFICE, PARTNERS, bookLink } from "@/lib/data";
 import { useLang, useT } from "@/lib/i18n";
 
-const Tel = ({ n }: { n: string }) => <a dir="ltr" className="link tabular-nums" href={`tel:${n}`}>{n}</a>;
+const Tel = ({ n }: { n: string }) => <a dir="ltr" className="link inline-block py-1 tabular-nums" href={`tel:${n}`}>{n}</a>;
 
 export default function Footer() {
   const t = useT(), lang = useLang(), home = lang === "he" ? "/" : "/en/";
@@ -20,10 +20,10 @@ export default function Footer() {
           <a href={home} className="inline-flex h-20 items-center text-3xl leading-none">{t(OFFICE.name)}</a>
           <p className="mt-4"><Tel n={OFFICE.tel} /></p>
           <ul className="mt-2 grid gap-1">
-            <li><a className="link" dir="ltr" href={`mailto:${OFFICE.email}`}>{OFFICE.email}</a></li>
-            <li><a className="link" href={bookLink(lang)}>{t("קביעת שיחה עם ישראל בן יהודה", "Book a call with Israel Ben-Yehuda")}</a></li>
-            <li><a className="link" href={home}>{t("לאתר אפיק הנחל", "Afik Hanahal website")}</a></li>
-            <li><a className="link" href="/accessibility">{t("הצהרת נגישות", "Accessibility statement")}</a></li>
+            <li><a className="link inline-block py-1" dir="ltr" href={`mailto:${OFFICE.email}`}>{OFFICE.email}</a></li>
+            <li><a className="link inline-block py-1" href={bookLink(lang)}>{t("קביעת שיחה עם ישראל בן יהודה", "Book a call with Israel Ben-Yehuda")}</a></li>
+            <li><a className="link inline-block py-1" href={home}>{t("לאתר אפיק הנחל", "Afik Hanahal website")}</a></li>
+            <li><a className="link inline-block py-1" href="/accessibility">{t("הצהרת נגישות", "Accessibility statement")}</a></li>
           </ul>
         </div>
       </div>

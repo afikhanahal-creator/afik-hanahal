@@ -48,7 +48,7 @@ const C = {
   bike: "#4f86bd", line: "#f4f5f7",
 };
 
-export function createSite(opts: { detail?: "high" | "low" } = {}) {
+export function createSite(opts: { detail?: "high" | "low"; solo?: boolean } = {}) {
   const high = opts.detail !== "low";
   const rand = rng(605);
   const group = new THREE.Group();
@@ -107,7 +107,8 @@ export function createSite(opts: { detail?: "high" | "low" } = {}) {
     { r: [-2.8, 0.8, -11, -8.5], open: ["v-"], max: 6 },
   ];
 
-  for (const b of BUILDINGS) {
+  // solo: one building alone, in the middle of a round base
+  for (const b of opts.solo ? [{ ...BUILDINGS[2], x: 0, z: 0 }] : BUILDINGS) {
     const X = (u: number) => b.x + b.ox * u, Z = (v: number) => b.z + b.oz * v;
     const bx = (r: Rect, y0: number, y1: number, color: string, grow = 0, m: keyof typeof mats = "matte") =>
       put("box", m, [X((r[0] + r[1]) / 2), (y0 + y1) / 2, Z((r[2] + r[3]) / 2)], [r[1] - r[0] + grow * 2, y1 - y0, r[3] - r[2] + grow * 2], color);
@@ -207,6 +208,7 @@ export function createSite(opts: { detail?: "high" | "low" } = {}) {
     }
   }
 
+  const scenery = () => {
   // ---- low central block between the two western buildings --------------------
   put("box", "matte", [-21, 2.2, 0], [15, 4.4, 15], "#c9cbd2");
   put("box", "matte", [-21, 4.42, 0], [14.2, 0.1, 14.2], "#9a9ea8");
@@ -214,6 +216,8 @@ export function createSite(opts: { detail?: "high" | "low" } = {}) {
     put("box", "matte", [-21 + s * 7.3, 4.7, 0], [0.4, 0.6, 15], "#d6d8de");
     put("box", "matte", [-21, 4.7, s * 7.3], [15, 0.6, 0.4], "#d6d8de");
   }
+
+  };
 
   // ---- ground ---------------------------------------------------------------
   const plate = (w: number, d: number, r: number, y: number, h: number, color: string, x = 0, z = 0) => {
@@ -229,6 +233,11 @@ export function createSite(opts: { detail?: "high" | "low" } = {}) {
     mesh.receiveShadow = true; mesh.castShadow = true;
     group.add(mesh);
   };
+  if (opts.solo) {
+    plate(40, 40, 19.9, -0.2, 1.4, "#8bb0d5"); plate(39, 39, 19.4, -0.1, 0.3, C.pave); plate(35, 35, 17.4, 0.06, 0.3, C.grass); plate(27, 27, 5, 0.12, 0.2, C.stone);
+    for (const [d, r, c] of [[0.5, 16, leafCols], [1.5, 16.3, ["#b39cc4", "#a28bb6", "#c5b1d1"]], [2.6, 16, leafCols], [3.5, 16.2, ["#c9b64e", "#b4a646", "#8d9b48"]], [4.4, 16, leafCols], [5.6, 16.3, leafCols]] as const) tree(Math.cos(d) * r, Math.sin(d) * r, 4.4 + rand(), c as string[]);
+  } else {
+  scenery();
   plate(112, 118, 14, -0.22, 1.8, "#8bb0d5");
   plate(111, 117, 13.6, -0.16, 0.5, C.asphalt);
   plate(84, 92, 13, 0.0, 0.3, C.pave, 1);
@@ -265,6 +274,8 @@ export function createSite(opts: { detail?: "high" | "low" } = {}) {
     put("box", "matte", [-41.4, 3.2, z], [0.12, 6.4, 0.12], C.shutter);
     put("box", "matte", [-42.2, 6.4, z], [1.8, 0.1, 0.14], C.shutter);
     put("box", "lamp", [-42.7, 6.32, z], [0.7, 0.08, 0.22]);
+  }
+
   }
 
   for (const b of batches.values()) {

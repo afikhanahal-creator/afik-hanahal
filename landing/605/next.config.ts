@@ -8,7 +8,9 @@ const nextConfig: NextConfig = {
   basePath: base,
   trailingSlash: true,
   env: { NEXT_PUBLIC_BASE: base },
-  images: { loader: "custom", loaderFile: "./src/lib/image-loader.ts", deviceSizes: [828, 1920], imageSizes: [320] },
+  images: { loader: "custom", loaderFile: "./src/lib/image-loader.ts", deviceSizes: [828, 1280, 1920], imageSizes: [320] },
+  // the styles travel inside the page: one round trip less before the first paint
+  experimental: { inlineCss: true },
   turbopack: { rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } } },
 };
 
