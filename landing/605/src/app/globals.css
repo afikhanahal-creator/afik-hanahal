@@ -197,6 +197,12 @@
   /* the neighborhood, barely there, behind the apartments */
   .types-bg { position: absolute; inset: 0 0 auto; height: min(62rem, 130svh); z-index: -1; opacity: .13; overflow: hidden; mask-image: linear-gradient(#0000, #000 18% 55%, #0000); }
   .band-track + .band-track .star { width: .42em; margin-inline: .5em; }
+  /* the last screen: the neighborhood at blue hour behind the words, the form on a light sheet */
+  .evening { position: absolute; inset: 0; z-index: -1; opacity: .6; mask-image: linear-gradient(#0000, #000 45% 62%, #0000); }
+  @media (min-width: 1024px) {
+    .lead-card { --bg: #dbe7ef; --fg: #17214d; --accent: #2f6fb0; color-scheme: light; background: var(--bg); color: var(--fg); border-radius: 18px; padding: clamp(2rem, 2.8vw, 3.25rem); box-shadow: 0 30px 80px #060a2180; }
+    .ball[data-on-card] { --fg: #17214d; --bg: #dbe7ef; }
+  }
   .maps { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
   .maps .wide { grid-column: 1 / -1; }
   @media (min-width: 1024px) { .maps { display: flex; } .maps figure { flex: var(--ar) 1 0; } }
