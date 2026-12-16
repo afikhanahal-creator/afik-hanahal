@@ -35,6 +35,12 @@
   .chip[aria-pressed="true"], .chip:hover, .pill:hover { background: var(--fg); color: var(--bg); }
   .pill:focus-visible { outline-offset: -4px; }
   .link { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  /* a thin line that is drawn bright from the mouse outwards */
+  .line-fx { position: relative; --lx: 50%; }
+  .line-fx::after { content: ""; position: absolute; inset-inline: 0; bottom: -1px; height: 2px; background: var(--fg); box-shadow: 0 0 14px color-mix(in srgb, var(--fg) 70%, transparent); transform-origin: var(--lx) 50%; transform: scaleX(0); opacity: 0; transition: transform .7s cubic-bezier(.19,1,.22,1), opacity .45s; pointer-events: none; }
+  .line-fx:is(:hover, :focus-within, :focus-visible, [data-hot="true"])::after { transform: scaleX(1); opacity: 1; }
+  .line-fx > span:first-child { transition: opacity .3s, translate .45s cubic-bezier(.19,1,.22,1); }
+  label.line-fx:is(:hover, :focus-within) > span:first-child { opacity: 1; translate: 0 -.15rem; }
   .way { transition: padding .25s; } .way:hover { padding-inline-start: .75rem; }
   .field { display: block; width: 100%; background: none; font-size: 1.5rem; line-height: 1.5; outline: none; }
   .unit { transition: padding .25s; }
@@ -83,6 +89,8 @@
   .ball[data-mode="word"] .ball-in { width: 132px; height: 132px; }
   .ball[data-mode="word"] span { opacity: 1; scale: 1; transition-delay: .08s; }
   .ball[data-mode="link"] .ball-in { width: 56px; height: 56px; background: color-mix(in srgb, var(--fg) 22%, transparent); box-shadow: 0 0 0 1px var(--fg); }
+  /* on a line the ball lands on it and spreads */
+  .ball[data-mode="line"] .ball-in { width: 64px; height: 5px; box-shadow: 0 0 18px var(--fg); }
   .ball[data-mode="none"] .ball-in { opacity: 0; width: 0; height: 0; }
   .ball[data-in-dialog] { --fg: #fff; --bg: #0d1433; }
   .ball[data-down] .ball-in { scale: .85; }
@@ -153,7 +161,7 @@
 @keyframes roll { from { transform: translateY(130%); } }
 @media (prefers-reduced-motion: reduce) {
   .roll { animation: none; }
-  .curtain, .loader, .half, .lines, .loop-row a, .capsule, .circle::before { transition: none; }
+  .curtain, .loader, .half, .lines, .loop-row a, .capsule, .circle::before, .line-fx::after { transition: none; }
 }
 
 @layer components {
@@ -180,12 +188,15 @@
   .place::after { content: ""; position: absolute; bottom: -3px; left: -3px; width: 7px; height: 7px; border-radius: 9px; background: #ffc98a; box-shadow: 0 0 12px 3px #ffc98a; }
 
   /* maps: one row of equal heights on a wide screen; the plot lights up in red */
-  .solo { position: relative; aspect-ratio: 9 / 10; pointer-events: none; }
+  .solo { position: relative; aspect-ratio: 11 / 10; pointer-events: none; }
   .solo img, .solo canvas { transition: opacity .6s; }
   .solo canvas, .solo[data-on="true"] img { opacity: 0; }
   .solo[data-on="true"] canvas { opacity: 1; }
   /* the soft shadow the base throws on the page */
-  .solo::before { content: ""; position: absolute; inset: 78% 8% 2%; border-radius: 50%; background: radial-gradient(closest-side, #17214d4d, #17214d00); }
+  .solo::before { content: ""; position: absolute; inset: 66% 2% 0; border-radius: 50%; background: radial-gradient(closest-side, #17214d4d, #17214d00); }
+  /* the neighborhood, barely there, behind the apartments */
+  .types-bg { position: absolute; inset: 0 0 auto; height: min(62rem, 130svh); z-index: -1; opacity: .13; overflow: hidden; mask-image: linear-gradient(#0000, #000 18% 55%, #0000); }
+  .band-track + .band-track .star { width: .42em; margin-inline: .5em; }
   .maps { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
   .maps .wide { grid-column: 1 / -1; }
   @media (min-width: 1024px) { .maps { display: flex; } .maps figure { flex: var(--ar) 1 0; } }
@@ -195,14 +206,16 @@
   .plot-area { fill: #ff1f1f; fill-opacity: 0; stroke: #ff1f1f; stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .7s ease-out, fill-opacity .4s .15s; }
   .map .pin { transition: translate .4s; }
   .map .pin b { font-size: clamp(.8rem, 1vw, 1rem); }
-  :is(.map:hover, .map:focus-visible, .map[data-lit="true"]) .plot-dim { opacity: .38; }
-  :is(.map:hover, .map:focus-visible, .map[data-lit="true"]) .plot-area { fill-opacity: .42; stroke-dashoffset: 0; }
+  :is(.map:focus-visible, .map[data-lit="true"]) .plot-dim { opacity: .38; }
+  :is(.map:focus-visible, .map[data-lit="true"]) .plot-area { fill-opacity: .42; stroke-dashoffset: 0; }
   /* the tag steps up so the red plot is seen whole */
-  :is(.map:hover, .map:focus-visible, .map[data-lit="true"]) .pin[data-over] { --by: clamp(1.9rem, 2.6vw, 2.4rem); translate: -50% calc(-50% - var(--by)); }
-  :is(.map:hover, .map:focus-visible, .map[data-lit="true"]) .pin[data-over="down"] { translate: -50% calc(-50% + var(--by)); }
+  :is(.map:focus-visible, .map[data-lit="true"]) .pin[data-over] { --by: clamp(1.9rem, 2.6vw, 2.4rem); translate: -50% calc(-50% - var(--by)); }
+  :is(.map:focus-visible, .map[data-lit="true"]) .pin[data-over="down"] { translate: -50% calc(-50% + var(--by)); }
   .map-big .map .pin[data-over] { --by: 4rem; }
-  :is(.map:hover, .map:focus-visible, .map[data-lit="true"]) .pin b { background: #d31414; }
-  :is(.map:hover, .map:focus-visible, .map[data-lit="true"]) .pin::before { background: #ff1f1f; }
+  :is(.map:focus-visible, .map[data-lit="true"]) .pin b { background: #d31414; }
+  :is(.map:focus-visible, .map[data-lit="true"]) .pin::before { background: #ff1f1f; }
+  .map-zoom { position: absolute; bottom: .5rem; inset-inline-end: .5rem; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 99px; background: #17214dd9; color: #fff; }
+  .map-big .map { cursor: zoom-out; }
   .map-big { margin: auto; max-width: 96vw; background: none; overflow: visible; }
   .map-big::backdrop { background: #0d1433ee; }
   .map-pane { max-width: 92vw; max-height: 80svh; overflow: auto; overscroll-behavior: contain; border-radius: .5rem; }

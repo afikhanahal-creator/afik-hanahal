@@ -7,8 +7,8 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "C
 const p = await b.newPage();
 p.on("pageerror", (e) => console.log("ERR", e.message));
 await p.setContent("<body></body>"); await p.addScriptTag({ content: js });
-const [url, tris] = await p.evaluate(() => window.go(1800, 2000));
+const [url, tris] = await p.evaluate(() => window.go(2200, 2000));
 const png = Buffer.from(url.split(",")[1], "base64");
-for (const [w, s] of [[900, ""], [560, "-m"], [320, "-t"]]) console.log(s || "full", (await sharp(png).resize(w).webp({ quality: 80, effort: 6 }).toFile(`public/media/solo${s}.webp`)).size);
+for (const [w, s] of [[1200, ""], [760, "-m"], [320, "-t"]]) console.log(s || "full", (await sharp(png).resize(w).webp({ quality: 80, effort: 6 }).toFile(`public/media/solo${s}.webp`)).size);
 console.log("triangles", tris);
 await b.close();

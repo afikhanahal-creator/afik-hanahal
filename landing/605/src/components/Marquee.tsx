@@ -5,7 +5,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { OFFICE, PARTNERS } from "@/lib/data";
 import { useLang, useT } from "@/lib/i18n";
-import BuildingSequence from "./BuildingSequence";
 
 const SETS = 4;
 
@@ -14,7 +13,7 @@ export default function Marquee() {
   const t = useT(), dir = useLang() === "he" ? "rtl" : "ltr";
   const root = useRef<HTMLElement>(null), stop = useRef(false);
   const [paused, setPaused] = useState(false);
-  const line = t("צפונית לנתניה, קרוב לים", "North of Netanya, close to the sea");
+  const line = t("צפונית לנתניה קרוב לים", "North of Netanya close to the sea");
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.registerPlugin(ScrollTrigger);
@@ -28,7 +27,7 @@ export default function Marquee() {
       boost *= Math.pow(0.93, r);
       if (!on || stop.current || document.documentElement.classList.contains("a11y-noanim")) return;
       tracks.forEach((tr, i) => {
-        const w = tr.scrollWidth / SETS;
+        const w = tr.scrollWidth / SETS || 1; // the logos are not shown on a phone
         x[i] = (((x[i] + (1.1 + Math.abs(boost)) * r * (i ? 1 : -1) * (boost < -1 ? -1 : 1)) % w) + w) % w;
         tr.style.transform = `translate3d(${x[i] - w}px,0,0) skewX(${(i ? -1 : 1) * boost * 0.5}deg)`;
         tr.style.setProperty("--spin", `${(x[i] / w) * 720}deg`);
@@ -39,9 +38,9 @@ export default function Marquee() {
   }, []);
   const toggle = () => { stop.current = !paused; setPaused(!paused); };
   return (
-    <section ref={root} data-theme-zone="light" aria-label={t("השותפים בפרויקט", "The project partners")} className="relative overflow-hidden py-12 md:py-16" dir="ltr">
+    <section ref={root} data-theme-zone="light" aria-label={t("השותפים בפרויקט", "The project partners")} className="relative overflow-hidden pb-16 pt-10 md:pb-20 md:pt-14" dir="ltr">
       <p className="sr-only" dir={dir}>{PARTNERS.map((p) => t(p.org)).join(", ")}, {t(OFFICE.name)}. {line}</p>
-      <div aria-hidden className="band-track flex w-max">
+      <div aria-hidden className="band-track flex w-max max-md:hidden">
         {Array.from({ length: SETS }, (_, i) => (
           <div key={i} className="flex shrink-0 items-center">
             {PARTNERS.map((p) => (
@@ -55,11 +54,11 @@ export default function Marquee() {
           </div>
         ))}
       </div>
-      <div aria-hidden className="band-track mt-8 flex w-max md:mt-12">
+      <div aria-hidden className="band-track flex w-max md:mt-12">
         {Array.from({ length: SETS }, (_, i) => (
-          <div key={i} dir={dir} className="flex shrink-0 items-center whitespace-nowrap text-[clamp(3rem,9vw,9rem)] leading-none">
-            <span className="px-6">{line}</span>
-            <BuildingSequence loop className="w-[clamp(9rem,20vw,20rem)]" />
+          <div key={i} dir={dir} className="flex shrink-0 items-center whitespace-nowrap text-[clamp(2.4rem,6.4vw,6.4rem)] leading-none">
+            <span>{line}</span>
+            <Star />
           </div>
         ))}
       </div>

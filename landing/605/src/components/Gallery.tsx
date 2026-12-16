@@ -142,7 +142,7 @@ export default function Gallery() {
   );
 
   return (
-    <section id="gallery" data-theme-zone="dark" className="overflow-x-clip py-24 md:py-32" onKeyDown={keys}>
+    <section id="gallery" data-theme-zone="dark" className="scroll-mt-12 overflow-x-clip pb-6 pt-8 md:scroll-mt-0 md:py-32" onKeyDown={keys}>
       <div className="px-6 md:px-16"><Label>{t("גלריה", "Gallery")}</Label></div>
       <div ref={stage} className="wheel mt-6" role="group" aria-label={t("גלריית תמונות, אפשר לגרור לצדדים", "Picture gallery, drag sideways")}>
         {ITEMS.map((x, k) => (

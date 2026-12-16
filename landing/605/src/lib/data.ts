@@ -78,7 +78,7 @@ export const unitInfo = (u: Unit): { sqm: Txt; note: Txt; balcony: Txt; price: n
 
 export const PARTNERS: { org: Txt; logo: string; w: number; h: number; bg: string; inset?: string }[] = [
   { org: ["קו האופק, יזמות בנדל״ן", "Kav HaOfek, real estate development"], logo: "/media/logo-kav-haofek.webp", w: 514, h: 188, bg: "#fffde9" },
-  { org: ["Uptown Properties", "Uptown Properties"], logo: "/media/logo-uptown.webp", w: 759, h: 196, bg: "#fff", inset: "1.1rem" },
+  { org: ["Uptown Properties", "Uptown Properties"], logo: "/media/logo-uptown.webp", w: 759, h: 196, bg: "#fff", inset: ".5rem" },
   { org: ["K.S Tamir, Real Estate Marketing", "K.S Tamir, Real Estate Marketing"], logo: "/media/logo-ks-tamir.webp", w: 401, h: 253, bg: "#1d4067" },
 ];
 /** The office that runs this site and receives the form. */

@@ -42,7 +42,7 @@ export default function Units() {
   const ask = () => window.dispatchEvent(new CustomEvent("pick-unit", { detail: `${place(unit!)}, ${t(DIR_NAME[unit!.dir])}` }));
 
   return (
-    <section id="units" data-theme-zone="dark" className="px-6 py-24 md:px-16 md:py-36">
+    <section id="units" data-theme-zone="dark" className="px-6 pb-6 pt-24 md:px-16 md:py-36">
       <Label>{t("בחירת דירה", "Choose an apartment")}</Label>
       <h2 data-reveal className="mt-4 max-w-[16ch] text-[clamp(2.5rem,6vw,6rem)] leading-[1.08]">{t("שמונה דירות 5 חדרים למכירה", "Eight 5-room apartments for sale")}</h2>
       <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_22rem] lg:gap-12">
@@ -75,7 +75,7 @@ export default function Units() {
               {UNITS.map((u) => (
                 <li key={u.id}>
                   <button type="button" onClick={() => pick(u.id)} onMouseEnter={() => setHover(u.id)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(u.id)} onBlur={() => setHover(null)} data-hot={hover === u.id}
-                    className="unit flex w-full items-baseline justify-between border-b border-fg/30 py-4 text-start text-xl">
+                    className="unit line-fx flex w-full items-baseline justify-between border-b border-fg/30 py-4 text-start text-xl">
                     <span>{place(u)}</span><span className="text-base opacity-80">{t(DIR_NAME[u.dir])}</span>
                   </button>
                 </li>

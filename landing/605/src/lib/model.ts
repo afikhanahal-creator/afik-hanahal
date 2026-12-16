@@ -230,12 +230,22 @@ export function createSite(opts: { detail?: "high" | "low"; solo?: boolean } = {
     g.rotateX(-Math.PI / 2);
     const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, roughness: 0.95 }));
     mesh.position.set(x, y - h, z);
-    mesh.receiveShadow = true; mesh.castShadow = true;
+    mesh.receiveShadow = true; mesh.castShadow = !opts.solo; // the base would only shade its own rim
     group.add(mesh);
   };
   if (opts.solo) {
-    plate(40, 40, 19.9, -0.2, 1.4, "#8bb0d5"); plate(39, 39, 19.4, -0.1, 0.3, C.pave); plate(35, 35, 17.4, 0.06, 0.3, C.grass); plate(27, 27, 5, 0.12, 0.2, C.stone);
-    for (const [d, r, c] of [[0.5, 16, leafCols], [1.5, 16.3, ["#b39cc4", "#a28bb6", "#c5b1d1"]], [2.6, 16, leafCols], [3.5, 16.2, ["#c9b64e", "#b4a646", "#8d9b48"]], [4.4, 16, leafCols], [5.6, 16.3, leafCols]] as const) tree(Math.cos(d) * r, Math.sin(d) * r, 4.4 + rand(), c as string[]);
+    // a square garden: a path around the house and out to the gate, lawns, hedges, benches and lamps
+    plate(45, 45, 3.5, -0.2, 1.5, "#8bb0d5"); plate(43.8, 43.8, 3, -0.1, 0.3, C.pave); plate(38.6, 38.6, 1.6, 0.06, 0.3, C.grass); plate(27.5, 27.5, 1.2, 0.12, 0.2, C.stone);
+    for (const a of [-1, 1]) for (let i = 0; i < 4; i++) { put("box", "matte", [a * 2.2, 0.14, a * (14.6 + i * 1.5)], [3, 0.08, 1.1], C.stone); put("box", "matte", [a * (14.6 + i * 1.5), 0.14, a * -2.2], [1.1, 0.08, 3], C.stone); }
+    const lilac = ["#b39cc4", "#a28bb6", "#c5b1d1"], gold = ["#c9b64e", "#b4a646", "#8d9b48"], rust = ["#c2604a", "#cf7a5c", "#a9523f"];
+    for (const [x, z, c] of [[-16.6, -16.6, leafCols], [16.6, -16.6, lilac], [16.6, 16.6, leafCols], [-16.6, 16.6, gold], [-16.8, 5.5, leafCols], [16.8, 6.5, rust], [7.5, -16.8, leafCols], [-7.5, 16.8, leafCols]] as const) tree(x, z, 4.6 + rand() * 1.2, c as string[]);
+    for (let i = 0; i < 4; i++) for (let k = 0; k < 13; k++) {
+      const t = -17.4 + k * 2.9, e = 18.6 * (i < 2 ? -1 : 1);
+      if (Math.abs(t) < 4.2) continue; // the gates
+      blob(i % 2 ? e : t, 0.5, i % 2 ? t : e, 0.95, leafCols, high ? 7 : 3);
+    }
+    for (const [x, z, r] of [[-11, -16.4, 0], [11, 16.4, 0], [16.4, -8, Math.PI / 2], [-16.4, -8, Math.PI / 2]] as const) { put("box", "matte", [x, 0.5, z], [2.2, 0.12, 0.6], C.deck, r); put("box", "matte", [x, 0.26, z], [1.9, 0.4, 0.3], C.shutter, r); }
+    for (const x of [-20.4, 20.4]) for (const z of [-20.4, 20.4]) { put("box", "matte", [x, 1.5, z], [0.14, 3, 0.14], C.shutter); put("box", "lamp", [x, 3.05, z], [0.5, 0.16, 0.5]); }
   } else {
   scenery();
   plate(112, 118, 14, -0.22, 1.8, "#8bb0d5");

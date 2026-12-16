@@ -13,16 +13,17 @@ export default function Types() {
   const [plan, setPlan] = useState(1);
   const p = PLANS[plan];
   return (
-    <section id="types" data-theme-zone="light" className="px-6 py-24 md:px-16 md:py-36">
+    <section id="types" data-theme-zone="light" className="relative isolate px-6 py-24 md:px-16 md:py-36">
+      <div aria-hidden className="types-bg"><Image src="/media/hood-south.webp" alt="" fill sizes="(min-width:768px) 100vw, 170vw" className="object-cover" /></div>
       <div className="relative md:min-h-[min(52vw,46rem)]">
       <Label>{t("דירות ועלויות", "Apartments and costs")}</Label>
       <h2 data-reveal className="mt-4 max-w-[16ch] text-[clamp(2.5rem,6vw,6rem)] leading-[1.08]">{t("מ־3 חדרים ועד פנטהאוז", "From 3 rooms to a penthouse")}</h2>
-      <Solo className="max-md:mx-auto max-md:mt-6 max-md:w-[min(82vw,24rem)] md:absolute md:bottom-0 md:end-0 md:w-[min(46vw,41rem)]" />
+      <Solo className="max-md:mx-auto max-md:mt-6 max-md:w-[min(88vw,26rem)] md:absolute md:bottom-0 md:end-[7%] md:w-[min(48vw,46rem)]" />
       </div>
       <div className="relative mt-6 border-t border-fg/30">
         {TYPES.map((x) => (
           <details key={x.id} name="types" className="type border-b border-fg/30">
-            <summary className="grid cursor-pointer grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 py-5 md:grid-cols-[1.4fr_1.4fr_1fr_auto]">
+            <summary className="line-fx grid cursor-pointer grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 py-5 md:grid-cols-[1.4fr_1.4fr_1fr_auto]">
               <h3 className="text-2xl md:text-4xl">{t(x.name)}</h3>
               <p className="order-3 col-span-2 text-lg md:order-none md:col-span-1">{x.sizes.map((s) => <span key={s[0]} className="block">{t(s)}</span>)}</p>
               <p className="order-4 text-lg tabular-nums md:order-none">{x.cost ? nis(x.cost.total, lang) : t("מחיר לפי פנייה", "Price on request")}</p>

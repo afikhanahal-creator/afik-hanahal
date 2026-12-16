@@ -20,7 +20,7 @@ type M = Omit<MapProps, "className" | "sizes">;
 const MAPS: M[] = [
   { src: "/media/hood-plan.webp", w: 1380, h: 720, plot: [[328, 376], [391, 366], [396, 369], [408, 439], [340, 452], [335, 448], [325, 381]], pin: [366, 410], alt: ["תוכנית הבינוי של השכונה, מגרש 605 מסומן בצפון־מערב", "Neighborhood site plan with Plot 605 marked in the north-west"], caption: ["תוכנית השכונה, תמ״ל 1071", "Neighborhood plan, TAMAL 1071"] },
   { src: "/media/satellite.webp", w: 588, h: 499, plot: [[348, 85], [402, 75], [416, 135], [358, 143], [352, 138]], pin: [382, 110], down: true, alt: ["תצלום לוויין של האזור: קו החוף ממערב והמגרש מצפון־מזרח לשושנת העמקים", "Satellite photo of the area: the coastline to the west and the plot north-east of Shoshanat HaAmakim"], caption: ["תצלום לוויין של האזור", "Satellite photo of the area"] },
-  { src: "/media/gov-map.webp", w: 537, h: 499, plot: [[499, 14], [583, -2], [604, 90], [516, 93], [507, 86]], pin: [430, 54], alt: ["מפת האזור מאתר המפות הממשלתי, המגרש ממזרח לרחוב ההדר", "Government map of the area, the plot is east of HaHadar Street"], caption: ["אתר המפות הממשלתי", "Government map site"] },
+  { src: "/media/gov-map.webp", w: 657, h: 380, plot: [[505, 17], [587, 4], [607, 93], [528, 104], [517, 99]], pin: [556, 54], down: true, alt: ["מפת האזור מאתר המפות הממשלתי, המגרש ממזרח לרחוב ההדר", "Government map of the area, the plot is east of HaHadar Street"], caption: ["אתר המפות הממשלתי", "Government map site"] },
 ];
 const SITE: M = { src: "/media/site-plan.webp", w: 818, h: 494, plot: [[80, 118], [136, 108], [141, 112], [149, 190], [92, 202], [86, 198], [76, 124]], alt: ["תוכנית הבינוי, שני חיצים מצביעים על מגרש 605", "Site plan, two arrows point to Plot 605"], caption: ["המגרש בתוכנית הבינוי: 132 יחידות דיור ב־9 קומות", "The plot on the site plan: 132 homes on 9 floors"] };
 const ZONING: M = { src: "/media/zoning.webp", w: 811, h: 997, plot: [[272, 190], [436, 158], [466, 370], [322, 399], [300, 384]], alt: ["תשריט ייעודי הקרקע של תמ״ל 1071, חץ מצביע על מגרש 605", "Zoning map of plan TAMAL 1071, an arrow points to Plot 605"], caption: ["תשריט ייעודי הקרקע, החץ מצביע על מגרש 605", "Zoning map, the arrow points to Plot 605"] };
@@ -79,10 +79,10 @@ export default function Location() {
           <Image src="/media/day.webp" alt="" fill sizes="(min-width:768px) 55vw, 125vw" className="day object-contain motion-reduce:hidden" />
         </div>
       </div>
-      <div id="map" className="maps scroll-mt-24 px-6 pb-24 md:px-16">
+      <div id="map" className="maps scroll-mt-24 px-6 pb-6 md:px-16 md:pb-24">
         {MAPS.map((m, i) => <MapFigure key={m.src} {...m} className={i ? "" : "wide"} sizes={i ? "(min-width:1024px) 28vw, 50vw" : "(min-width:1024px) 46vw, 100vw"} />)}
       </div>
-      <div id="planning" className="grid grid-cols-1 gap-12 px-6 py-24 md:grid-cols-[1fr_auto] md:gap-16 md:px-16 md:py-28">
+      <div id="planning" className="grid scroll-mt-12 grid-cols-1 gap-12 px-6 pb-24 pt-8 md:scroll-mt-0 md:grid-cols-[minmax(0,34rem)_1fr] md:items-center md:gap-16 md:px-16 md:py-28">
         <div>
           <Label>{t("מצב תכנוני", "Planning status")}</Label>
           <h3 data-reveal className="mt-4 text-[clamp(2.5rem,6vw,6rem)] leading-[1.08]">{t("תמ״ל 1071", "Plan TAMAL 1071")}</h3>
@@ -93,7 +93,7 @@ export default function Location() {
           </ul>
           <MapFigure {...SITE} className="mt-12 max-w-md" sizes="(min-width:768px) 28rem, 100vw" />
         </div>
-        <MapFigure {...ZONING} className="w-full max-w-sm md:justify-self-end" sizes="(min-width:768px) 24rem, 100vw" />
+        <MapFigure {...ZONING} className="w-full max-w-lg justify-self-center" sizes="(min-width:768px) 32rem, 100vw" />
       </div>
     </section>
   );
