@@ -5,8 +5,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BIcon } from './brandIcons.jsx'
 import { adminUser } from './adminAuth.js'
 import { ACCOUNT_STATUS, isOpen } from '../lib/market-sync.js'
-import { FREQ, JOB_STATUS, OPEN } from '../lib/market-refresh.js'
+import { JOB_STATUS, OPEN } from '../lib/market-refresh.js'
 import { Bars, Since, SINCE_CSS } from './MarketSince.jsx'
+import MarketPilot, { Guide, PilotForm, PILOT_CSS, dayWord, pilotLine } from './MarketPilot.jsx'
+import { pilotWhat } from '../lib/market-pilot.js'
 import MarketGroups, { GROUPS_CSS, groupsLine } from './MarketGroups.jsx'
 import { KIND, STATE, AGENT_HOURS, adState, isStale, adUrl, problem, forecast, withAskLine, ASK_LINE } from '../lib/market-now.js'
 
@@ -34,7 +36,6 @@ const CSS = `
 .ma-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--au-text3);margin-inline-end:7px;flex:none}.ma-dot.green{background:#2F8A5F}.ma-dot.amber{background:#C08A2E}.ma-dot.red{background:#B4453F}
 .ma-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.ma-kpi{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:right;border:1px solid var(--au-line);border-radius:16px;background:var(--au-s1);padding:16px 18px;cursor:pointer;color:var(--au-text);min-width:0}.ma-kpi:hover{border-color:var(--au-brand)}.ma-kpi[aria-pressed=true]{border-color:var(--au-brand);box-shadow:inset 0 0 0 1px var(--au-brand)}
 .ma-kpi b{display:block;font-size:32px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}.ma-kpi strong{display:block;font-size:14px;font-weight:600;margin-top:5px}.ma-kpi small{display:block;font-size:12.5px;color:var(--au-text2);margin-top:2px}
-.ma-how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px 22px;align-items:start;border-radius:16px;background:rgba(var(--brand-rgb),.07);padding:16px 18px;font-size:13.5px;line-height:1.5}.ma-how b{display:block;font-size:14.5px}.ma-how span{color:var(--au-text2)}
 .ma-todo{border:1px solid var(--au-line);border-radius:16px;background:var(--au-s1);padding:6px 18px}.ma-todo h3{padding:12px 0 6px;font-size:16px}.ma-todo>div{display:flex;gap:10px 14px;align-items:center;border-top:1px solid var(--au-line);padding:11px 0}.ma-todo>div>span{flex:1 1 220px;min-width:0}.ma-todo>div b{display:block;font-size:14.5px}.ma-todo small{font-size:13px;color:var(--au-text2)}
 .ma>[aria-live]:empty{margin-top:-18px}.ma-todo .ma-th{display:flex;flex:0 0 112px}.ma-th img{width:52px;height:40px;object-fit:cover;border-radius:8px;border:2px solid var(--au-card-solid);margin-inline-start:-22px}.ma-th img:first-child{margin-inline-start:0}
 .ma-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.ma-tabs{display:flex;gap:6px;flex-wrap:wrap}.ma-tabs button{border:1px solid var(--au-line2);background:transparent;color:var(--au-text);border-radius:999px;font-size:13.5px;font-weight:600;min-height:38px;padding:0 14px;cursor:pointer}.ma-tabs button[aria-pressed=true]{background:var(--au-brand);border-color:transparent;color:#fff}.ma-tabs button b{margin-inline-start:6px;font-variant-numeric:tabular-nums}
@@ -61,7 +62,7 @@ const CSS = `
 .ma-day{border:1px solid var(--au-line);border-radius:16px;background:var(--au-s1);padding:4px 18px}.ma-day h3{padding:12px 0 8px}.ma-row{display:grid;grid-template-columns:64px 64px minmax(0,1fr) auto;gap:8px 14px;align-items:center;border-top:1px solid var(--au-line);padding:11px 0}.ma-row>b{font-size:16px;font-variant-numeric:tabular-nums}.ma-row img{width:64px;height:48px;object-fit:cover;border-radius:9px;display:block}
 .ma .mk-btn.ma-del,.ma-dlg .mk-btn.ma-del{background:#B4453F;border-color:transparent;color:#fff}.ma-sure{display:flex;gap:10px;align-items:center;font-size:14.5px;font-weight:600;min-height:44px;cursor:pointer}.ma-sure input{width:20px;height:20px;flex:none}
 .ma-l{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--au-text2)}.ma-l textarea{padding:10px;line-height:1.55;resize:vertical;min-height:150px}.ma-choose{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.ma-choose button{position:relative;border:0;padding:0;background:none;border-radius:10px;overflow:hidden;aspect-ratio:4/3;cursor:pointer;opacity:.55}.ma-choose button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 2.5px var(--au-brand)}.ma-choose img{width:100%;height:100%;object-fit:cover;display:block}.ma-choose b{position:absolute;top:5px;right:5px;min-width:24px;height:24px;border-radius:12px;background:var(--au-brand);color:#fff;font-size:13px;line-height:24px;text-align:center}
-@media(max-width:760px){.ma-kpis{grid-template-columns:1fr 1fr}.ma-kpi{padding:13px 14px}.ma-kpi b{font-size:27px}.ma-how{grid-template-columns:minmax(0,1fr)}.ma-det{grid-template-columns:minmax(0,1fr)}.ma-todo>div{flex-wrap:wrap}.ma-todo .mk-btn{flex:1 1 100%;min-height:44px}.ma-pick .mk-btn{flex:1 1 auto;min-height:44px}.ma-pick .mk-sp{display:none}.ma-row{grid-template-columns:52px minmax(0,1fr) auto}.ma-row img{display:none}.ma-dlg form{padding:14px 16px 18px}.ma-tools .mk-in{flex:1 1 100%}}
+@media(max-width:760px){.ma-kpis{grid-template-columns:1fr 1fr}.ma-kpi{padding:13px 14px}.ma-kpi b{font-size:27px}.ma-det{grid-template-columns:minmax(0,1fr)}.ma-todo>div{flex-wrap:wrap}.ma-todo .mk-btn{flex:1 1 100%;min-height:44px}.ma-pick .mk-btn{flex:1 1 auto;min-height:44px}.ma-pick .mk-sp{display:none}.ma-row{grid-template-columns:52px minmax(0,1fr) auto}.ma-row img{display:none}.ma-dlg form{padding:14px 16px 18px}.ma-tools .mk-in{flex:1 1 100%}}
 `
 
 function Photos({ list, name }) {
@@ -108,33 +109,28 @@ const ABOUT = {
   publish: { title: 'פרסום במרקטפלייס', go: 'לפרסם', steps: ['הסוכן מפרסם מודעה עם התמונות והפרטים מהמערכת.', 'הוא בודק בפייסבוק שהיא עלתה.'], warn: '' },
 }
 
-/** one request, or many: now, on a date, or (ads that run) a repeating renewal */
-function Ask({ kind, items: all, rf, busy, err, start = 'now', onClose, onGo, onPlan, onOff }) {
-  const a = ABOUT[kind], [at, setAt] = useState(start), [d, setD] = useState(dayKey(Date.now() + 864e5)), [h, setH] = useState(AGENT_HOURS[1]), repeat = at === 'repeat', [out, setOut] = useState([]), [sure, setSure] = useState(false), del = kind === 'remove', priced = ['publish', 'repost'].includes(kind), [sym, setSym] = useState(priced && all.every(x => x.sym || !x.price)), idOf = x => `${x.pid}${x.ref}`, items = all.filter(x => !out.includes(idOf(x))).map(x => (priced && !sym ? { ...x, why: x.whyReal } : x))
-  const planned = rf.rows.filter(r => r.enabled && items.some(x => x.pid === r.pid)), one = planned.length === 1 ? planned[0] : null
-  const [every, setEvery] = useState(one?.every || 7)
-  // a repeating renewal has one ad a property: of several chosen ones, the one people click most
-  const plans = Object.values(Object.fromEntries([...items].filter(x => x.active).sort((x, y) => (x.clicks || 0) - (y.clicks || 0)).map(x => [x.pid, x])))
-  const good = repeat ? plans : items.filter(x => !x.why), bad = repeat ? [] : items.filter(x => x.why), due = new Date().toISOString()
+/** one request, or many: now or on a date. Again and again is the autopilot's work (MarketPilot.jsx) */
+function Ask({ kind, items: all, rf, busy, err, start = 'now', onClose, onGo }) {
+  const a = ABOUT[kind], [at, setAt] = useState(start), [d, setD] = useState(dayKey(Date.now() + 864e5)), [h, setH] = useState(AGENT_HOURS[1]), [out, setOut] = useState([]), [sure, setSure] = useState(false), del = kind === 'remove', priced = ['publish', 'repost'].includes(kind), [sym, setSym] = useState(priced && all.every(x => x.sym || !x.price)), idOf = x => `${x.pid}${x.ref}`, items = all.filter(x => !out.includes(idOf(x))).map(x => (priced && !sym ? { ...x, why: x.whyReal } : x))
+  const good = items.filter(x => !x.why), bad = items.filter(x => x.why), due = new Date().toISOString()
   // the same estimate the server gives, with these requests at the end of the line
   const line = [...rf.jobs.filter(j => j.status === 'waiting' && !j.sim).sort((x, y) => x.due.localeCompare(y.due)), ...good.map((x, i) => ({ id: `new${i}`, kind, status: 'waiting', due }))]
   const f = forecast(line, { ...rf.limits, fast: rf.fast }), first = f.new0, last = f[`new${good.length - 1}`]
-  return <Dialog title={`${repeat ? 'חידוש קבוע' : a.title}${good.length > 1 ? `: ${ads(good.length)}` : ''}`} onClose={onClose} onSubmit={() => (repeat ? onPlan(good, { enabled: true, paused: false, every, hour: hh(h), startAt: d }) : onGo(good, at === 'date' ? { day: d, hour: hh(h) } : null, priced && sym))}>
+  return <Dialog title={`${a.title}${good.length > 1 ? `: ${ads(good.length)}` : ''}`} onClose={onClose} onSubmit={() => onGo(good, at === 'date' ? { day: d, hour: hh(h) } : null, priced && sym)}>
     <div className="ma-when" role="group" aria-label="מתי">
       <button type="button" aria-pressed={at === 'now'} onClick={() => setAt('now')}><b>עכשיו</b><span>{first ? `צפוי ${when(first)}${good.length > 1 && last ? `, האחרונה ${when(last)}` : ''}` : 'ברגע שהמחשב פנוי'}</span></button>
-      <button type="button" aria-pressed={at === 'date'} onClick={() => setAt('date')}><b>בתאריך שאבחר</b><span>פעם אחת, ביום ובשעה שתקבעו</span></button>
-      {kind !== 'publish' && !del && !!plans.length && <button type="button" aria-pressed={repeat} onClick={() => setAt('repeat')}><b>קבוע</b><span>חידוש כל כמה ימים, בלי מחיקה</span></button>}</div>
-    {at !== 'now' && <div className="ma-f">{repeat && <label>כל כמה זמן<select className="mk-in" value={every} onChange={e => setEvery(Number(e.target.value))}>{[...new Set([...FREQ, every])].sort((x, y) => x - y).map(n => <option key={n} value={n}>כל {n} ימים</option>)}</select></label>}
-      <label>{repeat ? 'החל מ' : 'תאריך'}<input className="mk-in" type="date" required min={dayKey(Date.now())} value={d} onChange={e => setD(e.target.value)}/></label><label>שעה<select className="mk-in" value={h} onChange={e => setH(Number(e.target.value))}>{AGENT_HOURS.map(x => <option key={x} value={x}>{hh(x)}</option>)}</select></label></div>}
-    {priced && !repeat && <PriceChoice real={all.some(x => x.price) ? (all.length === 1 ? money(all[0].price) : 'המחיר האמיתי') : ''} on={sym} set={setSym}/>}
-    {!!good.length && <div className="ma-list">{good.map(x => <p key={idOf(x)}>{good.length > 1 && <button type="button" className="ma-more" style={{ float: 'left' }} aria-label={`להוציא מהרשימה: ${x.name}`} onClick={() => setOut([...out, idOf(x)])}>להוציא</button>}<b>{x.name}</b>{x.title && <><br/><bdi className="mk-mute">{x.title}</bdi></>}{kind === 'repost' && !repeat && x.pending && <><br/>המודעה מסומנת "בהמתנה". החדשה תעלה כמודעה פעילה.</>}</p>)}</div>}
+      <button type="button" aria-pressed={at === 'date'} onClick={() => setAt('date')}><b>בתאריך שאבחר</b><span>פעם אחת, ביום ובשעה שתקבעו</span></button></div>
+    {at !== 'now' && <div className="ma-f">
+      <label>תאריך<input className="mk-in" type="date" required min={dayKey(Date.now())} value={d} onChange={e => setD(e.target.value)}/></label><label>שעה<select className="mk-in" value={h} onChange={e => setH(Number(e.target.value))}>{AGENT_HOURS.map(x => <option key={x} value={x}>{hh(x)}</option>)}</select></label></div>}
+    {priced && <PriceChoice real={all.some(x => x.price) ? (all.length === 1 ? money(all[0].price) : 'המחיר האמיתי') : ''} on={sym} set={setSym}/>}
+    {!!good.length && <div className="ma-list">{good.map(x => <p key={idOf(x)}>{good.length > 1 && <button type="button" className="ma-more" style={{ float: 'left' }} aria-label={`להוציא מהרשימה: ${x.name}`} onClick={() => setOut([...out, idOf(x)])}>להוציא</button>}<b>{x.name}</b>{x.title && <><br/><bdi className="mk-mute">{x.title}</bdi></>}{kind === 'repost' && x.pending && <><br/>המודעה מסומנת "בהמתנה". החדשה תעלה כמודעה פעילה.</>}</p>)}</div>}
     {!!bad.length && <div className="mk-note"><b>{bad.length === 1 ? 'אחת לא מתאימה ולא תיכלל:' : `${bad.length} לא מתאימות ולא ייכללו:`}</b>{bad.map(x => <p key={`${x.pid}${x.ref}`}>{x.name}: {x.why}</p>)}</div>}
-    {!!good.length && (repeat ? <p className="mk-mute">הסוכן לוחץ "Renew" של פייסבוק. המודעה והלחיצות נשארות, ולכל נכס מתחדשת מודעה אחת. הפעולה תלויה במה שפייסבוק מאפשרת באותו יום.</p> : <>
+    {!!good.length && (<>
       <ol>{a.steps.map(s => <li key={s}>{s}</li>)}</ol>{a.warn && <div className={`mk-note${kind === 'repost' || del ? ' red' : ''}`}>{a.warn}</div>}</>)}
     {del && !!good.length && <label className="ma-sure"><input type="checkbox" required checked={sure} onChange={e => setSure(e.target.checked)}/> אני מאשר/ת למחוק {good.length === 1 ? 'את המודעה' : `${good.length} מודעות`} לצמיתות</label>}
     {!del && <p className="mk-mute">המגבלה שלנו היא {rf.limits.cap} פעולות ביום, עם שעה לפחות ביניהן, כדי לא להעמיס על החשבון בפייסבוק.</p>}
     {err && <div className="mk-note red" role="alert">{err}</div>}
-    <div className="mk-row">{!!good.length && <button className={`mk-btn ${del ? 'ma-del' : 'pri'}`} disabled={busy || (del && !sure)}>{busy ? 'שומר…' : repeat ? 'שמירת התזמון הקבוע' : at === 'date' ? (del ? 'תזמון המחיקה' : 'תזמון') : a.go}</button>}{repeat && !!planned.length && <button type="button" className="mk-btn" disabled={busy} onClick={onOff}>ביטול התזמון הקבוע</button>}<button type="button" className="mk-btn" onClick={onClose}>חזרה</button></div>
+    <div className="mk-row">{!!good.length && <button className={`mk-btn ${del ? 'ma-del' : 'pri'}`} disabled={busy || (del && !sure)}>{busy ? 'שומר…' : at === 'date' ? (del ? 'תזמון המחיקה' : 'תזמון') : a.go}</button>}<button type="button" className="mk-btn" onClick={onClose}>חזרה</button></div>
   </Dialog>
 }
 
@@ -177,12 +173,10 @@ function Write({ kind, pid: first, refId, sym: was, choices, rf, api, busy, err,
 const FILTERS = [['all', 'הכול'], ['live', 'רצות'], ['off', 'לא רצות'], ['queue', 'בתור'], ['todo', 'דורש טיפול']]
 const IS = { all: () => true, live: c => c.state === 'live', off: c => c.state !== 'live', queue: c => [c.own, c.grp].some(j => ['waiting', 'running'].includes(j?.status)), todo: c => c.warn.length > 0 || [c.own, c.grp].some(j => j?.status === 'approval') }
 const SORTS = [['todo', 'מה שדורש טיפול קודם'], ['weak', 'הכי פחות לחיצות קודם'], ['strong', 'הכי הרבה לחיצות קודם'], ['old', 'הוותיקות קודם']]
-const HOW_KEY = 'afik_market_how'
-const seenHow = () => { try { return localStorage.getItem(HOW_KEY) === '1' } catch { return false } }
 
 export default function MarketAds({ api, d, name, reload, view = 'ads', onSettings, onView }) {
   const [rf, setRf] = useState(null), [err, setErr] = useState(''), [busy, setBusy] = useState(false), [show, setShow] = useState('all'), [sort, setSort] = useState('todo'), [q, setQ] = useState('')
-  const [pick, setPick] = useState([]), [dlg, setDlg] = useState(null), [dErr, setDErr] = useState(''), [said, setSaid] = useState(''), [det, setDet] = useState(''), [how, setHow] = useState(!seenHow())
+  const [pick, setPick] = useState([]), [dlg, setDlg] = useState(null), [dErr, setDErr] = useState(''), [said, setSaid] = useState(''), [det, setDet] = useState('')
   const load = useCallback(async () => { try { setRf(await api('market-refresh')); setErr('') } catch (e) { setErr(e.message) } }, [api])
   useEffect(() => { load(); const t = setInterval(() => { if (!document.hidden) load() }, 60e3); return () => clearInterval(t) }, [load])
   const run = async (path, body, { dialog = false, ok = '' } = {}) => {
@@ -202,14 +196,14 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
       const open = d.listings.filter(l => l.pid === p.id && isOpen(l)), mine = jobs.filter(j => j.pid === p.id), act = mine.filter(j => OPEN.has(j.status) && j.kind !== 'groups'), grp = mine.find(j => j.kind === 'groups' && OPEN.has(j.status)), sent = mine.filter(j => j.kind === 'groups' && j.endedAt && ['done', 'failed'].includes(j.status) && Date.now() - Date.parse(j.endedAt) < 3 * 864e5).sort((a, b) => b.endedAt.localeCompare(a.endedAt))[0]
       const last = mine.filter(j => j.kind !== 'groups' && j.endedAt && !OPEN.has(j.status) && j.status !== 'cancelled' && Date.now() - Date.parse(j.endedAt) < 3 * 864e5).sort((a, b) => b.endedAt.localeCompare(a.endedAt))[0]
       if (!p.onMarket && !open.length) continue
-      const plan = rf?.rows.find(r => r.pid === p.id), used = new Set()
+      const used = new Set()
       open.forEach((l, i) => {
         const ref = refOf(l), state = adState(l), row = since[ref], own = act.find(j => j.ref === ref); used.add(own?.id)
         const warn = [!p.onMarket && 'הנכס כבר לא בשיווק. כדאי למחוק את המודעה.', d.report.priceGaps.includes(l.key) && 'המחיר במודעה שונה מהמחיר במערכת.', state === 'rejected' && 'פייסבוק חסמה את המודעה.'].filter(Boolean)
-        out.push({ id: ref, p, l, ref, state, row, own, last: last?.ref === ref || (last && !i && !open.some(x => refOf(x) === last.ref)) ? last : null, warn, plan: plan?.enabled && plan.ref === ref ? plan : null, grp: grp && (grp.ref === ref || (!i && !open.some(x => refOf(x) === grp.ref))) ? grp : null, sent: !i ? sent : null, of: open.length, i: i + 1 })
+        out.push({ id: ref, p, l, ref, state, row, own, last: last?.ref === ref || (last && !i && !open.some(x => refOf(x) === last.ref)) ? last : null, warn, grp: grp && (grp.ref === ref || (!i && !open.some(x => refOf(x) === grp.ref))) ? grp : null, sent: !i ? sent : null, of: open.length, i: i + 1 })
       })
       const loose = act.find(j => !used.has(j.id))
-      if (!open.length) out.push({ id: `p${p.id}`, p, l: null, ref: '', state: 'none', own: loose, last, warn: [], plan: null, of: 0, i: 0 })
+      if (!open.length) out.push({ id: `p${p.id}`, p, l: null, ref: '', state: 'none', own: loose, last, warn: [], of: 0, i: 0 })
     }
     return out
   }, [d, rf])
@@ -217,7 +211,7 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
 
   const role = adminUser()?.role, can = !role || role === 'admin' || role === 'manager', lock = can ? '' : 'פתוח למנהלים בלבד'
   const s = rf.settings, acc = d.accounts.find(a => a.isDefault) || d.accounts[0], st = acc ? ACCOUNT_STATUS[acc.shown] : null, full = d.runs.find(x => x.complete), jobs = rf.jobs.filter(j => !j.sim)
-  const auto = s.mode === 'live' && !s.paused && !s.stopped, planned = rf.rows.filter(r => r.enabled), off = busy || s.stopped || !can
+  const off = busy || s.stopped || !can
   const gate = id => (rf.accounts.find(a => a.id === (id || rf.account)) || { why: 'החשבון בפייסבוק לא מחובר' }).why, held = gate('')
   const can1 = (kind, c, symbolic) => problem(kind, props[c.p.id], c.l, { listings: d.listings, jobs, symbolic }) || (kind === 'renew' ? '' : gate(c.l?.account))
   // `why` allows an ad at ₪1; `whyReal` is for the system's price
@@ -231,11 +225,11 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
   const chosen = cards.filter(c => pick.includes(c.ref)), fresh = cards.map(c => c.row?.s?.last?.v).filter(v => v != null), live = cards.filter(IS.live).length, wait = jobs.filter(j => ['waiting', 'running'].includes(j.status)).sort((a, b) => String(rf.eta?.[a.id] || a.due).localeCompare(String(rf.eta?.[b.id] || b.due)))
   const thumbs = list => <span className="ma-th">{list.filter(c => c.p.image).slice(0, 3).map(c => <img key={c.id} src={pic(c.p.image, 104, 80)} alt="" loading="lazy"/>)}</span>
 
+  const turn = c => (rf.pilot.on ? pilotLine(rf.pilot.rows.find(r => r.pid === c.p.id && r.ref === c.ref)) : ''), special = k => { setDErr(''); setDet(''); setDlg({ [k]: true }) }
   // what is worth doing now: whole groups, each with one button
-  const free = c => !c.own, ok = kind => c => free(c) && !item(kind, c).why, gap = cards.filter(c => c.l && d.report.priceGaps.includes(c.l.key)).filter(ok('repost'))
-  const none = cards.filter(c => !c.l).filter(ok('publish')), weak = cards.filter(c => c.row?.advice === 'weak' && !gap.includes(c)).filter(ok('repost')), sold = cards.filter(c => c.l && !c.p.onMarket).filter(ok('remove')), look = cards.filter(c => c.own?.status === 'approval' || c.grp?.status === 'approval')
+  const free = c => !c.own, ok = kind => c => free(c) && !item(kind, c).why, gap = cards.filter(c => c.l && d.report.priceGaps.includes(c.l.key) && !turn(c).startsWith('הטייס:')).filter(ok('repost'))
+  const none = cards.filter(c => !c.l).filter(ok('publish')), weak = cards.filter(c => c.row?.advice === 'weak' && !turn(c).startsWith('הטייס:') && !gap.includes(c)).filter(ok('repost')), sold = cards.filter(c => c.l && !c.p.onMarket).filter(ok('remove')), look = cards.filter(c => c.own?.status === 'approval' || c.grp?.status === 'approval')
   const bare = [...new Map(cards.filter(c => c.l?.status === 'active' && c.p.onMarket && rf.groups.list.length && !rf.grants[c.p.id]?.groups.length).map(c => [c.p.id, c])).values()]
-  const old = cards.filter(c => c.l?.status === 'active' && c.p.onMarket && (c.row?.s?.age ?? 0) >= 14 && !c.plan && !gap.includes(c) && !weak.includes(c)).filter(free)
   const n = (list, one, many) => (list.length === 1 ? one : `${list.length} ${many}`)
   const todo = [
     look.length && { list: look, t: n(look, 'פעולה אחת מחכה לבדיקה שלכם', 'פעולות מחכות לבדיקה שלכם'), why: 'הסוכן לא הצליח לאמת את התוצאה בפייסבוק.', b: 'לבדיקה', go: () => setDet(look[0].id), free: true },
@@ -243,7 +237,6 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
     gap.length && { list: gap, t: n(gap, 'מודעה אחת עם מחיר לא מעודכן', 'מודעות עם מחיר לא מעודכן'), why: 'העלאה מחדש תפרסם את המחיר מהמערכת.', b: 'להעלות מחדש', go: () => open('repost', gap) },
     weak.length && { list: weak, t: n(weak, 'מודעה אחת חלשה מהשאר', 'מודעות חלשות מהשאר'), why: 'מקבלות פחות מחצי מהלחיצות של מודעה רגילה שלנו.', b: 'להעלות מחדש', go: () => open('repost', weak) },
     bare.length && { list: bare, t: n(bare, 'מודעה אחת בלי קבוצות', 'נכסים עם מודעה שעוד לא נבחרו להם קבוצות'), why: 'פרסום בקבוצות נדל"ן באזור מביא עוד צופים לאותה מודעה.', b: 'לבחור קבוצות', go: () => openGroups(bare[0]) },
-    old.length && { list: old, t: n(old, 'מודעה אחת באוויר שבועיים ויותר בלי רענון', 'מודעות באוויר שבועיים ויותר בלי רענון'), why: 'אפשר לקבוע להן חידוש קבוע.', b: 'לתזמן', go: () => open('repost', old, 'repeat') },
     sold.length && { list: sold, t: n(sold, 'מודעה אחת של נכס שכבר לא בשיווק', 'מודעות של נכסים שכבר לא בשיווק'), why: 'קונים עדיין רואים אותן. כדאי להוריד.', b: 'למחוק', go: () => open('remove', sold) },
   ].filter(Boolean)
   const cur = cards.find(c => c.id === det), cardsOf = [...new Map(cards.filter(c => c.p.onMarket).map(c => [c.p.id, c])).values()]
@@ -254,15 +247,13 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
   const buttons = c => c.l && !c.p.onMarket ? <div className="ma-btns"><button className="mk-btn full" title={lock} disabled={off || !!item('remove', c).why} onClick={() => open('remove', [c])}><BIcon name="trash" size={16}/> מחיקת המודעה</button></div> : !c.l ? <div className="ma-btns"><button className="mk-btn pri full" title={lock} disabled={off || !!item('publish', c).why} onClick={() => write('publish', c)}><BIcon name="upload" size={16}/> יצירת מודעה</button></div>
     : <div className="ma-btns"><button className="mk-btn pri" title={lock} disabled={off || !!item('repost', c).why} onClick={() => open('repost', [c])}><BIcon name="upload" size={16}/> העלאה מחדש</button><button className="mk-btn" title={lock} disabled={off || !c.p.onMarket || (!!item('repost', c).why && c.l.status !== 'active')} onClick={() => open('repost', [c], 'date')}><BIcon name="calendar" size={16}/> תזמון</button></div>
   const whyNot = c => { const w = item(c.l ? 'repost' : 'publish', c).why; return w && !c.warn.some(x => x.startsWith('הנכס')) ? `${c.l ? 'אי אפשר להעלות מחדש' : 'אי אפשר לפרסם'}: ${w}` : '' }
-  const planText = c => c.plan && `חידוש כל ${c.plan.every} ימים${c.plan.why ? `. ${c.plan.why}` : auto && c.plan.nextAt ? `, הבא ${when(c.plan.nextAt)}` : ', ממתין להפעלה'}`
 
   const notes = <>
     {s.stopped && <div className="mk-note red" role="alert"><b>הכול עצור.</b> {s.stopReason}. שום פעולה לא מתבצעת. {can && <button className="mk-btn sm" disabled={busy} onClick={() => run('market-refresh-settings', { stopped: false }, { ok: 'ממשיכים לעבוד.' })}>להמשיך לעבוד</button>}</div>}
     {!s.stopped && d.agent.paired && rf.runner === 'login' && <div className="mk-note"><b>פעולות יתבצעו רק בכניסות הקבועות, בערך ב-09:00, 13:00 ו-17:00.</b> כדי שיתבצעו תוך דקות צריך להתחבר פעם אחת ל-Claude במחשב המשרד.</div>}
     {!s.stopped && held && <div className="mk-note" role="alert"><b>פרסום ומחיקה סגורים כרגע.</b> {held}. זה נפתח לבד אחרי סנכרון מלא.</div>}
     {err && <div className="mk-note red" role="alert">{err}</div>}
-    <div aria-live="polite">{said && <div className="ma-job green"><BIcon name="check" size={16}/><span>{said}</span></div>}</div>
-    {planned.length > 0 && !auto && !s.stopped && <div className="mk-note"><b>התזמון הקבוע נשמר, אבל עוד לא פועל.</b> {s.tested ? can && <button className="mk-btn sm pri" disabled={busy} onClick={() => run('market-refresh-settings', { mode: 'live', paused: false }, { ok: 'החידוש הקבוע פועל.' })}>הפעלה</button> : 'הוא נפתח אחרי חידוש אחד שהצליח: פתחו מודעה, לחצו "חידוש", וכשהיא תאומת יופיע כאן כפתור הפעלה.'}</div>}</>
+    <div aria-live="polite">{said && <div className="ma-job green"><BIcon name="check" size={16}/><span>{said}</span></div>}</div></>
   const dialogs = <>
     {cur && <Dialog wide title={name(cur.p)} onClose={() => setDet('')}><div className="ma-det">
       <div><Photos list={cur.p.images?.length ? cur.p.images : cur.p.image ? [cur.p.image] : []} name={name(cur.p)}/><p className="mk-mute">התמונות מהמערכת. אלה התמונות שיעלו במודעה חדשה.</p></div>
@@ -271,7 +262,7 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
         {cur.warn.map(t => <div className="ma-job amber" key={t}><BIcon name="alert" size={16}/><span>{t}</span></div>)}
         <Since row={cur.row}/>
         {cur.own ? <Job j={cur.own} eta={rf.eta?.[cur.own.id]} stopped={s.stopped} busy={busy} onDo={jobDo}/> : <>{cur.last && <Job j={cur.last}/>}{buttons(cur)}{whyNot(cur) && <p className="mk-mute">{whyNot(cur)}</p>}</>}
-        {cur.plan && <p className="mk-mute">{planText(cur)}</p>}
+        {turn(cur) && <p className="mk-mute">{turn(cur)}</p>}
         {groupsOf(cur)}
         {cur.l && <div className="mk-row">{!cur.own && cur.l.status === 'active' && <button type="button" className="mk-btn sm" disabled={off || !!item('renew', cur).why} onClick={() => open('renew', [cur])}><BIcon name="refresh" size={14}/> חידוש בלי מחיקה</button>}{!cur.own && cur.p.onMarket && <button type="button" className="mk-btn sm" disabled={off || !!item('repost', cur).why} onClick={() => write('repost', cur)}><BIcon name="pencil" size={14}/> עריכה והעלאה מחדש</button>}{!cur.own && cur.p.onMarket && <button type="button" className="mk-btn sm" disabled={off || !!item('remove', cur).why} onClick={() => open('remove', [cur])}><BIcon name="trash" size={14}/> מחיקת המודעה</button>}<a className="mk-btn sm" style={{ textDecoration: 'none' }} href={adUrl(cur.l)} target="_blank" rel="noopener noreferrer"><BIcon name="external" size={14}/> {cur.l.lid ? 'פתיחה בפייסבוק' : 'חיפוש בפייסבוק'}</a></div>}
       </div></div></Dialog>}
@@ -279,26 +270,26 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
       onGo={(items, at, ad, account, symbolic) => run('market-refresh-now', { kind: dlg.kind, items, at, ad, symbolic, ...(dlg.kind === 'publish' ? { account } : {}) }, { dialog: true, ok: went(dlg.kind) })}/>}
     {dlg?.groups && <Dialog wide title={`פרסום בקבוצות: ${name(dlg.c.p)}`} onClose={() => setDlg(null)}><MarketGroups p={props[dlg.c.p.id]} grant={rf.grants[dlg.c.p.id]} groups={rf.groups} left={rf.limits.groupsLeft} low={dlg.c.l?.price === 1} waiting={dlg.c.grp && dlg.c.grp.status !== 'approval'} busy={busy} err={dErr} onClose={() => setDlg(null)}
       onSave={b => run('market-refresh-now', { kind: 'groups', pid: dlg.c.p.id, ref: dlg.c.ref, ...b }, { dialog: true, ok: r => (r.made.length ? 'הקבוצות נשמרו, והפרסום בהן נכנס לתור.' : 'הקבוצות נשמרו.') })}/></Dialog>}
-    {dlg && !dlg.write && !dlg.groups && <Ask key={`${dlg.kind}${dlg.start}`} {...dlg} rf={rf} busy={busy} err={dErr} onClose={() => setDlg(null)}
-      onGo={(good, at, symbolic) => run('market-refresh-now', { kind: dlg.kind, items: good.map(({ pid, ref }) => ({ pid, ref })), at, symbolic: !!symbolic, ...(dlg.kind === 'remove' ? { sure: true } : {}) }, { dialog: true, ok: went(dlg.kind) })}
-      onPlan={(good, patch) => run('market-refresh-action', { op: 'plans', items: good.map(({ pid, ref }) => ({ pid, ref })), patch }, { dialog: true, ok: 'התזמון הקבוע נשמר.' })}
-      onOff={() => run('market-refresh-action', { op: 'plan', pids: [...new Set(dlg.items.map(x => x.pid))], patch: { enabled: false } }, { dialog: true, ok: 'התזמון הקבוע בוטל.' })}/>}</>
+    {dlg?.items && <Ask key={`${dlg.kind}${dlg.start}`} {...dlg} rf={rf} busy={busy} err={dErr} onClose={() => setDlg(null)}
+      onGo={(good, at, symbolic) => run('market-refresh-now', { kind: dlg.kind, items: good.map(({ pid, ref }) => ({ pid, ref })), at, symbolic: !!symbolic, ...(dlg.kind === 'remove' ? { sure: true } : {}) }, { dialog: true, ok: went(dlg.kind) })}/>}
+    {dlg?.pilot && <Dialog wide title="הטייס האוטומטי" onClose={() => setDlg(null)}><PilotForm rf={rf} d={d} props={props} name={name} busy={busy} err={dErr} onClose={() => setDlg(null)} onGo={pilot => run('market-refresh-settings', { pilot }, { dialog: true, ok: 'הטייס האוטומטי פועל.' })}/></Dialog>}
+    {dlg?.guide && <Dialog wide title="מה עושה כל כפתור" onClose={() => setDlg(null)}><Guide/></Dialog>}</>
 
   if (view === 'plan') {
     const at = j => (Date.parse(j.due) > Date.now() + 6e4 && !(rf.eta?.[j.id] > j.due) ? j.due : rf.eta?.[j.id] || ''), days = {}
     for (const j of wait) { const t = j.status === 'running' ? '' : at(j), k = j.status === 'running' ? 'מתבצע עכשיו' : t ? dayName(t) : 'ממתין למחשב'; (days[k] ||= []).push({ j, t }) }
     const done = jobs.filter(j => j.endedAt && !['waiting', 'running'].includes(j.status)).sort((a, b) => b.endedAt.localeCompare(a.endedAt)).slice(0, 12), P = id => d.properties.find(p => p.id === id)
     const line = (j, t, right) => <div className="ma-row" key={j.id}><b>{t ? clock(t) : ''}</b>{P(j.pid)?.image ? <img src={pic(P(j.pid).image, 128, 96)} alt="" loading="lazy"/> : <span/>}<div style={{ minWidth: 0 }}><b>{KIND[j.kind] || 'חידוש קבוע'}: {name(P(j.pid)) || 'נכס שהוסר'}</b>{j.title && <p className="mk-mute"><bdi>{j.title}</bdi></p>}</div>{right}</div>
-    return <div className="ma"><style>{CSS + SINCE_CSS + GROUPS_CSS}</style>{notes}
-      {!wait.length && <div className="mk-card"><h3>אין פעולות בתור</h3><p className="mk-mute">בוחרים מודעה, לוחצים "תזמון", והיא תופיע כאן עם היום והשעה.</p><div><button className="mk-btn pri" onClick={() => onView('ads')}>למודעות</button></div></div>}
+    return <div className="ma"><style>{CSS + SINCE_CSS + GROUPS_CSS + PILOT_CSS}</style>{notes}
+      {!wait.length && !rf.pilot.rows.some(r => rf.pilot.on && r.day) && <div className="mk-card"><h3>אין פעולות בתור</h3><p className="mk-mute">מפעילים את הטייס האוטומטי, או בוחרים מודעה ולוחצים "תזמון". כאן רואים מה יקרה ומתי.</p><div><button className="mk-btn pri" onClick={() => onView('ads')}>למודעות</button></div></div>}
       {Object.entries(days).map(([k, list]) => <section className="ma-day" key={k}><h3>{k}</h3>{list.map(({ j, t }) => line(j, t, j.status === 'waiting' && <button className="mk-btn sm" disabled={busy} onClick={() => jobDo(j, 'cancel')}>ביטול</button>))}</section>)}
       {!!wait.length && <p className="mk-mute">השעות הן הערכה. הפעולה מתבצעת כשמחשב המשרד דולק ו-Chrome פתוח.</p>}
-      {!!planned.length && <section className="ma-day"><h3>חידוש קבוע</h3>{planned.map(r => { const c = cards.find(x => x.p.id === r.pid && x.l?.status === 'active'); return <div className="ma-row" key={r.pid}><b>{r.hour}</b>{P(r.pid)?.image ? <img src={pic(P(r.pid).image, 128, 96)} alt="" loading="lazy"/> : <span/>}<div style={{ minWidth: 0 }}><b>{name(P(r.pid))}</b><p className="mk-mute">כל {r.every} ימים. {r.why || (auto && r.nextAt ? `הבא: ${when(r.nextAt)}` : 'ממתין להפעלה')}</p></div>{c && <button className="mk-btn sm" disabled={off} onClick={() => open('repost', [c], 'repeat')}>שינוי</button>}</div> })}</section>}
+      {rf.pilot.on && [...new Set(rf.pilot.rows.map(r => r.day).filter(Boolean))].sort().map(k => <section className="ma-day" key={`p${k}`}><h3>{dayWord(k)}, הטייס האוטומטי</h3>{rf.pilot.rows.filter(r => r.day === k).map(r => <div className="ma-row" key={r.pid + r.ref}><b/>{P(r.pid)?.image ? <img src={pic(P(r.pid).image, 128, 96)} alt="" loading="lazy"/> : <span/>}<div style={{ minWidth: 0 }}><b>{pilotWhat[r.kind]}: {name(P(r.pid))}</b>{r.title && <p className="mk-mute"><bdi>{r.title}</bdi></p>}</div></div>)}</section>)}
       {!!done.length && <section className="ma-day"><h3>מה בוצע לאחרונה</h3>{done.map(j => <div className="ma-row" key={j.id}><b>{day(dayKey(j.endedAt))}</b>{P(j.pid)?.image ? <img src={pic(P(j.pid).image, 128, 96)} alt="" loading="lazy"/> : <span/>}<div style={{ minWidth: 0 }}><b>{KIND[j.kind] || 'חידוש קבוע'}: {name(P(j.pid)) || 'נכס שהוסר'}</b>{j.note && <p className="mk-mute">{j.note}</p>}</div><span className={`mk-tag ${JOB_STATUS[j.status].tone}`}>{JOB_STATUS[j.status].he}</span></div>)}</section>}
       {dialogs}</div>
   }
 
-  return <div className="ma"><style>{CSS + SINCE_CSS + GROUPS_CSS}</style>
+  return <div className="ma"><style>{CSS + SINCE_CSS + GROUPS_CSS + PILOT_CSS}</style>
     <div className="ma-bar">
       <span><span className={`ma-dot ${st?.tone || 'red'}`}/><b>{acc ? <bdi>{acc.name}</bdi> : 'אין חשבון'}</b> {st ? st.he : 'צריך לחבר'}</span>
       <span><span className={`ma-dot ${!d.agent.paired ? 'red' : d.agent.online ? 'green' : 'amber'}`}/><b>מחשב המשרד</b> {!d.agent.paired ? <button className="ma-more" onClick={onSettings}>לא מחובר. לחיבור</button> : !d.agent.online ? `לא פעיל מאז ${when(d.agent.at)}` : d.agent.chrome === 'closed' ? 'פעיל, אבל Chrome סגור' : 'פעיל'}</span>
@@ -306,10 +297,10 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
       <button className="mk-btn pri" title={lock} disabled={off || !!held} onClick={() => write('publish')}><BIcon name="plus" size={16}/> מודעה חדשה</button>
       <button className="mk-btn sm" disabled={busy || !d.agent.paired || d.due === 'requested'} onClick={() => run('market-action', { op: 'request' }, { ok: 'הבקשה נשמרה. הנתונים יתעדכנו בכניסה הקבועה הבאה של הסוכן.' })}><BIcon name="refresh" size={14}/> עדכון נתונים</button>
       {!s.stopped && can && <button className="mk-btn sm" disabled={busy} onClick={() => run('market-refresh-settings', { stopped: true }, { ok: 'הכול נעצר. שום פעולה לא תתבצע עד שתמשיכו.' })}><BIcon name="pause" size={14}/> עצירת הכול</button>}
-      {!how && <button className="ma-more" onClick={() => setHow(true)}>איך זה עובד?</button>}
+      <button className="ma-more" onClick={() => special('guide')}>מה עושה כל כפתור?</button>
     </div>
-    {how && <div className="ma-how"><div><b>1. בוחרים מודעה</b><span>כל כרטיס הוא מודעה אחת. ירוק אומר שהיא רצה עכשיו בפייסבוק.</span></div><div><b>2. מעלים מחדש או מתזמנים</b><span>"העלאה מחדש" מפרסמת מודעה חדשה עם תאריך של היום ומסירה את הישנה.</span></div><div><b>3. רואים את התוצאה</b><span>הסוכן מבצע בפייסבוק, וכאן רואים כמה לחיצות נוספו מאז שעלתה.</span></div><button className="mk-btn sm" onClick={() => { setHow(false); try { localStorage.setItem(HOW_KEY, '1') } catch {} }}>הבנתי</button></div>}
     {notes}
+    <MarketPilot rf={rf} d={d} name={name} can={can} lock={lock} busy={busy} onEdit={() => special('pilot')} onOff={() => run('market-refresh-settings', { pilot: { on: false } }, { ok: 'הטייס האוטומטי כובה. מה שחיכה בתור שלו בוטל.' })} onPlan={() => onView('plan')}/>
     {!can && <div className="mk-note">אתם יכולים לראות את כל הנתונים. פרסום, העלאה מחדש, תזמון ומחיקה פתוחים למנהלים.</div>}
     <div className="ma-kpis">
       <button className="ma-kpi" aria-pressed={show === 'live'} onClick={() => setShow(show === 'live' ? 'all' : 'live')}><b>{live}</b><strong>מודעות רצות עכשיו</strong><small>{new Set(cards.filter(IS.live).map(c => c.p.id)).size} מתוך {d.properties.filter(p => p.onMarket).length} נכסים בשיווק</small></button>
@@ -332,7 +323,7 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
         {l && <div className="ma-num"><div><b>{x?.total ?? x?.recent?.v ?? '?'}</b><span>{x?.total != null ? `לחיצות מאז ${day(x.day)}` : x?.recent ? `לחיצות ב-${x.recent.days} ימים` : x?.knownOn ? `לחיצות: ידוע מ-${day(x.knownOn)}` : 'לחיצות: עוד לא נקרא'}</span></div>{x?.last && x.bars.length > 1 && <div><b style={{ display: 'block', fontSize: 17 }}><bdi dir="ltr">+{x.last.v}</bdi></b><span>בקריאה האחרונה</span></div>}{x && <Bars bars={x.bars.slice(-10)} quiet/>}</div>}
         {l && isStale(l) && <p className="mk-mute">המצב נבדק {when(l.seenAt)}. מאז לא נקרא מפייסבוק.</p>}
         {c.warn.map(t => <div className="ma-job amber" key={t}><BIcon name="alert" size={16}/><span>{t}</span></div>)}
-        {c.own ? <Job j={c.own} eta={rf.eta?.[c.own.id]} stopped={s.stopped} busy={busy} onDo={jobDo}/> : <>{c.last && <Job j={c.last}/>}{no && <p className="mk-mute">{no}</p>}{c.plan && <p className="mk-mute">{planText(c)}</p>}{buttons(c)}</>}
+        {c.own ? <Job j={c.own} eta={rf.eta?.[c.own.id]} stopped={s.stopped} busy={busy} onDo={jobDo}/> : <>{c.last && <Job j={c.last}/>}{no && <p className="mk-mute">{no}</p>}{turn(c) && <p className="mk-mute">{turn(c)}</p>}{buttons(c)}</>}
         {groupsOf(c)}
         <button className="ma-more" onClick={() => setDet(c.id)}>כל התמונות והנתונים</button>
       </div></article> })}</div>

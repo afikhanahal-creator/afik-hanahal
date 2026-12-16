@@ -7,7 +7,6 @@ import { BIcon } from './brandIcons.jsx'
 import MarketAds from './MarketAds.jsx'
 import MarketBoard from './MarketBoard.jsx'
 import { SinceTable } from './MarketSince.jsx'
-import MarketRefresh from './MarketRefresh.jsx'
 import { LEAD_HOW, replyOf } from '../lib/market-leads.js'
 import { PIPELINE } from './lib/pipelineStages.js'
 import { ACCOUNT_STATUS, CHECKS, LISTING_STATUS, HOW, isOpen } from '../lib/market-sync.js'
@@ -76,7 +75,7 @@ export default function MarketTab() {
     <div className="mk">
       <style>{CSS}</style>
       <div className="mk-row">
-        <div style={{ flex: '1 1 340px' }}><h2>מרקטפלייס</h2><p className="mk-mute">מפרסמים, מעלים מחדש ומתזמנים מודעות בפייסבוק, ורואים כמה לחיצות כל אחת מביאה.</p></div>
+        <div style={{ flex: '1 1 340px' }}><h2>מרקטפלייס</h2><p className="mk-mute">הסוכן מפרסם ומרענן את המודעות בפייסבוק, וכאן רואים מה הוא עושה ומה זה מביא.</p></div>
       </div>
       <div className="mk-tabs" role="tablist">{TABS.map(([k, he]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{he}</button>)}</div>
       {err && <div className="mk-note red" role="alert">{err}</div>}
@@ -150,7 +149,6 @@ export default function MarketTab() {
         <p className="mk-mute">הקליקים נקראו מפייסבוק, שמגדירה אותם כצפיות בדף המודעה ב-14 הימים האחרונים, ולא מאז הפרסום. חשיפות לא מוצגות בפייסבוק למודעה.{s.chats ? ` שיחות: ${s.chats.total} נספרו ב-${at(s.chats.at)}${s.chats.complete ? '' : ' (ספירה חלקית)'}, בלי שמות ובלי תוכן.` : ''}</p>
       </section>}
 
-      {tab === 'settings' && !!d.runs.length && <details><summary style={{ cursor: 'pointer', fontWeight: 700 }}>החידוש האוטומטי, למתקדמים</summary><div style={{ marginTop: 10 }}><MarketRefresh key={d.at} api={api} properties={d.properties} name={name} agent={d.agent}/></div></details>}
 
       {tab === 'settings' && !!d.runs.length && <section className="mk-card"><h3>היסטוריית סנכרונים</h3>{d.runs.map((x, i) => <p key={i} className="mk-mute"><span className={`mk-tag ${!x.ok ? 'red' : x.complete ? 'green' : 'amber'}`}>{!x.ok ? 'נכשל' : x.complete ? 'מלא' : 'חלקי'}</span> {at(x.at)}{x.ok ? ` · נקראו ${x.read}${x.skipped ? `, לא נקראו ${x.skipped}` : ''} · חדשות ${x.added} · השתנו ${x.changed} · נעלמו ${x.gone}${x.stats != null ? ` · סטטיסטיקה ל-${x.stats} מודעות${x.statsSkipped ? `, ${x.statsSkipped} שורות לא זוהו` : ''}` : ''}` : ''}{x.note ? ` · ${x.note}` : ''}</p>)}</section>}
     </div>
