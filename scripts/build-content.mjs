@@ -279,7 +279,7 @@ ${body}
 <div><h3>${esc(SITE.brand[lang])}</h3><div>${esc(lang === 'en' ? SITE.legalNameEn : SITE.legalName)}</div><div>${esc(u.footer.company)} ${SITE.regNumber}</div><div style="margin-top:8px">${esc(u.footer.address)}: ${esc(lang === 'en' ? SITE.address.streetEn + ', ' + SITE.address.city.en : SITE.address.street + ', ' + SITE.address.extra + ', ' + SITE.address.city.he)}</div><div>${esc(u.footer.hours)}: ${esc(SITE.hours[lang])}</div><div style="margin-top:8px"><a href="tel:${SITE.phoneIntl}">${SITE.phone}</a><a href="mailto:${SITE.email}">${SITE.email}</a></div></div>
 <div><h3>${esc(u.nav.services)}</h3>${SERVICES.map(p => `<a href="${pagePath('service', p.slug, lang)}">${esc(p[lang].cardTitle || p[lang].h1)}</a>`).join('')}</div>
 <div><h3>${esc(u.nav.areas)}</h3>${AREAS.map(p => `<a href="${pagePath('area', p.slug, lang)}">${esc(p[lang].cardTitle || p[lang].h1)}</a>`).join('')}</div>
-<div><h3>${esc(u.nav.guides)}</h3><a href="${pagePath('guide', '', lang)}">${esc(u.allGuides)}</a><a href="${pagePath('glossary', '', lang)}">${esc(u.nav.glossary)}</a><a href="${pagePath('faq', '', lang)}">${esc(u.nav.faq)}</a><a href="${pagePath('tool', '', lang)}">${esc(u.nav.tools)}</a><a href="${pagePath('company', '', lang)}">${esc(u.nav.company)}</a><a href="${sectionPath('properties', lang)}">${esc(u.nav.properties)}</a><a href="/accessibility">${esc(u.footer.accessibility)}</a></div>
+<div><h3>${esc(u.nav.guides)}</h3><a href="${pagePath('guide', '', lang)}">${esc(u.allGuides)}</a><a href="${pagePath('glossary', '', lang)}">${esc(u.nav.glossary)}</a><a href="${pagePath('faq', '', lang)}">${esc(u.nav.faq)}</a><a href="${pagePath('tool', '', lang)}">${esc(u.nav.tools)}</a><a href="${pagePath('company', '', lang)}">${esc(u.nav.company)}</a><a href="${sectionPath('properties', lang)}">${esc(u.nav.properties)}</a><a href="/605-Havatzelet-HaSharon-Netanya/${lang === 'en' ? 'en/' : ''}">${lang === 'en' ? 'Project: Plot 605, Havatzelet HaSharon' : 'פרויקט: מגרש 605, חבצלת השרון'}</a><a href="/accessibility">${esc(u.footer.accessibility)}</a></div>
 </div><p class="disc">${esc(u.disclaimer)}</p><p class="disc">© ${new Date().getFullYear()} ${esc(SITE.brand[lang])} · ${esc(u.footer.rights)}</p></div></footer>
 <script>${JS(lang, page)}</script>
 </body></html>`
@@ -428,6 +428,9 @@ for (const r of SECTION_ROUTES) for (const lang of LANGS) {
 console.log(`[content] ${sectionPages} section pages (${SECTION_ROUTES.length} sections × ${LANGS.length} languages, the Hebrew home is index.html)`)
 // (/accessibility is left out: it is the SPA shell with the homepage's canonical — the SEO agent flagged it; it needs no ranking)
 const spa = [...sitemapEntries(TODAY, ORIGIN)]
+// Project pages: ready-made static exports in public/ (source in landing/)
+const P605 = `${ORIGIN}/605-Havatzelet-HaSharon-Netanya/`
+sitemap.push({ he: P605, en: P605 + 'en/', lastmod: '2026-12-16', priority: '0.9' })
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${[...spa, ...sitemap].map(e => LANGS.filter(l => e[l]).map(l => `  <url><loc>${e[l]}</loc><lastmod>${e.lastmod}</lastmod><priority>${e.priority}</priority>${e.en ? `<xhtml:link rel="alternate" hreflang="he" href="${e.he}"/><xhtml:link rel="alternate" hreflang="en" href="${e.en}"/><xhtml:link rel="alternate" hreflang="x-default" href="${e.he}"/>` : ''}</url>`).join('\n')).join('\n')}

@@ -56,6 +56,7 @@ import * as Agent from '../lib/publish-agent-server.js'
 import * as Guard from '../lib/publish-guard.js'
 import * as Market from '../lib/market-sync-server.js'
 import * as Renew from '../lib/market-refresh-server.js'
+import { withPrice } from '../lib/market-price.js'
 import * as Ads from '../lib/ads-server.js'
 import * as Catalog from '../lib/wa-catalog-server.js'
 import { samePost } from '../lib/publish-agent.js'
@@ -1405,10 +1406,27 @@ async function marketWrite(pid) {
   const doc = st.docs.fb_market
   return { title: doc.content.title, text: doc.content.description, photos: MktRules.suggestPhotos(st.property.images || [], st.photoTags, 'fb_market'), warn: wrong(doc) }
 }
+/** one price for a property: the record, Render's copy, the intake row it came from, and the site's snapshot and static pages */
+async function marketPrice(pid, price) {
+  const p = await propStore().one(pid, { timeout: 8000 }).catch(() => null)
+  if (!p) return { error: 'הנכס לא נמצא במערכת' }
+  if (!(Number(p.price) > 0) && (await Mkt.storedPrice(sb(), pid).catch(() => 0))) return { error: 'המחיר של הנכס מוסתר באתר לפי הבחירה שלכם ("בלי מחיר"). משנים את זה ב"פרסום ושיווק" של הנכס' }
+  const fixed = withPrice(p, price), RENDER_URL = (process.env.RENDER_URL || 'https://afik-hanahal-server.onrender.com').replace(/\/$/, '')
+  await propStore().upsert(fixed)
+  const ors = [`published_property_id.eq.${pid}`]; if (/^\d+$/.test(String(p.intakeId || ''))) ors.push(`id.eq.${p.intakeId}`)
+  waitUntil((async () => {
+    await fetch(`${RENDER_URL}/api/properties/${encodeURIComponent(pid)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${renderToken()}` }, body: JSON.stringify(fixed), signal: AbortSignal.timeout(25000) }).catch(() => null)
+    const { data } = await sb().from('seller_submissions').select('id,overrides').or(ors.join(',')).limit(3)
+    for (const r of data || []) await sb().from('seller_submissions').update({ overrides: { ...(r.overrides || {}), price } }).eq('id', r.id)
+    await propertiesChanged({ renderUrl: RENDER_URL, supaUrl: SUPABASE_URL, supaKey: SUPABASE_KEY, force: true })
+  })().catch(() => null))
+  runCatalogInBackground()
+  return { ok: true }
+}
 async function handleMarket(req, res, action) {
   res.setHeader('Cache-Control', 'no-store')
   if (!SUPABASE_URL || !SUPABASE_KEY) return res.status(503).json({ error: 'Supabase לא מוגדר' })
-  const deps = { properties: () => propStore().list({ timeout: 8000 }), notify: text => Auto.notifyTeam(text), write: marketWrite }, b = req.body || {}
+  const deps = { properties: () => propStore().list({ timeout: 8000 }), notify: text => Auto.notifyTeam(text), write: marketWrite, savePrice: marketPrice }, b = req.body || {}
   try {
     if (action.startsWith('market-agent-')) {
       if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
@@ -1427,6 +1445,7 @@ async function handleMarket(req, res, action) {
     if (action === 'market-titles' && req.method === 'POST') { const r = await Market.titles(sb(), deps, b); return res.status(r.error ? (r.code === 'budget' ? 429 : 409) : 200).json(r) }
     if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
     if (['market-refresh-settings', 'market-refresh-action', 'market-refresh-now'].includes(action)) { const by = gate(req).who?.name || 'admin', r = await ({ 'market-refresh-action': Renew.act, 'market-refresh-now': Renew.ask }[action] || Renew.settings)(sb(), deps, b, { by }); if (action === 'market-refresh-now' && r.made?.length) waitUntil(Renew.prepare(sb(), deps, r.made).catch(() => null)); return res.status(r.error ? 409 : 200).json(r) }
+    if (action === 'market-price') { const r = await Renew.setPrice(sb(), deps, b, { by: gate(req).who?.name || 'admin' }); if (r.ok) waitUntil(Renew.prepare(sb(), deps).catch(() => null)); return res.status(r.error ? 409 : 200).json(r) }
     if (action === 'market-draft') { const r = await Renew.draft(sb(), deps, b); return res.status(r.error ? 409 : 200).json(r) }
     if (action === 'market-settings') return res.status(200).json(await Market.settings(sb(), b))
     if (action === 'market-action') { const r = await Market.act(sb(), deps, b, { by: gate(req).who?.name || 'admin' }); return res.status(r.error ? 409 : 200).json(r) }

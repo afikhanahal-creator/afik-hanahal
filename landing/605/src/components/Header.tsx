@@ -1,0 +1,45 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { asset } from "@/lib/asset";
+import { useLang, useT, type Txt } from "@/lib/i18n";
+import Menu from "./Menu";
+import { Halves } from "./ui";
+
+const LINKS: [string, Txt][] = [["#project", ["הפרויקט", "The project"]], ["#location", ["הלוקיישן", "Location"]], ["#types", ["דירות ועלויות", "Apartments and costs"]], ["#units", ["בחירת דירה", "Choose an apartment"]], ["#gallery", ["גלריה", "Gallery"]], ["#contact", ["דברו איתנו", "Talk to us"]]];
+
+export default function Header() {
+  const dlg = useRef<HTMLDialogElement>(null);
+  const t = useT(), he = useLang() === "he";
+  const [cur, setCur] = useState(-1);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      let k = -1;
+      LINKS.forEach(([h], i) => { if (document.querySelector(h)!.getBoundingClientRect().top <= innerHeight / 2) k = i; });
+      setCur(k);
+    };
+    const on = () => { raf ||= requestAnimationFrame(read); };
+    on();
+    addEventListener("scroll", on, { passive: true });
+    return () => { removeEventListener("scroll", on); cancelAnimationFrame(raf); };
+  }, []);
+  return (
+    <header className="fixed inset-x-0 top-0 z-40 flex items-center justify-between p-4 md:px-8 md:py-6">
+      <a href="#top" data-magnetic aria-label={t("605 חבצלת השרון, לראש העמוד", "605 Havatzelet HaSharon, back to top")} className="flex gap-[.4em] overflow-hidden rounded-full border border-fg bg-bg px-4 py-3 leading-none sm:px-5">
+        <span>605</span>
+        {/* the name of the section on screen rolls in here */}
+        <span key={cur} className="roll whitespace-nowrap">{cur < 0 ? t("חבצלת השרון", "Havatzelet HaSharon") : <><span className="text-accent">/</span> {t(LINKS[cur][1])}</>}</span>
+      </a>
+      <div className="flex items-stretch gap-2 leading-none">
+        <div className="hidden items-stretch overflow-hidden rounded-full border border-fg bg-bg sm:flex">
+          <a href="#contact" className="pill hidden place-content-center px-5 md:grid">{t("דברו איתנו", "Talk to us")}</a>
+          <a href={asset(he ? "/en/" : "/")} lang={he ? "en" : "he"} hrefLang={he ? "en" : "he"} className="pill grid place-content-center px-4 md:border-s md:border-fg">{he ? "EN" : "עב"}</a>
+        </div>
+        <button type="button" aria-haspopup="dialog" onClick={() => { dlg.current?.showModal(); setOpen(true); }} className="halves"><Halves>{t("תפריט", "Menu")}</Halves></button>
+      </div>
+      <Menu dlg={dlg} links={LINKS} cur={Math.max(cur, 0)} open={open} onClose={() => setOpen(false)} />
+    </header>
+  );
+}

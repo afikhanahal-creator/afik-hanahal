@@ -1,0 +1,54 @@
+import type { Metadata } from "next";
+import { IBM_Plex_Sans_Hebrew } from "next/font/google";
+import type { Lang } from "@/lib/i18n";
+import { asset } from "@/lib/asset";
+
+const font = IBM_Plex_Sans_Hebrew({ weight: "400", subsets: ["hebrew", "latin"], variable: "--font-plex" });
+const SITE = "https://www.afikhanahal.co.il";
+const url = (l: Lang) => SITE + asset(l === "he" ? "/" : "/en/");
+
+export function metadataFor(lang: Lang): Metadata {
+  const he = lang === "he";
+  const title = he ? "מגרש 605, חבצלת השרון | אפיק הנחל" : "Plot 605, Havatzelet HaSharon | Afik Hanahal";
+  const description = he
+    ? "132 דירות ב־9 קומות בשכונה החדשה שמצפון לנתניה. דירות 3 עד 5 חדרים, דירות גן ופנטהאוזים, עם בחירת דירה במודל תלת־ממד."
+    : "132 homes on 9 floors in the new neighborhood north of Netanya. 3 to 5 room apartments, garden apartments and penthouses, with a 3D apartment picker.";
+  return {
+    title, description,
+    alternates: { canonical: url(lang), languages: { he: url("he"), en: url("en"), "x-default": url("he") } },
+    openGraph: { title, description, url: url(lang), siteName: he ? "אפיק הנחל" : "Afik Hanahal", locale: he ? "he_IL" : "en_US", type: "website", images: [{ url: SITE + asset("/media/og.jpg"), width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", title, description, images: [SITE + asset("/media/og.jpg")] },
+    icons: [{ url: SITE + "/favicon.svg", type: "image/svg+xml" }, { url: SITE + "/favicon.ico", sizes: "48x48" }],
+  };
+}
+
+/** Same Analytics and Meta Pixel ids as the rest of the site; they only run on the live domain. */
+const TRACKING = `if(/(^|\\.)afikhanahal\\.co\\.il$/.test(location.hostname)){var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id=G-X1S3XX7TRV';document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-X1S3XX7TRV');
+window.addEventListener('load',function(){setTimeout(function(){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1341264237748951');fbq('init','1311196023271539');fbq('track','PageView')},1500)});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(a){gtag('event','phone_click',{page_type:'project',page_slug:'605'});if(window.fbq)fbq('track','Contact',{method:'phone'})}})}`;
+
+/** What the page is about, for search engines. Facts from the page only. */
+function graph(lang: Lang) {
+  const he = lang === "he", m = metadataFor(lang), name = he ? "מגרש 605, חבצלת השרון" : "Plot 605, Havatzelet HaSharon", org = { "@id": SITE + "/#org" };
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebPage", "@id": url(lang) + "#page", url: url(lang), name: m.title, description: m.description, inLanguage: lang, publisher: org, about: { "@id": url("he") + "#project" }, primaryImageOfPage: { "@type": "ImageObject", url: SITE + asset("/media/og.jpg"), width: 1200, height: 630 } },
+      { "@type": "ApartmentComplex", "@id": url("he") + "#project", name, url: url(lang), image: [SITE + asset("/media/og.jpg"), SITE + asset("/media/facade-west.webp")], numberOfAccommodationUnits: 132, address: { "@type": "PostalAddress", addressLocality: he ? "חבצלת השרון" : "Havatzelet HaSharon", addressCountry: "IL" } },
+      { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: he ? "אפיק הנחל" : "Afik Hanahal", item: SITE + (he ? "/" : "/en/") }, { "@type": "ListItem", position: 2, name, item: url(lang) }] },
+    ],
+  };
+}
+
+export default function Document({ lang, children }: { lang: Lang; children: React.ReactNode }) {
+  return (
+    <html lang={lang} dir={lang === "he" ? "rtl" : "ltr"} data-theme="dark" suppressHydrationWarning className={font.variable}>
+      <body>
+        <noscript><style>{".loader{display:none!important}"}</style></noscript>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph(lang)) }} />
+        <script dangerouslySetInnerHTML={{ __html: TRACKING }} />
+        {children}
+      </body>
+    </html>
+  );
+}

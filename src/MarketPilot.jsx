@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { BIcon } from './brandIcons.jsx'
 import { EVERY, PER_DAY, RELIST_DAYS, DEFAULT_PILOT, pilotPlan, pilotWhat } from '../lib/market-pilot.js'
+import { COVER_DAYS } from '../lib/market-cover.js'
 
 export const PILOT_CSS = `
 .mp{border:1px solid var(--au-line);border-radius:18px;background:var(--au-s1);padding:20px 22px;display:flex;flex-direction:column;gap:16px}.mp.on{border-color:rgba(47,138,95,.55)}.mp-h{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap}.mp-h>div:first-child{flex:1 1 320px;min-width:0}.mp h3{font-size:20px;display:flex;align-items:center}.mp-h p{color:var(--au-text2);font-size:14px;margin-top:4px;max-width:68ch}
@@ -27,7 +28,7 @@ export default function MarketPilot({ rf, d, name, can, lock, busy, onEdit, onOf
   if (!p.on) return <section className="mp"><div className="mp-h"><div><h3>טייס אוטומטי למודעות</h3><p>מפעילים פעם אחת, והסוכן מרענן כל מודעה בתורה, שוב ושוב. מודעה עם תאריך חדש זוכה בדרך כלל ליותר חשיפה ממודעה ותיקה. לפני ההפעלה תראו בדיוק אילו מודעות ומתי.</p></div><button className="mk-btn pri big" title={lock} disabled={busy || !can} onClick={onEdit}>הפעלת הטייס האוטומטי</button></div></section>
   const next = p.rows.filter(r => r.job || r.day).sort(byDay), no = p.rows.filter(r => r.why), stop = rf.settings.stopped
   return <section className={`mp${stop ? '' : ' on'}`}>
-    <div className="mp-h"><div><h3><span className={`ma-dot ${stop ? 'red' : 'green'}`}/>{stop ? 'הטייס האוטומטי עצור' : 'הטייס האוטומטי פועל'}</h3><p>כל מודעה מקבלת תור פעם ב-{p.every} ימים, עד {PER_DAY} ביום. {p.relist ? 'מודעה שהחידוש לא עוזר לה מוחלפת בחדשה.' : 'רק חידוש, בלי למחוק מודעות.'}</p></div>
+    <div className="mp-h"><div><h3><span className={`ma-dot ${stop ? 'red' : 'green'}`}/>{stop ? 'הטייס האוטומטי עצור' : 'הטייס האוטומטי פועל'}</h3><p>כל מודעה מקבלת תור פעם ב-{p.every} ימים, עד {PER_DAY} ביום. {p.relist ? 'מודעה שהחידוש לא עוזר לה מוחלפת בחדשה.' : 'בלי למחוק מודעות.'}{p.cover && ' מודעה חלשה מקבלת תמונה ראשית אחרת.'}</p></div>
       <div className="mk-row"><button className="mk-btn" title={lock} disabled={busy || !can} onClick={onEdit}>שינוי</button><button className="mk-btn" title={lock} disabled={busy || !can} onClick={onOff}>כיבוי</button></div></div>
     {!!next.length && <div className="mp-next">{next.slice(0, 3).map(r => <div key={r.pid + r.ref}>{prop(r.pid)?.image && <img src={img(prop(r.pid).image)} alt="" loading="lazy"/>}<span><b>{name(prop(r.pid))}</b>{r.job ? 'בתור עכשיו' : dayWord(r.day)}: {pilotWhat[r.kind]}</span></div>)}</div>}
     <div className="mp-n">{[[p.done, 'מודעות רועננו ב-7 ימים'], [sum('clicks'), 'לחיצות ב-7 ימים'], [sum('chats'), "שיחות חדשות בצ'אט, 7 ימים"]].map(([v, t]) => <div key={t}><b>{v ?? 'לא נמדד'}</b><span>{t}</span></div>)}</div>
@@ -41,19 +42,20 @@ export function PilotForm({ rf, d, props, name, busy, err, onClose, onGo }) {
   const p = rf.pilot, all = d.properties.filter(x => x.onMarket), adsOf = id => d.listings.filter(l => l.pid === id && l.status === 'active' && l.kind !== 'personal')
   // first time: what has a running ad and a price; a property without an ad is a person's choice
   const [pids, setPids] = useState(p.on || p.at ? p.pids.filter(id => all.some(x => x.id === id)) : all.filter(x => adsOf(x.id).length && x.price).map(x => x.id))
-  const [every, setEvery] = useState(p.every), [relist, setRelist] = useState(p.relist), [sure, setSure] = useState(false)
-  const rows = useMemo(() => pilotPlan({ pilot: { ...DEFAULT_PILOT, on: true, every, relist, pids }, properties: Object.values(props), listings: d.listings, jobs: rf.jobs.filter(j => !j.pilot || j.status !== 'waiting'), advice: Object.fromEntries((d.since || []).map(x => [x.ref, x.advice])) }), [pids, every, relist, d, rf, props])
+  const [every, setEvery] = useState(p.every), [relist, setRelist] = useState(p.relist), [sure, setSure] = useState(false), [cover, setCover] = useState(p.at ? !!p.cover : true)
+  const rows = useMemo(() => pilotPlan({ pilot: { ...DEFAULT_PILOT, on: true, every, relist, cover, pids }, properties: Object.values(props), listings: d.listings, jobs: rf.jobs.filter(j => !j.pilot || j.status !== 'waiting'), advice: Object.fromEntries((d.since || []).map(x => [x.ref, x.advice])) }), [pids, every, relist, cover, d, rf, props])
   const turns = rows.filter(r => r.day).sort(byDay), no = rows.filter(r => r.why), flip = id => setPids(pids.includes(id) ? pids.filter(x => x !== id) : [...pids, id])
   return <>
     <p className="mk-mute">הסוכן עובר על המודעות לפי התור ולוחץ על "Renew", כפתור החידוש של פייסבוק. המודעה, הלחיצות והשיחות נשארות.</p>
     <div className="ma-l">אילו נכסים?<div className="mp-list">{all.map(x => { const n = adsOf(x.id).length, held = d.listings.some(l => l.pid === x.id && l.status === 'pending'); return <label key={x.id}><input type="checkbox" checked={pids.includes(x.id)} onChange={() => flip(x.id)}/><span><b>{name(x)}</b><small>{n ? (n === 1 ? 'מודעה אחת' : `${n} מודעות`) : held ? 'המודעה מסומנת בהמתנה, אז הטייס לא נוגע בה' : x.price ? 'אין מודעה. הטייס יפרסם אחת' : 'אין מודעה, וחסר מחיר במערכת'}</small></span></label> })}</div></div>
     <div className="ma-l">כל כמה זמן כל מודעה?<div className="ma-when" role="group" aria-label="קצב">{EVERY.map(n => <button type="button" key={n} aria-pressed={every === n} onClick={() => setEvery(n)}><b>כל {n} ימים</b><span>{n === 7 ? 'הכי הרבה חשיפה' : n === 14 ? 'הכי רגוע' : 'באמצע'}</span></button>)}</div><span>לא מציעים קצב מהיר יותר: חזרה צפופה על אותה מודעה נחשבת ספאם בפייסבוק ומסכנת את החשבון.</span></div>
+    <label className="mp-yes"><input type="checkbox" checked={cover} onChange={e => setCover(e.target.checked)}/><span>להחליף תמונה ראשית במודעה חלשה<small>בתוך המודעה הקיימת: תמונה אחרת שכבר נמצאת בה עוברת למקום הראשון. הלחיצות והשיחות נשארות. לכל היותר פעם ב-{COVER_DAYS} יום לכל מודעה. אם יש פחות לחיצות, התמונה הקודמת חוזרת. מודעה שמצליחה לא משתנה.</small></span></label>
     <label className="mp-yes"><input type="checkbox" checked={relist} onChange={e => { setRelist(e.target.checked); setSure(false) }}/><span>להחליף מודעה שהחידוש לא עוזר לה<small>מודעה בת {RELIST_DAYS} יום ויותר שחלשה מהשאר או שפייסבוק לא מציעה לחדש, או מודעה עם מחיר לא מעודכן: מעלים חדשה, ורק אחרי שהיא נראתה בפייסבוק מוחקים את הישנה. מודעה שמצליחה יותר מהשאר לא מוחלפת.</small></span></label>
     {relist && <label className="mp-yes mk-note red"><input type="checkbox" required checked={sure} onChange={e => setSure(e.target.checked)}/><span>אני מאשר/ת לטייס למחוק את המודעה הישנה בכל החלפה, בלי לשאול שוב. אי אפשר לשחזר אותה.</span></label>}
     {!!pids.length && <div className="ma-l">מה יקרה{!!turns.length && `: ${turns.length === 1 ? 'תור אחד' : `${turns.length} תורים`} בסבב הראשון`}<div className="ma-list">{turns.map(r => <p key={r.pid + r.ref}><b>{dayWord(r.day)}</b>: {name(d.properties.find(x => x.id === r.pid))}, {pilotWhat[r.kind]}{r.title && <><br/><bdi className="mk-mute">{r.title}</bdi></>}</p>)}{no.map(r => <p key={`n${r.pid}${r.ref}`} className="mk-mute">בלי תור: {name(d.properties.find(x => x.id === r.pid))}. {r.why}</p>)}</div></div>}
     <p className="mk-mute">מחשב המשרד צריך להיות דולק ו-Chrome פתוח. פייסבוק קובעת אם לאשר כל חידוש, והטייס לא מבטיח כמות פניות. באזהרה ממנה הכול נעצר ואתם מקבלים הודעה.</p>
     {err && <div className="mk-note red" role="alert">{err}</div>}
-    <div className="mk-row"><button type="button" className="mk-btn pri" disabled={busy || !pids.length || (relist && !sure)} onClick={() => onGo({ on: true, every, relist, pids, sure })}>{busy ? 'שומר…' : p.on ? 'שמירה' : 'הפעלת הטייס'}</button><button type="button" className="mk-btn" onClick={onClose}>חזרה</button></div>
+    <div className="mk-row"><button type="button" className="mk-btn pri" disabled={busy || !pids.length || (relist && !sure)} onClick={() => onGo({ on: true, every, relist, cover, pids, sure })}>{busy ? 'שומר…' : p.on ? 'שמירה' : 'הפעלת הטייס'}</button><button type="button" className="mk-btn" onClick={onClose}>חזרה</button></div>
   </>
 }
 
@@ -61,6 +63,7 @@ const GUIDE = [
   ['טייס אוטומטי', 'מרענן את המודעות שבחרתם לפי תור, שוב ושוב, עד שמכבים אותו.', 'מוחק רק אם אישרתם'],
   ['העלאה מחדש', 'מודעה חדשה עולה עם תאריך של היום. אחרי שהיא נראתה בפייסבוק, הישנה נמחקת.', 'מוחק את הישנה'],
   ['חידוש בלי מחיקה', 'לוחץ על "Renew" של פייסבוק. אותה מודעה, עם הלחיצות והשיחות שלה.', ''],
+  ['תמונה ראשית אחרת', 'הטייס מעביר תמונה אחרת למקום הראשון במודעה חלשה, ומשווה לחיצות לפני ואחרי.', ''],
   ['תזמון', 'העלאה מחדש ביום ובשעה שתבחרו, פעם אחת.', 'מוחק את הישנה'],
   ['מודעה חדשה', 'כותבים מודעה לנכס שאין לו, רואים אותה לפני, והסוכן מפרסם.', ''],
   ['פרסום בקבוצות', 'משתף מודעה קיימת בקבוצות שסימנתם, עד 5 ביום.', ''],
