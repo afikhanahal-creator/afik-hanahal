@@ -14,7 +14,7 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 
 /** Smooth scroll, light/dark switching, text reveals, parallax, progress dot. */
 export default function Shell({ children }: { children: React.ReactNode }) {
-  const dot = useRef<HTMLSpanElement>(null);
+  const t = useT(), dot = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const root = document.documentElement;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -40,7 +40,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       });
       // words fill in as they are read
       gsap.utils.toArray<HTMLElement>("[data-fill]").forEach((el) => {
-        SplitText.create(el, { type: "words", wordDelimiter: " ", aria: "none", onSplit: (s) => gsap.from(s.words, { opacity: 0.55, ease: "none", stagger: 0.12, duration: 0.3, scrollTrigger: { trigger: el, start: "top 85%", end: "bottom 45%", scrub: true } }) });
+        SplitText.create(el, { type: "words", wordDelimiter: " ", aria: "none", onSplit: (s) => gsap.from(s.words, { opacity: 0.72, ease: "none", stagger: 0.12, duration: 0.3, scrollTrigger: { trigger: el, start: "top 85%", end: "bottom 45%", scrub: true } }) });
       });
       gsap.utils.toArray<HTMLElement>("[data-slash]").forEach((el) => gsap.from(el, { xPercent: 150, rotate: 60, opacity: 0, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 90%", once: true } }));
       gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => gsap.fromTo(el, { yPercent: -6 }, { yPercent: 6, ease: "none", scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: true } }));
@@ -51,9 +51,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   }, []);
   return (
     <>
+      <a href="#main" className="skip" onClick={(e) => { e.preventDefault(); e.stopPropagation(); document.getElementById("main")!.focus(); }}>{t("דילוג לתוכן הראשי", "Skip to main content")}</a>
       {children}
-      <WhatsApp />
-      <Accessibility />
+      <aside aria-label={t("וואטסאפ ונגישות", "WhatsApp and accessibility")}><WhatsApp /><Accessibility /></aside>
       <Cursor />
       <div aria-hidden className="fixed bottom-28 left-12 z-30 hidden h-20 w-2 md:block"><span ref={dot} className="block size-2 rounded-full bg-fg" /></div>
     </>

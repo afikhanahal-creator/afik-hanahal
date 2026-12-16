@@ -27,10 +27,11 @@ export default function Header() {
   }, []);
   return (
     <header className="fixed inset-x-0 top-0 z-40 flex items-center justify-between p-4 md:px-8 md:py-6">
-      <a href="#top" data-magnetic aria-label={t("605 חבצלת השרון, לראש העמוד", "605 Havatzelet HaSharon, back to top")} className="flex gap-[.4em] overflow-hidden rounded-full border border-fg bg-bg px-4 py-3 leading-none sm:px-5">
+      <a href="#top" data-magnetic className="relative flex gap-[.4em] overflow-hidden rounded-full border border-fg bg-bg px-4 py-3 leading-none sm:px-5">
         <span>605</span>
         {/* the name of the section on screen rolls in here */}
         <span key={cur} className="roll whitespace-nowrap">{cur < 0 ? t("חבצלת השרון", "Havatzelet HaSharon") : <><span className="text-accent">/</span> {t(LINKS[cur][1])}</>}</span>
+        <span className="sr-only">{t(", לראש העמוד", ", back to top")}</span>
       </a>
       <div className="flex items-stretch gap-2 leading-none">
         <div className="hidden items-stretch overflow-hidden rounded-full border border-fg bg-bg sm:flex">

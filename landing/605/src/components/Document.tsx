@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Sans_Hebrew } from "next/font/google";
 import type { Lang } from "@/lib/i18n";
 import { asset } from "@/lib/asset";
+import { BOOT } from "@/lib/a11y";
 import { V } from "@/lib/image-loader";
 
 const font = IBM_Plex_Sans_Hebrew({ weight: "400", subsets: ["hebrew", "latin"], variable: "--font-plex" });
@@ -47,6 +48,7 @@ export default function Document({ lang, children }: { lang: Lang; children: Rea
   return (
     <html lang={lang} dir={lang === "he" ? "rtl" : "ltr"} data-theme="dark" suppressHydrationWarning className={`${font.variable} ${bold.variable}`}>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: BOOT }} />
         <link rel="preload" as="image" type="image/avif" media="(max-width: 767px)" href={asset("/media/dusk-west-p.avif") + "?v=" + V} fetchPriority="high" />
         <link rel="preload" as="image" type="image/avif" media="(min-width: 768px)" href={asset("/media/dusk-west-w.avif") + "?v=" + V} fetchPriority="high" />
       </head>

@@ -40,7 +40,8 @@ export default function Stage() {
         .to(".drift", { yPercent: (i: number) => [-4, -9, -6, -16][i], xPercent: (i: number) => [-4, 0, 3, innerWidth < 768 ? 0 : 10][i], rotate: (i: number) => [-3, 0, 3, innerWidth < 768 ? 8 : 70][i], duration: 0.38 }, 0)
         .to(".hero-scene", { scale: 1.22, duration: 0.38 }, 0)
         .to(".hero-copy", { autoAlpha: 0, duration: 0.07 }, 0.2)
-        .to([".hero-sky", ".hero-scene", ".hero-num"], { autoAlpha: 0, duration: 0.1 }, 0.27)
+        .to([".hero-sky", ".hero-scene"], { autoAlpha: 0, duration: 0.1 }, 0.27)
+        .to(".hero-num", { opacity: 0, duration: 0.1 }, 0.27) // opacity alone: the page's title stays there for screen readers
         // the sunset has the first half screen of scrolling to itself; the building comes in while the sunset is still leaving, so there is never an empty screen between them
         .fromTo(".stage-building", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06 }, 0.28)
         .fromTo(".stage-building", { scale: 0.8, yPercent: 18 }, { scale: 1, yPercent: 0, duration: 0.16, ease: "power2.out" }, 0.28)
@@ -66,7 +67,7 @@ export default function Stage() {
       <div className="sticky top-0 h-svh overflow-hidden motion-reduce:static motion-reduce:h-auto motion-reduce:pb-16">
         <div className="hero-sky absolute inset-x-0 top-0 h-svh" />
         <div className="hero-scene back"><Pic wide src="/media/dusk-west.webp" alt={t("הדמיה של בנייני מגרש 605 בשעת שקיעה", "Rendering of the Plot 605 buildings at sunset")} fill loading="eager" fetchPriority="high" sizes="(min-width:768px) 100vw, 105vw" className="hero-pic" /></div>
-        <h1 className="hero-num absolute inset-x-0 top-[max(5.25rem,9svh)] text-center text-white motion-reduce:relative motion-reduce:top-0 motion-reduce:h-svh motion-reduce:pt-[12svh]">
+        <h1 className="hero-num pointer-events-none absolute inset-x-0 top-[max(5.25rem,9svh)] text-center text-white motion-reduce:relative motion-reduce:top-0 motion-reduce:h-svh motion-reduce:pt-[12svh]">
           <span className="hero-word block text-[clamp(2.25rem,min(4.6vw,7svh),4.25rem)] leading-none">{t("מגרש", "Plot")}</span>
           <span className="block text-[min(50vw,56svh)] leading-[.86] md:-mt-[.07em] md:text-[min(48vw,54svh)] tracking-[-.04em]"><span className="sr-only">605</span><span aria-hidden className="inline-flex" dir="ltr">{["6", "0", "5", "*"].map((d, i) => <span key={d} className={"drift inline-block" + (d === "*" ? " text-[#ffc98a] max-md:text-[.5em]" : "")}><span className="digit inline-block" style={{ animationDelay: `${0.05 + i * 0.07}s` }}>{d}</span></span>)}</span></span>
         </h1>

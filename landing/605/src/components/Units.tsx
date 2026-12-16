@@ -45,7 +45,9 @@ export default function Units() {
   return (
     <section id="units" data-theme-zone="dark" className="scroll-mt-10 px-6 pb-6 pt-12 md:scroll-mt-0 md:px-16 md:py-36">
       <Label>{t("בחירת דירה", "Choose an apartment")}</Label>
-      <h2 data-reveal className="mt-4 max-w-[16ch] text-[clamp(2.5rem,6vw,6rem)] leading-[1.08]">{t("שמונה דירות 5 חדרים למכירה", "Eight 5-room apartments for sale")}</h2>
+      {/* two lines without a comma on a phone, one line with it from there up (the reveal keeps every <br>, so one heading can't do both) */}
+      <h2 data-reveal className="mt-4 text-[2.5rem] leading-[1.08] md:hidden">{t("8 דירות", "8 apartments")}<br />{t("5 חדרים למכירה", "5 rooms, for sale")}</h2>
+      <h2 data-reveal className="mt-4 whitespace-nowrap text-[clamp(2.5rem,4.6vw,5rem)] leading-[1.08] max-md:hidden">{t("8 דירות, 5 חדרים למכירה", "8 apartments, 5 rooms, for sale")}</h2>
       <div className="mt-5 grid gap-6 md:mt-12 md:gap-8 lg:grid-cols-[1fr_22rem] lg:gap-12">
         <div>
         <div ref={box} data-live={live === "on"} className="relative max-md:-mx-6 max-md:aspect-[11/6] max-md:overflow-hidden max-md:data-[live=true]:aspect-[6/5] md:aspect-[7/5] lg:aspect-auto lg:h-[40rem]">

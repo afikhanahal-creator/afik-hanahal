@@ -14,7 +14,7 @@ export default function Footer() {
         "The renderings, sunset images, plans and 3D model are for illustration only. Everything is subject to a building permit and council approval. The construction price is not final and may change with the contractors' tender, and the land price is subject to the Israel Land Authority payment voucher. Market value is an estimate from the project presentation and is not a promise.")}</p>
         <a className="link inline-block py-1 text-lg max-lg:order-3 lg:py-2" href="/accessibility">{t("הצהרת נגישות", "Accessibility statement")}</a>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <a href={home} aria-hidden tabIndex={-1} className="max-lg:order-2 max-lg:row-span-2"><img src={asset("/media/logo-afik-white.webp")} alt="" width={513} height={474} loading="lazy" className="h-auto w-28 lg:w-32" /></a>
+        <a href={home} aria-hidden tabIndex={-1} className="max-lg:order-2 max-lg:row-span-2"><img src={asset("/media/logo-afik-white.webp")} alt="" width={513} height={474} loading="lazy" className="h-auto w-[5.25rem] lg:w-32" /></a>
       </div>
     </footer>
   );

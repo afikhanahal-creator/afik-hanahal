@@ -32,7 +32,7 @@ export default function MapFigure(p: MapProps) {
   const pin = p.pin && <span aria-hidden className="pin" data-over={p.plot.some(([x]) => x > p.w) ? undefined : p.down ? "down" : "up"} style={{ left: `${(p.pin[0] / p.w) * 100}%`, top: `${(p.pin[1] / p.h) * 100}%` }}><b>605</b></span>;
   return (
     <figure ref={root} className={p.className} style={{ "--ar": p.w / p.h } as React.CSSProperties}>
-      <button type="button" onClick={open} aria-label={t(`הגדלה: ${p.caption[0]}`, `Enlarge: ${p.caption[1]}`)} data-lit={lit} onPointerEnter={(e) => { if (e.pointerType === "mouse") setLit(true); }} onPointerLeave={(e) => { if (e.pointerType === "mouse") setLit(false); }} className="map relative block w-full overflow-hidden rounded-lg">
+      <button type="button" onClick={open} aria-label={t(`הגדלה: ${p.caption[0]}`, `Enlarge: ${p.caption[1]}`) + (p.caption[0].includes("605") ? "" : t(", מגרש 605", ", Plot 605"))} data-lit={lit} onPointerEnter={(e) => { if (e.pointerType === "mouse") setLit(true); }} onPointerLeave={(e) => { if (e.pointerType === "mouse") setLit(false); }} className="map relative block w-full overflow-hidden rounded-lg">
         <Pic src={p.src} width={p.w} height={p.h} alt={t(p.alt)} sizes={p.sizes} className="block w-full" />
         {mark}{pin}
         <span aria-hidden className="map-zoom"><svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg></span>

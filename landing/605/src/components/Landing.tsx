@@ -22,7 +22,7 @@ function Sections() {
   return (
     <Shell>
       <Header />
-      <main>
+      <main id="main" tabIndex={-1} className="outline-none!">
         <Stage />
         <Marquee />
         <section data-theme-zone="light" className="grid grid-cols-1 gap-12 px-6 pb-1 md:grid-cols-[1fr_auto] md:items-end md:px-16 md:py-36">
