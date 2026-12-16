@@ -305,10 +305,10 @@ export default async function handler(req, res) {
   // an ad's tracking link /m/<code> (vercel.json): straight on to the property's page with the ad's UTM; the click is counted after
   // the answer (a link preview / crawler apart) — lib/ads.js
   if (req.query && req.query.go !== undefined) {
-    const code = String(req.query.go || '').slice(0, 20)
+    const code = String(req.query.go || '').slice(0, 30)
     res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex')
     waitUntil(countClickRest({ supaUrl: SUPA_URL, supaKey: SUPA_KEY }, code, req.headers['user-agent'] || '').catch(() => null))
-    return res.redirect(302, goTarget(code))
+    return res.redirect(302, goTarget(code, undefined, String(req.query.lang || '')))
   }
   if (req.query && req.query.parcel !== undefined) return serveParcel(req, res)
   if (req.query && req.query.one !== undefined) return serveOne(req, res)

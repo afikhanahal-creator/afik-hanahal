@@ -53,6 +53,9 @@ import * as Mkt from '../lib/marketing-server.js'
 import * as WaIntel from '../lib/wa-intel-server.js'
 import * as Conn from '../lib/connections.js'
 import * as Agent from '../lib/publish-agent-server.js'
+import * as Guard from '../lib/publish-guard.js'
+import * as Market from '../lib/market-sync-server.js'
+import * as Renew from '../lib/market-refresh-server.js'
 import * as Ads from '../lib/ads-server.js'
 import * as Catalog from '../lib/wa-catalog-server.js'
 import { samePost } from '../lib/publish-agent.js'
@@ -973,7 +976,7 @@ const PUBLISH_SCOPES = { fb_page: ['pages_manage_posts', 'pages_read_engagement'
 async function graphPost(path, token, params) {
   const r = await fetch(`https://graph.facebook.com/v20.0${path}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ ...params, access_token: token }), signal: AbortSignal.timeout(40000) })
   const d = await r.json().catch(() => ({}))
-  if (!r.ok || d.error) throw new Error(d.error?.message || `Graph ${path} → HTTP ${r.status}`)
+  if (!r.ok || d.error) throw Object.assign(new Error(d.error?.message || `Graph ${path} → HTTP ${r.status}`), { metaCode: d.error?.code })
   return d
 }
 let _mktAcc = { at: 0, v: null }
@@ -1022,13 +1025,27 @@ async function agentAccounts() {
   }
 }
 async function graphDelete(path, token) { const r = await fetch(`https://graph.facebook.com/v20.0${path}?access_token=${encodeURIComponent(token)}`, { method: 'DELETE', signal: AbortSignal.timeout(20000) }); const d = await r.json().catch(() => ({})); if (!r.ok || d.error) throw new Error(d.error?.message || `HTTP ${r.status}`); return d }
+/** the agent's connectors, with the page and Instagram behind the same guard (a test publishes nothing, so it isn't held) */
 function agentDeps() {
+  const d = agentDepsRaw()
+  for (const p of ['fb_page', 'instagram']) {
+    const raw = d.connectors[p].publish
+    d.connectors[p].publish = async a => {
+      const acc = (await agentAccounts())[p]
+      if (a.test || !acc.ok || (p === 'instagram' && !a.media?.length)) return raw(a)
+      const r = await Guard.guarded(sb(), { account: `${p === 'fb_page' ? 'fb' : 'ig'}:${acc.id}`, name: acc.name, platform: p, pid: a.propertyId, by: a.job?.by || 'agent' }, async () => { const x = await raw(a); return { ...x, ok: !x.error } }, { onHalt: guardHalted })
+      return r.ok ? r : { ...r, error: r.error || 'הפרסום נכשל', fix: r.fix || (r.code === 'halted' ? 'במסך "מודעות ופרסום" מנהל בודק ומאשר להמשיך' : '') }
+    }
+  }
+  return d
+}
+function agentDepsRaw() {
   const acc = () => agentAccounts()
   return {
     state: pid => Mkt.state(sb(), pid),
     generate: (pid, platform) => Mkt.generate(sb(), pid, platform),
     setPriceMode: async (pid, v) => { const st = await Mkt.state(sb(), pid); await Mkt.saveSettings(sb(), pid, { ...(st.settings || {}), showPrice: v }) },
-    record: (pid, platform, entry) => Mkt.record(sb(), pid, platform, entry),
+    record: recordPublish,
     accounts: acc,
     reachable: async u => { const r = await fetch(u, { method: 'HEAD', signal: AbortSignal.timeout(7000) }).catch(() => null); if (r?.ok) return true; const g = await fetch(u, { headers: { Range: 'bytes=0-0' }, signal: AbortSignal.timeout(7000) }).catch(() => null); return !!(g && (g.ok || g.status === 206)) },
     checkUrl: async u => { const r = await fetch(u, { redirect: 'follow', signal: AbortSignal.timeout(8000) }).catch(() => null); return { ok: !!r?.ok } },
@@ -1095,7 +1112,7 @@ function agentDeps() {
             const post = await graphPost(`/${a.id}/feed`, tok, { message: text, ...(ids.length ? { attached_media: JSON.stringify(ids.map(x => ({ media_fbid: x }))) } : {}), ...(test ? { published: 'false', unpublished_content_type: 'DRAFT' } : {}) })
             did.push(test ? 'יצרתי פוסט בדיקה לא מפורסם (לא נראה בעמוד)' : 'הזנתי את הטקסט ופרסמתי את הפוסט')
             return { id: post.id, url: `https://www.facebook.com/${post.id}`, account: a.name, did }
-          } catch (e) { return { error: cleanGraphErr(e), did } }
+          } catch (e) { return { error: cleanGraphErr(e), did, metaCode: e.metaCode, unknown: Guard.isUnknown(e) } }
         },
         async verify({ id, text, media, test }) {
           const a = (await acc()).fb_page
@@ -1144,7 +1161,7 @@ function agentDeps() {
             const pub = await graphPost(`/${a.id}/media_publish`, tok, { creation_id: creation })
             did.push('פרסמתי את הפוסט')
             return { id: pub.id, url: '', account: a.name, did }
-          } catch (e) { return { error: cleanGraphErr(e), did } }
+          } catch (e) { return { error: cleanGraphErr(e), did, metaCode: e.metaCode, unknown: Guard.isUnknown(e) } }
         },
         async verify({ id, text, media, test }) {
           const a = (await acc()).instagram
@@ -1281,8 +1298,7 @@ async function handleConnections(req, res, path) {
 }
 
 /** a post to the Facebook page / Instagram (no record — the caller records): { ok, id, url, page, account } | { ok: false, error, code? } */
-async function mktPublishDirect(platform, { text, media = [], pageId = '' }, acc = null) {
-  acc ||= await marketingAccounts()
+async function mktPublishRaw(platform, { text, media = [], pageId = '' }, acc) {
   if (platform === 'fb_page') {
     if (!acc.canPublish.fb_page) return { ok: false, code: 'no-permission', error: `חסרה הרשאה לפרסום בעמוד: ${acc.meta.missing.fb_page.join(', ') || 'אין עמוד מחובר'}` }
     const page = acc.meta.pages.find(p => p.id === String(pageId || '')) || acc.meta.pages.find(p => !p.error)
@@ -1292,7 +1308,7 @@ async function mktPublishDirect(platform, { text, media = [], pageId = '' }, acc
       for (const u of media) ids.push((await graphPost(`/${page.id}/photos`, tok, { url: u, published: 'false' })).id)
       const post = await graphPost(`/${page.id}/feed`, tok, { message: text, ...(ids.length ? { attached_media: JSON.stringify(ids.map(x => ({ media_fbid: x }))) } : {}) })
       return { ok: true, id: post.id, url: `https://www.facebook.com/${post.id}`, page: page.name }
-    } catch (e) { return { ok: false, error: cleanGraphErr(e) } }
+    } catch (e) { return { ok: false, error: cleanGraphErr(e), metaCode: e.metaCode, unknown: Guard.isUnknown(e) } }
   }
   if (platform === 'instagram') {
     if (!acc.canPublish.instagram) return { ok: false, code: 'no-permission', error: `חסרה הרשאה לפרסום באינסטגרם: ${acc.meta.missing.instagram.join(', ') || 'אין חשבון אינסטגרם עסקי מקושר לעמוד'}` }
@@ -1311,9 +1327,30 @@ async function mktPublishDirect(platform, { text, media = [], pageId = '' }, acc
       const pub = await graphPost(`/${ig.id}/media_publish`, tok, { creation_id: creation })
       const link = (await graphGet(`/${pub.id}?fields=permalink`, tok).catch(() => ({}))).permalink || ''
       return { ok: true, id: pub.id, url: link, account: ig.username }
-    } catch (e) { return { ok: false, error: cleanGraphErr(e) } }
+    } catch (e) { return { ok: false, error: cleanGraphErr(e), metaCode: e.metaCode, unknown: Guard.isUnknown(e) } }
   }
   return { ok: false, code: 'manual', error: 'אין פרסום ישיר לערוץ הזה' }
+}
+/** every page / Instagram post of the Marketing Center and the ads goes through the guard (lib/publish-guard.js) */
+async function mktPublishDirect(platform, args, acc = null) {
+  acc ||= await marketingAccounts()
+  const page = platform === 'fb_page' ? acc.meta.pages.find(p => p.id === String(args.pageId || '')) || acc.meta.pages.find(p => !p.error) : null
+  const ig = platform === 'instagram' ? acc.meta.instagram[0] : null
+  // nothing can go out (no permission, no photo, a manual channel): the raw call says why, and it uses up nothing
+  if (!acc.canPublish[platform] || !(page || ig) || (ig && !args.media?.length)) return mktPublishRaw(platform, args, acc)
+  return Guard.guarded(sb(), { account: page ? `fb:${page.id}` : `ig:${ig.id}`, name: page ? page.name : `@${ig.username}`, platform, pid: args.pid || '', by: args.by || '' }, () => mktPublishRaw(platform, args, acc), { onHalt: guardHalted })
+}
+const guardHalted = h => Auto.notifyTeam(`⛔ הפרסום בחשבון "${h.name || h.account}" נעצר: ${h.reason}\nשום פרסום לא ייצא מהחשבון הזה עד שמנהל יאשר להמשיך במסך "מודעות ופרסום".`)
+async function guardAccounts() {
+  const acc = await marketingAccounts()
+  return [...acc.meta.pages.filter(p => !p.error).map(p => ({ account: `fb:${p.id}`, name: p.name, platform: 'fb_page' })), ...acc.meta.instagram.map(i => ({ account: `ig:${i.id}`, name: `@${i.username}`, platform: 'instagram' })),
+    { account: 'manual:fb_market', name: 'Marketplace (ידני)', platform: 'fb_market', manual: true }, { account: 'manual:yad2', name: 'יד2 (ידני)', platform: 'yad2', manual: true }]
+}
+/** Mkt.record + a hand-made publish counted for its channel */
+async function recordPublish(pid, platform, entry) {
+  const r = await Mkt.record(sb(), pid, platform, entry)
+  if (entry?.status === 'manual-published' && !r?.error) await Guard.noteManual(sb(), { platform, pid, by: entry.by, url: entry.url }).catch(e => console.error('[guard] manual', e.message))
+  return r
 }
 /** Meta's own numbers for one post: reach / impressions / clicks (page insights or Instagram insights) + reactions / comments / shares */
 async function postInsights(platform, postId) {
@@ -1346,12 +1383,53 @@ function adsDeps() {
     getProperty: pid => Mkt.getProperty(pid),
     mktState: pid => Mkt.state(sb(), pid),
     makeAngles: (pid, platform) => Mkt.generateAngles(sb(), pid, platform, { mode: 'new' }).then(r => r?.doc?.angles || r),
-    publish: (pid, platform, { text, media }) => mktPublishDirect(platform, { text, media }),
-    record: (pid, platform, entry) => Mkt.record(sb(), pid, platform, entry),
+    publish: (pid, platform, { text, media }) => mktPublishDirect(platform, { text, media, pid, by: 'ads' }),
+    record: recordPublish,
     removePost: async postId => { const tok = await getPageToken(String(postId).split('_')[0]); await graphDelete(`/${postId}`, tok); return { ok: true } },
     insights: (platform, postId) => postInsights(platform, postId),
     notify: text => Auto.notifyTeam(text),
   }
+}
+
+// ── Marketplace Control Center (admin "מרקטפלייס", src/MarketTab.jsx; rules lib/market-sync.js · lib/market-sync-server.js) ─────────────
+// GET market · GET market-ads (the choice on a lead card) · POST market-action { op } · POST market-settings (managers) — the office. POST market-agent-pair { code } · market-agent-beat ·
+// POST market-refresh-now { kind: renew | repost | publish | remove, items, at, ad, sure, symbolic } | { kind: groups, pid, ref, groups, auto, post } (managers) · market-draft { pid } = a text to edit, publishes nothing — what a person asked for with a button (lib/market-now.js).
+// GET market-refresh · POST market-refresh-action { op: plan | job } · POST market-refresh-settings (managers) — renewing ads (lib/market-refresh-server.js).
+// market-agent-sync · market-agent-next / -acting / -result (a renewal) — the office's own computer, with a token that opens nothing else (agent/README.md).
+/** the ad as the cloud writes it: the office's own Marketplace draft (kept when it still matches the record), photos ordered for Marketplace */
+async function marketWrite(pid) {
+  const wrong = d => { const k = d?.checks || {}; return [...(k.deal?.wrong || []), ...(k.numbers || [])].map(String) }
+  let st = await Mkt.state(sb(), pid)
+  if (st.error) return st
+  if (!st.docs.fb_market?.content || wrong(st.docs.fb_market).length) { const g = await Mkt.generate(sb(), pid, 'fb_market'); if (g.error) return g; st = await Mkt.state(sb(), pid) }
+  const doc = st.docs.fb_market
+  return { title: doc.content.title, text: doc.content.description, photos: MktRules.suggestPhotos(st.property.images || [], st.photoTags, 'fb_market'), warn: wrong(doc) }
+}
+async function handleMarket(req, res, action) {
+  res.setHeader('Cache-Control', 'no-store')
+  if (!SUPABASE_URL || !SUPABASE_KEY) return res.status(503).json({ error: 'Supabase לא מוגדר' })
+  const deps = { properties: () => propStore().list({ timeout: 8000 }), notify: text => Auto.notifyTeam(text), write: marketWrite }, b = req.body || {}
+  try {
+    if (action.startsWith('market-agent-')) {
+      if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
+      const what = action.slice('market-agent-'.length)
+      if (what === 'pair') { const token = await Market.pair(sb(), String(b.code || '')); return token ? res.status(200).json({ token }) : res.status(401).json({ error: 'הקוד לא תקף. הפיקו קוד חדש במסך "מרקטפלייס"' }) }
+      const token = String(req.headers?.authorization || '').replace(/^Bearer\s+/i, '')
+      if (!(await Market.agentOk(sb(), token))) return res.status(401).json({ error: 'המחשב לא מחובר ל-CRM. חברו אותו מחדש במסך "מרקטפלייס"' })
+      const r = ['ready', 'next', 'acting', 'result', 'groups'].includes(what) ? await Renew.agent(sb(), deps, what, b) : await Market.agent(sb(), deps, what, b)
+      return res.status(r.error ? 400 : 200).json(r)
+    }
+    if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
+    if (action === 'market' && req.method === 'GET') return res.status(200).json(await Market.desk(sb(), deps))
+    if (action === 'market-refresh' && req.method === 'GET') return res.status(200).json(await Renew.desk(sb(), deps))
+    if (action === 'market-ads' && req.method === 'GET') return res.status(200).json(await Market.pick(sb(), deps))
+    if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
+    if (['market-refresh-settings', 'market-refresh-action', 'market-refresh-now'].includes(action)) { const by = gate(req).who?.name || 'admin', r = await ({ 'market-refresh-action': Renew.act, 'market-refresh-now': Renew.ask }[action] || Renew.settings)(sb(), deps, b, { by }); if (action === 'market-refresh-now' && r.made?.length) waitUntil(Renew.prepare(sb(), deps, r.made).catch(() => null)); return res.status(r.error ? 409 : 200).json(r) }
+    if (action === 'market-draft') { const r = await Renew.draft(sb(), deps, b); return res.status(r.error ? 409 : 200).json(r) }
+    if (action === 'market-settings') return res.status(200).json(await Market.settings(sb(), b))
+    if (action === 'market-action') { const r = await Market.act(sb(), deps, b, { by: gate(req).who?.name || 'admin' }); return res.status(r.error ? 409 : 200).json(r) }
+    return res.status(404).json({ error: 'unknown action' })
+  } catch (e) { return res.status(500).json({ error: e.message }) }
 }
 
 async function handleMarketing(req, res, action) {
@@ -1373,6 +1451,8 @@ async function handleMarketing(req, res, action) {
     // ── the ads registry (lib/ads.js · lib/ads-server.js · src/AdsTab.jsx)
     if (action === 'ads-list') return res.status(200).json(await Ads.list(sb(), { getProperty: pid => Mkt.getProperty(pid), propertyId: String(q.id || b.id || '') }))
     if (action === 'ads-settings') return res.status(200).json({ settings: req.method === 'POST' ? await Ads.saveSettings(sb(), b.settings || {}) : await Ads.getSettings(sb()) })
+    // the publishing limits (lib/publish-guard.js): GET where every account stands · POST { dailyCap, gapMin, mode, resume } (managers)
+    if (action === 'ads-guard') { if (req.method === 'POST') await Guard.save(sb(), { dailyCap: b.dailyCap, gapMin: b.gapMin, mode: b.mode, resume: b.resume }); return res.status(200).json(await Guard.status(sb(), await guardAccounts())) }
     if ((action === 'ads-action' || action === 'ads-remove') && req.method === 'POST') {
       const op = action === 'ads-remove' ? 'remove' : String(b.op || '')
       if (op === 'remove' && action !== 'ads-remove') return res.status(400).json({ error: 'remove goes through ads-remove' })
@@ -1380,7 +1460,7 @@ async function handleMarketing(req, res, action) {
       const args = { op, patch: b.patch || {}, approve: !!b.approve, url: String(b.url || '') }
       if (Array.isArray(b.keys)) return res.status(200).json(await Ads.actMany(sb(), { keys: b.keys.map(String), ...args }, adsDeps()))
       const r = await Ads.act(sb(), { key: String(b.key || ''), ...args }, adsDeps())
-      return res.status(r.ok ? 200 : r.code === 'approve' || r.code === 'stop' || r.code === 'manual' ? 409 : 502).json(r)
+      return res.status(r.ok ? 200 : r.code ? 409 : 502).json(r)
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
     if (action === 'mkt-generate') { const r = await Mkt.generate(sb(), id, String(b.platform || ''), { settings: b.settings || null, fresh: !!b.fresh }); return res.status(r.error ? 502 : 200).json(r) }
@@ -1388,7 +1468,7 @@ async function handleMarketing(req, res, action) {
     if (action === 'mkt-autogen') return res.status(200).json(await Mkt.autoGenerate(sb(), { id, budgetMs: 48000 }))
     if (action === 'mkt-save') { const r = await Mkt.saveDoc(sb(), id, String(b.platform || ''), b.patch || {}); return res.status(r.error ? 400 : 200).json(r) }
     if (action === 'mkt-settings') return res.status(200).json(await Mkt.saveSettings(sb(), id, b.settings || {}))
-    if (action === 'mkt-mark') return res.status(200).json(await Mkt.record(sb(), id, String(b.platform || ''), { action: 'manual', status: 'manual-published', text: b.text || '', url: /^https?:\/\//.test(b.url || '') ? b.url : '', by: 'admin' }))
+    if (action === 'mkt-mark') return res.status(200).json(await recordPublish(id, String(b.platform || ''), { action: 'manual', status: 'manual-published', text: b.text || '', url: /^https?:\/\//.test(b.url || '') ? b.url : '', by: 'admin' }))
     if (action === 'mkt-log') return res.status(200).json(await Mkt.record(sb(), id, String(b.platform || ''), { action: String(b.action || 'note').slice(0, 30), status: String(b.status || 'note').slice(0, 30), text: b.text || '', url: b.url || '', by: 'admin' }))
     if (action === 'mkt-publish') {
       const platform = String(b.platform || ''), text = String(b.text || '').slice(0, 5000)
@@ -1406,7 +1486,7 @@ async function handleMarketing(req, res, action) {
       const acc = await marketingAccounts()
       const fail = async (error) => { await Mkt.record(sb(), id, platform, { action: 'publish', status: 'failed', text, media, error }); return res.status(502).json({ ok: false, error }) }
       if (platform === 'fb_page' || platform === 'instagram') {
-        const r = await mktPublishDirect(platform, { text, media, pageId: b.pageId }, acc)
+        const r = await mktPublishDirect(platform, { text, media, pageId: b.pageId, pid: id, by: gate(req).who?.name || 'admin' }, acc)
         if (r.code) return res.status(r.status || 409).json({ ok: false, error: r.error, code: r.code })
         if (!r.ok) return fail(r.error)
         await Mkt.record(sb(), id, platform, { action: 'publish', status: 'published', text, media, externalId: r.id, url: r.url })
@@ -2528,6 +2608,7 @@ async function handleAutomations(req, res, action) {
       Docs.ready() ? Docs.sweepExpired().catch(() => 0).then(() => Docs.remindUnsigned().catch(() => null)).then(() => Docs.driveTick().catch(() => null)) : null,   // documents: expired links, reminders to signers, the Drive queue
       SUPABASE_URL && SUPABASE_KEY ? (runCatalogInBackground(), { queued: true }) : null,   // new properties on the site → the office line's WhatsApp Business catalog (lib/wa-catalog-server.js)
       SUPABASE_URL && SUPABASE_KEY ? (runAssetsInBackground(req.headers.host, 0), { queued: true }) : null,   // the asset library: every property's photos / videos / documents into Google Drive (lib/asset-sync.js)
+      SUPABASE_URL && SUPABASE_KEY ? Renew.watch(sb(), { properties: () => propStore().list({ timeout: 8000 }), notify: text => Auto.notifyTeam(text), write: marketWrite }).catch(() => null) : null,   // Marketplace: texts for what waits, and a word to the office when the computer doesn't take it
       SUPABASE_URL && SUPABASE_KEY ? Mkt.autoGenerate(sb(), { budgetMs: 25000 }).catch(() => null) : null,   // marketing drafts for a new property, one platform a tick (lib/marketing-server.js)
       SUPABASE_URL && SUPABASE_KEY ? Agent.tick(sb(), agentDeps(), { budgetMs: 20000 }).catch(() => null) : null,   // the publishing agent's open jobs keep going with the screen closed (lib/publish-agent-server.js)
       SUPABASE_URL && SUPABASE_KEY ? Ads.tick(sb(), adsDeps(), { budgetMs: 18000 }).catch(() => null) : null,   // the ads registry: refresh cycles, sold properties' ads, Meta's numbers (lib/ads-server.js)
@@ -3826,6 +3907,7 @@ export default async function handler(req, res) {
   if (path.startsWith('media-')) return handleMedia(req, res, path)
   if (path === 'assets' || path.startsWith('assets-')) return handleAssets(req, res, path)
   if (path.startsWith('mkt-') || path.startsWith('agent-') || path.startsWith('ads-')) return handleMarketing(req, res, path)
+  if (path === 'market' || path.startsWith('market-')) return handleMarket(req, res, path)
   if (path === 'wa-catalog' || path === 'wa-catalog-kick') return handleCatalog(req, res, path)
   // What the Claude API cost per day and per feature, and the daily caps (lib/ai-usage.js) — GET the report, POST { autoUsd, totalUsd }
   if (path === 'ai-usage') {
