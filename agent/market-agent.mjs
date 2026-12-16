@@ -14,7 +14,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-export const VERSION = '7'
+export const VERSION = '8'
 const API = process.env.AFIK_API || 'https://www.afikhanahal.co.il/api/meta'
 const FILE = join(homedir(), '.afik', 'market-agent.json')
 
@@ -46,12 +46,14 @@ export function parseListings(text, { ids = [], today }) {
     const post = boost ? ids[boosts++] || '' : ''
     if (!title || !status || !listed) { skipped++; continue }
     const clicks = rest.map(clicksOf).find(x => x != null)
-    // Facebook's own line above the title. The wording of a refusal wasn't seen yet, so the usual words are looked for
-    const notice = lines[i - 2] || '', review = /^This listing is being reviewed/i.test(notice), rejected = /^(This|Your) listing .*(reject|declin|not approved|removed|goes against|violat)/i.test(notice)
+    // Facebook's own line above the title. The duplicate line was seen on 2026-12-16; for other refusals the usual words are looked for
+    const notice = lines[i - 2] || '', review = /^This listing is being reviewed/i.test(notice), rejected = /^(This|Your) listing .*(reject|declin|not approved|removed|goes against|violat)|looks like a duplicate|didn['’]t post it/i.test(notice)
     out.push({ post, title, price, ...(was ? { was } : {}), status, listedAt: dayOf(listed[1], today), clicks: clicks ?? null, groups: rest.some(r => /at least 1 group/.test(r)), rental: rest.includes('Mark as rented'), review, rejected })
   }
   return { listings: out, skipped, boosts }
 }
+/** Facebook's own "18 active listings" beside the list, or null when it isn't shown: the proof that no ad was missed */
+export const declaredOf = text => { const m = /^([\d,]+) active listings?$/m.exec(String(text).replace(/\r/g, '')); return m ? Number(m[1].replace(/,/g, '')) : null }
 /** "<count>\t<title>" per line — titles and counts only */
 export const parseChats = text => String(text).split(/\r?\n/).map(l => /^\s*(\d+)\t(.+)$/.exec(l)).filter(Boolean).map(m => ({ n: Number(m[1]), title: m[2].trim().slice(0, 200) }))
 
@@ -76,9 +78,11 @@ export function build(dir, { today = new Intl.DateTimeFormat('en-CA', { timeZone
   // an id is tied to its ad by order, so when the counts differ none is used rather than a wrong one
   const aligned = p.boosts === ids.length
   if (!aligned) for (const l of p.listings) l.post = ''
+  // fewer running ads than Facebook counts = the page wasn't read to its end, whatever read.json says
+  const declared = declaredOf(text), running = p.listings.filter(l => l.status === 'active').length, whole = declared == null || running >= declared
   const chats = file('chats.txt'), stats = file('stats.txt')
   if (stats != null) { const lids = parseLids(stats); for (const l of p.listings) if (l.post && lids.has(l.post)) l.lid = lids.get(l.post) }
-  return { ...body, listings: p.listings, expected: p.listings.length + p.skipped, complete: read.complete === true && p.skipped === 0 && aligned, note: [body.note, p.skipped ? `${p.skipped} מודעות לא נקראו` : '', aligned ? '' : 'מזהי המודעות לא תאמו'].filter(Boolean).join(' · '), ...(chats != null ? { chats: parseChats(chats), chatsComplete: read.chatsComplete === true } : {}), ...(stats != null ? { periods: parseStats(stats) } : {}) }
+  return { ...body, listings: p.listings, expected: p.listings.length + p.skipped, complete: read.complete === true && p.skipped === 0 && aligned && whole, note: [body.note, p.skipped ? `${p.skipped} מודעות לא נקראו` : '', aligned ? '' : 'מזהי המודעות לא תאמו', whole ? '' : `בפייסבוק ${declared} מודעות פעילות, ונקראו ${running}`].filter(Boolean).join(' · '), ...(chats != null ? { chats: parseChats(chats), chatsComplete: read.chatsComplete === true } : {}), ...(stats != null ? { periods: parseStats(stats) } : {}) }
 }
 
 export async function post(path, body, token) {
