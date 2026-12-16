@@ -9,8 +9,11 @@ import { JOB_STATUS, OPEN } from '../lib/market-refresh.js'
 import { Bars, Since, SINCE_CSS } from './MarketSince.jsx'
 import MarketPilot, { Guide, PilotForm, PILOT_CSS, dayWord, pilotLine } from './MarketPilot.jsx'
 import { pilotWhat } from '../lib/market-pilot.js'
+import { filterItems } from '../lib/market-filter.js'
 import MarketGroups, { GROUPS_CSS, groupsLine } from './MarketGroups.jsx'
 import { RepliesDialog, TitlesDialog } from './MarketCopy.jsx'
+import FilterBar, { useStoredFilter } from './MarketFilters.jsx'
+import { queueOrder, DEAL_LABELS, PERF_LABELS, PERF_ORDER, QUEUE_LABELS, QUEUE_ORDER, SOURCE_LABELS, jobSource } from '../lib/market-filter.js'
 import { KIND, STATE, AGENT_HOURS, adState, isStale, adUrl, problem, forecast, withAskLine, ASK_LINE } from '../lib/market-now.js'
 
 const TZ = { timeZone: 'Asia/Jerusalem' }
@@ -40,6 +43,11 @@ const CSS = `
 .ma-todo{border:1px solid var(--au-line);border-radius:16px;background:var(--au-s1);padding:6px 18px}.ma-todo h3{padding:12px 0 6px;font-size:16px}.ma-todo>div{display:flex;gap:10px 14px;align-items:center;border-top:1px solid var(--au-line);padding:11px 0}.ma-todo>div>span{flex:1 1 220px;min-width:0}.ma-todo>div b{display:block;font-size:14.5px}.ma-todo small{font-size:13px;color:var(--au-text2)}
 .ma>[aria-live]:empty{margin-top:-18px}.ma-todo .ma-th{display:flex;flex:0 0 112px}.ma-th img{width:52px;height:40px;object-fit:cover;border-radius:8px;border:2px solid var(--au-card-solid);margin-inline-start:-22px}.ma-th img:first-child{margin-inline-start:0}
 .ma-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.ma-tabs{display:flex;gap:6px;flex-wrap:wrap}.ma-tabs button{border:1px solid var(--au-line2);background:transparent;color:var(--au-text);border-radius:999px;font-size:13.5px;font-weight:600;min-height:38px;padding:0 14px;cursor:pointer}.ma-tabs button[aria-pressed=true]{background:var(--au-brand);border-color:transparent;color:#fff}.ma-tabs button b{margin-inline-start:6px;font-variant-numeric:tabular-nums}
+.ma-q{border:1px solid var(--au-line);border-radius:16px;background:var(--au-s1);padding:10px 18px 12px}.ma-q h3{font-size:16px}.ma-q ol{list-style:none;margin:6px 0 0;padding:0}.ma-q li{border-top:1px solid var(--au-line)}
+.ma-qi{display:grid;grid-template-columns:34px 52px minmax(0,1fr);gap:12px;align-items:center;width:100%;border:0;background:none;color:var(--au-text);padding:9px 0;text-align:right;cursor:pointer;font:inherit}.ma-qi:hover .ma-qt b{text-decoration:underline}
+.ma-qn{width:32px;height:32px;border-radius:50%;background:rgba(var(--brand-rgb),.12);color:var(--au-brand-text);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}.ma-qn.run{background:#2F8A5F;color:#fff}
+.ma-qi img,.ma-qph{width:52px;height:40px;object-fit:cover;border-radius:8px;background:rgba(var(--ov),.06)}.ma-qt{min-width:0}.ma-qt b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ma-qt small{display:block;font-size:12.5px;color:var(--au-text2)}
+.ma-qn.sm{display:inline-flex;width:24px;height:24px;font-size:12px;margin-inline-end:6px;vertical-align:middle}.ma-qpos{position:absolute;bottom:8px;right:8px;background:var(--au-brand);color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:3px 10px;pointer-events:none}.ma-qpos.run{background:#2F8A5F}
 .ma-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(288px,1fr));gap:16px}
 .ma-card{display:flex;flex-direction:column;border:1px solid var(--au-line);border-radius:18px;background:var(--au-s1);overflow:hidden;min-width:0}.ma-card.on{border-color:var(--au-brand);box-shadow:0 0 0 2px var(--au-brand)}
 .ma-top{position:relative;aspect-ratio:16/10;background:rgba(var(--ov),.06)}.ma-top>button{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;color:var(--au-text2)}.ma-top img{width:100%;height:100%;object-fit:cover;display:block}.ma-card.off .ma-top img{filter:grayscale(.75);opacity:.75}
@@ -62,10 +70,10 @@ const CSS = `
 .ma-det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start}.ma-det>div{display:flex;flex-direction:column;gap:12px;min-width:0}.ma-pics{border-radius:14px;overflow:hidden;background:rgba(var(--ov),.05)}.ma-main{position:relative;aspect-ratio:4/3}.ma-main img{width:100%;height:100%;object-fit:cover;display:block}.ma-nopic{display:flex;align-items:center;justify-content:center;height:100%;color:var(--au-text2);font-size:13px}
 .ma-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(15,18,24,.62);color:#fff;font-size:22px;line-height:1;cursor:pointer}.ma-nav.r{right:8px}.ma-nav.l{left:8px}.ma-count{position:absolute;bottom:8px;left:8px;background:rgba(15,18,24,.68);color:#fff;border-radius:999px;font-size:12px;padding:2px 9px;direction:ltr}
 .ma-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:3px}.ma-strip button{border:0;padding:0;background:none;cursor:pointer;aspect-ratio:4/3;border-radius:5px;overflow:hidden;opacity:.72}.ma-strip button[aria-current=true]{opacity:1;box-shadow:0 0 0 2px var(--au-brand)}.ma-strip img{width:100%;height:100%;object-fit:cover;display:block}
-.ma-day{border:1px solid var(--au-line);border-radius:16px;background:var(--au-s1);padding:4px 18px}.ma-day h3{padding:12px 0 8px}.ma-row{display:grid;grid-template-columns:64px 64px minmax(0,1fr) auto;gap:8px 14px;align-items:center;border-top:1px solid var(--au-line);padding:11px 0}.ma-row>b{font-size:16px;font-variant-numeric:tabular-nums}.ma-row img{width:64px;height:48px;object-fit:cover;border-radius:9px;display:block}
+.ma-day{border:1px solid var(--au-line);border-radius:16px;background:var(--au-s1);padding:4px 18px}.ma-day h3{padding:12px 0 8px}.ma-row{display:grid;grid-template-columns:96px 64px minmax(0,1fr) auto;gap:8px 14px;align-items:center;border-top:1px solid var(--au-line);padding:11px 0}.ma-row>b{font-size:16px;font-variant-numeric:tabular-nums}.ma-row img{width:64px;height:48px;object-fit:cover;border-radius:9px;display:block}
 .ma .mk-btn.ma-del,.ma-dlg .mk-btn.ma-del{background:#B4453F;border-color:transparent;color:#fff}.ma-sure{display:flex;gap:10px;align-items:center;font-size:14.5px;font-weight:600;min-height:44px;cursor:pointer}.ma-sure input{width:20px;height:20px;flex:none}
 .ma-l{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--au-text2)}.ma-l textarea{padding:10px;line-height:1.55;resize:vertical;min-height:150px}.ma-choose{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.ma-choose button{position:relative;border:0;padding:0;background:none;border-radius:10px;overflow:hidden;aspect-ratio:4/3;cursor:pointer;opacity:.55}.ma-choose button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 2.5px var(--au-brand)}.ma-choose img{width:100%;height:100%;object-fit:cover;display:block}.ma-choose b{position:absolute;top:5px;right:5px;min-width:24px;height:24px;border-radius:12px;background:var(--au-brand);color:#fff;font-size:13px;line-height:24px;text-align:center}
-@media(max-width:760px){.ma-kpis{grid-template-columns:1fr 1fr}.ma-kpi{padding:13px 14px}.ma-kpi b{font-size:27px}.ma-det{grid-template-columns:minmax(0,1fr)}.ma-todo>div{flex-wrap:wrap}.ma-todo .mk-btn{flex:1 1 100%;min-height:44px}.ma-pick .mk-btn{flex:1 1 auto;min-height:44px}.ma-pick .mk-sp{display:none}.ma-row{grid-template-columns:52px minmax(0,1fr) auto}.ma-row img{display:none}.ma-dlg form{padding:14px 16px 18px}.ma-tools .mk-in{flex:1 1 100%}}
+@media(max-width:760px){.ma-kpis{grid-template-columns:1fr 1fr}.ma-kpi{padding:13px 14px}.ma-kpi b{font-size:27px}.ma-det{grid-template-columns:minmax(0,1fr)}.ma-todo>div{flex-wrap:wrap}.ma-todo .mk-btn{flex:1 1 100%;min-height:44px}.ma-pick .mk-btn{flex:1 1 auto;min-height:44px}.ma-pick .mk-sp{display:none}.ma-row{grid-template-columns:84px minmax(0,1fr) auto}.ma-row img{display:none}.ma-dlg form{padding:14px 16px 18px}.ma-tools .mk-in{flex:1 1 100%}}
 `
 
 function Photos({ list, name }) {
@@ -175,10 +183,23 @@ function Write({ kind, pid: first, refId, sym: was, title: newTitle = '', choice
 
 const FILTERS = [['all', 'הכול'], ['live', 'רצות'], ['off', 'לא רצות'], ['queue', 'בתור'], ['todo', 'דורש טיפול']]
 const IS = { all: () => true, live: c => c.state === 'live', off: c => c.state !== 'live', queue: c => [c.own, c.grp].some(j => ['waiting', 'running'].includes(j?.status)), todo: c => c.warn.length > 0 || [c.own, c.grp].some(j => j?.status === 'approval') }
-const SORTS = [['todo', 'מה שדורש טיפול קודם'], ['weak', 'הכי פחות לחיצות קודם'], ['strong', 'הכי הרבה לחיצות קודם'], ['old', 'הוותיקות קודם']]
+const qKinds = c => { const k = [c.own, c.grp].filter(j => j && ['waiting', 'running'].includes(j.status)).map(j => j.kind); return k.length ? k : ['none'] }
+const AD_FIELDS = [
+  { key: 'city', label: 'עיר', of: c => c.p.city },
+  { key: 'deal', label: 'עסקה', of: c => (c.p.rent ? 'rent' : 'sale'), labels: DEAL_LABELS, order: ['sale', 'rent'] },
+  { key: 'queue', label: 'בתור', of: qKinds, labels: QUEUE_LABELS, order: QUEUE_ORDER },
+  { key: 'perf', label: 'ביצועים', of: c => (!c.l ? 'noad' : c.row?.advice || 'none'), labels: { ...PERF_LABELS, noad: 'אין מודעה' }, order: [...PERF_ORDER, 'noad'] },
+]
+const PLAN_FIELDS = [
+  { key: 'kind', label: 'פעולה', of: x => x.j.kind, labels: QUEUE_LABELS, order: QUEUE_ORDER },
+  { key: 'src', label: 'מי ביקש', of: x => jobSource(x.j), labels: SOURCE_LABELS, order: ['person', 'pilot', 'schedule'] },
+  { key: 'city', label: 'עיר', of: x => x.p?.city || '' },
+]
+const SORTS = [['queue', 'לפי סדר התור'], ['todo', 'מה שדורש טיפול קודם'], ['weak', 'הכי פחות לחיצות קודם'], ['strong', 'הכי הרבה לחיצות קודם'], ['old', 'הוותיקות קודם']]
 
 export default function MarketAds({ api, d, name, reload, view = 'ads', onSettings, onView }) {
-  const [rf, setRf] = useState(null), [err, setErr] = useState(''), [busy, setBusy] = useState(false), [show, setShow] = useState('all'), [sort, setSort] = useState('todo'), [q, setQ] = useState('')
+  const [rf, setRf] = useState(null), [err, setErr] = useState(''), [busy, setBusy] = useState(false), [show, setShow] = useState('all')
+  const [f, setF] = useStoredFilter('ads', AD_FIELDS, ['sort'], { sort: 'todo' }), [pf, setPf] = useStoredFilter('plan', PLAN_FIELDS)
   const [copyDlg, setCopyDlg] = useState(null), [pick, setPick] = useState([]), [dlg, setDlg] = useState(null), [dErr, setDErr] = useState(''), [said, setSaid] = useState(''), [det, setDet] = useState('')
   const load = useCallback(async () => { try { setRf(await api('market-refresh')); setErr('') } catch (e) { setErr(e.message) } }, [api])
   useEffect(() => { load(); const t = setInterval(() => { if (!document.hidden) load() }, 60e3); return () => clearInterval(t) }, [load])
@@ -223,9 +244,11 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
   const jobDo = (j, what) => run('market-refresh-action', { op: 'job', id: j.id, do: what }, { ok: what === 'cancel' ? 'הבקשה בוטלה.' : 'נרשם.' })
   const went = kind => r => `${r.made.length === 1 ? 'הבקשה נכנסה' : `${r.made.length} בקשות נכנסו`} לתור: ${KIND[kind]}.${r.refused.length ? ` ${r.refused.length} לא נכנסו: ${r.refused.map(x => x.why).join(', ')}.` : ''}`
   const perDay = c => c.row?.s?.perDay ?? null, needs = c => Number([c.own, c.grp].some(j => j?.status === 'approval')) * 4 + Number(c.warn.length > 0) * 2 + Number(c.row?.advice === 'weak')
-  const by = { todo: (a, b) => needs(b) - needs(a) || Number(!a.l) - Number(!b.l), weak: (a, b) => (perDay(a) ?? 1e9) - (perDay(b) ?? 1e9), strong: (a, b) => (perDay(b) ?? -1) - (perDay(a) ?? -1), old: (a, b) => (a.l?.listedAt || '9').localeCompare(b.l?.listedAt || '9') }[sort]
-  const rows = cards.filter(IS[show]).filter(c => !q.trim() || `${name(c.p)} ${c.p.title} ${c.l?.title || ''}`.includes(q.trim())).sort(by)
-  const chosen = cards.filter(c => pick.includes(c.ref)), fresh = cards.map(c => c.row?.s?.last?.v).filter(v => v != null), live = cards.filter(IS.live).length, wait = jobs.filter(j => ['waiting', 'running'].includes(j.status)).sort((a, b) => String(rf.eta?.[a.id] || a.due).localeCompare(String(rf.eta?.[b.id] || b.due)))
+  const order = queueOrder(jobs, rf.eta), posOf = new Map(order.map(x => [x.job.id, x])), qOf = c => [c.own, c.grp].map(j => j && posOf.get(j.id)).filter(Boolean).sort((a, b) => a.pos - b.pos)[0] || null
+  const sort = f.sort === 'queue' || show === 'queue' ? 'queue' : f.sort || 'todo'
+  const by = { queue: (a, b) => (qOf(a)?.pos ?? 1e9) - (qOf(b)?.pos ?? 1e9) || needs(b) - needs(a), todo: (a, b) => needs(b) - needs(a) || Number(!a.l) - Number(!b.l), weak: (a, b) => (perDay(a) ?? 1e9) - (perDay(b) ?? 1e9), strong: (a, b) => (perDay(b) ?? -1) - (perDay(a) ?? -1), old: (a, b) => (a.l?.listedAt || '9').localeCompare(b.l?.listedAt || '9') }[sort]
+  const adText = c => `${name(c.p)} ${c.p.title} ${c.l?.title || ''}`, base = cards.filter(IS[show]), rows = filterItems(base, AD_FIELDS, f, adText).sort(by)
+  const chosen = cards.filter(c => pick.includes(c.ref)), fresh = cards.map(c => c.row?.s?.last?.v).filter(v => v != null), live = cards.filter(IS.live).length, wait = order.map(x => x.job)
   const thumbs = list => <span className="ma-th">{list.filter(c => c.p.image).slice(0, 3).map(c => <img key={c.id} src={pic(c.p.image, 104, 80)} alt="" loading="lazy"/>)}</span>
 
   const turn = c => (rf.pilot.on ? pilotLine(rf.pilot.rows.find(r => r.pid === c.p.id && r.ref === c.ref)) : ''), special = k => { setDErr(''); setDet(''); setDlg({ [k]: true }) }
@@ -281,13 +304,16 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
     {dlg?.guide && <Dialog wide title="מה עושה כל כפתור" onClose={() => setDlg(null)}><Guide/></Dialog>}</>
 
   if (view === 'plan') {
-    const at = j => (Date.parse(j.due) > Date.now() + 6e4 && !(rf.eta?.[j.id] > j.due) ? j.due : rf.eta?.[j.id] || ''), days = {}
-    for (const j of wait) { const t = j.status === 'running' ? '' : at(j), k = j.status === 'running' ? 'מתבצע עכשיו' : t ? dayName(t) : 'ממתין למחשב'; (days[k] ||= []).push({ j, t }) }
-    const done = jobs.filter(j => j.endedAt && !['waiting', 'running'].includes(j.status)).sort((a, b) => b.endedAt.localeCompare(a.endedAt)).slice(0, 12), P = id => d.properties.find(p => p.id === id)
-    const line = (j, t, right) => <div className="ma-row" key={j.id}><b>{t ? clock(t) : ''}</b>{P(j.pid)?.image ? <img src={pic(P(j.pid).image, 128, 96)} alt="" loading="lazy"/> : <span/>}<div style={{ minWidth: 0 }}><b>{KIND[j.kind] || 'חידוש קבוע'}: {name(P(j.pid)) || 'נכס שהוסר'}</b>{j.title && <p className="mk-mute"><bdi>{j.title}</bdi></p>}</div>{right}</div>
+    const P = id => d.properties.find(p => p.id === id), days = {}
+    const all = order.map(x => ({ x, j: x.job, p: P(x.job.pid) })), planText = it => `${name(it.p)} ${it.p?.title || ''} ${it.j.title || ''}`, shownJobs = filterItems(all, PLAN_FIELDS, pf, planText)
+    for (const { x, j } of shownJobs) { const t = x.running ? '' : x.at, k = x.running ? 'מתבצע עכשיו' : t ? dayName(t) : 'ממתין למחשב'; (days[k] ||= []).push({ j, t, pos: x.pos }) }
+    const done = jobs.filter(j => j.endedAt && !['waiting', 'running'].includes(j.status)).sort((a, b) => b.endedAt.localeCompare(a.endedAt)).slice(0, 12)
+    const line = (j, t, right, pos) => <div className="ma-row" key={j.id}><b>{pos ? <span className="ma-qn sm" aria-label={`מקום ${pos} בתור`}>{pos}</span> : null}{t ? clock(t) : ''}</b>{P(j.pid)?.image ? <img src={pic(P(j.pid).image, 128, 96)} alt="" loading="lazy"/> : <span/>}<div style={{ minWidth: 0 }}><b>{KIND[j.kind] || 'חידוש קבוע'}: {name(P(j.pid)) || 'נכס שהוסר'}</b>{j.title && <p className="mk-mute"><bdi>{j.title}</bdi></p>}</div>{right}</div>
     return <div className="ma"><style>{CSS + SINCE_CSS + GROUPS_CSS + PILOT_CSS}</style>{notes}
       {!wait.length && !rf.pilot.rows.some(r => rf.pilot.on && r.day) && <div className="mk-card"><h3>אין פעולות בתור</h3><p className="mk-mute">מפעילים את הטייס האוטומטי, או בוחרים מודעה ולוחצים "תזמון". כאן רואים מה יקרה ומתי.</p><div><button className="mk-btn pri" onClick={() => onView('ads')}>למודעות</button></div></div>}
-      {Object.entries(days).map(([k, list]) => <section className="ma-day" key={k}><h3>{k}</h3>{list.map(({ j, t }) => line(j, t, j.status === 'waiting' && <button className="mk-btn sm" disabled={busy} onClick={() => jobDo(j, 'cancel')}>ביטול</button>))}</section>)}
+      {!!order.length && <FilterBar items={all} fields={PLAN_FIELDS} f={pf} setF={setPf} text={planText} placeholder="חיפוש נכס בתור" shown={shownJobs.length} total={all.length} noun="פעולות בתור"/>}
+      {!!order.length && !shownJobs.length && <div className="mk-card"><p>אין פעולות בתור שמתאימות לסינון.</p><div><button className="mk-btn" onClick={() => setPf({ q: '' })}>ניקוי הסינון</button></div></div>}
+      {Object.entries(days).map(([k, list]) => <section className="ma-day" key={k}><h3>{k}</h3>{list.map(({ j, t, pos }) => line(j, t, <span className="mk-row" style={{ flexWrap: 'nowrap' }}><span className="mk-tag">{SOURCE_LABELS[jobSource(j)]}</span>{j.status === 'waiting' && <button className="mk-btn sm" disabled={busy} onClick={() => jobDo(j, 'cancel')}>ביטול</button>}</span>, pos))}</section>)}
       {!!wait.length && <p className="mk-mute">השעות הן הערכה. הפעולה מתבצעת כשמחשב המשרד דולק ו-Chrome פתוח.</p>}
       {rf.pilot.on && [...new Set(rf.pilot.rows.map(r => r.day).filter(Boolean))].sort().map(k => <section className="ma-day" key={`p${k}`}><h3>{dayWord(k)}, הטייס האוטומטי</h3>{rf.pilot.rows.filter(r => r.day === k).map(r => <div className="ma-row" key={r.pid + r.ref}><b/>{P(r.pid)?.image ? <img src={pic(P(r.pid).image, 128, 96)} alt="" loading="lazy"/> : <span/>}<div style={{ minWidth: 0 }}><b>{pilotWhat[r.kind]}: {name(P(r.pid))}</b>{r.title && <p className="mk-mute"><bdi>{r.title}</bdi></p>}</div></div>)}</section>)}
       {!!done.length && <section className="ma-day"><h3>מה בוצע לאחרונה</h3>{done.map(j => <div className="ma-row" key={j.id}><b>{day(dayKey(j.endedAt))}</b>{P(j.pid)?.image ? <img src={pic(P(j.pid).image, 128, 96)} alt="" loading="lazy"/> : <span/>}<div style={{ minWidth: 0 }}><b>{KIND[j.kind] || 'חידוש קבוע'}: {name(P(j.pid)) || 'נכס שהוסר'}</b>{j.note && <p className="mk-mute">{j.note}</p>}</div><span className={`mk-tag ${JOB_STATUS[j.status].tone}`}>{JOB_STATUS[j.status].he}</span></div>)}</section>}
@@ -315,15 +341,21 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
     </div>
     {!!todo.length && <section className="ma-todo"><h3>מה כדאי לעשות עכשיו</h3>{todo.map(x => <div key={x.t}>{thumbs(x.list)}<span><b>{x.t}</b><small>{x.why}</small></span><button className="mk-btn" title={x.free ? '' : lock} disabled={!x.free && off} onClick={x.go}>{x.b}</button></div>)}</section>}
 
-    <div className="ma-tools"><div className="ma-tabs" role="group" aria-label="סינון">{FILTERS.map(([k, he]) => <button key={k} aria-pressed={show === k} onClick={() => setShow(k)}>{he}<b>{cards.filter(IS[k]).length}</b></button>)}</div><span className="mk-sp"/>
-      <input className="mk-in" type="search" placeholder="חיפוש לפי רחוב או עיר" value={q} onChange={e => setQ(e.target.value)} aria-label="חיפוש מודעה"/>
-      <select className="mk-in" value={sort} onChange={e => setSort(e.target.value)} aria-label="סדר">{SORTS.map(([k, he]) => <option key={k} value={k}>{he}</option>)}</select></div>
+    {!!order.length && <section className="ma-q" aria-label="התור"><div className="mk-row"><h3 style={{ flex: 1 }}>התור: מה יתבצע קודם</h3><span className="mk-mute">{order.length === 1 ? 'פעולה אחת' : `${order.length} פעולות`}</span><button className="ma-more" onClick={() => onView('plan')}>לוח הזמנים המלא</button></div>
+      <ol>{order.slice(0, 6).map(x => { const c = cards.find(k => [k.own, k.grp].some(j => j?.id === x.job.id)) || cards.find(k => k.p.id === x.job.pid), p = d.properties.find(z => z.id === x.job.pid); return <li key={x.job.id}><button className="ma-qi" onClick={() => (c ? setDet(c.id) : onView('plan'))}>
+        <span className={`ma-qn${x.running ? ' run' : ''}`} aria-label={x.running ? 'מתבצע עכשיו' : `מקום ${x.pos} בתור`}>{x.running ? <BIcon name="refresh" size={15}/> : x.pos}</span>
+        {p?.image ? <img src={pic(p.image, 104, 80)} alt="" loading="lazy"/> : <span className="ma-qph"/>}
+        <span className="ma-qt"><b>{QUEUE_LABELS[x.job.kind] || KIND[x.job.kind]}: {name(p) || 'נכס שהוסר'}</b><small>{x.running ? 'מתבצע עכשיו בדפדפן במשרד' : x.at ? `צפוי ${when(x.at)}` : 'ממתין למחשב'}{` · ${SOURCE_LABELS[jobSource(x.job)]}`}</small></span></button></li> })}</ol>
+      {order.length > 6 && <button className="ma-more" onClick={() => setShow('queue')}>עוד {order.length - 6} בתור</button>}</section>}
+
+    <FilterBar items={base} fields={AD_FIELDS} f={{ ...f, sort }} setF={setF} text={adText} placeholder="חיפוש לפי רחוב, עיר או כותרת" sorts={SORTS} shown={rows.length} total={base.length} noun="מודעות"
+      lead={<div className="ma-tabs" role="group" aria-label="מצב">{FILTERS.map(([k, he]) => <button key={k} aria-pressed={show === k} onClick={() => setShow(k)}>{he}<b>{cards.filter(IS[k]).length}</b></button>)}</div>}/>
 
     <div className="ma-grid">{rows.map(c => { const { p, l, state, row } = c, x = row?.s, on = pick.includes(c.ref), no = whyNot(c); return <article className={`ma-card${on ? ' on' : ''}${['live', 'review'].includes(state) ? '' : ' off'}`} key={c.id} aria-label={`${name(p)}${c.of > 1 ? `, מודעה ${c.i}` : ''}`}>
       <div className="ma-top"><button onClick={() => setDet(c.id)} aria-label={`כל הפרטים: ${name(p)}`}>{p.image ? <img src={pic(p.image, 640, 400)} alt="" loading="lazy"/> : 'אין תמונות במערכת'}</button>
         <span className="ma-badge"><span className={`ma-dot ${STATE[state].tone}`}/>{STATE[state].he}</span>
         {l && <label className="ma-sel"><input type="checkbox" checked={on} aria-label={`סימון ${name(p)}, ${l.title}`} onChange={e => setPick(e.target.checked ? [...pick, c.ref] : pick.filter(r => r !== c.ref))}/></label>}
-        {p.images?.length > 1 && <span className="ma-nphoto">{p.images.length} תמונות</span>}</div>
+        {p.images?.length > 1 && <span className="ma-nphoto">{p.images.length} תמונות</span>}{(() => { const x = qOf(c); return x && <span className={`ma-qpos${x.running ? ' run' : ''}`}>{x.running ? 'מתבצע עכשיו' : `#${x.pos} בתור`}</span> })()}</div>
       <div className="ma-body"><div><h3 className="ma-title">{name(p)}{state === 'live' && <span className="ma-live" role="img" aria-label="המודעה פעילה ורצה" title="המודעה פעילה ורצה בפייסבוק"/>}</h3><p className="mk-mute">{money(p.price)}{c.of > 1 ? ` · מודעה ${c.i} מתוך ${c.of}` : ''}</p>{l && <p className="sub" dir="auto" style={{ textAlign: 'right' }}>{l.title}</p>}</div>
         {l && <div className="ma-num"><div><b>{x?.total ?? x?.recent?.v ?? '?'}</b><span>{x?.total != null ? `לחיצות מאז ${day(x.day)}` : x?.recent ? `לחיצות ב-${x.recent.days} ימים` : x?.knownOn ? `לחיצות: ידוע מ-${day(x.knownOn)}` : 'לחיצות: עוד לא נקרא'}</span></div>{x?.last && x.bars.length > 1 && <div><b style={{ display: 'block', fontSize: 17 }}><bdi dir="ltr">+{x.last.v}</bdi></b><span>בקריאה האחרונה</span></div>}{x && <Bars bars={x.bars.slice(-10)} quiet/>}</div>}
         {l && isStale(l) && <p className="mk-mute">המצב נבדק {when(l.seenAt)}. מאז לא נקרא מפייסבוק.</p>}
@@ -333,7 +365,7 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
         {l && p.facts && <div className="ma-copy"><button className="mk-btn sm" onClick={() => setCopyDlg({ kind: 'replies', c })}><BIcon name="chat" size={14}/> תבניות תשובה</button><button className="mk-btn sm" onClick={() => setCopyDlg({ kind: 'titles', c })}><BIcon name="tag" size={14}/> כותרת חדשה</button></div>}
         <button className="ma-more" onClick={() => setDet(c.id)}>כל התמונות והנתונים</button>
       </div></article> })}</div>
-    {!rows.length && <div className="mk-card"><p>אין מודעות שמתאימות לסינון הזה.</p><div><button className="mk-btn" onClick={() => { setShow('all'); setQ('') }}>להציג הכול</button></div></div>}
+    {!rows.length && <div className="mk-card"><p>אין מודעות שמתאימות לסינון הזה.</p><div><button className="mk-btn" onClick={() => { setShow('all'); setF({ q: '', sort: f.sort }) }}>להציג הכול</button></div></div>}
 
     {!!chosen.length && <div className="ma-pick" role="region" aria-label="פעולות על המסומנות"><b>{chosen.length === 1 ? 'מודעה אחת מסומנת' : `${chosen.length} מודעות מסומנות`}</b>
       <button className="mk-btn sm" onClick={() => setPick([...new Set([...pick, ...rows.filter(c => c.l).map(c => c.ref)])])}>סימון כל המוצגות</button><button className="mk-btn sm" onClick={() => setPick([])}>ניקוי</button><span className="mk-sp"/>
