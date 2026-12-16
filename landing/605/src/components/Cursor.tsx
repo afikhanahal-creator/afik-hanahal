@@ -24,6 +24,7 @@ export default function Cursor() {
       line = mode === "line" ? n!.closest("label.line-fx") : null;
       if (label) word.current!.textContent = label;
       el.dataset.mode = mode;
+      el.toggleAttribute("data-on-card", !!n?.closest(".lead-card"));
       el.toggleAttribute("data-in-dialog", !!n?.closest("dialog"));
     };
     const move = (e: PointerEvent) => {
