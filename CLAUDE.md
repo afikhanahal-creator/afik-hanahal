@@ -2305,6 +2305,22 @@ is up, ≥ 3 days). The chosen title: **"העלאה מחדש עם הכותרת �
 title row has a green dot (`.ma-live`) when the ad is running (`adState() === 'live'`). QA: the scratchpad's `mrep/qa.cjs` (`PHONE=1`, `DARK=1`; data from
 `mrep/fixture.mjs` through the real engines).
 
+**What goes first, and smart filters on every tab (2026-12-16 — the office: "let me filter and see which ads go up first in the queue; a UI where
+it is easy to understand what comes before what, with smart filters in all the tabs"):** rules `lib/market-filter.js` (tested in
+`lib/market-filter.test.mjs`), bar `src/MarketFilters.jsx`. **The queue's order** = `queueOrder(jobs, eta)`: what runs now first, then by the
+expected time (the server's forecast, else the job's own time), then a person's request before the autopilot before the schedule (the
+server's `rank`), then the oldest — numbered from 1. "המודעות שלי" opens with **"התור: מה יתבצע קודם"** (1, 2, 3… with the photo, the action,
+the property, "צפוי היום ב-13:15" / "מתבצע עכשיו" and who asked; a click opens the ad; "לוח הזמנים המלא"), every card in the queue carries
+"#2 בתור" on its photo, and the status chip "בתור" (or the sort "לפי סדר התור") lists the ads in that order. "לוח זמנים" numbers every line
+the same way and says who asked. **One filter bar** (`FilterBar`): a search (every word in any order, quotes / dashes / final letters forgiven
+— `matchText()`), a dropdown per field with live counts (each field counted with the others applied, so a choice never shows nothing —
+`facets()`), the chosen values as removable pills, "ניקוי כל הסינונים", "מוצגים X מתוך Y" and a sort; kept for the session
+(`sessionStorage.afik_mk_filter_v1:<tab>`). Fields: the ads — עיר · עסקה · בתור (the queued action) · ביצועים (weak / ok / good / early / no
+numbers / no ad); the schedule — פעולה · מי ביקש · עיר; the numbers — עיר · עסקה · מודעות · קליקים · לידים; the leads — מתי · איך שויך · שלב
+· איכות · נכס; the full table — נכס · מצב · קישור מעקב · לידים, with sorts (newest, most / fewest clicks, price, property). On a phone a
+dropdown opens as a sheet above the bottom bar. QA: the scratchpad's `mrep/qa-filter.cjs` (`PHONE=1`, `DARK=1`; data from `mrep/fixture.mjs`
+with three real queued jobs).
+
 ### Ads & refresh — Afik Hanahal Marketplace AI, phase 1 (admin "מודעות ופרסום", `/admin-panel/ads`) — 2026-12-15
 
 The office: "an automatic marketing manager inside the CRM: manage every ad, refresh old ones, rotate photos, measure what brings

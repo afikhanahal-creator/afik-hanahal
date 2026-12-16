@@ -3,6 +3,17 @@
 import { useState } from 'react'
 import { LISTING_STATUS } from '../lib/market-sync.js'
 import { PERIODS, SOURCE, sortBoard, adNumber, clicksLine } from '../lib/market-board.js'
+import FilterBar, { useStoredFilter } from './MarketFilters.jsx'
+import { filterItems, DEAL_LABELS } from '../lib/market-filter.js'
+
+const YN = (yes, no) => ({ yes, no, na: 'לא זמין' })
+const boardFields = prop => [
+  { key: 'city', label: 'עיר', of: r => prop[r.pid]?.city || '' },
+  { key: 'deal', label: 'עסקה', of: r => (prop[r.pid]?.rent ? 'rent' : 'sale'), labels: DEAL_LABELS, order: ['sale', 'rent'] },
+  { key: 'ads', label: 'מודעות', of: r => (r.open ? 'yes' : 'no'), labels: YN('עם מודעה פתוחה', 'בלי מודעה פתוחה'), order: ['yes', 'no'] },
+  { key: 'clicks', label: 'קליקים', of: r => (r.m.clicks?.v == null ? 'na' : r.m.clicks.v > 0 ? 'yes' : 'no'), labels: YN('היו קליקים', 'אפס קליקים'), order: ['yes', 'no', 'na'] },
+  { key: 'leads', label: 'לידים', of: r => (r.m.leads?.v == null ? 'na' : r.m.leads.v > 0 ? 'yes' : 'no'), labels: YN('הביא לידים', 'בלי לידים'), order: ['yes', 'no', 'na'] },
+]
 
 const NA = 'לא זמין'
 const at = iso => (!iso ? '' : iso.length === 10 ? iso.slice(5).split('-').reverse().map(Number).join('.') : new Date(iso).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' }))
@@ -47,17 +58,19 @@ function Property({ r, p, name, ads, days, people, onBack }) {
 }
 
 export default function MarketBoard({ d, name }) {
-  const [days, setDays] = useState(7), [sort, setSort] = useState(['clicks', -1]), [pid, setPid] = useState('')
-  const prop = Object.fromEntries(d.properties.map(p => [p.id, p])), rows = d.board?.[days] || [], one = rows.find(r => r.pid === pid)
+  const [days, setDays] = useState(7), [sort, setSort] = useState(['clicks', -1]), [pid, setPid] = useState(''), [f, setF] = useStoredFilter('board', boardFields({}))
+  const prop = Object.fromEntries(d.properties.map(p => [p.id, p])), all = d.board?.[days] || [], fields = boardFields(prop), rowText = r => `${name(prop[r.pid])} ${prop[r.pid]?.title || ''}`, rows = filterItems(all, fields, f, rowText), one = all.find(r => r.pid === pid)
   const adsOf = id => d.listings.filter(l => l.pid === id && l.status !== 'gone')
   const refs = id => new Set(d.listings.filter(l => l.pid === id).map(l => `${l.account}:${l.key}`))
   const seg = <div className="mb-seg" role="group" aria-label="תקופה">{PERIODS.map(n => <button key={n} aria-pressed={days === n} onClick={() => setDays(n)}>{n} ימים</button>)}</div>
   return <section className="mk-card"><style>{CSS}</style>
     <div className="mk-row"><h3>ביצועים לפי נכס</h3><span className="mk-sp"/>{seg}</div>
     {one ? <Property r={one} p={prop[pid]} name={name(prop[pid])} ads={adsOf(pid)} days={days} people={(d.leads?.people || []).filter(x => refs(pid).has(x.ref) || (!x.ref && x.pid === pid)).filter(x => Date.parse(x.at) >= Date.parse(d.at) - days * 864e5)} onBack={() => setPid('')}/> : <>
+      <FilterBar items={all} fields={fields} f={f} setF={setF} text={rowText} placeholder="חיפוש נכס" shown={rows.length} total={all.length} noun="נכסים"/>
       <p className="mk-mute">לחיצה על נכס פותחת את כל הנתונים שלו. כוכבית: הנתון חלקי או לא עדכני, והסבר מופיע בריחוף ובדף הנכס.</p>
       <div className="mk-wrap"><table className="mk-tbl"><thead><tr><th>נכס</th>{COLS.map(([k, he]) => <th key={k} aria-sort={sort[0] === k ? (sort[1] < 0 ? 'descending' : 'ascending') : undefined}><button className="mb-th" onClick={() => setSort(sort[0] === k ? [k, -sort[1]] : [k, -1])}>{he}{sort[0] === k ? (sort[1] < 0 ? ' ↓' : ' ↑') : ''}</button></th>)}</tr></thead>
         <tbody>{sortBoard(rows, ...sort).map(r => <tr key={r.pid}><td><button className="mb-open" onClick={() => setPid(r.pid)}>{name(prop[r.pid])}</button></td><td className="mk-num">{r.open}</td>{COLS.slice(1).map(([k]) => <td key={k} className="mk-num"><Num k={k} x={r.m[k]}/></td>)}</tr>)}</tbody></table></div>
+      {!rows.length && <p className="mk-mute">אין נכסים שמתאימים לסינון.</p>}
       <p className="mk-mute">קליקים, שמירות ושיתופים: סטטיסטיקת המודעה בפייסבוק, רק של מודעות פתוחות. פייסבוק לא מציגה חשיפות ולחיצות על יצירת קשר. מודעות שלא שויכו לנכס לא נכללות כאן.</p></>}
   </section>
 }

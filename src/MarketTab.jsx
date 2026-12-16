@@ -9,6 +9,8 @@ import MarketBoard from './MarketBoard.jsx'
 import { SinceTable } from './MarketSince.jsx'
 import { LEAD_HOW } from '../lib/market-leads.js'
 import { RepliesDialog } from './MarketCopy.jsx'
+import FilterBar, { useStoredFilter } from './MarketFilters.jsx'
+import { filterItems } from '../lib/market-filter.js'
 import { PIPELINE } from './lib/pipelineStages.js'
 import { ACCOUNT_STATUS, CHECKS, LISTING_STATUS, HOW, isOpen } from '../lib/market-sync.js'
 
@@ -27,6 +29,22 @@ const STAGE = Object.fromEntries(PIPELINE.map(s => [s.id, s.he || s.label || s.i
 const PAIR = code => `node "$HOME\\.claude\\scheduled-tasks\\afik-marketplace-agent\\market-agent.mjs" pair ${code}`
 const TABS = [['ads', 'המודעות שלי'], ['plan', 'לוח זמנים'], ['board', 'נתונים'], ['leads', 'לידים'], ['table', 'טבלה מלאה'], ['settings', 'חיבור והגדרות']]
 const TYPE = { profile: 'פרופיל אישי', page: 'עמוד עסקי' }
+const pname = p => (p ? [p.street, p.city].filter(Boolean).join(', ') || p.title : '')
+const ageOf = iso => { const d = (Date.now() - Date.parse(iso)) / 864e5; return !(d >= 0) ? 'old' : d <= 7 ? 'w' : d <= 30 ? 'm' : d <= 90 ? 'q' : 'old' }
+const leadFields = prop => [
+  { key: 'when', label: 'מתי', of: x => ageOf(x.at), labels: { w: 'בשבוע האחרון', m: 'בחודש האחרון', q: 'ב-3 החודשים האחרונים', old: 'לפני יותר' }, order: ['w', 'm', 'q', 'old'] },
+  { key: 'how', label: 'איך שויך', of: x => x.how || 'none', labels: { link: LEAD_HOW.link, person: LEAD_HOW.person, none: LEAD_HOW[''] }, order: ['link', 'person', 'none'] },
+  { key: 'stage', label: 'שלב', of: x => x.stage, labels: STAGE, order: PIPELINE.map(s => s.id) },
+  { key: 'good', label: 'איכות', of: x => (x.good ? 'yes' : 'no'), labels: { yes: 'איכותי', no: 'עוד לא' }, order: ['yes', 'no'] },
+  { key: 'prop', label: 'נכס', of: x => pname(prop[x.pid]) || 'לא ידוע' },
+]
+const tableFields = prop => [
+  { key: 'prop', label: 'נכס', of: l => (l.kind === 'personal' ? 'לא של העסק' : pname(prop[l.pid]) || 'לא משויכת') },
+  { key: 'status', label: 'מצב', of: l => l.status, labels: LISTING_STATUS, order: Object.keys(LISTING_STATUS) },
+  { key: 'link', label: 'קישור מעקב', of: l => (l.kind === 'personal' ? '' : l.linkIn ? 'yes' : 'no'), labels: { yes: 'נמצא במודעה', no: 'עוד לא' }, order: ['yes', 'no'] },
+  { key: 'leads', label: 'לידים', of: l => (l.kind === 'personal' ? '' : !l.leads ? 'na' : l.leads.total ? 'yes' : 'no'), labels: { yes: 'הביאה לידים', no: 'בלי לידים', na: 'לא זמין' }, order: ['yes', 'no', 'na'] },
+]
+const TABLE_SORTS = [['new', 'החדשות קודם'], ['clicks', 'הכי הרבה קליקים'], ['low', 'הכי מעט קליקים'], ['price', 'המחיר הגבוה קודם'], ['prop', 'לפי נכס']]
 
 const CSS = `
 .mk{direction:rtl;display:flex;flex-direction:column;gap:16px;color:var(--au-text);font-size:14px}.mk h2{margin:0;font-size:21px;font-weight:700}.mk h3{margin:0;font-size:15px;font-weight:700}.mk p{margin:0;line-height:1.55}
@@ -57,7 +75,8 @@ export default function MarketTab() {
   const [tab, setTab] = useState('ads')
   const [show, setShow] = useState('open')
   const [acc, setAcc] = useState('')
-  const [q, setQ] = useState('')
+  const [lf, setLf] = useStoredFilter('leads', leadFields({}))
+  const [tf, setTf] = useStoredFilter('table', tableFields({}), ['sort'], { sort: 'new' })
   const [copied, setCopied] = useState('')
   const copy = async (key, text) => { try { await navigator.clipboard.writeText(text); setCopied(key); setTimeout(() => setCopied(''), 2500) } catch { setErr('ההעתקה נחסמה בדפדפן. אפשר לסמן את הטקסט ולהעתיק ידנית.') } }
   const load = useCallback(async () => { try { setD(await api('market')); setErr('') } catch (e) { setErr(e.message) } }, [])
@@ -66,7 +85,11 @@ export default function MarketTab() {
   const action = (key, body) => run(key, () => api('market-action', body))
   const prop = useMemo(() => Object.fromEntries((d?.properties || []).map(p => [p.id, p])), [d])
   const name = p => (p ? [p.street, p.city].filter(Boolean).join(', ') || p.title : '')
-  const rows = useMemo(() => (d?.listings || []).filter(l => (show === 'all' || (show === 'open' ? isOpen(l) && l.kind !== 'personal' : show === 'closed' ? !isOpen(l) && l.kind !== 'personal' : l.kind === 'personal')) && (!acc || l.account === acc) && (!q.trim() || `${l.title} ${name(prop[l.pid])}`.includes(q.trim()))), [d, show, acc, q, prop]) // eslint-disable-line react-hooks/exhaustive-deps
+  const tFields = useMemo(() => tableFields(prop), [prop]), lFields = useMemo(() => leadFields(prop), [prop])
+  const tText = l => `${l.title} ${name(prop[l.pid])}`, base = useMemo(() => (d?.listings || []).filter(l => (show === 'all' || (show === 'open' ? isOpen(l) && l.kind !== 'personal' : show === 'closed' ? !isOpen(l) && l.kind !== 'personal' : l.kind === 'personal')) && (!acc || l.account === acc)), [d, show, acc])
+  const TSORT = { new: (a, b) => String(b.listedAt || '').localeCompare(String(a.listedAt || '')), clicks: (a, b) => (b.clicks ?? -1) - (a.clicks ?? -1), low: (a, b) => (a.clicks ?? 1e9) - (b.clicks ?? 1e9), price: (a, b) => (b.price ?? -1) - (a.price ?? -1), prop: (a, b) => name(prop[a.pid]).localeCompare(name(prop[b.pid]), 'he') }
+  const rows = filterItems(base, tFields, tf, tText).sort(TSORT[tf.sort] || TSORT.new)
+  const people = d?.leads?.people || [], lText = x => `${x.name} ${name(prop[x.pid])}`, shownPeople = filterItems(people, lFields, lf, lText)
 
   if (!d) return <div className="mk"><style>{CSS}</style>{err ? <div className="mk-note red" role="alert">{err} <button className="mk-btn" onClick={load}>ניסיון חוזר</button></div> : <p role="status">טוען את המודעות והחשבונות…</p>}</div>
   const r = d.report, last = d.runs[0], full = d.runs.find(x => x.complete), s = d.settings
@@ -129,15 +152,16 @@ export default function MarketTab() {
 
       {tab === 'leads' && !!d.runs.length && <section className="mk-card"><h3>לידים ממרקטפלייס{d.leads ? ` (${d.leads.total})` : ''}</h3>
         <p className="mk-mute">ליד נספר רק אם נכנס דרך קישור המעקב של המודעה, או אם בחרתם את המודעה בכרטיס הליד. שיחות במסנג'ר של פייסבוק לא נכנסות למערכת כלידים.</p>
-        {!d.leads ? <div className="mk-note red" role="alert">הלידים לא נקראו, ולכן המספרים לא זמינים. <button className="mk-btn" onClick={load}>ניסיון חוזר</button></div> : !d.leads.total ? <p className="mk-mute">עוד אין לידים עם מקור ודאי. כשקונה פונה בצ'אט, לוחצים "העתקת תשובה" ליד המודעה, מדביקים ושולחים. מי שמשאיר פרטים דרך הקישור נרשם כאן.</p> : d.leads.people.slice(0, 50).map(x => { const l = d.listings.find(y => `${y.account}:${y.key}` === x.ref); return <div className="mk-item" key={x.id}><div><b><a href={`/admin-panel/leads?lead=${encodeURIComponent(x.id)}`} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}><bdi>{x.name || 'ליד בלי שם'}</bdi></a></b>
-          <p className="mk-mute">{l ? <bdi>{l.title}</bdi> : x.ref ? 'מודעה שכבר לא ברשימה' : `לא ידוע מאיזו מודעה${prop[x.pid] ? `, נכנס לדף של ${name(prop[x.pid])}` : ''}`}</p><p className="mk-mute">{at(x.at)} · {LEAD_HOW[x.how]}</p></div><div className="mk-row"><span className="mk-tag">{STAGE[x.stage] || x.stage}</span>{x.good && <span className="mk-tag green">איכותי</span>}</div></div> })}
-        {d.leads?.people.length > 50 && <p className="mk-mute">מוצגים 50 האחרונים.</p>}</section>}
+        {!d.leads ? <div className="mk-note red" role="alert">הלידים לא נקראו, ולכן המספרים לא זמינים. <button className="mk-btn" onClick={load}>ניסיון חוזר</button></div> : !d.leads.total ? <p className="mk-mute">עוד אין לידים עם מקור ודאי. כשקונה פונה בצ'אט, לוחצים "העתקת תשובה" ליד המודעה, מדביקים ושולחים. מי שמשאיר פרטים דרך הקישור נרשם כאן.</p> : <><FilterBar items={people} fields={lFields} f={lf} setF={setLf} text={lText} placeholder="חיפוש לפי שם או נכס" shown={shownPeople.length} total={people.length} noun="לידים"/>{!shownPeople.length && <p className="mk-mute">אין לידים שמתאימים לסינון.</p>}{shownPeople.slice(0, 50).map(x => { const l = d.listings.find(y => `${y.account}:${y.key}` === x.ref); return <div className="mk-item" key={x.id}><div><b><a href={`/admin-panel/leads?lead=${encodeURIComponent(x.id)}`} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}><bdi>{x.name || 'ליד בלי שם'}</bdi></a></b>
+          <p className="mk-mute">{l ? <bdi>{l.title}</bdi> : x.ref ? 'מודעה שכבר לא ברשימה' : `לא ידוע מאיזו מודעה${prop[x.pid] ? `, נכנס לדף של ${name(prop[x.pid])}` : ''}`}</p><p className="mk-mute">{at(x.at)} · {LEAD_HOW[x.how]}</p></div><div className="mk-row"><span className="mk-tag">{STAGE[x.stage] || x.stage}</span>{x.good && <span className="mk-tag green">איכותי</span>}</div></div> })}</>}
+        {shownPeople.length > 50 && <p className="mk-mute">מוצגים 50 האחרונים מתוך {shownPeople.length}.</p>}</section>}
 
       {tab === 'table' && !!d.listings.length && <section className="mk-card">
-        <div className="mk-row"><h3>כל המודעות</h3><span className="mk-sp"/>
+        <h3>כל המודעות</h3>
+        <FilterBar items={base} fields={tFields} f={tf} setF={setTf} text={tText} placeholder="חיפוש לפי כותרת או נכס" sorts={TABLE_SORTS} shown={rows.length} total={base.length} noun="מודעות" lead={<div className="mk-row">
           <select className="mk-in" value={show} onChange={e => setShow(e.target.value)} aria-label="אילו מודעות"><option value="open">נדל"ן, פתוחות</option><option value="closed">נדל"ן, סגורות</option><option value="personal">פריטים אישיים</option><option value="all">הכול</option></select>
           {d.accounts.length > 1 && <select className="mk-in" value={acc} onChange={e => setAcc(e.target.value)} aria-label="חשבון"><option value="">כל החשבונות</option>{d.accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select>}
-          <input className="mk-in" placeholder="חיפוש…" value={q} onChange={e => setQ(e.target.value)} aria-label="חיפוש מודעה"/></div>
+          </div>}/>
         <div className="mk-wrap"><table className="mk-tbl"><thead><tr><th>מודעה</th><th>נכס</th><th>מחיר</th><th>מצב</th><th>פורסמה</th><th title="פייסבוק: כמה פעמים נצפה דף המודעה ב-14 הימים האחרונים">קליקים, 14 ימים</th><th>תשובה וקישור</th><th>לידים</th></tr></thead>
           <tbody>{rows.map(l => <tr key={`${l.account}:${l.key}`}>
             <td><b dir="auto" style={{ display: 'block', textAlign: 'right' }}>{l.title}</b>{d.accounts.length > 1 && <div className="mk-mute">{accName(l.account)}</div>}</td>
