@@ -183,12 +183,12 @@ the order of the photos changes. Numbers of photos are from 1, in the order `pyt
 
 The office set one price for the property, and this ad still shows another. `price.to` is the new one, `price.from` what we last saw. The same ad stays: only the price changes.
 
-1. Find the ad by `ad.lid`, else `ad.post`, else title and date together, and open its own window. Title and city are the job's. None → `not-found`. It already shows `price.to` → `repriced`, verified, after
+1. Find the ad by `ad.lid`, else `ad.post`, else title and date together, and open its own window. The title is the job's. None → `not-found`. It already shows `price.to` → `repriced`, verified, after
    `acting`. A price that is neither `from` nor `to` is no reason to stop: write it in the note, the office's decision is `to`.
 2. `node market-agent.mjs acting <id>`. Anything but `"go": true` → leave and report `failed` with the reason.
-3. Open `https://www.facebook.com/marketplace/edit/?listing_id=<ad.lid>` (no `ad.lid` → the window's own Edit link). Replace the price with `price.to`, digits only. The old price written in the text → the new one,
-   and nothing else in the text. Choose the Location again from the list, the same city as before. Title, photos and everything else stay. Read the number in the preview digit by digit, then press "Update" once.
-4. Reload the ad's own page: the new price (Facebook may show the old one crossed out beside it), the same title, city and first photo → `repriced`, `"verified": true`, with `after.price`. Not sure → `"verified": false`.
+3. Open `https://www.facebook.com/marketplace/edit/?listing_id=<ad.lid>` (no `ad.lid` → the window's own Edit link). Replace the price with `price.to`, digits only. The old price written in the text → the new one, in every language of the text and however it is written (7,600,000 · 7 600 000 · 7.6),
+   and nothing else in the text. Choose the Location again from the list: the property's own city, also when the ad had another one (say so in the note). Title, photos and everything else stay. Read the number in the preview digit by digit, then press "Update" once.
+4. Reload the ad's own page and open "See more": the old price is nowhere in the text, the new price (Facebook may show the old one crossed out beside it), the same title, city and first photo → `repriced`, `"verified": true`, with `after.price`. Not sure → `"verified": false`.
    Never save twice. A warning, a limit or a security check → `blocked`, and stop everything.
 
 It uses neither the day's 3 nor the hour between two: up to 5 `price` jobs in one run.
