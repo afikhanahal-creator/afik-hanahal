@@ -29,7 +29,7 @@ function Sections() {
           <p data-fill className="max-w-[26ch] max-md:hidden text-[clamp(1.8rem,4.2vw,4.1rem)] leading-[1.22]">{t("שכונת מגורים חדשה מתוכננת מצפון לנתניה ומדרום לחבצלת השרון. במגרש 605 יש דירות 3, 4 ו־5 חדרים, דירות גן ופנטהאוזים.", "A new neighborhood is planned north of Netanya and south of Havatzelet HaSharon. Plot 605 has 3, 4 and 5 room apartments, garden apartments and penthouses.")}</p>
           <CircleLink href="#types">{t("דירות ועלויות", "Apartments and costs")}</CircleLink>
         </section>
-        <Break tall src="/media/hood-south.webp" pos="50% 0%" alt={t("הדמיה של השכונה המתוכננת, הים ברקע", "Rendering of the planned neighborhood with the sea behind it")} caption={t("השכונה המתוכננת סביב מגרש 605", "The neighborhood planned around Plot 605")} />
+        <Break tall src="/media/hood-south.webp" pos="50% 0%" alt={t("הדמיה של השכונה המתוכננת, הים ברקע", "Rendering of the planned neighborhood with the sea behind it")} caption={t("השכונה המתוכננת סביב מגרש 605", "The neighborhood planned around Plot 605")} />
         <Location />
         <Break src="/media/facade-north.webp" dusk="/media/dusk-north.webp" pos="50% 45%" alt={t("הדמיה של בנייני מגרש 605 מצפון, ביום ובשקיעה", "Rendering of the Plot 605 buildings from the north, by day and at sunset")} caption={t("החזית הצפונית, מיום לערב", "The north facade, from day to evening")} />
         <Types />
