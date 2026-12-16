@@ -2284,6 +2284,11 @@ property on a day, and says why an ad has none; the same function draws the prev
 check and stop. Facebook's Renew comes first; `repost` only with `relist` (its own confirmation), for an ad of 14+ days that is weak or wasn't offered a renewal, or with another price, and never for one that is `good`. A failure twice in a row, pending, in review or
 deleted on request = no turn. Don't shorten the rhythm: high frequency is what Meta calls spam. It took the place of "חידוש קבוע" on the screen (`MarketRefresh.jsx` is gone; its plans still work on the server, and none was in use). Still one open ad a property. Every job carries its `account`; the agent checks Chrome is signed in to it. One computer is paired
 at a time and the daily cap is shared, so a second Facebook account needs a Chrome of its own, which isn't built yet.
+**Another main photo for a weak ad (stage 11)**, `lib/market-cover.js` (tested), job kind `cover` (agent version 7+), `mkt_pilot.cover`, only through the autopilot and only while a manager ticked it. Inside the
+running ad, the agent drags another photo **the ad already has** to the first place in Facebook's edit form (`/marketplace/edit/?listing_id=<lid>`, checked 2026-12-16): no upload, no new ad, the clicks and chats stay. `nextCover()`: advice `weak`, an
+ad of 7+ days, once in `COVER_DAYS` = 14; never a `good` ad, never one that Facebook reviews, refused or holds, and never to get a duplicate past a check. `covers` on the ad's row = `{ day, from, to, back, before }`;
+`coverResult()` compares clicks a day before with days that lie wholly after the change: 20% fewer → the earlier photo goes back, otherwise it stays; not measured → no further change. It comes before replacing a weak ad,
+uses the same cap, gap, sync check and stop, and doesn't move the ad's renewal. `coverLine()` says the result on the ad's window.
 
 **Replies and new titles per ad, a green dot on a running ad (2026-12-16 — the office: "10–15 templates per ad to get back to people with details, each
 editable, copyable, with a preview"; "when an ad doesn't work, let me edit only the title and get new options that bring clicks"; "a green circle when the ad

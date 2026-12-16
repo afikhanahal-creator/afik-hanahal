@@ -9,6 +9,7 @@ import { JOB_STATUS, OPEN } from '../lib/market-refresh.js'
 import { Bars, Since, SINCE_CSS } from './MarketSince.jsx'
 import MarketPilot, { Guide, PilotForm, PILOT_CSS, dayWord, pilotLine } from './MarketPilot.jsx'
 import { pilotWhat } from '../lib/market-pilot.js'
+import { coverLine } from '../lib/market-cover.js'
 import { filterItems } from '../lib/market-filter.js'
 import MarketGroups, { GROUPS_CSS, groupsLine } from './MarketGroups.jsx'
 import { RepliesDialog, TitlesDialog } from './MarketCopy.jsx'
@@ -287,6 +288,7 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
         {cur.l && <><b dir="auto" style={{ textAlign: 'right', overflowWrap: 'anywhere' }}>{cur.l.title}</b><p className="mk-mute">במודעה: {money(cur.l.price)} · נבדקה בפייסבוק {when(cur.l.seenAt)}</p></>}
         {cur.warn.map(t => <div className="ma-job amber" key={t}><BIcon name="alert" size={16}/><span>{t}</span></div>)}
         <Since row={cur.row}/>
+        {cur.l && coverLine(cur.l) && <p>{coverLine(cur.l)}</p>}
         {cur.own ? <Job j={cur.own} eta={rf.eta?.[cur.own.id]} stopped={s.stopped} busy={busy} onDo={jobDo}/> : <>{cur.last && <Job j={cur.last}/>}{buttons(cur)}{whyNot(cur) && <p className="mk-mute">{whyNot(cur)}</p>}</>}
         {turn(cur) && <p className="mk-mute">{turn(cur)}</p>}
         {groupsOf(cur)}
