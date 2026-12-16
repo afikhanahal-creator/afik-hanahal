@@ -7,9 +7,9 @@ import { useT } from "@/lib/i18n";
 
 /**
  * Full-screen atmosphere picture between two sections. It is black and white while it arrives and leaves, and in colour
- * while it is the thing on screen. With `dusk` (the same frame at sunset) the evening falls as you keep scrolling.
+ * while it is the thing on screen. `tall`: the phone gets an upright cut (name-v.avif) with far more detail. With `dusk` (the same frame at sunset) the evening falls as you keep scrolling.
  */
-export default function Break({ src, dusk, alt, caption, pos }: { src: string; dusk?: string; alt: string; caption: string; pos: string }) {
+export default function Break({ tall, src, dusk, alt, caption, pos }: { tall?: boolean; src: string; dusk?: string; alt: string; caption: string; pos: string }) {
   const root = useRef<HTMLElement>(null);
   const t = useT();
   useEffect(() => {
@@ -30,7 +30,7 @@ export default function Break({ src, dusk, alt, caption, pos }: { src: string; d
       <figure className="sticky top-0 h-svh overflow-hidden motion-reduce:relative">
         <div className="frame absolute inset-0 overflow-hidden">
           <div className="tone absolute inset-0"><div className="pic absolute inset-0">
-            <Pic wide src={src} alt={alt} fill sizes="(min-width:768px) 100vw, 170vw" className="object-cover" style={{ objectPosition: pos }} />
+            <Pic wide tall={tall} src={src} alt={alt} fill sizes="(min-width:768px) 100vw, 170vw" className="object-cover" style={{ objectPosition: pos }} />
             {dusk && <Pic wide src={dusk} alt="" fill sizes="(min-width:768px) 100vw, 170vw" className="dusk object-cover" style={{ objectPosition: pos }} />}
           </div></div>
           <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#0d1433]/85 to-transparent" />

@@ -1,6 +1,6 @@
 import { asset } from "./asset";
 /** Pictures are cached for a day: raise this whenever a file in public/media is replaced under the same name. */
-export const V = 3;
+export const V = 4;
 /** Pictures that also have a phone version (-m, 828px) and a thumbnail (-t, 320px) next to the full file. */
 const SIZED = /\/(dusk-\w+|facade-\w+|aerial|satellite|gov-map|site-plan|zoning|street|solo|hood-\w+|blue-[\w-]+|day|night|picker-poster|site-poster)\.webp$/;
 export default function loader({ src, width }: { src: string; width: number }) {

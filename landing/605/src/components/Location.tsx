@@ -34,7 +34,7 @@ export default function Location() {
     const mm = gsap.matchMedia(root);
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: root.current, start: "top 60%", end: "bottom bottom", scrub: true } })
-        .fromTo(".blue-scene", { scale: 1.25 }, { scale: 1, duration: 1 }, 0)
+        .fromTo(".blue-scene", { scale: innerWidth < 768 ? 1.1 : 1.25 }, { scale: 1, duration: 1 }, 0)
         .fromTo(".lights-a", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0.25)
         .fromTo(".lights-b", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0.42)
         .fromTo(".place", { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.12, stagger: 0.1 }, 0.5);
@@ -47,7 +47,7 @@ export default function Location() {
   }, []);
   return (
     <section id="location" data-theme-zone="dark">
-      <div ref={root} className="h-[210svh] motion-reduce:h-auto">
+      <div ref={root} className="h-[180svh] motion-reduce:h-auto md:h-[210svh]">
         <div className="sticky top-0 h-svh overflow-hidden bg-[#070e2c]">
           <div className="blue-scene">
             <Pic wide src="/media/blue-hood.webp" alt={t("הדמיה של השכונה בשעה הכחולה: הים במערב, נתניה משמאל", "Rendering of the neighborhood at blue hour: the sea to the west, Netanya on the left")} fill sizes="(min-width:768px) 100vw, 326vw" />

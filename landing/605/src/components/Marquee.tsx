@@ -38,7 +38,7 @@ export default function Marquee() {
   }, []);
   const toggle = () => { stop.current = !paused; setPaused(!paused); };
   return (
-    <section ref={root} data-theme-zone="light" aria-label={t("השותפים בפרויקט", "The project partners")} className="relative overflow-hidden pb-4 pt-8 md:pb-20 md:pt-14" dir="ltr">
+    <section ref={root} data-theme-zone="light" aria-label={t("השותפים בפרויקט", "The project partners")} className="relative overflow-hidden pb-11 max-md:-mt-11 md:pb-20 md:pt-14" dir="ltr">
       <p className="sr-only" dir={dir}>{PARTNERS.map((p) => t(p.org)).join(", ")}, {t(OFFICE.name)}. {line}</p>
       <div aria-hidden className="band-track flex w-max max-md:hidden">
         {Array.from({ length: SETS }, (_, i) => (

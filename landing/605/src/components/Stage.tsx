@@ -43,6 +43,8 @@ export default function Stage() {
         .to([".hero-sky", ".hero-scene", ".hero-num"], { autoAlpha: 0, duration: 0.1 }, 0.13)
         .fromTo(".stage-building", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.21)
         .fromTo(".stage-building", { scale: 0.72, yPercent: 26 }, { scale: 1, yPercent: 0, duration: 0.27, ease: "power2.out" }, 0.2)
+        .fromTo(".stage-place", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.14 }, 0.22)
+        .fromTo(".stage-place img", { scale: 1.16, xPercent: -3 }, { scale: 1.04, xPercent: 2, duration: 0.78 }, 0.22)
         .fromTo(".facts-label", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.4)
         .fromTo(".fact", { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.12, stagger: 0.12 }, 0.42)
         .to({}, { duration: 0.1 }, 0.9);
@@ -64,6 +66,8 @@ export default function Stage() {
         </h1>
         <div aria-hidden className="hero-scene front pointer-events-none" style={{ maskImage: `url(${asset("/media/dusk-west-mask.webp")})` }}><Pic wide src="/media/dusk-west.webp" alt="" fill loading="eager" fetchPriority="high" sizes="(min-width:768px) 100vw, 105vw" className="hero-pic" /></div>
         <div className="hero-copy pointer-events-none absolute inset-x-0 top-0 h-svh bg-gradient-to-t from-[#0d1433] via-[#0d143366] via-35% to-transparent to-60%" />
+        {/* the place itself, very faint: the sea, Netanya and the neighborhood behind the model */}
+        <div aria-hidden className="stage-place"><Pic wide src="/media/stage-place.webp" alt="" fill fetchPriority="low" sizes="(min-width:768px) 100vw, 260vw" className="object-cover" /></div>
         <BuildingSequence turn={turn} label={t("הדמיית תלת־ממד של חמשת הבניינים במגרש 605", "3D rendering of the five buildings on Plot 605")} className="stage-building absolute left-1/2 max-w-none -translate-x-1/2 motion-reduce:relative motion-reduce:bottom-0" />
         <div className="hero-copy absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-5 p-6 pb-24 text-white md:px-16 md:pb-28 motion-reduce:bottom-auto motion-reduce:top-0 motion-reduce:h-svh motion-reduce:content-end">
           <p className="hero-line max-w-[17ch] text-2xl leading-snug md:text-3xl">{t("132 דירות בחבצלת השרון, קרוב לים", "132 homes in Havatzelet HaSharon, close to the sea")}</p>
@@ -77,9 +81,9 @@ export default function Stage() {
           <div className="facts-label absolute top-[13svh] motion-reduce:static"><Label>{t("הפרויקט", "The project")}</Label></div>
           <dl className="absolute inset-x-6 bottom-24 flex justify-between gap-3 md:inset-x-16 md:bottom-auto md:top-[20svh] motion-reduce:static">
             {FACTS.map((f) => (
-              <div key={f.n} className="fact flex flex-col-reverse">
-                <dt className="text-base md:text-2xl">{t(f.t)}</dt>
-                <dd className="text-[clamp(3.5rem,11vw,10rem)] leading-none tracking-[-.04em]">{f.n}</dd>
+              <div key={f.n} className="fact flex flex-col-reverse max-md:text-center">
+                <dt className="mt-1.5 text-[1.0625rem] md:mt-0 md:text-2xl">{t(f.t)}</dt>
+                <dd className="text-[min(19.5vw,5rem)] md:text-[clamp(3.5rem,11vw,10rem)] leading-none tracking-[-.04em]">{f.n}</dd>
               </div>
             ))}
           </dl>
