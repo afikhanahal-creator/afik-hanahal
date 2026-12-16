@@ -33,6 +33,24 @@
   @media (min-width: 768px) { .stage-building { width: min(100vw, 118svh); bottom: -2svh; } }
   .btn { display: inline-block; border: 1px solid var(--fg); border-radius: 99px; padding: .9rem 1.6rem; font-size: 1.125rem; line-height: 1; background: var(--fg); color: var(--bg); transition: opacity .2s; }
   .btn:hover { opacity: .85; }
+  /* sending the form: the sunset colour rises from below and an arrow comes in. On a phone it answers the finger */
+  .btn-send { position: relative; isolation: isolate; overflow: hidden; transition: color .35s, border-color .35s, box-shadow .45s; }
+  .btn-send::before { content: ""; position: absolute; z-index: -1; inset: -1px; border-radius: inherit; background: #ffc98a; transform: translateY(102%); transition: transform .5s cubic-bezier(.19,1,.22,1); }
+  .btn-send > span { position: relative; display: inline-block; transition: translate .5s cubic-bezier(.19,1,.22,1); }
+  .btn-send > span > svg { --d: 1; position: absolute; inset-inline-end: -1.65rem; top: 50%; width: 1.2rem; height: 1.2rem; margin-top: -.6rem; opacity: 0; scale: var(--d) 1; translate: calc(var(--d) * -.9rem) 0; transition: translate .5s cubic-bezier(.19,1,.22,1), opacity .3s; }
+  .btn-send:dir(rtl) > span > svg { --d: -1; }
+  .btn-send:is(:active, :focus-visible):not(:disabled) { opacity: 1; color: #17214d; border-color: #ffc98a; box-shadow: 0 10px 34px #ffc98a59; }
+  .btn-send:is(:active, :focus-visible):not(:disabled)::before { transform: none; }
+  .btn-send:is(:active, :focus-visible):not(:disabled) > span > svg { opacity: 1; translate: 0 0; }
+  .btn-send:is(:active, :focus-visible):not(:disabled) > span { translate: -.5rem 0; }
+  .btn-send:dir(rtl):is(:active, :focus-visible):not(:disabled) > span { translate: .5rem 0; }
+  @media (hover: hover) {
+    .btn-send:hover:not(:disabled) { opacity: 1; color: #17214d; border-color: #ffc98a; box-shadow: 0 10px 34px #ffc98a59; }
+    .btn-send:hover:not(:disabled)::before { transform: none; }
+    .btn-send:hover:not(:disabled) > span > svg { opacity: 1; translate: 0 0; }
+    .btn-send:hover:not(:disabled) > span { translate: -.5rem 0; }
+    .btn-send:dir(rtl):hover:not(:disabled) > span { translate: .5rem 0; }
+  }
   .chip { border: 1px solid var(--fg); border-radius: 99px; padding: .7rem 1.2rem; line-height: 1; }
   .chip[aria-pressed="true"], .chip:hover, .pill:hover { background: var(--fg); color: var(--bg); }
   .pill:focus-visible { outline-offset: -4px; }
@@ -163,7 +181,7 @@
 @keyframes roll { from { transform: translateY(130%); } }
 @media (prefers-reduced-motion: reduce) {
   .roll { animation: none; }
-  .curtain, .half, .lines, .loop-row a, .capsule, .circle::before, .line-fx::after { transition: none; }
+  .btn-send, .btn-send::before, .btn-send > span, .btn-send svg, .curtain, .half, .lines, .loop-row a, .capsule, .circle::before, .line-fx::after { transition: none; }
 }
 
 @layer components {
