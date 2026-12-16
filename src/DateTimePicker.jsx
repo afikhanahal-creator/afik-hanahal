@@ -65,7 +65,7 @@ export const DTP_CSS = `
 @keyframes dtp-up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
 .dtp-grab{width:40px;height:4px;border-radius:2px;background:rgba(var(--ov),.2);margin:4px auto 12px}
 .dtp-presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.dtp-chip{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--au-s3-line);background:transparent;color:var(--au-text);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s,color .12s}
+.dtp-chip{flex-shrink:0;min-width:max-content;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--au-s3-line);background:transparent;color:var(--au-text);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s,color .12s}
 .dtp-chip:hover{border-color:rgba(var(--brand-rgb),.6);background:rgba(var(--brand-rgb),.08)}
 .dtp-chip[aria-pressed="true"]{background:var(--au-brand);border-color:var(--au-brand);color:#fff}
 .dtp-body{display:flex;gap:16px;align-items:stretch}
@@ -73,12 +73,20 @@ export const DTP_CSS = `
 .dtp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .dtp-month{font-size:14.5px;font-weight:700;letter-spacing:-.01em}
 .dtp-nav{display:flex;gap:4px}
-.dtp-nav button{width:30px;height:30px;border-radius:9px;border:none;background:transparent;color:var(--au-text2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.dtp-nav button{width:30px;height:30px;min-width:0;min-height:0;padding:0;border-radius:9px;border:none;background:transparent;color:var(--au-text2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.dtp-nav .dtp-today{width:auto;padding:0 10px;font:inherit;font-size:12px;font-weight:600}
 .dtp-nav button:hover:not(:disabled){background:rgba(var(--ov),.08);color:var(--au-text)}
 .dtp-nav button:disabled{opacity:.3;cursor:default}
-.dtp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.dtp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;touch-action:pan-y}
+.dtp-grid.slide-n{animation:dtp-sn .22s ease both}.dtp-grid.slide-p{animation:dtp-sp .22s ease both}
+@keyframes dtp-sn{from{opacity:.2;transform:translateX(calc(var(--dtp-dir,1) * -28px))}to{opacity:1;transform:none}}
+@keyframes dtp-sp{from{opacity:.2;transform:translateX(calc(var(--dtp-dir,1) * 28px))}to{opacity:1;transform:none}}
+.dtp-cal[dir=rtl]{--dtp-dir:-1}
+@media (prefers-reduced-motion:reduce){.dtp-grid.slide-n,.dtp-grid.slide-p{animation:none}}
+.dtp-swipe{display:none}
+.dtp-top{display:none}
 .dtp-wd{font-size:11px;font-weight:600;color:var(--au-text3);text-align:center;padding:4px 0 6px}
-.dtp-day{position:relative;aspect-ratio:1;border-radius:50%;border:none;background:transparent;color:var(--au-text);font:inherit;font-size:13px;font-variant-numeric:tabular-nums;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .1s}
+.dtp-day{position:relative;aspect-ratio:1;min-width:0;min-height:0;padding:0;border-radius:50%;border:none;background:transparent;color:var(--au-text);font:inherit;font-size:13px;font-variant-numeric:tabular-nums;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .1s}
 .dtp-day:hover:not(:disabled):not([aria-selected="true"]){background:rgba(var(--brand-rgb),.12)}
 .dtp-day.out{color:var(--au-text3);opacity:.45}
 .dtp-day.wkd:not([aria-selected="true"]){color:var(--au-text3)}
@@ -108,8 +116,22 @@ export const DTP_CSS = `
   .dtp-times{width:auto;border-inline-start:none;padding-inline-start:0;border-top:1px solid var(--au-divider);padding-top:10px}
   .dtp-tlist{flex-direction:row;overflow-x:auto;max-height:none;padding-bottom:4px}
   .dtp-t{min-width:64px;height:38px}
-  .dtp-presets{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
-  .dtp-chip{height:34px}
+  .dtp-presets{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin-inline:-16px;padding:2px 16px 4px;gap:8px;-webkit-mask-image:linear-gradient(to left,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);mask-image:linear-gradient(to left,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%)}
+  .dtp-presets::-webkit-scrollbar{display:none}
+  .dtp-chip{height:38px;padding:0 14px;font-size:13.5px;scroll-snap-align:start;border-color:var(--au-s3-line);background:var(--au-s3)}
+  .dtp-head{margin-bottom:4px}
+  .dtp-month{font-size:17px}
+  .dtp-nav{gap:6px}
+  .dtp-nav button{width:40px;height:40px;border-radius:12px;border:1px solid var(--au-s3-line);background:var(--au-s3);color:var(--au-text)}
+  .dtp-nav button:disabled{opacity:.28}
+  .dtp-nav .dtp-today{width:auto;padding:0 12px;font-size:13px}
+  .dtp-grid{gap:0;row-gap:2px}
+  .dtp-day{aspect-ratio:auto;height:42px;width:42px;margin:0 auto}
+  .dtp-day.today::after{bottom:3px}
+  .dtp-swipe{display:block;text-align:center;font-size:11.5px;color:var(--au-text3);margin:6px 0 2px}
+  .dtp-top{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+  .dtp-top b{flex:1;min-width:0;font-size:15px;font-weight:700}
+  .dtp-top button{width:36px;height:36px;min-width:0;min-height:0;padding:0;border-radius:50%;border:none;background:rgba(var(--ov),.07);color:var(--au-text2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
   .dtp-btn{height:42px;flex:1}
   .dtp-foot{flex-wrap:wrap}.dtp-sum{flex-basis:100%}
 }
@@ -122,6 +144,12 @@ function useCss() {
     const el = document.createElement('style'); el.id = 'dtp-css'; el.textContent = DTP_CSS; document.head.appendChild(el)
   }, [])
 }
+
+const Chev = ({ dir }) => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={dir === 'left' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}/>
+  </svg>
+)
 
 const CalIcon = ({ size = 15 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -137,7 +165,8 @@ export function MonthCalendar({ value, onPick, min = '', max = '', lang = 'he', 
   const start = value || (min && min > today ? min : today)
   const [view, setView] = useState(() => { const p = parseKey(start); return { y: p.y, m: p.m } })
   const [focus, setFocus] = useState(start)
-  const gridRef = useRef(null)
+  const gridRef = useRef(null), touch = useRef(null)
+  const [slide, setSlide] = useState('')
   useEffect(() => { if (value) { const p = parseKey(value); setView({ y: p.y, m: p.m }); setFocus(value) } }, [value])
   useEffect(() => { if (autoFocus) gridRef.current?.querySelector('[data-focus="1"]')?.focus() }, [autoFocus])
   const cells = useMemo(() => {
@@ -147,9 +176,22 @@ export function MonthCalendar({ value, onPick, min = '', max = '', lang = 'he', 
   }, [view])
   const rows = cells.slice(35).every(k => parseKey(k).m !== view.m) ? cells.slice(0, 35) : cells
   const ok = k => (!min || k >= min) && (!max || k <= max)
-  const moveMonth = n => setView(v => { const d = new Date(Date.UTC(v.y, v.m - 1 + n, 1)); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1 } })
   const prevOk = !min || keyOf(view.y, view.m, 1) > min
   const nextOk = !max || addDaysKey(keyOf(view.y, view.m, 1), 32).slice(0, 7) + '-01' <= max
+  const moveMonth = n => {
+    if (n < 0 ? !prevOk : !nextOk) return
+    setSlide(n > 0 ? 'slide-n' : 'slide-p')
+    setView(v => { const d = new Date(Date.UTC(v.y, v.m - 1 + n, 1)); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1 } })
+  }
+  // a sideways swipe on the days moves a month: in Hebrew the next month is on the left, so a swipe to the right brings it
+  const onTouchStart = e => { const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY, at: Date.now() } }
+  const onTouchEnd = e => {
+    const s = touch.current; touch.current = null
+    if (!s) return
+    const t = e.changedTouches[0], dx = t.clientX - s.x, dy = t.clientY - s.y
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4 || Date.now() - s.at > 800) return
+    moveMonth((dx > 0) === !en ? 1 : -1)
+  }
   const go = k => {
     setFocus(k)
     const p = parseKey(k)
@@ -173,12 +215,12 @@ export function MonthCalendar({ value, onPick, min = '', max = '', lang = 'he', 
       <div className="dtp-head">
         <span className="dtp-month" aria-live="polite">{MONTHS[en ? 'en' : 'he'][view.m - 1]} {view.y}</span>
         <span className="dtp-nav">
-          <button type="button" onClick={() => moveMonth(-1)} disabled={!prevOk} aria-label={en ? 'Previous month' : 'החודש הקודם'}>{en ? '‹' : '›'}</button>
-          <button type="button" onClick={() => go(today)} aria-label={en ? 'Today' : 'היום'} title={en ? 'Today' : 'היום'} style={{ width: 'auto', padding: '0 8px', fontSize: 12, fontWeight: 600 }}>{en ? 'Today' : 'היום'}</button>
-          <button type="button" onClick={() => moveMonth(1)} disabled={!nextOk} aria-label={en ? 'Next month' : 'החודש הבא'}>{en ? '›' : '‹'}</button>
+          <button type="button" onClick={() => moveMonth(-1)} disabled={!prevOk} aria-label={en ? 'Previous month' : 'החודש הקודם'} title={en ? 'Previous month' : 'החודש הקודם'}><Chev dir={en ? 'left' : 'right'}/></button>
+          <button type="button" className="dtp-today" onClick={() => { const p = parseKey(today); if (p.m !== view.m || p.y !== view.y) setSlide((p.y * 12 + p.m) > (view.y * 12 + view.m) ? 'slide-n' : 'slide-p'); go(today) }} title={en ? 'Today' : 'היום'}>{en ? 'Today' : 'היום'}</button>
+          <button type="button" onClick={() => moveMonth(1)} disabled={!nextOk} aria-label={en ? 'Next month' : 'החודש הבא'} title={en ? 'Next month' : 'החודש הבא'}><Chev dir={en ? 'right' : 'left'}/></button>
         </span>
       </div>
-      <div className="dtp-grid" role="grid" ref={gridRef} onKeyDown={onKey} aria-label={en ? 'Calendar' : 'לוח שנה'}>
+      <div key={`${view.y}-${view.m}`} className={`dtp-grid ${slide}`} role="grid" ref={gridRef} onKeyDown={onKey} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} aria-label={en ? 'Calendar' : 'לוח שנה'}>
         {WEEK[en ? 'en' : 'he'].map((w, i) => <span key={i} className="dtp-wd" role="columnheader">{w}</span>)}
         {rows.map(k => {
           const p = parseKey(k), wd = new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay()
@@ -190,6 +232,7 @@ export function MonthCalendar({ value, onPick, min = '', max = '', lang = 'he', 
           )
         })}
       </div>
+      <div className="dtp-swipe" aria-hidden="true">{en ? 'Swipe sideways to change the month' : 'החליקו הצידה למעבר בין החודשים'}</div>
     </div>
   )
 }
@@ -291,6 +334,12 @@ export default function DateTimePicker({ value, onChange, format = 'local', lang
           <div className="dtp-sheet-bg" onMouseDown={e => e.target === e.currentTarget && setOpen(false)}>
             <div ref={pop} className="dtp-sheet" role="dialog" aria-label={label || (en ? 'Pick a date' : 'בחירת תאריך')} dir={en ? 'ltr' : 'rtl'}>
               <div className="dtp-grab"/>
+              <div className="dtp-top">
+                <b>{label || (withTime ? (en ? 'Pick a date and time' : 'בחירת תאריך ושעה') : (en ? 'Pick a date' : 'בחירת תאריך'))}</b>
+                <button type="button" onClick={() => { setOpen(false); btn.current?.focus() }} aria-label={en ? 'Close' : 'סגירה'}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+              </div>
               {panel}
             </div>
           </div>
