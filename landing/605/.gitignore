@@ -1,0 +1,8 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+# the media lives once in the repo: public/605-Havatzelet-HaSharon-Netanya/media
+public/
+AGENTS.md
+tsconfig.tsbuildinfo

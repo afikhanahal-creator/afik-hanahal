@@ -221,6 +221,12 @@ block. `related.*` slugs are validated: the build **fails on a broken internal l
 are generated from the same data — do not hand-edit them. Purchase-tax brackets live in both `content/tools.mjs`
 and `src/RealEstateCalc.jsx`; update both every January.
 
+## Project page: plot 605 (`landing/605`)
+
+`/605-Havatzelet-HaSharon-Netanya/` (+ `en/`) is a Next.js static export with its source in `landing/605` and the built files committed in
+`public/605-Havatzelet-HaSharon-Netanya` (Vercel only copies them). Never edit the built files: change the source, run
+`npm run publish-page` in `landing/605`, commit both. Leads post to `/api/contacts` with source `page_project_605`.
+
 ## Section addresses (paths) & the sitemap (`lib/site-routes.js`)
 
 (2026-11-18 — the office: "a path for every section you click, so the site is easy to organise and promote, a proper sitemap, more

@@ -1,0 +1,89 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Image from "next/image";
+import BuildingSequence, { type Turn } from "./BuildingSequence";
+import { Label } from "./ui";
+import { FACTS, bookLink } from "@/lib/data";
+import { asset } from "@/lib/asset";
+import { useLang, useT } from "@/lib/i18n";
+
+/** Full-width sunset picture that dissolves into the project section: one sticky building, orbiting with the scroll, dark to light. */
+export default function Stage() {
+  const root = useRef<HTMLElement>(null);
+  const t = useT(), lang = useLang();
+  const [turn] = useState<Turn>(() => ({ current: 0 }));
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia(root);
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      let p = 0;
+      const look = { x: 0 }; // the mouse turns the building a little on top of the scroll
+      const draw = () => { turn.current = p + look.x * 0.07; turn.draw?.(); };
+      const digits = gsap.utils.toArray<HTMLElement>(".digit", root.current!);
+      const sway = (e: PointerEvent) => {
+        if (e.pointerType !== "mouse" || scrollY > innerHeight * 3) return;
+        const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5;
+        gsap.to(look, { x, duration: 1.1, ease: "power3.out", overwrite: true, onUpdate: draw });
+        digits.forEach((d, i) => gsap.to(d, { x: -x * (18 + i * 14), y: -y * (10 + i * 8), duration: 1.2, ease: "power3.out", overwrite: "auto" }));
+      };
+      gsap.set(digits, { yPercent: 60, rotate: 12, opacity: 0 });
+      const open = () => { clearTimeout(late); gsap.to(digits, { yPercent: 0, rotate: 0, opacity: 1, duration: 1.2, ease: "back.out(1.5)", stagger: 0.09, delay: 0.25 }); gsap.from(".hero-pic", { scale: 1.12, duration: 2.2, ease: "power3.out" }); };
+      const late = setTimeout(open, 6000);
+      addEventListener("page-open", open, { once: true });
+      addEventListener("pointermove", sway, { passive: true });
+      gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: { trigger: root.current, start: "top top", end: "bottom bottom", scrub: true, onUpdate: (s) => { p = s.progress; draw(); } },
+      })
+        .to(".hero-num", { yPercent: -35, duration: 0.24 }, 0)
+        .to(".hero-scene", { scale: 1.22, duration: 0.28 }, 0)
+        .to(".hero-copy", { autoAlpha: 0, duration: 0.08 }, 0.05)
+        .to([".hero-sky", ".hero-scene", ".hero-num"], { autoAlpha: 0, duration: 0.13 }, 0.15)
+        .fromTo(".stage-building", { autoAlpha: 0, scale: 0.8 }, { autoAlpha: 1, scale: 1, duration: 0.18 }, 0.16)
+        .from(".facts-label", { autoAlpha: 0, duration: 0.08 }, 0.4)
+        .from(".fact", { autoAlpha: 0, y: 60, duration: 0.12, stagger: 0.12 }, 0.42)
+        .to({}, { duration: 0.1 }, 0.9);
+      return () => { clearTimeout(late); removeEventListener("page-open", open); removeEventListener("pointermove", sway); gsap.killTweensOf(look); };
+    });
+    return () => mm.revert();
+  }, [turn]);
+  return (
+    <section ref={root} id="top" className="relative h-[340svh] motion-reduce:h-auto">
+      <div data-theme-zone="dark" className="pointer-events-none absolute inset-x-0 top-0 h-[42%]" />
+      <div data-theme-zone="light" className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%]" />
+      <div id="project" className="absolute top-[62%] motion-reduce:top-1/2" />
+      <div className="sticky top-0 h-svh overflow-hidden motion-reduce:static motion-reduce:h-auto motion-reduce:pb-16">
+        <div className="hero-sky absolute inset-x-0 top-0 h-svh" />
+        <div className="hero-scene back"><Image src="/media/dusk-west.webp" alt={t("הדמיה של בנייני מגרש 605 בשעת שקיעה", "Rendering of the Plot 605 buildings at sunset")} fill priority sizes="(min-width:768px) 100vw, 235vw" className="hero-pic" /></div>
+        <h1 className="hero-num absolute inset-x-0 top-[12svh] text-center text-white motion-reduce:relative motion-reduce:top-0 motion-reduce:h-svh motion-reduce:pt-[12svh]">
+          <span className="block text-[clamp(1.5rem,3.4vw,3rem)] leading-tight">{t("מגרש", "Plot")}</span>
+          <span className="block text-[min(44vw,46svh)] leading-[.82] tracking-[-.04em]"><span className="sr-only">605</span><span aria-hidden className="inline-flex" dir="ltr">{["6", "0", "5", "*"].map((d) => <span key={d} className={"digit inline-block" + (d === "*" ? " text-[#ffc98a]" : "")}>{d}</span>)}</span></span>
+        </h1>
+        <div aria-hidden className="hero-scene front pointer-events-none" style={{ maskImage: `url(${asset("/media/dusk-west-mask.webp")})` }}><Image src="/media/dusk-west.webp" alt="" fill priority sizes="(min-width:768px) 100vw, 235vw" className="hero-pic" /></div>
+        <div className="hero-copy pointer-events-none absolute inset-x-0 top-0 h-svh bg-gradient-to-t from-[#0d1433] via-[#0d143366] via-35% to-transparent to-60%" />
+        <BuildingSequence turn={turn} label={t("הדמיית תלת־ממד של חמשת הבניינים במגרש 605", "3D rendering of the five buildings on Plot 605")} className="stage-building absolute left-1/2 max-w-none -translate-x-1/2 motion-reduce:relative motion-reduce:bottom-0" />
+        <div className="hero-copy absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-5 p-6 pb-24 text-white md:px-16 md:pb-28 motion-reduce:bottom-auto motion-reduce:top-0 motion-reduce:h-svh motion-reduce:content-end">
+          <p className="max-w-[17ch] text-2xl leading-snug md:text-3xl">{t("132 דירות בחבצלת השרון, קרוב לים", "132 homes in Havatzelet HaSharon, close to the sea")}</p>
+          <div className="flex flex-wrap gap-2.5">
+            <a href="#contact" data-magnetic className="btn border-white! bg-white! text-navy!">{t("השארת פרטים", "Leave your details")}</a>
+            <a href={bookLink(lang)} data-magnetic className="btn btn-line">{t("קביעת שיחה עם ישראל", "Book a call with Israel")}</a>
+            <a href="#units" data-magnetic className="btn btn-line">{t("לבחירת דירה", "Choose an apartment")}</a>
+          </div>
+        </div>
+        <div className="pointer-events-none absolute inset-0 px-6 md:px-16 motion-reduce:static">
+          <div className="facts-label absolute top-[13svh] motion-reduce:static"><Label>{t("הפרויקט", "The project")}</Label></div>
+          <dl className="absolute inset-x-6 bottom-8 flex justify-between gap-3 md:inset-x-16 md:bottom-auto md:top-[20svh] motion-reduce:static">
+            {FACTS.map((f) => (
+              <div key={f.n} className="fact flex flex-col-reverse">
+                <dt className="text-base md:text-2xl">{t(f.t)}</dt>
+                <dd className="text-[clamp(3.5rem,11vw,10rem)] leading-none tracking-[-.04em]">{f.n}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </section>
+  );
+}
