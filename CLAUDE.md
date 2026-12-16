@@ -2285,6 +2285,26 @@ check and stop. Facebook's Renew comes first; `repost` only with `relist` (its o
 deleted on request = no turn. Don't shorten the rhythm: high frequency is what Meta calls spam. It took the place of "חידוש קבוע" on the screen (`MarketRefresh.jsx` is gone; its plans still work on the server, and none was in use). Still one open ad a property. Every job carries its `account`; the agent checks Chrome is signed in to it. One computer is paired
 at a time and the daily cap is shared, so a second Facebook account needs a Chrome of its own, which isn't built yet.
 
+**Replies and new titles per ad, a green dot on a running ad (2026-12-16 — the office: "10–15 templates per ad to get back to people with details, each
+editable, copyable, with a preview"; "when an ad doesn't work, let me edit only the title and get new options that bring clicks"; "a green circle when the ad
+is running"):** rules `lib/market-replies.js` (tested in `lib/market-replies.test.mjs`), screen `src/MarketCopy.jsx` (its own CSS, so the table tab can open it
+too). Every property in `GET market` carries `facts` = `adFacts(p)` (deal, kind, city, neighborhood, street only when not hidden, price, rooms, built area,
+balcony, garden, plot, floor of floors, parking, entry, condition, amenities). **"תבניות תשובה"** (a button on every ad card in "המודעות שלי", and in the full
+table instead of the old one-text copy): 15 templates (`REPLIES`: first reply, every detail, the price, still available, a visit, the phone, where, photos, is
+the price flexible, entry, parking and features, no answer, after a visit, no longer available, a broker), Hebrew + English, filled by `replyCtx()` +
+`renderReply()` from the record when the window opens (a `[[ … ]]` part drops when a fact is missing; ₪1 by choice never shows a price; a hidden address
+never shows; the ad's own tracking link, `?lang=en` in English). The window: the list, a Messenger-style preview, "עריכה לשליחה הזו בלבד", "העתקה", "עריכת
+התבנית לכל המודעות" (placeholder chips, live preview with this property, save / restore the original / remove) and "+ תבנית חדשה" — the office's edits in
+`app_settings.market_replies` (`GET / POST market-replies { ops }`, `applyReplyOps()`: built-in overrides, own `r_…` ids, ≤ 40). **"כותרת חדשה"**: the title with
+a live check (`titleCheck()`: ≤ 100 characters, says "למכירה" / "להשכרה" and not the other, no number the record lacks, no cliché), a Marketplace-style
+preview, "רעיונות מהפרטים של הנכס" (`titleIdeas()`: up to 8 from the facts only, each with why it may draw clicks), "עוד רעיונות עם AI" (`POST market-titles { pid,
+ref }` → Claude `claude-opus-5-5`, effort low, feature `market-titles`, a person's click: the facts, the current title and its clicks, our titles by clicks a day;
+`cleanTitles()` drops a title with an invented number or one too long) and "כותרות שעבדו אצלנו" (`workedTitles()`: Facebook's 14-day clicks over the days the ad
+is up, ≥ 3 days). The chosen title: **"העלאה מחדש עם הכותרת הזו"** opens the existing repost window (`Write` takes `title`) with the cloud draft's text and photos
+— the agent's own repost, nothing new on the office's computer — or "העתקה" and Facebook's own Edit (keeps the ad's clicks, no new place at the top). The card's
+title row has a green dot (`.ma-live`) when the ad is running (`adState() === 'live'`). QA: the scratchpad's `mrep/qa.cjs` (`PHONE=1`, `DARK=1`; data from
+`mrep/fixture.mjs` through the real engines).
+
 ### Ads & refresh — Afik Hanahal Marketplace AI, phase 1 (admin "מודעות ופרסום", `/admin-panel/ads`) — 2026-12-15
 
 The office: "an automatic marketing manager inside the CRM: manage every ad, refresh old ones, rotate photos, measure what brings

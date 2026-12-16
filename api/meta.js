@@ -1423,6 +1423,8 @@ async function handleMarket(req, res, action) {
     if (action === 'market' && req.method === 'GET') return res.status(200).json(await Market.desk(sb(), deps))
     if (action === 'market-refresh' && req.method === 'GET') return res.status(200).json(await Renew.desk(sb(), deps))
     if (action === 'market-ads' && req.method === 'GET') return res.status(200).json(await Market.pick(sb(), deps))
+    if (action === 'market-replies') return res.status(200).json(await Market.replies(sb(), req.method === 'POST' ? b : null))
+    if (action === 'market-titles' && req.method === 'POST') { const r = await Market.titles(sb(), deps, b); return res.status(r.error ? (r.code === 'budget' ? 429 : 409) : 200).json(r) }
     if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
     if (['market-refresh-settings', 'market-refresh-action', 'market-refresh-now'].includes(action)) { const by = gate(req).who?.name || 'admin', r = await ({ 'market-refresh-action': Renew.act, 'market-refresh-now': Renew.ask }[action] || Renew.settings)(sb(), deps, b, { by }); if (action === 'market-refresh-now' && r.made?.length) waitUntil(Renew.prepare(sb(), deps, r.made).catch(() => null)); return res.status(r.error ? 409 : 200).json(r) }
     if (action === 'market-draft') { const r = await Renew.draft(sb(), deps, b); return res.status(r.error ? 409 : 200).json(r) }
