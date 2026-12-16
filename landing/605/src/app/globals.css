@@ -27,8 +27,8 @@
 }
 
 @layer components {
-  .stage-building { width: 122vw; bottom: 29svh; }
-  @media (min-width: 768px) { .stage-building { width: min(100vw, 118svh); bottom: 1svh; } }
+  .stage-building { width: 110vw; bottom: 31svh; }
+  @media (min-width: 768px) { .stage-building { width: min(100vw, 118svh); bottom: -2svh; } }
   .btn { display: inline-block; border: 1px solid var(--fg); border-radius: 99px; padding: .9rem 1.6rem; font-size: 1.125rem; line-height: 1; background: var(--fg); color: var(--bg); transition: opacity .2s; }
   .btn:hover { opacity: .85; }
   .chip { border: 1px solid var(--fg); border-radius: 99px; padding: .7rem 1.2rem; line-height: 1; }

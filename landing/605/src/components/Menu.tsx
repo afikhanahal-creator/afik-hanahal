@@ -17,7 +17,7 @@ export default function Menu({ dlg, links, cur, open, onClose }: Props) {
   const t = useT(), he = useLang() === "he", home = he ? "/" : "/en/";
   const list = useRef<HTMLDivElement>(null), go = useRef<(k: number) => void>(() => {});
   const [hot, setHot] = useState<string | null>(null); // "copy-index" under the mouse or focus
-  const [turn] = useState<Turn>(() => ({ current: 0.4 }));
+  const [turn] = useState<Turn>(() => ({ current: 0.7 }));
   const close = () => dlg.current?.close();
 
   useEffect(() => {
@@ -31,7 +31,7 @@ export default function Menu({ dlg, links, cur, open, onClose }: Props) {
       if (!drag && Math.abs(v) > 0.1) { to += v; v *= 0.94; }
       y += (to - y) * (still ? 1 : 1 - Math.pow(0.9, gsap.ticker.deltaRatio()));
       el.style.transform = `translate3d(0,${-wrap(y)}px,0)`;
-      turn.current = 0.4 + y / loop() / 3;
+      turn.current = 0.7 + 0.28 * Math.sin((y / loop()) * 2); // back and forth: the way has two ends
       turn.draw?.();
     };
     go.current = (k) => { const want = k * row(); to = want + Math.round((to - want) / loop()) * loop(); };

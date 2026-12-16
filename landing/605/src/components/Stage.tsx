@@ -9,18 +9,19 @@ import { FACTS, bookLink } from "@/lib/data";
 import { asset } from "@/lib/asset";
 import { useLang, useT } from "@/lib/i18n";
 
-/** Full-width sunset picture that dissolves into the project section: one sticky building, orbiting with the scroll, dark to light. */
+/** Full-width sunset picture that dissolves into the project section: one sticky building, dark to light. The camera starts over the roofs and comes down to the street around it. */
 export default function Stage() {
   const root = useRef<HTMLElement>(null);
   const t = useT(), lang = useLang();
-  const [turn] = useState<Turn>(() => ({ current: 0 }));
+  const [turn] = useState<Turn>(() => ({ current: 1 }));
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia(root);
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      let p = 0;
+      const cam = { p: 0 }; // 0..1 along the camera's way; it glides after the scroll, so a flick on a phone stays smooth
+      const way = (s: number) => gsap.utils.clamp(0, 1, (s - 0.2) / 0.7);
       const look = { x: 0 }; // the mouse turns the building a little on top of the scroll
-      const draw = () => { turn.current = p + look.x * 0.07; turn.draw?.(); };
+      const draw = () => { turn.current = cam.p + look.x * 0.07; turn.draw?.(); };
       const digits = gsap.utils.toArray<HTMLElement>(".digit", root.current!);
       const sway = (e: PointerEvent) => {
         if (e.pointerType !== "mouse" || scrollY > innerHeight * 3) return;
@@ -31,7 +32,7 @@ export default function Stage() {
       addEventListener("pointermove", sway, { passive: true });
       gsap.timeline({
         defaults: { ease: "none" },
-        scrollTrigger: { trigger: root.current, start: "top top", end: "bottom bottom", scrub: true, onUpdate: (s) => { p = s.progress; draw(); } },
+        scrollTrigger: { trigger: root.current, start: "top top", end: "bottom bottom", scrub: true, onUpdate: (s) => { gsap.to(cam, { p: way(s.progress), duration: 0.45, ease: "power2.out", overwrite: true, onUpdate: draw }); } },
       })
         // the title loosens as the page moves: every figure rises at its own pace and the star turns
         .to(".hero-num", { yPercent: -18, duration: 0.28 }, 0)
@@ -39,12 +40,13 @@ export default function Stage() {
         .to(".drift", { yPercent: (i: number) => [-14, -30, -20, -46][i], xPercent: (i: number) => [-7, -1, 5, 16][i], rotate: (i: number) => [-3, 0, 3, 70][i], duration: 0.28 }, 0)
         .to(".hero-scene", { scale: 1.22, duration: 0.28 }, 0)
         .to(".hero-copy", { autoAlpha: 0, duration: 0.08 }, 0.05)
-        .to([".hero-sky", ".hero-scene", ".hero-num"], { autoAlpha: 0, duration: 0.13 }, 0.15)
-        .fromTo(".stage-building", { autoAlpha: 0, scale: 0.8 }, { autoAlpha: 1, scale: 1, duration: 0.18 }, 0.16)
+        .to([".hero-sky", ".hero-scene", ".hero-num"], { autoAlpha: 0, duration: 0.1 }, 0.13)
+        .fromTo(".stage-building", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.21)
+        .fromTo(".stage-building", { scale: 0.72, yPercent: 26 }, { scale: 1, yPercent: 0, duration: 0.27, ease: "power2.out" }, 0.2)
         .fromTo(".facts-label", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.4)
         .fromTo(".fact", { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.12, stagger: 0.12 }, 0.42)
         .to({}, { duration: 0.1 }, 0.9);
-      return () => { removeEventListener("pointermove", sway); gsap.killTweensOf(look); };
+      return () => { removeEventListener("pointermove", sway); gsap.killTweensOf([look, cam]); };
     });
     return () => mm.revert();
   }, [turn]);
@@ -73,7 +75,7 @@ export default function Stage() {
         </div>
         <div className="pointer-events-none absolute inset-0 px-6 md:px-16 motion-reduce:static">
           <div className="facts-label absolute top-[13svh] motion-reduce:static"><Label>{t("הפרויקט", "The project")}</Label></div>
-          <dl className="absolute inset-x-6 bottom-8 flex justify-between gap-3 md:inset-x-16 md:bottom-auto md:top-[20svh] motion-reduce:static">
+          <dl className="absolute inset-x-6 bottom-24 flex justify-between gap-3 md:inset-x-16 md:bottom-auto md:top-[20svh] motion-reduce:static">
             {FACTS.map((f) => (
               <div key={f.n} className="fact flex flex-col-reverse">
                 <dt className="text-base md:text-2xl">{t(f.t)}</dt>

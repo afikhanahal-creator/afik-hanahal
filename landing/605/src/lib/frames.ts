@@ -1,7 +1,7 @@
 import { asset } from "./asset";
-/** Shared store for the pre-rendered 360° sequence, so hero, marquee and CTA reuse one download. */
+/** Shared store for the pre-rendered way around the building, from over the roofs down to the street; the top section and the menu reuse one download. */
 export const COUNT = 72;
-export const ASPECT = 1280 / 860;
+export const ASPECT = 1600 / 1040;
 let imgs: (HTMLImageElement | null)[] | null = null;
 const subs = new Set<() => void>();
 
@@ -12,7 +12,7 @@ export function loadFrames() {
   const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
   const still = nav.connection?.saveData || matchMedia("(prefers-reduced-motion: reduce)").matches;
   // coarse to fine: the orbit is usable after 9 frames and gets smoother as the rest arrive
-  const order: number[] = [];
+  const order: number[] = [COUNT - 1];
   for (const s of still ? [24] : [8, 4, 2, 1]) for (let i = 0; i < COUNT; i += s) if (!order.includes(i)) order.push(i);
   const FIRST = dir === "m" ? 18 : 36;
   let next = 0, ext = "avif", all = false;
@@ -21,7 +21,7 @@ export function loadFrames() {
     const i = order[next++];
     if (i === undefined) return;
     const im = new Image();
-    im.src = `${asset("/media/orbit")}/${ext === "avif" ? dir : "fallback"}/${String(i).padStart(2, "0")}.${ext}`;
+    im.src = `${asset("/media/orbit/v2")}/${ext === "avif" ? dir : "fallback"}/${String(i).padStart(2, "0")}.${ext}`;
     im.decode().then(() => { imgs![i] = im; subs.forEach((f) => f()); pump(); }, () => { if (ext === "avif") { ext = "webp"; order.push(i); } pump(); });
   };
   // the first screen is a picture: it gets the whole connection, the building streams in right behind it
@@ -42,9 +42,9 @@ export const heroReady = () => (hero ??= Promise.race([
 export const onFrame = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export function nearest(i: number) {
   if (!imgs) return null;
-  i = ((Math.round(i) % COUNT) + COUNT) % COUNT;
-  for (let d = 0; d <= COUNT / 2; d++) {
-    const a = imgs[(i + d) % COUNT] || imgs[(i - d + COUNT) % COUNT];
+  i = Math.max(0, Math.min(COUNT - 1, Math.round(i)));
+  for (let d = 0; d < COUNT; d++) {
+    const a = imgs[i + d] || imgs[i - d];
     if (a) return a;
   }
   return null;
