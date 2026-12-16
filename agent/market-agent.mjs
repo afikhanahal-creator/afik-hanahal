@@ -14,7 +14,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-export const VERSION = '5'
+export const VERSION = '6'
 const API = process.env.AFIK_API || 'https://www.afikhanahal.co.il/api/meta'
 const FILE = join(homedir(), '.afik', 'market-agent.json')
 
@@ -60,6 +60,12 @@ export const parseLids = text => new Map(String(text).split(/\r?\n/).map(l => l.
 /** "<id>\t<title>\t<days>\t<clicks>\t<saves>\t<shares>[\t<listing id>]" per line, from each ad's statistics window; a number that wasn't there stays empty */
 export const parseStats = text => String(text).split(/\r?\n/).map(l => l.split('\t')).filter(p => (p.length === 6 || p.length === 7) && /^\d+$/.test(p[2])).map(([post, title, days, clicks, saves, shares]) => { const n = v => (/^\d+$/.test(v.trim()) ? Number(v) : null); return { post: /^\d{6,25}$/.test(post) ? post : '', title: title.replace(/^[·\s]+/, '').trim().slice(0, 200), days: Number(days), clicks: n(clicks), saves: n(saves), shares: n(shares) } })
 
+/** "<name>\t<4.6K members>\t<Public|Private>[\t<group id or address name>]" per line, from the "List to more places" window */
+export const parseGroups = text => String(text).split(/\r?\n/).map(l => l.split('\t').map(x => x.trim())).filter(p => p[0] && /members?/i.test(p[1] || '')).map(([name, m, kind = '', fb = '']) => {
+  const [, n, k] = m.match(/([\d.,]+)\s*([KM])?\s+member/i) || []
+  return { name: name.slice(0, 200), members: Math.round(Number(String(n || 0).replace(/,/g, '')) * ({ K: 1e3, M: 1e6 }[String(k).toUpperCase()] || 1)) || 0, private: /private/i.test(kind), ...(fb ? { fb } : {}) }
+})
+
 export function build(dir, { today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date()) } = {}) {
   const file = n => (existsSync(join(dir, n)) ? readFileSync(join(dir, n), 'utf8') : null)
   const read = JSON.parse(file('read.json') || '{}'), text = file('listings.txt')
@@ -95,9 +101,10 @@ async function main([cmd, arg, file]) {
   if (cmd === 'sync') return post('market-agent-sync', build(arg), token)
   if (cmd === 'ready') return post('market-agent-ready', { version: VERSION }, token)
   if (cmd === 'next') return post('market-agent-next', { version: VERSION }, token)
+  if (cmd === 'groups' && arg) return post('market-agent-groups', { list: parseGroups(readFileSync(arg, 'utf8')) }, token)
   if (cmd === 'acting' && arg) return post('market-agent-acting', { id: arg }, token)
   if (cmd === 'removing' && arg && file) return post('market-agent-acting', { id: arg, step: 'remove', newAd: JSON.parse(readFileSync(file, 'utf8')) }, token)
   if (cmd === 'result' && arg && file) return post('market-agent-result', { ...JSON.parse(readFileSync(file, 'utf8')), id: arg }, token)
-  throw new Error('pair <code> | beat | check <folder> | sync <folder> | next | ready | acting <id> | removing <id> <file.json> | result <id> <file.json>')
+  throw new Error('pair <code> | beat | check <folder> | sync <folder> | next | ready | acting <id> | removing <id> <file.json> | result <id> <file.json> | groups <file.txt>')
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2)).then(r => console.log(JSON.stringify(r, null, 1)), e => { console.error(e.message); process.exitCode = 1 })

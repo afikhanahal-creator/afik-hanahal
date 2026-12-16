@@ -1393,7 +1393,7 @@ function adsDeps() {
 
 // ── Marketplace Control Center (admin "מרקטפלייס", src/MarketTab.jsx; rules lib/market-sync.js · lib/market-sync-server.js) ─────────────
 // GET market · GET market-ads (the choice on a lead card) · POST market-action { op } · POST market-settings (managers) — the office. POST market-agent-pair { code } · market-agent-beat ·
-// POST market-refresh-now { kind: renew | repost | publish | remove, items, at, ad, sure, symbolic } (managers) · market-draft { pid } = a text to edit, publishes nothing — what a person asked for with a button (lib/market-now.js).
+// POST market-refresh-now { kind: renew | repost | publish | remove, items, at, ad, sure, symbolic } | { kind: groups, pid, ref, groups, auto, post } (managers) · market-draft { pid } = a text to edit, publishes nothing — what a person asked for with a button (lib/market-now.js).
 // GET market-refresh · POST market-refresh-action { op: plan | job } · POST market-refresh-settings (managers) — renewing ads (lib/market-refresh-server.js).
 // market-agent-sync · market-agent-next / -acting / -result (a renewal) — the office's own computer, with a token that opens nothing else (agent/README.md).
 /** the ad as the cloud writes it: the office's own Marketplace draft (kept when it still matches the record), photos ordered for Marketplace */
@@ -1416,7 +1416,7 @@ async function handleMarket(req, res, action) {
       if (what === 'pair') { const token = await Market.pair(sb(), String(b.code || '')); return token ? res.status(200).json({ token }) : res.status(401).json({ error: 'הקוד לא תקף. הפיקו קוד חדש במסך "מרקטפלייס"' }) }
       const token = String(req.headers?.authorization || '').replace(/^Bearer\s+/i, '')
       if (!(await Market.agentOk(sb(), token))) return res.status(401).json({ error: 'המחשב לא מחובר ל-CRM. חברו אותו מחדש במסך "מרקטפלייס"' })
-      const r = ['ready', 'next', 'acting', 'result'].includes(what) ? await Renew.agent(sb(), deps, what, b) : await Market.agent(sb(), deps, what, b)
+      const r = ['ready', 'next', 'acting', 'result', 'groups'].includes(what) ? await Renew.agent(sb(), deps, what, b) : await Market.agent(sb(), deps, what, b)
       return res.status(r.error ? 400 : 200).json(r)
     }
     if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
