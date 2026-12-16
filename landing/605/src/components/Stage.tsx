@@ -19,7 +19,7 @@ export default function Stage() {
     const mm = gsap.matchMedia(root);
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const cam = { p: 0 }; // 0..1 along the camera's way; it glides after the scroll, so a flick on a phone stays smooth
-      const way = (s: number) => gsap.utils.clamp(0, 1, (s - 0.2) / 0.7);
+      const way = (s: number) => gsap.utils.clamp(0, 1, (s - 0.12) / 0.78);
       const look = { x: 0 }; // the mouse turns the building a little on top of the scroll
       const draw = () => { turn.current = cam.p + look.x * 0.07; turn.draw?.(); };
       const digits = gsap.utils.toArray<HTMLElement>(".digit", root.current!);
@@ -32,30 +32,36 @@ export default function Stage() {
       addEventListener("pointermove", sway, { passive: true });
       gsap.timeline({
         defaults: { ease: "none" },
-        scrollTrigger: { trigger: root.current, start: "top top", end: "bottom bottom", scrub: true, onUpdate: (s) => { gsap.to(cam, { p: way(s.progress), duration: 0.45, ease: "power2.out", overwrite: true, onUpdate: draw }); } },
+        scrollTrigger: { trigger: root.current, start: "top top", end: "bottom bottom", scrub: true, onUpdate: (s) => { gsap.to(cam, { p: way(s.progress), duration: 0.3, ease: "power2.out", overwrite: true, onUpdate: draw }); } },
       })
         // the title loosens as the page moves: every figure rises at its own pace and the star turns
         .to(".hero-num", { yPercent: -18, duration: 0.28 }, 0)
         .to(".hero-word", { yPercent: -60, duration: 0.28 }, 0)
         .to(".drift", { yPercent: (i: number) => [-14, -30, -20, -46][i], xPercent: (i: number) => [-7, -1, 5, 16][i], rotate: (i: number) => [-3, 0, 3, 70][i], duration: 0.28 }, 0)
         .to(".hero-scene", { scale: 1.22, duration: 0.28 }, 0)
-        .to(".hero-copy", { autoAlpha: 0, duration: 0.08 }, 0.05)
-        .to([".hero-sky", ".hero-scene", ".hero-num"], { autoAlpha: 0, duration: 0.1 }, 0.13)
-        .fromTo(".stage-building", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.21)
-        .fromTo(".stage-building", { scale: 0.72, yPercent: 26 }, { scale: 1, yPercent: 0, duration: 0.27, ease: "power2.out" }, 0.2)
-        .fromTo(".stage-place", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.14 }, 0.22)
-        .fromTo(".stage-place img", { scale: 1.16, xPercent: -3 }, { scale: 1.04, xPercent: 2, duration: 0.78 }, 0.22)
-        .fromTo(".facts-label", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.4)
-        .fromTo(".fact", { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.12, stagger: 0.12 }, 0.42)
+        .to(".hero-copy", { autoAlpha: 0, duration: 0.07 }, 0.03)
+        .to([".hero-sky", ".hero-scene", ".hero-num"], { autoAlpha: 0, duration: 0.1 }, 0.09)
+        // the building comes in while the sunset is still leaving, so there is never an empty screen between them
+        .fromTo(".stage-building", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.07 }, 0.1)
+        .fromTo(".stage-building", { scale: 0.8, yPercent: 18 }, { scale: 1, yPercent: 0, duration: 0.2, ease: "power2.out" }, 0.1)
+        .fromTo(".stage-place", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 }, 0.11)
+        .fromTo(".stage-place img", { scale: 1.16, xPercent: -3 }, { scale: 1.04, xPercent: 2, duration: 0.89 }, 0.11)
+        .fromTo(".facts-label", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.26)
+        .fromTo(".fact", { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.12, stagger: 0.1 }, 0.28)
         .to({}, { duration: 0.1 }, 0.9);
       return () => { removeEventListener("pointermove", sway); gsap.killTweensOf([look, cam]); };
     });
     return () => mm.revert();
   }, [turn]);
   return (
-    <section ref={root} id="top" className="relative h-[340svh] motion-reduce:h-auto">
-      <div data-theme-zone="dark" className="pointer-events-none absolute inset-x-0 top-0 h-[42%]" />
-      <div data-theme-zone="light" className="pointer-events-none absolute inset-x-0 bottom-0 h-[58%]" />
+    <section ref={root} id="top" className="relative h-[300svh] motion-reduce:h-auto">
+      {/* the first views of the building come with the page itself, before the script runs */}
+      {["00", "08"].flatMap((n) => [
+        <link key={"m" + n} rel="preload" as="image" type="image/avif" media="(max-width: 767px)" fetchPriority="low" href={asset(`/media/orbit/v2/m/${n}.avif`)} />,
+        <link key={"d" + n} rel="preload" as="image" type="image/avif" media="(min-width: 768px)" fetchPriority="low" href={asset(`/media/orbit/v2/d/${n}.avif`)} />,
+      ])}
+      <div data-theme-zone="dark" className="pointer-events-none absolute inset-x-0 top-0 h-[27%] motion-reduce:h-[42%]" />
+      <div data-theme-zone="light" className="pointer-events-none absolute inset-x-0 bottom-0 h-[73%] motion-reduce:h-[58%]" />
       <div id="project" className="absolute top-[62%] motion-reduce:top-1/2" />
       <div className="sticky top-0 h-svh overflow-hidden motion-reduce:static motion-reduce:h-auto motion-reduce:pb-16">
         <div className="hero-sky absolute inset-x-0 top-0 h-svh" />
@@ -66,14 +72,14 @@ export default function Stage() {
         </h1>
         <div aria-hidden className="hero-scene front pointer-events-none" style={{ maskImage: `url(${asset("/media/dusk-west-mask.webp")})` }}><Pic wide src="/media/dusk-west.webp" alt="" fill loading="eager" fetchPriority="high" sizes="(min-width:768px) 100vw, 105vw" className="hero-pic" /></div>
         <div className="hero-copy pointer-events-none absolute inset-x-0 top-0 h-svh bg-gradient-to-t from-[#0d1433] via-[#0d143366] via-35% to-transparent to-60%" />
-        {/* the place itself, very faint: the sea, Netanya and the neighborhood behind the model */}
+        {/* the place itself, in soft colour, strongest at the sea: the sea, Netanya and the neighborhood behind the model */}
         <div aria-hidden className="stage-place"><Pic wide src="/media/stage-place.webp" alt="" fill fetchPriority="low" sizes="(min-width:768px) 100vw, 260vw" className="object-cover" /></div>
         <BuildingSequence turn={turn} label={t("הדמיית תלת־ממד של חמשת הבניינים במגרש 605", "3D rendering of the five buildings on Plot 605")} className="stage-building absolute left-1/2 max-w-none -translate-x-1/2 motion-reduce:relative motion-reduce:bottom-0" />
         <div className="hero-copy absolute inset-x-0 bottom-0 flex items-end p-6 pb-24 text-white md:px-16 md:pb-28 motion-reduce:bottom-auto motion-reduce:top-0 motion-reduce:h-svh motion-reduce:content-end">
           <p className="hero-line max-w-[17ch] text-2xl leading-snug md:text-3xl">{t("132 דירות בחבצלת השרון, קרוב לים", "132 homes in Havatzelet HaSharon, close to the sea")}</p>
         </div>
         <div className="pointer-events-none absolute inset-0 px-6 md:px-16 motion-reduce:static">
-          <div className="facts-label absolute top-[13svh] motion-reduce:static"><Label>{t("הפרויקט", "The project")}</Label></div>
+          <div className="facts-label absolute top-[13svh] max-md:hidden motion-reduce:static"><Label>{t("הפרויקט", "The project")}</Label></div>
           <dl className="absolute inset-x-6 bottom-24 flex justify-between gap-3 md:inset-x-16 md:bottom-auto md:top-[20svh] motion-reduce:static">
             {FACTS.map((f) => (
               <div key={f.n} className="fact flex flex-col-reverse max-md:text-center">

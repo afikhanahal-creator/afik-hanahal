@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { ASPECT, COUNT, loadFrames, nearest, onFrame } from "@/lib/frames";
+import { ASPECT, COUNT, loadFrames, nearest, onFrame, warm } from "@/lib/frames";
 
 export type Turn = { current: number; draw?: () => void };
 
@@ -19,6 +19,7 @@ export default function BuildingSequence({ turn, className = "", label }: { turn
       g.clearRect(0, 0, c.width, c.height);
       g.drawImage(im, 0, 0, c.width, c.height);
       last = im;
+      warm(turn.current * (COUNT - 1));
     };
     loadFrames();
     turn.draw = draw;

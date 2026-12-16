@@ -27,8 +27,8 @@
 }
 
 @layer components {
-  .stage-place { position: absolute; inset: 7svh 0 auto; height: 70svh; overflow: hidden; mask-image: linear-gradient(#0000, #000 14%, #000 50%, #0000); }
-  .stage-place > picture > img { opacity: .17; }
+  .stage-place { position: absolute; inset: 7svh 0 auto; height: 70svh; overflow: hidden; mask-image: linear-gradient(#0000 1%, #000 8%, #000 19%, #0008 29%, #0005 52%, #0000); }
+  .stage-place > picture > img { opacity: .7; }
   .stage-building { width: 110vw; bottom: 31svh; }
   @media (min-width: 768px) { .stage-building { width: min(100vw, 118svh); bottom: -2svh; } }
   .btn { display: inline-block; border: 1px solid var(--fg); border-radius: 99px; padding: .9rem 1.6rem; font-size: 1.125rem; line-height: 1; background: var(--fg); color: var(--bg); transition: opacity .2s; }
