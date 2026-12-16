@@ -19,7 +19,7 @@ export default function Stage() {
     const mm = gsap.matchMedia(root);
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const cam = { p: 0 }; // 0..1 along the camera's way; it glides after the scroll, so a flick on a phone stays smooth
-      const way = (s: number) => gsap.utils.clamp(0, 1, (s - 0.12) / 0.78);
+      const way = (s: number) => gsap.utils.clamp(0, 1, (s - 0.3) / 0.62);
       const look = { x: 0 }; // the mouse turns the building a little on top of the scroll
       const draw = () => { turn.current = cam.p + look.x * 0.07; turn.draw?.(); };
       const digits = gsap.utils.toArray<HTMLElement>(".digit", root.current!);
@@ -35,33 +35,33 @@ export default function Stage() {
         scrollTrigger: { trigger: root.current, start: "top top", end: "bottom bottom", scrub: true, onUpdate: (s) => { gsap.to(cam, { p: way(s.progress), duration: 0.3, ease: "power2.out", overwrite: true, onUpdate: draw }); } },
       })
         // the title loosens as the page moves: every figure rises at its own pace and the star turns
-        .to(".hero-num", { yPercent: -18, duration: 0.28 }, 0)
-        .to(".hero-word", { yPercent: -60, duration: 0.28 }, 0)
-        .to(".drift", { yPercent: (i: number) => [-14, -30, -20, -46][i], xPercent: (i: number) => [-7, -1, 5, 16][i], rotate: (i: number) => [-3, 0, 3, 70][i], duration: 0.28 }, 0)
-        .to(".hero-scene", { scale: 1.22, duration: 0.28 }, 0)
-        .to(".hero-copy", { autoAlpha: 0, duration: 0.07 }, 0.03)
-        .to([".hero-sky", ".hero-scene", ".hero-num"], { autoAlpha: 0, duration: 0.1 }, 0.09)
-        // the building comes in while the sunset is still leaving, so there is never an empty screen between them
-        .fromTo(".stage-building", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.07 }, 0.1)
-        .fromTo(".stage-building", { scale: 0.8, yPercent: 18 }, { scale: 1, yPercent: 0, duration: 0.2, ease: "power2.out" }, 0.1)
-        .fromTo(".stage-place", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 }, 0.11)
-        .fromTo(".stage-place img", { scale: 1.16, xPercent: -3 }, { scale: 1.04, xPercent: 2, duration: 0.89 }, 0.11)
-        .fromTo(".facts-label", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.26)
-        .fromTo(".fact", { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.12, stagger: 0.1 }, 0.28)
+        .to(".hero-num", { yPercent: -5, duration: 0.38 }, 0)
+        .to(".hero-word", { yPercent: -12, duration: 0.38 }, 0)
+        .to(".drift", { yPercent: (i: number) => [-4, -9, -6, -16][i], xPercent: (i: number) => [-4, 0, 3, innerWidth < 768 ? 0 : 10][i], rotate: (i: number) => [-3, 0, 3, innerWidth < 768 ? 8 : 70][i], duration: 0.38 }, 0)
+        .to(".hero-scene", { scale: 1.22, duration: 0.38 }, 0)
+        .to(".hero-copy", { autoAlpha: 0, duration: 0.07 }, 0.2)
+        .to([".hero-sky", ".hero-scene", ".hero-num"], { autoAlpha: 0, duration: 0.1 }, 0.27)
+        // the sunset has the first half screen of scrolling to itself; the building comes in while the sunset is still leaving, so there is never an empty screen between them
+        .fromTo(".stage-building", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06 }, 0.28)
+        .fromTo(".stage-building", { scale: 0.8, yPercent: 18 }, { scale: 1, yPercent: 0, duration: 0.16, ease: "power2.out" }, 0.28)
+        .fromTo(".stage-place", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.29)
+        .fromTo(".stage-place img", { scale: 1.16, xPercent: -3 }, { scale: 1.04, xPercent: 2, duration: 0.71 }, 0.29)
+        .fromTo(".facts-label", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.07 }, 0.41)
+        .fromTo(".fact", { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.1, stagger: 0.08 }, 0.42)
         .to({}, { duration: 0.1 }, 0.9);
       return () => { removeEventListener("pointermove", sway); gsap.killTweensOf([look, cam]); };
     });
     return () => mm.revert();
   }, [turn]);
   return (
-    <section ref={root} id="top" className="relative h-[300svh] motion-reduce:h-auto">
+    <section ref={root} id="top" className="relative h-[350svh] motion-reduce:h-auto">
       {/* the first views of the building come with the page itself, before the script runs */}
       {["00", "08"].flatMap((n) => [
         <link key={"m" + n} rel="preload" as="image" type="image/avif" media="(max-width: 767px)" fetchPriority="low" href={asset(`/media/orbit/v2/m/${n}.avif`)} />,
         <link key={"d" + n} rel="preload" as="image" type="image/avif" media="(min-width: 768px)" fetchPriority="low" href={asset(`/media/orbit/v2/d/${n}.avif`)} />,
       ])}
-      <div data-theme-zone="dark" className="pointer-events-none absolute inset-x-0 top-0 h-[27%] motion-reduce:h-[42%]" />
-      <div data-theme-zone="light" className="pointer-events-none absolute inset-x-0 bottom-0 h-[73%] motion-reduce:h-[58%]" />
+      <div data-theme-zone="dark" className="pointer-events-none absolute inset-x-0 top-0 h-[37.5%] motion-reduce:h-[42%]" />
+      <div data-theme-zone="light" className="pointer-events-none absolute inset-x-0 bottom-0 h-[62.5%] motion-reduce:h-[58%]" />
       <div id="project" className="absolute top-[62%] motion-reduce:top-1/2" />
       <div className="sticky top-0 h-svh overflow-hidden motion-reduce:static motion-reduce:h-auto motion-reduce:pb-16">
         <div className="hero-sky absolute inset-x-0 top-0 h-svh" />
