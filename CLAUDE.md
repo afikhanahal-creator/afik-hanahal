@@ -2289,6 +2289,11 @@ running ad, the agent drags another photo **the ad already has** to the first pl
 ad of 7+ days, once in `COVER_DAYS` = 14; never a `good` ad, never one that Facebook reviews, refused or holds, and never to get a duplicate past a check. `covers` on the ad's row = `{ day, from, to, back, before }`;
 `coverResult()` compares clicks a day before with days that lie wholly after the change: 20% fewer → the earlier photo goes back, otherwise it stays; not measured → no further change. It comes before replacing a weak ad,
 uses the same cap, gap, sync check and stop, and doesn't move the ad's renewal. `coverLine()` says the result on the ad's window.
+**One price, and a whole sync (stage 12, 2026-12-16)**, `lib/market-price.js` (tested) + `src/MarketPrice.jsx`, the office: "let me set the price, everything has to be aligned". "קביעת מחיר" on an ad's card → `POST market-price { pid, price, sure }`
+(managers; a change over 30% needs `sure`: a digit too few is the usual slip) → `marketPrice()` in `api/meta.js` writes the record, Render's copy, the intake row and the site, and `setPrice()` queues a job of kind `price` (agent version 8+, outside the cap) for every
+open ad with another price: the agent changes only the price inside the running ad. ₪1 is never touched, and a price hidden on the site by choice is refused in words. A job that stopped before touching the ad (`untouched()`: mismatch, not found) can only be
+closed, never marked as done. **The sync:** `every` = 4 reads the list at each of the agent's three visits, and the statistics and chats once a day (`statsDue()`, `statsAt`; `market-agent-beat` answers `stats`). `build()` compares the running ads with Facebook's own
+"<n> active listings": fewer = not a full read. An ad Facebook held back as a duplicate is `rejected`, not running.
 
 **Replies and new titles per ad, a green dot on a running ad (2026-12-16 — the office: "10–15 templates per ad to get back to people with details, each
 editable, copyable, with a preview"; "when an ad doesn't work, let me edit only the title and get new options that bring clicks"; "a green circle when the ad
