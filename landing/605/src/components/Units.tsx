@@ -71,7 +71,7 @@ export default function Units() {
                 ))}
               </dl>
               <p className="mt-3 opacity-80">{t(info.note)}{info.price && " " + t("האומדן כולל קרקע, בנייה וכלליות, ואינו סופי.", "The estimate covers land, construction and general costs, and is not final.")}</p>
-              <a href="#contact" onClick={ask} className="btn mt-6">{t("לפרטים על הדירה", "Ask about this apartment")}</a>
+              <a href="#contact" onClick={ask} className="btn mt-6 max-md:mx-auto max-md:block max-md:w-fit">{t("לפרטים על הדירה", "Ask about this apartment")}</a>
             </div>
           ) : (
             <ul className="border-t border-fg/30">
@@ -87,7 +87,7 @@ export default function Units() {
           )}
         </div>
       </div>
-      <p className="mt-5 max-w-[70ch] text-[.9375rem] opacity-80 md:mt-8 md:text-base">{t("המודל נבנה לפי תוכניות הקומות וההדמיות, להמחשה בלבד. מיקום הדירות במודל משוער.", "The model was built from the floor plans and renderings, for illustration only. Apartment positions in the model are approximate.")}</p>
+      <p className="mt-5 max-w-[70ch] text-[.9375rem] opacity-80 max-md:text-center max-md:text-balance md:mt-8 md:text-base">{t("המודל נבנה לפי תוכניות הקומות וההדמיות, להמחשה בלבד. מיקום הדירות במודל משוער.", "The model was built from the floor plans and renderings, for illustration only. Apartment positions in the model are approximate.")}</p>
     </section>
   );
 }

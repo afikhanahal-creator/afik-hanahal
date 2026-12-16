@@ -26,8 +26,8 @@ export default function Contact() {
       <div className="grid gap-10 md:gap-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_34rem] lg:gap-[clamp(3rem,7vw,9rem)]">
         <div className="flex flex-col justify-between">
           <div>
-          <h2 className="relative text-[clamp(2.375rem,8vw,8.5rem)] leading-none"><span className="underline decoration-accent decoration-2 underline-offset-[.16em]">{t("דברו איתנו", "Talk to us")}</span></h2>
-          <p data-fill className="relative mt-5 max-w-[32ch] text-[1.0625rem] leading-relaxed md:mt-8 md:max-w-[28ch] md:text-[clamp(1.5rem,1.9vw,2.1rem)] md:leading-snug">{t("מעוניינים לשמוע פרטים נוספים על המגרש בחבצלת השרון? השאירו פרטים ונחזור אליכם.", "Would you like to hear more about the plot in Havatzelet HaSharon? Leave your details and we will get back to you.")}</p>
+          <h2 className="relative max-md:text-center text-[clamp(2.375rem,8vw,8.5rem)] leading-none"><span className="underline decoration-accent decoration-2 underline-offset-[.16em]">{t("דברו איתנו", "Talk to us")}</span></h2>
+          <p data-fill className="relative mt-5 max-w-[32ch] max-md:mx-auto max-md:text-center max-md:text-balance text-[1.0625rem] leading-relaxed md:mt-8 md:max-w-[28ch] md:text-[clamp(1.5rem,1.9vw,2.1rem)] md:leading-snug">{t("מעוניינים לשמוע פרטים נוספים על המגרש בחבצלת השרון? השאירו פרטים ונחזור אליכם.", "Would you like to hear more about the plot in Havatzelet HaSharon? Leave your details and we will get back to you.")}</p>
           </div>
           <ul className="mt-6 border-t border-fg/30 text-[.9375rem] md:mt-8 md:text-lg xl:mt-14 xl:grid xl:grid-cols-[1.45fr_1fr] xl:gap-x-12 xl:border-t-0">
             {[
@@ -41,7 +41,7 @@ export default function Contact() {
           </ul>
         </div>
         <form onSubmit={send} className="lead-card">
-          <h3 className="pb-1 text-xl md:pb-2 md:text-2xl lg:text-3xl">{t("השארת פרטים", "Leave your details")}</h3>
+          <h3 className="pb-1 text-xl max-md:text-center md:pb-2 md:text-2xl lg:text-3xl">{t("השארת פרטים", "Leave your details")}</h3>
           <Field name="name" label={t("שם מלא", "Full name")} autoComplete="name" />
           <Field name="phone" label={t("טלפון", "Phone")} type="tel" autoComplete="tel" pattern="[0-9+\-\s\(\)]{9,}" title={t("מספר טלפון, לפחות 9 ספרות", "Phone number, at least 9 digits")} ltr />
           <Field name="email" label={t("אימייל (לא חובה)", "Email (optional)")} type="email" autoComplete="email" ltr required={false} />
@@ -49,8 +49,8 @@ export default function Contact() {
             <span className="text-[.9375rem] opacity-80 md:text-base">{t("דירה שמעניינת אותי (לא חובה)", "Apartment I am interested in (optional)")}</span>
             <input name="unit" value={unit} onChange={(e) => setUnit(e.target.value)} className="field" />
           </label>
-          <button disabled={state === "busy"} data-magnetic className="btn mt-6 max-md:text-base md:mt-8 lg:w-full lg:py-5 lg:text-xl">{state === "busy" ? t("שולח…", "Sending…") : t("שליחת פרטים", "Send details")}</button>
-          <div role="status" className="mt-4 min-h-12 md:mt-5 md:min-h-14 text-lg lg:min-h-0">
+          <button disabled={state === "busy"} data-magnetic className="btn mt-6 max-md:mx-auto max-md:block max-md:text-base md:mt-8 lg:w-full lg:py-5 lg:text-xl">{state === "busy" ? t("שולח…", "Sending…") : t("שליחת פרטים", "Send details")}</button>
+          <div role="status" className="mt-4 max-md:text-center max-md:text-balance min-h-12 md:mt-5 md:min-h-14 text-lg lg:min-h-0">
             {state === "idle" && <span className="text-[.9375rem] opacity-80 md:text-base">{t("הפרטים נשמרים אצלנו בלבד ומשמשים לחזרה אליכם.", "Your details stay with us and are used only to get back to you.")}</span>}
             {state === "sent" && t("קיבלנו את הפרטים ונחזור אליכם.", "We received your details and will get back to you.")}
             {state === "error" && <>
