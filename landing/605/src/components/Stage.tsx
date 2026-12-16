@@ -5,14 +5,14 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import BuildingSequence, { type Turn } from "./BuildingSequence";
 import Pic from "./Pic";
 import { Label } from "./ui";
-import { FACTS, bookLink } from "@/lib/data";
+import { FACTS } from "@/lib/data";
 import { asset } from "@/lib/asset";
-import { useLang, useT } from "@/lib/i18n";
+import { useT } from "@/lib/i18n";
 
 /** Full-width sunset picture that dissolves into the project section: one sticky building, dark to light. The camera starts over the roofs and comes down to the street around it. */
 export default function Stage() {
   const root = useRef<HTMLElement>(null);
-  const t = useT(), lang = useLang();
+  const t = useT();
   const [turn] = useState<Turn>(() => ({ current: 1 }));
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -69,13 +69,8 @@ export default function Stage() {
         {/* the place itself, very faint: the sea, Netanya and the neighborhood behind the model */}
         <div aria-hidden className="stage-place"><Pic wide src="/media/stage-place.webp" alt="" fill fetchPriority="low" sizes="(min-width:768px) 100vw, 260vw" className="object-cover" /></div>
         <BuildingSequence turn={turn} label={t("הדמיית תלת־ממד של חמשת הבניינים במגרש 605", "3D rendering of the five buildings on Plot 605")} className="stage-building absolute left-1/2 max-w-none -translate-x-1/2 motion-reduce:relative motion-reduce:bottom-0" />
-        <div className="hero-copy absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-5 p-6 pb-24 text-white md:px-16 md:pb-28 motion-reduce:bottom-auto motion-reduce:top-0 motion-reduce:h-svh motion-reduce:content-end">
+        <div className="hero-copy absolute inset-x-0 bottom-0 flex items-end p-6 pb-24 text-white md:px-16 md:pb-28 motion-reduce:bottom-auto motion-reduce:top-0 motion-reduce:h-svh motion-reduce:content-end">
           <p className="hero-line max-w-[17ch] text-2xl leading-snug md:text-3xl">{t("132 דירות בחבצלת השרון, קרוב לים", "132 homes in Havatzelet HaSharon, close to the sea")}</p>
-          <div className="flex flex-wrap gap-2.5">
-            <a href="#contact" data-magnetic className="btn border-white! bg-white! text-navy!">{t("השארת פרטים", "Leave your details")}</a>
-            <a href={bookLink(lang)} data-magnetic className="btn btn-line">{t("קביעת שיחה עם ישראל בן יהודה", "Book a call with Israel Ben-Yehuda")}</a>
-            <a href="#units" data-magnetic className="btn btn-line">{t("לבחירת דירה", "Choose an apartment")}</a>
-          </div>
         </div>
         <div className="pointer-events-none absolute inset-0 px-6 md:px-16 motion-reduce:static">
           <div className="facts-label absolute top-[13svh] motion-reduce:static"><Label>{t("הפרויקט", "The project")}</Label></div>
