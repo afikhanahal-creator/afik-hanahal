@@ -7,7 +7,8 @@ import { BIcon } from './brandIcons.jsx'
 import MarketAds from './MarketAds.jsx'
 import MarketBoard from './MarketBoard.jsx'
 import { SinceTable } from './MarketSince.jsx'
-import { LEAD_HOW, replyOf } from '../lib/market-leads.js'
+import { LEAD_HOW } from '../lib/market-leads.js'
+import { RepliesDialog } from './MarketCopy.jsx'
 import { PIPELINE } from './lib/pipelineStages.js'
 import { ACCOUNT_STATUS, CHECKS, LISTING_STATUS, HOW, isOpen } from '../lib/market-sync.js'
 
@@ -49,6 +50,7 @@ const CSS = `
 
 export default function MarketTab() {
   const [d, setD] = useState(null)
+  const [replies, setReplies] = useState(null)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState('')
   const [code, setCode] = useState('')
@@ -73,7 +75,7 @@ export default function MarketTab() {
 
   return (
     <div className="mk">
-      <style>{CSS}</style>
+      <style>{CSS}</style>{replies && <RepliesDialog l={replies} p={d.properties.find(x => x.id === replies.pid)} api={api} onClose={() => setReplies(null)}/>}
       <div className="mk-row">
         <div style={{ flex: '1 1 340px' }}><h2>מרקטפלייס</h2><p className="mk-mute">הסוכן מפרסם ומרענן את המודעות בפייסבוק, וכאן רואים מה הוא עושה ומה זה מביא.</p></div>
       </div>
@@ -142,7 +144,7 @@ export default function MarketTab() {
             <td>{l.pid ? <>{name(prop[l.pid])}<div className="mk-mute">{HOW[l.how]}</div></> : <span className="mk-mute">{l.kind === 'personal' ? 'לא של העסק' : 'לא משויכת'}</span>}{l.how === 'person' ? <button className="mk-btn" style={{ minHeight: 30, padding: '0 9px', fontSize: 12.5 }} disabled={!!busy} onClick={() => action('assign', { op: 'assign', account: l.account, key: l.key })}>ביטול השיוך</button> : l.kind === 'personal' && <button className="mk-btn" style={{ minHeight: 30, padding: '0 9px', fontSize: 12.5 }} disabled={!!busy} onClick={() => action('assign', { op: 'assign', account: l.account, key: l.key, kind: 'unassigned' })}>זה של העסק</button>}</td>
             <td className="mk-num">{money(l.price)}</td><td><span className={`mk-tag ${l.status === 'active' ? 'green' : l.status === 'pending' ? 'amber' : ''}`}>{LISTING_STATUS[l.status]}</span></td><td className="mk-num">{day(l.listedAt) || 'לא זמין'}</td>
             <td className="mk-num">{l.clicks ?? 'לא זמין'}<div className="mk-mute">{at(l.seenAt)}</div></td>
-            <td>{!l.link ? <span className="mk-mute">{l.kind === 'personal' ? '' : 'אחרי שיוך לנכס'}</span> : <><div className="mk-row" style={{ flexWrap: 'nowrap' }}>{isOpen(l) && prop[l.pid]?.onMarket && <button className="mk-btn sm pri" title={replyOf(l, name(prop[l.pid]))} onClick={() => copy(`r${l.key}`, replyOf(l, name(prop[l.pid])))} aria-label={`העתקת תשובה לצ'אט, ${l.title}`}>{copied === `r${l.key}` ? 'הועתקה' : 'העתקת תשובה'}</button>}<button className="mk-btn sm" onClick={() => copy(l.key, l.link)} aria-label={`העתקת קישור המעקב של ${l.title}`}>{copied === l.key ? 'הועתק' : 'קישור'}</button></div>{r.priceGaps.includes(l.key) && <div className="mk-tag amber" style={{ marginTop: 5 }}>המחיר באתר שונה</div>}<label className="mk-mute mk-chk"><input type="checkbox" checked={l.linkIn} disabled={!!busy || (l.linkIn && !l.linkedAt)} onChange={e => action('linked', { op: 'linked', account: l.account, key: l.key, on: e.target.checked })}/> נמצא במודעה</label>{l.linkIn && <div className="mk-mute">{l.linkClicks == null ? 'קליקים: לא זמין' : `${l.linkClicks} קליקים בקישור`}</div>}</>}</td>
+            <td>{!l.link ? <span className="mk-mute">{l.kind === 'personal' ? '' : 'אחרי שיוך לנכס'}</span> : <><div className="mk-row" style={{ flexWrap: 'nowrap' }}>{isOpen(l) && prop[l.pid]?.onMarket && <button className="mk-btn sm pri" onClick={() => setReplies(l)} aria-label={`תבניות תשובה לצ'אט, ${l.title}`}>תבניות תשובה</button>}<button className="mk-btn sm" onClick={() => copy(l.key, l.link)} aria-label={`העתקת קישור המעקב של ${l.title}`}>{copied === l.key ? 'הועתק' : 'קישור'}</button></div>{r.priceGaps.includes(l.key) && <div className="mk-tag amber" style={{ marginTop: 5 }}>המחיר באתר שונה</div>}<label className="mk-mute mk-chk"><input type="checkbox" checked={l.linkIn} disabled={!!busy || (l.linkIn && !l.linkedAt)} onChange={e => action('linked', { op: 'linked', account: l.account, key: l.key, on: e.target.checked })}/> נמצא במודעה</label>{l.linkIn && <div className="mk-mute">{l.linkClicks == null ? 'קליקים: לא זמין' : `${l.linkClicks} קליקים בקישור`}</div>}</>}</td>
             <td className="mk-num">{l.kind === 'personal' ? '' : !l.leads ? 'לא זמין' : l.leads.total ? <><b>{l.leads.total}</b><div className="mk-mute">{l.leads.qualified} איכותיים</div><div className="mk-mute">{[l.leads.link && `${l.leads.link} מהקישור`, l.leads.person && `${l.leads.person} ידנית`].filter(Boolean).join(', ')}</div></> : l.linkIn ? 0 : <span className="mk-mute">לא נמדד</span>}</td></tr>)}</tbody></table></div>
         {!rows.length && <p className="mk-mute">אין מודעות בסינון הזה.</p>}
         <p className="mk-mute">"לא נמדד": עוד לא נכנסו דרך קישור המעקב של המודעה, ולא סומן שהוא נמצא בה, אז אי אפשר לדעת אם הגיעו ממנה לידים. קישור בתוך טקסט של מודעה לא לחיץ בפייסבוק במחשב, ולכן שולחים אותו בצ'אט. קליק בקישור הוא כניסה לדף הנכס באתר, ולא אותו דבר כמו קליק בפייסבוק.</p>
