@@ -6,7 +6,8 @@ import { DIR_NAME, UNITS, nis, unitInfo } from "@/lib/data";
 import { useLang, useT } from "@/lib/i18n";
 import { Label } from "./ui";
 
-const Scene = dynamic(() => import("./UnitScene"), { ssr: false });
+const load = () => import("./UnitScene");
+const Scene = dynamic(load, { ssr: false });
 
 function capable() {
   const n = navigator as Navigator & { deviceMemory?: number };
@@ -29,12 +30,15 @@ export default function Units() {
     const near = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       near.disconnect();
+      if (capable()) load();
       // phones start from the still image and load the 3D only on request
       setLive(!capable() ? "off" : innerWidth < 768 ? "ask" : "on");
-    }, { rootMargin: "600px" });
+    }, { rootMargin: "1600px" });
     const view = new IntersectionObserver(([e]) => setInView(e.isIntersecting));
+    // fetch the 3D code while the visitor is still on the first screens, so it opens at once
+    const idle = setTimeout(() => { if (innerWidth >= 768 && capable()) load(); }, 3500);
     near.observe(box.current!); view.observe(box.current!);
-    return () => { near.disconnect(); view.disconnect(); };
+    return () => { clearTimeout(idle); near.disconnect(); view.disconnect(); };
   }, []);
 
   const unit = UNITS.find((u) => u.id === sel), info = unit && unitInfo(unit);
@@ -49,7 +53,7 @@ export default function Units() {
       <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_22rem] lg:gap-12">
         <div ref={box} className="relative aspect-square md:aspect-[7/5] lg:aspect-auto lg:h-[40rem]">
           {!ready && <Image src="/media/picker-poster.webp" alt={t("הדמיית המתחם ממזרח", "Rendering of the complex from the east")} fill sizes="(min-width:1024px) 70vw, 100vw" className="object-contain" />}
-          {live === "on" && <Scene sel={sel} hover={hover} night={night} explore={explore} active={inView} onPick={pick} onHover={setHover} onReady={() => setReady(true)} />}
+          {live === "on" && <Scene sel={sel} hover={hover} night={night} explore={explore} active={inView || !ready} onPick={pick} onHover={setHover} onReady={() => setReady(true)} />}
           {live === "ask" && <button type="button" className="btn absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap" onClick={() => setLive("on")}>{t("הצגה בתלת־ממד", "View in 3D")}</button>}
           {live === "on" && (
             <div className="absolute inset-x-0 bottom-0 z-10 flex flex-wrap justify-center gap-2">

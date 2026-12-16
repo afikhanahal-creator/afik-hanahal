@@ -21,7 +21,7 @@ export default function Footer() {
           <p className="mt-4"><Tel n={OFFICE.tel} /></p>
           <ul className="mt-2 grid gap-1">
             <li><a className="link" dir="ltr" href={`mailto:${OFFICE.email}`}>{OFFICE.email}</a></li>
-            <li><a className="link" href={bookLink(lang)}>{t("קביעת פגישה עם ישראל", "Book a meeting with Israel")}</a></li>
+            <li><a className="link" href={bookLink(lang)}>{t("קביעת שיחה עם ישראל בן יהודה", "Book a call with Israel Ben-Yehuda")}</a></li>
             <li><a className="link" href={home}>{t("לאתר אפיק הנחל", "Afik Hanahal website")}</a></li>
             <li><a className="link" href="/accessibility">{t("הצהרת נגישות", "Accessibility statement")}</a></li>
           </ul>

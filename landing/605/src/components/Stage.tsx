@@ -68,7 +68,7 @@ export default function Stage() {
           <p className="max-w-[17ch] text-2xl leading-snug md:text-3xl">{t("132 דירות בחבצלת השרון, קרוב לים", "132 homes in Havatzelet HaSharon, close to the sea")}</p>
           <div className="flex flex-wrap gap-2.5">
             <a href="#contact" data-magnetic className="btn border-white! bg-white! text-navy!">{t("השארת פרטים", "Leave your details")}</a>
-            <a href={bookLink(lang)} data-magnetic className="btn btn-line">{t("קביעת שיחה עם ישראל", "Book a call with Israel")}</a>
+            <a href={bookLink(lang)} data-magnetic className="btn btn-line">{t("קביעת שיחה עם ישראל בן יהודה", "Book a call with Israel Ben-Yehuda")}</a>
             <a href="#units" data-magnetic className="btn btn-line">{t("לבחירת דירה", "Choose an apartment")}</a>
           </div>
         </div>

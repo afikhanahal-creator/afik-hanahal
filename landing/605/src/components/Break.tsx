@@ -34,7 +34,7 @@ export default function Break({ src, dusk, alt, caption, pos }: { src: string; d
             {dusk && <Image src={dusk} alt="" fill sizes="(min-width:768px) 100vw, 170vw" className="dusk object-cover" style={{ objectPosition: pos }} />}
           </div></div>
           <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#0d1433]/85 to-transparent" />
-          <figcaption className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-x-8 gap-y-2 p-6 pb-10 text-white md:px-16 md:pb-14">
+          <figcaption className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-x-8 gap-y-2 p-6 pb-24 text-white md:px-16 md:pb-28">
             <span className="max-w-[16ch] text-[clamp(2rem,4.8vw,4.75rem)] leading-[1.1]">{caption}</span>
             <span className="text-base">{t("הדמיה", "Rendering")}</span>
           </figcaption>

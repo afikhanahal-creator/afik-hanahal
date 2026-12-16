@@ -88,6 +88,7 @@
   .half-a { padding-inline: 1.15rem .95rem; border-start-start-radius: 99px; border-end-start-radius: 99px; }
   .half-b { padding-inline: .85rem 1.1rem; margin-inline-start: -1px; border-start-end-radius: 99px; border-end-end-radius: 99px; }
   @media (hover: hover) { .halves:hover .half { background: var(--fg); color: var(--bg); } }
+  @media (hover: hover) { .halves:hover .half-a { transform: translateX(var(--cut)) rotate(var(--tilt)); } .halves:hover .half-b { transform: translateX(calc(var(--cut) * -1)) rotate(calc(var(--tilt) * -1)); } }
   .halves[data-split] .half-a { transform: translateX(var(--cut)) rotate(var(--tilt)); }
   .halves[data-split] .half-b { transform: translateX(calc(var(--cut) * -1)) rotate(calc(var(--tilt) * -1)); }
   .halves[data-split] { --fg: #fff; --bg: #0d1433; }
@@ -126,9 +127,9 @@
   }
 
   /* bands */
-  .capsule { display: flex; align-items: center; justify-content: center; height: clamp(5.5rem, 10vw, 9rem); padding-inline: clamp(1.5rem, 3vw, 2.75rem); border-radius: 99px; overflow: hidden; transition: scale .5s cubic-bezier(.19,1,.22,1), rotate .5s cubic-bezier(.19,1,.22,1); }
+  .capsule { display: flex; align-items: center; justify-content: center; height: clamp(3.25rem, 4.6vw, 4.5rem); padding-inline: clamp(1.1rem, 1.8vw, 1.75rem); border-radius: 99px; overflow: hidden; transition: scale .5s cubic-bezier(.19,1,.22,1), rotate .5s cubic-bezier(.19,1,.22,1); }
   .capsule:hover { scale: 1.05; rotate: -3deg; }
-  .star { width: clamp(2rem, 3.6vw, 3.25rem); margin-inline: clamp(1.25rem, 2.6vw, 2.5rem); color: var(--accent); rotate: var(--spin, 0deg); }
+  .star { width: clamp(1.25rem, 1.8vw, 1.75rem); margin-inline: clamp(1rem, 1.8vw, 1.75rem); color: var(--accent); rotate: var(--spin, 0deg); }
   .band-track { will-change: transform; }
 
   /* the round links fill from where the mouse came in */
@@ -159,6 +160,18 @@
   @media (min-width: 768px) { .hero-copy .btn { font-size: 1.125rem; padding-inline: 1.6rem; } }
   .btn-line { background: #0d143380; color: #fff; border-color: #ffffffb3; }
 
+  .loader-star { width: .42em; margin-top: -.02em; animation: turn 1.6s cubic-bezier(.6,0,.3,1) infinite; }
+  /* blue hour */
+  .blue-scene { position: absolute; --w: max(100vw, 151svh); width: var(--w); aspect-ratio: 2560 / 2039; top: calc(47svh - var(--w) * .323); left: max(100vw - var(--w), 50vw - var(--w) * .6); transform-origin: 60% 45%; }
+  .twinkle-a { animation: twinkle 3.4s ease-in-out infinite alternate; }
+  .twinkle-b { animation: twinkle 4.6s -1.7s ease-in-out infinite alternate; }
+  .star-dot { animation: twinkle 2.6s ease-in-out infinite alternate; }
+  .car { offset-rotate: auto; animation: drive linear infinite; }
+  .place { position: absolute; display: block; color: #fff; }
+  .place b { position: absolute; bottom: 4rem; left: 0; translate: -50% 0; white-space: nowrap; padding: .55em .95em; border: 1px solid #ffffff80; border-radius: 99px; background: #0d1433b3; font-size: 1.05rem; line-height: 1; }
+  .place::before { content: ""; position: absolute; bottom: 0; left: 0; width: 1px; height: 4rem; background: linear-gradient(#ffffff80, #fff); }
+  .place::after { content: ""; position: absolute; bottom: -3px; left: -3px; width: 7px; height: 7px; border-radius: 9px; background: #ffc98a; box-shadow: 0 0 12px 3px #ffc98a; }
+
   .a11y-fab { position: fixed; bottom: 1rem; left: 1rem; z-index: 30; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 99px; background: #fff; color: #17214d; box-shadow: 0 4px 18px #0005; transition: background .2s, color .2s; }
   .a11y-fab:hover { background: #17214d; color: #fff; }
   @media (min-width: 768px) { .a11y-fab { bottom: 1.5rem; left: 1.5rem; } }
@@ -186,3 +199,8 @@ html.a11y-cur, html.a11y-cur * { cursor: url("data:image/svg+xml,%3Csvg xmlns='h
 html.a11y-cur .ball, html.a11y-noanim .ball { display: none !important; }
 html.a11y-noanim *, html.a11y-noanim *::before, html.a11y-noanim *::after { animation: none !important; transition-duration: .01ms !important; }
 @media (prefers-reduced-motion: reduce) { .a11y-panel { transition: none; } }
+@keyframes twinkle { from { opacity: 1; } to { opacity: .3; } }
+@keyframes drive { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes turn { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .twinkle, .star-dot, .loader-star { animation: none; } .car { display: none; } }
+html.a11y-noanim .car { display: none; }

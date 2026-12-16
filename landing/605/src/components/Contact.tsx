@@ -37,7 +37,7 @@ export default function Contact() {
           <p data-fill className="relative mt-6 max-w-[28ch] text-xl md:text-2xl">{t("מעוניינים לשמוע פרטים נוספים על המגרש בחבצלת השרון? השאירו פרטים ונחזור אליכם.", "Would you like to hear more about the plot in Havatzelet HaSharon? Leave your details and we will get back to you.")}</p>
           <ul className="mt-8 max-w-xl border-t border-fg/30 text-lg">
             {[
-              { href: bookLink(lang), k: t("קביעת שיחה עם ישראל", "Book a call with Israel"), v: t("בחירת יום ושעה ביומן", "Pick a day and time") },
+              { href: bookLink(lang), k: t("קביעת שיחה עם ישראל בן יהודה", "Book a call with Israel Ben-Yehuda"), v: t("בחירת יום ושעה ביומן", "Pick a day and time") },
               { href: waLink(lang), k: t("וואטסאפ", "WhatsApp"), v: "055-981-1814", out: true },
               { href: `mailto:${OFFICE.email}?subject=${encodeURIComponent(t("מגרש 605, חבצלת השרון", "Plot 605, Havatzelet HaSharon"))}`, k: t("שליחת מייל", "Send an email"), v: OFFICE.email },
             ].map((x) => (

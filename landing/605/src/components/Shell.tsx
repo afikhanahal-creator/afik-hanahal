@@ -5,12 +5,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
-import { loadFrames, readiness, onFrame } from "@/lib/frames";
+import { heroReady } from "@/lib/frames";
 import { waLink } from "@/lib/data";
 import { useLang, useT } from "@/lib/i18n";
 import Accessibility from "./Accessibility";
 import Cursor from "./Cursor";
-import BuildingSequence, { type Turn } from "./BuildingSequence";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -72,41 +71,24 @@ function WhatsApp() {
   );
 }
 
+/** A short curtain until the first picture is ready. */
 function Loader() {
   const t = useT();
-  const [pct, setPct] = useState(0);
   const [state, setState] = useState<"on" | "fade" | "gone">("on");
-  const [turn] = useState<Turn>(() => ({ current: 0 }));
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
+    let timer: ReturnType<typeof setTimeout>, off = false;
+    heroReady().then(() => {
+      if (off) return;
       setState("fade");
       window.dispatchEvent(new Event("page-open"));
       timer = setTimeout(() => setState("gone"), 1100);
-    };
-    const upd = () => {
-      const p = readiness();
-      turn.current = p * 0.25;
-      turn.draw?.();
-      setPct(Math.round(p * 100));
-      if (p >= 1) finish();
-    };
-    loadFrames();
-    const off = onFrame(upd), max = setTimeout(finish, 5000);
-    upd();
-    return () => { off(); clearTimeout(max); clearTimeout(timer); };
-  }, [turn]);
+    });
+    return () => { off = true; clearTimeout(timer); };
+  }, []);
   if (state === "gone") return null;
   return (
     <div className="loader fixed inset-0 z-50 grid place-items-center bg-navy text-ice" data-out={state === "fade"}>
-      <div className="flex flex-col items-center">
-        <BuildingSequence turn={turn} className="w-64" />
-        <p className="mt-2 text-lg">{t("בונים את מגרש 605", "Building Plot 605")}</p>
-        <p className="mt-1 tabular-nums opacity-70" dir="ltr">{pct}%</p>
-      </div>
+      <p className="flex items-start text-[clamp(5rem,14vw,12rem)] leading-none tracking-[-.04em]" dir="ltr"><span className="sr-only">{t("טוען", "Loading")}</span><span aria-hidden>605</span><svg aria-hidden viewBox="-50 -50 100 100" className="loader-star" fill="none" stroke="#ffc98a" strokeWidth="17"><path d="M0 0V-42M0 0 40-13M0 0 25 34M0 0-25 34M0 0-40-13" /></svg></p>
     </div>
   );
 }

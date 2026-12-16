@@ -50,7 +50,7 @@ export default function Marquee() {
                 <Star />
               </div>
             ))}
-            <span className="capsule gap-4 bg-white text-[#0b0b0f]" dir={dir}><Mark /><span className="whitespace-nowrap text-[clamp(1.5rem,3vw,2.75rem)] leading-none">{t(OFFICE.name)}</span></span>
+            <span className="capsule gap-3 bg-white text-[#0b0b0f]" dir={dir}><Mark /><span className="whitespace-nowrap text-[clamp(1.2rem,1.7vw,1.6rem)] leading-none">{t(OFFICE.name)}</span></span>
             <Star />
           </div>
         ))}

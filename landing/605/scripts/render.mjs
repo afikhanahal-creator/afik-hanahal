@@ -1,4 +1,4 @@
-// Pre-renders the building visuals into public/media/seq.  Usage: node scripts/render.mjs [test|all]
+// Pre-renders the building visuals into render/, then run scripts/pack.mjs render.  Usage: node scripts/render.mjs [test|all]
 import { build } from "esbuild";
 import puppeteer from "puppeteer-core";
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
@@ -10,7 +10,7 @@ const page = await browser.newPage();
 page.on("console", (m) => console.log("page:", m.text())); page.on("pageerror", (e) => console.log("ERR", e.message));
 await page.setContent("<body></body>"); await page.addScriptTag({ content: js });
 const shot = async (file, o) => { const b = Buffer.from(await page.evaluate((x) => window.shot(x), o), "base64"); writeFileSync(file, b); return b.length; };
-mkdirSync("public/media/seq/d", { recursive: true }); mkdirSync("public/media/seq/m", { recursive: true });
+mkdirSync("render/d", { recursive: true }); mkdirSync("render/m", { recursive: true });
 
 const FRAMES = 72, START = -62; // degrees, 0 = from the south, -90 = from the west
 const orbit = { el: 22, dist: 292, ty: 12 };
@@ -23,8 +23,8 @@ if ((process.argv[2] || "all") === "test") {
   let d = 0, m = 0;
   for (let i = 0; i < FRAMES; i++) {
     const az = START + (i * 360) / FRAMES, f = String(i).padStart(2, "0") + ".webp";
-    d += await shot("public/media/seq/d/" + f, { w: 1280, h: 860, az, ...orbit, n: 64, q: 0.72 });
-    m += await shot("public/media/seq/m/" + f, { w: 640, h: 430, az, ...orbit, n: 48, q: 0.68 });
+    d += await shot("render/d/" + f, { w: 1280, h: 860, az, ...orbit, n: 64, q: 0.72 });
+    m += await shot("render/m/" + f, { w: 640, h: 430, az, ...orbit, n: 48, q: 0.68 });
   }
   console.log("orbit MB desktop/mobile", (d / 1e6).toFixed(1), (m / 1e6).toFixed(1));
   const dn = { w: 1920, h: 1180, az: -104, el: 13, dist: 250, ty: 11, n: 128, q: 0.8 };

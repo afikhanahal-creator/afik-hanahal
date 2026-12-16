@@ -31,7 +31,7 @@ function Sections() {
         </section>
         <Break src="/media/hood-south.webp" pos="50% 0%" alt={t("הדמיה של השכונה המתוכננת, הים ברקע", "Rendering of the planned neighborhood with the sea behind it")} caption={t("השכונה המתוכננת סביב מגרש 605", "The neighborhood planned around Plot 605")} />
         <Location />
-        <Break src="/media/hood-east.webp" dusk="/media/dusk-sea.webp" pos="62% 50%" alt={t("הדמיה של השכונה ממזרח, ביום ובשקיעה", "Rendering of the neighborhood from the east, by day and at sunset")} caption={t("השמש שוקעת בים, מול השכונה", "The sun sets over the sea, facing the neighborhood")} />
+        <Break src="/media/facade-north.webp" dusk="/media/dusk-north.webp" pos="50% 45%" alt={t("הדמיה של בנייני מגרש 605 מצפון, ביום ובשקיעה", "Rendering of the Plot 605 buildings from the north, by day and at sunset")} caption={t("החזית הצפונית, מיום לערב", "The north facade, from day to evening")} />
         <Types />
         <Break src="/media/facade-west.webp" dusk="/media/dusk-west.webp" pos="72% 50%" alt={t("הדמיה של בנייני מגרש 605 ממערב, ביום ובשקיעה", "Rendering of the Plot 605 buildings from the west, by day and at sunset")} caption={t("החזית המערבית בשעת שקיעה", "The west facade at sunset")} />
         <Units />
