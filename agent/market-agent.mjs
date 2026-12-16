@@ -14,7 +14,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-export const VERSION = '6'
+export const VERSION = '7'
 const API = process.env.AFIK_API || 'https://www.afikhanahal.co.il/api/meta'
 const FILE = join(homedir(), '.afik', 'market-agent.json')
 
