@@ -190,6 +190,7 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
   const [fwd, setFwd] = useState(null)                   // the forward window: [{ id, text }]
   const allLeads = useSharedLeads()
   const [dock, setDock] = useState(readDock)              // the composer's dragged height (null = fits its text)
+  const [bigBox, setBigBox] = useState(false)             // "הגדלה": the text box takes most of the pane, to read / edit a long message
   const [quick, setQuick] = useState(false)               // the quick-replies window (⚡ or "/" at the start of the box)
   const [qMax, setQMax] = useState(null)                  // its height: the whole conversation above the box (it was capped at 440 px — 3 templates)
   const [qWide, setQWide] = useState(false)               // wide enough for the list + the whole message next to it
@@ -208,6 +209,20 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
     window.addEventListener('resize', fit)
     return () => window.removeEventListener('resize', fit)
   }, [quick])
+  // the message box's room: everything from the top of the messages to the bottom of the pane, less ~3 lines of messages, so the
+  // composer (its template line, picture, text and buttons) always fits — the text box shrinks first, never the buttons
+  const [dockCap, setDockCap] = useState(null)
+  useLayoutEffect(() => {
+    const root = rootRef.current; if (!root || typeof ResizeObserver === 'undefined') return undefined
+    const fit = () => {
+      const sc = scrollRef.current; if (!sc) return
+      const cap = Math.round(root.getBoundingClientRect().bottom - sc.getBoundingClientRect().top - 56)
+      setDockCap(c => (Math.abs((c || 0) - cap) > 2 ? Math.max(150, cap) : c))
+    }
+    fit()
+    const ro = new ResizeObserver(fit); ro.observe(root)
+    return () => ro.disconnect()
+  }, [])
   const nearBottom = useRef(true), inserted = useRef(''), prefilled = useRef(false)
 
   // ── the WhatsApp history (conditional: an unchanged chat answers an empty 304) ──
@@ -391,9 +406,16 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
   // the box grows with its text while the composer has no dragged height
   useLayoutEffect(() => {
     const el = inputRef.current; if (!el) return
-    if (dock) { el.style.height = ''; return }
-    el.style.height = 'auto'; el.style.height = Math.min(160, el.scrollHeight + 2) + 'px'
-  }, [input, dock])
+    // the whole message stays readable: the box grows with its text up to ~45 % of the pane (70 % with "הגדלה"), and a
+    // message put in from a template opens at least 4 lines tall — a dragged composer height is a minimum, never a cap
+    // (2026-12-17: a template with its picture left one line of text and pushed the buttons out of the card)
+    const paneH = rootRef.current?.getBoundingClientRect().height || 600
+    const max = Math.max(96, Math.round(paneH * (bigBox ? 0.7 : 0.45)))
+    const long = tplId || input.length > 70 || input.includes('\n')
+    el.style.height = 'auto'
+    el.style.height = Math.min(max, Math.max(long ? 92 : 44, el.scrollHeight + 2)) + 'px'
+    el.style.maxHeight = max + 'px'
+  }, [input, dock, bigBox, tplId])
 
   // ── quick replies (WhatsApp Business style): search, sections, keyboard ──
   const qText = qq.trim().toLowerCase()
@@ -571,7 +593,7 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
         .lcv-in{display:block;width:100%;resize:none;box-sizing:border-box;min-height:44px;padding:12px 14px 4px;border:none;background:transparent;color:${WA.bodyText};font-size:15px;line-height:20px;outline:none;unicode-bidi:plaintext}
         .lcv-in:focus,.lcv-in:focus-visible{outline:none!important;box-shadow:none!important}
         .lcv-in::placeholder{color:${isDark ? '#8696A0' : '#667781'}}
-        .lcv-bar{display:flex;align-items:center;gap:6px;padding:4px 6px 6px}
+        .lcv-bar{display:flex;align-items:center;gap:6px;padding:4px 6px 6px;flex:none}
         .lcv-tplbtn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:999px;border:1px solid ${isDark ? 'rgba(255,255,255,.12)' : 'rgba(11,20,26,.12)'};background:transparent;color:${WA.bodyText};font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;flex:none;transition:border-color .15s,color .15s}
         .lcv-tplbtn:hover,.lcv-tplbtn[aria-expanded=true]{border-color:${WA.green};color:${WA.green}}
         .lcv-hint{margin-inline-start:auto;font-size:11.5px;color:${WA.subText};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -586,14 +608,20 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
         .lcv-send:hover:not(:disabled){background:#019574}
         .lcv-send:focus-visible,.lcv-tplbtn:focus-visible{outline:2px solid ${WA.green};outline-offset:2px}
         @media (max-width:520px){.lcv-hint{display:none}.lcv-send{margin-inline-start:auto;padding:0 16px}.lcv-tplbtn{width:38px;height:38px;padding:0;justify-content:center;gap:0}.lcv-tplbtn span{display:none}.lcv-tplbtn svg{width:17px;height:17px}}
-        .lcv-tpl{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-bottom:1px solid ${isDark ? 'rgba(255,255,255,.07)' : 'rgba(11,20,26,.07)'};background:${isDark ? 'rgba(255,255,255,.03)' : '#F7F8FA'};font-size:12.5px;color:${WA.subText};min-width:0}
+        .lcv-tpl{flex:none;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-bottom:1px solid ${isDark ? 'rgba(255,255,255,.07)' : 'rgba(11,20,26,.07)'};background:${isDark ? 'rgba(255,255,255,.03)' : '#F7F8FA'};font-size:12.5px;color:${WA.subText};min-width:0}
         .lcv-tpl b{color:${WA.bodyText};font-weight:600}
         [dir=rtl] .lcv-tpl{padding:6px 12px 6px 8px}
         .lcv-tpl b{color:${teal};font-weight:600}
         .lcv-seg{display:inline-flex;background:${isDark ? 'rgba(255,255,255,.06)' : 'rgba(11,20,26,.05)'};border-radius:999px;padding:2px;flex-shrink:0}
         .lcv-seg button{border:none;background:transparent;color:${WA.subText};font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;cursor:pointer}
         .lcv-seg button[aria-pressed=true]{background:${isDark ? '#2A3942' : '#FFFFFF'};color:${WA.bodyText};box-shadow:0 1px 2px rgba(11,20,26,.15)}
-        .lcv-img{display:flex;align-items:center;gap:10px;margin:8px 8px 0;padding:6px 8px;border-radius:11px;font-size:12.5px;line-height:1.35;background:${isDark ? 'rgba(255,255,255,.05)' : 'rgba(11,20,26,.04)'};color:${WA.bodyText}}
+        .lcv-imgchip{flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 4px 0 6px;border-radius:999px;background:${isDark ? 'rgba(255,255,255,.07)' : 'rgba(11,20,26,.06)'};color:${WA.bodyText};font-size:12px;font-weight:600;white-space:nowrap}
+        .lcv-imgchip img{width:22px;height:22px;border-radius:50%;object-fit:cover}
+        .lcv-imgchip button{all:unset;cursor:pointer;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;opacity:.7}
+        .lcv-imgchip button:hover{opacity:1;background:rgba(0,0,0,.08)}
+        .lcv-imgchip button svg{width:12px;height:12px}
+        @media (max-width:520px){.lcv-imgchip{font-size:0;gap:2px}}
+        .lcv-img{flex:none;display:flex;align-items:center;gap:8px;margin:6px 8px 0;padding:3px 6px;border-radius:9px;font-size:12.5px;line-height:1.35;background:${isDark ? 'rgba(255,255,255,.05)' : 'rgba(11,20,26,.04)'};color:${WA.bodyText}}
         .lcv-img>img{border-radius:7px;object-fit:cover;flex:none}
         .lcv-quick{position:absolute;z-index:30;inset-inline:10px;bottom:calc(100% + 6px);max-height:70vh;display:flex;flex-direction:column;background:${isDark ? '#233138' : '#FFFFFF'};border-radius:10px;box-shadow:0 2px 5px rgba(11,20,26,.26),0 2px 10px rgba(11,20,26,.16);overflow:hidden;animation:lcvIn .14s ease-out}
         @keyframes lcvIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -677,11 +705,11 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
       {phone && (
         <Splitter axis="y" grows={-1} min={64} max={dockMax} label={t.resizeDock}
           get={() => dockRef.current?.getBoundingClientRect().height || 120}
-          apply={v => { if (dockRef.current) dockRef.current.style.height = `${v}px` }}
+          apply={v => { if (dockRef.current) dockRef.current.style.minHeight = `${v}px` }}
           commit={v => { setDock(v); try { localStorage.setItem(DOCK_KEY, String(v)) } catch {} }}
-          reset={() => { if (dockRef.current) dockRef.current.style.height = ''; setDock(null); try { localStorage.removeItem(DOCK_KEY) } catch {} }}/>
+          reset={() => { if (dockRef.current) dockRef.current.style.minHeight = ''; setDock(null); try { localStorage.removeItem(DOCK_KEY) } catch {} }}/>
       )}
-      <div ref={dockRef} style={{ position: 'relative', flexShrink: 0, height: dock || undefined, maxHeight: dock ? '34%' : undefined, display: 'flex', flexDirection: 'column', background: panel, padding: '8px 10px 10px' }}>
+      <div ref={dockRef} style={{ position: 'relative', flexShrink: 0, minHeight: dock ? `min(${dock}px, 60%)` : undefined, maxHeight: dockCap || 'calc(100% - 92px)', display: 'flex', flexDirection: 'column', background: panel, padding: '8px 10px 10px' }}>
         {quick && phone && (
           <div className={`lcv-quick${qWide ? ' wide' : ''}`} role="dialog" aria-label={t.quick} onKeyDown={qKey} style={qMax ? { maxHeight: qMax, height: qMax } : undefined}>
             <div className="lcv-qhead">
@@ -757,7 +785,7 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
             <button type="button" className="lcv-send is-label" disabled={!selIds.length} onClick={() => { const order = new Map(msgs.map((x, k) => [x.id, k])); setFwd([...selIds].sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))) }}>{lang === 'en' ? 'Forward' : 'העברה'}</button>
           </div>
         ) : phone ? (
-          <div className="lcv-card" style={{ flex: dock ? 1 : undefined, minHeight: 0 }}>
+          <div className="lcv-card" style={{ flex: dock || bigBox ? '1 1 auto' : '0 1 auto', minHeight: 0 }}>
             {replyTo && (
               <div className="lcv-reply">
                 <div style={{ flex: 1, minWidth: 0, borderInlineStart: `4px solid ${replyTo.isOut ? WA.green : '#53BDEB'}`, background: isDark ? 'rgba(0,0,0,.22)' : 'rgba(0,0,0,.05)', borderRadius: 7, padding: '5px 10px' }}>
@@ -777,15 +805,21 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
                 <div className="lcv-seg" role="group" aria-label="language">
                   {['he', 'en'].map(l => <button key={l} type="button" aria-pressed={tplLang === l} title={'ההודעה תיכתב בשפה הזו · נשמר לאדם הזה, גם לאוטומציות'} onClick={() => setTplLang(l)}>{l === 'he' ? 'עברית' : 'English'}</button>)}
                 </div>
+                {img && (
+                  <span className="lcv-imgchip" title={t.imgHint}>
+                    <img src={imageThumb(img, 48)} alt="" width={22} height={22}/>{t.imgTitle}
+                    <button type="button" onClick={() => setImg('')} aria-label={t.imgRemove} title={t.imgRemove}>{I.close}</button>
+                  </span>
+                )}
                 {curTpl && <button type="button" className="lcv-ib" style={{ width: 30, height: 30 }} onClick={() => setEditTpl({ tpl: curTpl, initial: null, lang: tplLang, fromChat: false })} aria-label={t.editTpl} title={t.editTpl}>{I.pencil}</button>}
                 {input && <button type="button" className="lcv-ib" style={{ width: 30, height: 30 }} onClick={() => { setInput(''); setTplId(''); setImg(''); inserted.current = ''; inputRef.current?.focus() }} aria-label={t.clearTip} title={t.clearTip}>{I.close}</button>}
               </div>
             )}
-            {img && (
+            {img && !(tplTitle || first) && (
               <div className="lcv-img">
-                <img src={imageThumb(img, 96)} alt="" width={42} height={42}/>
-                <span style={{ flex: 1, minWidth: 0 }}><b>{t.imgTitle}</b><br/><span style={{ color: WA.subText }}>{t.imgHint}</span></span>
-                <button type="button" className="lcv-ib" style={{ width: 30, height: 30 }} onClick={() => setImg('')} aria-label={t.imgRemove} title={t.imgRemove}>{I.close}</button>
+                <img src={imageThumb(img, 64)} alt="" width={30} height={30}/>
+                <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><b>{t.imgTitle}</b> <span style={{ color: WA.subText }}>· {t.imgHint}</span></span>
+                <button type="button" className="lcv-ib" style={{ width: 28, height: 28 }} onClick={() => setImg('')} aria-label={t.imgRemove} title={t.imgRemove}>{I.close}</button>
               </div>
             )}
             <AttachTray items={att.items} onRemove={att.remove} lang={lang} WA={WA} isDark={isDark} notice={att.notice} onDismissNotice={() => att.setNotice('')} onSaveToTemplate={() => setSaveFiles(true)}/>
@@ -806,13 +840,17 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
                 if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !matchMedia('(hover: none)').matches) { e.preventDefault(); submit() }
               }}
               dir={tplLang === 'en' && tplId ? 'ltr' : undefined}
-              style={{ maxHeight: dock ? 'none' : 160, flex: dock ? 1 : undefined }}/>
+              style={{ flex: dock || bigBox ? '1 1 auto' : '0 1 auto', minHeight: 44 }}/>
             <div className="lcv-bar">
               <button ref={qBtnRef} type="button" className="lcv-tplbtn" aria-expanded={quick} aria-haspopup="dialog" title={t.quickTip}
                 onClick={() => (quick ? closeQuick() : openQuick())}><Icon name="file" size={15}/><span>{t.templatesBtn}</span></button>
               <button type="button" className="lcv-tplbtn" title={t.attachTip} aria-label={t.attachTip} onClick={() => fileRef.current?.click()}><Icon name="paperclip" size={15}/><span>{t.attach}</span></button>
               <button type="button" className="lcv-tplbtn" title={t.galleryTip} aria-label={t.galleryTip} onClick={() => setGallery(true)}><Icon name="image" size={15}/><span>{t.gallery}</span></button>
               <button type="button" className="lcv-tplbtn" title={t.bookTip} aria-label={t.book} onClick={addBooking}><Icon name="calendar" size={15}/><span>{t.book}</span></button>
+              <button type="button" className="lcv-tplbtn" aria-pressed={bigBox} title={bigBox ? (lang === 'en' ? 'Smaller box' : 'הקטנת התיבה') : (lang === 'en' ? 'A bigger box, to read and edit the whole message' : 'הגדלת התיבה: לראות ולערוך את כל ההודעה')}
+                aria-label={bigBox ? (lang === 'en' ? 'Smaller box' : 'הקטנת התיבה') : (lang === 'en' ? 'Bigger box' : 'הגדלת התיבה')}
+                onClick={() => { setBigBox(v => !v); setTimeout(() => inputRef.current?.focus(), 20) }} style={bigBox ? { borderColor: WA.green, color: WA.green } : undefined}>
+                <Icon name={bigBox ? 'minimize' : 'maximize'} size={15}/><span>{bigBox ? (lang === 'en' ? 'Smaller' : 'הקטנה') : (lang === 'en' ? 'Bigger' : 'הגדלה')}</span></button>
               <span className="lcv-hint">{t.enterHint}</span>
               <button type="button" className={`lcv-send${first ? ' is-first' : ''}`} onClick={submit} disabled={!canSend} aria-label={first ? t.sendWelcome : t.send}>
                 {busy ? t.sending : <>{att.items.length && !first ? (lang === 'en' ? (att.items.length === 1 ? 'Send file' : `Send ${att.items.length} files`) : (att.items.length === 1 ? 'שלח קובץ' : `שלח ${att.items.length} קבצים`)) : first ? t.sendWelcome : t.send}<Icon name="send" size={16} flip={lang !== 'en'}/></>}
