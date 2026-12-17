@@ -83,6 +83,10 @@ A `renew` that Facebook doesn't offer is `unavailable`, never replaced by you wi
 
 An ad at ₪1 is the office's choice: it is never a price difference and never corrected.
 
+A job with `"personal": true` is a personal ad (not the office's real estate; the office asked to bump it): `property` then holds only the ad's
+own facts (`type` "פריט אישי", its price). Find the ad by `ad.post`, else its title, date and price, and compare only those — there is no city,
+rooms or deal to compare. Everything else below is the same: only Facebook's own Renew, never a relist, a copy or a delete.
+
 1. Open "Your listings" (https://www.facebook.com/marketplace/you/selling) and find the ad: `ad.post` is the Boost link's number, else title, date
    and price together. Compare title, price, city, rooms and deal with `property`. No ad → `not-found`; something differs → `mismatch` with what. Both
    end the job and nothing is pressed.
