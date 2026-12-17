@@ -3,7 +3,7 @@
 // Apple-like grouped lists: switches for the days, time pills, steppers, a segmented duration, a save bar when dirty.
 // API: /api/meta/booking-* (lib/booking-server.js).
 import { useEffect, useMemo, useState } from 'react'
-import { T } from './automationsUI.jsx'
+import { T, Skeleton, AUTO_CSS } from './automationsUI.jsx'
 import { autoApi } from './AutomationsApi.jsx'
 
 const SITE = 'https://www.afikhanahal.co.il'
@@ -294,7 +294,14 @@ export default function BookingAdminTab({ lang = 'he', leads = [] }) {
   }, [state, draft])
 
   if (err && !state) return <div className="bka-err" style={{ margin: 16 }}>{t.err}: {err}</div>
-  if (!state || !draft) return <div style={{ padding: 24, color: T.text2 }}>{t.loading}</div>
+  if (!state || !draft) return (
+    <div role="status" aria-label={t.loading} style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '4px 0' }}>
+      <style>{AUTO_CSS}</style>
+      <Skeleton h={28} w="40%"/>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 10 }}>{[0, 1, 2, 3].map(i => <Skeleton key={i} h={76} r={14}/>)}</div>
+      {[0, 1, 2].map(i => <Skeleton key={i} h={64} r={14}/>)}
+    </div>
+  )
 
   const cal = state.calendar || {}
   const calStatus = cal.connected ? (cal.error ? 'err' : 'on') : 'off'

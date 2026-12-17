@@ -136,7 +136,7 @@ export const DOCS_CSS = `
 .qd-shekel-in{display:flex;align-items:center;gap:6px;max-width:260px}
 .qd-shekel-in b{font-size:15px;color:var(--au-text2)}
 .qd-shekel small{font-size:12px;color:var(--au-text3)}
-.qd-note{margin-top:10px;border:1px solid rgba(var(--brand-rgb),.45);border-inline-start:4px solid var(--au-brand);border-radius:12px;padding:10px 12px;background:rgba(var(--brand-rgb),.05)}
+.qd-note{margin-top:10px;border:1px solid rgba(var(--brand-rgb),.35);border-radius:12px;padding:10px 12px;background:rgba(var(--brand-rgb),.07)}
 .qd-note-h{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
 .qd-note-h b{font-size:13.5px;color:var(--au-brand-text)}
 .qd-note-h small{font-size:12px;color:var(--au-text3);line-height:1.45}
@@ -417,7 +417,7 @@ export default function DocumentsTab({ lang = 'he', leads = [], properties = [],
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Button variant="ghost" icon={<RefreshCw size={14}/>} onClick={() => { load(); loadTemplates() }} title={t.refresh}>{t.refresh}</Button>
           <Button variant="ghost" icon={<Upload size={14}/>} onClick={() => { setArea('templates'); setTplEditor({ upload: true }) }} className="dt-upload">{t.uploadTpl}</Button>
-          <Button variant="soft-green" icon={<Building2 size={15}/>} onClick={() => setQuick({})} className="dt-quick">מסמך מהיר</Button>
+          <Button variant="brand" icon={<Building2 size={15}/>} onClick={() => setQuick({})} className="dt-quick">מסמך מהיר</Button>
           <Button variant="solid" icon={<Plus size={15}/>} onClick={() => setWizard({ projectId: project || '' })} className="dt-new">{t.newDoc}</Button>
         </div>
       </div>

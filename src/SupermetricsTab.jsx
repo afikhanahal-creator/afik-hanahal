@@ -230,16 +230,15 @@ function BarChart({ data, color, label }) {
 
 // ── KPI Card ──────────────────────────────────────────────────────────────────
 
-function KpiCard({ label, value, Icon, color }) {
+function KpiCard({ label, value, Icon }) {
+  // One neutral tile for every metric (the number carries the weight, not a colour per metric)
   return (
-    <div style={{ background: `${color}12`, border: `1px solid ${color}28`, borderRadius: 14, padding: '16px 18px', minWidth: 0 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-        <div style={{ width: 28, height: 28, borderRadius: 8, background: `${color}25`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-          <Icon style={{ color, fontSize: 12 }}/>
-        </div>
-        <span style={{ color: 'rgba(var(--ink),.5)', fontSize: 11, fontWeight: 600, lineHeight: 1.3 }}>{label}</span>
+    <div style={{ background: 'var(--au-card)', boxShadow: 'var(--au-card-shadow)', border: '1px solid var(--au-s1-line)', borderRadius: 14, padding: '14px 16px', minWidth: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 10, color: 'var(--au-text3)' }}>
+        <Icon style={{ fontSize: 12, flexShrink: 0 }}/>
+        <span style={{ fontSize: 12, fontWeight: 600, lineHeight: 1.3, color: 'var(--au-text2)' }}>{label}</span>
       </div>
-      <div style={{ color, fontSize: 20, fontWeight: 900, fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>
+      <div style={{ color: 'var(--au-text)', fontSize: 22, fontWeight: 700, letterSpacing: '-.01em', fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>
         {value}
       </div>
     </div>

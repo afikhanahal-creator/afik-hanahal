@@ -112,7 +112,7 @@ export const AUTO_CSS = `
 export const Button = forwardRef(function Button({ children, onClick, variant = 'ghost', size = 'md', icon, loading, disabled, title, ariaLabel, full, type = 'button', style, ...rest }, ref) {
   const h = size === 'sm' ? 30 : size === 'lg' ? 44 : 36
   const V = {
-    solid: { bg: T.green, bd: T.green, fg: '#07130C', fw: 800 },
+    solid: { bg: 'var(--au-brand)', bd: 'var(--au-brand)', fg: '#fff', fw: 700 },
     'soft-green': { bg: T.greenSoft, bd: T.greenLine, fg: T.green },
     brand: { bg: T.brandSoft, bd: 'rgba(var(--brand-rgb),.3)', fg: T.brandText },
     ghost: { bg: 'transparent', bd: 'rgba(var(--ink),.18)', fg: T.text2 },
