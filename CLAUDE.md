@@ -56,6 +56,12 @@ const t = TR[lang] || TR.he
 
 `DESIGN.md` holds the admin's design rules (tokens, shared components, icons, motion, phone layout, a new screen step by step, Figma).
 Read it before building or changing an admin screen.
+**Impeccable's design check is on (2026-12-17, the office's choice):** `.claude/settings.json` runs the skill's own detector
+(`.claude/skills/impeccable/scripts/impeccable hook`, committed, 5 s / 30 s limits, a no-op when the script is missing) after every
+Edit / Write of a UI file and once more when the turn ends (the deep pass: side bars on rounded boxes, bounce easing, gradient text,
+glow shadows, contrast, design-system drift …); its findings come back as context to fix. Settings: `.impeccable/config.json` (shared);
+`config.local.json` and `hook.cache.json` are gitignored. A real finding is fixed, never ignored; a confirmed false positive gets the
+narrowest `impeccable hooks ignore-value` with a reason. `impeccable hooks off` turns it off.
 
 ## Tech stack
 

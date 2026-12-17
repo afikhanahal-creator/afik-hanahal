@@ -4,3 +4,9 @@ dist/
 .env.local
 .vercel
 .demo/
+
+# Impeccable: local consent / overrides
+.impeccable/config.local.json
+.impeccable/*.local.*
+.impeccable/cache/
+.impeccable/hook.cache.json
