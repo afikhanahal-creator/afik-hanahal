@@ -2777,6 +2777,42 @@ approved, published, a draft).
 and "פירוט" (`LivePanel` in `GA4Tab.jsx`, `.an-live-tog`; a computer opens it as before) — so the period's numbers are on the first
 screen (the panel's empty states used to fill it). QA: the scratchpad's `ga/gen.mjs` (a GA-shaped sample answer built from the real
 `dashSpecs`) + `ga/shot.cjs` (`W`, `DARK=1`).
+**Settings (2026-12-17 — "Settings next"):** every range slider in the admin has a visible track and a brand thumb in both themes
+(`ADMIN_THEME_CSS` — the logo-size slider showed only a floating dot); on a phone the section index is one sideways row of chips and the
+auto-save bar one slim row (`.crm-save-bar`), so the first setting is on the first screen; the save bar's dot lost its glow.
+**Meetings (2026-12-17 — "Bookings next"):** on a phone a call reads as the time beside the name, the phone and the note under it, then
+**SEO on a phone (2026-12-17 — "SEO screen next"):** the title and its line step aside on a phone (`.seo-hd` — the top bar names the
+screen), the last check and "הרצה עכשיו ב-GitHub" are one row (`.seo-run`), the six numbers are two rows of three small tiles (the
+coloured P0 · P1 stay on one line; "/100" reads left-to-right), the tabs fade at their end, and each page of "עמודים" is a compact card —
+the address with its status, the title, then description · H1 · words · time in one quiet line (`.pg-tbl`, `data-l` labels); the desktop
+table is unchanged. Severity and change colours use the tokens (`--au-red-text` / `--au-amber-text` / `--au-green-text`; there were neon
+literals and non-existent `--au-ok` / `--au-bad`). A long service-account address in the Search Console steps wraps whole. QA: the
+scratchpad's `seo/shot.cjs` (`W`, `DARK=1`, `VIEWS=בעיות,עמודים,Google`; the crawl fixture `seo/last-run.json`).
+**Team and permissions (2026-12-17 — "Team screen next"):** on a phone the title and its line step aside, "משתמש חדש" is full width, each
+user is a grid (face · name + username · role) with edit / reset / disable / delete in one sideways row under the name (34 px), the
+owner's line drops the Vercel variable's name, the "מה כל תפקיד יכול" table fits all four roles (it cut "עורך" / "צופה" off the screen),
+the login log hides the masked address, and the new-user window's buttons stay at its bottom. The "send the invitation now" checkbox is
+visible (the admin's input reset had hidden it), loading is a skeleton of rows, and a login kind the screen doesn't know reads "כניסה"
+(never the raw word). QA: the scratchpad's `team/shot.cjs` (`W`, `DARK=1`, `FORM=1`).
+**Media and backup on a phone (2026-12-17 — "Media screen next"):** the title and its four-line explanation step aside (`.al-intro`), the
+Drive pill, "בדיקה" and refresh are one row, the numbers are two rows of three (photos / videos / documents leave the phone — they are in
+each property's window), the backup panel's buttons share rows ("ניסיון חוזר"), and the filter chips are one sideways row under the search
+(`.al-chiprow`). "גיבוי עכשיו" is the brand fill (it was green), and the select box on a card is the real 26 px square (the site's 44 px
+button minimum had stretched it into a grey bar). QA: the scratchpad's `assets/shot.cjs` (`OUT`, `CONNECTED=1`, `PHONE=1`, `DARK=1`).
+**The remaining screens, and one screen never takes the admin down (2026-12-17 — "Marketplace next, finish what's left"):** "מודעות ופרסום",
+"לידים מוואטסאפ" and "חיבורים" crashed to the site's error page whenever their answer came without a list (`ads` / `totals` / `channels` /
+`recommendations`, the guard's `accounts` / `log` / `halted`, `items` / `projects` / `settings`) — each now defaults the shape where it stores
+the answer. And every admin screen is wrapped in `TabBoundary` (`AdminPanel.jsx`, keyed by the screen): a screen that fails shows "המסך הזה
+לא נטען · ניסיון חוזר" in its place, the rest of the system keeps working. **On a phone** the screen's own title + explanation is marked
+`.adm-intro` (hidden ≤ 640 px by `ADMIN_FEEL_CSS` — the top bar names the screen): ads, WhatsApp leads, connections, site images, video studio,
+performance, Marketplace. The Marketplace tab strip no longer squeezes its labels into each other (`flex:none`, a fade at its end). Also: the
+message-alert card lost its green side stripe and bounce curve, the ads table shows a quiet tile for a property with no photo (was an empty
+`<img>`), the counters' save dot has no glow, the studio's length slider is 32 px. QA: `mob2/audit.cjs` on all nine screens (320 / 390 / 1440)
+and `mrep/qa-filter.cjs` (`PHONE=1`).
+one row of the status icons and the actions (`.bka-m` ≤ 640 px — the time used to overlap the phone, the name was cut, and the phone link
+took the site's 44 px); the four numbers are one row of small tiles; a call's status is a small dot by its time (it was a bar down the
+row's side); the type reads by its name even when a booking kept only its id ("intro" → "שיחת היכרות"); the iOS green (`#34C759`) of the
+switches and dots is the system's green. QA: the scratchpad's `book/data.mjs` + `book/shot.cjs` (`W`, `DARK=1`).
 `src/CommandPalette.jsx` — Ctrl/⌘ + K (or the top-bar search) jumps to any screen, lead (opens the chat) or property, and runs actions.
 
 ### Lead card & smart lead analysis

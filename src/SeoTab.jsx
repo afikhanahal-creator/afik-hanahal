@@ -63,7 +63,7 @@ const api = (path, opts = {}) => fetch(`/api/meta/${path}`, { ...opts, headers: 
 const rel = u => String(u || '').replace(ORIGIN, '') || '/'
 const when = (iso, lang) => iso ? new Date(iso).toLocaleString(lang === 'en' ? 'en-GB' : 'he-IL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' }) : ''
 const fmt = n => (n == null ? '—' : Number(n).toLocaleString('he-IL'))
-const SEV_C = { P0: '#B04A45', P1: '#F5A524', P2: 'var(--au-brand-text)', P3: 'var(--au-text3)' }
+const SEV_C = { P0: 'var(--au-red-text)', P1: 'var(--au-amber-text)', P2: 'var(--au-brand-text)', P3: 'var(--au-text3)' }
 
 const CSS = `
 .seo{display:flex;flex-direction:column;gap:16px;color:var(--au-text);font-size:14px}
@@ -85,7 +85,7 @@ const CSS = `
 .seo td{padding:7px 8px;border-bottom:1px solid rgba(var(--ov),.06);vertical-align:top}.seo td.num{font-feature-settings:'tnum';white-space:nowrap}
 .seo .tw{overflow-x:auto}
 .seo .chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:rgba(var(--ov),.07);color:var(--au-text2);white-space:nowrap}
-.seo .chip.ok{background:rgba(47,138,95,.14);color:var(--au-green-text)}.seo .chip.bad{background:rgba(180,69,63,.12);color:var(--au-red-text)}.seo .chip.draft{background:rgba(245,165,36,.16);color:#B7791F}
+.seo .chip.ok{background:rgba(47,138,95,.14);color:var(--au-green-text)}.seo .chip.bad{background:rgba(180,69,63,.12);color:var(--au-red-text)}.seo .chip.draft{background:rgba(192,138,46,.16);color:var(--au-amber-text)}
 .seo .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
 .seo .issue{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-bottom:1px solid rgba(var(--ov),.06)}
 .seo .issue summary{cursor:pointer;display:flex;gap:8px;align-items:center;list-style:none}.seo .issue summary::-webkit-details-marker{display:none}
@@ -94,9 +94,25 @@ const CSS = `
 .seo .btn{min-height:0;height:34px;padding:0 14px;border-radius:10px;border:1px solid var(--au-line);background:var(--au-pop);color:var(--au-text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 .seo .btn.pri{background:var(--au-brand);border-color:var(--au-brand);color:#fff}
 .seo input.q,.seo textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--au-line);background:var(--au-pop);color:var(--au-text);font:inherit;font-size:14px;padding:8px 12px}
-.seo a{color:var(--au-brand-text)}.seo code{font-size:12px;background:rgba(var(--ov),.07);padding:2px 6px;border-radius:6px;direction:ltr;unicode-bidi:isolate}
+.seo a{color:var(--au-brand-text)}.seo code{font-size:12px;background:rgba(var(--ov),.07);padding:2px 6px;border-radius:6px;direction:ltr;unicode-bidi:isolate;display:inline-block;max-width:100%;overflow-wrap:anywhere;vertical-align:bottom}
 .seo .muted{color:var(--au-text3)}.seo .ltr{direction:ltr;unicode-bidi:isolate}
-@media (max-width:640px){.seo .kpi b{font-size:20px}.seo .card{padding:12px}.seo input.q,.seo textarea{font-size:16px}}
+.seo .seo-run{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media (max-width:640px){
+.seo{gap:12px}.seo .seo-hd{display:none}
+.seo .bar{flex-wrap:nowrap;gap:8px}.seo .seo-run{flex:1;flex-wrap:nowrap;justify-content:space-between}
+.seo .seo-run .muted{font-size:12px!important;min-width:0}.seo .seo-run .btn{height:32px;padding:0 10px;font-size:12.5px;flex:none}
+.seo .seg{-webkit-mask-image:linear-gradient(to left,#000 88%,transparent);mask-image:linear-gradient(to left,#000 88%,transparent)}
+.seo .seg button{height:30px;padding:0 10px;font-size:12.5px}
+.seo .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seo .kpi{padding:9px 10px;border-radius:12px}.seo .kpi>span{font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seo .kpi b{font-size:19px;white-space:nowrap}.seo .kpi small{font-size:10.5px;white-space:nowrap}
+.seo .pg-tbl thead{display:none}.seo .pg-tbl tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:10px 0;border-bottom:1px solid rgba(var(--ov),.06)}
+.seo .pg-tbl td{padding:0;border:0}.seo .pg-tbl td:first-child{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seo .pg-tbl td:nth-child(3){flex:0 0 100%;font-weight:600;font-size:13.5px}.seo .pg-tbl td:nth-child(3) .muted{display:none}
+.seo .pg-tbl td[data-l]{font-size:11.5px;color:var(--au-text3)}.seo .pg-tbl td[data-l]::before{content:attr(data-l) ': '}
+.seo .pg-tbl td:last-child{display:none}
+.seo .card{padding:12px}.seo input.q,.seo textarea{font-size:16px}
+.seo[dir=ltr] .seg{-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}}
 `
 
 function Spark({ points, lang }) {
@@ -121,7 +137,7 @@ function GaTable({ t, title, rows, k, link }) {
     </tr></thead><tbody>
       {rows.slice(0, 40).map(r => { const d = r.prevSessions != null ? r.sessions - r.prevSessions : null; return <tr key={r[k]}>
         <td>{link ? <a className="ltr" href={`${ORIGIN}${r[k]}`} target="_blank" rel="noopener noreferrer">{r[k] || '/'}</a> : <span className="ltr">{r[k]}</span>}</td>
-        <td className="num">{fmt(r.sessions)}{d ? <span style={{ color: d > 0 ? 'var(--au-ok, #1a7f37)' : 'var(--au-bad, #c62828)', fontSize: 11.5 }}> {d > 0 ? '+' : ''}{d}</span> : null}</td>
+        <td className="num">{fmt(r.sessions)}{d ? <span style={{ color: d > 0 ? 'var(--au-green-text)' : 'var(--au-red-text)', fontSize: 11.5 }}> {d > 0 ? '+' : ''}{d}</span> : null}</td>
         {has('prevSessions') && <td className="num muted">{fmt(r.prevSessions)}</td>}
         {has('contacts') && <td className="num">{r.contacts ? <b>{fmt(r.contacts)}</b> : '—'}</td>}
         {has('er') && <td className="num">{r.er != null ? `${r.er}%` : '—'}</td>}
@@ -171,8 +187,8 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
     <div className="seo" dir={en ? 'ltr' : 'rtl'}>
       <style>{CSS}</style>
       <div className="bar">
-        <div><h2>{t.title}</h2><div className="sub">{t.sub}</div></div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+        <div className="seo-hd"><h2>{t.title}</h2><div className="sub">{t.sub}</div></div>
+        <div className="seo-run">
           <span className="muted" style={{ fontSize: 12.5 }}>{t.lastRun}: {latest ? when(latest.at, lang) : t.never}</span>
           <a className="btn" href={WORKFLOW} target="_blank" rel="noopener noreferrer">{t.runNow} ↗</a>
         </div>
@@ -184,7 +200,7 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
 
       {data && view === 'overview' && <>
         <div className="kpis">
-          <div className="kpi"><span>{t.score}</span><b>{S.score ?? '—'}</b><small>/100</small></div>
+          <div className="kpi"><span>{t.score}</span><b>{S.score ?? '—'}</b><small><bdi dir="ltr">/100</bdi></small></div>
           <div className="kpi"><span>{t.pages}</span><b>{fmt(S.pages)}</b></div>
           <div className="kpi"><span>P0 · P1</span><b><span style={{ color: SEV_C.P0 }}>{S.counts?.P0 ?? '—'}</span> · <span style={{ color: SEV_C.P1 }}>{S.counts?.P1 ?? '—'}</span></b><small>P2 {S.counts?.P2 ?? '—'} · P3 {S.counts?.P3 ?? '—'}</small></div>
           <div className="kpi"><span>{t.broken}</span><b>{fmt(S.broken)}</b></div>
@@ -225,14 +241,14 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
 
       {data && view === 'pages' && <div className="card">
         <input className="q" type="search" placeholder={t.search} value={q} onChange={e => setQ(e.target.value)} aria-label={t.search} style={{ marginBottom: 10 }}/>
-        <div className="tw"><table><thead><tr><th>URL</th><th>{t.status}</th><th>{t.ttl}</th><th>{t.desc}</th><th>H1</th><th>{t.words}</th><th>{t.ms}</th><th>{t.schema}</th></tr></thead>
+        <div className="tw"><table className="pg-tbl"><thead><tr><th>URL</th><th>{t.status}</th><th>{t.ttl}</th><th>{t.desc}</th><th>H1</th><th>{t.words}</th><th>{t.ms}</th><th>{t.schema}</th></tr></thead>
           <tbody>{pages.slice(0, 400).map(p => <tr key={p.u}>
             <td><a className="ltr" href={p.u} target="_blank" rel="noopener noreferrer">{rel(p.u)}</a></td>
             <td><span className={`chip ${p.s === 200 ? 'ok' : 'bad'}`}>{p.s || '—'}</span>{/noindex/.test(p.r) ? <span className="chip bad">noindex</span> : null}</td>
             <td>{p.t}<div className="muted" style={{ fontSize: 11.5 }}>{p.t.length}</div></td>
-            <td className="num">{p.d ? p.d.length : <span className="chip bad">0</span>}</td>
-            <td>{p.h1n === 1 ? '✓' : <span className="chip bad">{p.h1n}</span>}</td>
-            <td className="num">{fmt(p.w)}</td><td className="num"><bdi dir="ltr">{p.ms} ms</bdi></td>
+            <td className="num" data-l={t.desc}>{p.d ? p.d.length : <span className="chip bad">0</span>}</td>
+            <td data-l="H1">{p.h1n === 1 ? '✓' : <span className="chip bad">{p.h1n}</span>}</td>
+            <td className="num" data-l={t.words}>{fmt(p.w)}</td><td className="num" data-l={t.ms}><bdi dir="ltr">{p.ms} ms</bdi></td>
             <td style={{ fontSize: 11.5 }} className="muted">{(p.sc || []).slice(0, 4).join(', ')}</td>
           </tr>)}</tbody></table></div>
       </div>}

@@ -385,7 +385,7 @@ export default function SupermetricsTab({ C = DARK_C, lang = 'he' }) {
 
       {/* ── Header row ── */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
-        <h2 style={{ margin: 0, fontSize: 19, color: 'rgba(var(--ink),.95)', fontWeight: 800 }}>
+        <h2 className="adm-intro" style={{ margin: 0, fontSize: 19, color: 'rgba(var(--ink),.95)', fontWeight: 800 }}>
           <BIcon name="bars" size={18} style={{ display:'inline-block', verticalAlign:'-3px', marginInlineEnd:5 }}/>{t.title}
         </h2>
         <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap' }}>

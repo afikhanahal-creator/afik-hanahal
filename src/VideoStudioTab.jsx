@@ -118,7 +118,7 @@ const CSS = `
 .vst-pm{font-size:11.5px;color:var(--au-text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vst-tag{font-size:10.5px;border-radius:5px;padding:0 6px;background:rgba(var(--ov),.08);color:var(--au-text2);margin-inline-start:6px;font-weight:500}
 .vst-range{display:flex;align-items:center;gap:10px}
-.vst-range input{flex:1;appearance:auto;-webkit-appearance:auto;accent-color:var(--au-brand);height:24px}
+.vst-range input{flex:1;appearance:auto;-webkit-appearance:auto;accent-color:var(--au-brand);height:32px}
 .vst-range b{min-width:52px;font-variant-numeric:tabular-nums}
 .vst-switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px}
 .vst-switch input{appearance:auto;-webkit-appearance:auto;width:16px;height:16px;accent-color:var(--au-brand)}
@@ -222,7 +222,7 @@ export default function VideoStudioTab({ properties = [], lang = 'he' }) {
 
   return (
     <div className="vst" dir={en ? 'ltr' : 'rtl'}>
-      <div>
+      <div className="adm-intro">
         <h2>{t.title}</h2>
         <p className="sub">{t.sub}</p>
       </div>

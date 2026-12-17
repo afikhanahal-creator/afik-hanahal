@@ -120,4 +120,21 @@ html[data-admin-theme] .admin-shell { transition: background-color .25s ease, co
 .crm-set-nav a:hover { background: rgba(var(--brand-rgb), .08); color: var(--au-text); }
 .crm-set-nav a:focus-visible { outline: 2px solid var(--au-brand); outline-offset: 1px; }
 @media (max-width: 1000px) { .crm-settings { grid-template-columns: 1fr; } .crm-set-nav { position: static; flex-direction: row; flex-wrap: wrap; } .crm-set-nav-h { width: 100%; } }
+/* phones: the index is one sideways row of chips, the save bar one slim row — the first setting is on the first screen */
+@media (max-width: 640px) {
+  .crm-set-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 6px; gap: 4px; border-radius: 12px; }
+  .crm-set-nav::-webkit-scrollbar { display: none; }
+  .crm-set-nav-h { display: none; }
+  .crm-set-nav a { flex: none; white-space: nowrap; padding: 8px 12px; background: rgba(var(--ov), .04); border-radius: 999px; }
+  .crm-save-bar { padding: 8px 12px !important; gap: 8px !important; flex-wrap: nowrap !important; }
+  .crm-save-bar > div { flex: 1 1 auto !important; } .crm-save-sub { display: none; }
+  .crm-save-bar button { padding: 7px 12px !important; white-space: nowrap; }
+}
+/* a range slider has a visible track and thumb in both themes (the site's global input rules left only the thumb) */
+html[data-admin-theme] input[type="range"] { -webkit-appearance: none; appearance: none; height: 22px; background: transparent; }
+html[data-admin-theme] input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: rgba(var(--ov), .14); }
+html[data-admin-theme] input[type="range"]::-moz-range-track { height: 6px; border-radius: 999px; background: rgba(var(--ov), .14); }
+html[data-admin-theme] input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: var(--au-brand); border: 3px solid var(--au-card-solid, #fff); box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+html[data-admin-theme] input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--au-brand); border: 3px solid var(--au-card-solid, #fff); box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+html[data-admin-theme] input[type="range"]:focus-visible { outline: 2px solid var(--au-brand); outline-offset: 4px; border-radius: 6px; }
 `
