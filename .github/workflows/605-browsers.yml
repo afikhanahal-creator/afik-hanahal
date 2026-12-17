@@ -14,7 +14,6 @@ jobs:
         include:
           - { os: ubuntu-latest, engines: "chromium firefox webkit", list: "chrome,chrome-android,firefox,firefox-private,firefox-no-webgl,safari" }
           - { os: macos-15, engines: "firefox webkit", list: "safari,iphone,ipad,firefox" }
-          - { os: macos-15-intel, engines: "firefox webkit", list: "safari,iphone,ipad,firefox" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
