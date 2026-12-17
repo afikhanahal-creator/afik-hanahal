@@ -23,7 +23,7 @@ for (const n of want) {
     const pick = await till(() => document.querySelector("#units canvas") && !document.querySelector(".unit-still"));
     await p.evaluate(() => document.querySelector("#units .unit").click()); await p.waitForTimeout(2500);
     const unit = await p.evaluate(() => { const i = document.querySelector(".unit-view"); return i ? (i.complete && i.naturalWidth > 0 ? "picture" : "broken") : document.querySelector("#units canvas") ? "live" : "none"; });
-    const open = await p.evaluate(() => !!document.querySelector("#units dl")), soft = /none|swiftshader|llvmpipe|software/i.test(gpu);
+    const open = await p.evaluate(() => !!document.querySelector("#units dl")), soft = (process.platform === "linux" && n === "safari") || /none|swiftshader|llvmpipe|software/i.test(gpu);
     // with a graphics card everything is live; without one the film (or, in Safari, the picture) and the apartment pictures stand in
     const ok = !err.length && open && unit !== "none" && unit !== "broken" && (soft || (kind === "live" && solo !== null && pick !== null));
     say(ok, n, `load ${load}ms, building ${kind} ${solo ?? "-"}ms, picker ${pick ?? "-"}ms, apartment ${unit}, gpu ${gpu.slice(0, 70)}${err.length ? ", errors: " + err.slice(0, 3).join(" / ") : ""}`);

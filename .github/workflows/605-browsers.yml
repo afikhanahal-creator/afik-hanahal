@@ -13,13 +13,14 @@ jobs:
       matrix:
         include:
           - { os: ubuntu-latest, engines: "chromium firefox webkit", list: "chrome,chrome-android,firefox,firefox-private,firefox-no-webgl,safari" }
-          - { os: macos-latest, engines: "firefox webkit", list: "safari,iphone,ipad,firefox" }
+          - { os: macos-15, engines: "firefox webkit", list: "safari,iphone,ipad,firefox" }
+          - { os: macos-15-intel, engines: "firefox webkit", list: "safari,iphone,ipad,firefox" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: { sparse-checkout: "public/605-Havatzelet-HaSharon-Netanya\nlanding/605/scripts" }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: mkdir /tmp/t && cp landing/605/scripts/browsers.mjs /tmp/t && cd /tmp/t && npm init -y && npm i playwright && npx playwright install --with-deps ${{ matrix.engines }}
       - run: |

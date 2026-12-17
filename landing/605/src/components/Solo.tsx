@@ -6,6 +6,9 @@ import { V } from "@/lib/image-loader";
 import Pic from "./Pic";
 import { useT } from "@/lib/i18n";
 
+/** Browsers that draw the film with a clear background. Safari and every browser on an iPhone don't. */
+const films = () => !!document.createElement("video").canPlayType('video/webm; codecs="vp9"') && (!/applewebkit/i.test(navigator.userAgent) || /chrome|chromium/i.test(navigator.userAgent));
+
 /** A building that turns slowly and follows the scroll a little. The still picture is there at once; the live model fades in over the same pose.
  *  Without a graphics card behind the browser the same turn is shown as a short film. */
 export default function Solo({ className = "" }: { className?: string }) {
@@ -22,9 +25,8 @@ export default function Solo({ className = "" }: { className?: string }) {
     const roll = () => {
       stop(); stop = () => {}; wake = () => {}; setOn(false);
       if (off || film) return;
+      if (!films()) return; // the picture stays
       film = document.createElement("video");
-      // only browsers that draw this film with a clear background get it; the others keep the picture
-      if (!film.canPlayType('video/webm; codecs="vp9"') || /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent)) return;
       Object.assign(film, { muted: true, loop: true, playsInline: true, preload: "auto", src: `${asset("/media/solo-spin.webm")}?v=${V}` });
       film.className = "solo-live"; film.setAttribute("aria-hidden", "true");
       film.addEventListener("playing", () => setOn(true), { once: true });
@@ -41,7 +43,7 @@ export default function Solo({ className = "" }: { className?: string }) {
         c.className = "solo-live absolute inset-0 size-full"; el.append(c);
         let dead = false, scale = 1, last = 0, a = START, shown = false;
         const fit = () => { m.size(el.clientWidth || 1, el.clientHeight || 1, Math.min(devicePixelRatio, small ? 1.5 : 1.75) * scale); };
-        const ro = new ResizeObserver(fit), tempo = pace((k) => { scale = k; fit(); }, () => roll());
+        const ro = new ResizeObserver(fit), tempo = pace((k) => { scale = k; fit(); }, () => { if (films()) roll(); });
         fit(); ro.observe(el);
         stop = () => { dead = true; cancelAnimationFrame(raf); raf = 0; ro.disconnect(); m.dispose(); c.remove(); };
         // a phone takes the graphics memory back now and then: the picture returns, and the model is built again
