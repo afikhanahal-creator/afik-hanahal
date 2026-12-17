@@ -49,7 +49,7 @@ const TR = {
     kpiPending: 'ממתינות לאישור', kpiSent: 'נשלחו השבוע', kpiPos: 'ענו בחיוב', kpiFail: 'נכשלו השבוע',
     grp: { missed: 'הודעת פתיחה שלא נשלחה', welcome: 'הודעת פתיחה', reply: 'תשובות של לקוחות', stage: 'שינוי שלב בלוח', noreply: 'מעקב – לא ענו', reengage: 'חזרה ללקוח אחרי תקופה', manual: 'אחר' },
     grpMissedSub: 'הלידים האלה עוד לא שמעו מאיתנו', sendGroup: n => `שלח את כל ה-${n}`,
-    pickWording: 'נוסח ההודעה', otherWording: 'נוסח אחר', personalize: 'התאמה אישית', personalizeTip: 'בוחר את הנוסח שמתייחס הכי טוב למה שהליד כתב או סימן בטופס', noPersonal: 'אין עדיין פרטים על מה שהליד מחפש – אפשר להוסיף בכרטיס הליד', groupPersonal: 'הכי אישי לכל ליד', known: 'מה ידוע:', doneEdit: 'סיום עריכה', groupWording: 'נוסח לכל הקבוצה…', origWording: 'הנוסח המקורי', manageTpls: 'ספריית התבניות',
+    pickWording: 'נוסח ההודעה', otherWording: 'נוסח אחר', personalize: 'התאמה אישית', personalizeM: 'אישי', otherWordingM: 'נוסח אחר', editMsgM: 'עריכה', doneEditM: 'סיום', personalizeTip: 'בוחר את הנוסח שמתייחס הכי טוב למה שהליד כתב או סימן בטופס', noPersonal: 'אין עדיין פרטים על מה שהליד מחפש – אפשר להוסיף בכרטיס הליד', groupPersonal: 'הכי אישי לכל ליד', known: 'מה ידוע:', doneEdit: 'סיום עריכה', groupWording: 'נוסח לכל הקבוצה…', origWording: 'הנוסח המקורי', manageTpls: 'ספריית התבניות',
     groupResult: n => `נשלחו ${n} הודעות ✓`, groupResultErr: (ok, bad) => `נשלחו ${ok} · ${bad} לא נשלחו – פרטים ביומן`,
     quotaShort: 'המכסה החודשית של Green API נגמרה – שדרגו את התוכנית כדי לשלוח',
     quotaT: 'וואטסאפ מחובר, אבל ההודעות ללקוחות לא יוצאות',
@@ -118,7 +118,7 @@ const TR = {
     kpiPending: 'Awaiting approval', kpiSent: 'Sent this week', kpiPos: 'Positive replies', kpiFail: 'Failed this week',
     grp: { missed: 'Welcome that never went out', welcome: 'Welcome', reply: 'Lead replies', stage: 'Board stage change', noreply: 'Follow-up – no reply', reengage: 'Re-engagement', manual: 'Other' },
     grpMissedSub: 'These leads have not heard from us yet', sendGroup: n => `Send all ${n}`,
-    pickWording: 'Message wording', otherWording: 'Another wording', personalize: 'Personalize', personalizeTip: 'Picks the wording that best answers what the lead wrote or chose in the form', noPersonal: 'Nothing known yet about what this lead wants – add it in the lead card', groupPersonal: 'Most personal for each lead', known: 'Known:', doneEdit: 'Done editing', groupWording: 'Wording for the whole group…', origWording: 'Original wording', manageTpls: 'Template library',
+    pickWording: 'Message wording', otherWording: 'Another wording', personalize: 'Personalize', personalizeM: 'Personal', otherWordingM: 'Another', editMsgM: 'Edit', doneEditM: 'Done', personalizeTip: 'Picks the wording that best answers what the lead wrote or chose in the form', noPersonal: 'Nothing known yet about what this lead wants – add it in the lead card', groupPersonal: 'Most personal for each lead', known: 'Known:', doneEdit: 'Done editing', groupWording: 'Wording for the whole group…', origWording: 'Original wording', manageTpls: 'Template library',
     groupResult: n => `${n} messages sent ✓`, groupResultErr: (ok, bad) => `${ok} sent · ${bad} not sent – see the log`,
     quotaShort: 'The Green API monthly quota is used up – upgrade the plan to send',
     quotaT: 'WhatsApp is connected, but messages to leads are not going out',
@@ -310,13 +310,13 @@ function Automations({ lang = 'he', leads = [], stageLabels = {}, config, onConf
       <style>{AUTO_CSS}</style>
 
       {/* header */}
-      <header style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', minHeight: 56 }}>
-        <span style={{ width: 40, height: 40, borderRadius: 11, background: 'var(--au-brand)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: '#fff' }}><FaRobot size={16}/></span>
-        <div style={{ flex: 1, minWidth: 160 }}>
+      <header className="au-head" style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', minHeight: 56 }}>
+        <span className="au-hide-m" style={{ width: 40, height: 40, borderRadius: 11, background: 'var(--au-brand)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: '#fff' }}><FaRobot size={16}/></span>
+        <div className="au-hide-m" style={{ flex: 1, minWidth: 160 }}>
           <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, lineHeight: 1.2 }}>{t.title}</h2>
           <div className="au-hide-m" style={{ fontSize: 12.5, color: T.text3, marginTop: 2 }}>{t.subtitle}</div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', justifyContent: 'space-between' }}>
+        <div className="au-head-ctl" style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', justifyContent: 'space-between' }}>
           <StatusPill tone={pill[0]} text={pill[1]} onClick={() => setSysOpen(true)}/>
           <Toggle checked={cfg.enabled} onChange={setMaster}>{cfg.enabled ? t.masterOn : t.masterOff}</Toggle>
         </div>
@@ -596,18 +596,18 @@ function Today({ t, isEn, dir, cfg, tpls, tplName, stageName, leads, toast, conf
                               {!curTpl && <option value="">{t.origWording}</option>}
                               <TplOptions q={q}/>
                             </select>
-                            <Button size="sm" onClick={() => personalize(q)} title={t.personalizeTip} icon={<Icon name="personal" size={12} sw={2}/>}>{t.personalize}</Button>
-                            <Button size="sm" icon={<FaRandom size={10}/>} onClick={() => nextVariant(q)} title={t.otherWording}>{t.otherWording}</Button>
-                            <Button size="sm" icon={editing[q.id] ? <FaCheck size={10}/> : <FaPen size={10}/>} onClick={() => setEditing(e => ({ ...e, [q.id]: !e[q.id] }))}>{editing[q.id] ? t.doneEdit : t.editMsg}</Button>
+                            <Button size="sm" onClick={() => personalize(q)} title={t.personalizeTip} icon={<Icon name="personal" size={12} sw={2}/>}><span className="au-hide-m">{t.personalize}</span><span className="au-only-m">{t.personalizeM}</span></Button>
+                            <Button size="sm" icon={<FaRandom size={10}/>} onClick={() => nextVariant(q)} title={t.otherWording}><span className="au-hide-m">{t.otherWording}</span><span className="au-only-m">{t.otherWordingM}</span></Button>
+                            <Button size="sm" icon={editing[q.id] ? <FaCheck size={10}/> : <FaPen size={10}/>} onClick={() => setEditing(e => ({ ...e, [q.id]: !e[q.id] }))} title={editing[q.id] ? t.doneEdit : t.editMsg}><span className="au-hide-m">{editing[q.id] ? t.doneEdit : t.editMsg}</span><span className="au-only-m">{editing[q.id] ? t.doneEditM : t.editMsgM}</span></Button>
                             {changed && <button type="button" onClick={() => revert(q)} style={{ background: 'none', border: 'none', color: T.brandText, fontSize: 12, fontWeight: 700, cursor: 'pointer', padding: '0 4px', fontFamily: 'inherit', minHeight: 0 }}>{t.revertMsg}</button>}
                             {texts[q.id] != null && texts[q.id] !== q.text && <Badge color={T.amber} textColor={T.amberText}>{t.edited}</Badge>}
                           </div>
                           {editing[q.id] ? (
                             <textarea value={txt} onChange={e => setTexts(x => ({ ...x, [q.id]: e.target.value }))} dir={q.lang === 'en' ? 'ltr' : 'rtl'} rows={Math.min(12, txt.split('\n').length + 1)} aria-label={t.editMsg}
-                              style={{ ...inputStyle, height: 'auto', padding: '9px 11px', background: '#0B2A22', border: '1px solid rgba(37,211,102,.35)', color: T.wa.text, lineHeight: 1.6, resize: 'vertical' }} autoFocus/>
+                              className="au-wa-bub" style={{ ...inputStyle, height: 'auto', padding: '9px 11px', background: undefined, border: undefined, color: undefined, lineHeight: 1.6, resize: 'vertical' }} autoFocus/>
                           ) : (
-                            <button type="button" onClick={() => setEditing(e => ({ ...e, [q.id]: true }))} title={t.editMsg} className="au-q-msg"
-                              style={{ position: 'relative', minWidth: 0, textAlign: 'start', background: '#0B2A22', border: '1px solid rgba(37,211,102,.18)', color: T.wa.text, borderRadius: 10, padding: '9px 12px', paddingInlineEnd: 34, fontSize: 13, lineHeight: 1.55, cursor: 'text', fontFamily: 'inherit' }}>
+                            <button type="button" onClick={() => setEditing(e => ({ ...e, [q.id]: true }))} title={t.editMsg} className="au-q-msg au-wa-bub"
+                              style={{ position: 'relative', minWidth: 0, textAlign: 'start', borderRadius: 10, padding: '9px 12px', paddingInlineEnd: 34, fontSize: 13, lineHeight: 1.55, cursor: 'text', fontFamily: 'inherit' }}>
                               {(() => { const im = templateImage(tplOf(tplIdOf(q)), leadFor(q)); return im ? <img src={imageThumb(im, 200)} alt="" style={{ display: 'block', width: 84, height: 84, objectFit: 'cover', borderRadius: 7, marginBottom: 6 }}/> : null })()}
                               <span dir={q.lang === 'en' ? 'ltr' : 'rtl'} style={{ display: 'block', whiteSpace: 'pre-wrap' }}><WAText text={txt}/></span>
                               <FaPen size={10} aria-hidden style={{ position: 'absolute', top: 11, insetInlineEnd: 11, opacity: .6 }}/>
@@ -740,7 +740,7 @@ function TplToken({ value, onChange, label, tplOpts, tpls, t }) {
 function RuleCard({ t, stats, id, icon, accent, mode, onMode, modes, sentence, help, kind, children, toggle, broken }) {
   const mc = MODE_COLOR[mode] || T.grey
   return (
-    <Card id={`au-rule-${id}`} pad={16} style={{ borderInlineStart: `3px solid ${broken ? T.red : mc}`, scrollMarginTop: 72 }}>
+    <Card id={`au-rule-${id}`} pad={16} style={{ ...(broken ? { border: `1px solid ${T.red}` } : {}), scrollMarginTop: 72 }}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <span style={{ width: 36, height: 36, borderRadius: 10, background: `${accent}1F`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 17, flexShrink: 0, color: accent }}><Icon name={icon} size={18} sw={1.9}/></span>
         <div style={{ flex: '1 1 280px', minWidth: 0 }}>
@@ -841,7 +841,7 @@ function Rules({ t, isEn, dir, cfg, setCfg, tpls, tplName, stageName, logRows, q
         <Toggle checked={!!R.replies.notifyTeam} onChange={v => setCfg(c => { c.rules.replies.notifyTeam = v })}>{t.notifyTeam}</Toggle>
         <div className="au-branches">
           {[['negative', t.negTitle, T.grey, 'closing', t.negNote], ['positive', t.posTitle, T.blue, 'progress', null]].map(([k, title, col, ic, note]) => (
-            <div key={k} style={{ padding: 14, borderRadius: 12, border: `1px solid ${col}44`, borderInlineStart: `3px solid ${col}`, background: `${col}0c`, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div key={k} style={{ padding: 14, borderRadius: 12, border: `1px solid ${col}44`, background: `${col}0c`, display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 <b style={{ fontSize: 14, flex: 1, display: 'inline-flex', alignItems: 'center', gap: 7 }}><span style={{ color: col }}><Icon name={ic} size={16}/></span>{title}</b>
                 <ModeSwitch size="sm" value={R.replies[`${k}Mode`]} onChange={v => setCfg(c => { c.rules.replies[`${k}Mode`] = v })} labels={t.modes} label={title}/>

@@ -104,6 +104,16 @@ export const AUTO_CSS = `
     .au-nav{display:grid;grid-template-columns:repeat(6,1fr);gap:0}
     .au-nav-btn{height:52px;padding:0 2px;flex-direction:column;justify-content:center;gap:3px;border-radius:0!important;border:none!important;font-size:10.5px!important}
     .au-day-row{grid-template-columns:1fr}
+    .au-head{min-height:0!important;gap:8px!important}.au-head-ctl{flex:1;flex-wrap:nowrap!important}
+    .au-kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+    .au-kpis>*{min-height:0!important;padding:8px 6px!important;border-radius:10px!important;align-items:center;text-align:center}
+    .au-kpis>* span{font-size:11px!important;line-height:1.25}
+    .au-kpis>*>span:first-child{font-size:19px!important}
+    .au-kpis>:first-child{grid-column:1/-1;flex-direction:row!important;justify-content:flex-start;text-align:start;padding:9px 12px!important}
+    .au-kpis>:first-child span{font-size:12px!important}.au-kpis>:first-child>span:nth-child(2)>span:first-child{font-size:14px!important}
+    .au-q-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .au-q-tools>select{grid-column:1/-1;max-width:none!important}.au-q-tools>:nth-child(n+5){grid-column:1/-1;justify-self:start}
+    .au-q-tools>button{justify-content:center;padding-inline:6px!important;min-width:0}
   }
   @media (prefers-reduced-motion:reduce){.au-skel,.au-in,.au-spin{animation:none!important}}
 `
