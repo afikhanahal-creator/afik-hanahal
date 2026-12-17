@@ -59,6 +59,20 @@ const t = TR[lang] || TR.he
 - Language toggle button in the navbar switches between `he` ↔ `en`
 - RTL (`dir="rtl"`) when Hebrew, LTR when English — already handled by the `useEffect` on `lang`
 
+## Design skills in `.claude/skills/` (2026-12-17)
+
+Installed at the office's request (`skills-lock.json` pins each one's source and hash; `npx skills@latest update` refreshes them):
+**impeccable** (pbakaus/impeccable — design, critique, audit, polish of any interface; its own installer's host `impeccable.style` is
+blocked in the cloud, so it came from the GitHub repository, without hooks), **design-taste-frontend** (Leonxlnx/taste-skill — company
+landing pages; ~40 MB of stand-in photos and icons), and Emil Kowalski's set (emilkowalski/skills: animate, review-animations,
+improve-animations, choreograph, gestures, interrupt-ui, fix-layout-shift, mobile-native, break-ui, apple-design, emil-design-eng …;
+`write-swift` / `animate-expo` are for native apps and don't apply here). They are third-party guidance, not rules: **this file wins** —
+the brand (the AH indigo, the admin tokens, brand icons, no emoji as UI), Hebrew-first RTL, the bilingual rule, the performance and
+bandwidth budgets. A skill's default that contradicts them (e.g. taste-skill's "never violet", stock photos instead of the office's own,
+shader effects) is not applied. MCP: Figma is the claude.ai connector (`mcp.figma.com` itself is blocked in the cloud); Playwright is
+built into the cloud container (`require('playwright')`), so no Playwright MCP is needed here — on the office's computer
+`claude mcp add playwright -- npx @playwright/mcp@latest` adds it.
+
 ## Admin access (2026-11-24)
 
 The admin password is checked on the server only (`lib/admin-auth.js`, tested in `lib/admin-auth.test.mjs`); no file in
