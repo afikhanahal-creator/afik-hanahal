@@ -48,6 +48,7 @@ export default function Stage() {
         .fromTo(".stage-building", { scale: 0.8, yPercent: 18 }, { scale: 1, yPercent: 0, duration: 0.16, ease: "power2.out" }, 0.28)
         .fromTo(".stage-place", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, 0.29)
         .fromTo([".stage-place img", ".stage-color img"], { scale: 1.16, xPercent: -3 }, { scale: 1.04, xPercent: 2, duration: 0.71 }, 0.29)
+        .fromTo(".stage-color", { visibility: "hidden" }, { visibility: "inherit", duration: 0.01 }, 0.29)
         // the full colour runs down the picture, from the sea to the fields, as far as the reader has scrolled. Two opposite moves: the soft edge travels, the picture stands still
         .fromTo(".stage-wipe", { y: 0, yPercent: -from }, { y: 0, yPercent: 0, duration: 0.54 }, 0.38)
         .fromTo(".stage-still", { y: 0, yPercent: from }, { y: 0, yPercent: 0, duration: 0.54 }, 0.38)
