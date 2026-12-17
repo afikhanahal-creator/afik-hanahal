@@ -847,9 +847,9 @@ async function sendMetaLeadEmail({ name, phone, email, campaign, form, message, 
       to,
       // the campaign's extra recipients get the same email as Bcc (they never see each other or the office's address)
       ...(!only && extra.length ? { bcc: extra.join(', ') } : {}),
-      subject: `${test ? '[בדיקה] ' : resend ? '[שליחה חוזרת] ' : ''}🔔 ליד Meta חדש: ${name || phone || 'אנונימי'} — אפיק הנחל`,
+      subject: `${test ? '[בדיקה] ' : resend ? '[שליחה חוזרת] ' : ''}🔔 ליד חדש ממטא: ${name || phone || 'אנונימי'}${shortCampaign(campaign || '') ? ` · ${shortCampaign(campaign || '')}` : ''}`,
       // what they asked about (the campaign's short name) and every answer they left in the form
-      html:    buildLeadEmailHtml({ name, phone, email, campaign, message, ts: timestamp, badge: 'ליד חדש ממטא',
+      html:    buildLeadEmailHtml({ name, phone, email, campaign, message, ts: timestamp, badge: 'ליד חדש ממטא', openUrl: 'https://www.afikhanahal.co.il/admin-panel/meta',
         interest: shortCampaign(campaign || '') || '', answers: metaFormAnswers(fields || [], 'he').filter(x => !message || x.a !== message) }),
     })
     console.log(`[meta-lead-email] ✓ sent (${only ? only.length + ' test' : 'office' + (extra.length ? ` + ${extra.length} by campaign` : '')}), messageId: ${info.messageId}`)
