@@ -50,7 +50,7 @@ const CSS = `
 .ads-tbl th{font-size:12px;font-weight:600;color:var(--au-text2);text-align:start;padding:10px 10px;border-bottom:1px solid var(--au-line,rgba(46,40,32,.1));white-space:nowrap}
 .ads-tbl td{padding:10px;border-bottom:1px solid var(--au-line,rgba(46,40,32,.06));vertical-align:middle}
 .ads-tbl tr.row{cursor:pointer}.ads-tbl tr.row:hover td{background:rgba(var(--ov,46,40,32),.025)}.ads-tbl tr.sel td{background:rgba(var(--brand-rgb,47,58,143),.06)}
-.ads-prop{display:flex;align-items:center;gap:10px;min-width:0}.ads-prop img{width:52px;height:40px;border-radius:8px;object-fit:cover;background:rgba(var(--ov,46,40,32),.06);flex:none}
+.ads-prop{display:flex;align-items:center;gap:10px;min-width:0}.ads-prop img,.ads-noimg{width:52px;height:40px;border-radius:8px;object-fit:cover;background:rgba(var(--ov,46,40,32),.06);flex:none;display:block}
 .ads-prop b{display:block;font-size:13.5px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ads-prop span{font-size:12px;color:var(--au-text2)}
 .ads-pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;display:inline-block}
 .ads-pill.green{background:rgba(47,138,95,.12);color:var(--au-green-text,#2A7A52)}.ads-pill.amber{background:rgba(192,138,46,.14);color:var(--au-amber-text,#8A5A12)}
@@ -97,7 +97,7 @@ export default function AdsTab({ propertyId = '', onOpenMarketing }) {
   const [filter, setFilter] = useState('all'), [chan, setChan] = useState(''), [q, setQ] = useState('')
   const [sel, setSel] = useState(() => new Set()), [open, setOpen] = useState(null), [busy, setBusy] = useState(''), [note, setNote] = useState(null)
   const load = useCallback(async () => {
-    try { const d = await api(`ads-list${propertyId ? `?id=${propertyId}` : ''}`); setData(d); setErr('') } catch (e) { setErr(e.message) }
+    try { const d = await api(`ads-list${propertyId ? `?id=${propertyId}` : ''}`); setData({ ...(d || {}), ads: Array.isArray(d?.ads) ? d.ads : [], settings: d?.settings || {}, totals: d?.totals || {}, channels: d?.channels || {}, recommendations: Array.isArray(d?.recommendations) ? d.recommendations : [] }); setErr('') } catch (e) { setErr(e.message) }
   }, [propertyId])
   useEffect(() => { load() }, [load])
   const flash = (text, bad = false) => { setNote({ text, bad }); clearTimeout(flash.t); flash.t = setTimeout(() => setNote(null), 6000) }
@@ -150,7 +150,7 @@ export default function AdsTab({ propertyId = '', onOpenMarketing }) {
     <div className="ads" dir="rtl">
       <style>{CSS}</style>
       {!propertyId && <div className="ads-head">
-        <div><h2>מודעות ופרסום</h2><p>כל המודעות של כל הנכסים, בכל הערוצים: מתי עלו, מתי לרענן, והכי חשוב — מה הן מביאות. הקלקות נספרות בקישור המעקב של כל מודעה, פניות לפי הלידים במערכת, וחשיפה מהנתונים של Meta (עמוד הפייסבוק ואינסטגרם).</p></div>
+        <div className="adm-intro"><h2>מודעות ופרסום</h2><p>כל המודעות של כל הנכסים, בכל הערוצים: מתי עלו, מתי לרענן, והכי חשוב — מה הן מביאות. הקלקות נספרות בקישור המעקב של כל מודעה, פניות לפי הלידים במערכת, וחשיפה מהנתונים של Meta (עמוד הפייסבוק ואינסטגרם).</p></div>
         <span className="sp"/>
         <label className="ads-muted" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>רענון למודעה חדשה
           <select className="ads-sel" value={st.defaultRefresh} onChange={e => setDefault(e.target.value)}>{REFRESH_DAYS.map(d => <option key={d} value={d}>{cycleHe(d)}</option>)}</select></label>
@@ -196,7 +196,7 @@ export default function AdsTab({ propertyId = '', onOpenMarketing }) {
               <tbody>{rows.map(a => (
                 <tr key={a.key} className={`row${sel.has(a.key) ? ' sel' : ''}`} onClick={() => setOpen(a.key)}>
                   <td onClick={e => e.stopPropagation()}><input type="checkbox" className="ads-cb" aria-label={`בחירת ${a.title}`} checked={sel.has(a.key)} onChange={() => toggle(a.key)}/></td>
-                  <td><div className="ads-prop">{a.property?.image ? <img src={thumb(a.property.image)} alt=""/> : <img alt=""/>}<div style={{ minWidth: 0 }}><b>{a.title || a.property?.title || a.pid}</b><span>{a.property?.city || ''}</span></div></div></td>
+                  <td><div className="ads-prop">{a.property?.image ? <img src={thumb(a.property.image)} alt=""/> : <span className="ads-noimg" aria-hidden="true"/>}<div style={{ minWidth: 0 }}><b>{a.title || a.property?.title || a.pid}</b><span>{a.property?.city || ''}</span></div></div></td>
                   <td>{AD_CHANNELS[a.platform]?.short}</td>
                   <td><Pill ad={a}/></td>
                   <td className="ads-num">{a.publishedAt ? ago(a.m.age) : '—'}</td>
@@ -238,8 +238,9 @@ function GuardCard() {
   const [g, setG] = useState(null)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
-  useEffect(() => { api('ads-guard').then(setG, e => setErr(e.message)) }, [])
-  const save = async body => { setBusy(true); try { setG(await api('ads-guard', body)); setErr('') } catch (e) { setErr(e.message) } finally { setBusy(false) } }
+  const fixG = d => ({ ...(d || {}), accounts: Array.isArray(d?.accounts) ? d.accounts : [], log: Array.isArray(d?.log) ? d.log : [], settings: { ...(d?.settings || {}), halted: d?.settings?.halted || {} } })
+  useEffect(() => { api('ads-guard').then(d => setG(fixG(d)), e => setErr(e.message)) }, [])
+  const save = async body => { setBusy(true); try { setG(fixG(await api('ads-guard', body))); setErr('') } catch (e) { setErr(e.message) } finally { setBusy(false) } }
   const hm = iso => new Date(iso).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' })
   if (!g) return err ? <div className="ads-msg err" role="alert">מגבלות הפרסום לא נטענו: {err}</div> : null
   const s = g.settings, halted = Object.entries(s.halted)

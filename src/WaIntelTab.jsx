@@ -115,7 +115,7 @@ export default function WaIntelTab({ onOpenChat, onOpenLead }) {
   const [toast, setToast] = useState('')
   const [showSet, setShowSet] = useState(false)
   const say = m => { setToast(m); setTimeout(() => setToast(''), 4200) }
-  const load = useCallback(async () => { try { const d = await api('wa-intel'); setData(d); setErr('') } catch (e) { setErr(e.message) } }, [])
+  const load = useCallback(async () => { try { const d = await api('wa-intel'); setData({ ...(d || {}), items: Array.isArray(d?.items) ? d.items : [], projects: Array.isArray(d?.projects) ? d.projects : [], settings: d?.settings || {}, stats: d?.stats || {} }); setErr('') } catch (e) { setErr(e.message) } }, [])
   useEffect(() => { load(); const t = setInterval(() => { if (!document.hidden) load() }, 60000); return () => clearInterval(t) }, [load])
   // ?lead=<id> (the office's notice links here) opens that lead
   useEffect(() => {
@@ -159,7 +159,7 @@ export default function WaIntelTab({ onOpenChat, onOpenLead }) {
     <div className={`wi${cur ? ' has-sel' : ''}`}>
       <style>{CSS}</style>
       <div className="wi-head">
-        <div>
+        <div className="adm-intro">
           <h2>לידים מוואטסאפ</h2>
           <p>כל מי שכותב לקו של המשרד (055-981-1814) נקרא כאן: מי זה, לאיזה פרויקט פנה, השם שלו בעברית, מה הוא רוצה והצעה לתשובה. פנייה של לקוח נשמרת כליד מיד; ספקים ושיחות אישיות לא. שום הודעה לא נשלחת ללקוח בלי שתלחצו.</p>
         </div>

@@ -104,7 +104,7 @@ export default function ConnectionsTab() {
   const [data, setData] = useState(null), [err, setErr] = useState(''), [loading, setLoading] = useState(false), [busy, setBusy] = useState(''), [tokenOpen, setTokenOpen] = useState(null), [note, setNote] = useState('')
   const load = useCallback(async () => {
     setLoading(true); setErr('')
-    try { setData(await api('connections')) } catch (e) { setErr(e.message) } finally { setLoading(false) }
+    try { const d = await api('connections'); setData({ ...(d || {}), items: Array.isArray(d?.items) ? d.items : [] }) } catch (e) { setErr(e.message) } finally { setLoading(false) }
   }, [])
   useEffect(() => { load() }, [load])
   const onAction = async it => {
@@ -116,7 +116,7 @@ export default function ConnectionsTab() {
     <div className="cx" dir="rtl">
       <style>{CSS}</style>
       <div className="cx-h">
-        <div>
+        <div className="adm-intro">
           <h2>חיבורים</h2>
           <p>כל מה שהמערכת מחוברת אליו: עמודי הפייסבוק, אינסטגרם, הוואטסאפ של המשרד ו-Google. מה שחסר מופיע עם שלבים ולינקים ישירים, ואת רוב הדברים מחברים כאן בלחיצה.</p>
         </div>
