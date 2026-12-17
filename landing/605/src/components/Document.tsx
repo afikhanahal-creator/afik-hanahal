@@ -63,8 +63,8 @@ export default function Document({ lang, children }: { lang: Lang; children: Rea
       <head>
         <script dangerouslySetInnerHTML={{ __html: TOP }} />
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
-        <link rel="preload" as="image" type="image/avif" media="(max-width: 767px)" href={asset("/media/dusk-west-p.avif") + "?v=" + V} fetchPriority="high" />
-        <link rel="preload" as="image" type="image/avif" media="(min-width: 768px)" href={asset("/media/dusk-west-w.avif") + "?v=" + V} fetchPriority="high" />
+        <link rel="preload" as="image" type="image/avif" media="(max-width: 767px)" href={asset("/media/hero-view-p.avif") + "?v=" + V} fetchPriority="high" />
+        <link rel="preload" as="image" type="image/avif" media="(min-width: 768px)" href={asset("/media/hero-view-w.avif") + "?v=" + V} fetchPriority="high" />
       </head>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph(lang)) }} />

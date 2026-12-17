@@ -3,13 +3,14 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import BuildingSequence, { type Turn } from "./BuildingSequence";
+import HeroFilm from "./HeroFilm";
 import Pic from "./Pic";
 import { Label } from "./ui";
 import { FACTS } from "@/lib/data";
 import { asset } from "@/lib/asset";
 import { useT } from "@/lib/i18n";
 
-/** Full-width sunset picture that dissolves into the project section: one sticky building, dark to light. The camera starts over the roofs and comes down to the street around it. */
+/** Full-width film, sunrise to night, that dissolves into the project section: one sticky building, dark to light. The camera starts over the roofs and comes down to the street around it. */
 export default function Stage() {
   const root = useRef<HTMLElement>(null);
   const t = useT();
@@ -71,19 +72,20 @@ export default function Stage() {
       <div id="project" className="absolute top-[62%] motion-reduce:top-1/2" />
       <div className="sticky top-0 h-svh overflow-hidden motion-reduce:static motion-reduce:h-auto motion-reduce:pb-16">
         <div className="hero-sky absolute inset-x-0 top-0 h-svh" />
-        <div className="hero-scene back"><Pic wide src="/media/dusk-west.webp" alt={t("הדמיה של בנייני מגרש 605 בשעת שקיעה", "Rendering of the Plot 605 buildings at sunset")} fill loading="eager" fetchPriority="high" sizes="(min-width:768px) 100vw, 105vw" className="hero-pic" /></div>
-        <h1 className="hero-num pointer-events-none absolute inset-x-0 top-[max(5.25rem,9svh)] text-center text-white motion-reduce:relative motion-reduce:top-0 motion-reduce:h-svh motion-reduce:pt-[12svh]">
-          <span className="hero-word block text-[clamp(2.25rem,min(4.6vw,7svh),4.25rem)] leading-none">{t("מגרש", "Plot")}</span>
-          <span className="block text-[min(50vw,56svh)] leading-[.86] md:-mt-[.07em] md:text-[min(48vw,54svh)] tracking-[-.04em]"><span className="sr-only">605</span><span aria-hidden className="inline-flex" dir="ltr">{["6", "0", "5", "*"].map((d, i) => <span key={d} className={"drift inline-block" + (d === "*" ? " text-[#ffc98a] max-md:text-[.5em]" : "")}><span className="digit inline-block" style={{ animationDelay: `${0.05 + i * 0.07}s` }}>{d}</span></span>)}</span></span>
+        <div className="hero-scene"><HeroFilm alt={t("הדמיה: מבט מרחפן על חמשת הבניינים במגרש 605, עם הים והחוף מאחור", "Rendering: a drone view of the five buildings on Plot 605, with the sea and the beach behind them")} /></div>
+        <div className="hero-copy hero-shade pointer-events-none absolute inset-x-0 top-0 h-svh" />
+        {/* on a phone the title stands in the sky; on a wide screen at the bottom, so the buildings stay clear */}
+        <h1 className="hero-num pointer-events-none absolute inset-x-0 top-[max(5.25rem,10svh)] text-center text-white md:top-auto md:bottom-[calc(1svh+4.5rem)] md:px-16 md:text-start motion-reduce:relative motion-reduce:top-0 motion-reduce:bottom-auto motion-reduce:h-svh motion-reduce:pt-[max(5.25rem,10svh)] md:motion-reduce:flex md:motion-reduce:flex-col md:motion-reduce:justify-end md:motion-reduce:pt-0 md:motion-reduce:pb-[calc(1svh+4.5rem)]">
+          <span className="hero-word block text-[clamp(2rem,min(3.4vw,6svh),3.5rem)] leading-none">{t("מגרש", "Plot")}</span>
+          <span className="block text-[min(46vw,25svh)] leading-[.86] tracking-[-.04em] md:text-[min(max(14vw,9rem),30svh)]"><span className="sr-only">605</span><span aria-hidden className="inline-flex" dir="ltr">{["6", "0", "5", "*"].map((d, i) => <span key={d} className={"drift inline-block" + (d === "*" ? " text-[#ffc98a] max-md:text-[.5em]" : "")}><span className="digit inline-block" style={{ animationDelay: `${0.05 + i * 0.07}s` }}>{d}</span></span>)}</span></span>
         </h1>
-        <div aria-hidden className="hero-scene front pointer-events-none" style={{ maskImage: `url(${asset("/media/dusk-west-mask.webp")})` }}><Pic wide src="/media/dusk-west.webp" alt="" fill loading="eager" fetchPriority="high" sizes="(min-width:768px) 100vw, 105vw" className="hero-pic" /></div>
-        <div className="hero-copy pointer-events-none absolute inset-x-0 top-0 h-svh bg-gradient-to-t from-[#0d1433] via-[#0d143366] via-35% to-transparent to-60%" />
         {/* the place itself, in soft colour, strongest at the sea: the sea, Netanya and the neighborhood behind the model */}
         <div aria-hidden className="stage-place"><Pic wide src="/media/stage-place.webp" alt="" fill fetchPriority="low" sizes="(min-width:768px) 100vw, 260vw" className="object-cover" /></div>
         <div aria-hidden className="stage-color"><div className="stage-wipe"><div className="stage-still"><Pic wide src="/media/stage-place.webp" alt="" fill fetchPriority="low" sizes="(min-width:768px) 100vw, 260vw" className="object-cover" /></div></div></div>
         <BuildingSequence turn={turn} label={t("הדמיית תלת־ממד של חמשת הבניינים במגרש 605", "3D rendering of the five buildings on Plot 605")} className="stage-building absolute left-1/2 max-w-none -translate-x-1/2 motion-reduce:relative motion-reduce:bottom-0" />
-        <div className="hero-copy absolute inset-x-0 bottom-0 flex items-end p-6 pb-24 text-white md:px-16 md:pb-28 motion-reduce:bottom-auto motion-reduce:top-0 motion-reduce:h-svh motion-reduce:content-end">
+        <div className="hero-copy hero-text pointer-events-none absolute inset-x-0 top-0 h-svh text-white">
           <p className="hero-line max-w-[17ch] text-2xl leading-snug md:text-3xl">{t("132 דירות בחבצלת השרון, קרוב לים", "132 homes in Havatzelet HaSharon, close to the sea")}</p>
+          <small className="hero-note text-base">{t("הדמיה להמחשה בלבד", "Illustration only")}</small>
         </div>
         <div className="pointer-events-none absolute inset-0 px-6 md:px-16 motion-reduce:static">
           <div className="facts-label absolute top-[13svh] max-md:hidden motion-reduce:static"><Label>{t("הפרויקט", "The project")}</Label></div>
