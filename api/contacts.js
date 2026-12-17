@@ -317,6 +317,7 @@ async function sendLeadEmail(lead) {
         propTitle: lead.propTitle || lead.prop_title,
         source:    lead.source,
         campaign:  lead.origin?.utm?.utm_campaign || '',
+        leadId:    lead.__id || '',
         ts,
         badge: lead.__storage === 'lost' ? 'ליד חדש — לא נשמר במערכת! הוסיפו אותו ידנית' : lead.__storage === 'backup' ? 'ליד חדש — נשמר בגיבוי (Supabase לא זמין)' : '',
       }),
@@ -584,7 +585,7 @@ export default async function handler(req, res) {
         // Fire all 3 notifications immediately, in parallel. Hard 12s cap fits the 30s maxDuration.
         const labels = ['lead-email', 'admin-wa', 'lead-autoreply']
         const work = Promise.allSettled([
-          sendLeadEmail({ ...b, __storage: insertOk ? 'db' : (String(inserted?.id || '').startsWith('bk:') ? 'backup' : 'lost') }),
+          sendLeadEmail({ ...b, __id: insertOk ? inserted?.id : '', __storage: insertOk ? 'db' : (String(inserted?.id || '').startsWith('bk:') ? 'backup' : 'lost') }),
           notifyAdmin(row),
           // Welcome message: the automations engine (template, on/off and send log in the admin tab "אוטומציות")
           onLeadCreated({ ...row, ...(insertOk ? { id: inserted.id, created_at: inserted.created_at } : {}), crm_data: { origin: row.crm_data?.origin || {} } }),

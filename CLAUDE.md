@@ -3005,7 +3005,13 @@ Admin → property list → "שתף" (or ⋯ → "שיתוף ופרסום") open
 links (Facebook, Instagram, WhatsApp, colleagues, Yad2, Google; `utm_campaign=prop-<id>`), a custom UTM builder, ready-made post and
 colleague texts (Hebrew / English), one-tap share buttons, a QR code generated in the browser (`qrcode`) and a Facebook debugger link.
 
-**The office's new-lead email** (website forms in `api/contacts.js`, Meta leads in `api/meta.js`) is one shared template, `lib/lead-email.js` (tested): a 680 px card, contact details as short rows, then the message in its own full-width block — a form's "question: answer · question: answer" text becomes one line per answer (`messageParts()`), long answers in regular weight; everything the visitor typed is HTML-escaped and `dir="auto"` (an English message reads left-to-right); `page_<type>_<slug>` sources read as "עמוד באתר · …". **One font everywhere** (Gmail / Outlook drop `<body>` styles, so every element carries `font-family` — the heading used to come
+**The office's new-lead email** (website forms in `api/contacts.js`, Meta leads in `api/meta.js`) is one shared template, `lib/lead-email.js` (tested): **Calling back first (2026-12-17 — the office: "a clearer button to call the number and get back to them, one font, mobile and
+desktop"):** the header is the lead itself (the badge · אפיק הנחל, the name 24 px, "התעניינו ב<project / page>"), then "טלפון לחזרה": the
+number 30 px as a `tel:+972…` link (`phoneDisplay()`: 050-685-5656 — it used to open WhatsApp) and two 50 px buttons, "התקשרו ל<first
+name>" (brand indigo, `tel:`) and "וואטסאפ" — side by side, stacked full width under 560 px (a `<style>` media query; Gmail keeps it);
+then the details rows (email, campaign, source in Hebrew — `PAGE_TYPES`: "עמוד באתר · פרויקט · 605" —, the time as LTR), the form
+answers, the message, and an outline "פתיחת הליד במערכת הניהול" (`/admin-panel/leads?lead=<id>` for a website lead — `leadId`). The
+admin's palette (indigo `#252E73` / `#2F3A8F`, warm paper `#F1EFEA`). Render check: the scratchpad's `mail-shot.mjs` (1000 + 390). a 680 px card, contact details as short rows, then the message in its own full-width block — a form's "question: answer · question: answer" text becomes one line per answer (`messageParts()`), long answers in regular weight; everything the visitor typed is HTML-escaped and `dir="auto"` (an English message reads left-to-right); `page_<type>_<slug>` sources read as "עמוד באתר · …". **One font everywhere** (Gmail / Outlook drop `<body>` styles, so every element carries `font-family` — the heading used to come
 out in a serif). **A Meta lead's email says what they asked about and what they filled in:** "התעניינו ב" (the campaign's short
 name) and "מה מילאו בשאלון" — every form question with its answer (`metaFormAnswers()` → `cleanAnswers()`: Meta's
 "?כמה_חדרים" / "5_מיליון_וצפונה" written as words, `inbox_url` and test values left out); the office's WhatsApp alert (webhook and
