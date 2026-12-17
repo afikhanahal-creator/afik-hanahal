@@ -52,6 +52,11 @@ const t = TR[lang] || TR.he
 - Consistent terminology: "plot" / "land" / "property" / "Tabu registration" / "Sharon region"
 - Keep names untranslated: "Afik Hanahal", "Israel Ben-Yehuda"
 
+## Design system
+
+`DESIGN.md` holds the admin's design rules (tokens, shared components, icons, motion, phone layout, a new screen step by step, Figma).
+Read it before building or changing an admin screen.
+
 ## Tech stack
 
 - React (Vite), single-file component `src/App.jsx`
@@ -2702,6 +2707,13 @@ side by side) and a flat avatar. The properties header on a phone is two rows: t
 actions; the search is full width and the filters (live / hidden, category, status, sort) one sideways row with a soft edge
 (`.pg-filters` — `display: contents` on a desktop, so the desktop toolbar is unchanged). The drag drop of a pipeline card lands with
 `--ease-out` (it had a bounce). QA: the scratchpad's `mob2/shots.cjs` (`W=390`) and `mob2/audit.cjs all 390,1440`.
+**One primary colour, no generic screens (2026-12-17 — "many screens look generic, not made for a CRM"):** `DESIGN.md` (new) is the
+design-system rulebook. The shared `Button`'s `solid` variant was WhatsApp green with near-black text (31 uses: documents, bulk sends,
+templates …) — it is the brand fill now (`var(--au-brand)`, white), so every primary action in the CRM is the same indigo; `soft-green`
+stays for WhatsApp-send semantics only ("מסמך מהיר" moved to `brand`). "ביצועים ושיווק" (`SupermetricsTab` `KpiCard`) had a pastel colour per
+metric — one neutral card per metric now (the number carries the weight). The team screen (`TeamUsersTab`) crashed to the site's error page
+when `admin-users` came back without `users` / `log` — both default to `[]`. "תיאום פגישות" shows a skeleton instead of the bare word
+"טוען…". No bar down one side of a rounded box (Impeccable's detector: the quick document's note).
 `src/CommandPalette.jsx` — Ctrl/⌘ + K (or the top-bar search) jumps to any screen, lead (opens the chat) or property, and runs actions.
 
 ### Lead card & smart lead analysis

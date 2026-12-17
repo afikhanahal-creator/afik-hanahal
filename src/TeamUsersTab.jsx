@@ -32,7 +32,7 @@ export default function TeamUsersTab() {
   const [form, setForm] = useState(null)        // null · { id?, name, username, role, phone, email, send }
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState(null)        // { text, url }
-  const load = useCallback(() => api('admin-users').then(d => { setData(d); setErr('') }, e => setErr(e.message)), [])
+  const load = useCallback(() => api('admin-users').then(d => { setData({ ...(d || {}), users: Array.isArray(d?.users) ? d.users : [], log: Array.isArray(d?.log) ? d.log : [] }); setErr('') }, e => setErr(e.message)), [])
   useEffect(() => { load() }, [load])
 
   const save = async () => {
