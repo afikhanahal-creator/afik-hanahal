@@ -2441,8 +2441,10 @@ async function handleAutomations(req, res, action) {
       const when = t => new Date(t || Date.now()).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
       const out = {}
       if (which !== 'meta') {
-        const { data: rows } = await sb().from('contacts').select('id,name,phone,email,message,prop_title,source,created_at,crm_data').order('created_at', { ascending: false }).limit(40)
-        const l = (rows || []).find(r => r.source !== 'meta' && !r.crm_data?.metaLeadId && (r.phone || r.email))
+        const { data: rows } = await sb().from('contacts').select('id,name,phone,email,message,prop_title,source,created_at,crm_data').order('created_at', { ascending: false }).limit(200)
+        // a website form (the email the office gets for those), not a lead made from WhatsApp, by hand, a booking or Meta
+        const isForm = r => !/^(meta|whatsapp|booking)$|^manual/.test(String(r.source || '')) && !r.crm_data?.metaLeadId && (r.phone || r.email)
+        const l = (rows || []).find(r => isForm(r) && /^page_|site|website|contact|form/i.test(String(r.source || ''))) || (rows || []).find(isForm)
         if (!l) out.site = { ok: false, error: 'no website lead' }
         else {
           try {
