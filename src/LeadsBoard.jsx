@@ -314,7 +314,7 @@ function StatusBadge({ value, lang, onClick, T }) {
     <div onClick={onClick} style={{
       display: 'inline-flex', alignItems: 'center', gap: 5, cursor: 'pointer',
       background: color + '1A', borderRadius: 20, padding: '4px 10px',
-      border: `1px solid ${color}44`, transition: 'all .15s',
+      border: `1px solid ${color}44`, transition: 'var(--tr-fast, all .15s)',
     }}
     onMouseEnter={e => { e.currentTarget.style.background = color + '30' }}
     onMouseLeave={e => { e.currentTarget.style.background = color + '1A' }}>
@@ -643,7 +643,7 @@ function MobileGroupSection({ group, leads, lang, T, onUpdate, onDelete, onOpenD
           width: '100%', display: 'flex', alignItems: 'center', gap: 10,
           padding: '12px 16px', background: color + '12',
           border: `1px solid ${color}30`, borderRadius: collapsed ? 14 : '14px 14px 0 0',
-          cursor: 'pointer', fontFamily: 'inherit', transition: 'all .2s',
+          cursor: 'pointer', fontFamily: 'inherit', transition: 'var(--tr-ui, all .2s)',
         }}>
         {group.icon && <span style={{ flexShrink: 0, color }}><Glyph icon={group.icon} size={18}/></span>}
         <span style={{ fontSize: 14, fontWeight: 800, color, flex: 1, textAlign: 'right' }}>{label}</span>
@@ -1819,7 +1819,7 @@ function IntegrationsModal({ onClose, T, lang }) {
           {filtered.map(intg => {
             const isConn = connected[intg.id]
             return (
-              <div key={intg.id} style={{ background: T.bg, border: `1px solid ${isConn ? intg.color + '44' : T.border}`, borderRadius: 12, padding: '16px 14px', display: 'flex', flexDirection: 'column', gap: 10, transition: 'all .2s', cursor: 'pointer' }}
+              <div key={intg.id} style={{ background: T.bg, border: `1px solid ${isConn ? intg.color + '44' : T.border}`, borderRadius: 12, padding: '16px 14px', display: 'flex', flexDirection: 'column', gap: 10, transition: 'var(--tr-ui, all .2s)', cursor: 'pointer' }}
                 onMouseEnter={e => { e.currentTarget.style.boxShadow = T.shadowSm; e.currentTarget.style.borderColor = intg.color + '66' }}
                 onMouseLeave={e => { e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.borderColor = isConn ? intg.color + '44' : T.border }}>
                 <IntegrationIcon id={intg.id} size={36} />
@@ -1905,7 +1905,7 @@ function AddColumnModal({ onClose, onAdd, T, lang }) {
             const isSel = selected?.type === ct.type
             return (
               <button key={ct.type} onClick={() => setSelected(ct)}
-                style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, padding: '14px', borderRadius: 10, border: `1.5px solid ${isSel ? '#3D6E99' : T.border}`, background: isSel ? '#3D6E990A' : T.bg, cursor: 'pointer', fontFamily: 'inherit', transition: 'all .15s' }}
+                style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, padding: '14px', borderRadius: 10, border: `1.5px solid ${isSel ? '#3D6E99' : T.border}`, background: isSel ? '#3D6E990A' : T.bg, cursor: 'pointer', fontFamily: 'inherit', transition: 'var(--tr-fast, all .15s)' }}
                 onMouseEnter={e => { if (!isSel) e.currentTarget.style.borderColor = '#3D6E9966' }}
                 onMouseLeave={e => { if (!isSel) e.currentTarget.style.borderColor = T.border }}>
                 <Icon size={18} style={{ color: isSel ? '#3D6E99' : T.textSub }} />
@@ -2406,7 +2406,7 @@ function LeadsBoardMain({
               const isActive = activeTab === g.id
               return (
                 <button key={g.id} onClick={() => setActiveTab(g.id === activeTab ? 'all' : g.id)}
-                  style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 20, border: `1px solid ${isActive ? g.color : T.border}`, background: isActive ? g.color + '1A' : 'none', cursor: 'pointer', fontFamily: 'inherit', transition: 'all .15s' }}>
+                  style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 20, border: `1px solid ${isActive ? g.color : T.border}`, background: isActive ? g.color + '1A' : 'none', cursor: 'pointer', fontFamily: 'inherit', transition: 'var(--tr-fast, all .15s)' }}>
                   <span style={{ fontSize: 12, fontWeight: 700, color: isActive ? g.color : T.textSub, whiteSpace: 'nowrap' }}>{lang === 'en' ? g.en : g.label}</span>
                   {cnt > 0 && <span style={{ fontSize: 10, background: isActive ? g.color : T.border, color: isActive ? '#fff' : T.textSub, borderRadius: 10, padding: '1px 6px', fontWeight: 800 }}>{cnt}</span>}
                 </button>
@@ -2686,7 +2686,7 @@ function LeadsBoardMain({
                         </div>
                       ))}
                       <button onClick={() => setModal('addcol')}
-                        style={{ width: 120, flexShrink: 0, height: '100%', background: 'none', border: 'none', borderRight: `1px solid ${T.borderLight}`, color: T.textDim, cursor: 'pointer', fontSize: 12, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, transition: 'all .15s', fontFamily: 'inherit', whiteSpace: 'nowrap', padding: '0 12px' }}
+                        style={{ width: 120, flexShrink: 0, height: '100%', background: 'none', border: 'none', borderRight: `1px solid ${T.borderLight}`, color: T.textDim, cursor: 'pointer', fontSize: 12, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, transition: 'var(--tr-fast, all .15s)', fontFamily: 'inherit', whiteSpace: 'nowrap', padding: '0 12px' }}
                         onMouseEnter={e => { e.currentTarget.style.background = T.bgRowHover; e.currentTarget.style.color = T.accent }}
                         onMouseLeave={e => { e.currentTarget.style.background = 'none'; e.currentTarget.style.color = T.textDim }}>
                         <Plus size={13} /> {lang === 'en' ? 'Add Column' : 'עמודה חדשה'}
@@ -2872,7 +2872,7 @@ function LeadsBoardMain({
                       <button
                         onClick={() => restoreLead(lead.id)}
                         title={lang === 'en' ? 'Restore' : 'שחזר ליד'}
-                        style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', background: T.green + '15', border: `1px solid ${T.green}44`, borderRadius: 8, color: T.green, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', transition: 'all .15s' }}
+                        style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', background: T.green + '15', border: `1px solid ${T.green}44`, borderRadius: 8, color: T.green, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', transition: 'var(--tr-fast, all .15s)' }}
                         onMouseEnter={e => { e.currentTarget.style.background = T.green + '28' }}
                         onMouseLeave={e => { e.currentTarget.style.background = T.green + '15' }}>
                         ↩ {lang === 'en' ? 'Restore' : 'שחזר'}
@@ -2881,7 +2881,7 @@ function LeadsBoardMain({
                         <button
                           onClick={() => permanentDeleteLead(lead.id)}
                           title={lang === 'en' ? 'Delete permanently' : 'מחק לצמיתות'}
-                          style={{ width: 30, height: 30, borderRadius: 8, border: `1px solid ${T.border}`, background: 'transparent', cursor: 'pointer', color: T.textSub, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .15s' }}
+                          style={{ width: 30, height: 30, borderRadius: 8, border: `1px solid ${T.border}`, background: 'transparent', cursor: 'pointer', color: T.textSub, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'var(--tr-fast, all .15s)' }}
                           onMouseEnter={e => { e.currentTarget.style.borderColor = T.red + '88'; e.currentTarget.style.color = T.red; e.currentTarget.style.background = T.red + '12' }}
                           onMouseLeave={e => { e.currentTarget.style.borderColor = T.border; e.currentTarget.style.color = T.textSub; e.currentTarget.style.background = 'transparent' }}>
                           <X size={13} />

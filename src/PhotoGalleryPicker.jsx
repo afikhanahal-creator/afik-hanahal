@@ -95,7 +95,7 @@ const CSS = `
 .pgk-grid{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px;align-content:start}
 .pgk-tile{position:relative;aspect-ratio:4/3;border-radius:13px;overflow:hidden;background:rgba(var(--ov,0,0,0),.07);cursor:pointer;border:none;padding:0;min-height:0;outline:none;transition:box-shadow .12s,transform .12s}
 .pgk-tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .18s}
-.pgk-tile:hover img{transform:scale(1.035)}
+@media (hover:hover) and (pointer:fine){.pgk-tile:hover img{transform:scale(1.035)}}
 .pgk-tile:focus-visible{box-shadow:0 0 0 3px var(--au-brand)}
 .pgk-tile[aria-pressed=true]{box-shadow:0 0 0 3px var(--au-brand,#2F3A8F);transform:scale(.975)}
 .pgk-tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.26),transparent 34%,transparent 66%,rgba(0,0,0,.3));opacity:0;transition:opacity .12s;pointer-events:none}

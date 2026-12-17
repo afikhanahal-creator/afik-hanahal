@@ -41,7 +41,7 @@ export const AUTO_CSS = `
   @keyframes au-drawer{from{transform:translateX(var(--au-dx,100%))}to{transform:none}}
   @keyframes au-sheet{from{transform:translateY(100%)}to{transform:none}}
   .au-spin{animation:au-spin .8s linear infinite}
-  .au-in{animation:au-in .2s ease both}
+  .au-in{animation:au-in .2s var(--ease-out, ease) both}
   .au-skel{background:linear-gradient(90deg,var(--au-skel) 0,var(--au-skel-hi) 40px,var(--au-skel) 80px) no-repeat,var(--au-skel);background-size:200px 100%;animation:au-sh 1.3s linear infinite}
   .au-kpis{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(0,1fr));gap:10px}
   .au-name-btn{all:unset;cursor:text;display:inline-flex;align-items:center;gap:6px;border-radius:6px;padding:1px 4px;margin-inline-start:-4px;max-width:100%}
@@ -328,7 +328,7 @@ export function Drawer({ open, onClose, title, sub, children, dir }) {
   return createPortal(
     <div className="au" dir={dir} onMouseDown={e => e.target === e.currentTarget && onClose()} style={{ position: 'fixed', inset: 0, zIndex: 2600, background: 'var(--au-overlay)' }}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label={title}
-        style={{ '--au-dx': rtl ? '-100%' : '100%', position: 'absolute', top: 0, bottom: 0, insetInlineEnd: 0, width: 'min(440px, 100vw)', background: T.s2, borderInlineStart: `1px solid ${T.s2Line}`, boxShadow: T.shadow2, display: 'flex', flexDirection: 'column', animation: 'au-drawer .22s ease both', color: T.text }}>
+        style={{ '--au-dx': rtl ? '-100%' : '100%', position: 'absolute', top: 0, bottom: 0, insetInlineEnd: 0, width: 'min(440px, 100vw)', background: T.s2, borderInlineStart: `1px solid ${T.s2Line}`, boxShadow: T.shadow2, display: 'flex', flexDirection: 'column', animation: 'au-drawer .32s var(--ease-drawer, ease) both', color: T.text }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '16px 18px', borderBottom: `1px solid ${T.line}` }}>
           <div style={{ flex: 1 }}><div style={{ fontSize: 16, fontWeight: 800 }}>{title}</div>{sub}</div>
           <IconButton icon={<FaTimes/>} label="✕" onClick={onClose} size={36}/>
@@ -370,7 +370,7 @@ export function Popover({ anchor, open, onClose, children, width = 260, dir, lab
   if (!open) return null
   const body = mobile ? (
     <div className="au" dir={dir} onMouseDown={e => e.target === e.currentTarget && onClose()} style={{ position: 'fixed', inset: 0, zIndex: 2700, background: 'var(--au-overlay)' }}>
-      <div ref={ref} role="dialog" aria-label={label} style={{ position: 'absolute', insetInline: 0, bottom: 0, maxHeight: '85dvh', overflow: 'auto', background: T.s2, borderRadius: '16px 16px 0 0', border: `1px solid ${T.s2Line}`, padding: '8px 12px calc(14px + env(safe-area-inset-bottom))', animation: 'au-sheet .2s ease both', color: T.text }}>
+      <div ref={ref} role="dialog" aria-label={label} style={{ position: 'absolute', insetInline: 0, bottom: 0, maxHeight: '85dvh', overflow: 'auto', background: T.s2, borderRadius: '16px 16px 0 0', border: `1px solid ${T.s2Line}`, padding: '8px 12px calc(14px + env(safe-area-inset-bottom))', animation: 'au-sheet .32s var(--ease-drawer, ease) both', color: T.text }}>
         <div style={{ width: 40, height: 4, borderRadius: 2, background: 'rgba(var(--ov),.2)', margin: '4px auto 10px' }}/>
         {typeof children === 'function' ? children(onClose) : children}
       </div>

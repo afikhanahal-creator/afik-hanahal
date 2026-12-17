@@ -604,7 +604,7 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
         .lcv-row.sel.on{background:rgba(0,168,132,.14)}
         .lcv-selbox{position:absolute;inset-inline-start:10px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:5px;border:2px solid ${WA.subText};display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800}
         .lcv-row.sel.on .lcv-selbox{background:${WA.green};border-color:${WA.green}}
-        .wa-bub-emo{transition:transform .12s}.wa-bub-emo:hover{transform:scale(1.22)}
+        .wa-bub-emo{transition:transform .12s}@media (hover:hover) and (pointer:fine){.wa-bub-emo:hover{transform:scale(1.22)}}
         .lcv-send:hover:not(:disabled){background:#019574}
         .lcv-send:focus-visible,.lcv-tplbtn:focus-visible{outline:2px solid ${WA.green};outline-offset:2px}
         @media (max-width:520px){.lcv-hint{display:none}.lcv-send{margin-inline-start:auto;padding:0 16px}.lcv-tplbtn{width:38px;height:38px;padding:0;justify-content:center;gap:0}.lcv-tplbtn span{display:none}.lcv-tplbtn svg{width:17px;height:17px}}
