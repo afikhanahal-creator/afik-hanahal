@@ -7,6 +7,7 @@ import { adminToken } from './adminAuth.js'
 import { useState, useRef, useEffect, useLayoutEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { PIPELINE, stageLabel, summaryNote } from './lib/pipelineStages.js'
+import { StageList, useStageCss } from './StagePicker.jsx'
 import { addNote } from './lib/leadNotes.js'
 import { addFollowUp } from '../lib/follow-up.js'
 import { toggleProjectInName } from './lib/leadFields.js'
@@ -44,26 +45,61 @@ function useOutside(open, refs, close) {
 const pill = (WA, extra = {}) => ({ display: 'inline-flex', alignItems: 'center', gap: 6, height: 32, padding: '0 12px', borderRadius: 999, border: `1px solid ${WA.border}`, background: WA.inputBg, color: WA.bodyText, fontSize: 12.5, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0, minHeight: 0, ...extra })
 const panel = WA => ({ position: 'fixed', zIndex: 3000, background: WA.modalBg || WA.panelBg || 'var(--au-pop)', color: WA.bodyText, border: `1px solid ${WA.border}`, borderRadius: 12, boxShadow: '0 16px 40px rgba(0,0,0,.25)', padding: 6 })
 
-export function StageMenu({ lead, lang = 'he', stageLabels = {}, onChange, WA }) {
+// The stage, from the chats: a pill in the header (or a small chip on a chat list row) that opens the same grouped list as the
+// lead card (StageList: the sales process numbered, then the other statuses). A chat that isn't a lead yet shows "שלב: עוד לא
+// ליד" — picking a stage saves it as a lead in that stage (onChange is the caller's). On a phone the list is a bottom sheet.
+export function StageMenu({ lead, lang = 'he', stageLabels = {}, onChange, WA = {}, size = 'pill', noLead = false }) {
   const t = TXT[lang === 'en' ? 'en' : 'he']
+  const en = lang === 'en'
   const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
   const btn = useRef(null), pop = useRef(null)
-  const pos = usePop(open, btn, 240)
+  const phone = typeof window !== 'undefined' && window.innerWidth <= 640
+  const pos = usePop(open && !phone, btn, 260)
   useOutside(open, [btn, pop], () => setOpen(false))
-  const cur = PIPELINE.find(p => p.id === (lead.leadStatus || 'new')) || PIPELINE[0]
+  useStageCss()
+  const cur = noLead ? null : (PIPELINE.find(p => p.id === (lead?.leadStatus || 'new')) || PIPELINE[0])
+  const name = cur ? stageLabel(cur, lang, stageLabels) : (en ? 'Not a lead yet' : 'עוד לא ליד')
+  const pick = async (id, on) => {
+    setOpen(false)
+    if (on) return
+    try { setBusy(true); await onChange(id) } finally { setBusy(false) }
+  }
+  const stop = e => e.stopPropagation()
+  const color = cur?.color || '#8E8A80'
+  const chip = size === 'chip'
+  const style = chip
+    ? { display: 'inline-flex', alignItems: 'center', gap: 5, height: 22, padding: '0 8px', borderRadius: 999, border: `1px solid ${color}55`, background: `${color}14`, color: WA.bodyText || 'var(--au-text)', fontSize: 11, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0, minHeight: 0, minWidth: 0, maxWidth: 130 }
+    : pill(WA, { borderColor: noLead ? `${WA.border}` : `${color}88`, background: noLead ? 'transparent' : `${color}14`, borderStyle: noLead ? 'dashed' : 'solid', opacity: busy ? .6 : 1 })
+  const label = en ? `Stage: ${name} — change` : `שלב: ${name} — שינוי`
   return (<>
-    <button ref={btn} type="button" aria-haspopup="listbox" aria-expanded={open} title={t.stage} onClick={() => setOpen(o => !o)} style={pill(WA, { borderColor: `${cur.color}88` })}>
-      <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: cur.color }}/>{stageLabel(cur, lang, stageLabels)}<span aria-hidden="true" style={{ fontSize: 9, opacity: .6 }}>▼</span>
+    <button ref={btn} type="button" aria-haspopup="listbox" aria-expanded={open} aria-label={label} title={label} disabled={busy}
+      onClick={e => { stop(e); setOpen(o => !o) }} style={style}>
+      <span aria-hidden="true" style={{ width: chip ? 7 : 8, height: chip ? 7 : 8, borderRadius: '50%', background: noLead ? 'transparent' : color, border: noLead ? `1.5px dashed ${WA.subText || '#8E8A80'}` : 'none', flexShrink: 0 }}/>
+      {!chip && <span style={{ fontWeight: 500, opacity: .7 }}>{t.stage}:</span>}
+      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{busy ? '…' : name}</span>
+      {!chip && <span aria-hidden="true" style={{ fontSize: 9, opacity: .6 }}>▼</span>}
     </button>
-    {open && pos && createPortal(
-      <div ref={pop} role="listbox" aria-label={t.stage} dir={lang === 'en' ? 'ltr' : 'rtl'} style={{ ...panel(WA), top: pos.top, left: pos.left, width: 240 }}>
-        {PIPELINE.map(st => { const on = st.id === cur.id; return (
-          <button key={st.id} type="button" role="option" aria-selected={on} onClick={() => { setOpen(false); if (!on) onChange(st.id) }}
-            style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 9, padding: '8px 10px', border: 'none', borderRadius: 8, background: on ? `${st.color}1f` : 'transparent', color: 'inherit', fontFamily: 'inherit', fontSize: 13, fontWeight: on ? 800 : 600, cursor: 'pointer', textAlign: 'start', minHeight: 0 }}>
-            <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: '50%', background: st.color, flexShrink: 0 }}/>{stageLabel(st, lang, stageLabels)}{on && <span style={{ marginInlineStart: 'auto' }}>✓</span>}
-          </button>
-        ) })}
-      </div>, document.body)}
+    {open && (phone || pos) && createPortal(
+      phone ? (
+        <div onClick={e => { stop(e); if (e.target === e.currentTarget) setOpen(false) }} style={{ position: 'fixed', inset: 0, zIndex: 3000, background: 'var(--au-overlay, rgba(0,0,0,.35))' }}>
+          <div ref={pop} role="listbox" aria-label={t.stage} dir={en ? 'ltr' : 'rtl'} onClick={stop}
+            style={{ position: 'absolute', insetInline: 0, bottom: 0, maxHeight: '82dvh', overflow: 'auto', background: 'var(--au-pop, #fff)', color: 'var(--au-text)', borderRadius: '18px 18px 0 0', padding: '8px 12px calc(14px + env(safe-area-inset-bottom))', fontFamily: 'Rubik, sans-serif' }}>
+            <div aria-hidden="true" style={{ width: 40, height: 4, borderRadius: 2, background: 'rgba(var(--ov,0,0,0),.18)', margin: '2px auto 8px' }}/>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 4px 6px' }}>
+              <b style={{ flex: 1, fontSize: 15 }}>{noLead ? (en ? 'Save as a lead in the stage' : 'שמירה כליד בשלב') : (en ? 'Pipeline stage' : 'שלב בפייפליין')}</b>
+              <button type="button" aria-label={en ? 'Close' : 'סגירה'} onClick={() => setOpen(false)} style={{ width: 34, height: 34, minHeight: 0, minWidth: 0, padding: 0, borderRadius: '50%', border: 'none', background: 'rgba(var(--ov,0,0,0),.07)', color: 'inherit', cursor: 'pointer' }}>✕</button>
+            </div>
+            <StageList current={cur?.id || ''} lang={lang} stageLabels={stageLabels} onPick={pick}/>
+          </div>
+        </div>
+      ) : (
+        <div ref={pop} role="listbox" aria-label={t.stage} dir={en ? 'ltr' : 'rtl'} onClick={stop}
+          style={{ ...panel(WA), background: 'var(--au-pop, #fff)', color: 'var(--au-text)', top: Math.max(8, Math.min(pos.top, window.innerHeight - 556)), left: pos.left, width: 260, maxHeight: 'min(calc(100vh - 16px), 548px)', overflow: 'auto', fontFamily: 'Rubik, sans-serif' }}>
+          {noLead && <div style={{ fontSize: 12, color: 'var(--au-text3)', padding: '4px 10px 2px' }}>{en ? 'Picking a stage saves this chat as a lead' : 'בחירת שלב שומרת את השיחה כליד'}</div>}
+          <StageList current={cur?.id || ''} lang={lang} stageLabels={stageLabels} onPick={pick}/>
+        </div>
+      ), document.body)}
   </>)
 }
 
