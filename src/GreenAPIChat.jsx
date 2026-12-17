@@ -177,10 +177,10 @@ function Avatar({ c, size = 40, lang }) {
 // ─── Component ────────────────────────────────────────────────────────────────
 // One row of the chat list. A memo component: typing in the message box, the 30-second clock or a live message in another
 // chat used to re-render all ~300 rows (each with a WaFace and its observer); now a row re-renders only when its own facts change.
-const rowEq = (a, b) => a.lead === b.lead && a.lastMsg === b.lastMsg && a.isActive === b.isActive && a.isRowLoading === b.isRowLoading && a.unread === b.unread
+const rowEq = (a, b) => a.lead === b.lead && a.lastMsg === b.lastMsg && a.isActive === b.isActive && a.isRowLoading === b.isRowLoading && a.unread === b.unread && a.stageLabels === b.stageLabels && !!a.onStage === !!b.onStage
   && a.wait.waiting === b.wait.waiting && a.wait.level === b.wait.level && a.wait.mins === b.wait.mins && a.wait.handled === b.wait.handled
   && a.selMode === b.selMode && a.selChecked === b.selChecked && a.WA === b.WA && a.isDark === b.isDark && a.lang === b.lang && a.canDelete === b.canDelete
-const ChatRow = memo(function ChatRow({ lead, lastMsg, isActive, isRowLoading, unread, wait, selMode, selChecked, WA, isDark, lang, canDelete, onPick, onDone, onDelete }) {
+const ChatRow = memo(function ChatRow({ lead, lastMsg, isActive, isRowLoading, unread, wait, selMode, selChecked, WA, isDark, lang, canDelete, onPick, onDone, onDelete, onStage, stageLabels }) {
               const rowBg    = isActive ? WA.selectedRow : unread ? (isDark ? 'rgba(37,211,102,.07)' : 'rgba(37,211,102,.06)') : WA.panelBg
               return (
                 <div
@@ -207,6 +207,10 @@ const ChatRow = memo(function ChatRow({ lead, lastMsg, isActive, isRowLoading, u
                         {nameOf(lead, lang)}
                         {lead.waOnly && !lead.office && !lead.self && <span style={{ marginInlineStart:6, fontSize:10.5, fontWeight:600, color: WA.subText, border:`1px solid ${WA.border}`, borderRadius:6, padding:'0 5px', verticalAlign:'middle' }}>{lang === 'en' ? 'not a lead' : 'לא ליד'}</span>}
                       </span>
+                      {/* the lead's stage, changeable right here (the same grouped list as the lead card) */}
+                      {onStage && !lead.waOnly && !lead.office && !lead.self && !selMode && (
+                        <StageMenu size="chip" lead={lead} lang={lang} stageLabels={stageLabels} WA={WA} onChange={st => onStage(lead, st)}/>
+                      )}
                       {lastMsg && (
                         <span style={{ fontSize:11, color: unread ? WA.green : WA.subText, fontWeight: unread?700:400, flexShrink:0, whiteSpace:'nowrap' }}>
                           {fmtRowTime(lastMsg.created_at)}
@@ -925,10 +929,12 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
     return { unread, waiting }
   }, [contactList, contact?.id, unreadFor, waitOf])
   // stable row callbacks (the rows are memo'd — a new function per render would re-render them all)
-  const rowFns = useRef({}); rowFns.current = { selectContact, markDone, handleDeleteClick, waitSel, setWaitSel }
+  const rowFns = useRef({}); rowFns.current = { selectContact, markDone, handleDeleteClick, waitSel, setWaitSel, leads, onUpdateStatus }
   const pickRow = useCallback(lead => { const f = rowFns.current; if (f.waitSel) f.setWaitSel(cur => { const n = new Set(cur); if (n.has(lead.id)) n.delete(lead.id); else n.add(lead.id); return n }); else f.selectContact(lead) }, [])
   const doneRow = useCallback(lead => rowFns.current.markDone([lead]), [])
   const deleteRow = useCallback((e, lead) => rowFns.current.handleDeleteClick(e, lead), [])
+  // a stage picked on a list row: the CRM lead behind it (by id, else by phone) through the admin's updateLeadStatus
+  const stageRow = useCallback((row, st) => { const f = rowFns.current; const l = f.leads.find(x => String(x.id) === String(row.id)) || f.leads.find(x => x.phone && intlPhone(x.phone) === intlPhone(row.phone)); if (l) return f.onUpdateStatus?.(l, st) }, [])
   const shownList = useMemo(() => {
     if (listFilter === 'unread') return contactList.filter(l => l.id === contact?.id || unreadFor(intlPhone(l.phone)) > 0)
     if (listFilter === 'waiting') return contactList.map(l => [l, waitOf(l)]).filter(([, w]) => w.waiting).sort((a, b) => b[1].mins - a[1].mins).map(([l]) => l)
@@ -1359,6 +1365,12 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
                         .then(d => { if (d.lead) onLeadAdded?.(d.lead); return true }))}/>
                 )}
                 <style>{LP_CSS}</style>
+                {/* a chat that isn't a lead: picking a stage saves it as a lead in that stage */}
+                {!crmRow && !contactView?.office && !contactView?.self && onLeadAdded && (
+                  <StageMenu noLead lang={lang} stageLabels={stageLabels} WA={WA}
+                    onChange={st => createChatLead({ phone: contact.phone, name: hasName(contactView) ? nameOf(contactView, lang) : (contactView?.waName || ''), leadStatus: st })
+                      .then(d => { if (d.lead) onLeadAdded(d.lead) }).catch(() => {})}/>
+                )}
                 {crmRow && onUpdateLead && <>
                   {onUpdateStatus && <StageMenu lead={crmRow} lang={lang} stageLabels={stageLabels} WA={WA} onChange={st => onUpdateStatus(crmRow, st)}/>}
                   <ProjectChip lead={crmRow} projects={projects} lang={lang} onAssign={patch => onUpdateLead(crmRow.id, patch)}/>
@@ -1658,7 +1670,7 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
             ) : shownList.map(lead => {
               const p = intlPhone(lead.phone), leadMsgs = chats[p] || [], lastMsg = rowLast(leadMsgs[leadMsgs.length-1], lead), isActive = contact?.id === lead.id || (!!contact?.phone && tail9(contact.phone) === tail9(lead.phone))
               return <ChatRow key={lead.id} lead={lead} lastMsg={lastMsg} isActive={isActive} isRowLoading={loadingPhones.has(p) && !lastMsg} unread={isActive ? 0 : unreadFor(p)} wait={waitOf(lead)}
-                selMode={!!waitSel} selChecked={!!waitSel?.has(lead.id)} WA={WA} isDark={isDark} lang={lang} canDelete={!!onDeleteLead && !lead.waOnly} onPick={pickRow} onDone={doneRow} onDelete={deleteRow}/>
+                selMode={!!waitSel} selChecked={!!waitSel?.has(lead.id)} WA={WA} isDark={isDark} lang={lang} canDelete={!!onDeleteLead && !lead.waOnly} onPick={pickRow} onDone={doneRow} onDelete={deleteRow} onStage={onUpdateStatus ? stageRow : null} stageLabels={stageLabels}/>
             })}
             {handledUndo && (
               <div role="status" style={{ position:'sticky', bottom:10, margin:'10px 10px 0', display:'flex', alignItems:'center', gap:10, padding:'10px 14px', borderRadius:12, background: isDark ? '#E9EDEF' : '#1F2C34', color: isDark ? '#111B21' : '#fff', fontSize:13, fontWeight:600, boxShadow:'0 8px 24px rgba(0,0,0,.25)', direction:'rtl', zIndex:2 }}>

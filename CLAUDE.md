@@ -2675,6 +2675,16 @@ moves its stage (`lib/automations.js`), its stage message is off, bulk sends lea
 sales dashboard counts it as an outcome (not in the funnel) and a project's "open" count leaves it out (`lib/projects.js` `CLOSED`); the
 status chip reads "נוצר קשר" (`lib/lead-status-sync.js`); the templates open on "אישי"; follow-up reminders work as for anyone. The AI chat
 summary may suggest it (`lib/chat-summary.js`: a broker, developer, contractor or supplier working with the office).
+**The stages look the same everywhere (2026-12-17 — the office: "make sure the stages are identical on desktop and on a phone, improve
+how they look, and let me pick and change them in the chats screen"):** `src/StagePicker.jsx` — `stageItems()` (PIPELINE's order, the
+office's names), two groups: **תהליך המכירה** (new → contacted → discovery → meeting → negotiating → won, numbered, the steps already
+passed with ✓) and **סטטוס אחר** (partnerships, no answer, not relevant, nurture). `StagePicker` = the lead card's header (it replaced the
+row of small chips that wrapped on a desktop and scrolled sideways on a phone): 6 columns + one row of chips, and 3 × 2 + 2 × 2 when its own
+width is under 620 px (a container query, so a phone and a narrow window show the same grid, every name whole). `StageList` = the same
+groups as a menu: the chats header's pill "שלב: <stage> ▾" (`StageMenu` in `src/ChatLeadTools.jsx`; a bottom sheet on a phone), **a stage
+chip on every lead's row in the chats list** (`size="chip"`; a click never opens the chat — the portal's clicks are stopped), and **a chat
+that isn't a lead** gets "שלב: עוד לא ליד" — picking a stage saves it as a lead in that stage (`createChatLead` → `social-wa-lead`). The
+inbox's stage menu is the same component. QA: the scratchpad's `stg/qa.cjs` (`PHONE=1`, `DARK=1`) and `npm run qa:chats`.
 **Stages** (`GROUPS` in `src/LeadsBoard.jsx`, `STAGES` in `lib/automations-shared.js` / `src/AdminHome.jsx`): new · contacted ("נוצר קשר" — it read "ניצור קשר" until 2026-12-06; a stored `stageLabels` copy with the old name reads the new one, `fixLabels` in `AdminPanel.jsx`) ·
 discovery · **meeting** ("נקבעה פגישה", between discovery and negotiating; its stage message defaults to `meeting_confirm`, off) · negotiating · won · lost · **nurture** ("לחזור בעוד כמה חודשים": moving a lead there sets a follow-up 3 months
 out unless a future one exists — `updateLeadStatus`; its automation rule defaults to off) · **irrelevant** ("לא רלוונטי": its board column starts collapsed — a narrow drop strip,
