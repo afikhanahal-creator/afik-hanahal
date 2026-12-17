@@ -11,7 +11,7 @@ const TR = {
     active: 'נכסים באוויר', of: n => `מתוך ${n} נכסים`, drafts: 'טיוטות', draftsSub: 'ממתינות לפרסום', leads: 'לידים', week: n => `${n} ב-7 הימים האחרונים`,
     today: 'לידים היום', yday: n => `${n} אתמול`, intake: 'נכסים שנקלטו', intakeSub: 'ממתינים לבדיקה', hot: 'לידים חמים', hotSub: 'לפי ציון AI',
     metaT: 'לידים מפייסבוק (Meta)', metaOk: 'מחובר · לידים נכנסים למערכת', metaToken: 'הטוקן של Meta לא תקף — צריך טוקן חדש', metaSub: 'העמוד לא רשום לקבלת לידים', metaErr: 'לא ניתן לבדוק',
-    status: 'מצב המערכת', wa: 'WhatsApp (Green API)', ga: 'Google Analytics', auto: 'אוטומציות', site: 'האתר', feed: 'שרת הנכסים (Render)',
+    status: 'מצב המערכת', stOk: 'פועלים כרגיל', stAllOk: 'כל המערכות פועלות כרגיל', stShow: 'הצגת הכל', stHide: 'הצגת מה שדורש טיפול בלבד', stChecking: n => `בודק ${n}…`, wa: 'WhatsApp (Green API)', ga: 'Google Analytics', auto: 'אוטומציות', site: 'האתר', feed: 'שרת הנכסים (Render)',
     feedTable: (n, up) => `פעיל · ${n} נכסים מהמסד (Supabase)${up ? '' : ' · Render לא זמין — פרסום ועריכה עובדים'}`,
     feedOk: n => `פעיל · ${n} נכסים`, feedSnap: (n, ago) => `מושעה — האתר מגיש עותק שמור (${n} נכסים, ${ago})`, feedStatic: n => `מושעה — האתר מגיש את רשימת הפריסה האחרונה (${n})`,
     feedNone: 'מושעה ואין עותק שמור — האתר לא מציג נכסים! הפעילו את השרת ב-Render', feedSleep: 'מתעורר… (שרת חינמי)',
@@ -33,7 +33,7 @@ const TR = {
     feedNone: 'Down with no saved copy — the site shows no properties! Resume the server on Render', feedSleep: 'Waking up… (free tier)',
     bw: 'Render bandwidth (5 GB / month)', bwUse: (mb, n) => `${mb} MB sent through the site this month · ${n} requests`, bwHeavy: kb => `the property list weighs ${kb} KB — heavy`, bwInline: n => `${n} photos stored inside the property (base64) — re-upload them`, bwNone: 'No data yet', slimming: 'Moving photos to storage…', slimDone: n => `${n} photos moved to storage automatically — the site is rebuilding`,
     ok: 'Connected', off: 'Not connected', setup: 'Needs setup', on: 'Running', paused: 'Paused', checking: 'Checking…', live: n => `${n} visitors now`, online: 'Online', unread: n => `${n} unread messages`,
-    pipeline: 'Sales pipeline', pipelineSub: 'Leads by stage', recentLeads: 'Recent leads', recentProps: 'Recent properties', all: 'All leads', manage: 'Manage properties',
+    stOk: 'Working normally', stAllOk: 'Every system is working normally', stShow: 'Show all', stHide: 'Show only what needs attention', stChecking: n => `Checking ${n}…`, pipeline: 'Sales pipeline', pipelineSub: 'Leads by stage', recentLeads: 'Recent leads', recentProps: 'Recent properties', all: 'All leads', manage: 'Manage properties',
     noLeads: 'No leads yet', noProps: 'No properties yet', published: 'Published', draft: 'Draft', newProp: 'New property', viewSite: 'View site', noName: 'No name',
     ago: { now: 'just now', m: n => `${n} min ago`, h: n => `${n} h ago`, d: n => (n === 1 ? 'yesterday' : `${n} days ago`) },
     src: { contact_form: 'Website form', meta: 'Facebook', whatsapp: 'WhatsApp', manual: 'Manual', phone: 'Phone' },
@@ -55,6 +55,8 @@ const CSS = `
   .ah-kpi{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
   .ah-2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start}
   .ah-status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .ah-st-sum{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--au-text2);margin-top:2px;line-height:1.5}.ah-status+.ah-st-sum{margin-top:12px}
+  .ah-st-dot{width:7px;height:7px;border-radius:50%;background:#2F8A5F;flex-shrink:0}
   .ah-row{transition:background .12s}.ah-row:hover{background:rgba(var(--brand-rgb),.07)}
   .ah-card{transition:border-color .15s,transform .15s}.ah-card:hover{border-color:rgba(var(--brand-rgb),.32)!important}
   .ah-home button{min-height:0}
@@ -80,7 +82,7 @@ const srcLabel = (l, t) => {
   const s = String(l.source || '')
   if (/meta|facebook|fb_/i.test(s) || l.leadgen_id) return t.src.meta
   if (/whatsapp/i.test(s)) return t.src.whatsapp
-  if (/^page_|contact|form/i.test(s)) return t.src.contact_form
+  if (/^page_|contact|form|^site$|^website$/i.test(s)) return t.src.contact_form
   return t.src[s] || s || ''
 }
 
@@ -99,7 +101,7 @@ function Head({ title, sub, action }) {
   )
 }
 function LinkBtn({ children, onClick, Arrow }) {
-  return <button type="button" onClick={onClick} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', color: T.brandText, fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', padding: '4px 2px', minWidth: 0 }}>{children}<Arrow size={10}/></button>
+  return <button type="button" onClick={onClick} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', color: T.brandText, fontFamily: 'inherit', fontSize: 12.5, fontWeight: 700, cursor: 'pointer', padding: '6px 4px', minHeight: 32, minWidth: 0 }}>{children}{Arrow && <Arrow size={10}/>}</button>
 }
 
 function Kpi({ icon: Ic, color, label, value, sub, onClick }) {
@@ -133,6 +135,7 @@ function StatusTile({ icon: Ic, label, state, detail, onClick }) {
 export default function AdminHome({ properties = [], leads = [], setTab, autoCfg, chatsUnread = 0, intakeNew = 0, token, lang = 'he', thumbImg = x => x, imgFallback, onNewProperty }) {
   const t = TR[lang] || TR.he
   const Arrow = lang === 'en' ? FaArrowRight : FaArrowLeft
+  const [stAll, setStAll] = useState(false)   // "מצב המערכת": everything, or only what needs attention
   const [wa, setWa] = useState(null)       // 'authorized' | other state | 'error'
   const [ga, setGa] = useState(null)       // { configured, activeUsers } | { error }
   const [feed, setFeed] = useState(null)   // /api/properties?health=1 → { serving, render, snapshot, static }
@@ -243,21 +246,6 @@ export default function AdminHome({ properties = [], leads = [], setTab, autoCfg
         <Kpi icon="chat" color="var(--au-green-text)" label="WhatsApp" value={chatsUnread} sub={t.unread(chatsUnread)} onClick={() => setTab('chats')}/>
       </div>
 
-      <Card style={{ padding: 16 }}>
-        <Head title={t.status}/>
-        <div className="ah-status">
-          <StatusTile icon="chat" label={t.wa} onClick={() => setTab('chats')}
-            state={wa === null ? 'idle' : wa === 'authorized' ? 'ok' : 'bad'} detail={wa === null ? t.checking : wa === 'authorized' ? t.ok : t.off}/>
-          <StatusTile icon="bars" label={t.ga} onClick={() => setTab('analytics')}
-            state={ga === null ? 'idle' : ga.configured && !ga.error ? 'ok' : 'warn'} detail={ga === null ? t.checking : ga.configured && !ga.error ? t.live(ga.activeUsers || 0) : t.setup}/>
-          <StatusTile icon="flow" label={t.auto} onClick={() => setTab('automations')}
-            state={autoOn === null ? 'idle' : autoOn ? 'ok' : 'warn'} detail={autoOn === null ? t.checking : autoOn ? t.on : t.paused}/>
-          <StatusTile icon="funnel" label={t.metaT} onClick={() => (metaTile.state === 'bad' ? window.open('https://business.facebook.com/settings/system-users', '_blank') : setTab('meta'))} state={metaTile.state} detail={metaTile.detail}/>
-          <StatusTile icon="server" label={t.feed} onClick={() => window.open('https://dashboard.render.com', '_blank')} state={feedTile.state} detail={feedTile.detail}/>
-          <StatusTile icon="gauge" label={t.bw} onClick={() => (feed?.list?.inlineImages ? slimPhotos() : window.open('https://dashboard.render.com/billing', '_blank'))} state={bwTile.state} detail={slimming ? t.slimming : slimResult && slimResult.moved ? t.slimDone(slimResult.moved) : bwTile.detail}/>
-          <StatusTile icon="globe" label={t.site} onClick={() => window.open('/', '_blank')} state="ok" detail={`${t.online} · afikhanahal.co.il`}/>
-        </div>
-      </Card>
 
       <div className="ah-2">
         <Card>
@@ -310,6 +298,34 @@ export default function AdminHome({ properties = [], leads = [], setTab, autoCfg
           </Card>
         </div>
       </div>
+
+      {(() => {
+        // what needs attention first; the systems working normally fold into one line ("הצגת הכל" opens them)
+        const tiles = [<StatusTile icon="chat" label={t.wa} onClick={() => setTab('chats')}
+            state={wa === null ? 'idle' : wa === 'authorized' ? 'ok' : 'bad'} detail={wa === null ? t.checking : wa === 'authorized' ? t.ok : t.off}/>,
+          <StatusTile icon="bars" label={t.ga} onClick={() => setTab('analytics')}
+            state={ga === null ? 'idle' : ga.configured && !ga.error ? 'ok' : 'warn'} detail={ga === null ? t.checking : ga.configured && !ga.error ? t.live(ga.activeUsers || 0) : t.setup}/>,
+          <StatusTile icon="flow" label={t.auto} onClick={() => setTab('automations')}
+            state={autoOn === null ? 'idle' : autoOn ? 'ok' : 'warn'} detail={autoOn === null ? t.checking : autoOn ? t.on : t.paused}/>,
+          <StatusTile icon="funnel" label={t.metaT} onClick={() => (metaTile.state === 'bad' ? window.open('https://business.facebook.com/settings/system-users', '_blank') : setTab('meta'))} state={metaTile.state} detail={metaTile.detail}/>,
+          <StatusTile icon="server" label={t.feed} onClick={() => window.open('https://dashboard.render.com', '_blank')} state={feedTile.state} detail={feedTile.detail}/>,
+          <StatusTile icon="gauge" label={t.bw} onClick={() => (feed?.list?.inlineImages ? slimPhotos() : window.open('https://dashboard.render.com/billing', '_blank'))} state={bwTile.state} detail={slimming ? t.slimming : slimResult && slimResult.moved ? t.slimDone(slimResult.moved) : bwTile.detail}/>,
+          <StatusTile icon="globe" label={t.site} onClick={() => window.open('/', '_blank')} state="ok" detail={`${t.online} · afikhanahal.co.il`}/>].map((el, k) => ({ ...el, key: String(k) }))
+        const bad = tiles.filter(e => e.props.state === 'bad' || e.props.state === 'warn')
+        const ok = tiles.filter(e => e.props.state === 'ok'), checking = tiles.filter(e => e.props.state !== 'ok' && e.props.state !== 'bad' && e.props.state !== 'warn')
+        const shown = stAll ? tiles : bad
+        return (
+          <Card style={{ padding: 16 }}>
+            <Head title={t.status} action={<LinkBtn onClick={() => setStAll(v => !v)} Arrow={null}>{stAll ? t.stHide : t.stShow}</LinkBtn>}/>
+            {shown.length > 0 && <div className="ah-status">{shown}</div>}
+            {!stAll && <div className="ah-st-sum" role="status">
+              <span aria-hidden="true" className="ah-st-dot"/>
+              <span>{bad.length ? `${t.stOk}: ` : `${t.stAllOk} · `}{ok.map(e => e.props.label).join(' · ')}{checking.length ? ` · ${t.stChecking(checking.length)}` : ''}</span>
+            </div>}
+          </Card>
+        )
+      })()}
+
     </div>
   )
 }
