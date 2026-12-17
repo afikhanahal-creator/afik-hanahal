@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { OFFICE, PARTNERS } from "@/lib/data";
@@ -8,11 +8,10 @@ import { useLang, useT } from "@/lib/i18n";
 
 const SETS = 4;
 
-/** Two bands running in opposite directions: the logos from the presentation, and the place. They speed up with the scroll. */
+/** Two bands running in opposite directions: the logos from the presentation, and the place. They speed up with the scroll; "stop animations" in the accessibility menu holds them. */
 export default function Marquee() {
   const t = useT(), dir = useLang() === "he" ? "rtl" : "ltr";
-  const root = useRef<HTMLElement>(null), stop = useRef(false);
-  const [paused, setPaused] = useState(false);
+  const root = useRef<HTMLElement>(null);
   const line = t("צפונית לנתניה קרוב לים", "North of Netanya close to the sea");
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -25,7 +24,7 @@ export default function Marquee() {
     const tick = () => {
       const r = gsap.ticker.deltaRatio();
       boost *= Math.pow(0.93, r);
-      if (!on || stop.current || document.documentElement.classList.contains("a11y-noanim")) return;
+      if (!on || document.documentElement.classList.contains("a11y-noanim")) return;
       tracks.forEach((tr, i) => {
         const w = tr.scrollWidth / SETS || 1; // the logos are not shown on a phone
         x[i] = (((x[i] + (1.1 + Math.abs(boost)) * r * (i ? 1 : -1) * (boost < -1 ? -1 : 1)) % w) + w) % w;
@@ -36,9 +35,8 @@ export default function Marquee() {
     gsap.ticker.add(tick);
     return () => { gsap.ticker.remove(tick); st.kill(); io.disconnect(); };
   }, []);
-  const toggle = () => { stop.current = !paused; setPaused(!paused); };
   return (
-    <section ref={root} data-theme-zone="light" aria-label={t("השותפים בפרויקט", "The project partners")} className="relative overflow-hidden pb-11 max-md:-mt-11 md:pb-20 md:pt-14" dir="ltr">
+    <section ref={root} data-theme-zone="light" aria-label={t("השותפים בפרויקט", "The project partners")} className="relative overflow-hidden pb-11 max-md:-mt-11 md:pb-0 md:pt-14" dir="ltr">
       <p className="sr-only" dir={dir}>{PARTNERS.map((p) => t(p.org)).join(", ")}, {t(OFFICE.name)}. {line}</p>
       <div aria-hidden className="band-track flex w-max max-md:hidden">
         {Array.from({ length: SETS }, (_, i) => (
@@ -62,9 +60,6 @@ export default function Marquee() {
           </div>
         ))}
       </div>
-      <button type="button" onClick={toggle} aria-label={paused ? t("הפעלת התנועה", "Play the motion") : t("עצירת התנועה", "Pause the motion")} className="round absolute bottom-3 left-28 bg-bg max-md:hidden motion-reduce:hidden">
-        <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden><path d={paused ? "M7 4v16l13-8z" : "M6 4h4v16H6zM14 4h4v16h-4z"} /></svg>
-      </button>
     </section>
   );
 }
