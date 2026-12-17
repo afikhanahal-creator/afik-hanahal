@@ -5,6 +5,7 @@ import { adminToken } from './adminAuth.js'
  * Dark/Light theme · RTL Hebrew · Isolated scroll · Sticky input
  */
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, memo } from 'react'
+import { useAdminTheme } from './adminTheme.js'
 import { WAText } from './waFormat.jsx'
 import ChatTemplatePicker, { ChatQuickChips } from './ChatTemplatePicker.jsx'
 import ChatComposer from './ChatComposer.jsx'
@@ -101,7 +102,7 @@ function nameOf(c, lang = 'he') {
 const hasName = c => !!(c && ((c.name && !/^\+?\d[\d\s-]*$/.test(c.name)) || c.office || c.self))
 
 function avatarBg(name) {
-  const C = ['#D9626E','#AA7DE0','#3A8FC7','#E08C3A','#3BAF7E','#C2497E','#5C8AE0']
+  const C = ['#B4453F','#7A5FAE','#3D6E99','#B8693A','#2F8A5F','#3E8E9C','#4B57AE']
   return C[(name?.charCodeAt(0) || 65) % C.length]
 }
 
@@ -257,15 +258,11 @@ const PAGE_MSGS = 60
 export default function GreenAPIChat({ leads = [], lang = 'he', initialContact = null, onOpenLead, onUpdateLead, onUpdateStatus, stageLabels = {}, onDeleteLead, onNewMessage, onSentMessage, onReadChange, autoConfig = null, onAutoConfigSaved, onLeadAdded }) {
 
   // ── Theme ─────────────────────────────────────────────────────────────────
-  const [isDark, setIsDark] = useState(() => { try { return localStorage.getItem('whatsapp_theme_v2') === 'dark' } catch { return false } })
+  // the chats follow the admin's own light / dark choice (src/adminTheme.js) — they used to keep a switch of their own
+  const { isDark } = useAdminTheme()
   const WA     = isDark ? DARK  : LIGHT
   const DOODLE = isDark ? DOODLE_DARK : DOODLE_LIGHT
 
-  const toggleTheme = () => {
-    const next = !isDark
-    setIsDark(next)
-    try { localStorage.setItem('whatsapp_theme_v2', next ? 'dark' : 'light') } catch {}
-  }
 
   // ── State ─────────────────────────────────────────────────────────────────
   // History survives tab switches and reloads: the last messages of recent chats are kept in this
@@ -1280,7 +1277,7 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
       )}
 
       {/* ── Top Status Bar ───────────────────────────────────────────────── */}
-      <div className="wa-statusbar" style={{ height:48, background: WA.inputBg, borderBottom:`1px solid ${WA.topBorder}`, display:'flex', alignItems:'center', padding:'0 18px', gap:10, flexShrink:0, direction:'rtl', transition:'background .25s' }}>
+      {status && status !== 'authorized' && !blockedQuota && <div className="wa-statusbar" style={{ height:48, background: WA.inputBg, borderBottom:`1px solid ${WA.topBorder}`, display:'flex', alignItems:'center', padding:'0 18px', gap:10, flexShrink:0, direction:'rtl', transition:'background .25s' }}>
         <svg width="18" height="18" viewBox="0 0 24 24" style={{ flexShrink:0 }}>
           <circle cx="12" cy="12" r="4.5" fill={statusColor}/>
           {[0,45,90,135,180,225,270,315].map(a => {
@@ -1297,7 +1294,7 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
           title="רענן סטטוס"
           onMouseEnter={e=>e.currentTarget.style.borderColor=WA.green}
           onMouseLeave={e=>e.currentTarget.style.borderColor=WA.border}>↻</button>
-      </div>
+      </div>}
 
       {blockedQuota && (
         <div role="alert" style={{ display:'flex', alignItems:'center', gap:10, flexWrap:'wrap', padding:'10px 18px', background:'#FEF3C7', borderBottom:'1px solid #B98128', color:'#78350F', fontSize:13, lineHeight:1.5, direction:'rtl', flexShrink:0 }}>
@@ -1590,16 +1587,9 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
 
           {/* Panel header */}
           <div style={{ height:62, background: WA.inputBg, borderBottom:`1px solid ${WA.border}`, display:'flex', alignItems:'center', padding:'0 10px 0 10px', gap:8, flexShrink:0, direction:'rtl', transition:'background .25s' }}>
-            <span style={{ fontWeight:700, fontSize:18, color: WA.bodyText, whiteSpace:'nowrap', flex:1 }}>צ'אט ירוק</span>
-            <span style={{ background: status==='authorized' ? WA.authBadgeBg : status==='notAuthorized' ? (isDark?'#3B1A1F':'#FEE8EC') : WA.inputBg, color: status==='authorized' ? WA.authBadgeTxt : status==='notAuthorized' ? '#B4485A' : WA.subText, fontSize:11, fontWeight:700, padding:'3px 9px', borderRadius:10, whiteSpace:'nowrap' }}>
+            <span style={{ fontWeight:700, fontSize:18, color: WA.bodyText, whiteSpace:'nowrap', flex:1 }}>{lang === 'en' ? 'WhatsApp' : 'וואטסאפ'}</span>
+            <button type="button" onClick={fetchStatus} title={lang === 'en' ? 'Check the connection again' : 'בדיקת החיבור מחדש'} style={{ border:'none', cursor:'pointer', fontFamily:'inherit', minHeight:30, minWidth:0, display:'inline-flex', alignItems:'center', background: status==='authorized' ? WA.authBadgeBg : status==='notAuthorized' ? (isDark?'#3B1A1F':'#FEE8EC') : WA.inputBg, color: status==='authorized' ? WA.authBadgeTxt : status==='notAuthorized' ? '#B4485A' : WA.subText, fontSize:11.5, fontWeight:700, padding:'0 11px', lineHeight:1, borderRadius:15, whiteSpace:'nowrap' }}>
               {statusLabel}
-            </span>
-            {/* Theme toggle */}
-            <button onClick={toggleTheme} title={isDark ? 'מצב בהיר' : 'מצב כהה'}
-              style={{ width:32, height:32, borderRadius:7, background:'transparent', border:`1.5px solid ${WA.border}`, color: WA.subText, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'var(--tr-fast, all .15s)', flexShrink:0 }}
-              onMouseEnter={e=>{ e.currentTarget.style.borderColor=WA.green; e.currentTarget.style.color=WA.green }}
-              onMouseLeave={e=>{ e.currentTarget.style.borderColor=WA.border; e.currentTarget.style.color=WA.subText }}>
-              <Icon path={isDark ? ICONS.sun : ICONS.moon} size={16}/>
             </button>
             {/* New chat */}
             <button onClick={()=>{setNewChat(true);setNewPhone('')}} title="שיחה חדשה"

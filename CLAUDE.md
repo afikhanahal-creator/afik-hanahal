@@ -2733,6 +2733,13 @@ with short labels (אישי · נוסח אחר · עריכה — `personalizeM` 
 message to approve (and its editor) is the theme's WhatsApp bubble, `.au-wa-bub` (WhatsApp's light green in the light admin — it was the
 dark bubble in both themes). The rule cards and the reply branches lost the coloured bar down one side (a broken rule gets a full red
 border). QA: the scratchpad's `auto/shot.cjs` (`W`, `DARK=1`, `SCROLL=1`, `SUBS=rules,log`: approvals, the schedule, the log, a job).
+**The chats screen (2026-12-17 — "Chats screen next"):** the chats follow the admin's light / dark choice (`useAdminTheme()` in
+`GreenAPIChat.jsx`) — they kept a switch of their own (`whatsapp_theme_v2`, the moon in the list header), so the chats stayed light in a
+dark system; the switch is gone (the theme is set in the top bar or "עוד"). The list is titled "וואטסאפ" (it read "צ'אט ירוק"), its
+"מחובר" pill is a button that checks the line again (30 px), and the 48 px status row over the chat (the account's address, "Green API ·
+מחובר", ↻) shows only when the line has a problem. Initials use the brand's quiet categorical colours (`avatarBg`: brick, plum, slate,
+terracotta, sage, teal, indigo). QA: the scratchpad's `chats3/shot.cjs` (`W`, `DARK=1`: six chats — waiting, unread, a non-lead — and
+a conversation) and `npm run qa:chats` (41 PASS).
 `src/CommandPalette.jsx` — Ctrl/⌘ + K (or the top-bar search) jumps to any screen, lead (opens the chat) or property, and runs actions.
 
 ### Lead card & smart lead analysis
