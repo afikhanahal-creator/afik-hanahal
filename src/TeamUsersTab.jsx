@@ -57,12 +57,12 @@ export default function TeamUsersTab() {
   const copy = async t => { try { await navigator.clipboard.writeText(t); setNote(n => n && { ...n, copied: true }) } catch {} }
 
   if (err && !data) return <div className="tu"><style>{CSS}</style><div className="tu-empty">{err}</div></div>
-  if (!data) return <div className="tu" role="status"><style>{CSS}</style><div className="tu-empty">טוען…</div></div>
+  if (!data) return <div className="tu" role="status" aria-label="טוען"><style>{CSS}</style><div className="tu-list">{[0, 1, 2].map(i => <div key={i} className="tu-row"><div className="tu-av tu-skel"/><div className="tu-main"><span className="tu-skel" style={{ width: '40%', height: 13 }}/><span className="tu-skel" style={{ width: '60%', height: 11, marginTop: 6 }}/></div></div>)}</div></div>
   return (
     <div className="tu">
       <style>{CSS}</style>
       <div className="tu-head">
-        <div><h2>צוות והרשאות</h2><p>לכל אחד שם משתמש וסיסמה משלו, ותפקיד שקובע מה מותר לו. השרת בודק את ההרשאה בכל פעולה.</p></div>
+        <div className="tu-intro"><h2>צוות והרשאות</h2><p>לכל אחד שם משתמש וסיסמה משלו, ותפקיד שקובע מה מותר לו. השרת בודק את ההרשאה בכל פעולה.</p></div>
         <button className="tu-btn pri" onClick={() => setForm({ name: '', username: '', role: 'editor', phone: '', email: '', send: true })}><BIcon name="personPlus" size={16}/>משתמש חדש</button>
       </div>
       {note && <div className={`tu-note${note.bad ? ' bad' : ''}`} role="status">{note.text}{note.url && <div className="tu-link"><code dir="ltr">{note.url}</code><button className="tu-btn sm" onClick={() => copy(note.url)}>{note.copied ? 'הועתק ✓' : 'העתקה'}</button></div>}<button className="tu-x" onClick={() => setNote(null)} aria-label="סגירה">✕</button></div>}
@@ -70,7 +70,7 @@ export default function TeamUsersTab() {
       <div className="tu-list">
         <div className="tu-row owner">
           <div className="tu-av">AH</div>
-          <div className="tu-main"><b>מנהל ראשי</b><span className="tu-sub">נכנס בסיסמה הראשית (ADMIN_PASSWORD ב-Vercel) · תמיד מנהל ראשי</span></div>
+          <div className="tu-main"><b>מנהל ראשי</b><span className="tu-sub">נכנס בסיסמה הראשית<span className="tu-hide-m"> (ADMIN_PASSWORD ב-Vercel)</span> · תמיד מנהל ראשי</span></div>
           <span className="tu-pill red">{ROLES.admin.he}</span>
         </div>
         {data.users.map(u => (
@@ -101,7 +101,7 @@ export default function TeamUsersTab() {
 
       <h3 className="tu-h">כניסות אחרונות</h3>
       <div className="tu-log">
-        {(data.log || []).map((l, i) => <div key={i}><span className={l.ok ? 'ok' : 'bad'}>{l.ok ? (LOG_HE[l.via] || l.via) : 'ניסיון כניסה שנכשל'}</span><span dir="ltr">{l.user || ''}</span><span className="tu-sub">{l.ip || ''}</span><span className="tu-sub" style={{ marginInlineStart: 'auto' }}>{when(l.at)}</span></div>)}
+        {(data.log || []).map((l, i) => <div key={i}><span className={l.ok ? 'ok' : 'bad'}>{l.ok ? (LOG_HE[l.via] || 'כניסה') : 'ניסיון כניסה שנכשל'}</span><span dir="ltr">{l.user || ''}</span><span className="tu-sub">{l.ip || ''}</span><span className="tu-sub" style={{ marginInlineStart: 'auto' }}>{when(l.at)}</span></div>)}
         {!(data.log || []).length && <div className="tu-sub">אין עדיין רישום.</div>}
       </div>
 
@@ -169,6 +169,19 @@ const CSS = `
 .tu-roles button b{font-size:14px}.tu-roles button span{font-size:12px;color:var(--au-text3);line-height:1.45}
 .tu-roles button.on{border-color:var(--au-brand);background:rgba(var(--brand-rgb),.07)}
 .tu-chk{display:flex;gap:8px;align-items:center;font-size:13.5px;margin:4px 0 12px}
+.tu-chk input{appearance:auto;-webkit-appearance:checkbox;width:18px;height:18px;margin:0;flex:none;accent-color:var(--au-brand)}
+.tu-skel{display:block;border-radius:6px;background:var(--au-skel)}.tu-av.tu-skel{background:var(--au-skel)}
 .tu-row2{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
-@media (max-width:640px){.tu-roles{grid-template-columns:1fr}.tu-acts{width:100%}.tu-f input{font-size:16px}}
+@media (max-width:640px){
+.tu-intro,.tu-hide-m{display:none}.tu-head{margin-bottom:12px}.tu-head .tu-btn.pri{width:100%;justify-content:center}
+.tu-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:4px 12px;padding:12px}
+.tu-row .tu-av{grid-row:1/span 2;align-self:start}.tu-main{min-width:0}.tu-main b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tu-acts{grid-column:2/-1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;margin-top:6px}.tu-acts::-webkit-scrollbar{display:none}
+.tu-acts .tu-btn.sm{min-height:34px!important;height:34px;padding:0 11px;flex:none}
+.tu-matrix{overflow:visible}.tu-mr{min-width:0;grid-template-columns:minmax(0,1fr) repeat(4,46px);font-size:13px}
+.tu-mr>span{padding:9px 6px}.tu-mr>span:first-child{padding-inline-start:12px}
+.tu-mr.head>span{font-size:11px;line-height:1.25;padding:8px 2px}
+.tu-log>div>span:nth-child(3){display:none}
+.tu-roles{grid-template-columns:1fr}.tu-f input{font-size:16px}
+.tu-dlg{padding:16px}.tu-row2{position:sticky;bottom:-16px;background:var(--au-s2);padding:10px 0 4px;margin-bottom:-4px}.tu-row2 .tu-btn{flex:1;justify-content:center}}
 `

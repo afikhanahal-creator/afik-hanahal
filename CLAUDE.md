@@ -2788,6 +2788,12 @@ the address with its status, the title, then description · H1 · words · time 
 table is unchanged. Severity and change colours use the tokens (`--au-red-text` / `--au-amber-text` / `--au-green-text`; there were neon
 literals and non-existent `--au-ok` / `--au-bad`). A long service-account address in the Search Console steps wraps whole. QA: the
 scratchpad's `seo/shot.cjs` (`W`, `DARK=1`, `VIEWS=בעיות,עמודים,Google`; the crawl fixture `seo/last-run.json`).
+**Team and permissions (2026-12-17 — "Team screen next"):** on a phone the title and its line step aside, "משתמש חדש" is full width, each
+user is a grid (face · name + username · role) with edit / reset / disable / delete in one sideways row under the name (34 px), the
+owner's line drops the Vercel variable's name, the "מה כל תפקיד יכול" table fits all four roles (it cut "עורך" / "צופה" off the screen),
+the login log hides the masked address, and the new-user window's buttons stay at its bottom. The "send the invitation now" checkbox is
+visible (the admin's input reset had hidden it), loading is a skeleton of rows, and a login kind the screen doesn't know reads "כניסה"
+(never the raw word). QA: the scratchpad's `team/shot.cjs` (`W`, `DARK=1`, `FORM=1`).
 one row of the status icons and the actions (`.bka-m` ≤ 640 px — the time used to overlap the phone, the name was cut, and the phone link
 took the site's 44 px); the four numbers are one row of small tiles; a call's status is a small dot by its time (it was a bar down the
 row's side); the type reads by its name even when a booking kept only its id ("intro" → "שיחת היכרות"); the iOS green (`#34C759`) of the
