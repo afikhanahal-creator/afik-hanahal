@@ -14,7 +14,8 @@ const MAIN = "M0 1681 L512 1577 L640 1545 L800 1545 L998 1530 L1536 1507 L2560 1
 const RING = "M748 1461 L727 1351 L768 1282 L850 1221 L960 1168 L1234 1198 L1536 1193 L1782 1132 L2056 1001";
 const CARS = [{ d: RING, s: 22, at: 0.15, k: 0.7 }, { d: RING, s: 25, at: 0.45, k: 0.7 }, { d: RING, s: 23, at: 0.8, k: 0.7 }, { d: RING, s: 27, at: 0.3, back: true, k: 0.7 }, { d: RING, s: 24, at: 0.65, back: true, k: 0.7 }, { d: MAIN, s: 26, at: 0.1 }, { d: MAIN, s: 30, at: 0.55 }, { d: MAIN, s: 28, at: 0.35, back: true }, { d: MAIN, s: 33, at: 0.8, back: true }, { d: FAST, s: 9, at: 0.2 }, { d: FAST, s: 10, at: 0.7 }, { d: SLOW, s: 11, at: 0.4, back: true }, { d: SLOW, s: 12, at: 0.9, back: true }];
 const STARS = Array.from({ length: 46 }, (_, i) => [(i * 997) % 2560, 70 + ((i * 389) % 430), 1.6 + ((i * 7) % 5) * 0.45]);
-const PLACES: { x: number; y: number; name: [string, string] }[] = [{ x: 16, y: 43.5, name: ["נתניה", "Netanya"] }, { x: 57, y: 45.3, name: ["השכונה המתוכננת", "The planned neighborhood"] }, { x: 90, y: 48, name: ["הים התיכון", "Mediterranean Sea"] }];
+// On a phone only the middle of the picture shows: `m` is the distance from the middle of the screen (in vw) and the height there, so every label stays whole.
+const PLACES: { x: number; y: number; m: [number, number]; name: [string, string] }[] = [{ x: 16, y: 43.5, m: [-33, 44.6], name: ["נתניה", "Netanya"] }, { x: 57, y: 45.3, m: [0, 45.3], name: ["השכונה המתוכננת", "The planned neighborhood"] }, { x: 90, y: 48, m: [31, 46.6], name: ["הים התיכון", "Mediterranean Sea"] }];
 
 // The plot's outline was traced on the plan and carried over to the photo and the government map by their shared streets.
 type M = Omit<MapProps, "className" | "sizes">;
@@ -37,7 +38,7 @@ export default function Location() {
         .fromTo(".blue-scene", { scale: innerWidth < 768 ? 1.1 : 1.25 }, { scale: 1, duration: 1 }, 0)
         .fromTo(".lights-a", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0.25)
         .fromTo(".lights-b", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0.42)
-        .fromTo(".place", { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.12, stagger: 0.1 }, 0.5);
+        .fromTo(".place", { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.1, stagger: innerWidth < 768 ? 0.03 : 0.1 }, innerWidth < 768 ? 0.34 : 0.5);
       gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ".dn", start: "top 85%", end: "top 12%", scrub: true } })
         .fromTo(".dn", { scale: 0.8 }, { scale: 1, duration: 1 }, 0)
         .fromTo(".night", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 0.35)
@@ -60,9 +61,9 @@ export default function Location() {
                 </g>
               ))}
             </svg>
-            {PLACES.map((p) => <span key={p.x} className="place" style={{ left: `${p.x}%`, top: `${p.y}%` }}><b>{t(p.name)}</b></span>)}
+            {PLACES.map((p) => <span key={p.x} className="place" style={{ "--x": `${p.x}%`, "--y": `${p.y}%`, "--mx": `calc(57% + ${p.m[0]}vw)`, "--my": `${p.m[1]}%` } as React.CSSProperties}><b>{t(p.name)}</b></span>)}
           </div>
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#070e2c] to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#070e2c] max-md:h-[34svh] to-transparent" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-bg to-transparent" />
           <div className="relative px-6 pt-28 md:px-16">
             <Label>{t("הלוקיישן", "Location")}</Label>
