@@ -8,7 +8,7 @@ product rules, and they win over this file.
 scan, consistent with the rest of the system, and calm. Patterns users already know (Monday, HubSpot, WhatsApp, iOS) are welcome.
 Decoration is not.
 
-## 1. Tokens
+## 1. Colors (tokens)
 
 All tokens are CSS custom properties on `html[data-admin-theme="dark" | "light"]`, defined in `src/adminTheme.js` (`ADMIN_THEME_CSS`).
 They switch the whole admin, portals included, when the theme changes (`useAdminTheme()`: dark · light · system, `localStorage.afik_admin_theme`).
@@ -46,7 +46,9 @@ themes; keep it that way.
 Every button / tab / option scales to 0.97 on press (rows 0.985). Hover effects that move something are wrapped in
 `@media (hover:hover) and (pointer:fine)`. Respect `prefers-reduced-motion`.
 
-**Type:** Rubik (self-hosted, `public/fonts/`), one family for everything. Fixed scale: page title 22 px (20 on a phone), section 15–16 px
+## Typography
+
+Rubik (self-hosted, `public/fonts/`), one family for everything. Fixed scale: page title 22 px (20 on a phone), section 15–16 px
 semibold, body 13–14 px, meta 11.5–12.5 px, KPI numbers 22–28 px with `font-variant-numeric: tabular-nums`. Weights 500 / 600 / 700, and 800
 only for the greeting. On a touch screen, inputs are 16 px (so iOS doesn't zoom).
 
@@ -73,7 +75,7 @@ Shared pieces you will need on CRM screens:
 - **Filter bar:** `FilterBar` (`src/MarketFilters.jsx`).
 - **Chat:** the conversation (`src/LeadConversation.jsx`) and the composer (`src/ChatComposer.jsx`).
 
-The architecture is one React function component per screen (`src/<Screen>Tab.jsx`), lazy-loaded by `src/AdminPanel.jsx`
+The architecture is one React function component per screen (one file per screen under `src/`, named after it and ending in `Tab.jsx`, e.g. `src/DocumentsTab.jsx`), lazy-loaded by `src/AdminPanel.jsx`
 (`lazyWithRetry`). Each screen injects its own scoped CSS string through a `<style>` tag, prefixed per screen (`.lb-` leads board, `.lc-`
 Lead Center, `.wa-` chats, `.pg-` properties, `.ma-` Marketplace …). Pure logic lives in `src/lib/*.js` and `lib/*.js` with `node:test`
 tests next to it. There is no Storybook: the QA scripts in the scratchpad (Playwright, fake data, 390 + 1440, light + dark) serve as
@@ -134,5 +136,5 @@ Phone rules:
 2. Build from the shared components. Add a new one to `automationsUI.jsx` only if it will be reused.
 3. Bilingual: every string `he` + `en`, Hebrew RTL first (logical properties: `insetInlineStart`, `marginInlineEnd`).
 4. Cover every state: loading (skeleton), empty (`BrandEmpty` that explains what to do), error (words plus a retry), disabled, focus.
-5. Phone first: check at 390 and 1440, light and dark (`mob2/audit.cjs`, `mob2/shots.cjs` in the scratchpad).
+5. Phone first: check at 390 and 1440, light and dark (the Playwright audit and screenshot scripts kept in the session scratchpad).
 6. From Figma: map the design's colours, type and spacing to these tokens. Never copy its hex values or its icons; draw them with `BIcon`.
