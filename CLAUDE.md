@@ -441,6 +441,15 @@ capped at 440 px — three templates), every row shows two lines of its message 
 ≥ 720 px wide (`qWide`) the window is two columns: the list (one line per row) and **the whole message of the selected template as
 a WhatsApp bubble** (its picture too, ✏️, "הכנסה לתיבה") — `.lcv-qprev`. A dragged composer height (`afik_lcv_dock_v1`) never takes
 more than 34 % of the pane. QA: the scratchpad's `tq/qa-tq.cjs` (`WIDE=1` = the lead card's chat tab with the side chat hidden).
+**A template in the box is readable (2026-12-17 — the office: "I pick a template and want to see the field clearly"; on a 1387 × 618
+laptop the lead card's message box showed one line and pushed its buttons out of the card):** `LeadConversation`'s box grows with its
+text up to ~45 % of the pane and a message put in from a template opens at least 4 lines tall; a dragged composer height is a
+**minimum**, never a cap (`minHeight`, the Splitter sets it too); the composer's room is measured (`dockCap` = from the top of the
+messages to the bottom of the pane, less ~56 px, a ResizeObserver) and inside it the text box shrinks first — the template line and the
+buttons row are `flex: none`, so they never leave the card; the template's picture is a small chip in the template line
+(`.lcv-imgchip`: thumb, "תמונה מהתבנית", ✕) instead of a row of its own; **"הגדלה"** in the buttons row makes the box ~70 % of the pane
+(`bigBox`). The lead card's stage picker is slimmer on a short window (`max-height: 780px`). QA: the scratchpad's `cmp/qa.cjs` (`W` / `H`,
+`DOCK=140` = a stored dragged height).
 **Booking link button:** both message boxes (`ChatComposer` in the chats, `LeadConversation` in the Lead Center / lead card)
 have "קישור לשיחה" (calendar icon): puts "אפשר לבחור כאן שעה נוחה לשיחה קצרה: https://www.afikhanahal.co.il/book?ref=wa" at the
 cursor — in the language of what is in the box (`&lang=en` in English), never twice (`src/lib/bookingLink.js`, tested). **History per contact:** the aside's "היסטוריה ופרטים שהשאירו" card (`src/lib/leadHistory.js` `leadHistory()` / `crmLeadFor()`, tested): every Meta inquiry from the same phone with its form answers, the CRM copy's website / booking inquiry, booked calls, stage changes, notes and automatic sends, newest first (8, then "הצג הכל"). **Form card on top of the conversation:** both chat views (the Lead Center's `LeadConversation` and the chats tab) open with "הפרטים שהשאירו במודעה / באתר" — the campaign's short name, form, time, **the name as the lead typed it** ("השם שהשאירו בטופס": `raw_fields` full / first + last name, else `crm_data.originalName` — set on every CRM copy by `contactFromMetaLead()` and back-filled for all existing copies on 2026-10-19; both rename paths also save it before the first rename; also shown as "שם בטופס" in the Lead Center's details and as "השם בטופס" under the name in the lead card) and every answer the lead left (`leadFormCard()` in `src/lib/leadHistory.js`, tested; `LeadFormCard` in `src/waShared.jsx`), like Meta's own inbox.
