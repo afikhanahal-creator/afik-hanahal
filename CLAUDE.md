@@ -2826,7 +2826,11 @@ tinted block, the footer actions and the checkbox appear on hover (always on tou
 hidden-leads note is a neutral card, "ליד חדש" is `.lb-primary` and the search a tinted pill that lights up on focus; the project bar's
 tabs are borderless, the "פרויקטים ▾" button and the summary strip are hairline cards. Never hardcode a color on the board — use the
 admin tokens (`--au-*`, `rgba(var(--ov), a)`, `rgba(var(--brand-rgb), a)`); stage colors only as dots / bars.
-**Leads board look:** the view switch is a segmented control (תמונת מצב · פייפליין · טבלה, line icons); the toolbar is
+**The board's header is two rows (2026-12-17 — "the leads board next"):** the title, the count, the view switch, "פולו אפים",
+"ממתינים לתשובה" and (at the end) אינטגרציות / אוטומציות in one row; "ליד חדש", the search, the projects selector (`.lb-projslot` — the
+`ProjectsBar` moved into the toolbar, which wraps instead of scrolling so its dropdown is never clipped) and the tools in the second. Under
+1560 px the tools are icons only (`.lb-tb .l` hidden; title + aria-label keep their names). The board starts ~70 px higher than with the
+four rows it had. The follow-ups screen still shows the projects bar in the header (it hides the toolbar). **Leads board look:** the view switch is a segmented control (תמונת מצב · פייפליין · טבלה, line icons); the toolbar is
 "ליד חדש", search, then quiet `.lb-tb` buttons (sync, trash, CSV; columns / add column in the table only — the old dead
 "סינון" / "מיון" buttons are gone). Pipeline cards are calm (initials avatar, name + phone, campaign / source / intent tags,
 the message or property, the last note + follow-up, a footer with the date and icon actions; delete shows on hover) and every
