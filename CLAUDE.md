@@ -2726,6 +2726,13 @@ stays for WhatsApp-send semantics only ("מסמך מהיר" moved to `brand`). "
 metric — one neutral card per metric now (the number carries the weight). The team screen (`TeamUsersTab`) crashed to the site's error page
 when `admin-users` came back without `users` / `log` — both default to `[]`. "תיאום פגישות" shows a skeleton instead of the bare word
 "טוען…". No bar down one side of a rounded box (Impeccable's detector: the quick document's note).
+**The automations screen (2026-12-17 — "Automations next"):** on a phone the screen starts on the work: the robot tile and the title step
+aside (the top bar names the screen), the status pill and the master switch are one row (`.au-head` / `.au-head-ctl`), the four numbers are
+one row of small tiles under a slim sending-window line (`.au-kpis` ≤ 640 px), and an approval's wording buttons are one row of three
+with short labels (אישי · נוסח אחר · עריכה — `personalizeM` / `otherWordingM` / `editMsgM`; `.au-q-tools` is a grid on a phone). The
+message to approve (and its editor) is the theme's WhatsApp bubble, `.au-wa-bub` (WhatsApp's light green in the light admin — it was the
+dark bubble in both themes). The rule cards and the reply branches lost the coloured bar down one side (a broken rule gets a full red
+border). QA: the scratchpad's `auto/shot.cjs` (`W`, `DARK=1`, `SCROLL=1`, `SUBS=rules,log`: approvals, the schedule, the log, a job).
 `src/CommandPalette.jsx` — Ctrl/⌘ + K (or the top-bar search) jumps to any screen, lead (opens the chat) or property, and runs actions.
 
 ### Lead card & smart lead analysis
