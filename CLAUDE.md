@@ -2780,6 +2780,11 @@ screen (the panel's empty states used to fill it). QA: the scratchpad's `ga/gen.
 **Settings (2026-12-17 — "Settings next"):** every range slider in the admin has a visible track and a brand thumb in both themes
 (`ADMIN_THEME_CSS` — the logo-size slider showed only a floating dot); on a phone the section index is one sideways row of chips and the
 auto-save bar one slim row (`.crm-save-bar`), so the first setting is on the first screen; the save bar's dot lost its glow.
+**Meetings (2026-12-17 — "Bookings next"):** on a phone a call reads as the time beside the name, the phone and the note under it, then
+one row of the status icons and the actions (`.bka-m` ≤ 640 px — the time used to overlap the phone, the name was cut, and the phone link
+took the site's 44 px); the four numbers are one row of small tiles; a call's status is a small dot by its time (it was a bar down the
+row's side); the type reads by its name even when a booking kept only its id ("intro" → "שיחת היכרות"); the iOS green (`#34C759`) of the
+switches and dots is the system's green. QA: the scratchpad's `book/data.mjs` + `book/shot.cjs` (`W`, `DARK=1`).
 `src/CommandPalette.jsx` — Ctrl/⌘ + K (or the top-bar search) jumps to any screen, lead (opens the chat) or property, and runs actions.
 
 ### Lead card & smart lead analysis
