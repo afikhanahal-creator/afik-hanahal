@@ -1282,6 +1282,8 @@ button.lb-wal:focus-visible{outline:2px solid var(--au-brand);outline-offset:2px
   .lb-primary{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 15px;background:var(--au-brand,#2F3A8F);border:none;border-radius:10px;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;min-height:0;box-shadow:0 1px 2px rgba(20,30,80,.12);transition:filter .12s,transform .08s}
   .lb-primary:hover{filter:brightness(1.06)}
   .lb-primary:active{transform:scale(.985)}
+  @media (max-width:1560px){.lb-tb .l{display:none}.lb-tb:has(.l){padding-inline:9px}}
+  .lb-projslot{min-width:0;flex:0 1 auto}.lb-projslot .lp-bar{padding:0}
   .lb-search{display:flex;align-items:center;gap:8px;height:34px;background:rgba(var(--ov,28,36,90),.05);border:1px solid transparent;border-radius:10px;padding:0 12px;min-width:260px;cursor:text;transition:background .12s,border-color .12s,box-shadow .12s}
   .lb-search:focus-within{background:var(--au-card,#fff);border-color:rgba(var(--brand-rgb,63,73,166),.5);box-shadow:0 0 0 3px rgba(var(--brand-rgb,63,73,166),.12)}
   .lb-tb{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:9px;border:1px solid rgba(var(--ov,28,36,90),.1);background:transparent;color:var(--au-text2,#5E6378);font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .12s,color .12s,border-color .12s;min-height:0}
@@ -2530,24 +2532,13 @@ function LeadsBoardMain({
 
       {/* ── Board title bar ── */}
       <div style={{ padding: '10px 20px 0', background: isDark ? '#0D1117' : T.bgHeader, borderBottom: `1px solid ${T.border}`, flexShrink: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+        <div className="lb-hrow" style={{ display: 'flex', alignItems: 'center', gap: 10, paddingBottom: 10, flexWrap: 'wrap' }}>
           <span style={{ fontSize: 22, fontWeight: 600, color: T.text, letterSpacing: '-.02em' }}>
             {lang === 'en' ? 'Leads' : 'ניהול לידים'}
           </span>
-          <span style={{ fontSize: 13, color: T.textDim, fontVariantNumeric: 'tabular-nums', paddingTop: 3 }}>
+          <span style={{ fontSize: 13, color: T.textDim, fontVariantNumeric: 'tabular-nums', paddingTop: 3, marginInlineEnd: 6 }}>
             {leads.length} {lang === 'en' ? 'leads' : 'לידים'}
           </span>
-          <div style={{ flex: 1 }} />
-          <button type="button" className="lb-tb" onClick={() => setModal('integrate')}>
-            <Zap size={14} /> {lang === 'en' ? 'Integrations' : 'אינטגרציות'}
-          </button>
-          <button type="button" className="lb-tb" onClick={() => (onOpenAutomations ? onOpenAutomations() : setModal('automate'))}>
-            <Settings size={14} /> {lang === 'en' ? 'Automations' : 'אוטומציות'}
-            {autoPending > 0 && <span className="n">{autoPending}</span>}
-          </button>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', padding: '2px 0 10px' }}>
           <div className="lb-seg" role="tablist" aria-label={lang === 'en' ? 'View' : 'תצוגה'}>
             {[
               { id: 'dashboard', Icon: BarChart3, label: lang === 'en' ? 'Overview' : 'תמונת מצב' },
@@ -2559,7 +2550,7 @@ function LeadsBoardMain({
               </button>
             ))}
           </div>
-          <div style={{ marginInlineStart: 10 }}>
+          <div>
             <FollowUpsButton leads={projLeads} lang={lang} active={activeTab === 'followups'} onClick={() => setActiveTab('followups')}/>
           </div>
           {waitingCount > 0 && (
@@ -2569,12 +2560,20 @@ function LeadsBoardMain({
               {lang === 'en' ? 'Waiting for a reply' : 'ממתינים לתשובה'}<span className="fv-btn-n is-late">{waitingCount}</span>
             </button>
           )}
+          <div style={{ flex: 1 }} />
+          <button type="button" className="lb-tb" onClick={() => setModal('integrate')} title={lang === 'en' ? 'Integrations' : 'אינטגרציות'} aria-label={lang === 'en' ? 'Integrations' : 'אינטגרציות'}>
+            <Zap size={14} /><span className="l">{lang === 'en' ? 'Integrations' : 'אינטגרציות'}</span>
+          </button>
+          <button type="button" className="lb-tb" onClick={() => (onOpenAutomations ? onOpenAutomations() : setModal('automate'))} title={lang === 'en' ? 'Automations' : 'אוטומציות'} aria-label={lang === 'en' ? 'Automations' : 'אוטומציות'}>
+            <Settings size={14} /><span className="l">{lang === 'en' ? 'Automations' : 'אוטומציות'}</span>
+            {autoPending > 0 && <span className="n">{autoPending}</span>}
+          </button>
         </div>
-        {projBar}
+        {activeTab === 'followups' && projBar}
       </div>
 
       {/* ── Toolbar: new lead · search · (table) columns ┊ sync · trash · CSV · (table) add column · enrich ── */}
-      <div style={{ display: activeTab === 'followups' ? 'none' : 'flex', alignItems: 'center', gap: 8, padding: '10px 20px', background: isDark ? '#0D1117' : T.bgHeader, borderBottom: `1px solid ${T.border}`, flexShrink: 0, overflowX: 'auto' }}>
+      <div className="lb-toolbar" style={{ display: activeTab === 'followups' ? 'none' : 'flex', alignItems: 'center', gap: 8, padding: '10px 20px', background: isDark ? '#0D1117' : T.bgHeader, borderBottom: `1px solid ${T.border}`, flexShrink: 0, flexWrap: 'wrap', rowGap: 8 }}>
         <button type="button" className="lb-primary" onClick={() => handleAddRow(GROUPS[0].id, '')}>
           <Plus size={15} strokeWidth={2.4} /> {lang === 'en' ? 'New lead' : 'ליד חדש'}
         </button>
@@ -2589,6 +2588,8 @@ function LeadsBoardMain({
           {search && <button type="button" onClick={clearSearch} aria-label={lang === 'en' ? 'Clear search' : 'ניקוי חיפוש'} style={{ background: 'none', border: 'none', cursor: 'pointer', color: T.textSub, padding: 0, display: 'flex', alignItems: 'center', minHeight: 0 }}><X size={14} /></button>}
         </label>
 
+        <div className="lb-projslot">{projBar}</div>
+
         {activeTab === 'table' && (
           <button type="button" className="lb-tb" onClick={() => setModal('hidecols')} aria-pressed={hiddenCount > 0}>
             {hiddenCount > 0 ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -2601,17 +2602,17 @@ function LeadsBoardMain({
 
         <button type="button" className="lb-tb" onClick={syncLeads} disabled={leadsSyncing} title={lang === 'en' ? 'Sync with the server' : 'סנכרון מול השרת'}>
           <RefreshCw size={14} style={{ animation: leadsSyncing ? 'spin 1s linear infinite' : 'none' }} />
-          {lang === 'en' ? 'Sync' : 'סנכרון'}
+          <span className="l">{lang === 'en' ? 'Sync' : 'סנכרון'}</span>
         </button>
         {restoreLead && (
-          <button type="button" className={`lb-tb${trashedLeads.length ? ' danger' : ''}`} onClick={() => setModal('trash')}>
-            <Trash2 size={14} /> {lang === 'en' ? 'Trash' : 'אשפה'}
+          <button type="button" className={`lb-tb${trashedLeads.length ? ' danger' : ''}`} onClick={() => setModal('trash')} title={lang === 'en' ? 'Trash' : 'אשפה'} aria-label={lang === 'en' ? 'Trash' : 'אשפה'}>
+            <Trash2 size={14} /><span className="l">{lang === 'en' ? 'Trash' : 'אשפה'}</span>
             {trashedLeads.length > 0 && <span className="n">{trashedLeads.length}</span>}
           </button>
         )}
-        <button type="button" className="lb-tb" onClick={() => setModal('export')}><Download size={14} /> {lang === 'en' ? 'Export to Excel' : 'ייצוא לאקסל'}</button>
+        <button type="button" className="lb-tb" onClick={() => setModal('export')} title={lang === 'en' ? 'Export to Excel' : 'ייצוא לאקסל'} aria-label={lang === 'en' ? 'Export to Excel' : 'ייצוא לאקסל'}><Download size={14} /><span className="l">{lang === 'en' ? 'Export to Excel' : 'ייצוא לאקסל'}</span></button>
         {activeTab === 'table' && <button type="button" className="lb-tb" onClick={() => setModal('addcol')}><Columns size={14} /> {lang === 'en' ? 'Add column' : 'עמודה חדשה'}</button>}
-        {enrichAll && <button type="button" className="lb-tb" onClick={enrichAll}>✦ {lang === 'en' ? 'Enrich all' : 'העשרה'}</button>}
+        {enrichAll && <button type="button" className="lb-tb" onClick={enrichAll} title={lang === 'en' ? 'Enrich all' : 'העשרה'} aria-label={lang === 'en' ? 'Enrich all' : 'העשרה'}><BIcon name="spark" size={14}/><span className="l">{lang === 'en' ? 'Enrich all' : 'העשרה'}</span></button>}
       </div>
 
       {/* ── Overview: funnel + stage drill-down ── */}
