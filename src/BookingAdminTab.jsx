@@ -124,7 +124,7 @@ const CSS = `
 .bka-row.off .lbl{color:var(--au-text2)}
 .bka-switch{position:relative;width:44px;height:26px;border-radius:999px;border:none;background:rgba(var(--ink),.18);cursor:pointer;flex-shrink:0;transition:background .2s;padding:0}
 .bka-switch::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
-.bka-switch[aria-checked=true]{background:#34C759}
+.bka-switch[aria-checked=true]{background:var(--au-green,#2F8A5F)}
 .bka-switch[aria-checked=true]::after{transform:translateX(18px)}
 [dir=rtl] .bka-switch[aria-checked=true]::after{transform:translateX(-18px)}
 .bka-time{appearance:none;-webkit-appearance:none;background:rgba(var(--ov),.06);border:1px solid transparent;border-radius:9px;padding:6px 12px;font:inherit;font-size:14px;font-weight:500;color:var(--au-text);cursor:pointer;font-variant-numeric:tabular-nums;text-align:center}
@@ -174,7 +174,7 @@ const CSS = `
 .bka-day b{color:var(--au-text);font-weight:600}
 .bka-m{display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:11px 16px;border-top:1px solid var(--au-divider);position:relative}
 .bka-day+.bka-m{border-top:none}
-.bka-m::before{content:'';position:absolute;inset-inline-start:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--st,var(--au-brand))}
+.bka-m::before{content:'';position:absolute;inset-inline-start:5px;top:19px;width:7px;height:7px;border-radius:50%;background:var(--st,var(--au-brand))}
 .bka-m.gone{opacity:.5}
 .bka-m .tm{font-variant-numeric:tabular-nums;line-height:1.2}
 .bka-m .tm b{display:block;font-size:16px;font-weight:600}
@@ -183,7 +183,8 @@ const CSS = `
 .bka-m .who bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bka-m .who span{font-size:12px;font-weight:400;color:var(--au-text2);white-space:nowrap}
 .bka-m .sub2{display:flex;gap:8px;align-items:baseline;font-size:12.5px;color:var(--au-text2);margin-top:2px;min-width:0}
-.bka-m .sub2 a{color:var(--au-brand-text);text-decoration:none;white-space:nowrap}
+.bka-m .sub2 a{color:var(--au-brand-text);text-decoration:none;white-space:nowrap;min-height:0;min-width:0}
+.bka-m .sub2 .nt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .bka-m .sub2 .nt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .bka-ic{display:inline-flex;gap:4px}
 .bka-ic span{width:26px;height:26px;border-radius:8px;display:inline-grid;place-items:center;background:rgba(var(--ov),.06);color:var(--au-text3)}
@@ -228,11 +229,14 @@ html[data-admin-theme="dark"] .bka-ic span.ok{color:#74C69A}
 .bka summary::-webkit-details-marker{display:none}
 @media (max-width:1000px){.bka-grid{grid-template-columns:1fr}}
 @media (max-width:640px){
-  .bka-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bka-kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .bka-kpi{padding:8px 6px;text-align:center;border-radius:10px}.bka-kpi span{font-size:11px;line-height:1.25}.bka-kpi b{font-size:19px}.bka-kpi b.sm{font-size:12.5px;justify-content:center;gap:5px}
   .bka-mtg{grid-template-columns:auto minmax(0,1fr)}
-  .bka-m{grid-template-columns:54px minmax(0,1fr) auto}
+  .bka-m{grid-template-columns:52px minmax(0,1fr) auto;gap:6px 10px;padding:11px 14px 11px 12px}
+  .bka-m>div:nth-child(2){grid-column:2/-1}
+  .bka-m .sub2{flex-wrap:wrap;row-gap:2px}.bka-m .who{flex-wrap:wrap;row-gap:0}
   .bka-m .bka-ic{grid-column:2;grid-row:2}
-  .bka-m .acts{grid-row:1/3;grid-column:3}
+  .bka-m .acts{grid-column:3;grid-row:2;justify-content:flex-end;flex-wrap:nowrap;gap:2px}
   .bka-acts{grid-column:1/-1;justify-content:flex-start;max-width:none}
   .bka-head .bka-link{width:100%;flex-wrap:wrap;border-radius:16px;padding:10px!important}
   .bka-head .bka-link code{flex:1 1 100%;padding:0 4px 4px}
@@ -305,7 +309,7 @@ export default function BookingAdminTab({ lang = 'he', leads = [] }) {
 
   const cal = state.calendar || {}
   const calStatus = cal.connected ? (cal.error ? 'err' : 'on') : 'off'
-  const dot = { on: '#34C759', off: T.grey, err: T.amber }[calStatus]
+  const dot = { on: T.green, off: T.grey, err: T.amber }[calStatus]
   const now = Date.now()
   // a call shows its lead's current name (renamed on the board, the card, the Lead Center or another device), not the one typed at booking
   const leadName = id => { const l = id != null && leads.find(x => String(x.id) === String(id)); return (l?.name || '').trim() }
@@ -428,14 +432,14 @@ export default function BookingAdminTab({ lang = 'he', leads = [] }) {
     const gone = b.status === 'cancelled'
     const live = !gone && Date.parse(b.end) > now
     const moved = (b.history || []).filter(h => h.kind === 'moved').length
-    const color = gone ? T.grey : !b.eventId || (b.wa && !b.wa.ok) ? T.amber : '#34C759'
+    const color = gone ? T.grey : !b.eventId || (b.wa && !b.wa.ok) ? T.amber : T.green
     const p = panel?.id === b.id ? panel : null
     const days = p?.slots ? Object.keys(p.slots).sort().filter(k => p.slots[k].length) : []
     return (
       <div key={b.id} className={`bka-m${gone ? ' gone' : ''}`} style={{ '--st': color }}>
         <div className="tm"><b dir="ltr">{time(b.start)}</b><small dir="ltr">{time(b.end)}</small></div>
         <div style={{ minWidth: 0 }}>
-          <div className="who"><bdi>{b.name}</bdi><span>{b.typeName || b.type} · {chName(b.channel)}{b.guests?.length ? ` · ${t.guestsN(b.guests.length + (b.email ? 1 : 0))}` : ''}{moved > 0 ? ` · ${t.moved(moved)}` : ''}</span></div>
+          <div className="who"><bdi>{b.name}</bdi><span>{b.typeName || (state.config?.types || []).find(x => x.id === b.type)?.[lang === 'en' ? 'en' : 'he'] || b.type} · {chName(b.channel)}{b.guests?.length ? ` · ${t.guestsN(b.guests.length + (b.email ? 1 : 0))}` : ''}{moved > 0 ? ` · ${t.moved(moved)}` : ''}</span></div>
           <div className="sub2">
             <a href={`tel:${b.phone}`} dir="ltr">{prettyPhone(b.phone)}</a>
             {b.meetLink && <a href={b.meetLink} target="_blank" rel="noreferrer">Meet</a>}
@@ -559,7 +563,7 @@ export default function BookingAdminTab({ lang = 'he', leads = [] }) {
         <div className="bka-mh">
           <h3>{t.upcoming} ({upcomingLive.length})</h3>
           <span className="bka-sync" aria-live="polite">
-            <span className="bka-dot" style={{ background: calStatus === 'on' ? '#34C759' : T.amber }}/>
+            <span className="bka-dot" style={{ background: calStatus === 'on' ? T.green : T.amber }}/>
             {syncing ? t.syncing : `${t.synced} · ${new Date(syncedAt || now).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' })}`}
             <button type="button" title={t.refresh} aria-label={t.refresh} disabled={syncing} onClick={() => load()}>↻</button>
           </span>
