@@ -281,6 +281,7 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
   const autoOpened = useRef(false)
   useEffect(() => {
     if (autoOpened.current || selId || !rows.length) return
+    if (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 900px)').matches) { autoOpened.current = true; if (rows.some(r => r.status === 'new' && r.submitted_at)) pickFilter('to_review'); return }
     const fresh = rows.filter(r => r.status === 'new' && r.submitted_at).sort((a, b) => new Date(b.submitted_at) - new Date(a.submitted_at))[0]
     if (fresh) { autoOpened.current = true; pickFilter('to_review'); open(fresh.id) }
   }, [rows]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -548,7 +549,7 @@ export default function SellerSubmissionsTab({ C, onChanged, onOpenWizard }) {
             <div style={{ fontSize: 11.5, color: 'rgba(var(--ink),.5)' }}>נכסים מהטופס <a href="/newproperty" target="_blank" rel="noreferrer" style={{ color: purple }}>/newproperty</a> · נפרד מהלידים · <span title={backupInfo.enabled ? 'טפסים שמגיעים כשסופאבייס לא זמין נשמרים ב-Vercel Blob ונשלחים במייל ובוואטסאפ' : 'להפעלת מאגר גיבוי: Vercel → Storage → Create → Blob'} style={{ color: backupInfo.enabled ? '#2F8A5F' : '#C08A2E' }}>{backupInfo.enabled ? 'גיבוי פעיל ✓' : 'ללא מאגר גיבוי'}</span> · <a href={backupInfo.archive?.url || 'https://github.com/afikhanahal-creator/afik-hanahal-records'} target="_blank" rel="noreferrer" title={backupInfo.archive?.enabled ? 'כל טופס נשמר גם כקובץ במאגר GitHub פרטי של המשרד' : 'להפעלת הארכיון: צרו מאגר פרטי afik-hanahal-records והוסיפו GITHUB_ARCHIVE_TOKEN ב-Vercel'} style={{ color: backupInfo.archive?.enabled ? '#2F8A5F' : '#C08A2E' }}>{backupInfo.archive?.enabled ? 'ארכיון GitHub פעיל ✓' : 'ארכיון GitHub לא מוגדר'}</a></div>
           </div>
           <div style={{ display: 'flex', gap: 6 }}>
-            <button onClick={() => { setInviteOpen(o => !o); setInviteResult(null) }} title="קישור אישי ללקוח: רואים אם פתח, התחיל ואיפה עצר" style={btn(inviteOpen ? { background: 'rgba(var(--brand-rgb),.25)' } : {})}><FaUserPlus size={11}/> הזמנת לקוח</button>
+            <button onClick={() => { setInviteOpen(o => !o); setInviteResult(null) }} title="קישור אישי ללקוח: רואים אם פתח, התחיל ואיפה עצר" style={btn({ whiteSpace: 'nowrap', ...(inviteOpen ? { background: 'rgba(var(--brand-rgb),.25)' } : {}) })}><FaUserPlus size={11}/> הזמנת לקוח</button>
             <button onClick={() => copyText(`${window.location.origin}/newproperty`)} title="העתקת קישור הטופס" style={btn()}><FaLink size={11}/></button>
             <button onClick={load} title="רענון" style={btn()}><FaSyncAlt size={11} style={loading ? { animation: 'spin 1s linear infinite' } : undefined}/></button>
           </div>
