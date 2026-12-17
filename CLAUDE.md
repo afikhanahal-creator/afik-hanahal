@@ -2757,6 +2757,11 @@ aside by width (`DOCS_CSS`): type · agent · created · channel ≤ 2100 px, Dr
 project · opened ≤ 1100 — the status, the client and the actions always stay. On a phone the title and its line step aside, the actions
 are one sideways row with "יצירת מסמך חדש" first, and the four numbers are one row of small tiles. QA: the scratchpad's
 `docs3/shot.cjs` (`LIST=1`, `W`, `DARK=1`: eight documents; prints the table's sideways overflow and row height).
+**The home screen (2026-12-17 — "Home screen next"):** the recent leads and the pipeline come right after the numbers; "מצב המערכת" moved
+to the end and shows only what needs attention (red / amber tiles) — the systems working normally fold into one line ("פועלים כרגיל:
+אוטומציות · האתר", "כל המערכות פועלות כרגיל" when nothing is wrong), and "הצגת הכל" opens every tile (`stAll` in `AdminHome.jsx`). A website
+lead's source reads "טופס באתר" (it showed the raw word "website"); the section links ("לכל הלידים", "לניהול נכסים") are 32 px targets.
+QA: the scratchpad's `props/shot.cjs overview` (`W`, `DARK=1`, `BOTTOM=1` = the end of the page).
 `src/CommandPalette.jsx` — Ctrl/⌘ + K (or the top-bar search) jumps to any screen, lead (opens the chat) or property, and runs actions.
 
 ### Lead card & smart lead analysis
