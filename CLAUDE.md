@@ -2794,6 +2794,11 @@ owner's line drops the Vercel variable's name, the "מה כל תפקיד יכו�
 the login log hides the masked address, and the new-user window's buttons stay at its bottom. The "send the invitation now" checkbox is
 visible (the admin's input reset had hidden it), loading is a skeleton of rows, and a login kind the screen doesn't know reads "כניסה"
 (never the raw word). QA: the scratchpad's `team/shot.cjs` (`W`, `DARK=1`, `FORM=1`).
+**Media and backup on a phone (2026-12-17 — "Media screen next"):** the title and its four-line explanation step aside (`.al-intro`), the
+Drive pill, "בדיקה" and refresh are one row, the numbers are two rows of three (photos / videos / documents leave the phone — they are in
+each property's window), the backup panel's buttons share rows ("ניסיון חוזר"), and the filter chips are one sideways row under the search
+(`.al-chiprow`). "גיבוי עכשיו" is the brand fill (it was green), and the select box on a card is the real 26 px square (the site's 44 px
+button minimum had stretched it into a grey bar). QA: the scratchpad's `assets/shot.cjs` (`OUT`, `CONNECTED=1`, `PHONE=1`, `DARK=1`).
 one row of the status icons and the actions (`.bka-m` ≤ 640 px — the time used to overlap the phone, the name was cut, and the phone link
 took the site's 44 px); the four numbers are one row of small tiles; a call's status is a small dot by its time (it was a bar down the
 row's side); the type reads by its name even when a booking kept only its id ("intro" → "שיחת היכרות"); the iOS green (`#34C759`) of the

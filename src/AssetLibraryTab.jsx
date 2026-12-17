@@ -54,7 +54,7 @@ const AL_CSS = `
 .al-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 15px;border-radius:10px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;border:1px solid rgba(var(--ink),.18);background:var(--au-s1);color:var(--au-text);text-decoration:none;white-space:nowrap;min-height:0}
 .al-btn:disabled{opacity:.45;cursor:not-allowed}
 .al-btn.pri{background:var(--au-brand);border-color:transparent;color:#fff}
-.al-btn.go{background:#2F8A5F;border-color:transparent;color:#fff}
+.al-btn.go{background:var(--au-brand);border-color:var(--au-brand);color:#fff}
 .al-btn.sm{height:32px;padding:0 11px;font-size:12.5px}
 .al-btn.ic{width:36px;padding:0}
 .al-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
@@ -68,6 +68,8 @@ const AL_CSS = `
 .al-prog{height:6px;border-radius:4px;background:rgba(var(--ink),.08);overflow:hidden;flex:1 1 100%}
 .al-prog i{display:block;height:100%;background:var(--au-brand);transition:width .3s}
 .al-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.al-only-m{display:none}
+.al-chiprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-width:0}
 .al-search{flex:1 1 220px;min-width:0;height:38px;border-radius:10px;border:1px solid rgba(var(--ink),.16);background:var(--au-s1);color:var(--au-text);padding:0 12px;font:inherit;font-size:14px}
 .al-chip{height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(var(--ink),.14);background:transparent;color:var(--au-text2);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;min-height:0;white-space:nowrap}
 .al-chip[aria-pressed="true"]{background:rgba(var(--brand-rgb),.12);border-color:rgba(var(--brand-rgb),.45);color:var(--au-brand-text)}
@@ -77,7 +79,7 @@ const AL_CSS = `
 .al-cover{aspect-ratio:16/10;background:rgba(var(--ink),.06);display:flex;align-items:center;justify-content:center;color:var(--au-text3);cursor:pointer;position:relative;border:0;padding:0;width:100%}
 .al-cover img{width:100%;height:100%;object-fit:cover;display:block}
 .al-src{position:absolute;top:8px;inset-inline-start:8px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(12,13,20,.72);color:#fff}
-.al-selbox{position:absolute;top:8px;inset-inline-end:8px;width:26px;height:26px;border-radius:7px;border:2px solid #fff;background:rgba(12,13,20,.45);display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;padding:0;min-height:0}
+.al-selbox{position:absolute;top:8px;inset-inline-end:8px;width:26px;height:26px;min-width:0!important;min-height:0!important;border-radius:7px;border:2px solid #fff;background:rgba(12,13,20,.45);display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;padding:0;min-height:0}
 .al-card.sel .al-selbox{background:var(--au-brand);border-color:var(--au-brand)}
 .al-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
 .al-name{font-size:14.5px;font-weight:800;line-height:1.35;cursor:pointer;background:none;border:0;padding:0;text-align:right;color:inherit;font-family:inherit;min-height:0}
@@ -129,7 +131,14 @@ const AL_CSS = `
 .al-toast{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:2600;background:#1B1D2A;color:#F3F0E8;padding:10px 16px;border-radius:10px;font-size:13.5px;max-width:92vw;box-shadow:var(--au-shadow2)}
 @media (max-width:640px){
   .al-toast{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
-  .al-head h2{font-size:19px}.al-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.al-kpi b{font-size:17px}
+  .al-intro,.al-hide-m,.al-head .al-sp,.al-bar .al-sp{display:none}.al-only-m{display:inline}
+  .al-bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}.al-bar .al-search{grid-column:1/-1}
+  .al-chiprow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to left,#000 88%,transparent);mask-image:linear-gradient(to left,#000 88%,transparent)}.al-chiprow::-webkit-scrollbar{display:none}.al-chiprow .al-chip{flex:none}
+  .al-head{flex-wrap:nowrap;align-items:center;gap:8px}.al-head .al-pill{flex:1 1 auto;min-width:0;height:36px;padding:0 12px;overflow:hidden;text-overflow:ellipsis}
+  .al-head .al-btn{flex:none}
+  .al-kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.al-kpi{padding:8px 10px;border-radius:11px}.al-kpi b{font-size:17px}.al-kpi b[style]{font-size:13px!important;padding-top:3px!important}.al-kpi span{font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .al-panel{gap:8px;padding:10px 12px}.al-panel .t{flex:0 0 100%;font-size:13px}
+  .al-panel>.al-btn,.al-panel>a.al-btn{flex:1 1 auto;justify-content:center;padding:0 10px}
   .al-grid{grid-template-columns:minmax(0,1fr)}.al-row{grid-template-columns:28px 56px minmax(0,1fr) auto}.al-row .hide-sm{display:none}
   .al-files{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}.al-search{font-size:16px}
   .al-dh{padding:12px 14px;gap:10px}.al-dh img,.al-dh .ph{width:60px;height:46px}.al-dh .tt{font-size:15.5px}
@@ -377,15 +386,15 @@ export default function AssetLibraryTab() {
     <div className="al">
       <style>{AL_CSS}</style>
       <div className="al-head">
-        <div style={{ minWidth: 0 }}>
+        <div className="al-intro" style={{ minWidth: 0 }}>
           <h2>מדיה וגיבוי בענן</h2>
           <p>כל התמונות, הסרטונים והמסמכים של כל נכס, מכל מקום שבו נקלטו: מהאתר, מטופס הקליטה ומגלריית התמונות. כל נכס שאושר נשמר אוטומטית ב-Google Drive של אפיק הנחל בתיקייה אחת בשם הנכס, וכל נכס אפשר להוריד למחשב בלחיצה.</p>
         </div>
         <span className="al-sp"/>
-        {connected && !data.drive.error ? <span className="al-pill ok" title={data.drive.email}><BIcon name="checkCircle" size={14}/>Google Drive מחובר{data.drive.email ? ` · ${data.drive.email}` : ''}</span>
+        {connected && !data.drive.error ? <span className="al-pill ok" title={data.drive.email}><BIcon name="checkCircle" size={14}/>Google Drive מחובר{data.drive.email ? <span className="al-hide-m">{` · ${data.drive.email}`}</span> : null}</span>
           : connected ? <span className="al-pill warn" title={data.drive.email}><BIcon name="alert" size={14}/>Google Drive מחובר, אבל לא עובד</span>
           : <span className="al-pill"><BIcon name="cloud" size={14}/>Google Drive לא מחובר</span>}
-        {connected && <button className="al-btn" onClick={testDrive} disabled={testing}><BIcon name="checkCircle" size={14}/>{testing ? 'בודק…' : 'בדיקת החיבור'}</button>}
+        {connected && <button className="al-btn" onClick={testDrive} disabled={testing}><BIcon name="checkCircle" size={14}/>{testing ? 'בודק…' : <><span className="al-hide-m">בדיקת החיבור</span><span className="al-only-m">בדיקה</span></>}</button>}
         {(!connected || /פג|לחבר מחדש/.test(data.drive.error || '')) && <button className="al-btn pri" onClick={connectDrive}><BIcon name="link" size={14}/>{connected ? 'חיבור מחדש' : 'חיבור Google Drive'}</button>}
         <button className="al-btn ic" onClick={load} title="רענון" aria-label="רענון"><BIcon name="refresh" size={15}/></button>
       </div>
@@ -410,9 +419,9 @@ export default function AssetLibraryTab() {
       <div className="al-kpis">
         <div className="al-kpi"><b>{t.assets || 0}</b><span>נכסים</span></div>
         <div className="al-kpi"><b>{t.files || 0}</b><span>קבצים</span></div>
-        <div className="al-kpi"><b>{t.images || 0}</b><span>תמונות</span></div>
-        <div className="al-kpi"><b>{t.videos || 0}</b><span>סרטונים</span></div>
-        <div className="al-kpi"><b>{t.docs || 0}</b><span>מסמכים</span></div>
+        <div className="al-kpi al-hide-m"><b>{t.images || 0}</b><span>תמונות</span></div>
+        <div className="al-kpi al-hide-m"><b>{t.videos || 0}</b><span>סרטונים</span></div>
+        <div className="al-kpi al-hide-m"><b>{t.docs || 0}</b><span>מסמכים</span></div>
         <div className="al-kpi ok"><b>{t.synced || 0}</b><span>מגובים בדרייב</span></div>
         <div className={`al-kpi${t.pending ? ' warn' : ''}`}><b>{t.pending || 0}</b><span>ממתינים לגיבוי</span></div>
         <div className={`al-kpi${t.failed ? ' bad' : ''}`}><b>{t.failed || 0}</b><span>נכשלו</span></div>
@@ -428,16 +437,16 @@ export default function AssetLibraryTab() {
           {sync && <div className="al-prog" style={{ marginTop: 8 }}><i style={{ width: `${t.files ? Math.round(100 * (t.synced + sync.uploaded) / t.files) : 0}%` }}/></div>}
         </div>
         {connected && <button className="al-btn go" onClick={() => runSync()} disabled={!!sync}><BIcon name="refresh" size={14}/>{sync ? 'מגבה…' : 'גיבוי עכשיו'}</button>}
-        {connected && t.failed > 0 && <button className="al-btn" onClick={() => runSync({ retryFailed: true })} disabled={!!sync}>ניסיון חוזר לקבצים שנכשלו</button>}
+        {connected && t.failed > 0 && <button className="al-btn" onClick={() => runSync({ retryFailed: true })} disabled={!!sync}><span className="al-hide-m">ניסיון חוזר לקבצים שנכשלו</span><span className="al-only-m">ניסיון חוזר</span></button>}
         {data.drive.assetsRoot && <a className="al-btn" href={data.drive.assetsRoot} target="_blank" rel="noreferrer"><BIcon name="external" size={14}/>פתיחה בדרייב</a>}
         <button className="al-btn" onClick={() => runDownload(assets, 'all', 'zip')} disabled={!!dl || !assets.length} title="ZIP אחד עם תיקייה לכל נכס"><BIcon name="download" size={14}/>הורדת הכל</button>
       </div>
 
       <div className="al-bar">
         <input className="al-search" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="חיפוש לפי נכס, כתובת או שם קובץ…" aria-label="חיפוש"/>
-        {[['all', 'הכל', assets.length], ['site', 'באתר', assets.filter(a => a.source === 'property').length], ['intake', 'מטופס הקליטה', assets.filter(a => a.source === 'intake').length], ['pending', 'לא מגובים עדיין', assets.filter(a => !a.hold && a.status.synced < a.status.total).length], ['failed', 'עם שגיאות', assets.filter(a => a.status.failed).length]].map(([k, l, n]) => (
+        <div className="al-chiprow">{[['all', 'הכל', assets.length], ['site', 'באתר', assets.filter(a => a.source === 'property').length], ['intake', 'מטופס הקליטה', assets.filter(a => a.source === 'intake').length], ['pending', 'לא מגובים עדיין', assets.filter(a => !a.hold && a.status.synced < a.status.total).length], ['failed', 'עם שגיאות', assets.filter(a => a.status.failed).length]].map(([k, l, n]) => (
           <button key={k} className="al-chip" aria-pressed={filter === k} onClick={() => setFilter(k)}>{l} · {n}</button>
-        ))}
+        ))}</div>
         <span className="al-sp"/>
         <button className="al-btn ic" aria-pressed={view === 'grid'} onClick={() => setView('grid')} title="כרטיסים" aria-label="תצוגת כרטיסים" style={view === 'grid' ? { borderColor: 'var(--au-brand)' } : undefined}><BIcon name="grid" size={15}/></button>
         <button className="al-btn ic" aria-pressed={view === 'list'} onClick={() => setView('list')} title="רשימה" aria-label="תצוגת רשימה" style={view === 'list' ? { borderColor: 'var(--au-brand)' } : undefined}><BIcon name="list" size={15}/></button>
