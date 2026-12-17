@@ -218,7 +218,9 @@ function initials(name) {
 function fmtPhone(phone) {
   if (!phone) return ''
   const d = String(phone).replace(/\D/g, '')
-  if (d.startsWith('972') && d.length === 12) return '0' + d.slice(3, 5) + '-' + d.slice(5, 8) + '-' + d.slice(8)
+  const local = d.startsWith('972') ? '0' + d.slice(3) : d
+  if (/^0[57]\d{8}$/.test(local)) return `${local.slice(0, 3)}-${local.slice(3, 6)}-${local.slice(6)}`     // 052-801-7210
+  if (/^0[2-9]\d{7}$/.test(local)) return `${local.slice(0, 2)}-${local.slice(2, 5)}-${local.slice(5)}`     // 03-700-1234
   return phone
 }
 
@@ -838,7 +840,7 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
     try { await onOpenCard(selectedLead, crmLead); setCardBusy('') } catch { setCardBusy('err'); setTimeout(() => setCardBusy(''), 4000) }
   }
   const cardButton = onOpenCard && selectedLead && (
-    <button type="button" className="lc-btn primary" onClick={openCard} disabled={cardBusy === 'busy'} title={cardBusy === 'err' ? t.cardFail : t.openCardTip} aria-label={narrow ? t.openCard : undefined}>
+    <button type="button" className={narrow ? 'lc-btn primary' : 'lc-btn'} onClick={openCard} disabled={cardBusy === 'busy'} title={cardBusy === 'err' ? t.cardFail : t.openCardTip} aria-label={narrow ? t.openCard : undefined}>
       <Icon name="personal" size={14} sw={2}/>{!narrow && (cardBusy === 'busy' ? '…' : t.openCard)}
     </button>
   )
@@ -934,6 +936,16 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
         .lc-head-in{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:10px 16px}
         .lc-pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;border:1px solid ${BORDER};font-size:11.5px;font-weight:700;color:${MUTED};white-space:nowrap}
         .lc-kpis{display:flex;gap:6px;flex:1 1 380px;min-width:0;overflow-x:auto;scrollbar-width:none}
+        /* a phone: title + sync / Pipeline on one row, the numbers one sideways row under it (was three rows) */
+        @media (max-width:640px){
+          .lc-head-in{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 8px!important}
+          .lc-h-title{grid-column:1;grid-row:1;flex-wrap:nowrap!important;overflow:hidden}
+          .lc-h-title .lc-pill{display:none}
+          .lc-h-acts{grid-column:2;grid-row:1;flex-wrap:nowrap!important}
+          .lc-h-acts .lc-btn{min-height:34px;padding:0 10px}
+          .lc-h-acts .lc-h-lbl{display:none}
+          .lc-kpis{grid-column:1 / -1;grid-row:2;-webkit-mask-image:linear-gradient(to left,#000 90%,transparent);mask-image:linear-gradient(to left,#000 90%,transparent)}
+        }
         .lc-kpis::-webkit-scrollbar{display:none}
         .lc-kpi{display:inline-flex;align-items:baseline;gap:6px;flex:0 0 auto;padding:6px 12px;border-radius:10px;border:1px solid ${BORDER};background:var(--au-card-solid);font:inherit;color:inherit;text-align:start}
         button.lc-kpi{cursor:pointer}button.lc-kpi:hover{border-color:rgba(var(--brand-rgb),.4)}
@@ -967,7 +979,7 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
       {showHead && (
         <div ref={headRef} style={{ flexShrink: 0, overflow: 'hidden', height: !narrow && layout.head != null ? layout.head : undefined, borderBottom: `1px solid ${BORDER}` }}>
           <div className="lc-head-in" style={narrow ? { padding: '10px 12px' } : undefined}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', minWidth: 0 }}>
+            <div className="lc-h-title" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', minWidth: 0 }}>
               <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: CREAM, whiteSpace: 'nowrap' }}>{lang === 'en' ? 'Lead Center' : 'מרכז לידים'}</h2>
               <span className="lc-pill" title={!conn ? t.connChecking : connState === 'ok' ? t.connOk : !tokenOk ? t.connToken : t.connPage}><Dot s={connState}/>{t.pillMeta}</span>
               {conn && !conn.error && <span className="lc-pill" title={waOk ? t.waOk(waPhone) : t.waBad}><Dot s={waOk ? 'ok' : 'bad'}/>{t.pillWa}</span>}
@@ -983,11 +995,11 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
                 )
               })}
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <div className="lc-h-acts" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
               {syncResult && <span role="status" className={`lc-chip ${syncResult.ok ? 'ok' : 'warn'}`}>{syncResult.text}</span>}
               <button className="lc-btn" onClick={handleSync} disabled={syncing}>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ animation: syncing ? 'gm_spin .7s linear infinite' : 'none' }} aria-hidden><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-                {syncing ? t.syncing : t.sync}
+                <span className="lc-h-lbl">{syncing ? t.syncing : t.sync}</span>
               </button>
               <button className="lc-btn" onClick={handleViewToggle} style={{ position: 'relative' }}>
                 {inChat ? 'Pipeline' : (lang === 'en' ? 'Lead Center' : 'מרכז לידים')}
@@ -1322,9 +1334,10 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
                       {narrow
                         ? selectedLead.phone && <a className="lc-btn icon" href={telHref} aria-label={t.call} title={t.call}><BIcon name="phone" size={17}/></a>
                         : <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                            {cardButton}
-                            {selectedLead.phone && <a className="lc-btn" href={telHref}><IconText text={`📞 ${t.call}`} size={15}/></a>}
+                            {/* calling back is the thing to do with a new lead: the primary button, with the number on it */}
+                            {selectedLead.phone && <a className="lc-btn primary" href={telHref} title={t.call}><BIcon name="phone" size={15}/>{t.call}<bdi dir="ltr" style={{ fontWeight: 600, opacity: .85, fontFeatureSettings: '"tnum"' }}>{fmtPhone(selectedLead.phone)}</bdi></a>}
                             {selectedLead.phone && onOpenChat && <button className="lc-btn wa" onClick={() => onOpenChat(selectedLead)}><IconText text={`💬 ${t.whatsapp}`} size={15}/></button>}
+                            {cardButton}
                             {crmButton}
                           </div>}
                     </div>

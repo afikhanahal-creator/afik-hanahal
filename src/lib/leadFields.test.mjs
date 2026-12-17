@@ -106,3 +106,9 @@ test('last contact: the newest touch from the chat, calls, notes and automatic s
   const none = lastContactText(null, 'he', now, now - 4 * 864e5)
   assert.equal(none.none, true); assert.equal(none.when, 'עוד לא נוצר קשר'); assert.equal(none.how, 'הליד נכנס לפני 4 ימים'); assert.equal(none.level, 'old')
 })
+
+test("Meta's slug answers read as words; a flipped leading '?' moves to the end of the question", async () => {
+  const { metaFormAnswers } = await import('./leadFields.js')
+  const a = metaFormAnswers([{ name: '?כמה_חדרים', values: ['4_חדרים'] }, { name: 'מה_התקציב?', values: ['3-4_מיליון'] }, { name: 'שאלה', values: ['5_מיליון_וצפונה'] }])
+  assert.deepEqual(a, [{ q: 'כמה חדרים?', a: '4 חדרים' }, { q: 'מה התקציב?', a: '3-4 מיליון' }, { q: 'שאלה', a: '5 מיליון וצפונה' }])
+})

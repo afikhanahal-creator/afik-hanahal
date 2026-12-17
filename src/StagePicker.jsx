@@ -79,6 +79,9 @@ export const STAGE_CSS = `
 .stl-o .stp-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--sc);margin-inline:6px}
 .stl-o[aria-selected=true]{background:color-mix(in srgb,var(--sc) 13%,transparent);font-weight:700}
 .stl-o .stl-ck{margin-inline-start:auto;color:var(--sc);font-weight:800}
+
+/* the stage chip in a chat row: 22 px to the eye, 28 px for a finger */
+@media (pointer:coarse){.stg-chipbtn{height:28px!important;min-height:28px!important;padding:0 10px!important}}
 `
 let cssIn = false
 export function useStageCss() {
