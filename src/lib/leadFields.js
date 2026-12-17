@@ -47,7 +47,8 @@ export function prettyAnswerValue(v, lang = 'he') {
   if ((m = s.match(/^b(\d+)$/i))) return en ? `₪${m[1]}M+` : `${m[1]} מיליון ומעלה`
   if (/^(ph|penthouse)$/i.test(s)) return en ? 'Penthouse' : 'פנטהאוז'
   if (/^garden$/i.test(s)) return en ? 'Garden apartment' : 'דירת גן'
-  return s
+  // Meta writes a multiple-choice answer as a slug ("4_חדרים", "3-4_מיליון", "5_מיליון_וצפונה") — words again
+  return s.replace(/_+/g, ' ').replace(/\s+/g, ' ').trim()
 }
 // A stored one-line answers text ("rooms: 3r · budget: b34") → "חדרים: 3 חדרים · תקציב: 3–4 מיליון"
 export function prettyLeadText(text, lang = 'he') {
@@ -75,7 +76,9 @@ export function metaFormAnswers(rawFields, lang = 'he') {
     const a = vals.map(v => prettyAnswerValue(v, lang)).filter(Boolean).join(', ')
     if (!a) continue
     const pretty = PRETTY[key.toLowerCase()]
-    const q = pretty ? (lang === 'en' ? pretty.en : pretty.he) : key.replace(/_/g, ' ')
+    // Meta's slug of the question; a "?" at the start is the end of a Hebrew question flipped by the slug ("?כמה_חדרים")
+    const slug = key.replace(/_+/g, ' ').replace(/\s+/g, ' ').trim()
+    const q = pretty ? (lang === 'en' ? pretty.en : pretty.he) : /^[?¿؟]/.test(slug) ? slug.replace(/^[?¿؟\s]+/, '').replace(/([^?])$/, '$1?') : slug
     out.push({ q, a })
   }
   return out

@@ -407,7 +407,13 @@ arriving is visible. `.github/workflows/lead-tick.yml` calls `auto-tick` every 1
 list; the webhook and the site's form welcome a lead at once, the tick is the safety net and the no-reply clock; the repo is
 public: the log prints counts only), so a lead is welcomed even with the panel closed and the webhook down. The open panel's own
 `auto-run` refreshes the approval queue every 15 minutes (was 5).
-**Lead Center** (`src/MetaLeadsTab.jsx`, admin "מרכז לידים"): connection dots (Meta / WhatsApp / welcome rule), KPIs, a list
+**Lead Center** (`src/MetaLeadsTab.jsx`, admin "מרכז לידים"): **Polish (2026-12-17 — the office: "keep improving the Lead Center"):** Meta's slug answers read as words everywhere
+(`prettyAnswerValue()` turns "4_חדרים" / "3-4_מיליון" into "4 חדרים" / "3-4 מיליון", and `metaFormAnswers()` moves a flipped leading "?" to
+the end of the question — tested), so the form card, the details, the history and the emails no longer show underscores; `fmtPhone()` formats
+a local number too (it formatted only 972…: "0528017210" → 052-801-7210, landlines 03-700-1234); the lead header's primary action is
+**"התקשר 052-801-7210"** (`tel:`), WhatsApp next to it, "כרטיס ליד" a secondary button; on a phone the header is two rows (title + sync / Pipeline
+as icons, the numbers one sideways row — the connection pills move to the list). The chats list's stage chip is 28 px on a touch screen
+(`.stg-chipbtn`, `STAGE_CSS`). QA: the scratchpad's `lc2/shot.cjs` (`W`, `SEL=1`, `DARK=1`: Meta-lead fixture). connection dots (Meta / WhatsApp / welcome rule), KPIs, a list
 grouped by day (campaigns by their short name, a "קיבלו הודעה / טרם נשלחה הודעה" chip; Meta's testing-tool leads hidden by default;
 search matches a phone typed any way), an overview (needs attention, leads by campaign, connection health) and a lead page: a bar
 (call / chats tab / CRM, status) over **the WhatsApp conversation** (`src/LeadConversation.jsx`, the chats tab's look from
