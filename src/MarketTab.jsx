@@ -13,6 +13,9 @@ import FilterBar, { useStoredFilter } from './MarketFilters.jsx'
 import { filterItems } from '../lib/market-filter.js'
 import { PIPELINE } from './lib/pipelineStages.js'
 import { ACCOUNT_STATUS, CHECKS, LISTING_STATUS, HOW, isOpen } from '../lib/market-sync.js'
+import { adUrl } from '../lib/market-now.js'
+import { adRef } from '../lib/market-leads.js'
+import { adminUser } from './adminAuth.js'
 
 async function api(path, body) {
   const headers = { Authorization: `Bearer ${adminToken()}`, 'Content-Type': 'application/json' }
@@ -83,6 +86,14 @@ export default function MarketTab() {
   useEffect(() => { load() }, [load])
   const run = async (key, fn) => { setBusy(key); setErr(''); try { await fn(); await load() } catch (e) { setErr(e.message) } finally { setBusy('') } }
   const action = (key, body) => run(key, () => api('market-action', body))
+  // a personal ad: "הקפצה" = Facebook's own Renew, asked through the queue (the office's computer does it, under the day's limit)
+  const role = adminUser()?.role, canBump = !role || role === 'admin' || role === 'manager'
+  const [bumped, setBumped] = useState({}), [note, setNote] = useState('')
+  const bump = l => run(`bump:${adRef(l)}`, async () => {
+    const r = await api('market-refresh-now', { kind: 'renew', items: [{ pid: '', ref: adRef(l) }] })
+    if (r?.error) throw new Error(r.error)
+    setBumped(b => ({ ...b, [adRef(l)]: true })); setNote(`"${String(l.title).slice(0, 60)}" נכנסה לתור. המחשב במשרד יקפיץ אותה בביקור הבא, בתוך המגבלה היומית`)
+  })
   const prop = useMemo(() => Object.fromEntries((d?.properties || []).map(p => [p.id, p])), [d])
   const name = p => (p ? [p.street, p.city].filter(Boolean).join(', ') || p.title : '')
   const tFields = useMemo(() => tableFields(prop), [prop]), lFields = useMemo(() => leadFields(prop), [prop])
@@ -104,6 +115,7 @@ export default function MarketTab() {
       </div>
       <div className="mk-tabs" role="tablist">{TABS.map(([k, he]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{he}</button>)}</div>
       {err && <div className="mk-note red" role="alert">{err}</div>}
+      {note && !err && <div className="mk-note" role="status">{note} <button className="mk-btn sm" onClick={() => setNote('')}>סגירה</button></div>}
       {last && !last.ok && <div className="mk-note red" role="alert"><b>הסנכרון האחרון נכשל</b> ({at(last.at)}): {last.note}</div>}
       {last?.ok && last.partial && <div className="mk-note" role="alert"><b>הסנכרון האחרון היה חלקי</b> ({at(last.at)}): {last.note || 'הרשימה לא נקראה עד הסוף'}. מודעות שלא נקראו לא סומנו כחסרות.</div>}
 
@@ -168,7 +180,11 @@ export default function MarketTab() {
             <td>{l.pid ? <>{name(prop[l.pid])}<div className="mk-mute">{HOW[l.how]}</div></> : <span className="mk-mute">{l.kind === 'personal' ? 'לא של העסק' : 'לא משויכת'}</span>}{l.how === 'person' ? <button className="mk-btn" style={{ minHeight: 30, padding: '0 9px', fontSize: 12.5 }} disabled={!!busy} onClick={() => action('assign', { op: 'assign', account: l.account, key: l.key })}>ביטול השיוך</button> : l.kind === 'personal' && <button className="mk-btn" style={{ minHeight: 30, padding: '0 9px', fontSize: 12.5 }} disabled={!!busy} onClick={() => action('assign', { op: 'assign', account: l.account, key: l.key, kind: 'unassigned' })}>זה של העסק</button>}</td>
             <td className="mk-num">{money(l.price)}</td><td><span className={`mk-tag ${l.status === 'active' ? 'green' : l.status === 'pending' ? 'amber' : ''}`}>{LISTING_STATUS[l.status]}</span></td><td className="mk-num">{day(l.listedAt) || 'לא זמין'}</td>
             <td className="mk-num">{l.clicks ?? 'לא זמין'}<div className="mk-mute">{at(l.seenAt)}</div></td>
-            <td>{!l.link ? <span className="mk-mute">{l.kind === 'personal' ? '' : 'אחרי שיוך לנכס'}</span> : <><div className="mk-row" style={{ flexWrap: 'nowrap' }}>{isOpen(l) && prop[l.pid]?.onMarket && <button className="mk-btn sm pri" onClick={() => setReplies(l)} aria-label={`תבניות תשובה לצ'אט, ${l.title}`}>תבניות תשובה</button>}<button className="mk-btn sm" onClick={() => copy(l.key, l.link)} aria-label={`העתקת קישור המעקב של ${l.title}`}>{copied === l.key ? 'הועתק' : 'קישור'}</button></div>{r.priceGaps.includes(l.key) && <div className="mk-tag amber" style={{ marginTop: 5 }}>המחיר באתר שונה</div>}<label className="mk-mute mk-chk"><input type="checkbox" checked={l.linkIn} disabled={!!busy || (l.linkIn && !l.linkedAt)} onChange={e => action('linked', { op: 'linked', account: l.account, key: l.key, on: e.target.checked })}/> נמצא במודעה</label>{l.linkIn && <div className="mk-mute">{l.linkClicks == null ? 'קליקים: לא זמין' : `${l.linkClicks} קליקים בקישור`}</div>}</>}</td>
+            <td>{l.kind === 'personal' ? <div className="mk-row" style={{ flexWrap: 'nowrap' }}>
+              <a className="mk-btn sm" href={adUrl(l)} target="_blank" rel="noopener noreferrer" aria-label={`פתיחה בפייסבוק: ${l.title}`}>פתיחה</a>
+              {l.status === 'active' && <button className="mk-btn sm pri" disabled={!canBump || busy === `bump:${adRef(l)}` || bumped[adRef(l)]} title={canBump ? 'החידוש של פייסבוק: המודעה חוזרת לראש הרשימה. נכנס לתור של המחשב במשרד' : 'פתוח למנהלים בלבד'}
+                onClick={() => bump(l)}>{bumped[adRef(l)] ? 'בתור' : busy === `bump:${adRef(l)}` ? 'שולח…' : 'הקפצה'}</button>}
+            </div> : !l.link ? <span className="mk-mute">אחרי שיוך לנכס</span> : <><div className="mk-row" style={{ flexWrap: 'nowrap' }}>{isOpen(l) && prop[l.pid]?.onMarket && <button className="mk-btn sm pri" onClick={() => setReplies(l)} aria-label={`תבניות תשובה לצ'אט, ${l.title}`}>תבניות תשובה</button>}<button className="mk-btn sm" onClick={() => copy(l.key, l.link)} aria-label={`העתקת קישור המעקב של ${l.title}`}>{copied === l.key ? 'הועתק' : 'קישור'}</button></div>{r.priceGaps.includes(l.key) && <div className="mk-tag amber" style={{ marginTop: 5 }}>המחיר באתר שונה</div>}<label className="mk-mute mk-chk"><input type="checkbox" checked={l.linkIn} disabled={!!busy || (l.linkIn && !l.linkedAt)} onChange={e => action('linked', { op: 'linked', account: l.account, key: l.key, on: e.target.checked })}/> נמצא במודעה</label>{l.linkIn && <div className="mk-mute">{l.linkClicks == null ? 'קליקים: לא זמין' : `${l.linkClicks} קליקים בקישור`}</div>}</>}</td>
             <td className="mk-num">{l.kind === 'personal' ? '' : !l.leads ? 'לא זמין' : l.leads.total ? <><b>{l.leads.total}</b><div className="mk-mute">{l.leads.qualified} איכותיים</div><div className="mk-mute">{[l.leads.link && `${l.leads.link} מהקישור`, l.leads.person && `${l.leads.person} ידנית`].filter(Boolean).join(', ')}</div></> : l.linkIn ? 0 : <span className="mk-mute">לא נמדד</span>}</td></tr>)}</tbody></table></div>
         {!rows.length && <p className="mk-mute">אין מודעות בסינון הזה.</p>}
         <p className="mk-mute">"לא נמדד": עוד לא נכנסו דרך קישור המעקב של המודעה, ולא סומן שהוא נמצא בה, אז אי אפשר לדעת אם הגיעו ממנה לידים. קישור בתוך טקסט של מודעה לא לחיץ בפייסבוק במחשב, ולכן שולחים אותו בצ'אט. קליק בקישור הוא כניסה לדף הנכס באתר, ולא אותו דבר כמו קליק בפייסבוק.</p>
