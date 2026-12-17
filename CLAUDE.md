@@ -2777,6 +2777,9 @@ approved, published, a draft).
 and "פירוט" (`LivePanel` in `GA4Tab.jsx`, `.an-live-tog`; a computer opens it as before) — so the period's numbers are on the first
 screen (the panel's empty states used to fill it). QA: the scratchpad's `ga/gen.mjs` (a GA-shaped sample answer built from the real
 `dashSpecs`) + `ga/shot.cjs` (`W`, `DARK=1`).
+**Settings (2026-12-17 — "Settings next"):** every range slider in the admin has a visible track and a brand thumb in both themes
+(`ADMIN_THEME_CSS` — the logo-size slider showed only a floating dot); on a phone the section index is one sideways row of chips and the
+auto-save bar one slim row (`.crm-save-bar`), so the first setting is on the first screen; the save bar's dot lost its glow.
 `src/CommandPalette.jsx` — Ctrl/⌘ + K (or the top-bar search) jumps to any screen, lead (opens the chat) or property, and runs actions.
 
 ### Lead card & smart lead analysis
