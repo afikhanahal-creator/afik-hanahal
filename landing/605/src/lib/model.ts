@@ -48,7 +48,17 @@ const C = {
   bike: "#4f86bd", line: "#f4f5f7",
 };
 
-export function createSite(opts: { detail?: "high" | "low"; solo?: boolean } = {}) {
+/** The sky the windows reflect, written straight into the shader. A reflection texture (PMREM) costs up to several seconds of set-up on a slow graphics card. */
+const GLSL_SKY = `uniform float uNight;
+vec3 skyAt(float y){ vec3 a=mix(vec3(.1144,.3095,.6308),vec3(.0116,.0242,.1119),uNight), b=mix(vec3(.8880,.9216,.9560),vec3(.0612,.1003,.2747),uNight); return mix(b,a,sqrt(max(y,0.))); }
+vec3 groundAt(){ return mix(vec3(.3231,.3515,.2747),vec3(.0070,.0103,.0331),uNight); }
+void main() {`;
+const GLSL_LIGHT = `{ vec3 rw=inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix), nw=inverseTransformDirection(normal,viewMatrix);
+vec3 soft=mix(groundAt(),skyAt(.45),.5+.5*rw.y), clear=mix(groundAt(),skyAt(rw.y),smoothstep(-.06,.06,rw.y));
+radiance+=mix(clear,soft,smoothstep(.1,.7,material.roughness))*.3; iblIrradiance+=mix(groundAt(),skyAt(.45),.5+.5*nw.y)*.3*PI; }
+#include <lights_fragment_end>`;
+
+export function createSite(opts: { detail?: "high" | "low"; solo?: boolean; sky?: boolean } = {}) {
   const high = opts.detail !== "low";
   const rand = rng(605);
   const group = new THREE.Group();
@@ -62,8 +72,14 @@ export function createSite(opts: { detail?: "high" | "low"; solo?: boolean } = {
     lamp: new THREE.MeshStandardMaterial({ color: "#ffffff", emissive: "#ffdca0", emissiveIntensity: 0 }),
     leaf: new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }),
   };
+  const uNight = { value: 0 };
+  const skied = (m: THREE.MeshStandardMaterial) => {
+    if (opts.sky) { m.onBeforeCompile = (s) => { s.uniforms.uNight = uNight; s.fragmentShader = s.fragmentShader.replace("void main() {", GLSL_SKY).replace("#include <lights_fragment_end>", GLSL_LIGHT); }; m.customProgramCacheKey = () => "sky"; }
+    return m;
+  };
+  Object.values(mats).forEach(skied);
   const box = new THREE.BoxGeometry(1, 1, 1);
-  const railGeo = railPanel();
+  const railGeo = railPanel(high ? 7 : 5);
   const leafGeo = new THREE.IcosahedronGeometry(1, high ? 1 : 0);
   const geos = { box, rail: railGeo, leaf: leafGeo };
   const batches = new Map<string, { g: keyof typeof geos; m: keyof typeof mats; mx: THREE.Matrix4[]; c: THREE.Color[] }>();
@@ -228,7 +244,7 @@ export function createSite(opts: { detail?: "high" | "low"; solo?: boolean } = {
     s.lineTo(-a, -b + r); s.absarc(-a + r, -b + r, r, Math.PI, Math.PI * 1.5, false);
     const g = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 20 });
     g.rotateX(-Math.PI / 2);
-    const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, roughness: 0.95 }));
+    const mesh = new THREE.Mesh(g, skied(new THREE.MeshStandardMaterial({ color, roughness: 0.95 })));
     mesh.position.set(x, y - h, z);
     mesh.receiveShadow = true; mesh.castShadow = !opts.solo; // the base would only shade its own rim
     group.add(mesh);
@@ -301,6 +317,7 @@ export function createSite(opts: { detail?: "high" | "low"; solo?: boolean } = {
   return {
     group,
     setNight(t: number) {
+      uNight.value = t;
       mats.lit.emissiveIntensity = t * 1.1;
       mats.lamp.emissiveIntensity = t * 4;
     },
@@ -310,9 +327,9 @@ export function createSite(opts: { detail?: "high" | "low"; solo?: boolean } = {
   };
 }
 
-function railPanel() {
+function railPanel(posts: number) {
   const parts: [number, number, number, number, number, number][] = [[0, 1.05, 0, 1, 0.05, 0.06], [0, 0.1, 0, 1, 0.04, 0.04]];
-  for (let i = 0; i < 7; i++) parts.push([-0.43 + i * 0.143, 0.56, 0, 0.028, 0.95, 0.028]);
+  for (let i = 0; i < posts; i++) parts.push([-0.43 + (i * 0.858) / (posts - 1), 0.56, 0, 0.028, 0.95, 0.028]);
   const pos: number[] = [], nor: number[] = [];
   for (const [x, y, z, w, h, d] of parts) {
     const g = new THREE.BoxGeometry(w, h, d).toNonIndexed().translate(x, y, z);
@@ -324,7 +341,7 @@ function railPanel() {
   return g;
 }
 
-/** Small gradient sky used for reflections. */
+/** Small gradient sky used for reflections by the offline renders (scripts/stage.ts). */
 export function skyEnv(renderer: THREE.WebGLRenderer, night = false) {
   const s = new THREE.Scene();
   s.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.ShaderMaterial({

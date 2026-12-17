@@ -1,0 +1,27 @@
+name: Plot 605 in every browser
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["public/605-Havatzelet-HaSharon-Netanya/**", "landing/605/scripts/browsers.mjs", ".github/workflows/605-browsers.yml"]
+permissions: { contents: read }
+concurrency: { group: 605-browsers, cancel-in-progress: true }
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, engines: "chromium firefox webkit", list: "chrome,chrome-android,firefox,firefox-private,firefox-no-webgl,safari" }
+          - { os: macos-latest, engines: "firefox webkit", list: "safari,iphone,ipad,firefox" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "public/605-Havatzelet-HaSharon-Netanya\nlanding/605/scripts" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: mkdir /tmp/t && cp landing/605/scripts/browsers.mjs /tmp/t && cd /tmp/t && npm init -y && npm i playwright && npx playwright install --with-deps ${{ matrix.engines }}
+      - run: |
+          (cd public && python3 -m http.server 8000 >/dev/null 2>&1 &)
+          sleep 2 && cd /tmp/t && node browsers.mjs ${{ matrix.list }}

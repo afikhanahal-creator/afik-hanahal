@@ -2,14 +2,24 @@
 import Image from "next/image";
 import Pic from "./Pic";
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { DIR_NAME, UNITS, nis, unitInfo } from "@/lib/data";
 import { useLang, useT } from "@/lib/i18n";
-import { capable } from "@/lib/capable";
+import { capable, saveData } from "@/lib/gl";
+import { asset } from "@/lib/asset";
+import { V } from "@/lib/image-loader";
 import { Label } from "./ui";
 
 const load = () => import("./UnitScene");
 const Scene = dynamic(load, { ssr: false });
+
+/** If the 3D cannot start, only the 3D goes: the page and the list stay. */
+class Guard extends Component<{ fail: () => void; children: ReactNode }> {
+  state = { bad: false };
+  static getDerivedStateFromError() { return { bad: true }; }
+  componentDidCatch() { this.props.fail(); }
+  render() { return this.state.bad ? null : this.props.children; }
+}
 
 export default function Units() {
   const t = useT(), lang = useLang();
@@ -21,25 +31,33 @@ export default function Units() {
   const [live, setLive] = useState<"wait" | "ask" | "on" | "off">("wait");
   const [ready, setReady] = useState(false);
   const [inView, setInView] = useState(false);
+  const [run, setRun] = useState(0); // the model is built again when the browser takes its memory back, three times at most
 
   useEffect(() => {
     const near = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       near.disconnect();
-      if (capable()) load();
-      // phones start from the still image and load the 3D only on request
-      setLive(!capable() ? "off" : innerWidth < 768 ? "ask" : "on");
+      // phones start from the still image and load the 3D only on request; without WebGL the apartments are shown in pictures
+      const ok = capable(), ask = innerWidth < 768 || saveData();
+      if (ok && !saveData()) load().catch(() => {});
+      setLive(!ok ? "off" : ask ? "ask" : "on");
     }, { rootMargin: "1600px" });
     const view = new IntersectionObserver(([e]) => setInView(e.isIntersecting));
     // fetch the 3D code while the visitor is still on the first screens, so it opens at once
-    const idle = setTimeout(() => { if (innerWidth >= 768 && capable()) load(); }, 3500);
+    const idle = setTimeout(() => { if (innerWidth >= 768 && !saveData() && capable()) load().catch(() => {}); }, 3500);
     near.observe(box.current!); view.observe(box.current!);
     return () => { clearTimeout(idle); near.disconnect(); view.disconnect(); };
   }, []);
 
+  const lost = () => {
+    setReady(false); setExplore(false);
+    const again = () => { if (document.hidden) return; document.removeEventListener("visibilitychange", again); if (run >= 3) setLive("off"); else setRun(run + 1); };
+    document.addEventListener("visibilitychange", again); setTimeout(again, 300);
+  };
   const unit = UNITS.find((u) => u.id === sel), info = unit && unitInfo(unit);
   const pick = (id: string | null) => { setSel(id); setExplore(false); if (id && live === "ask") setLive("on"); };
   const place = (u: (typeof UNITS)[number]) => t(`בניין ${u.building}, קומה ${u.floor}`, `Building ${u.building}, floor ${u.floor}`);
+  const still = (x: string) => `${asset(`/media/unit-${sel}.${x}`)}?v=${V}`;
   const ask = () => window.dispatchEvent(new CustomEvent("pick-unit", { detail: `${place(unit!)}, ${t(DIR_NAME[unit!.dir])}` }));
 
   return (
@@ -51,8 +69,9 @@ export default function Units() {
       <div className="mt-5 grid gap-6 md:mt-12 md:gap-8 lg:grid-cols-[1fr_22rem] lg:gap-12">
         <div>
         <div ref={box} data-live={live === "on"} className="relative max-md:-mx-6 max-md:aspect-[11/6] max-md:overflow-hidden max-md:data-[live=true]:aspect-[6/5] md:aspect-[7/5] lg:aspect-auto lg:h-[40rem]">
-          {!ready && <Pic src="/media/picker-poster.webp" alt={t("הדמיית המתחם ממזרח", "Rendering of the complex from the east")} fill sizes="(min-width:1024px) 70vw, 100vw" className="unit-still object-cover md:object-contain" />}
-          {live === "on" && <Scene sel={sel} hover={hover} night={night} explore={explore} active={inView || !ready} onPick={pick} onHover={setHover} onReady={() => setReady(true)} />}
+          {!(ready && live === "on") && <Pic src="/media/picker-poster.webp" alt={t("הדמיית המתחם ממזרח", "Rendering of the complex from the east")} fill sizes="(min-width:1024px) 70vw, 100vw" data-hide={live === "off" && !!sel} className="unit-still object-cover data-[hide=true]:opacity-0 md:object-contain" />}
+          {live === "off" && sel && <picture key={sel}><source type="image/avif" srcSet={still("avif")} /><img src={still("webp")} alt={t(`הדמיית הדירה: ${place(unit!)}`, `Rendering of the apartment: ${place(unit!)}`)} className="unit-view absolute inset-0 size-full object-contain" /></picture>}
+          {live === "on" && <Guard key={run} fail={() => setLive("off")}><Scene sel={sel} hover={hover} night={night} explore={explore} active={inView || !ready} onPick={pick} onHover={setHover} onReady={() => setReady(true)} onLost={lost} /></Guard>}
           {live === "on" && (
             <div className="absolute inset-x-0 bottom-0 z-10 flex flex-wrap justify-center gap-2">
               <button type="button" className="chip bg-bg" onClick={() => setNight(!night)}>{night ? t("מעבר ליום", "Switch to day") : t("מעבר ללילה", "Switch to night")}</button>
