@@ -2762,6 +2762,10 @@ to the end and shows only what needs attention (red / amber tiles) — the syste
 אוטומציות · האתר", "כל המערכות פועלות כרגיל" when nothing is wrong), and "הצגת הכל" opens every tile (`stAll` in `AdminHome.jsx`). A website
 lead's source reads "טופס באתר" (it showed the raw word "website"); the section links ("לכל הלידים", "לניהול נכסים") are 32 px targets.
 QA: the scratchpad's `props/shot.cjs overview` (`W`, `DARK=1`, `BOTTOM=1` = the end of the page).
+**The intake screen on a phone (2026-12-17 — "Intake screen next"):** a phone opens on the list, with "לבדיקה" chosen when something
+waits — the newest submission opens by itself only on a computer, where the list stays beside it (on a phone it hid the list behind the
+property card). "הזמנת לקוח" stays on one line. QA: the scratchpad's `intake3/shot.cjs` (`W`, `DARK=1`: five submissions — new, review,
+approved, published, a draft).
 `src/CommandPalette.jsx` — Ctrl/⌘ + K (or the top-bar search) jumps to any screen, lead (opens the chat) or property, and runs actions.
 
 ### Lead card & smart lead analysis
