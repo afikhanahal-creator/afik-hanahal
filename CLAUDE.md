@@ -2694,6 +2694,14 @@ KPIs. **Hover that moves something** (a card lifting, a photo zooming, an emoji 
 (pointer:fine)` — a tap left it stuck on a phone; colour-only hovers stay. Don't animate what is used tens of times a day (tab switches,
 the command palette, list navigation). QA: the scratchpad's `mob2/feel.cjs` (1440 + iPhone: tokens, press scale and return, no
 selection, explicit transitions, the sheet's curve) and `mob2/audit.cjs all 390,1440`.
+**The first screen on a phone is content, not chrome (2026-12-17, the same request, an Impeccable polish pass):** the home's six
+metrics are three small tiles a row on a phone (`.ah-k`: no icon tile, the number 22 px, the subline hidden under 380 px; the intro line
+`.ah-sub` hidden) and the status tiles are slimmer (`.ah-st`) — the metrics used to fill the whole first screen. The leads board's phone
+card has no boxed actions: call · WhatsApp · summary · details are one quiet footer row under a hairline (`.mlc-acts`, 40 px, icon + label
+side by side) and a flat avatar. The properties header on a phone is two rows: title + counts, then "נכס חדש" first in one sideways row of
+actions; the search is full width and the filters (live / hidden, category, status, sort) one sideways row with a soft edge
+(`.pg-filters` — `display: contents` on a desktop, so the desktop toolbar is unchanged). The drag drop of a pipeline card lands with
+`--ease-out` (it had a bounce). QA: the scratchpad's `mob2/shots.cjs` (`W=390`) and `mob2/audit.cjs all 390,1440`.
 `src/CommandPalette.jsx` — Ctrl/⌘ + K (or the top-bar search) jumps to any screen, lead (opens the chat) or property, and runs actions.
 
 ### Lead card & smart lead analysis

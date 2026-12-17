@@ -60,7 +60,13 @@ const CSS = `
   .ah-home button{min-height:0}
   @media (max-width:1280px){.ah-kpi{grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media (max-width:1000px){.ah-2{grid-template-columns:1fr}.ah-status{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media (max-width:640px){.ah-kpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ah-status{grid-template-columns:1fr}}
+  @media (max-width:640px){.ah-kpi{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ah-status{grid-template-columns:1fr}
+    .ah-home{gap:12px!important}.ah-sub{display:none}
+    .ah-k{padding:12px 12px 11px!important;gap:6px!important;border-radius:14px!important;box-shadow:none!important}
+    .ah-k-ic{display:none}.ah-k-v{font-size:22px!important}.ah-k-l{font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ah-k-s{font-size:11px!important}}
+  @media (max-width:380px){.ah-k-s{display:none}}
+  @media (max-width:640px){.ah-status{gap:6px}.ah-st{padding:9px 12px!important;gap:10px!important}.ah-st-ic{transform:scale(.84);margin:-3px}}
 `
 const leadTs = l => l.ts || Date.parse(l.created_at || l.createdAt || '') || 0
 function ago(ts, t) {
@@ -98,12 +104,12 @@ function LinkBtn({ children, onClick, Arrow }) {
 
 function Kpi({ icon: Ic, color, label, value, sub, onClick }) {
   return (
-    <button type="button" onClick={onClick} className="ah-card" style={{ textAlign: 'start', fontFamily: 'inherit', cursor: onClick ? 'pointer' : 'default', background: T.cardGrad, boxShadow: T.cardShadow, border: `1px solid ${T.s1Line}`, borderRadius: 16, padding: '16px 16px 14px', display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0, color: T.text }}>
-      <BrandTile name={Ic} size={38} tone={color}/>
-      <span style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-.02em', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{value}</span>
+    <button type="button" onClick={onClick} className="ah-card ah-k" style={{ textAlign: 'start', fontFamily: 'inherit', cursor: onClick ? 'pointer' : 'default', background: T.cardGrad, boxShadow: T.cardShadow, border: `1px solid ${T.s1Line}`, borderRadius: 16, padding: '16px 16px 14px', display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0, color: T.text }}>
+      <span className="ah-k-ic"><BrandTile name={Ic} size={38} tone={color}/></span>
+      <span className="ah-k-v" style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-.02em', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{value}</span>
       <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: T.text2 }}>{label}</span>
-        <span style={{ fontSize: 11.5, color: T.text3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</span>
+        <span className="ah-k-l" style={{ fontSize: 13, fontWeight: 700, color: T.text2 }}>{label}</span>
+        <span className="ah-k-s" style={{ fontSize: 11.5, color: T.text3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</span>
       </span>
     </button>
   )
@@ -112,8 +118,8 @@ function Kpi({ icon: Ic, color, label, value, sub, onClick }) {
 function StatusTile({ icon: Ic, label, state, detail, onClick }) {
   const tone = state === 'ok' ? '#2F8A5F' : state === 'warn' ? '#C08A2E' : state === 'bad' ? '#B4453F' : T.grey
   return (
-    <button type="button" onClick={onClick} className="ah-card" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 14, background: 'rgba(var(--ov),.025)', border: `1px solid ${T.s1Line}`, cursor: onClick ? 'pointer' : 'default', fontFamily: 'inherit', textAlign: 'start', color: T.text, minWidth: 0 }}>
-      <BrandTile name={Ic} size={36} tone="var(--au-text2)"/>
+    <button type="button" onClick={onClick} className="ah-card ah-st" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 14, background: 'rgba(var(--ov),.025)', border: `1px solid ${T.s1Line}`, cursor: onClick ? 'pointer' : 'default', fontFamily: 'inherit', textAlign: 'start', color: T.text, minWidth: 0 }}>
+      <span className="ah-st-ic" style={{ display: 'flex' }}><BrandTile name={Ic} size={36} tone="var(--au-text2)"/></span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'block', fontSize: 13, fontWeight: 700 }}>{label}</span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: T.text3, marginTop: 2 }}>
@@ -220,7 +226,7 @@ export default function AdminHome({ properties = [], leads = [], setTab, autoCfg
         <div style={{ flex: '1 1 260px', minWidth: 0 }}>
           <div style={{ fontSize: 12.5, color: T.text3, fontWeight: 600 }}>{dateStr}</div>
           <h1 style={{ margin: '4px 0 0', fontSize: 24, fontWeight: 800, letterSpacing: '-.015em', color: T.text }}>{greet}</h1>
-          <div style={{ fontSize: 13, color: T.text2, marginTop: 4 }}>{t.sub}</div>
+          <div className="ah-sub" style={{ fontSize: 13, color: T.text2, marginTop: 4 }}>{t.sub}</div>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button type="button" onClick={() => window.open('/', '_blank')} style={{ height: 36, padding: '0 14px', borderRadius: 10, border: '1px solid rgba(var(--ink),.16)', background: 'transparent', color: T.text2, fontFamily: 'inherit', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 7 }}><BIcon name="globe" size={15}/>{t.viewSite}</button>

@@ -531,10 +531,9 @@ function MobileLeadCard({ lead, lang, T, onUpdate, onDelete, onOpenDetail, onSta
         <WaFace phone={lead.phone} lead={lead} name={lead.name} size={40} lang={lang}>
         <div style={{
           width: 40, height: 40, borderRadius: '50%',
-          background: `linear-gradient(135deg, ${avatarColor(lead.name)}, ${avatarColor(lead.name)}AA)`,
+          background: avatarColor(lead.name),
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 17, fontWeight: 800, color: '#fff', flexShrink: 0,
-          boxShadow: `0 2px 8px ${avatarColor(lead.name)}44`,
+          fontSize: 16, fontWeight: 700, color: '#fff', flexShrink: 0,
         }}>
           {(lead.name || '?')[0].toUpperCase()}
         </div>
@@ -606,9 +605,9 @@ function MobileLeadCard({ lead, lang, T, onUpdate, onDelete, onOpenDetail, onSta
           openNote && { key: 'note', onClick: () => openNote(lead), icon: <Pencil size={16}/>, label: lang === 'en' ? 'Note' : 'סיכום', color: '#7A5FAE' },
           { key: 'open', onClick: () => onOpenDetail(lead), icon: <ExternalLink size={16}/>, label: lang === 'en' ? 'Details' : 'פרטים', color: T.textSub },
         ].filter(Boolean)
-        const st = { minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, padding: '6px 0', minHeight: 46, background: T.bg, border: `1px solid ${T.borderLight}`, borderRadius: 10, fontSize: 11.5, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', textDecoration: 'none', color: T.text }
+        const st = { minWidth: 0, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '0 4px', minHeight: 40, background: 'transparent', border: 'none', borderRadius: 10, fontSize: 12.5, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', textDecoration: 'none', color: T.text }
         return (
-          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${acts.length}, minmax(0, 1fr))`, gap: 6, marginTop: 10 }}>
+          <div className="mlc-acts" style={{ display: 'grid', gridTemplateColumns: `repeat(${acts.length}, minmax(0, 1fr))`, gap: 2, marginTop: 10, paddingTop: 4, borderTop: `1px solid ${T.borderLight}` }}>
             {acts.map(a => a.href
               ? <a key={a.key} href={a.href} onClick={e => e.stopPropagation()} style={st}><span style={{ color: a.color, display: 'flex' }}>{a.icon}</span>{a.label}</a>
               : <button key={a.key} type="button" onClick={e => { e.stopPropagation(); a.onClick() }} style={st}><span style={{ color: a.color, display: 'flex' }}>{a.icon}</span>{a.label}</button>)}
@@ -1772,7 +1771,7 @@ function KanbanBoard({ leads, T, isDark, lang, updateLead, updateLeadStatus, onA
         ))}
       </div>
 
-      <DragOverlay dropAnimation={{ duration: 200, easing: 'cubic-bezier(.18,.67,.6,1.22)' }}>
+      <DragOverlay dropAnimation={{ duration: 220, easing: 'cubic-bezier(.23,1,.32,1)' }}>
         {activeLead && (
           <div style={{ width: 272, opacity: 0.95, transform: 'rotate(2deg)', filter: 'drop-shadow(0 12px 32px rgba(0,0,0,.45))' }}>
             <KanbanCard
