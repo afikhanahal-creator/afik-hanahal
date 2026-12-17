@@ -294,7 +294,7 @@ function KanbanColumn({ stage, leads, stages, onCardClick, onCardDelete, onCardM
 
         {leads.length === 0 && (
           isDraggingCard ? (
-            <div style={{ margin: '8px 4px', padding: '20px 8px', borderRadius: 8, border: `2px dashed ${isOver ? T.accent : T.border}`, background: isOver ? 'rgba(24,119,242,.08)' : 'transparent', transition: 'all .15s', textAlign: 'center', fontSize: 12, color: isOver ? T.accent : T.dim, fontWeight: isOver ? 700 : 400 }}>
+            <div style={{ margin: '8px 4px', padding: '20px 8px', borderRadius: 8, border: `2px dashed ${isOver ? T.accent : T.border}`, background: isOver ? 'rgba(24,119,242,.08)' : 'transparent', transition: 'var(--tr-fast, all .15s)', textAlign: 'center', fontSize: 12, color: isOver ? T.accent : T.dim, fontWeight: isOver ? 700 : 400 }}>
               {isOver ? '⬇ Drop here' : 'Drop cards here'}
             </div>
           ) : (
@@ -583,7 +583,7 @@ function LeadDrawer({ lead, stages, onClose, onMoveStage, onDelete }) {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {stages.map(s => (
                 <button key={s.id} onClick={() => onMoveStage(lead.id, s.id)}
-                  style={{ padding: '5px 10px', border: `1.5px solid ${lead.status === s.id ? s.color : T.border}`, borderRadius: 20, background: lead.status === s.id ? s.color + '22' : T.surf, color: lead.status === s.id ? s.color : T.sub, fontSize: 11, fontWeight: 600, cursor: 'pointer', transition: 'all .12s' }}
+                  style={{ padding: '5px 10px', border: `1.5px solid ${lead.status === s.id ? s.color : T.border}`, borderRadius: 20, background: lead.status === s.id ? s.color + '22' : T.surf, color: lead.status === s.id ? s.color : T.sub, fontSize: 11, fontWeight: 600, cursor: 'pointer', transition: 'var(--tr-fast, all .12s)' }}
                   onMouseEnter={e => { e.currentTarget.style.borderColor = s.color; e.currentTarget.style.color = s.color }}
                   onMouseLeave={e => { if (lead.status !== s.id) { e.currentTarget.style.borderColor = T.border; e.currentTarget.style.color = T.sub } }}
                 >
@@ -849,7 +849,7 @@ export default function MetaKanban({ leads: propLeads = [], onUpdateLead, onDele
         <div style={{ display: 'flex', background: T.bg, borderRadius: 8, padding: 3, gap: 2 }}>
           {[{ id: 'pipeline', icon: '⠿', label: 'Pipeline view' }, { id: 'table', icon: '≡', label: 'Table view' }].map(v => (
             <button key={v.id} onClick={() => setViewMode(v.id)}
-              style={{ padding: '5px 11px', border: 'none', borderRadius: 6, background: viewMode === v.id ? T.card : 'transparent', color: viewMode === v.id ? T.accent : T.sub, fontSize: 12, fontWeight: viewMode === v.id ? 700 : 500, cursor: 'pointer', boxShadow: viewMode === v.id ? '0 1px 6px rgba(0,0,0,.35)' : 'none', transition: 'all .15s', display: 'flex', alignItems: 'center', gap: 4 }}>
+              style={{ padding: '5px 11px', border: 'none', borderRadius: 6, background: viewMode === v.id ? T.card : 'transparent', color: viewMode === v.id ? T.accent : T.sub, fontSize: 12, fontWeight: viewMode === v.id ? 700 : 500, cursor: 'pointer', boxShadow: viewMode === v.id ? '0 1px 6px rgba(0,0,0,.35)' : 'none', transition: 'var(--tr-fast, all .15s)', display: 'flex', alignItems: 'center', gap: 4 }}>
               <BIcon name={v.id === 'table' ? 'table' : 'layout'} size={14}/><span>{v.label}</span>
             </button>
           ))}

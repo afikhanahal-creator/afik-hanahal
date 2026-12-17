@@ -2679,6 +2679,21 @@ the seller form and the booking page keep the site's own palette). Solid brand f
 primary buttons, the add button, avatars). Text tokens pass WCAG AA in both themes (light: text 14.9, brand-text 11.1, amber 5.9, red 6.8,
 green 5.2, accent 5.2; dark: 8.5–15.8). Never add a new neon literal or an emoji icon to an admin screen — use the tokens / `T.*` and
 `BIcon`. QA: the scratchpad's `mob2/shots.cjs [tabs]` (1440 + 390, light + dark) and `mob2/icons.html` (every icon on one sheet).
+**How the admin feels in the hand (2026-12-17 — the office: "a system at the level of Monday / HubSpot, as close to a mobile app as
+possible"):** `src/adminFeel.js` `ADMIN_FEEL_CSS`, injected last by `AdminPanel` (every rule inside `:where()`, specificity 0, so a
+screen's own class / inline style always wins and nothing positioned with a transform jumps). **Motion tokens:** `--ease-out`
+(`cubic-bezier(.23,1,.32,1)`, things that enter), `--ease-in-out`, `--ease-drawer` (`.32,.72,0,1`, sheets and drawers — the "עוד"
+sheet, `Drawer` / `Sheet` of `automationsUI`, the date picker's sheet, all 320 ms), and `--tr-fast` / `--tr-ui` = the properties a
+control really changes (background, border, colour, shadow, opacity, transform, a knob's width / inset). **Never write `transition:
+all`** in the admin (it animated padding and layout; the 65 inline ones are now `var(--tr-fast, all .15s)` / `var(--tr-ui, …)`).
+**Press feedback:** every button, tab, menu item, option and `role="button"` scales to 0.97 on `:active` (list rows and cards 0.985 —
+`--press`), off with `prefers-reduced-motion`; iOS needs a `touchstart` listener for `:active`, so `hookTouchActive()` adds one passive
+listener. **Native touch:** no text selection / callout on a long press of a button or a row, no tap flash, `overscroll-behavior:
+contain` on the scroll panes, dialogs and lists (no bounce behind them; none at all in the installed app), tabular numbers in tables and
+KPIs. **Hover that moves something** (a card lifting, a photo zooming, an emoji growing) is only for a mouse — `@media (hover:hover) and
+(pointer:fine)` — a tap left it stuck on a phone; colour-only hovers stay. Don't animate what is used tens of times a day (tab switches,
+the command palette, list navigation). QA: the scratchpad's `mob2/feel.cjs` (1440 + iPhone: tokens, press scale and return, no
+selection, explicit transitions, the sheet's curve) and `mob2/audit.cjs all 390,1440`.
 `src/CommandPalette.jsx` — Ctrl/⌘ + K (or the top-bar search) jumps to any screen, lead (opens the chat) or property, and runs actions.
 
 ### Lead card & smart lead analysis

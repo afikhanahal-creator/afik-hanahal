@@ -41,14 +41,14 @@ export const PG_CSS = `
 .pg-sel{height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--au-s3-line);background:var(--au-s2);color:var(--au-text);font:inherit;font-size:13px;cursor:pointer}
 .pg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--pg-gap)}
 .pg-card{position:relative;display:flex;flex-direction:column;background:var(--au-card-solid,var(--au-s2));border:1px solid var(--au-s2-line);border-radius:14px;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s;outline:none}
-.pg-card:hover{border-color:rgba(var(--brand-rgb),.5);box-shadow:0 10px 28px rgba(0,0,0,.14);transform:translateY(-2px)}
+@media (hover:hover) and (pointer:fine){.pg-card:hover{border-color:rgba(var(--brand-rgb),.5);box-shadow:0 10px 28px rgba(0,0,0,.14);transform:translateY(-2px)}}
 .pg-card:focus-visible{border-color:var(--au-brand);box-shadow:0 0 0 3px rgba(var(--brand-rgb),.25)}
 .pg-card.sel{border-color:var(--au-brand);box-shadow:0 0 0 2px rgba(var(--brand-rgb),.35)}
 .pg-card.hidden .pg-img img{filter:saturate(.55)}
 .pg-img{position:relative;aspect-ratio:4/3;background:rgba(var(--brand-rgb),.08);overflow:hidden;border-radius:13px 13px 0 0}
 .pg-card.menu-open{z-index:60;transform:none}
 .pg-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
-.pg-card:hover .pg-img img{transform:scale(1.03)}
+@media (hover:hover) and (pointer:fine){.pg-card:hover .pg-img img{transform:scale(1.03)}}
 .pg-noimg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--au-brand-text);font-size:12px}
 .pg-badges{position:absolute;top:10px;inset-inline-start:10px;inset-inline-end:10px;display:flex;gap:6px;align-items:center;pointer-events:none}
 .pg-pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(10,10,20,.72);color:#fff;-webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px)}

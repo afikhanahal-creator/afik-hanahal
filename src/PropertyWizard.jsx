@@ -618,7 +618,7 @@ function ToggleGroup({ label, options, value, onChange }) {
                 border: `1.5px solid ${active ? P : BORDER}`,
                 background: active ? 'rgba(var(--brand-rgb),.13)' : DARK,
                 color: active ? P : TEXT, fontSize: 14, cursor: 'pointer',
-                fontFamily: FONT, fontWeight: active ? 700 : 400, transition: 'all .2s' }}>
+                fontFamily: FONT, fontWeight: active ? 700 : 400, transition: 'var(--tr-ui, all .2s)' }}>
               {o.l || o}
               {o.d && <span style={{ fontSize: 11, color: MUTED, display: 'block', marginTop: 1 }}>{o.d}</span>}
             </button>
@@ -639,7 +639,7 @@ function CheckGrid({ items, checked, onChange }) {
               border: `1.5px solid ${on ? P : BORDER}`,
               background: on ? 'rgba(var(--brand-rgb),.13)' : DARK,
               color: on ? P : TEXT, fontSize: 13.5, cursor: 'pointer',
-              transition: 'all .18s', textAlign: 'right', fontFamily: FONT,
+              transition: 'var(--tr-fast, all .18s)', textAlign: 'right', fontFamily: FONT,
               display: 'flex', alignItems: 'center', gap: 8 }}>
             <it.Icon size={15} style={{ flexShrink: 0 }} />
             <span style={{ fontWeight: on ? 700 : 400 }}>{it.l}</span>
@@ -691,7 +691,7 @@ function CalendarPicker({ value, onChange, disabled }) {
     width: 32, height: 32, borderRadius: 8, border: `1px solid ${BORDER}`,
     background: DARK, color: TEXT, cursor: 'pointer', fontSize: 16,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    fontFamily: FONT, transition: 'all .15s', flexShrink: 0,
+    fontFamily: FONT, transition: 'var(--tr-fast, all .15s)', flexShrink: 0,
   }
 
   const dropdownStyle = {
@@ -845,7 +845,7 @@ function PublishModal({ onPublish, onDraft, onCancel }) {
           <button onClick={onPublish}
             style={{ padding: '16px 20px', borderRadius: 14, border: 'none',
               background: P, color: '#fff', fontSize: 15, fontWeight: 800,
-              cursor: 'pointer', fontFamily: FONT, transition: 'all .2s',
+              cursor: 'pointer', fontFamily: FONT, transition: 'var(--tr-ui, all .2s)',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
               boxShadow: `0 6px 24px rgba(var(--brand-rgb),0.33)` }}
             onMouseEnter={e => e.currentTarget.style.filter = 'brightness(1.12)'}
@@ -864,7 +864,7 @@ function PublishModal({ onPublish, onDraft, onCancel }) {
             style={{ padding: '16px 20px', borderRadius: 14,
               border: `1.5px solid ${BORDER}`, background: DARK,
               color: TEXT, fontSize: 15, fontWeight: 700,
-              cursor: 'pointer', fontFamily: FONT, transition: 'all .2s',
+              cursor: 'pointer', fontFamily: FONT, transition: 'var(--tr-ui, all .2s)',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}
             onMouseEnter={e => { e.currentTarget.style.borderColor = P; e.currentTarget.style.color = P }}
             onMouseLeave={e => { e.currentTarget.style.borderColor = BORDER; e.currentTarget.style.color = TEXT }}>
@@ -910,7 +910,7 @@ function Step1({ d, upd }) {
             <button key={o.v} onClick={() => upd('txType', o.v)}
               style={{ padding: '22px 16px', borderRadius: 16,
                 border: `2px solid ${on ? P : BORDER}`, background: on ? 'rgba(var(--brand-rgb),.09)' : DARK,
-                color: on ? P : TEXT, cursor: 'pointer', transition: 'all .22s',
+                color: on ? P : TEXT, cursor: 'pointer', transition: 'var(--tr-ui, all .22s)',
                 textAlign: 'center', fontFamily: FONT }}>
               <o.Icon size={28} style={{ marginBottom: 10, display: 'block', margin: '0 auto 10px' }} />
               <div style={{ fontSize: 17, fontWeight: 800 }}>{o.l}</div>
@@ -933,7 +933,7 @@ function Step1({ d, upd }) {
               <button key={c.id} onClick={() => upd('category', on ? '' : c.id)}
                 style={{ padding: '14px 8px', borderRadius: 12,
                   border: `2px solid ${on ? P : BORDER}`, background: on ? 'rgba(var(--brand-rgb),.09)' : DARK,
-                  color: on ? P : TEXT, cursor: 'pointer', transition: 'all .2s',
+                  color: on ? P : TEXT, cursor: 'pointer', transition: 'var(--tr-ui, all .2s)',
                   textAlign: 'center', fontFamily: FONT, display: 'flex', flexDirection: 'column',
                   alignItems: 'center', gap: 8 }}>
                 <c.Icon size={20} />
@@ -984,7 +984,7 @@ function Step1({ d, upd }) {
                   border: `2px solid ${on ? (o.v === 'publish' ? P : 'var(--au-amber-text,#8A5A12)') : BORDER}`,
                   background: on ? (o.v === 'publish' ? 'rgba(var(--brand-rgb),.09)' : 'rgba(192,138,46,.08)') : DARK,
                   color: on ? (o.v === 'publish' ? P : 'var(--au-amber-text,#8A5A12)') : TEXT,
-                  cursor: 'pointer', transition: 'all .2s', textAlign: 'center', fontFamily: FONT }}>
+                  cursor: 'pointer', transition: 'var(--tr-ui, all .2s)', textAlign: 'center', fontFamily: FONT }}>
                 <o.icon size={20} style={{ marginBottom: 8, display: 'block', margin: '0 auto 8px' }} />
                 <div style={{ fontSize: 14, fontWeight: 800 }}>{o.label}</div>
                 <div style={{ fontSize: 11.5, color: MUTED, marginTop: 4, lineHeight: 1.4 }}>{o.desc}</div>
@@ -1482,7 +1482,7 @@ function PdfUploader({ pdfs, onUpdate, adminToken }) {
             borderRadius: 12, background: isDragOver ? 'rgba(var(--brand-rgb),0.08)' : 'transparent',
             padding: '20px 16px', display: 'flex', flexDirection: 'column',
             alignItems: 'center', gap: 8, cursor: uploading ? 'default' : 'pointer',
-            transition: 'all .2s', marginBottom: pdfs.length ? 12 : 0,
+            transition: 'var(--tr-ui, all .2s)', marginBottom: pdfs.length ? 12 : 0,
           }}>
           <input ref={inputRef} type="file" accept=".pdf,application/pdf" multiple style={{ display: 'none' }}
             onChange={e => { handleFiles(e.target.files); e.target.value = '' }} />
@@ -1713,7 +1713,7 @@ function Step6({ d, upd, onUploadingChange }) {
             background: uploading ? 'rgba(var(--brand-rgb),0.04)' : isDragOver ? 'rgba(var(--brand-rgb),0.08)' : DARK,
             padding: '28px 20px',
             display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10,
-            cursor: uploading ? 'default' : 'pointer', marginBottom: 14, transition: 'all .2s',
+            cursor: uploading ? 'default' : 'pointer', marginBottom: 14, transition: 'var(--tr-ui, all .2s)',
             transform: isDragOver ? 'scale(1.01)' : 'scale(1)',
           }}
         >
@@ -1730,7 +1730,7 @@ function Step6({ d, upd, onUploadingChange }) {
             <>
               <div style={{ width: 56, height: 56, borderRadius: '50%',
                 background: isDragOver ? 'rgba(var(--brand-rgb),0.13)' : 'rgba(var(--brand-rgb),0.08)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .2s' }}>
+                display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'var(--tr-ui, all .2s)' }}>
                 <FaCloudUploadAlt size={24} style={{ color: isDragOver ? P : MUTED, transition: 'color .2s' }} />
               </div>
               <div style={{ textAlign: 'center' }}>
@@ -1760,7 +1760,7 @@ function Step6({ d, upd, onUploadingChange }) {
               color: uploading ? P : MUTED, fontSize: 13,
               cursor: uploading ? 'default' : 'pointer', fontFamily: FONT,
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
-              transition: 'all .2s' }}
+              transition: 'var(--tr-ui, all .2s)' }}
             onMouseEnter={e => { if (!uploading) { e.currentTarget.style.borderColor = P; e.currentTarget.style.color = P } }}
             onMouseLeave={e => { if (!uploading) { e.currentTarget.style.borderColor = BORDER; e.currentTarget.style.color = MUTED } }}>
             {uploading ? (
@@ -1852,7 +1852,7 @@ function Step6({ d, upd, onUploadingChange }) {
         ) : (
           <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '9px 16px',
             borderRadius: 10, border: `1.5px dashed ${BORDER}`, cursor: 'pointer',
-            color: MUTED, fontSize: 13, fontFamily: FONT, transition: 'all .2s' }}
+            color: MUTED, fontSize: 13, fontFamily: FONT, transition: 'var(--tr-ui, all .2s)' }}
             onMouseEnter={e => { e.currentTarget.style.borderColor = P; e.currentTarget.style.color = P }}
             onMouseLeave={e => { e.currentTarget.style.borderColor = BORDER; e.currentTarget.style.color = MUTED }}>
             <FaCloudUploadAlt size={14} />
@@ -2045,14 +2045,14 @@ function Step7({ d }) {
         <button onClick={copy}
           style={{ padding: '14px', borderRadius: 14, border: `1.5px solid ${P}`,
             background: copied ? P : 'rgba(var(--brand-rgb),.13)', color: copied ? '#fff' : P,
-            fontSize: 15, fontWeight: 700, cursor: 'pointer', transition: 'all .22s', fontFamily: FONT,
+            fontSize: 15, fontWeight: 700, cursor: 'pointer', transition: 'var(--tr-ui, all .22s)', fontFamily: FONT,
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
           <FaCopy size={14} /> {copied ? 'הועתק!' : 'העתק פרטים'}
         </button>
         <button onClick={() => window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(summaryText)}`, '_blank')}
           style={{ padding: '14px', borderRadius: 14, border: `1.5px solid ${G}`,
             background: 'rgba(47,138,95,0.13)', color: G, fontSize: 15, fontWeight: 700,
-            cursor: 'pointer', transition: 'all .22s', fontFamily: FONT,
+            cursor: 'pointer', transition: 'var(--tr-ui, all .22s)', fontFamily: FONT,
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
           onMouseEnter={e => { e.currentTarget.style.background = G; e.currentTarget.style.color = '#fff' }}
           onMouseLeave={e => { e.currentTarget.style.background = 'rgba(47,138,95,0.13)'; e.currentTarget.style.color = G }}>

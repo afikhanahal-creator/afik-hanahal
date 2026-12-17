@@ -193,7 +193,7 @@ html[dir="ltr"] .amn-root { direction: ltr; }
 .amn-backdrop { position: absolute; inset: 0; background: var(--au-overlay, rgba(0,0,0,.5)); animation: amn-fade .18s ease-out; }
 .amn-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: min(88dvh, 760px); display: flex; flex-direction: column;
   background: var(--au-pop, var(--au-card, #fff)); color: var(--au-text); border-radius: 20px 20px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,.22);
-  padding-bottom: env(safe-area-inset-bottom, 0px); animation: amn-up .24s cubic-bezier(.2,.8,.2,1); transition: transform .2s ease; overscroll-behavior: contain; }
+  padding-bottom: env(safe-area-inset-bottom, 0px); animation: amn-up .32s var(--ease-drawer, cubic-bezier(.32,.72,0,1)); transition: transform .3s var(--ease-drawer, ease); overscroll-behavior: contain; }
 @media (min-width: 641px) { .amn-sheet { left: 50%; right: auto; width: min(560px, 100vw); transform: translateX(-50%); bottom: 16px; border-radius: 20px; } }
 .amn-grab { touch-action: none; cursor: grab; flex-shrink: 0; padding: 8px 16px 4px; }
 .amn-handle { display: block; width: 38px; height: 5px; border-radius: 3px; background: rgba(var(--ink), .18); margin: 0 auto 8px; }

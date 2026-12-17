@@ -392,7 +392,7 @@ export default function SupermetricsTab({ C = DARK_C, lang = 'he' }) {
         <div style={{ display: 'flex', gap: 5, alignItems: 'center', flexWrap: 'wrap' }}>
           {RANGES.map(({ val, label }) => (
             <button key={val} onClick={() => setRange(val)}
-              style={{ padding: '5px 12px', border: `1px solid ${range === val ? C.purple : `${C.purple}28`}`, borderRadius: 20, background: range === val ? `${C.purple}22` : 'transparent', color: range === val ? C.purple : `rgba(var(--ink),.4)`, cursor: 'pointer', fontFamily: 'inherit', fontSize: 11, fontWeight: range === val ? 700 : 400, transition: 'all .15s' }}>
+              style={{ padding: '5px 12px', border: `1px solid ${range === val ? C.purple : `${C.purple}28`}`, borderRadius: 20, background: range === val ? `${C.purple}22` : 'transparent', color: range === val ? C.purple : `rgba(var(--ink),.4)`, cursor: 'pointer', fontFamily: 'inherit', fontSize: 11, fontWeight: range === val ? 700 : 400, transition: 'var(--tr-fast, all .15s)' }}>
               {label}
             </button>
           ))}
@@ -407,7 +407,7 @@ export default function SupermetricsTab({ C = DARK_C, lang = 'he' }) {
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {Object.entries(SOURCE_CFG).map(([src, cfg]) => (
           <button key={src} onClick={() => setSource(src)}
-            style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '9px 18px', border: `1px solid ${source === src ? cfg.color + '55' : 'rgba(var(--ov),.08)'}`, borderRadius: 12, background: source === src ? cfg.bg : 'rgba(var(--ov),.04)', color: source === src ? cfg.color : 'rgba(var(--ink),.5)', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, fontWeight: source === src ? 700 : 400, transition: 'all .18s' }}>
+            style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '9px 18px', border: `1px solid ${source === src ? cfg.color + '55' : 'rgba(var(--ov),.08)'}`, borderRadius: 12, background: source === src ? cfg.bg : 'rgba(var(--ov),.04)', color: source === src ? cfg.color : 'rgba(var(--ink),.5)', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, fontWeight: source === src ? 700 : 400, transition: 'var(--tr-fast, all .18s)' }}>
             <cfg.Icon style={{ fontSize: 13 }}/>
             {cfg.label}
           </button>

@@ -1149,7 +1149,7 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
         .wa-ibtn:hover:not(:disabled) { background:${WA.hoverRow}; color:${WA.bodyText}; }
         .wa-ibtn:disabled { opacity:.35; cursor:default; }
         .wa-ibtn:focus-visible, .wa-wb-btn:focus-visible { outline:2px solid ${WA.green}; outline-offset:2px; }
-        .wa-bub-emo { transition: transform .12s; } .wa-bub-emo:hover { transform: scale(1.22); }
+        .wa-bub-emo { transition: transform .12s; } @media (hover:hover) and (pointer:fine){.wa-bub-emo:hover { transform: scale(1.22); }}
         ${SPLITTER_CSS}
         /* Phone: one pane at a time, like the WhatsApp app — the chat list, then the open chat with a back arrow */
         @media (max-width: 760px) {
@@ -1596,14 +1596,14 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
             </span>
             {/* Theme toggle */}
             <button onClick={toggleTheme} title={isDark ? 'מצב בהיר' : 'מצב כהה'}
-              style={{ width:32, height:32, borderRadius:7, background:'transparent', border:`1.5px solid ${WA.border}`, color: WA.subText, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'all .15s', flexShrink:0 }}
+              style={{ width:32, height:32, borderRadius:7, background:'transparent', border:`1.5px solid ${WA.border}`, color: WA.subText, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'var(--tr-fast, all .15s)', flexShrink:0 }}
               onMouseEnter={e=>{ e.currentTarget.style.borderColor=WA.green; e.currentTarget.style.color=WA.green }}
               onMouseLeave={e=>{ e.currentTarget.style.borderColor=WA.border; e.currentTarget.style.color=WA.subText }}>
               <Icon path={isDark ? ICONS.sun : ICONS.moon} size={16}/>
             </button>
             {/* New chat */}
             <button onClick={()=>{setNewChat(true);setNewPhone('')}} title="שיחה חדשה"
-              style={{ width:32, height:32, borderRadius:7, background:'transparent', border:`1.5px solid ${WA.border}`, color: WA.subText, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', fontSize:22, fontWeight:300, transition:'all .15s', flexShrink:0 }}
+              style={{ width:32, height:32, borderRadius:7, background:'transparent', border:`1.5px solid ${WA.border}`, color: WA.subText, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', fontSize:22, fontWeight:300, transition:'var(--tr-fast, all .15s)', flexShrink:0 }}
               onMouseEnter={e=>{ e.currentTarget.style.borderColor=WA.green; e.currentTarget.style.color=WA.green }}
               onMouseLeave={e=>{ e.currentTarget.style.borderColor=WA.border; e.currentTarget.style.color=WA.subText }}>+</button>
           </div>
@@ -1695,7 +1695,7 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
             const active = activeNav === id
             return (
               <button key={id} title={title} onClick={()=>setActiveNav(id)}
-                style={{ position:'relative', width:44, height:44, borderRadius:10, border:'none', background:active?WA.green+'18':'transparent', color:active?WA.green:WA.subText, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'all .15s', marginBottom:4 }}
+                style={{ position:'relative', width:44, height:44, borderRadius:10, border:'none', background:active?WA.green+'18':'transparent', color:active?WA.green:WA.subText, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'var(--tr-fast, all .15s)', marginBottom:4 }}
                 onMouseEnter={e=>{ if(!active){ e.currentTarget.style.background=WA.border; e.currentTarget.style.color=WA.bodyText } }}
                 onMouseLeave={e=>{ e.currentTarget.style.background=active?WA.green+'18':'transparent'; e.currentTarget.style.color=active?WA.green:WA.subText }}>
                 <Icon path={path} size={22}/>
@@ -1712,7 +1712,7 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
           })}
           <div style={{ flex:1 }}/>
           <button title="הגדרות" onClick={()=>setActiveNav('settings')}
-            style={{ width:44, height:44, borderRadius:10, border:'none', background:'transparent', color: WA.subText, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'all .15s', marginBottom:4 }}
+            style={{ width:44, height:44, borderRadius:10, border:'none', background:'transparent', color: WA.subText, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'var(--tr-fast, all .15s)', marginBottom:4 }}
             onMouseEnter={e=>{ e.currentTarget.style.background=WA.border; e.currentTarget.style.color=WA.bodyText }}
             onMouseLeave={e=>{ e.currentTarget.style.background='transparent'; e.currentTarget.style.color=WA.subText }}>
             <Icon path={ICONS.settings} size={22}/>
