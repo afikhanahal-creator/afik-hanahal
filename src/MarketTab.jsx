@@ -59,7 +59,7 @@ const CSS = `
 .mk-tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;background:rgba(var(--ov),.08);color:var(--au-text2)}.mk-tag.green{background:rgba(47,138,95,.14);color:var(--au-green-text,#2F8A5F)}.mk-tag.amber{background:rgba(192,138,46,.15);color:var(--au-amber-text,#8A5A12)}.mk-tag.red{background:rgba(180,69,63,.13);color:var(--au-red-text,#9A3A35)}
 .mk-note{border-radius:12px;padding:11px 14px;border:1px solid rgba(192,138,46,.4);background:rgba(192,138,46,.09);line-height:1.55}.mk-note.red{border-color:rgba(180,69,63,.45);background:rgba(180,69,63,.08)}
 .mk-in{min-height:38px;border-radius:10px;border:1px solid var(--au-line2);background:var(--au-s2,var(--au-s1));color:var(--au-text);padding:0 10px;font:inherit;font-size:14px;max-width:100%}
-.mk-tabs{display:flex;gap:2px;border-bottom:1px solid var(--au-line);overflow-x:auto;scrollbar-width:none}.mk-tabs::-webkit-scrollbar{display:none}.mk-tabs button{border:0;border-bottom:3px solid transparent;background:none;color:var(--au-text2);font:inherit;font-size:14.5px;font-weight:600;padding:0 14px;min-height:44px;cursor:pointer;white-space:nowrap}.mk-tabs button[aria-selected=true]{color:var(--au-text);border-color:var(--au-brand)}
+.mk-tabs{display:flex;gap:2px;-webkit-mask-image:linear-gradient(to left,#000 90%,transparent);mask-image:linear-gradient(to left,#000 90%,transparent);border-bottom:1px solid var(--au-line);overflow-x:auto;scrollbar-width:none}.mk-tabs::-webkit-scrollbar{display:none}.mk-tabs button{border:0;border-bottom:3px solid transparent;background:none;color:var(--au-text2);font:inherit;font-size:14.5px;font-weight:600;padding:0 14px;min-height:44px;cursor:pointer;white-space:nowrap;flex:none}.mk-tabs button[aria-selected=true]{color:var(--au-text);border-color:var(--au-brand)}
 .mk-checks{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px}.mk-checks .no{color:var(--au-red-text,#9A3A35);font-weight:700}.mk-checks .un{color:var(--au-text3)}
 .mk-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--au-line)}.mk-item:first-of-type{border-top:0}.mk-item b,.mk-tbl b{overflow-wrap:anywhere}
 .mk-wrap{overflow-x:auto}.mk-tbl{width:100%;border-collapse:collapse;min-width:1060px}.mk-tbl th{font-size:12.5px;text-align:right;color:var(--au-text2);font-weight:600;padding:8px}.mk-tbl td{padding:10px 8px;border-top:1px solid var(--au-line);vertical-align:middle}.mk-num{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -111,7 +111,7 @@ export default function MarketTab() {
     <div className="mk">
       <style>{CSS}</style>{replies && <RepliesDialog l={replies} p={d.properties.find(x => x.id === replies.pid)} api={api} onClose={() => setReplies(null)}/>}
       <div className="mk-row">
-        <div style={{ flex: '1 1 340px' }}><h2>מרקטפלייס</h2><p className="mk-mute">הסוכן מפרסם ומרענן את המודעות בפייסבוק, וכאן רואים מה הוא עושה ומה זה מביא.</p></div>
+        <div className="adm-intro" style={{ flex: '1 1 340px' }}><h2>מרקטפלייס</h2><p className="mk-mute">הסוכן מפרסם ומרענן את המודעות בפייסבוק, וכאן רואים מה הוא עושה ומה זה מביא.</p></div>
       </div>
       <div className="mk-tabs" role="tablist">{TABS.map(([k, he]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{he}</button>)}</div>
       {err && <div className="mk-note red" role="alert">{err}</div>}

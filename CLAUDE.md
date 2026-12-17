@@ -2799,6 +2799,16 @@ Drive pill, "בדיקה" and refresh are one row, the numbers are two rows of th
 each property's window), the backup panel's buttons share rows ("ניסיון חוזר"), and the filter chips are one sideways row under the search
 (`.al-chiprow`). "גיבוי עכשיו" is the brand fill (it was green), and the select box on a card is the real 26 px square (the site's 44 px
 button minimum had stretched it into a grey bar). QA: the scratchpad's `assets/shot.cjs` (`OUT`, `CONNECTED=1`, `PHONE=1`, `DARK=1`).
+**The remaining screens, and one screen never takes the admin down (2026-12-17 — "Marketplace next, finish what's left"):** "מודעות ופרסום",
+"לידים מוואטסאפ" and "חיבורים" crashed to the site's error page whenever their answer came without a list (`ads` / `totals` / `channels` /
+`recommendations`, the guard's `accounts` / `log` / `halted`, `items` / `projects` / `settings`) — each now defaults the shape where it stores
+the answer. And every admin screen is wrapped in `TabBoundary` (`AdminPanel.jsx`, keyed by the screen): a screen that fails shows "המסך הזה
+לא נטען · ניסיון חוזר" in its place, the rest of the system keeps working. **On a phone** the screen's own title + explanation is marked
+`.adm-intro` (hidden ≤ 640 px by `ADMIN_FEEL_CSS` — the top bar names the screen): ads, WhatsApp leads, connections, site images, video studio,
+performance, Marketplace. The Marketplace tab strip no longer squeezes its labels into each other (`flex:none`, a fade at its end). Also: the
+message-alert card lost its green side stripe and bounce curve, the ads table shows a quiet tile for a property with no photo (was an empty
+`<img>`), the counters' save dot has no glow, the studio's length slider is 32 px. QA: `mob2/audit.cjs` on all nine screens (320 / 390 / 1440)
+and `mrep/qa-filter.cjs` (`PHONE=1`).
 one row of the status icons and the actions (`.bka-m` ≤ 640 px — the time used to overlap the phone, the name was cut, and the phone link
 took the site's 44 px); the four numbers are one row of small tiles; a call's status is a small dot by its time (it was a bar down the
 row's side); the type reads by its name even when a booking kept only its id ("intro" → "שיחת היכרות"); the iOS green (`#34C759`) of the

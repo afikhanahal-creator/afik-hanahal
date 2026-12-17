@@ -11,7 +11,7 @@ import { onSync, busUp, debounce } from './lib/syncBus.js'
 import { setSharedAutoConfig, onSharedAutoConfig } from './lib/autoConfigStore.js'
 import { setSharedLeads } from './lib/leadsStore.js'
 import { setSharedProperties } from './lib/propertiesStore.js'
-import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react'
+import { Component, useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react'
 import { LAYERS_DEF as GM_LAYERS, BG_OPTIONS as GM_BG_OPTIONS, LAYER_CATS_DEF as GM_LAYER_CATS } from './govmapLayers.js'
 import { FaFileSignature } from './brandIconAdapters.jsx'
 import { FaFacebookF, FaInstagram, FaBed, FaLeaf, FaWhatsapp, FaBalanceScale, FaHeart, FaMobileAlt, FaTabletAlt, FaThumbsUp, FaCrown, FaMousePointer, FaDollarSign } from 'react-icons/fa'
@@ -1436,6 +1436,23 @@ function AdminThemeSwitch({ lang, compact }) {
       })}
     </div>
   )
+}
+
+// One screen failing (an odd answer from the server) shows a calm notice in its place — never the whole site's error page.
+class TabBoundary extends Component {
+  constructor(p) { super(p); this.state = { err: null } }
+  static getDerivedStateFromError(err) { return { err } }
+  componentDidCatch(err) { try { console.error('[admin screen]', this.props.name, err) } catch {} }
+  render() {
+    if (!this.state.err) return this.props.children
+    return (
+      <div role="alert" style={{ margin: '40px auto', maxWidth: 440, textAlign: 'center', padding: '28px 22px', border: '1px solid var(--au-line)', borderRadius: 14, background: 'var(--au-card)', color: 'var(--au-text)' }}>
+        <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 6 }}>המסך הזה לא נטען</div>
+        <div style={{ fontSize: 13.5, color: 'var(--au-text3)', lineHeight: 1.6, marginBottom: 16 }}>שאר המערכת עובדת כרגיל. אפשר לנסות שוב, או לעבור למסך אחר.</div>
+        <button type="button" onClick={() => this.setState({ err: null })} style={{ minHeight: 40, padding: '0 18px', borderRadius: 10, border: 'none', background: 'var(--au-brand)', color: '#fff', font: 'inherit', fontWeight: 600, cursor: 'pointer' }}>ניסיון חוזר</button>
+      </div>
+    )
+  }
 }
 
 function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSharon, govmapToken, setGovmapToken, onClose, onEditInWizard, standalone = false }) {
@@ -3388,6 +3405,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
 
         {/* ── Scrollable content ─────────────────────────────────────── */}
         <div className={`admin-content${FULL_TABS.has(tab) ? ' admin-content-full' : ''}`} style={FULL_TABS.has(tab) ? { flex:1, minHeight:0, overflow:'hidden', position:'relative', display:'flex', flexDirection:'column', ...(tab === 'social' ? { padding: standalone ? '22px 26px 32px' : '0 0 14px' } : null) } : { flex:1, minHeight:0, overflowY:'auto', WebkitOverflowScrolling:'touch', overscrollBehavior:'contain', scrollBehavior:'smooth', padding:'22px 26px 32px', direction:'rtl' }}>
+        <TabBoundary key={tab} name={tab}>
 
         {/* Overview tab — standalone only */}
         {tab==='overview' && standalone && (
@@ -3788,7 +3806,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
               <div>
                 <div style={{ fontSize:15, fontWeight:800, color:C.cream, marginBottom:3 }}>נתוני האתר — עריכה חיה</div>
                 <div style={{ fontSize:11, color:`${C.cream}44`, display:'flex', alignItems:'center', gap:6 }}>
-                  <span style={{ width:6, height:6, borderRadius:'50%', background: countersSaving ? '#C9A54A' : countersSaved ? '#2F8A5F' : countersError ? '#B4453F' : `${C.purple}88`, display:'inline-block', boxShadow: countersSaved ? '0 0 6px rgba(47,138,95,.7)' : 'none', transition:'var(--tr-ui, all .3s)' }}/>
+                  <span style={{ width:6, height:6, borderRadius:'50%', background: countersSaving ? '#C9A54A' : countersSaved ? '#2F8A5F' : countersError ? '#B4453F' : `${C.purple}88`, display:'inline-block', transition:'var(--tr-ui, all .3s)' }}/>
                   {countersSaving && 'שומר...'}
                   {!countersSaving && countersSaved && `נשמר ב-${countersSavedAt?.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}`}
                   {!countersSaving && !countersSaved && !countersError && (countersSavedAt ? `עודכן לאחרונה ${countersSavedAt.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}` : 'שמור כדי לסנכרן עם Supabase + Render')}
@@ -4748,6 +4766,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
           </div>
           </div>
         )}
+        </TabBoundary>
         </div>
 
         {/* ── Wizard overlay — standalone mode only ───────────────────── */}
@@ -4853,7 +4872,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
       <style>{`
         .msg-alerts{position:fixed;bottom:112px;left:20px;z-index:99998;display:flex;flex-direction:column;align-items:stretch;gap:10px;width:min(380px,calc(100vw - 32px));font-family:Rubik,sans-serif}
         .msg-alerts-clear{align-self:flex-start;border:1px solid var(--au-line);background:var(--au-pop);color:var(--au-text2);border-radius:999px;padding:5px 12px;font:600 12px Rubik,sans-serif;cursor:pointer;box-shadow:var(--au-shadow2)}
-        .msg-alert{position:relative;display:flex;gap:12px;align-items:flex-start;background:var(--au-pop);color:var(--au-text);border:1px solid var(--au-line);border-inline-start:4px solid #25D366;border-radius:14px;padding:12px 14px 12px 12px;box-shadow:var(--au-shadow3);animation:msgAlertIn .28s cubic-bezier(.2,.9,.3,1.2)}
+        .msg-alert{position:relative;display:flex;gap:12px;align-items:flex-start;background:var(--au-pop);color:var(--au-text);border:1px solid var(--au-line);border-radius:14px;padding:12px 14px 12px 12px;box-shadow:var(--au-shadow3);animation:msgAlertIn .28s var(--ease-out, cubic-bezier(.23,1,.32,1))}
         @keyframes msgAlertIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
         .msg-alert-av{position:relative;flex-shrink:0;width:42px;height:42px;border-radius:50%;background:#25D366;color:#fff;font-weight:700;font-size:18px}
         .msg-alert-ini{width:42px;height:42px;display:flex;align-items:center;justify-content:center}

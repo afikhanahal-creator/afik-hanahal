@@ -12,6 +12,9 @@
 //   · native touch — no text selection or callout on a long press of a button, no grey tap flash, scroll areas keep
 //     their scroll to themselves (no page bounce / pull-to-refresh behind a list), numbers in tables don't jitter.
 export const ADMIN_FEEL_CSS = `
+/* the screen's own title + explanation repeat the phone's top bar — a phone starts on the work (2026-12-17) */
+@media (max-width: 640px) { :where(html[data-admin-theme]) .adm-intro { display: none !important } }
+
 :where(html[data-admin-theme]) {
   --ease-out: cubic-bezier(.23, 1, .32, 1);
   --ease-in-out: cubic-bezier(.77, 0, .175, 1);
