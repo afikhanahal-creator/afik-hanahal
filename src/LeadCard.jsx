@@ -1,4 +1,5 @@
 import { BIcon, Glyph, IconText, BrandEmpty } from './brandIcons.jsx'
+import { StagePicker } from './StagePicker.jsx'
 import { adminToken } from './adminAuth.js'
 // Lead card — opens in the middle of the screen from the leads board / table.
 // Edit everything about a lead (details, needs, management), keep notes and tasks, and read the smart analysis.
@@ -203,7 +204,7 @@ const CSS = `
   @keyframes lc-in{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
   @keyframes lc-spin{to{transform:rotate(360deg)}}
   @media (max-width:980px){.lc-body{grid-template-columns:minmax(0,1fr);overflow-y:auto}.lc-side{border-inline-start:none!important;border-top:1px solid var(--au-line)}.lc-main{overflow:visible!important;min-width:0}.lc-conv-tab{min-width:0;max-width:100%}}
-  @media (max-width:640px){.lc-grid2,.lc-grid3{grid-template-columns:1fr}.lc-hide-m{display:none!important}.lc-head{padding:12px 52px 10px 14px;gap:10px;position:relative}.lc-head>div:last-child{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}.lc-head>div:last-child>.lc-act{width:100%;justify-content:center}.lc-head>div:last-child>.lc-ib:last-child{position:absolute;top:12px;inset-inline-end:12px}.lc-name{font-size:18px}.lc-stages{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:3px;margin-inline:-14px;padding-inline:14px}.lc-stages::-webkit-scrollbar{display:none}.lc-stage{height:26px;padding:0 9px;font-size:11.5px;flex:none}.lc-act{height:32px;padding:0 10px;font-size:12px}.lc-tabs{padding:0 6px}.lc .lc-tab{padding:0 11px;font-size:13px;height:42px}.lc-main{padding:12px!important}.lc-conv-tab{height:calc(100dvh - 260px);min-height:380px;margin-top:10px}}
+  @media (max-width:640px){.lc-grid2,.lc-grid3{grid-template-columns:1fr}.lc-hide-m{display:none!important}.lc-head{padding:12px 52px 10px 14px;gap:10px;position:relative}.lc-head>div:last-child{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}.lc-head>div:last-child>.lc-act{width:100%;justify-content:center}.lc-head>div:last-child>.lc-ib:last-child{position:absolute;top:12px;inset-inline-end:12px}.lc-name{font-size:18px}.lc-act{height:32px;padding:0 10px;font-size:12px}.lc-tabs{padding:0 6px}.lc .lc-tab{padding:0 11px;font-size:13px;height:42px}.lc-main{padding:12px!important}.lc-conv-tab{height:calc(100dvh - 260px);min-height:380px;margin-top:10px}}
   @media (max-width:640px){.lcd{padding:0!important}.lc-dialog{border-radius:0!important;height:100%!important;border:none!important}}
   @media (prefers-reduced-motion:reduce){.lc-dialog{animation:none!important}}
 `
@@ -387,12 +388,7 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
           {isV2 && <span className="lc-grade" title={t.why} style={{ background: `${GRADE_COLOR[en.grade]}16`, color: GRADE_COLOR[en.grade] }}>{en.score100} · {t.gradeName[en.grade]}</span>}
           {saveState && <span role="status" style={{ fontSize: 11.5, color: saveState === 'saved' ? T.green : saveState === 'error' ? '#B9463F' : T.text3, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 5 }}>{saveState === 'saved' && <FaCheck size={9}/>}{saveState === 'saved' ? t.saved : saveState === 'error' ? t.saveFailed : t.saving}</span>}
         </div>
-        <div className="lc-stages" role="radiogroup" aria-label={t.f.dealType}>
-          {stages.map(s => {
-            const on = s.id === stage.id
-            return <button key={s.id} type="button" role="radio" aria-checked={on} className="lc-stage" style={{ '--sc': s.color }} onClick={() => !on && (onUpdateStatus ? onUpdateStatus(lead, s.id) : save({ leadStatus: s.id }))}><i/>{lang === 'en' ? s.en : s.label}</button>
-          })}
-        </div>
+        <StagePicker current={stage.id} stages={stages} lang={lang} onPick={id => (onUpdateStatus ? onUpdateStatus(lead, id) : save({ leadStatus: id }))}/>
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         {lead.phone && <a className="lc-act quiet" href={`tel:${lead.phone}`}><FaPhone size={11} style={{ color: '#0A84FF' }}/>{t.call}</a>}

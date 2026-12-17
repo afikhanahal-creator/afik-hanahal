@@ -116,7 +116,7 @@ const log = (ok, what, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'P
   } catch (e) { log(false, 'Follow-up', e.message.split('\n')[0]) }
   // 3. Stage menu
   try {
-    const stageBtn = p.locator('button[title="שלב"]').first()
+    const stageBtn = p.locator('.wa-head-tools button[title^="שלב:"]').first()
     await stageBtn.click(); await p.waitForTimeout(300)
     await p.screenshot({ path: `${S}/bk/qa-4-stage.png` })
     const opt = p.getByRole('option').filter({ hasText: 'פגישה' }).first()
