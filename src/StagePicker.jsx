@@ -33,7 +33,8 @@ const TX = {
 
 export const STAGE_CSS = `
 .stp{container-type:inline-size;width:100%;margin-top:10px;display:flex;flex-direction:column;gap:8px}
-.stp-flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.stp-flow{display:flex;gap:4px}
+.stp-flow>.stp-btn{flex:1 1 auto;justify-content:flex-start}
 .stp-other{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .stp-k{font-size:11px;font-weight:600;color:var(--au-text3);margin-inline-end:2px;white-space:nowrap}
 .stp-btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:7px;min-height:36px;padding:6px 10px;border-radius:10px;
@@ -52,12 +53,19 @@ export const STAGE_CSS = `
 .stp-btn[aria-checked=true] .stp-dot{background:#fff}
 .stp-other .stp-btn{min-height:32px;padding:4px 11px;border-radius:999px}
 @container (max-width:620px){
-  .stp-flow{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stp-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
   .stp-other{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .stp-k{grid-column:1/-1}
   .stp-btn{min-height:40px}
   .stp-other .stp-btn{min-height:36px;border-radius:10px}
   .stp-btn .stp-t{white-space:normal;overflow:visible}
+}
+/* a short window (a laptop at 1366 × 620): the same grid, slimmer, so the card keeps room for the conversation */
+@media (max-height:780px){
+  .stp{margin-top:6px;gap:5px}
+  .stp-btn{min-height:30px;padding:3px 8px;font-size:12px}
+  .stp-btn .stp-n{width:18px;height:18px;font-size:10.5px}
+  .stp-other .stp-btn{min-height:26px;padding:2px 10px}
 }
 /* the menu (chats, inbox) */
 .stl{display:flex;flex-direction:column;gap:1px;font-family:inherit}
