@@ -2745,6 +2745,11 @@ a conversation) and `npm run qa:chats` (41 PASS).
 for anyone else it was a whole row reading "לחיצה על השם לעריכה"; a message without a readable time never draws an empty day pill
 (`metaItems`); on a phone the list's "תיבת הודעות" title steps aside (`.si-h-title` — the top bar names the screen). QA: the scratchpad's
 `inbox/shot.cjs` (`W`, `DARK=1`, `PICK=<name>`: four WhatsApp chats, Messenger and Instagram threads, a Messenger conversation).
+**The properties gallery on a phone (2026-12-17 — "Properties next"):** one column of list cards (≤ 640 px, `PropertyGallery.jsx`): the
+photo (118 px) beside the details, only the live / hidden pill on it, and the actions in one row under them — the live switch, "פרסום",
+"עריכה", ⋯ (it was two narrow columns, so the "עודכן" date ran out of the card and the actions took two rows). The page's own "נכסים"
+title steps aside on a phone (the top bar names the screen). Desktop unchanged. QA: the scratchpad's `props/shot.cjs properties` (`W`,
+`DARK=1`, `OUT`: six properties with photos).
 `src/CommandPalette.jsx` — Ctrl/⌘ + K (or the top-bar search) jumps to any screen, lead (opens the chat) or property, and runs actions.
 
 ### Lead card & smart lead analysis
