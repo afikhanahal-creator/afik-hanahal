@@ -2750,6 +2750,13 @@ photo (118 px) beside the details, only the live / hidden pill on it, and the ac
 "עריכה", ⋯ (it was two narrow columns, so the "עודכן" date ran out of the card and the actions took two rows). The page's own "נכסים"
 title steps aside on a phone (the top bar names the screen). Desktop unchanged. QA: the scratchpad's `props/shot.cjs properties` (`W`,
 `DARK=1`, `OUT`: six properties with photos).
+**The documents list (2026-12-17 — "Documents next"):** a document is one line on a computer — the cells don't wrap (the number, the phone
+and the type used to break into 3–4 lines, rows ~110 px; now 62 px), the property is cut with "…" (its full text in the tooltip), the table
+sits in its own frame that scrolls sideways if it must (`.dt-tablewrap`; it used to spill past the card), and the secondary columns step
+aside by width (`DOCS_CSS`): type · agent · created · channel ≤ 2100 px, Drive · signed ≤ 1760, sent ≤ 1500, property · fees ≤ 1300,
+project · opened ≤ 1100 — the status, the client and the actions always stay. On a phone the title and its line step aside, the actions
+are one sideways row with "יצירת מסמך חדש" first, and the four numbers are one row of small tiles. QA: the scratchpad's
+`docs3/shot.cjs` (`LIST=1`, `W`, `DARK=1`: eight documents; prints the table's sideways overflow and row height).
 `src/CommandPalette.jsx` — Ctrl/⌘ + K (or the top-bar search) jumps to any screen, lead (opens the chat) or property, and runs actions.
 
 ### Lead card & smart lead analysis
