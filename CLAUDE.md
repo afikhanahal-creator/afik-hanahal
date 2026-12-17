@@ -2745,7 +2745,12 @@ moves its stage (`lib/automations.js`), its stage message is off, bulk sends lea
 sales dashboard counts it as an outcome (not in the funnel) and a project's "open" count leaves it out (`lib/projects.js` `CLOSED`); the
 status chip reads "נוצר קשר" (`lib/lead-status-sync.js`); the templates open on "אישי"; follow-up reminders work as for anyone. The AI chat
 summary may suggest it (`lib/chat-summary.js`: a broker, developer, contractor or supplier working with the office).
-**The stages look the same everywhere (2026-12-17 — the office: "make sure the stages are identical on desktop and on a phone, improve
+**The lead card's header, call first (2026-12-17 — "the lead card next"):** the primary button is "התקשר <052-801-7210>" (`tel:`,
+`phoneShown()`), "נתח ליד" a quiet one. On a phone the header is a grid: the face + name (the ✕ keeps `padding-inline-end` on the title row —
+it used to reserve the physical right, the avatar's side in RTL, so everything sat off to one side), the stages full width, the other
+statuses one sideways row of pills (`.stp-other` under a 620 px container — they were two rows of big buttons), and call · WhatsApp ·
+follow-up · analyse in one row of four (38 px). 248 px tall on an iPhone (it was ~410), every stage name on one line from 390 px. QA: the
+scratchpad's `mob2/card.cjs` (`W`; prints the header's height and overflow). **The stages look the same everywhere (2026-12-17 — the office: "make sure the stages are identical on desktop and on a phone, improve
 how they look, and let me pick and change them in the chats screen"):** `src/StagePicker.jsx` — `stageItems()` (PIPELINE's order, the
 office's names), two groups: **תהליך המכירה** (new → contacted → discovery → meeting → negotiating → won, numbered, the steps already
 passed with ✓) and **סטטוס אחר** (partnerships, no answer, not relevant, nurture). `StagePicker` = the lead card's header (it replaced the

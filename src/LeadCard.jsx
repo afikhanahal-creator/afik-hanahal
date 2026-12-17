@@ -134,6 +134,7 @@ const CSS = `
   .lc-act.quiet:hover{background:rgba(var(--ov),.05);filter:none}
   .lc-act.quiet.on{background:rgba(37,211,102,.1);border-color:rgba(37,211,102,.3)}
   .lc-act.primary{background:var(--au-brand);color:#fff;border:none;box-shadow:0 1px 2px rgba(20,30,80,.12)}
+  .lc-act .lc-num{font-weight:500;opacity:.85;font-variant-numeric:tabular-nums}
   .lc-tabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid var(--au-line);overflow-x:auto;flex-shrink:0;scrollbar-width:none}
   .lc-tabs::-webkit-scrollbar{display:none}
   .lc-tab{color:var(--au-text3);border-bottom-color:transparent;transition:color .12s}
@@ -204,7 +205,7 @@ const CSS = `
   @keyframes lc-in{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
   @keyframes lc-spin{to{transform:rotate(360deg)}}
   @media (max-width:980px){.lc-body{grid-template-columns:minmax(0,1fr);overflow-y:auto}.lc-side{border-inline-start:none!important;border-top:1px solid var(--au-line)}.lc-main{overflow:visible!important;min-width:0}.lc-conv-tab{min-width:0;max-width:100%}}
-  @media (max-width:640px){.lc-grid2,.lc-grid3{grid-template-columns:1fr}.lc-hide-m{display:none!important}.lc-head{padding:12px 52px 10px 14px;gap:10px;position:relative}.lc-head>div:last-child{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}.lc-head>div:last-child>.lc-act{width:100%;justify-content:center}.lc-head>div:last-child>.lc-ib:last-child{position:absolute;top:12px;inset-inline-end:12px}.lc-name{font-size:18px}.lc-act{height:32px;padding:0 10px;font-size:12px}.lc-tabs{padding:0 6px}.lc .lc-tab{padding:0 11px;font-size:13px;height:42px}.lc-main{padding:12px!important}.lc-conv-tab{height:calc(100dvh - 260px);min-height:380px;margin-top:10px}}
+  @media (max-width:640px){.lc-grid2,.lc-grid3{grid-template-columns:1fr}.lc-hide-m{display:none!important}.lc-head{padding:12px 14px 10px;gap:8px 10px;position:relative;display:grid!important;grid-template-columns:auto minmax(0,1fr);align-items:center}.lc-htitle{padding-inline-end:46px}.lc-head .lc-act{min-height:0;height:38px}.lc-hmain{display:contents}.lc-hmain>.stp{grid-column:1/-1;margin-top:2px}.lc-num{display:none}.lc-head>div.lc-hacts{grid-column:1/-1;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}.lc-head>div.lc-hacts>.lc-act{width:100%;justify-content:center;padding:0 4px;gap:5px}.lc-head>div.lc-hacts>*{min-width:0}.lc-head>div.lc-hacts>.lc-ib:last-child{position:absolute;top:12px;inset-inline-end:12px}.lc-name{font-size:18px}.lc-act{height:32px;padding:0 10px;font-size:12px}.lc-tabs{padding:0 6px}.lc .lc-tab{padding:0 11px;font-size:13px;height:42px}.lc-main{padding:12px!important}.lc-conv-tab{height:calc(100dvh - 260px);min-height:380px;margin-top:10px}}
   @media (max-width:640px){.lcd{padding:0!important}.lc-dialog{border-radius:0!important;height:100%!important;border:none!important}}
   @media (prefers-reduced-motion:reduce){.lc-dialog{animation:none!important}}
 `
@@ -293,6 +294,14 @@ const sendWa = async (phone, text, opts = {}) => {
   } catch (e) { return { ok: false, error: e.message } }
 }
 
+// 0528017210 / 972528017210 → 052-801-7210 (the number as people read it)
+function phoneShown(p) {
+  const d = String(p || '').replace(/\D/g, ''), l = d.startsWith('972') ? '0' + d.slice(3) : d
+  if (/^0[57]\d{8}$/.test(l)) return `${l.slice(0, 3)}-${l.slice(3, 6)}-${l.slice(6)}`
+  if (/^0[2-9]\d{7}$/.test(l)) return `${l.slice(0, 2)}-${l.slice(2, 5)}-${l.slice(5)}`
+  return String(p || '')
+}
+
 export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEnrich, onOpenChat, lang = 'he', stages = [], initialTab = 'details' }) {
   const t = TR[lang] || TR.he
   const dir = lang === 'en' ? 'ltr' : 'rtl'
@@ -379,8 +388,8 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
       <WaFace phone={lead.phone} lead={lead} name={lead.name} size={50} lang={lang}>
       <span className="lc-avatar" style={{ background: `${avatarBg(lead.name)}1C`, color: avatarBg(lead.name) }}>{initials(lead.name)}</span>
       </WaFace>
-      <div style={{ flex: '1 1 220px', minWidth: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+      <div className="lc-hmain" style={{ flex: '1 1 220px', minWidth: 0 }}>
+        <div className="lc-htitle" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <h2 id="lc-title" className="lc-name">
             {lead.name || t.none}
             {campaign && <span className="lc-camp" title={`${t.campaign}: ${campaignFull}`}><bdi>{campaign}</bdi></span>}
@@ -390,12 +399,13 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
         </div>
         <StagePicker current={stage.id} stages={stages} lang={lang} onPick={id => (onUpdateStatus ? onUpdateStatus(lead, id) : save({ leadStatus: id }))}/>
       </div>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-        {lead.phone && <a className="lc-act quiet" href={`tel:${lead.phone}`}><FaPhone size={11} style={{ color: '#0A84FF' }}/>{t.call}</a>}
+      <div className="lc-hacts" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+        {/* calling back is the main thing to do with a lead: the primary button, with the number on it */}
+        {lead.phone && <a className="lc-act primary" href={`tel:${lead.phone}`}><FaPhone size={11}/>{t.call}<bdi dir="ltr" className="lc-num">{phoneShown(lead.phone)}</bdi></a>}
         {lead.phone && onOpenChat && <button type="button" className="lc-act quiet" onClick={() => { onOpenChat(lead); onClose() }}><FaWhatsapp size={13} style={{ color: '#25D366' }}/>{t.wa}</button>}
         <FollowUpButton lead={lead} lang={lang} onSave={save}/>
         {lead.email && <a className="lc-act quiet lc-hide-m" href={`mailto:${lead.email}`}><FaEnvelope size={11} style={{ color: '#B4485A' }}/>{t.email}</a>}
-        {onEnrich && <button type="button" className="lc-act primary" disabled={enriching} onClick={() => { onEnrich(lead); setTab('analysis') }} style={{ opacity: enriching ? .7 : 1 }}>
+        {onEnrich && <button type="button" className="lc-act quiet" disabled={enriching} onClick={() => { onEnrich(lead); setTab('analysis') }} style={{ opacity: enriching ? .7 : 1 }}>
           {enriching ? <FaSyncAlt size={11} style={{ animation: 'lc-spin 1s linear infinite' }}/> : <FaMagic size={11}/>}{enriching ? t.analyzing : isV2 ? t.reanalyze : t.analyze}</button>}
         {wide && lead.phone && <button type="button" className={`lc-act quiet${convOn ? ' on' : ''}`} aria-pressed={convOn} title={t.convTip} onClick={toggleConv}><FaComments size={12}/>{convOn ? t.convHide : t.convShow}</button>}
         {wide && <button type="button" className="lc-ib" onClick={toggleCardFull} aria-pressed={cardFull} title={cardFull ? t.cardRestore : t.cardFull} aria-label={cardFull ? t.cardRestore : t.cardFull}>{cardFull ? <FaCompress size={12}/> : <FaExpand size={12}/>}</button>}
