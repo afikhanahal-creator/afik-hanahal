@@ -224,6 +224,7 @@ html[data-admin-theme="dark"] .an{--an-accent:#3987e5;--an-accent-2:#d95926;--an
 /* live panel */
 .an-live-panel{background:var(--an-surface);border:1px solid var(--an-line);border-radius:var(--an-r);padding:14px 16px 16px}
 .an-live-panel__head{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-bottom:12px}
+.an-live-panel.is-folded .an-live-panel__head{margin-bottom:0}.an-live-tog{min-height:32px}@media (min-width:641px){.an-live-tog{display:none}}
 .an-live-panel__head h3{margin:0;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
 .an-live-panel__grid{display:grid;grid-template-columns:minmax(200px,.8fr) minmax(0,1.2fr) minmax(0,1.2fr);gap:12px;align-items:stretch}
 .an-live-now{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--an-line);border-radius:10px;min-width:0}
