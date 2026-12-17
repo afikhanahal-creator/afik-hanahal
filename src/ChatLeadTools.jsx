@@ -73,7 +73,7 @@ export function StageMenu({ lead, lang = 'he', stageLabels = {}, onChange, WA = 
     : pill(WA, { borderColor: noLead ? `${WA.border}` : `${color}88`, background: noLead ? 'transparent' : `${color}14`, borderStyle: noLead ? 'dashed' : 'solid', opacity: busy ? .6 : 1 })
   const label = en ? `Stage: ${name} — change` : `שלב: ${name} — שינוי`
   return (<>
-    <button ref={btn} type="button" aria-haspopup="listbox" aria-expanded={open} aria-label={label} title={label} disabled={busy}
+    <button ref={btn} type="button" className={chip ? 'stg-chipbtn' : undefined} aria-haspopup="listbox" aria-expanded={open} aria-label={label} title={label} disabled={busy}
       onClick={e => { stop(e); setOpen(o => !o) }} style={style}>
       <span aria-hidden="true" style={{ width: chip ? 7 : 8, height: chip ? 7 : 8, borderRadius: '50%', background: noLead ? 'transparent' : color, border: noLead ? `1.5px dashed ${WA.subText || '#8E8A80'}` : 'none', flexShrink: 0 }}/>
       {!chip && <span style={{ fontWeight: 500, opacity: .7 }}>{t.stage}:</span>}

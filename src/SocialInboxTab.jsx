@@ -594,7 +594,7 @@ export default function SocialInboxTab({ lang = 'he', onOpenLead, onOpenChat, on
     for (let k = conv.messages.length - 1; k >= 0 && left > 0; k--) if (conv.messages[k].direction === 'in') { unreadFrom = k; left-- }
     conv.messages.forEach((m, i) => {
       const day = new Date(m.ts).toDateString()
-      if (day !== lastDay) { lastDay = day; out.push(<div key={`d-${day}`} className="si-day"><span>{fmtDay(m.ts, lang)}</span></div>) }
+      if (day !== lastDay) { lastDay = day; const lbl = fmtDay(m.ts, lang); if (lbl) out.push(<div key={`d-${day}`} className="si-day"><span>{lbl}</span></div>) }
       if (i === unreadFrom) out.push(<div key="new" className="si-day si-new"><span>{t.newMsgs(conv.unread)}</span></div>)
       const isOut = m.direction === 'out'
       out.push(
@@ -616,7 +616,7 @@ export default function SocialInboxTab({ lang = 'he', onOpenLead, onOpenChat, on
     <div className={`si${sel ? ' si-has-conv' : ''}`} dir={lang === 'en' ? 'ltr' : 'rtl'}>
       <aside ref={listRef} className={`si-list${sel ? ' has-sel' : ''}`} style={{ width: listW }}>
         <div className="si-top">
-          <div className="si-title"><h2>{t.title}</h2><button type="button" className="si-accbtn" onClick={() => setAccOpen(true)}><Plug size={14}/>{t.accounts}</button></div>
+          <div className="si-title"><h2 className="si-h-title">{t.title}</h2><button type="button" className="si-accbtn" onClick={() => setAccOpen(true)}><Plug size={14}/>{t.accounts}</button></div>
           <p className="si-muted">{t.sub}</p>
           <div className="si-search"><Search size={14}/><input value={q} onChange={e => setQ(e.target.value)} placeholder={t.search} aria-label={t.search}/></div>
           <div className="si-filters" role="tablist">
@@ -682,7 +682,7 @@ export default function SocialInboxTab({ lang = 'he', onOpenLead, onOpenChat, on
             </span>
           </header>
           {/* the lead's tools, like the chats tab: stage · project · follow-up · notes · AI summary · the card */}
-          <div className="si-tools">
+          {((crmLead && onUpdateLead) || noReply(th)) && <div className="si-tools">
             {crmLead && onUpdateLead ? <>
               {onUpdateStatus && <StageMenu lead={crmLead} lang={lang} stageLabels={stageLabels} WA={WA} onChange={st => onUpdateStatus(crmLead, st)}/>}
               <ProjectChip lead={crmLead} projects={projects} lang={lang} size="md" onAssign={patch => onUpdateLead(crmLead.id, patch)}/>
@@ -693,11 +693,9 @@ export default function SocialInboxTab({ lang = 'he', onOpenLead, onOpenChat, on
               <button type="button" className="si-secondary si-sm" onClick={() => openLead(crmLead.id)}><Link2 size={13}/>{t.leadCardBtn}</button>
             </> : <>
               {noReply(th) && <span className="si-noreply" title={t.noReplyTip}><Clock size={12}/>{t.noReply(agoText(th.last_at, lang))}</span>}
-              <span className="si-tools-sp"/>
-              <small className="si-muted">{t.rename}</small>
             </>}
             {crmLead && noReply(th) && <span className="si-noreply" title={t.noReplyTip}><Clock size={12}/>{t.noReply(agoText(th.last_at, lang))}</span>}
-          </div>
+          </div>}
           {leadForm && !th.lead_id && <LeadForm th={th} t={t} lang={lang} onCancel={() => setLeadForm(false)} onDone={(lead, existing) => {
             setLeadForm(false); flash(existing ? t.existing : t.added)
             if (th.kind === 'wa') setWaChats(cs => (cs || []).map(c => (c.phone === th.phone ? { ...c, lead_id: String(lead.id), name: c.name || lead.name } : c)))
@@ -788,7 +786,6 @@ const SI_CSS = `
 .si-row:hover{background:rgba(var(--ov),.05)}
 .si-row.is-on{background:rgba(var(--brand-rgb),.1)}
 .si-row.is-unread{background:rgba(43,125,86,.06)}
-.si-row.is-unread::before{content:'';position:absolute;inset-block:8px;inset-inline-start:0;width:3px;border-radius:3px;background:#2B7D56}
 .si-row.is-unread.is-on{background:rgba(var(--brand-rgb),.12)}
 .si-row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .si-row-top{display:flex;align-items:center;gap:8px}
@@ -933,6 +930,7 @@ html[data-admin-theme=dark] .si-bub.is-out{background:#1E3A5F;color:#E6EEF9}
 .si-fwd-list{max-height:52vh;overflow:auto;margin-top:8px;padding:2px}
 .si-fwd-list .si-row.is-on{background:rgba(var(--brand-rgb),.12)}
 .si-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:7px;background:#2A7A52;color:#fff;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600;z-index:3100}
+@media (max-width:640px){.si-h-title{display:none}}
 @media (max-width:820px){.si-list{width:100%!important;border:none}.si-list.has-sel{display:none}.si-conv{display:none}.si-list.has-sel+.si-spl+.si-conv{display:flex}.si-spl{display:none}.si-back{display:inline-flex}.si-lf-grid{grid-template-columns:1fr}.si-zoom{display:none}.si-tplbtn span{display:none}
   .si-conv-head{flex-wrap:nowrap;padding:8px 10px;gap:8px}.si-who small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.si-conv-head .si-face{width:40px!important;height:40px!important}.si-who-name{font-size:15px}.si-who-link{display:none}
   .si-tools{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:8px;padding:8px 12px}.si-tools::-webkit-scrollbar{display:none}.si-tools>*{flex:none}.si-tools-sp{display:none}.si-tools .si-sm{height:32px}}

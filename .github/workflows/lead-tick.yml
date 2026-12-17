@@ -52,7 +52,7 @@ on:
         description: 'Only this: documents of the last 7 days — check (can the client sign?) or restore:AH-YYYY-NNNN (undo a reopen that was not sent). No names.'
         default: ''
       leadmail:
-        description: 'Only this: campaign lead-email routes, privately (hashes only) — check:<h> · find:<h>[,<h>] · send:<h>:<lead ids>. No names or addresses.'
+        description: 'Only this: campaign lead-email routes, privately (hashes only) — check:<h> · find:<h>[,<h>] · send:<h>:<lead ids> · sample:site|meta|both (the newest lead email again, current design, to the office only). No names or addresses.'
         default: ''
       ads:
         description: 'Only this: the ads registry — check (counts by channel / status, clicks, leads, advice kinds) or tick (run its refresh tick now). No names.'

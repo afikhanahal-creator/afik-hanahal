@@ -61,7 +61,7 @@ export const DTP_CSS = `
 .dtp-pop{position:fixed;z-index:3000;background:var(--au-s2);border:1px solid var(--au-s2-line);border-radius:16px;box-shadow:var(--au-shadow3);color:var(--au-text);padding:14px;animation:dtp-in .14s ease both;font-size:13px}
 @keyframes dtp-in{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
 .dtp-sheet-bg{position:fixed;inset:0;z-index:3000;background:var(--au-overlay)}
-.dtp-sheet{position:absolute;inset-inline:0;bottom:0;max-height:92dvh;overflow:auto;background:var(--au-s2);border-radius:20px 20px 0 0;border:1px solid var(--au-s2-line);padding:8px 16px calc(16px + env(safe-area-inset-bottom));animation:dtp-up .2s ease both;color:var(--au-text);font-size:14px}
+.dtp-sheet{position:absolute;inset-inline:0;bottom:0;max-height:92dvh;overflow:auto;background:var(--au-s2);border-radius:20px 20px 0 0;border:1px solid var(--au-s2-line);padding:8px 16px calc(16px + env(safe-area-inset-bottom));animation:dtp-up .32s var(--ease-drawer,ease) both;color:var(--au-text);font-size:14px}
 @keyframes dtp-up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
 .dtp-grab{width:40px;height:4px;border-radius:2px;background:rgba(var(--ov),.2);margin:4px auto 12px}
 .dtp-presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}

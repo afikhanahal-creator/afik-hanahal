@@ -82,7 +82,20 @@ export const DOCS_CSS = `
 .dt-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .dt-search{flex:1 1 260px;min-width:200px;display:flex;align-items:center;gap:8px;height:38px;border-radius:999px;border:1px solid var(--au-line);background:rgba(var(--ov),.04);padding:0 14px;color:var(--au-text3)}
 .dt-search input{flex:1;border:none;background:transparent;color:var(--au-text);font:inherit;font-size:13.5px;outline:none;min-height:0}
-.dt-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--au-card);border:1px solid var(--au-line);border-radius:14px;overflow:hidden;font-size:13.5px}
+.dt-tablewrap{overflow-x:auto;border:1px solid var(--au-line);border-radius:14px;background:var(--au-card)}
+.dt-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--au-card);font-size:13.5px}
+.dt-table td{white-space:nowrap}.dt-prop{display:inline-block;max-width:190px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.dt-table .dt-link{white-space:nowrap}
+@media (max-width:2100px){.dt-table th:nth-child(2),.dt-table td:nth-child(2),.dt-table th:nth-child(6),.dt-table td:nth-child(6),.dt-table th:nth-child(8),.dt-table td:nth-child(8),.dt-table th:nth-child(10),.dt-table td:nth-child(10){display:none}}
+@media (max-width:1760px){.dt-table th:nth-child(13),.dt-table td:nth-child(13),.dt-table th:nth-child(14),.dt-table td:nth-child(14){display:none}}
+@media (max-width:1500px){.dt-table th:nth-child(9),.dt-table td:nth-child(9){display:none}}
+@media (max-width:1100px){.dt-table th:nth-child(11),.dt-table td:nth-child(11),.dt-table th:nth-child(4),.dt-table td:nth-child(4){display:none}}
+@media (max-width:1300px){.dt-table th:nth-child(5),.dt-table td:nth-child(5),.dt-table th:nth-child(7),.dt-table td:nth-child(7){display:none}}
+@media (max-width:640px){.dt-head h2,.dt-head p{display:none}.dt-head>div:first-child{display:none}
+  .dt-head-acts{width:100%;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding:2px}.dt-head-acts::-webkit-scrollbar{display:none}
+  .dt-head-acts>*{flex:none}.dt-head-acts .dt-new{order:-2}.dt-head-acts .dt-quick{order:-1}
+  .dt-tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+  .dt-tile{padding:8px 6px;border-radius:10px;align-items:center;text-align:center;gap:2px}.dt-tile b{font-size:19px}.dt-tile span{font-size:11px;line-height:1.25}}
 .dt-table th{text-align:start;font-weight:600;color:var(--au-text3);font-size:12px;padding:10px 12px;border-bottom:1px solid var(--au-line);background:rgba(var(--ov),.03);white-space:nowrap}
 .dt-table td{padding:10px 12px;border-bottom:1px solid var(--au-divider);vertical-align:middle}
 .dt-table tr:last-child td{border-bottom:none}
@@ -136,7 +149,7 @@ export const DOCS_CSS = `
 .qd-shekel-in{display:flex;align-items:center;gap:6px;max-width:260px}
 .qd-shekel-in b{font-size:15px;color:var(--au-text2)}
 .qd-shekel small{font-size:12px;color:var(--au-text3)}
-.qd-note{margin-top:10px;border:1px solid rgba(var(--brand-rgb),.45);border-inline-start:4px solid var(--au-brand);border-radius:12px;padding:10px 12px;background:rgba(var(--brand-rgb),.05)}
+.qd-note{margin-top:10px;border:1px solid rgba(var(--brand-rgb),.35);border-radius:12px;padding:10px 12px;background:rgba(var(--brand-rgb),.07)}
 .qd-note-h{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
 .qd-note-h b{font-size:13.5px;color:var(--au-brand-text)}
 .qd-note-h small{font-size:12px;color:var(--au-text3);line-height:1.45}
@@ -294,7 +307,7 @@ html[dir=ltr] .dw-prev-size .dw-prev-in{transform-origin:top left}
 .dw.show-prev .dw-prev-stage{padding:0;display:block}.dw-prev-size{width:auto!important;height:auto!important}.dw-prev-size .dw-prev-in{position:static;transform:none!important;width:100%!important;box-shadow:none}}
 @media (min-width:1021px){.dw-foot .dw-prev-btn{display:none}}
 @media (max-width:1020px){.dw{grid-template-columns:1fr}.dw-prev{display:none}.dw.show-prev .dw-form{display:none}.dw.show-prev .dw-prev{display:flex;padding:0;background:#fff}}
-@media (max-width:760px){.dt-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dt-areas{overflow-x:auto;scrollbar-width:none}.dt-areas::-webkit-scrollbar{display:none}.dt-area{white-space:nowrap;padding:8px 10px}.dt-table{display:none}.dt-cards{display:flex;flex-direction:column;gap:8px}.dt-card{background:var(--au-card);border:1px solid var(--au-line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;cursor:pointer}.dt-card .r{display:flex;justify-content:space-between;align-items:center;gap:8px}.dw-grid{grid-template-columns:1fr}}
+@media (max-width:760px){.dt-tablewrap{display:none}.dt-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dt-areas{overflow-x:auto;scrollbar-width:none}.dt-areas::-webkit-scrollbar{display:none}.dt-area{white-space:nowrap;padding:8px 10px}.dt-table{display:none}.dt-cards{display:flex;flex-direction:column;gap:8px}.dt-card{background:var(--au-card);border:1px solid var(--au-line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;cursor:pointer}.dt-card .r{display:flex;justify-content:space-between;align-items:center;gap:8px}.dw-grid{grid-template-columns:1fr}}
 `
 
 const leadMatch = (l, q) => { const s = q.trim().toLowerCase(); if (!s) return true; const d = s.replace(/\D/g, ''); return String(l.name || '').toLowerCase().includes(s) || (d.length >= 3 && String(l.phone || '').replace(/\D/g, '').includes(d)) || String(l.email || '').toLowerCase().includes(s) }
@@ -414,10 +427,10 @@ export default function DocumentsTab({ lang = 'he', leads = [], properties = [],
       <style>{DOCS_CSS}{DOC_CSS}{TE_CSS}{LONG_CSS}{ANNEX_CSS}</style>
       <div className="dt-head">
         <div><h2><FileSignature size={20}/>{t.title}</h2><p>{t.sub}</p></div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div className="dt-head-acts" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Button variant="ghost" icon={<RefreshCw size={14}/>} onClick={() => { load(); loadTemplates() }} title={t.refresh}>{t.refresh}</Button>
           <Button variant="ghost" icon={<Upload size={14}/>} onClick={() => { setArea('templates'); setTplEditor({ upload: true }) }} className="dt-upload">{t.uploadTpl}</Button>
-          <Button variant="soft-green" icon={<Building2 size={15}/>} onClick={() => setQuick({})} className="dt-quick">מסמך מהיר</Button>
+          <Button variant="brand" icon={<Building2 size={15}/>} onClick={() => setQuick({})} className="dt-quick">מסמך מהיר</Button>
           <Button variant="solid" icon={<Plus size={15}/>} onClick={() => setWizard({ projectId: project || '' })} className="dt-new">{t.newDoc}</Button>
         </div>
       </div>
@@ -478,7 +491,7 @@ export default function DocumentsTab({ lang = 'he', leads = [], properties = [],
       {err && <div className="dw-err">{err}</div>}
       {area === 'docs' && (!loading && !list.length ? <EmptyState icon={FileSignature} title={docs.length ? t.emptyFilter : t.empty} action={!docs.length ? <Button variant="solid" icon={<Plus size={14}/>} onClick={() => setWizard({})}>{t.newDoc}</Button> : null}/> : (
         <>
-          <table className="dt-table" aria-label={t.title}>
+          <div className="dt-tablewrap"><table className="dt-table" aria-label={t.title}>
             <thead><tr><th>{t.cols.number}</th><th>{t.cols.type}</th><th>{t.cols.client}</th><th>{t.cols.project}</th><th>{t.cols.property}</th><th>{t.cols.agent}</th><th>{t.cols.fees}</th><th>{t.cols.created}</th><th>{t.cols.sent}</th><th>{t.cols.via}</th><th>{t.cols.opened}</th><th>{t.cols.status}</th><th>{t.cols.drive}</th><th>{t.cols.signed}</th><th/></tr></thead>
             <tbody>{list.map(d => { const st = effectiveStatus(d), f = computeFees(d.data?.fees || {}), Ic = STATUS_ICON[st] || Clock; const via = [...new Set((d.send_log || []).filter(x => x.ok).map(x => x.via))]; return (
               <tr key={d.id} onClick={() => openDoc(d)} className="dt-row">
@@ -486,7 +499,7 @@ export default function DocumentsTab({ lang = 'he', leads = [], properties = [],
                 <td style={{ fontSize: 12.5 }}>{d.data?.title || DOC_TYPES.brokerage.name}</td>
                 <td><b style={{ fontWeight: 600 }}>{d.client_name || '—'}</b><div style={{ fontSize: 12, color: 'var(--au-text3)', direction: 'ltr', textAlign: 'right' }}>{localPhone(d.client_phone) || d.client_email || ''}</div></td>
                 <td>{d.project_name ? <button type="button" className="dt-link" onClick={e => { e.stopPropagation(); setProject(d.project_id || ''); setArea('docs') }}>{d.project_name}</button> : '—'}</td>
-                <td>{propLine(d.data) || '—'}</td>
+                <td><span className="dt-prop" title={propLine(d.data) || ''}>{propLine(d.data) || '—'}</span></td>
                 <td style={{ fontSize: 12.5 }}>{d.agent_name || d.data?.agent?.name || '—'}</td>
                 <td>{d.type === 'custom' && !f.price ? '—' : <><span className="dt-num">{f.mode === 'percent' ? fmtPct(f.pct) : f.mode === 'land' ? `${fmtPct(f.pct)} מהקרקע` : f.basis}</span>{amountKnown(f) && <> · <span className="dt-num">{fmtMoney(f.total)}</span></>}</>}</td>
                 <td><span className="dt-num">{todayHe(d.created_at)}</span></td>
@@ -506,7 +519,7 @@ export default function DocumentsTab({ lang = 'he', leads = [], properties = [],
                   <button type="button" className="dt-ib dt-ib-del" title="מחיקה" aria-label={`מחיקה ${d.number}`} onClick={() => deleteDoc(d)}><Trash2 size={14}/></button>
                 </div></td>
               </tr>) })}</tbody>
-          </table>
+          </table></div>
           <div className="dt-cards">{list.map(d => { const st = effectiveStatus(d), f = computeFees(d.data?.fees || {}); return (
             <div key={d.id} className="dt-card" onClick={() => openDoc(d)} role="button" tabIndex={0}>
               <div className="r"><b style={{ fontWeight: 600 }}>{d.client_name || '—'}</b><span className="dt-st" style={{ background: `${TONE[st]}1F`, color: TONE[st] }}>{t.st[st]}</span></div>

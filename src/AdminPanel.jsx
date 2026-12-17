@@ -49,6 +49,7 @@ function warmTabs() {
 import PropertyGallery, { PropertiesHeader, QuickFormDrawer, FormSection } from './PropertyGallery.jsx'
 import { autoApi, StageSendPrompt } from './AutomationsApi.jsx'
 import { useAdminTheme, ADMIN_THEME_CSS } from './adminTheme.js'
+import { ADMIN_FEEL_CSS, hookTouchActive } from './adminFeel.js'
 import { AdminBottomNav, MoreSheet, OfflineBar, MOBILE_NAV_CSS, BOTTOM_IDS } from './AdminMobileNav.jsx'
 import { bi, BIcon, Glyph, IconText, stripLead, BrandEmpty, BRAND_ICON_CSS } from './brandIcons.jsx'
 import { mergeBrief } from '../lib/lead-intel.js'
@@ -181,7 +182,7 @@ function LogoUpload({ logo, onChange }) {
         </div>
       )}
       <div>
-        <label style={{ display:'inline-flex', alignItems:'center', gap:8, padding:'9px 16px', background:`${C.purple}18`, border:`1px solid ${C.purple}44`, borderRadius:8, color:C.purple, fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'inherit', transition:'all .15s' }}
+        <label style={{ display:'inline-flex', alignItems:'center', gap:8, padding:'9px 16px', background:`${C.purple}18`, border:`1px solid ${C.purple}44`, borderRadius:8, color:C.purple, fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'inherit', transition:'var(--tr-fast, all .15s)' }}
           onMouseEnter={e=>e.currentTarget.style.background=`${C.purple}30`}
           onMouseLeave={e=>e.currentTarget.style.background=`${C.purple}18`}>
           <input type="file" accept="image/*" onChange={onFile} style={{ display:'none' }}/>
@@ -312,7 +313,7 @@ function ImageUpload({ images, onChange }) {
           background: dragOver ? 'rgba(var(--brand-rgb),.08)' : 'rgba(var(--ov),.02)',
           textAlign: 'center',
           marginBottom: 10,
-          transition: 'all .2s',
+          transition: 'var(--tr-ui, all .2s)',
           cursor: 'pointer',
         }}
         onClick={() => document.getElementById('img-upload-input').click()}
@@ -534,6 +535,7 @@ function MetaGraphLive({ tab }) {
   useEffect(() => { loadData() }, [token])
   // this browser is the office's: opening a client's signing link here never marks the document "opened" (SignPage → sign-open)
   useEffect(() => { try { localStorage.setItem('afik_office_device', '1') } catch {} }, [])
+  useEffect(() => { hookTouchActive() }, [])
 
   const saveToken = () => {
     const t = tokenInput.trim()
@@ -738,7 +740,7 @@ function MetaGraphLive({ tab }) {
           <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
             {PRESETS.map((p,i) => (
               <button key={i} onClick={() => setQueryPath(p.path)}
-                style={{ padding:'5px 11px', background:'rgba(var(--ov),.04)', border:`1px solid ${C.purple}25`, borderRadius:6, color:`${C.cream}80`, fontSize:10, fontWeight:600, cursor:'pointer', fontFamily:'inherit', transition:'all .15s' }}
+                style={{ padding:'5px 11px', background:'rgba(var(--ov),.04)', border:`1px solid ${C.purple}25`, borderRadius:6, color:`${C.cream}80`, fontSize:10, fontWeight:600, cursor:'pointer', fontFamily:'inherit', transition:'var(--tr-fast, all .15s)' }}
                 onMouseEnter={e=>{ e.currentTarget.style.background=`${C.purple}18`; e.currentTarget.style.color=C.purple }}
                 onMouseLeave={e=>{ e.currentTarget.style.background='rgba(var(--ov),.04)'; e.currentTarget.style.color=`${C.cream}80` }}>
                 {p.label}
@@ -836,7 +838,7 @@ function PlatformSection({ tab, C, isDark }) {
         <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
           {cfg.deepLinks.map((dl,i) => (
             <a key={i} href={`${cfg.url.replace(/\/[^/]*$/, '/')}${dl.path}`} target="_blank" rel="noopener noreferrer"
-              style={{ padding:'8px 16px', background:cardBg, border:`1px solid ${cfg.color}30`, borderRadius:8, color:C.cream, fontSize:12, fontWeight:600, textDecoration:'none', transition:'all .2s' }}
+              style={{ padding:'8px 16px', background:cardBg, border:`1px solid ${cfg.color}30`, borderRadius:8, color:C.cream, fontSize:12, fontWeight:600, textDecoration:'none', transition:'var(--tr-ui, all .2s)' }}
               onMouseEnter={e=>{ e.currentTarget.style.background=`${cfg.color}18`; e.currentTarget.style.borderColor=`${cfg.color}66` }}
               onMouseLeave={e=>{ e.currentTarget.style.background=cardBg; e.currentTarget.style.borderColor=`${cfg.color}30` }}>
               {dl.label} ↗
@@ -1077,7 +1079,7 @@ function TeamTab({ C, isDark }) {
           <div style={{ display:'flex', gap:8 }}>
             {Object.entries(TEAM_ROLES).map(([key,r]) => (
               <button key={key} onClick={() => setForm(f=>({...f,role:key}))}
-                style={{ flex:1, padding:'10px 8px', border:`1.5px solid ${form.role===key?r.color:C.purple+'22'}`, borderRadius:9, background:form.role===key?`${r.color}18`:'transparent', color:form.role===key?r.color:`${C.cream}55`, fontFamily:'inherit', cursor:'pointer', fontSize:11, fontWeight:700, transition:'all .15s', textAlign:'center' }}>
+                style={{ flex:1, padding:'10px 8px', border:`1.5px solid ${form.role===key?r.color:C.purple+'22'}`, borderRadius:9, background:form.role===key?`${r.color}18`:'transparent', color:form.role===key?r.color:`${C.cream}55`, fontFamily:'inherit', cursor:'pointer', fontSize:11, fontWeight:700, transition:'var(--tr-fast, all .15s)', textAlign:'center' }}>
                 <div style={{ marginBottom:5, display:'flex', alignItems:'center', justifyContent:'center' }}>
                   {key==='admin'?<FaCrown size={13}/>:key==='editor'?<FaPencilAlt size={13}/>:<FaEye size={13}/>}
                 </div>
@@ -1143,7 +1145,7 @@ function TeamTab({ C, isDark }) {
                       {Object.entries(TEAM_ROLES).map(([k,r]) => <option key={k} value={k}>{r.label}</option>)}
                     </select>
                     <button onClick={() => copyLink(m)}
-                      style={{ padding:'5px 10px', background:copied===m.id?`${C.green}22`:`${C.purple}14`, border:`1px solid ${copied===m.id?C.green:C.purple+'33'}`, borderRadius:6, color:copied===m.id?C.green:C.purple, fontSize:11, fontWeight:700, cursor:'pointer', fontFamily:'inherit', transition:'all .2s', whiteSpace:'nowrap' }}>
+                      style={{ padding:'5px 10px', background:copied===m.id?`${C.green}22`:`${C.purple}14`, border:`1px solid ${copied===m.id?C.green:C.purple+'33'}`, borderRadius:6, color:copied===m.id?C.green:C.purple, fontSize:11, fontWeight:700, cursor:'pointer', fontFamily:'inherit', transition:'var(--tr-ui, all .2s)', whiteSpace:'nowrap' }}>
                       {copied===m.id?'הועתק':'קישור'}
                     </button>
                     <button onClick={() => regenerate(m.id)} title="חדש טוקן"
@@ -1237,7 +1239,7 @@ function PropertyManagerList({ C, list, publishedList, draftList, listTab, setLi
     document.addEventListener('mousedown', close); return () => document.removeEventListener('mousedown', close)
   }, [menuId])
 
-  const btn = (extra = {}) => ({ padding:'7px 12px', borderRadius:8, border:'1px solid rgba(var(--brand-rgb),.25)', background:'rgba(var(--ov),.04)', color:`${C.cream}CC`, cursor:'pointer', fontSize:12, fontFamily:'inherit', fontWeight:700, whiteSpace:'nowrap', display:'inline-flex', alignItems:'center', gap:6, transition:'all .15s', ...extra })
+  const btn = (extra = {}) => ({ padding:'7px 12px', borderRadius:8, border:'1px solid rgba(var(--brand-rgb),.25)', background:'rgba(var(--ov),.04)', color:`${C.cream}CC`, cursor:'pointer', fontSize:12, fontFamily:'inherit', fontWeight:700, whiteSpace:'nowrap', display:'inline-flex', alignItems:'center', gap:6, transition:'var(--tr-fast, all .15s)', ...extra })
   const iconBtn = (title, extra = {}) => ({ title, 'aria-label':title, style:{ width:28, height:22, minWidth:0, minHeight:0, borderRadius:6, border:'1px solid rgba(var(--brand-rgb),.22)', background:'rgba(var(--ov),.04)', color:`${C.cream}AA`, cursor:'pointer', fontSize:10, display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'inherit', padding:0, ...extra } })
 
   // ── drag & drop with a live drop line ──
@@ -1258,7 +1260,7 @@ function PropertyManagerList({ C, list, publishedList, draftList, listTab, setLi
         <div style={{ display:'flex', gap:4, background:'rgba(var(--ov),.04)', borderRadius:10, padding:4 }}>
           {[['published', `באוויר (${publishedList.length})`, C.green], ['draft', `מוסתרים / טיוטות (${draftList.length})`, '#C9A54A']].map(([id, label, color]) => (
             <button key={id} onClick={() => { setListTab(id); clearSel() }}
-              style={{ display:'flex', alignItems:'center', gap:7, padding:'8px 16px', border:'none', borderRadius:7, background:listTab===id?color+'22':'transparent', color:listTab===id?color:`${C.cream}55`, cursor:'pointer', fontSize:12, fontFamily:'inherit', fontWeight:800, transition:'all .15s' }}>
+              style={{ display:'flex', alignItems:'center', gap:7, padding:'8px 16px', border:'none', borderRadius:7, background:listTab===id?color+'22':'transparent', color:listTab===id?color:`${C.cream}55`, cursor:'pointer', fontSize:12, fontFamily:'inherit', fontWeight:800, transition:'var(--tr-fast, all .15s)' }}>
               {listTab===id && <span style={{ width:6, height:6, borderRadius:'50%', background:color, display:'inline-block' }}/>}{label}
             </button>
           ))}
@@ -1370,7 +1372,7 @@ function PropertyManagerList({ C, list, publishedList, draftList, listTab, setLi
                 <button onClick={() => live ? unpublish(p.id) : publish(p.id)} title={live ? 'לחיצה תסתיר את הנכס מהאתר' : 'לחיצה תפרסם את הנכס באתר'}
                   style={{ display:'inline-flex', alignItems:'center', gap:8, padding:'6px 10px 6px 6px', borderRadius:20, border:`1px solid ${live ? C.green+'55' : 'rgba(201,165,74,.45)'}`, background: live ? `${C.green}14` : 'rgba(201,165,74,.1)', color: live ? C.green : '#C9A54A', cursor:'pointer', fontSize:12, fontWeight:800, fontFamily:'inherit' }}>
                   <span style={{ width:34, height:18, borderRadius:10, background: live ? C.green : 'rgba(201,165,74,.35)', position:'relative', transition:'background .2s', flexShrink:0 }}>
-                    <span style={{ position:'absolute', top:2, insetInlineStart: live ? 18 : 2, width:14, height:14, borderRadius:'50%', background:'#fff', transition:'all .2s' }}/>
+                    <span style={{ position:'absolute', top:2, insetInlineStart: live ? 18 : 2, width:14, height:14, borderRadius:'50%', background:'#fff', transition:'var(--tr-ui, all .2s)' }}/>
                   </span>
                   {live ? 'באוויר' : 'מוסתר'}
                 </button>
@@ -1378,7 +1380,7 @@ function PropertyManagerList({ C, list, publishedList, draftList, listTab, setLi
                 <div role="group" aria-label="סטטוס" style={{ display:'inline-flex', background:'rgba(var(--ov),.05)', border:'1px solid rgba(var(--brand-rgb),.2)', borderRadius:9, padding:3, gap:2 }}>
                   {PM_STATUS.map(s => {
                     const on = status === s.id
-                    return <button key={s.id} onClick={() => !on && setStatus(p.id, s.id)} style={{ padding:'5px 10px', borderRadius:7, border:'none', background: on ? s.color : 'transparent', color: on ? '#0b0b12' : `${C.cream}80`, cursor: on ? 'default' : 'pointer', fontSize:11, fontWeight:800, fontFamily:'inherit', transition:'all .15s' }}>{s.label}</button>
+                    return <button key={s.id} onClick={() => !on && setStatus(p.id, s.id)} style={{ padding:'5px 10px', borderRadius:7, border:'none', background: on ? s.color : 'transparent', color: on ? '#0b0b12' : `${C.cream}80`, cursor: on ? 'default' : 'pointer', fontSize:11, fontWeight:800, fontFamily:'inherit', transition:'var(--tr-fast, all .15s)' }}>{s.label}</button>
                   })}
                 </div>
                 {/* Edit */}
@@ -2759,7 +2761,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
   const tabBtn = (id, label, badge) => {
     const isAlert = id === 'meta'
     return (
-      <button onClick={() => setTab(id)} style={{ padding:'10px 20px', border:'none', background:tab===id?`${C.purple}30`:'transparent', color:tab===id?C.purple:`${C.cream}65`, fontFamily:'inherit', cursor:'pointer', fontWeight:700, fontSize:14, borderRadius:9, transition:'all .15s', display:'flex', alignItems:'center', gap:7, boxShadow: tab===id ? `0 2px 10px ${C.purple}22` : 'none' }}>
+      <button onClick={() => setTab(id)} style={{ padding:'10px 20px', border:'none', background:tab===id?`${C.purple}30`:'transparent', color:tab===id?C.purple:`${C.cream}65`, fontFamily:'inherit', cursor:'pointer', fontWeight:700, fontSize:14, borderRadius:9, transition:'var(--tr-fast, all .15s)', display:'flex', alignItems:'center', gap:7, boxShadow: tab===id ? `0 2px 10px ${C.purple}22` : 'none' }}>
         {label}
         {!!badge && <span style={{ background: isAlert ? '#B4453F' : C.green, color: isAlert ? '#fff' : '#0C0D14', borderRadius:20, padding:'2px 8px', fontSize:11, fontWeight:900, lineHeight:1.6 }}>{badge}</span>}
       </button>
@@ -3044,7 +3046,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
   }
 
   const catBtn = (id, label, CatIcon) => (
-    <button onClick={() => changeCategory(id)} style={{ flex:1, padding:'10px 8px', border:`1px solid ${form.category===id?C.purple:'rgba(var(--brand-rgb),.2)'}`, borderRadius:8, background:form.category===id?`${C.purple}20`:'transparent', color:form.category===id?C.purple:`${C.cream}80`, fontFamily:'inherit', cursor:'pointer', fontSize:11, fontWeight:600, transition:'all .15s', textAlign:'center' }}>
+    <button onClick={() => changeCategory(id)} style={{ flex:1, padding:'10px 8px', border:`1px solid ${form.category===id?C.purple:'rgba(var(--brand-rgb),.2)'}`, borderRadius:8, background:form.category===id?`${C.purple}20`:'transparent', color:form.category===id?C.purple:`${C.cream}80`, fontFamily:'inherit', cursor:'pointer', fontSize:11, fontWeight:600, transition:'var(--tr-fast, all .15s)', textAlign:'center' }}>
       <div style={{ marginBottom:4, display:'flex', justifyContent:'center' }}><CatIcon size={16}/></div>
       {label}
     </button>
@@ -3105,7 +3107,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
     <div className="admin-shell admin-scroll" style={standalone
       ? { position:'fixed', inset:0, zIndex:1000, display:'flex', background:'var(--au-page)', color:'var(--au-text)', direction:'rtl', fontFamily:'Rubik, sans-serif' }
       : { position:'fixed', inset:0, background:'var(--au-page)', zIndex:1000, display:'flex', alignItems:'stretch', justifyContent:'center', padding:0, overflow:'hidden', overscrollBehavior:'contain' }}>
-      <style>{ADMIN_THEME_CSS + MOBILE_MSG_CSS + MOBILE_NAV_CSS + BRAND_ICON_CSS}</style>
+      <style>{ADMIN_THEME_CSS + MOBILE_MSG_CSS + MOBILE_NAV_CSS + BRAND_ICON_CSS + ADMIN_FEEL_CSS}</style>
       <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} lang={lang}
         tabs={DASH_TABS.filter(x => standalone || x.id !== 'overview')} leads={leads} properties={properties}
         actions={[
@@ -3180,7 +3182,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                 { key:'out', Icon:bi('logout'), label: lang === 'en' ? 'Log out' : 'יציאה', onClick: onClose, danger: true },
               ].map(b => (
                 <button key={b.key} onClick={b.onClick} className="admin-foot-btn" title={b.label} aria-label={b.label}
-                  style={{ height:52, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:5, borderRadius:10, border:`1px solid ${b.on ? 'rgba(47,138,95,.4)' : b.danger ? 'rgba(180,69,63,.22)' : 'rgba(var(--brand-rgb),.16)'}`, background: b.on ? 'rgba(47,138,95,.1)' : b.danger ? 'rgba(180,69,63,.06)' : 'rgba(var(--ov),.02)', color: b.on ? '#2F8A5F' : b.danger ? 'rgba(240,138,138,.85)' : 'rgba(var(--ink),.62)', cursor:'pointer', fontFamily:'inherit', fontSize:11, fontWeight:700, transition:'all .15s', minHeight:0, minWidth:0, padding:0 }}>
+                  style={{ height:52, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:5, borderRadius:10, border:`1px solid ${b.on ? 'rgba(47,138,95,.4)' : b.danger ? 'rgba(180,69,63,.22)' : 'rgba(var(--brand-rgb),.16)'}`, background: b.on ? 'rgba(47,138,95,.1)' : b.danger ? 'rgba(180,69,63,.06)' : 'rgba(var(--ov),.02)', color: b.on ? '#2F8A5F' : b.danger ? 'rgba(240,138,138,.85)' : 'rgba(var(--ink),.62)', cursor:'pointer', fontFamily:'inherit', fontSize:11, fontWeight:700, transition:'var(--tr-fast, all .15s)', minHeight:0, minWidth:0, padding:0 }}>
                   <b.Icon size={16}/>{b.label}
                 </button>
               ))}
@@ -3240,7 +3242,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
               <div style={{ width:1, height:18, background:'rgba(var(--brand-rgb),.15)', flexShrink:0, marginRight:2 }}/>
               <button
                 onClick={() => { setTab('meta'); setMetaNewLeads(0) }}
-                style={{ display:'flex', alignItems:'center', gap:7, padding:'6px 14px', background: tab==='meta' ? 'rgba(var(--brand-rgb),.22)' : 'rgba(var(--brand-rgb),.08)', border:`1px solid ${tab==='meta' ? 'rgba(var(--brand-rgb),.5)' : 'rgba(var(--brand-rgb),.2)'}`, borderRadius:20, color: 'var(--au-brand-text)', cursor:'pointer', fontFamily:'inherit', fontSize:12, fontWeight:700, transition:'all .18s', position:'relative' }}
+                style={{ display:'flex', alignItems:'center', gap:7, padding:'6px 14px', background: tab==='meta' ? 'rgba(var(--brand-rgb),.22)' : 'rgba(var(--brand-rgb),.08)', border:`1px solid ${tab==='meta' ? 'rgba(var(--brand-rgb),.5)' : 'rgba(var(--brand-rgb),.2)'}`, borderRadius:20, color: 'var(--au-brand-text)', cursor:'pointer', fontFamily:'inherit', fontSize:12, fontWeight:700, transition:'var(--tr-fast, all .18s)', position:'relative' }}
                 onMouseEnter={e=>{ e.currentTarget.style.background='rgba(var(--brand-rgb),.18)'; e.currentTarget.style.borderColor='rgba(var(--brand-rgb),.45)'; e.currentTarget.style.color='var(--au-brand-text)' }}
                 onMouseLeave={e=>{ if(tab!=='meta'){ e.currentTarget.style.background='rgba(var(--brand-rgb),.08)'; e.currentTarget.style.borderColor='rgba(var(--brand-rgb),.2)'; e.currentTarget.style.color='rgba(var(--brand-rgb),.7)' }}}>
                 <BIcon name="funnel" size={15}/>
@@ -3295,7 +3297,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
             </div>
             <div style={{ display:'flex', alignItems:'center', gap:10 }}>
             <AdminThemeSwitch lang={lang} compact/>
-            <button onClick={onClose} style={{ background:'rgba(var(--ov),.07)', border:`1px solid rgba(var(--brand-rgb),.25)`, borderRadius:10, width:38, height:38, color:`${C.cream}80`, cursor:'pointer', fontSize:18, lineHeight:1, display:'flex', alignItems:'center', justifyContent:'center', transition:'all .2s' }}
+            <button onClick={onClose} style={{ background:'rgba(var(--ov),.07)', border:`1px solid rgba(var(--brand-rgb),.25)`, borderRadius:10, width:38, height:38, color:`${C.cream}80`, cursor:'pointer', fontSize:18, lineHeight:1, display:'flex', alignItems:'center', justifyContent:'center', transition:'var(--tr-ui, all .2s)' }}
               onMouseEnter={e=>{ e.currentTarget.style.background='rgba(180,69,63,.2)'; e.currentTarget.style.borderColor='#B4453F'; e.currentTarget.style.color='#B4453F' }}
               onMouseLeave={e=>{ e.currentTarget.style.background='rgba(var(--ov),.07)'; e.currentTarget.style.borderColor='rgba(var(--brand-rgb),.25)'; e.currentTarget.style.color=`${C.cream}80` }}>×</button>
             </div>
@@ -3355,7 +3357,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
             {tabBtn('meta', 'Lead Center', metaNewLeads || undefined)}
             {tabBtn('props', 'ניהול נכסים')}
             <button onClick={goToLiveProps}
-              style={{ padding:'10px 16px', border:'none', background: tab==='props' && listTab==='published' ? 'rgba(47,138,95,.2)' : 'transparent', color: tab==='props' && listTab==='published' ? '#2F8A5F' : 'rgba(var(--ink),.65)', fontFamily:'inherit', cursor:'pointer', fontWeight:700, fontSize:14, borderRadius:9, transition:'all .15s', display:'flex', alignItems:'center', gap:6 }}>
+              style={{ padding:'10px 16px', border:'none', background: tab==='props' && listTab==='published' ? 'rgba(47,138,95,.2)' : 'transparent', color: tab==='props' && listTab==='published' ? '#2F8A5F' : 'rgba(var(--ink),.65)', fontFamily:'inherit', cursor:'pointer', fontWeight:700, fontSize:14, borderRadius:9, transition:'var(--tr-fast, all .15s)', display:'flex', alignItems:'center', gap:6 }}>
               <span style={{ width:6, height:6, borderRadius:'50%', background:'#2F8A5F', boxShadow:'0 0 6px rgba(47,138,95,.8)', animation:'pulse 2s infinite', display:'inline-block' }}/>
               באוויר
               <span style={{ background:'rgba(47,138,95,.2)', color:'#2F8A5F', borderRadius:20, padding:'2px 7px', fontSize:11, fontWeight:900, lineHeight:1.6 }}>{publishedList.length}</span>
@@ -3431,7 +3433,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
               {err && <div style={{ color:'#B4453F', fontSize:12, marginBottom:10 }}>{err}</div>}
 
               <div style={{ display:'flex', gap:10, flexWrap:'wrap' }}>
-                <button onClick={() => save(false)} disabled={propSyncing} style={{ padding:'12px 18px', background:'rgba(var(--ov),.07)', border:`1px solid ${C.purple}33`, borderRadius:6, color:`${C.cream}BB`, fontSize:13, fontWeight:600, cursor: propSyncing ? 'not-allowed' : 'pointer', fontFamily:'inherit', transition:'all .15s', opacity: propSyncing ? .6 : 1 }}
+                <button onClick={() => save(false)} disabled={propSyncing} style={{ padding:'12px 18px', background:'rgba(var(--ov),.07)', border:`1px solid ${C.purple}33`, borderRadius:6, color:`${C.cream}BB`, fontSize:13, fontWeight:600, cursor: propSyncing ? 'not-allowed' : 'pointer', fontFamily:'inherit', transition:'var(--tr-fast, all .15s)', opacity: propSyncing ? .6 : 1 }}
                   onMouseEnter={e => { if (!propSyncing) e.currentTarget.style.borderColor=C.purple }}
                   onMouseLeave={e => { if (!propSyncing) e.currentTarget.style.borderColor=`${C.purple}33` }}>
                   שמור כטיוטה
@@ -3620,7 +3622,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                   <span style={{ display:'inline-flex', alignItems:'center', gap:8 }}>
                   <SmartVoiceInput value={form.description || ''} onChange={v => setForm(f => ({ ...f, description: v }))} contextType="property" lang={lang} size="sm" hint={[form.title, form.location].filter(Boolean).join(', ')}/>
                   <button onClick={rewriteWithAI} disabled={aiLoading}
-                    style={{ display:'flex', alignItems:'center', gap:5, padding:'4px 12px', background: aiLoading ? 'rgba(var(--brand-rgb),.2)' : `${C.purple}22`, border:`1px solid ${C.purple}55`, borderRadius:6, color:C.purple, fontSize:10, fontWeight:700, cursor: aiLoading ? 'not-allowed' : 'pointer', fontFamily:'inherit', transition:'all .15s', letterSpacing:'.03em' }}
+                    style={{ display:'flex', alignItems:'center', gap:5, padding:'4px 12px', background: aiLoading ? 'rgba(var(--brand-rgb),.2)' : `${C.purple}22`, border:`1px solid ${C.purple}55`, borderRadius:6, color:C.purple, fontSize:10, fontWeight:700, cursor: aiLoading ? 'not-allowed' : 'pointer', fontFamily:'inherit', transition:'var(--tr-fast, all .15s)', letterSpacing:'.03em' }}
                     onMouseEnter={e => { if (!aiLoading) e.currentTarget.style.background = `${C.purple}38` }}
                     onMouseLeave={e => { if (!aiLoading) e.currentTarget.style.background = `${C.purple}22` }}>
                     {aiLoading ? '✦ מייצר...' : '✦ שכתוב עם AI'}
@@ -3786,7 +3788,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
               <div>
                 <div style={{ fontSize:15, fontWeight:800, color:C.cream, marginBottom:3 }}>נתוני האתר — עריכה חיה</div>
                 <div style={{ fontSize:11, color:`${C.cream}44`, display:'flex', alignItems:'center', gap:6 }}>
-                  <span style={{ width:6, height:6, borderRadius:'50%', background: countersSaving ? '#C9A54A' : countersSaved ? '#2F8A5F' : countersError ? '#B4453F' : `${C.purple}88`, display:'inline-block', boxShadow: countersSaved ? '0 0 6px rgba(47,138,95,.7)' : 'none', transition:'all .3s' }}/>
+                  <span style={{ width:6, height:6, borderRadius:'50%', background: countersSaving ? '#C9A54A' : countersSaved ? '#2F8A5F' : countersError ? '#B4453F' : `${C.purple}88`, display:'inline-block', boxShadow: countersSaved ? '0 0 6px rgba(47,138,95,.7)' : 'none', transition:'var(--tr-ui, all .3s)' }}/>
                   {countersSaving && 'שומר...'}
                   {!countersSaving && countersSaved && `נשמר ב-${countersSavedAt?.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}`}
                   {!countersSaving && !countersSaved && !countersError && (countersSavedAt ? `עודכן לאחרונה ${countersSavedAt.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})}` : 'שמור כדי לסנכרן עם Supabase + Render')}
@@ -3794,7 +3796,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                 </div>
               </div>
               <button onClick={saveCounters} disabled={countersSaving}
-                style={{ padding:'10px 26px', background: countersSaved ? 'rgba(47,138,95,.15)' : C.purple, border: countersSaved ? '1px solid rgba(47,138,95,.4)' : 'none', borderRadius:9, color: countersSaved ? '#2F8A5F' : '#fff', fontWeight:700, fontSize:13, cursor: countersSaving ? 'not-allowed' : 'pointer', fontFamily:'inherit', transition:'all .25s', display:'flex', alignItems:'center', gap:8, opacity: countersSaving ? .7 : 1, boxShadow: countersSaved ? 'none' : `0 4px 18px ${C.purple}44`, whiteSpace:'nowrap' }}>
+                style={{ padding:'10px 26px', background: countersSaved ? 'rgba(47,138,95,.15)' : C.purple, border: countersSaved ? '1px solid rgba(47,138,95,.4)' : 'none', borderRadius:9, color: countersSaved ? '#2F8A5F' : '#fff', fontWeight:700, fontSize:13, cursor: countersSaving ? 'not-allowed' : 'pointer', fontFamily:'inherit', transition:'var(--tr-ui, all .25s)', display:'flex', alignItems:'center', gap:8, opacity: countersSaving ? .7 : 1, boxShadow: countersSaved ? 'none' : `0 4px 18px ${C.purple}44`, whiteSpace:'nowrap' }}>
                 {countersSaving ? 'שומר...' : countersSaved ? 'נשמר' : 'שמור שינויים'}
               </button>
             </div>
@@ -4094,7 +4096,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                   </div>
                   <div style={{ flex:1, fontWeight:600, fontSize:16, color:WA.text }}>{lang==='en'?'WhatsApp':'WhatsApp'}</div>
                   <button onClick={()=>{ setNewChatOpen(true); setNewChatPhone('') }} title='שיחה חדשה'
-                    style={{ width:34, height:34, borderRadius:8, background:'transparent', border:`1px solid ${WA.sub}44`, color:WA.sub, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', fontSize:20, fontWeight:300, transition:'all .15s', marginLeft:4 }}
+                    style={{ width:34, height:34, borderRadius:8, background:'transparent', border:`1px solid ${WA.sub}44`, color:WA.sub, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', fontSize:20, fontWeight:300, transition:'var(--tr-fast, all .15s)', marginLeft:4 }}
                     onMouseEnter={e=>{ e.currentTarget.style.background='#374045'; e.currentTarget.style.color='#fff' }} onMouseLeave={e=>{ e.currentTarget.style.background='transparent'; e.currentTarget.style.color=WA.sub }}>+</button>
                   <button onClick={()=>chatContact&&fetchChats(chatContact.phone)} title={lang==='en'?'Refresh':'רענן'}
                     style={{ width:34, height:34, borderRadius:'50%', background:'transparent', border:'none', color:WA.sub, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', fontSize:18, transition:'background .15s' }}
@@ -4242,7 +4244,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                         style={{ flex:1, padding:'11px 18px', background:'#2A3942', border:'none', borderRadius:24, color:WA.text, fontSize:14, fontFamily:'inherit', outline:'none', direction:'rtl' }}/>
                       <button
                         onClick={()=>sendChatMsg(chatContact)} disabled={chatSending||!chatInput.trim()}
-                        style={{ width:46, height:46, borderRadius:'50%', background:chatSending||!chatInput.trim()?'#2A3942':'#00A884', border:'none', color:'#fff', cursor:chatSending||!chatInput.trim()?'not-allowed':'pointer', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, transition:'all .15s', fontSize:20 }}>
+                        style={{ width:46, height:46, borderRadius:'50%', background:chatSending||!chatInput.trim()?'#2A3942':'#00A884', border:'none', color:'#fff', cursor:chatSending||!chatInput.trim()?'not-allowed':'pointer', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, transition:'var(--tr-fast, all .15s)', fontSize:20 }}>
                         {chatSending ? <span style={{ fontSize:13, fontWeight:700 }}>···</span> : <BIcon name="send" size={18} style={{ transform:'scaleX(-1)' }}/>}
                       </button>
                     </div>
@@ -4287,11 +4289,11 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                 <span style={{ fontSize:12, color:`${C.cream}99`, marginRight:8 }}>— כל שינוי נשמר מיידית לדפדפן</span>
               </div>
               <button onClick={saveAllSettings}
-                style={{ display:'flex', alignItems:'center', gap:7, padding:'8px 20px', background: settingsAllSaved ? `${C.green}22` : `${C.purple}22`, border:`1px solid ${settingsAllSaved ? C.green : `${C.purple}55`}`, borderRadius:9, color: settingsAllSaved ? C.green : C.purple, fontWeight:700, fontSize:13, cursor:'pointer', fontFamily:'inherit', transition:'all .25s', flexShrink:0 }}>
+                style={{ display:'flex', alignItems:'center', gap:7, padding:'8px 20px', background: settingsAllSaved ? `${C.green}22` : `${C.purple}22`, border:`1px solid ${settingsAllSaved ? C.green : `${C.purple}55`}`, borderRadius:9, color: settingsAllSaved ? C.green : C.purple, fontWeight:700, fontSize:13, cursor:'pointer', fontFamily:'inherit', transition:'var(--tr-ui, all .25s)', flexShrink:0 }}>
                 {settingsAllSaved ? '✓ כל ההגדרות נשמרו' : <IconText text="💾 שמור הכל" size={15}/>}
               </button>
               <button onClick={onClose}
-                style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 16px', background:'rgba(180,69,63,.08)', border:'1px solid rgba(180,69,63,.28)', borderRadius:9, color:'rgba(180,69,63,.8)', fontWeight:700, fontSize:13, cursor:'pointer', fontFamily:'inherit', transition:'all .2s', flexShrink:0 }}
+                style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 16px', background:'rgba(180,69,63,.08)', border:'1px solid rgba(180,69,63,.28)', borderRadius:9, color:'rgba(180,69,63,.8)', fontWeight:700, fontSize:13, cursor:'pointer', fontFamily:'inherit', transition:'var(--tr-ui, all .2s)', flexShrink:0 }}
                 onMouseEnter={e=>{ e.currentTarget.style.background='rgba(180,69,63,.2)'; e.currentTarget.style.borderColor='#B4453F'; e.currentTarget.style.color='#B4453F' }}
                 onMouseLeave={e=>{ e.currentTarget.style.background='rgba(180,69,63,.08)'; e.currentTarget.style.borderColor='rgba(180,69,63,.28)'; e.currentTarget.style.color='rgba(180,69,63,.8)' }}>
                 <FaTimes size={11}/> יציאה
@@ -4367,7 +4369,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
               <div style={{ display:'flex', gap:8, alignItems:'center', marginBottom:12, flexWrap:'wrap' }}>
                 <button
                   onClick={() => { saveAllSettings(); setTokenSaved(true); setTimeout(() => setTokenSaved(false), 2500) }}
-                  style={{ padding:'7px 18px', background: tokenSaved ? `${C.green}22` : `${C.purple}22`, border:`1px solid ${tokenSaved ? C.green : `${C.purple}44`}`, borderRadius:8, color: tokenSaved ? C.green : C.purple, fontWeight:700, fontSize:12, cursor:'pointer', fontFamily:'inherit', transition:'all .25s', display:'flex', alignItems:'center', gap:6 }}>
+                  style={{ padding:'7px 18px', background: tokenSaved ? `${C.green}22` : `${C.purple}22`, border:`1px solid ${tokenSaved ? C.green : `${C.purple}44`}`, borderRadius:8, color: tokenSaved ? C.green : C.purple, fontWeight:700, fontSize:12, cursor:'pointer', fontFamily:'inherit', transition:'var(--tr-ui, all .25s)', display:'flex', alignItems:'center', gap:6 }}>
                   {tokenSaved ? '✓ נשמר' : <IconText text="💾 שמור מפתח" size={15}/>}
                 </button>
                 <span style={{ fontSize:11, color:`${C.cream}44`, display:'flex', alignItems:'center', gap:5 }}>
@@ -4644,7 +4646,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
 
               {/* Open Events Manager */}
               <a href="https://business.facebook.com/events_manager" target="_blank" rel="noopener noreferrer"
-                style={{ display:'inline-flex', alignItems:'center', gap:7, marginTop:14, padding:'8px 16px', background:'rgba(24,119,242,.1)', border:'1px solid rgba(24,119,242,.3)', borderRadius:8, color:'#1877F2', fontSize:12, fontWeight:700, textDecoration:'none', transition:'all .15s' }}
+                style={{ display:'inline-flex', alignItems:'center', gap:7, marginTop:14, padding:'8px 16px', background:'rgba(24,119,242,.1)', border:'1px solid rgba(24,119,242,.3)', borderRadius:8, color:'#1877F2', fontSize:12, fontWeight:700, textDecoration:'none', transition:'var(--tr-fast, all .15s)' }}
                 onMouseEnter={e=>{ e.currentTarget.style.background='rgba(24,119,242,.2)' }}
                 onMouseLeave={e=>{ e.currentTarget.style.background='rgba(24,119,242,.1)' }}>
                 <FaFacebookF size={11}/>
@@ -4669,7 +4671,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                       style={{ flex:1, padding:'12px 8px', background: gmTab===t.id ? `${C.purple}22` : 'transparent',
                         border:'none', borderBottom: gmTab===t.id ? `2px solid ${C.purple}` : '2px solid transparent',
                         color: gmTab===t.id ? C.purple : `${C.cream}66`, fontWeight:700, fontSize:12,
-                        cursor:'pointer', fontFamily:'inherit', display:'flex', alignItems:'center', justifyContent:'center', gap:5, transition:'all .15s' }}>
+                        cursor:'pointer', fontFamily:'inherit', display:'flex', alignItems:'center', justifyContent:'center', gap:5, transition:'var(--tr-fast, all .15s)' }}>
                       <Glyph icon={t.icon} size={15}/>{t.label}
                     </button>
                   ))}
@@ -4686,8 +4688,8 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                         <div style={{ fontSize:10, fontWeight:800, color:`${C.cream}44`, letterSpacing:'.08em', textTransform:'uppercase', marginBottom:8, paddingBottom:4, borderBottom:`1px solid ${C.purple}18` }}>{cat}</div>
                         <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:8 }}>
                           {GM_LAYERS.filter(l => l.cat === cat).map(l => (
-                            <label key={l.id} style={{ display:'flex', alignItems:'center', gap:10, cursor:'pointer', padding:'8px 12px', background: gmLayers[l.id] ? `${C.purple}15` : 'rgba(var(--ov),.03)', borderRadius:8, border:`1px solid ${gmLayers[l.id] ? C.purple+'44' : C.purple+'15'}`, transition:'all .15s' }}>
-                              <div style={{ width:16, height:16, borderRadius:4, border:`2px solid ${gmLayers[l.id] ? l.color : `${C.cream}28`}`, background: gmLayers[l.id] ? l.color : 'transparent', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, transition:'all .15s' }}>
+                            <label key={l.id} style={{ display:'flex', alignItems:'center', gap:10, cursor:'pointer', padding:'8px 12px', background: gmLayers[l.id] ? `${C.purple}15` : 'rgba(var(--ov),.03)', borderRadius:8, border:`1px solid ${gmLayers[l.id] ? C.purple+'44' : C.purple+'15'}`, transition:'var(--tr-fast, all .15s)' }}>
+                              <div style={{ width:16, height:16, borderRadius:4, border:`2px solid ${gmLayers[l.id] ? l.color : `${C.cream}28`}`, background: gmLayers[l.id] ? l.color : 'transparent', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, transition:'var(--tr-fast, all .15s)' }}>
                                 {gmLayers[l.id] && <span style={{ color:'#fff', fontSize:10, fontWeight:900, lineHeight:1 }}>✓</span>}
                               </div>
                               <input type="checkbox" checked={!!gmLayers[l.id]}
@@ -4703,7 +4705,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                       </div>
                     ))}
                     <button onClick={saveGmDefaults}
-                      style={{ padding:'10px 24px', background: gmSaved ? `${C.green}22` : `${C.purple}22`, border:`1px solid ${gmSaved ? C.green+'44' : C.purple+'44'}`, borderRadius:8, color: gmSaved ? C.green : C.purple, fontWeight:700, fontSize:13, cursor:'pointer', fontFamily:'inherit', transition:'all .2s', marginTop:4 }}>
+                      style={{ padding:'10px 24px', background: gmSaved ? `${C.green}22` : `${C.purple}22`, border:`1px solid ${gmSaved ? C.green+'44' : C.purple+'44'}`, borderRadius:8, color: gmSaved ? C.green : C.purple, fontWeight:700, fontSize:13, cursor:'pointer', fontFamily:'inherit', transition:'var(--tr-ui, all .2s)', marginTop:4 }}>
                       {gmSaved ? '✓ נשמר!' : 'שמור ברירות מחדל'}
                     </button>
                   </div>
@@ -4717,7 +4719,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                     </div>
                     <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
                       {GM_BG_OPTIONS.map(opt => (
-                        <label key={opt.v} style={{ display:'flex', alignItems:'center', gap:12, cursor:'pointer', padding:'12px 16px', background: gmBg===opt.v ? `${C.purple}18` : 'rgba(var(--ov),.03)', borderRadius:10, border:`1px solid ${gmBg===opt.v ? C.purple+'55' : C.purple+'15'}`, transition:'all .15s' }}>
+                        <label key={opt.v} style={{ display:'flex', alignItems:'center', gap:12, cursor:'pointer', padding:'12px 16px', background: gmBg===opt.v ? `${C.purple}18` : 'rgba(var(--ov),.03)', borderRadius:10, border:`1px solid ${gmBg===opt.v ? C.purple+'55' : C.purple+'15'}`, transition:'var(--tr-fast, all .15s)' }}>
                           <div style={{ width:18, height:18, borderRadius:'50%', border:`2px solid ${gmBg===opt.v ? C.purple : `${C.cream}33`}`, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
                             {gmBg===opt.v && <div style={{ width:9, height:9, borderRadius:'50%', background:C.purple }}/>}
                           </div>
@@ -4732,7 +4734,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                       ))}
                     </div>
                     <button onClick={saveGmDefaults}
-                      style={{ padding:'10px 24px', background: gmSaved ? `${C.green}22` : `${C.purple}22`, border:`1px solid ${gmSaved ? C.green+'44' : C.purple+'44'}`, borderRadius:8, color: gmSaved ? C.green : C.purple, fontWeight:700, fontSize:13, cursor:'pointer', fontFamily:'inherit', transition:'all .2s', marginTop:16 }}>
+                      style={{ padding:'10px 24px', background: gmSaved ? `${C.green}22` : `${C.purple}22`, border:`1px solid ${gmSaved ? C.green+'44' : C.purple+'44'}`, borderRadius:8, color: gmSaved ? C.green : C.purple, fontWeight:700, fontSize:13, cursor:'pointer', fontFamily:'inherit', transition:'var(--tr-ui, all .2s)', marginTop:16 }}>
                       {gmSaved ? '✓ נשמר!' : 'שמור ברירת מחדל'}
                     </button>
                   </div>

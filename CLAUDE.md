@@ -52,6 +52,17 @@ const t = TR[lang] || TR.he
 - Consistent terminology: "plot" / "land" / "property" / "Tabu registration" / "Sharon region"
 - Keep names untranslated: "Afik Hanahal", "Israel Ben-Yehuda"
 
+## Design system
+
+`DESIGN.md` holds the admin's design rules (tokens, shared components, icons, motion, phone layout, a new screen step by step, Figma).
+Read it before building or changing an admin screen.
+**Impeccable's design check is on (2026-12-17, the office's choice):** `.claude/settings.json` runs the skill's own detector
+(`.claude/skills/impeccable/scripts/impeccable hook`, committed, 5 s / 30 s limits, a no-op when the script is missing) after every
+Edit / Write of a UI file and once more when the turn ends (the deep pass: side bars on rounded boxes, bounce easing, gradient text,
+glow shadows, contrast, design-system drift …); its findings come back as context to fix. Settings: `.impeccable/config.json` (shared);
+`config.local.json` and `hook.cache.json` are gitignored. A real finding is fixed, never ignored; a confirmed false positive gets the
+narrowest `impeccable hooks ignore-value` with a reason. `impeccable hooks off` turns it off.
+
 ## Tech stack
 
 - React (Vite), single-file component `src/App.jsx`
@@ -396,7 +407,13 @@ arriving is visible. `.github/workflows/lead-tick.yml` calls `auto-tick` every 1
 list; the webhook and the site's form welcome a lead at once, the tick is the safety net and the no-reply clock; the repo is
 public: the log prints counts only), so a lead is welcomed even with the panel closed and the webhook down. The open panel's own
 `auto-run` refreshes the approval queue every 15 minutes (was 5).
-**Lead Center** (`src/MetaLeadsTab.jsx`, admin "מרכז לידים"): connection dots (Meta / WhatsApp / welcome rule), KPIs, a list
+**Lead Center** (`src/MetaLeadsTab.jsx`, admin "מרכז לידים"): **Polish (2026-12-17 — the office: "keep improving the Lead Center"):** Meta's slug answers read as words everywhere
+(`prettyAnswerValue()` turns "4_חדרים" / "3-4_מיליון" into "4 חדרים" / "3-4 מיליון", and `metaFormAnswers()` moves a flipped leading "?" to
+the end of the question — tested), so the form card, the details, the history and the emails no longer show underscores; `fmtPhone()` formats
+a local number too (it formatted only 972…: "0528017210" → 052-801-7210, landlines 03-700-1234); the lead header's primary action is
+**"התקשר 052-801-7210"** (`tel:`), WhatsApp next to it, "כרטיס ליד" a secondary button; on a phone the header is two rows (title + sync / Pipeline
+as icons, the numbers one sideways row — the connection pills move to the list). The chats list's stage chip is 28 px on a touch screen
+(`.stg-chipbtn`, `STAGE_CSS`). QA: the scratchpad's `lc2/shot.cjs` (`W`, `SEL=1`, `DARK=1`: Meta-lead fixture). connection dots (Meta / WhatsApp / welcome rule), KPIs, a list
 grouped by day (campaigns by their short name, a "קיבלו הודעה / טרם נשלחה הודעה" chip; Meta's testing-tool leads hidden by default;
 search matches a phone typed any way), an overview (needs attention, leads by campaign, connection health) and a lead page: a bar
 (call / chats tab / CRM, status) over **the WhatsApp conversation** (`src/LeadConversation.jsx`, the chats tab's look from
@@ -2679,6 +2696,72 @@ the seller form and the booking page keep the site's own palette). Solid brand f
 primary buttons, the add button, avatars). Text tokens pass WCAG AA in both themes (light: text 14.9, brand-text 11.1, amber 5.9, red 6.8,
 green 5.2, accent 5.2; dark: 8.5–15.8). Never add a new neon literal or an emoji icon to an admin screen — use the tokens / `T.*` and
 `BIcon`. QA: the scratchpad's `mob2/shots.cjs [tabs]` (1440 + 390, light + dark) and `mob2/icons.html` (every icon on one sheet).
+**How the admin feels in the hand (2026-12-17 — the office: "a system at the level of Monday / HubSpot, as close to a mobile app as
+possible"):** `src/adminFeel.js` `ADMIN_FEEL_CSS`, injected last by `AdminPanel` (every rule inside `:where()`, specificity 0, so a
+screen's own class / inline style always wins and nothing positioned with a transform jumps). **Motion tokens:** `--ease-out`
+(`cubic-bezier(.23,1,.32,1)`, things that enter), `--ease-in-out`, `--ease-drawer` (`.32,.72,0,1`, sheets and drawers — the "עוד"
+sheet, `Drawer` / `Sheet` of `automationsUI`, the date picker's sheet, all 320 ms), and `--tr-fast` / `--tr-ui` = the properties a
+control really changes (background, border, colour, shadow, opacity, transform, a knob's width / inset). **Never write `transition:
+all`** in the admin (it animated padding and layout; the 65 inline ones are now `var(--tr-fast, all .15s)` / `var(--tr-ui, …)`).
+**Press feedback:** every button, tab, menu item, option and `role="button"` scales to 0.97 on `:active` (list rows and cards 0.985 —
+`--press`), off with `prefers-reduced-motion`; iOS needs a `touchstart` listener for `:active`, so `hookTouchActive()` adds one passive
+listener. **Native touch:** no text selection / callout on a long press of a button or a row, no tap flash, `overscroll-behavior:
+contain` on the scroll panes, dialogs and lists (no bounce behind them; none at all in the installed app), tabular numbers in tables and
+KPIs. **Hover that moves something** (a card lifting, a photo zooming, an emoji growing) is only for a mouse — `@media (hover:hover) and
+(pointer:fine)` — a tap left it stuck on a phone; colour-only hovers stay. Don't animate what is used tens of times a day (tab switches,
+the command palette, list navigation). QA: the scratchpad's `mob2/feel.cjs` (1440 + iPhone: tokens, press scale and return, no
+selection, explicit transitions, the sheet's curve) and `mob2/audit.cjs all 390,1440`.
+**The first screen on a phone is content, not chrome (2026-12-17, the same request, an Impeccable polish pass):** the home's six
+metrics are three small tiles a row on a phone (`.ah-k`: no icon tile, the number 22 px, the subline hidden under 380 px; the intro line
+`.ah-sub` hidden) and the status tiles are slimmer (`.ah-st`) — the metrics used to fill the whole first screen. The leads board's phone
+card has no boxed actions: call · WhatsApp · summary · details are one quiet footer row under a hairline (`.mlc-acts`, 40 px, icon + label
+side by side) and a flat avatar. The properties header on a phone is two rows: title + counts, then "נכס חדש" first in one sideways row of
+actions; the search is full width and the filters (live / hidden, category, status, sort) one sideways row with a soft edge
+(`.pg-filters` — `display: contents` on a desktop, so the desktop toolbar is unchanged). The drag drop of a pipeline card lands with
+`--ease-out` (it had a bounce). QA: the scratchpad's `mob2/shots.cjs` (`W=390`) and `mob2/audit.cjs all 390,1440`.
+**One primary colour, no generic screens (2026-12-17 — "many screens look generic, not made for a CRM"):** `DESIGN.md` (new) is the
+design-system rulebook. The shared `Button`'s `solid` variant was WhatsApp green with near-black text (31 uses: documents, bulk sends,
+templates …) — it is the brand fill now (`var(--au-brand)`, white), so every primary action in the CRM is the same indigo; `soft-green`
+stays for WhatsApp-send semantics only ("מסמך מהיר" moved to `brand`). "ביצועים ושיווק" (`SupermetricsTab` `KpiCard`) had a pastel colour per
+metric — one neutral card per metric now (the number carries the weight). The team screen (`TeamUsersTab`) crashed to the site's error page
+when `admin-users` came back without `users` / `log` — both default to `[]`. "תיאום פגישות" shows a skeleton instead of the bare word
+"טוען…". No bar down one side of a rounded box (Impeccable's detector: the quick document's note).
+**The automations screen (2026-12-17 — "Automations next"):** on a phone the screen starts on the work: the robot tile and the title step
+aside (the top bar names the screen), the status pill and the master switch are one row (`.au-head` / `.au-head-ctl`), the four numbers are
+one row of small tiles under a slim sending-window line (`.au-kpis` ≤ 640 px), and an approval's wording buttons are one row of three
+with short labels (אישי · נוסח אחר · עריכה — `personalizeM` / `otherWordingM` / `editMsgM`; `.au-q-tools` is a grid on a phone). The
+message to approve (and its editor) is the theme's WhatsApp bubble, `.au-wa-bub` (WhatsApp's light green in the light admin — it was the
+dark bubble in both themes). The rule cards and the reply branches lost the coloured bar down one side (a broken rule gets a full red
+border). QA: the scratchpad's `auto/shot.cjs` (`W`, `DARK=1`, `SCROLL=1`, `SUBS=rules,log`: approvals, the schedule, the log, a job).
+**The chats screen (2026-12-17 — "Chats screen next"):** the chats follow the admin's light / dark choice (`useAdminTheme()` in
+`GreenAPIChat.jsx`) — they kept a switch of their own (`whatsapp_theme_v2`, the moon in the list header), so the chats stayed light in a
+dark system; the switch is gone (the theme is set in the top bar or "עוד"). The list is titled "וואטסאפ" (it read "צ'אט ירוק"), its
+"מחובר" pill is a button that checks the line again (30 px), and the 48 px status row over the chat (the account's address, "Green API ·
+מחובר", ↻) shows only when the line has a problem. Initials use the brand's quiet categorical colours (`avatarBg`: brick, plum, slate,
+terracotta, sage, teal, indigo). QA: the scratchpad's `chats3/shot.cjs` (`W`, `DARK=1`: six chats — waiting, unread, a non-lead — and
+a conversation) and `npm run qa:chats` (41 PASS).
+**The inbox (2026-12-17 — "Inbox next"):** an unread row is said by its bold text, tint and green count — the coloured bar down its side
+(`.si-row.is-unread::before`) is gone; the conversation's tools row shows only when it has something (a CRM lead's tools, or "לא ענו") —
+for anyone else it was a whole row reading "לחיצה על השם לעריכה"; a message without a readable time never draws an empty day pill
+(`metaItems`); on a phone the list's "תיבת הודעות" title steps aside (`.si-h-title` — the top bar names the screen). QA: the scratchpad's
+`inbox/shot.cjs` (`W`, `DARK=1`, `PICK=<name>`: four WhatsApp chats, Messenger and Instagram threads, a Messenger conversation).
+**The properties gallery on a phone (2026-12-17 — "Properties next"):** one column of list cards (≤ 640 px, `PropertyGallery.jsx`): the
+photo (118 px) beside the details, only the live / hidden pill on it, and the actions in one row under them — the live switch, "פרסום",
+"עריכה", ⋯ (it was two narrow columns, so the "עודכן" date ran out of the card and the actions took two rows). The page's own "נכסים"
+title steps aside on a phone (the top bar names the screen). Desktop unchanged. QA: the scratchpad's `props/shot.cjs properties` (`W`,
+`DARK=1`, `OUT`: six properties with photos).
+**The documents list (2026-12-17 — "Documents next"):** a document is one line on a computer — the cells don't wrap (the number, the phone
+and the type used to break into 3–4 lines, rows ~110 px; now 62 px), the property is cut with "…" (its full text in the tooltip), the table
+sits in its own frame that scrolls sideways if it must (`.dt-tablewrap`; it used to spill past the card), and the secondary columns step
+aside by width (`DOCS_CSS`): type · agent · created · channel ≤ 2100 px, Drive · signed ≤ 1760, sent ≤ 1500, property · fees ≤ 1300,
+project · opened ≤ 1100 — the status, the client and the actions always stay. On a phone the title and its line step aside, the actions
+are one sideways row with "יצירת מסמך חדש" first, and the four numbers are one row of small tiles. QA: the scratchpad's
+`docs3/shot.cjs` (`LIST=1`, `W`, `DARK=1`: eight documents; prints the table's sideways overflow and row height).
+**The home screen (2026-12-17 — "Home screen next"):** the recent leads and the pipeline come right after the numbers; "מצב המערכת" moved
+to the end and shows only what needs attention (red / amber tiles) — the systems working normally fold into one line ("פועלים כרגיל:
+אוטומציות · האתר", "כל המערכות פועלות כרגיל" when nothing is wrong), and "הצגת הכל" opens every tile (`stAll` in `AdminHome.jsx`). A website
+lead's source reads "טופס באתר" (it showed the raw word "website"); the section links ("לכל הלידים", "לניהול נכסים") are 32 px targets.
+QA: the scratchpad's `props/shot.cjs overview` (`W`, `DARK=1`, `BOTTOM=1` = the end of the page).
 `src/CommandPalette.jsx` — Ctrl/⌘ + K (or the top-bar search) jumps to any screen, lead (opens the chat) or property, and runs actions.
 
 ### Lead card & smart lead analysis
@@ -2698,7 +2781,12 @@ moves its stage (`lib/automations.js`), its stage message is off, bulk sends lea
 sales dashboard counts it as an outcome (not in the funnel) and a project's "open" count leaves it out (`lib/projects.js` `CLOSED`); the
 status chip reads "נוצר קשר" (`lib/lead-status-sync.js`); the templates open on "אישי"; follow-up reminders work as for anyone. The AI chat
 summary may suggest it (`lib/chat-summary.js`: a broker, developer, contractor or supplier working with the office).
-**The stages look the same everywhere (2026-12-17 — the office: "make sure the stages are identical on desktop and on a phone, improve
+**The lead card's header, call first (2026-12-17 — "the lead card next"):** the primary button is "התקשר <052-801-7210>" (`tel:`,
+`phoneShown()`), "נתח ליד" a quiet one. On a phone the header is a grid: the face + name (the ✕ keeps `padding-inline-end` on the title row —
+it used to reserve the physical right, the avatar's side in RTL, so everything sat off to one side), the stages full width, the other
+statuses one sideways row of pills (`.stp-other` under a 620 px container — they were two rows of big buttons), and call · WhatsApp ·
+follow-up · analyse in one row of four (38 px). 248 px tall on an iPhone (it was ~410), every stage name on one line from 390 px. QA: the
+scratchpad's `mob2/card.cjs` (`W`; prints the header's height and overflow). **The stages look the same everywhere (2026-12-17 — the office: "make sure the stages are identical on desktop and on a phone, improve
 how they look, and let me pick and change them in the chats screen"):** `src/StagePicker.jsx` — `stageItems()` (PIPELINE's order, the
 office's names), two groups: **תהליך המכירה** (new → contacted → discovery → meeting → negotiating → won, numbered, the steps already
 passed with ✓) and **סטטוס אחר** (partnerships, no answer, not relevant, nurture). `StagePicker` = the lead card's header (it replaced the
@@ -2779,7 +2867,11 @@ tinted block, the footer actions and the checkbox appear on hover (always on tou
 hidden-leads note is a neutral card, "ליד חדש" is `.lb-primary` and the search a tinted pill that lights up on focus; the project bar's
 tabs are borderless, the "פרויקטים ▾" button and the summary strip are hairline cards. Never hardcode a color on the board — use the
 admin tokens (`--au-*`, `rgba(var(--ov), a)`, `rgba(var(--brand-rgb), a)`); stage colors only as dots / bars.
-**Leads board look:** the view switch is a segmented control (תמונת מצב · פייפליין · טבלה, line icons); the toolbar is
+**The board's header is two rows (2026-12-17 — "the leads board next"):** the title, the count, the view switch, "פולו אפים",
+"ממתינים לתשובה" and (at the end) אינטגרציות / אוטומציות in one row; "ליד חדש", the search, the projects selector (`.lb-projslot` — the
+`ProjectsBar` moved into the toolbar, which wraps instead of scrolling so its dropdown is never clipped) and the tools in the second. Under
+1560 px the tools are icons only (`.lb-tb .l` hidden; title + aria-label keep their names). The board starts ~70 px higher than with the
+four rows it had. The follow-ups screen still shows the projects bar in the header (it hides the toolbar). **Leads board look:** the view switch is a segmented control (תמונת מצב · פייפליין · טבלה, line icons); the toolbar is
 "ליד חדש", search, then quiet `.lb-tb` buttons (sync, trash, CSV; columns / add column in the table only — the old dead
 "סינון" / "מיון" buttons are gone). Pipeline cards are calm (initials avatar, name + phone, campaign / source / intent tags,
 the message or property, the last note + follow-up, a footer with the date and icon actions; delete shows on hover) and every
@@ -2970,7 +3062,18 @@ Admin → property list → "שתף" (or ⋯ → "שיתוף ופרסום") open
 links (Facebook, Instagram, WhatsApp, colleagues, Yad2, Google; `utm_campaign=prop-<id>`), a custom UTM builder, ready-made post and
 colleague texts (Hebrew / English), one-tap share buttons, a QR code generated in the browser (`qrcode`) and a Facebook debugger link.
 
-**The office's new-lead email** (website forms in `api/contacts.js`, Meta leads in `api/meta.js`) is one shared template, `lib/lead-email.js` (tested): a 680 px card, contact details as short rows, then the message in its own full-width block — a form's "question: answer · question: answer" text becomes one line per answer (`messageParts()`), long answers in regular weight; everything the visitor typed is HTML-escaped and `dir="auto"` (an English message reads left-to-right); `page_<type>_<slug>` sources read as "עמוד באתר · …". **One font everywhere** (Gmail / Outlook drop `<body>` styles, so every element carries `font-family` — the heading used to come
+**The office's new-lead email** (website forms in `api/contacts.js`, Meta leads in `api/meta.js`) is one shared template, `lib/lead-email.js` (tested): **Calling back first (2026-12-17 — the office: "a clearer button to call the number and get back to them, one font, mobile and
+desktop"):** the header is the lead itself (the badge · אפיק הנחל, the name 24 px, "התעניינו ב<project / page>"), then "טלפון לחזרה": the
+number 30 px as a `tel:+972…` link (`phoneDisplay()`: 050-685-5656 — it used to open WhatsApp) and two 50 px buttons, "התקשרו ל<first
+name>" (brand indigo, `tel:`) and "וואטסאפ" — side by side, stacked full width under 560 px (a `<style>` media query; Gmail keeps it);
+then the details rows (email, campaign, source in Hebrew — `PAGE_TYPES`: "עמוד באתר · פרויקט · 605" —, the time as LTR), the form
+answers, the message, and an outline "פתיחת הליד במערכת הניהול" (`/admin-panel/leads?lead=<id>` for a website lead — `leadId`). The
+admin's palette (indigo `#252E73` / `#2F3A8F`, warm paper `#F1EFEA`). Render check: the scratchpad's `mail-shot.mjs` (1000 + 390). **Meta leads (2026-12-17):** the form answers and the message come right after the call
+block, before the details (what to know before calling); a hidden inbox preview line (`preview`: name · phone · project · the first two
+answers) so the inbox list already says who and what; the subject is "🔔 ליד חדש ממטא: <name> · <project>"; the button opens the Lead
+Center (`openUrl` = `/admin-panel/meta`). **A sample to see the design:** the Lead tick workflow's `leadmail` = `sample:site` · `sample:meta` · `sample:both` → the newest
+website / Meta lead's email again, built with the current template, to the office address only (`ADMIN_NOTIFY_EMAIL`, never a campaign's
+extra recipients), "[דוגמה לעיצוב]" in the subject; the answer is counts only. a 680 px card, contact details as short rows, then the message in its own full-width block — a form's "question: answer · question: answer" text becomes one line per answer (`messageParts()`), long answers in regular weight; everything the visitor typed is HTML-escaped and `dir="auto"` (an English message reads left-to-right); `page_<type>_<slug>` sources read as "עמוד באתר · …". **One font everywhere** (Gmail / Outlook drop `<body>` styles, so every element carries `font-family` — the heading used to come
 out in a serif). **A Meta lead's email says what they asked about and what they filled in:** "התעניינו ב" (the campaign's short
 name) and "מה מילאו בשאלון" — every form question with its answer (`metaFormAnswers()` → `cleanAnswers()`: Meta's
 "?כמה_חדרים" / "5_מיליון_וצפונה" written as words, `inbox_url` and test values left out); the office's WhatsApp alert (webhook and

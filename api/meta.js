@@ -820,7 +820,7 @@ async function leadEmailExtras({ campaign, form }, exclude) {
   return routeRecipients(emailRoutesCache.routes, { campaign, form, label }, exclude)
 }
 
-async function sendMetaLeadEmail({ name, phone, email, campaign, form, message, ts, fields, test = false, only = null, resend = false }) {
+async function sendMetaLeadEmail({ name, phone, email, campaign, form, message, ts, fields, test = false, only = null, resend = false, sample = false }) {
   const user = process.env.GMAIL_USER
   const pass = process.env.GMAIL_APP_PASSWORD
   const office = process.env.ADMIN_NOTIFY_EMAIL || user
@@ -847,9 +847,9 @@ async function sendMetaLeadEmail({ name, phone, email, campaign, form, message, 
       to,
       // the campaign's extra recipients get the same email as Bcc (they never see each other or the office's address)
       ...(!only && extra.length ? { bcc: extra.join(', ') } : {}),
-      subject: `${test ? '[בדיקה] ' : resend ? '[שליחה חוזרת] ' : ''}🔔 ליד Meta חדש: ${name || phone || 'אנונימי'} — אפיק הנחל`,
+      subject: `${sample ? '[דוגמה לעיצוב] ' : test ? '[בדיקה] ' : resend ? '[שליחה חוזרת] ' : ''}🔔 ליד חדש ממטא: ${name || phone || 'אנונימי'}${shortCampaign(campaign || '') ? ` · ${shortCampaign(campaign || '')}` : ''}`,
       // what they asked about (the campaign's short name) and every answer they left in the form
-      html:    buildLeadEmailHtml({ name, phone, email, campaign, message, ts: timestamp, badge: 'ליד חדש ממטא',
+      html:    buildLeadEmailHtml({ name, phone, email, campaign, message, ts: timestamp, badge: 'ליד חדש ממטא', openUrl: 'https://www.afikhanahal.co.il/admin-panel/meta',
         interest: shortCampaign(campaign || '') || '', answers: metaFormAnswers(fields || [], 'he').filter(x => !message || x.a !== message) }),
     })
     console.log(`[meta-lead-email] ✓ sent (${only ? only.length + ' test' : 'office' + (extra.length ? ` + ${extra.length} by campaign` : '')}), messageId: ${info.messageId}`)
@@ -2431,6 +2431,45 @@ async function handleAutomations(req, res, action) {
     // ?leadmail=check:<h> · find:<h>[,<h>] · send:<h>:<lead ids> — the campaign email routes, privately: <h> = the first 16 hex of
     // sha256(lower-case address) or of a lead's normalized name / first name, so no address or name ever appears in the public workflow
     // input or log. send = the real lead emails (meta_leads rows) to that ONE route address (it must already be in a route), marked "[שליחה חוזרת]".
+    // ?leadmail=sample:site|meta|both — the newest real lead's email again, with the current design, to the office address ONLY
+    // (never a campaign's extra recipients); "[דוגמה לעיצוב]" in the subject. Answers counts only, never names.
+    if (/^sample:(site|meta|both)$/.test(String(req.query?.leadmail || '')) && SUPABASE_URL && SUPABASE_KEY) {
+      const which = String(req.query.leadmail).split(':')[1]
+      const user = process.env.GMAIL_USER, pass = process.env.GMAIL_APP_PASSWORD
+      const office = process.env.ADMIN_NOTIFY_EMAIL || user
+      if (!user || !pass || !office) return res.status(200).json({ ok: false, leadmail: { error: 'mail not configured' } })
+      const when = t => new Date(t || Date.now()).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+      const out = {}
+      if (which !== 'meta') {
+        const { data: rows } = await sb().from('contacts').select('id,name,phone,email,message,prop_title,source,created_at,crm_data').order('created_at', { ascending: false }).limit(200)
+        // a website form (the email the office gets for those), not a lead made from WhatsApp, by hand, a booking or Meta
+        const isForm = r => !/^(meta|whatsapp|booking)$|^manual/.test(String(r.source || '')) && !r.crm_data?.metaLeadId && (r.phone || r.email)
+        const l = (rows || []).find(r => isForm(r) && /^page_|site|website|contact|form/i.test(String(r.source || ''))) || (rows || []).find(isForm)
+        if (!l) out.site = { ok: false, error: 'no website lead' }
+        else {
+          try {
+            const { default: nodemailer } = await import('nodemailer')
+            const tr = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user, pass: pass.replace(/\s+/g, '') } })
+            const cd = l.crm_data || {}
+            await tr.sendMail({ from: `"אפיק הנחל CRM" <${user}>`, to: office,
+              subject: `[דוגמה לעיצוב] 🔔 ליד חדש: ${l.name || l.phone || 'אנונימי'}${l.prop_title ? ` · ${l.prop_title}` : ''}`,
+              html: buildLeadEmailHtml({ name: l.name || cd.name, phone: l.phone, email: l.email, message: l.message || cd.msg, propTitle: l.prop_title,
+                source: l.source, campaign: cd.origin?.utm?.utm_campaign || '', leadId: l.id, ts: when(l.created_at) }) })
+            out.site = { ok: true, source: String(l.source || '').slice(0, 40) }
+          } catch (e) { out.site = { ok: false, error: String(e.message || e).slice(0, 160) } }
+        }
+      }
+      if (which !== 'site') {
+        const { data: l } = await sb().from('meta_leads').select('*').order('created_at', { ascending: false }).limit(1).maybeSingle()
+        if (!l) out.meta = { ok: false, error: 'no Meta lead' }
+        else {
+          const r = await sendMetaLeadEmail({ name: l.name, phone: l.phone, email: l.email, campaign: l.campaign_name || l.form_name, form: l.form_name, ts: when(l.created_at),
+            fields: Array.isArray(l.raw_fields) ? l.raw_fields : [], only: [office], sample: true })
+          out.meta = { ok: !!r?.ok, error: r?.error || '', extra: r?.extra ?? null }
+        }
+      }
+      return res.status(200).json({ ok: Object.values(out).every(x => x.ok), leadmail: { sample: out, to: 'office only' } })
+    }
     if (/^(check|find|send|route):/.test(String(req.query?.leadmail || '')) && SUPABASE_URL && SUPABASE_KEY) {
       const [op, a = '', b = ''] = String(req.query.leadmail).split(':')
       const H = v => crypto.createHash('sha256').update(String(v || '')).digest('hex').slice(0, 16)

@@ -41,14 +41,14 @@ export const PG_CSS = `
 .pg-sel{height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--au-s3-line);background:var(--au-s2);color:var(--au-text);font:inherit;font-size:13px;cursor:pointer}
 .pg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--pg-gap)}
 .pg-card{position:relative;display:flex;flex-direction:column;background:var(--au-card-solid,var(--au-s2));border:1px solid var(--au-s2-line);border-radius:14px;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s;outline:none}
-.pg-card:hover{border-color:rgba(var(--brand-rgb),.5);box-shadow:0 10px 28px rgba(0,0,0,.14);transform:translateY(-2px)}
+@media (hover:hover) and (pointer:fine){.pg-card:hover{border-color:rgba(var(--brand-rgb),.5);box-shadow:0 10px 28px rgba(0,0,0,.14);transform:translateY(-2px)}}
 .pg-card:focus-visible{border-color:var(--au-brand);box-shadow:0 0 0 3px rgba(var(--brand-rgb),.25)}
 .pg-card.sel{border-color:var(--au-brand);box-shadow:0 0 0 2px rgba(var(--brand-rgb),.35)}
 .pg-card.hidden .pg-img img{filter:saturate(.55)}
 .pg-img{position:relative;aspect-ratio:4/3;background:rgba(var(--brand-rgb),.08);overflow:hidden;border-radius:13px 13px 0 0}
 .pg-card.menu-open{z-index:60;transform:none}
 .pg-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
-.pg-card:hover .pg-img img{transform:scale(1.03)}
+@media (hover:hover) and (pointer:fine){.pg-card:hover .pg-img img{transform:scale(1.03)}}
 .pg-noimg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--au-brand-text);font-size:12px}
 .pg-badges{position:absolute;top:10px;inset-inline-start:10px;inset-inline-end:10px;display:flex;gap:6px;align-items:center;pointer-events:none}
 .pg-pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(10,10,20,.72);color:#fff;-webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px)}
@@ -88,7 +88,25 @@ export const PG_CSS = `
 .pg-bulk b{font-size:13px;color:var(--au-brand-text);margin-inline-end:6px}
 .pg-empty{text-align:center;padding:56px 16px;border:1px dashed var(--au-s3-line);border-radius:16px;color:var(--au-text2)}
 .pg-empty h3{margin:10px 0 6px;font-size:16px;color:var(--au-text)}
-@media (max-width:640px){.pg-foot .pg-share{display:none}.pg-mktbtn .l,.pg-edit .l{display:none}.pg-mktbtn,.pg-edit{font-size:12px;padding:0 6px}.pg-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.pg-body{padding:10px}.pg-name{font-size:14px}.pg-foot .pg-tog span.t{display:none}.pg-bar{top:-14px}}
+.pg-filters{display:contents}
+@media (max-width:640px){.pg-foot .pg-share{display:none}.pg-mktbtn .l,.pg-edit .l{display:none}.pg-mktbtn,.pg-edit{font-size:12px;padding:0 6px}.pg-grid{grid-template-columns:1fr;gap:10px}
+  .pg-card{display:grid;grid-template-columns:118px minmax(0,1fr);grid-template-areas:"img body" "foot foot"}
+  .pg-img{grid-area:img;aspect-ratio:auto;min-height:118px;margin:10px;margin-inline-end:0;border-radius:10px}
+  .pg-body{grid-area:body;padding:10px 12px 6px;gap:3px}.pg-foot{grid-area:foot}
+  .pg-name{font-size:14.5px;min-height:0}.pg-cat{font-size:11px}
+  .pg-badges{top:6px;inset-inline:6px}.pg-badges .pg-pill:not(:first-child),.pg-count{display:none}
+  .pg-pill{height:20px;padding:0 7px;font-size:10.5px}
+  .pg-price{flex-wrap:wrap;row-gap:0}
+  .pg-foot{flex-wrap:nowrap;padding:8px 10px}.pg-foot .pg-sp{display:none}
+  .pg-foot .pg-row2{width:auto;flex:1;order:1}.pg-foot [data-pg-menu]{order:2}.pg-foot .pg-tog span.t{display:none}.pg-bar{top:-14px}
+  .pg-head{align-items:center;gap:10px;margin-bottom:8px}.pg-title{display:none}
+  .pg-actions{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-2px;padding:2px}
+  .pg-actions::-webkit-scrollbar{display:none}.pg-actions>*{flex:none}.pg-actions .pg-btn.pri{order:-1}
+  .pg-bar{gap:8px;padding:8px 0}.pg-search{flex:1 1 100%;max-width:none}
+  .pg-filters{display:flex;gap:8px;flex:1 1 100%;min-width:0;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap;
+    -webkit-mask-image:linear-gradient(to left,#000 88%,transparent);mask-image:linear-gradient(to left,#000 88%,transparent)}
+  html[dir=ltr] .pg-filters{-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}
+  .pg-filters::-webkit-scrollbar{display:none}.pg-filters>*{flex:none}.pg-filters .pg-sel{width:auto;max-width:200px}}
 `
 let cssIn = false
 function useCss() { useEffect(() => { if (cssIn) return; cssIn = true; const el = document.createElement('style'); el.id = 'pg-css'; el.textContent = PG_CSS; document.head.appendChild(el) }, []) }
@@ -188,6 +206,7 @@ export default function PropertyGallery({ list, publishedList, categories, statu
       {shareProp && <Suspense fallback={null}><PropertyShare prop={shareProp} lang={lang} onClose={() => setShareProp(null)}/></Suspense>}
       <div className="pg-bar">
         <label className="pg-search"><Search/><input value={q} onChange={e => setQ(e.target.value)} placeholder="חיפוש לפי שם, עיר, רחוב, סוג, גוש…" aria-label="חיפוש נכסים"/></label>
+        <div className="pg-filters">
         <div className="pg-seg" role="group" aria-label="מצב באתר">
           {[['all', 'הכל'], ['live', 'באוויר'], ['hidden', 'מוסתרים']].map(([id, l]) => <button key={id} type="button" aria-pressed={vis === id} onClick={() => setVis(id)}>{l}</button>)}
         </div>
@@ -205,6 +224,7 @@ export default function PropertyGallery({ list, publishedList, categories, statu
           <option value="title">לפי שם (א–ת)</option>
           <option value="price">לפי מחיר (גבוה לנמוך)</option>
         </select>
+        </div>
         <span style={{ fontSize: 12.5, color: 'var(--au-text3)', marginInlineStart: 'auto' }}>{rows.length} נכסים{filtered && <> · <button type="button" onClick={clearFilters} style={{ background: 'none', border: 'none', color: 'var(--au-brand-text)', font: 'inherit', cursor: 'pointer', padding: 0, fontWeight: 600 }}>ניקוי סינון</button></>}</span>
       </div>
 

@@ -54,11 +54,17 @@ export const STAGE_CSS = `
 .stp-other .stp-btn{min-height:32px;padding:4px 11px;border-radius:999px}
 @container (max-width:620px){
   .stp-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .stp-other{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .stp-k{grid-column:1/-1}
+  /* the other statuses: one row of pills that scrolls sideways (they used to take two rows of big buttons) */
+  .stp-other{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-2px;padding:2px}
+  .stp-other::-webkit-scrollbar{display:none}
+  .stp-other>*{flex:none}
   .stp-btn{min-height:40px}
-  .stp-other .stp-btn{min-height:36px;border-radius:10px}
-  .stp-btn .stp-t{white-space:normal;overflow:visible}
+  .stp-other .stp-btn{min-height:34px}
+  .stp-flow .stp-btn .stp-t{white-space:normal;overflow:visible}
+}
+@container (max-width:420px){
+  .stp-flow{gap:5px}
+  .stp-flow .stp-btn{padding:6px 7px;gap:5px;font-size:12px}
 }
 /* a short window (a laptop at 1366 × 620): the same grid, slimmer, so the card keeps room for the conversation */
 @media (max-height:780px){
@@ -79,6 +85,9 @@ export const STAGE_CSS = `
 .stl-o .stp-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--sc);margin-inline:6px}
 .stl-o[aria-selected=true]{background:color-mix(in srgb,var(--sc) 13%,transparent);font-weight:700}
 .stl-o .stl-ck{margin-inline-start:auto;color:var(--sc);font-weight:800}
+
+/* the stage chip in a chat row: 22 px to the eye, 28 px for a finger */
+@media (pointer:coarse){.stg-chipbtn{height:28px!important;min-height:28px!important;padding:0 10px!important}}
 `
 let cssIn = false
 export function useStageCss() {
