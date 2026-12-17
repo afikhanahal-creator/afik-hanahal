@@ -2335,6 +2335,13 @@ running ad, the agent drags another photo **the ad already has** to the first pl
 ad of 7+ days, once in `COVER_DAYS` = 14; never a `good` ad, never one that Facebook reviews, refused or holds, and never to get a duplicate past a check. `covers` on the ad's row = `{ day, from, to, back, before }`;
 `coverResult()` compares clicks a day before with days that lie wholly after the change: 20% fewer → the earlier photo goes back, otherwise it stays; not measured → no further change. It comes before replacing a weak ad,
 uses the same cap, gap, sync check and stop, and doesn't move the ad's renewal. `coverLine()` says the result on the ad's window.
+**Personal ads can be opened and bumped (2026-12-17 — the office: "let me open personal ads too and bump them"):** the full table's
+"פריטים אישיים" rows have "פתיחה" (the ad on Facebook, `adUrl()`) and, on a running ad, "הקפצה" = Facebook's own Renew through the same
+queue (`market-refresh-now { kind: 'renew', items: [{ pid: '', ref }] }`, managers only). `personalProblem()` (`lib/market-now.js`, tested in
+`lib/market-now.test.mjs`): only `renew` (no relist, repost, delete or schedule for a personal ad), only a running ad seen in the last 3 days,
+one open request per ad; it uses the day's cap and the hour between two like any renewal. The office computer gets `personal: true` and the
+ad's own facts as `property` (`personalFacts()`: type "פריט אישי", its price — `agent/README.md` says to compare only title, date and price).
+The queue and the schedule name it "פריט אישי". QA: the scratchpad's `mrep/qa-personal.cjs` (`PHONE=1`).
 **One price, and a whole sync (stage 12, 2026-12-16)**, `lib/market-price.js` (tested) + `src/MarketPrice.jsx`, the office: "let me set the price, everything has to be aligned". "קביעת מחיר" on an ad's card → `POST market-price { pid, price, sure }`
 (managers; a change over 30% needs `sure`: a digit too few is the usual slip) → `marketPrice()` in `api/meta.js` writes the record, Render's copy, the intake row and the site, and `setPrice()` queues a job of kind `price` (agent version 8+, outside the cap) for every
 open ad with another price: the agent changes only the price inside the running ad. ₪1 is never touched, and a price hidden on the site by choice is refused in words. A job that stopped before touching the ad (`untouched()`: mismatch, not found) can only be
@@ -2766,6 +2773,10 @@ QA: the scratchpad's `props/shot.cjs overview` (`W`, `DARK=1`, `BOTTOM=1` = the 
 waits — the newest submission opens by itself only on a computer, where the list stays beside it (on a phone it hid the list behind the
 property card). "הזמנת לקוח" stays on one line. QA: the scratchpad's `intake3/shot.cjs` (`W`, `DARK=1`: five submissions — new, review,
 approved, published, a draft).
+**Analytics on a phone (2026-12-17 — "Analytics next"):** the "last 30 minutes" panel folds to its head on a phone — the visitors now
+and "פירוט" (`LivePanel` in `GA4Tab.jsx`, `.an-live-tog`; a computer opens it as before) — so the period's numbers are on the first
+screen (the panel's empty states used to fill it). QA: the scratchpad's `ga/gen.mjs` (a GA-shaped sample answer built from the real
+`dashSpecs`) + `ga/shot.cjs` (`W`, `DARK=1`).
 `src/CommandPalette.jsx` — Ctrl/⌘ + K (or the top-bar search) jumps to any screen, lead (opens the chat) or property, and runs actions.
 
 ### Lead card & smart lead analysis
