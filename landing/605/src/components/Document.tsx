@@ -26,6 +26,19 @@ export function metadataFor(lang: Lang): Metadata {
   };
 }
 
+/**
+ * Every load opens on the first screen: the browser doesn't go back to the old place, and a section left in the address by the menu (#types) is dropped.
+ * A reader who already started moving is never pulled back. After the load the browser's own Back / Forward between sections works as usual.
+ */
+const TOP = `(function(){var h=history,w=window,moved=0,m=function(){moved=1},ev=['touchstart','wheel','keydown','pointerdown'];
+try{h.scrollRestoration='manual';if(location.hash)h.replaceState(h.state,'',location.pathname+location.search)}catch(e){}
+function top(){if(!moved&&w.scrollY>0)w.scrollTo(0,0)}
+ev.forEach(function(e){w.addEventListener(e,m,{passive:true,capture:true})});
+document.addEventListener('DOMContentLoaded',top);
+w.addEventListener('load',function(){top();requestAnimationFrame(top);setTimeout(function(){top();ev.forEach(function(e){w.removeEventListener(e,m,{capture:true})});try{h.scrollRestoration='auto'}catch(e){}},400)});
+w.addEventListener('pagehide',function(){try{h.scrollRestoration='manual'}catch(e){}});
+w.addEventListener('pageshow',function(e){if(e.persisted)try{h.scrollRestoration='auto'}catch(x){}})})()`;
+
 /** Same Analytics and Meta Pixel ids as the rest of the site; they only run on the live domain, and load once the page itself is up (clicks made before that wait in the queue). */
 const TRACKING = `if(/(^|\\.)afikhanahal\\.co\\.il$/.test(location.hostname)){window.addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id=G-X1S3XX7TRV';document.head.appendChild(s)},1200)});window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-X1S3XX7TRV');
 window.addEventListener('load',function(){setTimeout(function(){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1341264237748951');fbq('init','1311196023271539');fbq('track','PageView')},2500)});
@@ -48,6 +61,7 @@ export default function Document({ lang, children }: { lang: Lang; children: Rea
   return (
     <html lang={lang} dir={lang === "he" ? "rtl" : "ltr"} data-theme="dark" suppressHydrationWarning className={`${font.variable} ${bold.variable}`}>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: TOP }} />
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
         <link rel="preload" as="image" type="image/avif" media="(max-width: 767px)" href={asset("/media/dusk-west-p.avif") + "?v=" + V} fetchPriority="high" />
         <link rel="preload" as="image" type="image/avif" media="(min-width: 768px)" href={asset("/media/dusk-west-w.avif") + "?v=" + V} fetchPriority="high" />
