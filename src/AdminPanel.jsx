@@ -4282,11 +4282,11 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
           <div style={{ display:'flex', flexDirection:'column', gap:20, minWidth:0 }}>
 
             {/* ── Settings header with auto-save indicator + save button ── */}
-            <div style={{ display:'flex', alignItems:'center', gap:12, padding:'12px 18px', background:`${C.green}0D`, border:`1px solid ${C.green}28`, borderRadius:12, direction:'rtl', flexWrap:'wrap' }}>
-              <span style={{ width:9, height:9, borderRadius:'50%', background:C.green, flexShrink:0, boxShadow:`0 0 8px ${C.green}` }}/>
+            <div className="crm-save-bar" style={{ display:'flex', alignItems:'center', gap:12, padding:'12px 18px', background:`${C.green}0D`, border:`1px solid ${C.green}28`, borderRadius:12, direction:'rtl', flexWrap:'wrap' }}>
+              <span style={{ width:8, height:8, borderRadius:'50%', background:C.green, flexShrink:0 }}/>
               <div style={{ flex:'1 1 220px', minWidth:0 }}>
                 <span style={{ fontSize:13, color:C.green, fontWeight:700 }}>שמירה אוטומטית פעילה</span>
-                <span style={{ fontSize:12, color:`${C.cream}99`, marginRight:8 }}>— כל שינוי נשמר מיידית לדפדפן</span>
+                <span className="crm-save-sub" style={{ fontSize:12, color:`${C.cream}99`, marginRight:8 }}>— כל שינוי נשמר מיידית לדפדפן</span>
               </div>
               <button onClick={saveAllSettings}
                 style={{ display:'flex', alignItems:'center', gap:7, padding:'8px 20px', background: settingsAllSaved ? `${C.green}22` : `${C.purple}22`, border:`1px solid ${settingsAllSaved ? C.green : `${C.purple}55`}`, borderRadius:9, color: settingsAllSaved ? C.green : C.purple, fontWeight:700, fontSize:13, cursor:'pointer', fontFamily:'inherit', transition:'var(--tr-ui, all .25s)', flexShrink:0 }}>
