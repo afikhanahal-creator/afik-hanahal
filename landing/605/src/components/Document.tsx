@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import { IBM_Plex_Sans_Hebrew } from "next/font/google";
 import type { Lang } from "@/lib/i18n";
 import { asset } from "@/lib/asset";
+import { BOOT } from "@/lib/a11y";
+import { V } from "@/lib/image-loader";
 
 const font = IBM_Plex_Sans_Hebrew({ weight: "400", subsets: ["hebrew", "latin"], variable: "--font-plex" });
+// the bold is used only in the cost tables, so it loads when one of them is opened
+const bold = IBM_Plex_Sans_Hebrew({ weight: "600", subsets: ["hebrew", "latin"], variable: "--font-plex-bold", preload: false });
 const SITE = "https://www.afikhanahal.co.il";
 const url = (l: Lang) => SITE + asset(l === "he" ? "/" : "/en/");
 
@@ -22,9 +26,22 @@ export function metadataFor(lang: Lang): Metadata {
   };
 }
 
-/** Same Analytics and Meta Pixel ids as the rest of the site; they only run on the live domain. */
-const TRACKING = `if(/(^|\\.)afikhanahal\\.co\\.il$/.test(location.hostname)){var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id=G-X1S3XX7TRV';document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-X1S3XX7TRV');
-window.addEventListener('load',function(){setTimeout(function(){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1341264237748951');fbq('init','1311196023271539');fbq('track','PageView')},1500)});
+/**
+ * Every load opens on the first screen: the browser doesn't go back to the old place, and a section left in the address by the menu (#types) is dropped.
+ * A reader who already started moving is never pulled back. After the load the browser's own Back / Forward between sections works as usual.
+ */
+const TOP = `(function(){var h=history,w=window,moved=0,m=function(){moved=1},ev=['touchstart','wheel','keydown','pointerdown'];
+try{h.scrollRestoration='manual';if(location.hash)h.replaceState(h.state,'',location.pathname+location.search)}catch(e){}
+function top(){if(!moved&&w.scrollY>0)w.scrollTo(0,0)}
+ev.forEach(function(e){w.addEventListener(e,m,{passive:true,capture:true})});
+document.addEventListener('DOMContentLoaded',top);
+w.addEventListener('load',function(){top();requestAnimationFrame(top);setTimeout(function(){top();ev.forEach(function(e){w.removeEventListener(e,m,{capture:true})});try{h.scrollRestoration='auto'}catch(e){}},400)});
+w.addEventListener('pagehide',function(){try{h.scrollRestoration='manual'}catch(e){}});
+w.addEventListener('pageshow',function(e){if(e.persisted)try{h.scrollRestoration='auto'}catch(x){}})})()`;
+
+/** Same Analytics and Meta Pixel ids as the rest of the site; they only run on the live domain, and load once the page itself is up (clicks made before that wait in the queue). */
+const TRACKING = `if(/(^|\\.)afikhanahal\\.co\\.il$/.test(location.hostname)){window.addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id=G-X1S3XX7TRV';document.head.appendChild(s)},1200)});window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-X1S3XX7TRV');
+window.addEventListener('load',function(){setTimeout(function(){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1341264237748951');fbq('init','1311196023271539');fbq('track','PageView')},2500)});
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(a){gtag('event','phone_click',{page_type:'project',page_slug:'605'});if(window.fbq)fbq('track','Contact',{method:'phone'})}})}`;
 
 /** What the page is about, for search engines. Facts from the page only. */
@@ -42,9 +59,14 @@ function graph(lang: Lang) {
 
 export default function Document({ lang, children }: { lang: Lang; children: React.ReactNode }) {
   return (
-    <html lang={lang} dir={lang === "he" ? "rtl" : "ltr"} data-theme="dark" suppressHydrationWarning className={font.variable}>
+    <html lang={lang} dir={lang === "he" ? "rtl" : "ltr"} data-theme="dark" suppressHydrationWarning className={`${font.variable} ${bold.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: TOP }} />
+        <script dangerouslySetInnerHTML={{ __html: BOOT }} />
+        <link rel="preload" as="image" type="image/avif" media="(max-width: 767px)" href={asset("/media/dusk-west-p.avif") + "?v=" + V} fetchPriority="high" />
+        <link rel="preload" as="image" type="image/avif" media="(min-width: 768px)" href={asset("/media/dusk-west-w.avif") + "?v=" + V} fetchPriority="high" />
+      </head>
       <body>
-        <noscript><style>{".loader{display:none!important}"}</style></noscript>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph(lang)) }} />
         <script dangerouslySetInnerHTML={{ __html: TRACKING }} />
         {children}

@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import Pic from "./Pic";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { useLang, useT, type Txt } from "@/lib/i18n";
@@ -148,7 +149,7 @@ export default function Gallery() {
         {ITEMS.map((x, k) => (
           <button key={x.src} type="button" data-on={k === i} data-cursor={x.video ? t("צפייה", "Watch") : t("הגדלה", "Enlarge")} onClick={(e) => open(k, e.currentTarget)} onFocus={(e) => { if (!w.current.big && e.currentTarget.matches(":focus-visible")) reach(k); }}
             aria-label={`${x.video ? t("צפייה", "Watch") : t("הגדלה", "Enlarge")}: ${t(x.cap)}`} className="card3">
-            <Image src={x.src} alt="" fill sizes="(min-width:768px) 44vw, 130vw" draggable={false} className="object-cover" style={{ objectPosition: x.pos }} />
+            <Pic src={x.src} alt="" fill sizes="(min-width:768px) 44vw, 130vw" draggable={false} className="object-cover" style={{ objectPosition: x.pos }} />
             <span className="card3-shine" />
             <span className="card3-foot"><span>{t(x.cap)}</span></span>
             {x.video && <svg viewBox="0 0 24 24" className="absolute inset-0 m-auto size-20 text-white" aria-hidden><path d="M8 5v14l11-7z" fill="currentColor" /></svg>}

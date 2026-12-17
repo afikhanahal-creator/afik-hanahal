@@ -23,25 +23,25 @@ export const TYPES: AptType[] = [
 ];
 
 /** What each architectural plan in the presentation shows. */
-export const PLANS: { src: string; name: Txt; rows: [Txt, Txt][] }[] = [
-  { src: "/media/plan-ground.webp", name: ["קומת קרקע", "Ground floor"], rows: [
+export const PLANS: { src: string; w: number; h: number; name: Txt; rows: [Txt, Txt][] }[] = [
+  { src: "/media/plan-ground.webp", w: 973, h: 784, name: ["קומת קרקע", "Ground floor"], rows: [
     [["בניין", "Building"], ["4", "4"]],
     [["דירות גן", "Garden apartments"], ["2, כל אחת 141 מ״ר", "2, each 141 sqm"]],
     [["גינות", "Gardens"], ["108, 146 ו־12 מ״ר", "108, 146 and 12 sqm"]],
     [["מועדון דיירים", "Residents' club"], ["41 מ״ר", "41 sqm"]],
   ] },
-  { src: "/media/plan-typical.webp", name: ["קומה טיפוסית", "Typical floor"], rows: [
+  { src: "/media/plan-typical.webp", w: 694, h: 702, name: ["קומה טיפוסית", "Typical floor"], rows: [
     [["דירות בקומה", "Apartments per floor"], ["4", "4"]],
     [["3 חדרים", "3 rooms"], size(88, 10)],
     [["4 חדרים, שתי דירות", "4 rooms, two apartments"], size(115, 12)],
     [["5 חדרים", "5 rooms"], size(138, 20)],
   ] },
-  { src: "/media/plan-6.webp", name: ["קומה שישית", "Sixth floor"], rows: [
+  { src: "/media/plan-6.webp", w: 663, h: 615, name: ["קומה שישית", "Sixth floor"], rows: [
     [["בניין", "Building"], ["1", "1"]],
     [["דירות בקומה", "Apartments per floor"], ["3, כל אחת 144 מ״ר", "3, each 144 sqm"]],
     [["מרפסות", "Balconies"], ["24, 25, 28 ו־93 מ״ר", "24, 25, 28 and 93 sqm"]],
   ] },
-  { src: "/media/plan-7.webp", name: ["קומה שביעית", "Seventh floor"], rows: [
+  { src: "/media/plan-7.webp", w: 813, h: 822, name: ["קומה שביעית", "Seventh floor"], rows: [
     [["בניין", "Building"], ["2", "2"]],
     [["דירות בקומה", "Apartments per floor"], ["2, כל אחת 161 מ״ר", "2, each 161 sqm"]],
     [["מרפסות גג", "Roof terraces"], ["53, 52 ו־12 מ״ר", "53, 52 and 12 sqm"]],
@@ -89,4 +89,9 @@ export const waLink = (lang: Lang) => `https://wa.me/${OFFICE.wa}?text=` + encod
 /** The site's own booking page, connected to the office calendar. */
 export const bookLink = (lang: Lang) => "/book?ref=page_project_605" + (lang === "he" ? "" : "&lang=en");
 
+/** How far the estimated total is below the estimated market value, always worked out from the two figures. Null when there is no gap to show. */
+export function marketGap(c: Cost) {
+  const sum = c.market - c.total;
+  return sum > 0 ? { sum, pct: String(Math.round((sum / c.market) * 1000) / 10) } : null;
+}
 export const nis = (n: number, lang: Lang = "he") => (lang === "he" ? n.toLocaleString("en-US") + " ₪" : "₪" + n.toLocaleString("en-US"));

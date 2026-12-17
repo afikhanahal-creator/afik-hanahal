@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import Pic from "./Pic";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -13,7 +14,8 @@ const MAIN = "M0 1681 L512 1577 L640 1545 L800 1545 L998 1530 L1536 1507 L2560 1
 const RING = "M748 1461 L727 1351 L768 1282 L850 1221 L960 1168 L1234 1198 L1536 1193 L1782 1132 L2056 1001";
 const CARS = [{ d: RING, s: 22, at: 0.15, k: 0.7 }, { d: RING, s: 25, at: 0.45, k: 0.7 }, { d: RING, s: 23, at: 0.8, k: 0.7 }, { d: RING, s: 27, at: 0.3, back: true, k: 0.7 }, { d: RING, s: 24, at: 0.65, back: true, k: 0.7 }, { d: MAIN, s: 26, at: 0.1 }, { d: MAIN, s: 30, at: 0.55 }, { d: MAIN, s: 28, at: 0.35, back: true }, { d: MAIN, s: 33, at: 0.8, back: true }, { d: FAST, s: 9, at: 0.2 }, { d: FAST, s: 10, at: 0.7 }, { d: SLOW, s: 11, at: 0.4, back: true }, { d: SLOW, s: 12, at: 0.9, back: true }];
 const STARS = Array.from({ length: 46 }, (_, i) => [(i * 997) % 2560, 70 + ((i * 389) % 430), 1.6 + ((i * 7) % 5) * 0.45]);
-const PLACES: { x: number; y: number; name: [string, string] }[] = [{ x: 16, y: 43.5, name: ["נתניה", "Netanya"] }, { x: 57, y: 45.3, name: ["השכונה המתוכננת", "The planned neighborhood"] }, { x: 90, y: 48, name: ["הים התיכון", "Mediterranean Sea"] }];
+// On a phone only the middle of the picture shows: `m` is the distance from the middle of the screen (in vw) and the height there, so every label stays whole.
+const PLACES: { x: number; y: number; m: [number, number]; name: [string, string] }[] = [{ x: 16, y: 43.5, m: [-33, 44.6], name: ["נתניה", "Netanya"] }, { x: 57, y: 45.3, m: [0, 45.3], name: ["השכונה המתוכננת", "The planned neighborhood"] }, { x: 90, y: 48, m: [31, 46.6], name: ["הים התיכון", "Mediterranean Sea"] }];
 
 // The plot's outline was traced on the plan and carried over to the photo and the government map by their shared streets.
 type M = Omit<MapProps, "className" | "sizes">;
@@ -33,10 +35,10 @@ export default function Location() {
     const mm = gsap.matchMedia(root);
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: root.current, start: "top 60%", end: "bottom bottom", scrub: true } })
-        .fromTo(".blue-scene", { scale: 1.25 }, { scale: 1, duration: 1 }, 0)
+        .fromTo(".blue-scene", { scale: innerWidth < 768 ? 1.1 : 1.25 }, { scale: 1, duration: 1 }, 0)
         .fromTo(".lights-a", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0.25)
         .fromTo(".lights-b", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 0.42)
-        .fromTo(".place", { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.12, stagger: 0.1 }, 0.5);
+        .fromTo(".place", { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.1, stagger: innerWidth < 768 ? 0.03 : 0.1 }, innerWidth < 768 ? 0.34 : 0.5);
       gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ".dn", start: "top 85%", end: "top 12%", scrub: true } })
         .fromTo(".dn", { scale: 0.8 }, { scale: 1, duration: 1 }, 0)
         .fromTo(".night", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 0.35)
@@ -46,11 +48,11 @@ export default function Location() {
   }, []);
   return (
     <section id="location" data-theme-zone="dark">
-      <div ref={root} className="h-[210svh] motion-reduce:h-auto">
+      <div ref={root} className="h-[180svh] motion-reduce:h-auto md:h-[210svh]">
         <div className="sticky top-0 h-svh overflow-hidden bg-[#070e2c]">
           <div className="blue-scene">
-            <Image src="/media/blue-hood.webp" alt={t("הדמיה של השכונה בשעה הכחולה: הים במערב, נתניה משמאל", "Rendering of the neighborhood at blue hour: the sea to the west, Netanya on the left")} fill sizes="(min-width:768px) 100vw, 326vw" />
-            {["a", "b"].map((k) => <div key={k} className={`lights-${k} absolute inset-0`}><Image src={`/media/blue-lights-${k}.webp`} alt="" fill sizes="(min-width:768px) 100vw, 326vw" className={`twinkle twinkle-${k}`} /></div>)}
+            <Pic wide src="/media/blue-hood.webp" alt={t("הדמיה של השכונה בשעה הכחולה: הים במערב, נתניה משמאל", "Rendering of the neighborhood at blue hour: the sea to the west, Netanya on the left")} fill sizes="(min-width:768px) 100vw, 326vw" />
+            {["a", "b"].map((k) => <div key={k} className={`lights-${k} absolute inset-0`}><Pic wide src={`/media/blue-lights-${k}.webp`} alt="" fill sizes="(min-width:768px) 100vw, 326vw" className={`twinkle twinkle-${k}`} /></div>)}
             <svg aria-hidden viewBox="0 0 2560 1848" className="absolute inset-0 size-full">
               {STARS.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill="#fff" className="star-dot" style={{ animationDelay: `${-(i * 0.73) % 5}s` }} />)}
               {CARS.map((c, i) => (
@@ -59,9 +61,9 @@ export default function Location() {
                 </g>
               ))}
             </svg>
-            {PLACES.map((p) => <span key={p.x} className="place" style={{ left: `${p.x}%`, top: `${p.y}%` }}><b>{t(p.name)}</b></span>)}
+            {PLACES.map((p) => <span key={p.x} className="place" style={{ "--x": `${p.x}%`, "--y": `${p.y}%`, "--mx": `calc(57% + ${p.m[0]}vw)`, "--my": `${p.m[1]}%` } as React.CSSProperties}><b>{t(p.name)}</b></span>)}
           </div>
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#070e2c] to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#070e2c] max-md:h-[34svh] to-transparent" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-bg to-transparent" />
           <div className="relative px-6 pt-28 md:px-16">
             <Label>{t("הלוקיישן", "Location")}</Label>
@@ -69,14 +71,14 @@ export default function Location() {
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-1 gap-12 px-6 py-24 md:grid-cols-[1fr_1.2fr] md:items-center md:px-16 md:py-32">
+      <div className="relative grid grid-cols-1 gap-12 px-6 pb-8 max-md:-mt-[9svh] md:grid-cols-[1fr_1.2fr] md:items-center md:px-16 md:py-32">
         <div>
           <p data-fill className="max-w-[26ch] text-[clamp(1.75rem,3.2vw,3.25rem)] leading-[1.25]">{t("המגרש נמצא בקצה הצפון־מערבי של השכונה, ליד הפארק המתוכנן. בשכונה מתוכננים גם בתי ספר, גני ילדים ומסוף תחבורה.", "The plot sits at the north-western edge of the neighborhood, next to the planned park. Schools, kindergartens and a transport terminal are planned too.")}</p>
-          <div className="mt-10"><CircleLink href="#map">{t("מפה", "Map")}</CircleLink></div>
+          <div className="mt-7 md:mt-10"><CircleLink href="#map">{t("מפה", "Map")}</CircleLink></div>
         </div>
-        <div className="dn relative aspect-[1920/1180] max-md:-mx-[12%]">
-          <Image src="/media/night.webp" alt={t("הדמיית הפרויקט בשעות הלילה, מבט ממערב", "Rendering of the project at night, seen from the west")} fill sizes="(min-width:768px) 55vw, 125vw" className="night object-contain" />
-          <Image src="/media/day.webp" alt="" fill sizes="(min-width:768px) 55vw, 125vw" className="day object-contain motion-reduce:hidden" />
+        <div className="dn relative aspect-[1920/1180] max-md:hidden">
+          <Pic wide src="/media/night.webp" alt={t("הדמיית הפרויקט בשעות הלילה, מבט ממערב", "Rendering of the project at night, seen from the west")} fill sizes="(min-width:768px) 55vw, 125vw" className="night object-contain" />
+          <Pic wide src="/media/day.webp" alt="" fill sizes="(min-width:768px) 55vw, 125vw" className="day object-contain motion-reduce:hidden" />
         </div>
       </div>
       <div id="map" className="maps scroll-mt-24 px-6 pb-6 md:px-16 md:pb-24">

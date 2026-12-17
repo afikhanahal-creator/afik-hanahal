@@ -1,7 +1,7 @@
 "use client";
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { capable } from "@/lib/capable";
+import Pic from "./Pic";
 import { useT } from "@/lib/i18n";
 
 /** A building that turns slowly and follows the scroll a little. The still picture is there at once; the live model fades in over the same pose. */
@@ -44,7 +44,7 @@ export default function Solo({ className = "" }: { className?: string }) {
   }, []);
   return (
     <div ref={box} role="img" aria-label={t("מודל תלת־ממד של בניין אחד בפרויקט, מסתובב לאט", "3D model of one building in the project, turning slowly")} className={`solo ${className}`} data-on={on}>
-      <Image src="/media/solo.webp" alt="" fill sizes="(min-width:768px) 40vw, 80vw" className="object-contain" />
+      <Pic src="/media/solo.webp" alt="" fill sizes="(min-width:768px) 40vw, 80vw" className="object-contain" />
       <canvas ref={cv} className="absolute inset-0 size-full" />
     </div>
   );
