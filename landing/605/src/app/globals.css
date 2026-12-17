@@ -208,8 +208,8 @@
 
 @layer components {
   /* first screen: the sunset picture across the whole width. The same box twice, so "605" can stand between the sky and the buildings */
-  /* they come in with the scroll: hidden from the first paint, before the script runs */
-  @media (prefers-reduced-motion: no-preference) { .facts-label, .fact { visibility: hidden; } }
+  /* the next screen stays hidden until the script brings it in, or it flashes over the opening while the page loads */
+  @media (prefers-reduced-motion: no-preference) { .facts-label, .fact, .stage-place, .stage-color, .stage-building { visibility: hidden; } }
   .digit { animation: digit-in .9s cubic-bezier(.34,1.4,.64,1) backwards; }
   .hero-pic { animation: settle 1.8s cubic-bezier(.22,1,.36,1) backwards; }
   .hero-sky { background: linear-gradient(#17214d, #232659 22%, #17214d 90%); }
