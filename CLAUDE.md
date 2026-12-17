@@ -2781,6 +2781,13 @@ screen (the panel's empty states used to fill it). QA: the scratchpad's `ga/gen.
 (`ADMIN_THEME_CSS` — the logo-size slider showed only a floating dot); on a phone the section index is one sideways row of chips and the
 auto-save bar one slim row (`.crm-save-bar`), so the first setting is on the first screen; the save bar's dot lost its glow.
 **Meetings (2026-12-17 — "Bookings next"):** on a phone a call reads as the time beside the name, the phone and the note under it, then
+**SEO on a phone (2026-12-17 — "SEO screen next"):** the title and its line step aside on a phone (`.seo-hd` — the top bar names the
+screen), the last check and "הרצה עכשיו ב-GitHub" are one row (`.seo-run`), the six numbers are two rows of three small tiles (the
+coloured P0 · P1 stay on one line; "/100" reads left-to-right), the tabs fade at their end, and each page of "עמודים" is a compact card —
+the address with its status, the title, then description · H1 · words · time in one quiet line (`.pg-tbl`, `data-l` labels); the desktop
+table is unchanged. Severity and change colours use the tokens (`--au-red-text` / `--au-amber-text` / `--au-green-text`; there were neon
+literals and non-existent `--au-ok` / `--au-bad`). A long service-account address in the Search Console steps wraps whole. QA: the
+scratchpad's `seo/shot.cjs` (`W`, `DARK=1`, `VIEWS=בעיות,עמודים,Google`; the crawl fixture `seo/last-run.json`).
 one row of the status icons and the actions (`.bka-m` ≤ 640 px — the time used to overlap the phone, the name was cut, and the phone link
 took the site's 44 px); the four numbers are one row of small tiles; a call's status is a small dot by its time (it was a bar down the
 row's side); the type reads by its name even when a booking kept only its id ("intro" → "שיחת היכרות"); the iOS green (`#34C759`) of the
