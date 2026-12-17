@@ -2740,6 +2740,11 @@ dark system; the switch is gone (the theme is set in the top bar or "עוד"). T
 מחובר", ↻) shows only when the line has a problem. Initials use the brand's quiet categorical colours (`avatarBg`: brick, plum, slate,
 terracotta, sage, teal, indigo). QA: the scratchpad's `chats3/shot.cjs` (`W`, `DARK=1`: six chats — waiting, unread, a non-lead — and
 a conversation) and `npm run qa:chats` (41 PASS).
+**The inbox (2026-12-17 — "Inbox next"):** an unread row is said by its bold text, tint and green count — the coloured bar down its side
+(`.si-row.is-unread::before`) is gone; the conversation's tools row shows only when it has something (a CRM lead's tools, or "לא ענו") —
+for anyone else it was a whole row reading "לחיצה על השם לעריכה"; a message without a readable time never draws an empty day pill
+(`metaItems`); on a phone the list's "תיבת הודעות" title steps aside (`.si-h-title` — the top bar names the screen). QA: the scratchpad's
+`inbox/shot.cjs` (`W`, `DARK=1`, `PICK=<name>`: four WhatsApp chats, Messenger and Instagram threads, a Messenger conversation).
 `src/CommandPalette.jsx` — Ctrl/⌘ + K (or the top-bar search) jumps to any screen, lead (opens the chat) or property, and runs actions.
 
 ### Lead card & smart lead analysis
