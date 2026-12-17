@@ -1,17 +1,20 @@
 /** One building of the model on a square garden, turning slowly. Plain three.js, so it shares the code the apartment picker loads anyway. */
 import * as THREE from "three";
-import { createSite, skyEnv } from "./model";
+import { createSite } from "./model";
+import { context } from "./gl";
 
 export const START = -0.9, LAP = 48; // radians, seconds for a full turn
 
+/** Null when the browser gives no WebGL. */
 export function mountSolo(canvas: HTMLCanvasElement, high: boolean) {
-  const gl = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
+  const ctx = context(canvas);
+  if (!ctx) return null;
+  const gl = new THREE.WebGLRenderer({ canvas, context: ctx });
   gl.toneMapping = THREE.NeutralToneMapping;
   gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.shadowMap.autoUpdate = false; gl.shadowMap.needsUpdate = true;
-  const scene = new THREE.Scene(), site = createSite({ detail: high ? "high" : "low", solo: true }), env = skyEnv(gl);
-  scene.environment = env; scene.environmentIntensity = 0.3;
+  const scene = new THREE.Scene(), site = createSite({ detail: high ? "high" : "low", solo: true, sky: true });
   const sun = new THREE.DirectionalLight("#fff0dc", 3);
-  sun.position.set(-60, 85, 55); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.06;
+  sun.position.set(-60, 85, 55); sun.castShadow = true; sun.shadow.mapSize.setScalar(high ? 2048 : 1024); sun.shadow.bias = -0.0008; sun.shadow.normalBias = high ? 0.06 : 0.1;
   Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 36, bottom: -34, near: 20, far: 220 });
   // the camera stays put and the model turns: the light is a child of the model, so its shadows are drawn once
   const table = new THREE.Group().add(site.group, sun, sun.target);
@@ -24,8 +27,10 @@ export function mountSolo(canvas: HTMLCanvasElement, high: boolean) {
   };
   return {
     render,
+    /** Builds the shaders off the main thread where the browser can. */
+    warm: () => { cam.position.set(0, 60, 157); cam.lookAt(0, 12, 0); return gl.compileAsync(scene, cam).catch(() => {}); },
     size(w: number, h: number, dpr: number) { gl.setPixelRatio(dpr); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); },
     info: () => gl.info.render.triangles,
-    dispose() { site.dispose(); env.dispose(); gl.dispose(); },
+    dispose() { site.dispose(); gl.dispose(); gl.forceContextLoss(); },
   };
 }
