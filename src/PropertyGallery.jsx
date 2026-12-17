@@ -88,7 +88,16 @@ export const PG_CSS = `
 .pg-bulk b{font-size:13px;color:var(--au-brand-text);margin-inline-end:6px}
 .pg-empty{text-align:center;padding:56px 16px;border:1px dashed var(--au-s3-line);border-radius:16px;color:var(--au-text2)}
 .pg-empty h3{margin:10px 0 6px;font-size:16px;color:var(--au-text)}
-@media (max-width:640px){.pg-foot .pg-share{display:none}.pg-mktbtn .l,.pg-edit .l{display:none}.pg-mktbtn,.pg-edit{font-size:12px;padding:0 6px}.pg-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.pg-body{padding:10px}.pg-name{font-size:14px}.pg-foot .pg-tog span.t{display:none}.pg-bar{top:-14px}}
+.pg-filters{display:contents}
+@media (max-width:640px){.pg-foot .pg-share{display:none}.pg-mktbtn .l,.pg-edit .l{display:none}.pg-mktbtn,.pg-edit{font-size:12px;padding:0 6px}.pg-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.pg-body{padding:10px}.pg-name{font-size:14px}.pg-foot .pg-tog span.t{display:none}.pg-bar{top:-14px}
+  .pg-head{align-items:center;gap:10px;margin-bottom:8px}.pg-title{font-size:22px!important}
+  .pg-actions{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-2px;padding:2px}
+  .pg-actions::-webkit-scrollbar{display:none}.pg-actions>*{flex:none}.pg-actions .pg-btn.pri{order:-1}
+  .pg-bar{gap:8px;padding:8px 0}.pg-search{flex:1 1 100%;max-width:none}
+  .pg-filters{display:flex;gap:8px;flex:1 1 100%;min-width:0;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap;
+    -webkit-mask-image:linear-gradient(to left,#000 88%,transparent);mask-image:linear-gradient(to left,#000 88%,transparent)}
+  html[dir=ltr] .pg-filters{-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}
+  .pg-filters::-webkit-scrollbar{display:none}.pg-filters>*{flex:none}.pg-filters .pg-sel{width:auto;max-width:200px}}
 `
 let cssIn = false
 function useCss() { useEffect(() => { if (cssIn) return; cssIn = true; const el = document.createElement('style'); el.id = 'pg-css'; el.textContent = PG_CSS; document.head.appendChild(el) }, []) }
@@ -188,6 +197,7 @@ export default function PropertyGallery({ list, publishedList, categories, statu
       {shareProp && <Suspense fallback={null}><PropertyShare prop={shareProp} lang={lang} onClose={() => setShareProp(null)}/></Suspense>}
       <div className="pg-bar">
         <label className="pg-search"><Search/><input value={q} onChange={e => setQ(e.target.value)} placeholder="חיפוש לפי שם, עיר, רחוב, סוג, גוש…" aria-label="חיפוש נכסים"/></label>
+        <div className="pg-filters">
         <div className="pg-seg" role="group" aria-label="מצב באתר">
           {[['all', 'הכל'], ['live', 'באוויר'], ['hidden', 'מוסתרים']].map(([id, l]) => <button key={id} type="button" aria-pressed={vis === id} onClick={() => setVis(id)}>{l}</button>)}
         </div>
@@ -205,6 +215,7 @@ export default function PropertyGallery({ list, publishedList, categories, statu
           <option value="title">לפי שם (א–ת)</option>
           <option value="price">לפי מחיר (גבוה לנמוך)</option>
         </select>
+        </div>
         <span style={{ fontSize: 12.5, color: 'var(--au-text3)', marginInlineStart: 'auto' }}>{rows.length} נכסים{filtered && <> · <button type="button" onClick={clearFilters} style={{ background: 'none', border: 'none', color: 'var(--au-brand-text)', font: 'inherit', cursor: 'pointer', padding: 0, fontWeight: 600 }}>ניקוי סינון</button></>}</span>
       </div>
 
