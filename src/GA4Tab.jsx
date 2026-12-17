@@ -15,6 +15,7 @@ const TR = {
     title: 'תנועת האתר', src: 'Google Analytics', vsPrev: 'השוואה לתקופה מקבילה קודמת', refresh: 'רענון', openGa: 'פתח ב-Google Analytics', csv: 'CSV',
     presets: { '7d': '7 ימים', '30d': '30 יום', '90d': '90 יום', tm: 'החודש', lm: 'חודש שעבר' },
     loading: 'טוען נתונים מ-Google Analytics…', last30: 'ב-30 הדקות האחרונות', noData: 'אין נתונים בטווח שנבחר',
+    liveMore: 'פירוט', liveLess: 'הסתרה', liveNow: n => `${n} גולשים עכשיו`,
     live: 'פעילות ב-30 הדקות האחרונות', liveSub: 'מתעדכן כל דקה · Google Analytics מחזיק חלון של 30 דקות אחורה', liveUsers: 'גולשים ב-30 הדקות האחרונות',
     liveViews: n => (n ? `${n} צפיות בחצי השעה האחרונה` : 'אין פעילות בחצי השעה האחרונה'), livePages: 'עמודים שנצפים כרגע', liveNone: 'אף אחד לא ביקר באתר ב-30 הדקות האחרונות',
     liveTitlesNote: 'Google מדווח בזמן אמת לפי כותרת העמוד ולא לפי הכתובת.', liveFrom: 'מאיפה הגיעו', today: 'היום', liveNoToday: 'אין עדיין ביקורים היום',
@@ -85,6 +86,7 @@ const TR = {
     title: 'Site traffic', src: 'Google Analytics', vsPrev: 'compared with the previous period of the same length', refresh: 'Refresh', openGa: 'Open Google Analytics', csv: 'CSV',
     presets: { '7d': '7 days', '30d': '30 days', '90d': '90 days', tm: 'This month', lm: 'Last month' },
     loading: 'Loading Google Analytics data…', last30: 'in the last 30 minutes', noData: 'No data in this range',
+    liveMore: 'Details', liveLess: 'Hide', liveNow: n => `${n} visitors now`,
     live: 'Activity in the last 30 minutes', liveSub: 'Updates every minute · Google Analytics keeps a 30-minute realtime window', liveUsers: 'visitors in the last 30 minutes',
     liveViews: n => (n ? `${n} page views in the last half hour` : 'No activity in the last half hour'), livePages: 'Pages being viewed now', liveNone: 'Nobody visited in the last 30 minutes',
     liveTitlesNote: 'Google reports realtime pages by title, not by URL.', liveFrom: 'Where they came from', today: 'today', liveNoToday: 'No visits yet today',
@@ -320,12 +322,16 @@ function LivePanel({ t, rt, users, chName, devName }) {
   const today = totalsOf(rt?.todayTotals)
   const buckets = Array.from({ length: 30 }, (_, i) => { const hit = minutes.find(r => Number(r.d[0]) === 29 - i); return hit ? hit.m[0] : 0 })
   const peak = Math.max(1, ...buckets), halfHour = buckets.reduce((a, b) => a + b, 0)
+  // on a phone the panel folds to its head (the visitors now + "פירוט"), so the period's numbers come first
+  const [open, setOpen] = useState(() => !(typeof window !== 'undefined' && window.matchMedia?.('(max-width: 640px)').matches))
   return (
-    <section className="an-live-panel">
+    <section className={`an-live-panel${open ? '' : ' is-folded'}`}>
       <div className="an-live-panel__head">
-        <div><h3><span className="an-dot"/><Lbl tip={t.sectTip.live}>{t.live}</Lbl></h3><span className="an-sub">{t.liveSub}</span></div>
-        <SelfExclude t={t}/>
+        <div><h3><span className="an-dot"/><Lbl tip={t.sectTip.live}>{t.live}</Lbl></h3><span className="an-sub">{open ? t.liveSub : t.liveNow(users || 0)}</span></div>
+        {open && <SelfExclude t={t}/>}
+        <button type="button" className="an-csv an-live-tog" aria-expanded={open} onClick={() => setOpen(o => !o)}>{open ? t.liveLess : t.liveMore}</button>
       </div>
+      {open && <>
       <div className="an-live-panel__grid">
         <div className="an-live-now">
           <Lbl tip={t.sectTip.liveNow} className="an-live-now__lbl">{t.liveUsers}</Lbl>
@@ -347,6 +353,7 @@ function LivePanel({ t, rt, users, chName, devName }) {
           <p className="an-live-note">{t.liveFromNote}</p>
         </div>
       </div>
+      </>}
     </section>
   )
 }

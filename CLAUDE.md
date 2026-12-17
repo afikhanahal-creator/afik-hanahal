@@ -2766,6 +2766,10 @@ QA: the scratchpad's `props/shot.cjs overview` (`W`, `DARK=1`, `BOTTOM=1` = the 
 waits — the newest submission opens by itself only on a computer, where the list stays beside it (on a phone it hid the list behind the
 property card). "הזמנת לקוח" stays on one line. QA: the scratchpad's `intake3/shot.cjs` (`W`, `DARK=1`: five submissions — new, review,
 approved, published, a draft).
+**Analytics on a phone (2026-12-17 — "Analytics next"):** the "last 30 minutes" panel folds to its head on a phone — the visitors now
+and "פירוט" (`LivePanel` in `GA4Tab.jsx`, `.an-live-tog`; a computer opens it as before) — so the period's numbers are on the first
+screen (the panel's empty states used to fill it). QA: the scratchpad's `ga/gen.mjs` (a GA-shaped sample answer built from the real
+`dashSpecs`) + `ga/shot.cjs` (`W`, `DARK=1`).
 `src/CommandPalette.jsx` — Ctrl/⌘ + K (or the top-bar search) jumps to any screen, lead (opens the chat) or property, and runs actions.
 
 ### Lead card & smart lead analysis
