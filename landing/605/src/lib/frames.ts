@@ -17,10 +17,10 @@ export function loadFrames() {
   if (still) { add(0); add(COUNT - 1); for (let i = 0; i < COUNT; i += 24) add(i); }
   else { for (let i = 0; i <= 16; i += 2) add(i); add(COUNT - 1); for (const s of [8, 4, 2, 1]) for (let i = 0; i < COUNT; i += s) add(i); }
   const FIRST = dir === "m" ? 18 : 36;
-  let next = 0, running = 0, ext = "avif", fast = false;
+  let next = 0, running = 0, ext = "avif", fast = false, film = true;
   const pump = (once = false) => {
-    // after the first views the rest keeps coming quietly (two at a time), and at full speed once the reader moves
-    if (!fast && next >= FIRST && running > 2) return;
+    // while the opening film is still loading, one view at a time; then the first views at once, the rest quietly (two at a time), and at full speed once the reader moves
+    if (film ? running > 0 : !fast && next >= FIRST && running > 2) return;
     const i = order[next++];
     if (i === undefined) return;
     running++;
@@ -30,9 +30,10 @@ export function loadFrames() {
     const done = () => { running--; if (!once) pump(); };
     im.decode().then(() => { imgs![i] = im; subs.forEach((f) => f()); done(); }, () => { if (ext === "avif") { ext = "webp"; order.push(i); } done(); });
   };
-  // the first view of the building loads next to the opening picture, at low priority; the rest streams in right behind them
-  pump(true);
+  // the first views of the building trickle in next to the opening film, one at a time; the rest stream in once the film has enough
+  pump();
   heroReady().then(() => {
+    film = false;
     for (let k = 0; k < 6; k++) pump();
     if (still) return;
     const go = () => { if (fast) return; fast = true; for (const e of MOVES) removeEventListener(e, go); for (let k = 0; k < 8; k++) pump(); };
@@ -42,13 +43,17 @@ export function loadFrames() {
   });
 }
 let hero: Promise<void> | null = null;
-/** The opening film gets the line first: the building's views wait until it plays (or the reader scrolls, or 2.5 s). With no film playing they start at once. */
+/** The opening film gets the line first: the building's views go one at a time until the film has 6 s loaded ahead of where it plays
+ *  (it plays without stopping from there), or the reader scrolls, or 8 s; on a computer only until it starts. With no film playing they go at once. */
 export const heroReady = () => (hero ??= new Promise<void>((ok) => {
   const v = document.querySelector<HTMLVideoElement>(".hero-film");
-  if (!v || !v.autoplay || (!v.paused && v.readyState > 2)) return ok();
-  v.addEventListener("playing", () => ok(), { once: true });
+  if (!v || !v.autoplay) return ok();
+  // a computer's line carries both: there the views wait only for the film to start
+  if (innerWidth >= 768) { v.addEventListener("playing", () => ok(), { once: true }); setTimeout(ok, 2500); if (!v.paused && v.readyState > 2) ok(); return; }
+  const ahead = () => { const b = v.buffered; if (v.duration && b.length && b.end(b.length - 1) >= Math.min(v.duration - 0.3, v.currentTime + 6)) ok(); };
+  v.addEventListener("progress", ahead); v.addEventListener("timeupdate", ahead); ahead();
   addEventListener("scroll", () => ok(), { once: true, passive: true });
-  setTimeout(ok, 2500);
+  setTimeout(ok, 8000);
 }));
 /** Safari throws decoded pictures away to save memory: decode the next ones again before the scroll reaches them. */
 let at = 0;
