@@ -16,25 +16,24 @@ export default function HeroFilm({ alt }: { alt: string }) {
     if (still.matches || saving) return;
     const phone = matchMedia("(max-width: 767px)");
     const pick = () => { const u = asset(`/media/hero-${phone.matches ? "phone" : "wide"}.mp4`) + "?v=" + V; if (v.getAttribute("src") !== u) { v.classList.remove("on"); v.src = u; } };
-    // it plays only while the opening is on screen: further down the scroll belongs to the 3D building
+    // it plays while the opening is on screen (its own two screens of scroll, then the zoom out of it): further down the scroll belongs to the 3D building
     const sync = () => {
-      const want = scrollY < innerHeight * 1.05 && !document.hidden && !html.classList.contains("a11y-noanim");
+      const want = scrollY < innerHeight * 2.75 && !document.hidden && !html.classList.contains("a11y-noanim");
       if (!want) { if (!v.paused) v.pause(); } else if (v.paused) { if (!v.src) pick(); v.play().catch(() => {}); }
     };
     const on = () => v.classList.add("on");
     const turn = () => { if (v.src) { pick(); sync(); } };
     v.muted = true; // React doesn't write the attribute, and Safari asks for it
     v.addEventListener("playing", on);
-    const begin = () => sync();
-    // the page itself first, then the film
-    if (document.readyState === "complete") begin(); else addEventListener("load", begin, { once: true });
+    // the film starts with the page; its first frame is already on screen meanwhile
+    sync();
     const watch = new MutationObserver(sync);
     watch.observe(html, { attributes: true, attributeFilter: ["class"] });
     phone.addEventListener("change", turn);
     addEventListener("scroll", sync, { passive: true }); addEventListener("pageshow", sync); addEventListener("touchend", sync, { passive: true });
     document.addEventListener("visibilitychange", sync);
     return () => {
-      v.removeEventListener("playing", on); removeEventListener("load", begin); watch.disconnect(); phone.removeEventListener("change", turn);
+      v.removeEventListener("playing", on); watch.disconnect(); phone.removeEventListener("change", turn);
       removeEventListener("scroll", sync); removeEventListener("pageshow", sync); removeEventListener("touchend", sync); document.removeEventListener("visibilitychange", sync);
       v.pause();
     };
@@ -42,7 +41,7 @@ export default function HeroFilm({ alt }: { alt: string }) {
   return (
     <>
       <Pic wide src="/media/hero-view.webp" alt={alt} fill loading="eager" fetchPriority="high" sizes="100vw" className="hero-still" />
-      <video ref={ref} muted loop playsInline preload="none" disablePictureInPicture disableRemotePlayback tabIndex={-1} aria-hidden className="hero-film" />
+      <video ref={ref} muted loop playsInline preload="auto" disablePictureInPicture disableRemotePlayback tabIndex={-1} aria-hidden className="hero-film" />
     </>
   );
 }
