@@ -541,7 +541,13 @@ office saved another name there (a label, another person — never overwritten);
 yet (`properHebrew()`: Hebrew letters, no Latin, not a number, not a test — it waits for the Hebrew pass), the office line, or 3 failed
 tries. ≤ 4 writes a run (Green answers ~one call a second). Each lead is stamped `crm_data.waContact { ok, name, at, how: write | book,
 saved, synced, error, tries }` (the row read again right before the write, so nothing else in `crm_data` is lost); a renamed lead is
-written again. **The other direction** (a number that writes to the office line → a lead in proper Hebrew) is WhatsApp Lead Intelligence
+written again. ****With the project, at once (2026-12-18 — the office: "why didn't you save her name in Hebrew with the project's name in WhatsApp?" — a
+Meta lead got the welcome at 06:22 and at 10:11 the phone still showed only the number):** the saved name is `contactName()` = "ויקי ·
+הנרייטה סאלד 22-24" when the project is known (`contactProject()`: the lead's project by hand or by campaign — `projectOfLead()` —, else a
+Meta lead's campaign short name; a site form keeps the name alone; off when WhatsApp leads' `projectInName` is off), the lead's own name in
+the CRM is untouched, and a phone that holds the bare name is written again with the project (the office's own labels still stay). A Meta
+lead's contact is written right after its CRM copy (`contactNow()` in the webhook and the ≤ 24 h sync — `waitUntil`, ~10 s), not at the
+next tick. The other direction** (a number that writes to the office line → a lead in proper Hebrew) is WhatsApp Lead Intelligence
 (see below; `mode: auto`). **Live check (counts only):** the Lead tick workflow's `leadcheck` input — `check` (`auto-tick?leadcheck=1` →
 `leadCheck()`: the last 14 days' leads — Hebrew / Latin / other, with a phone, in WhatsApp under the same name / another name / missing,
 stamped, by source — and every number that wrote to the office line: a lead, or why not — `review` / `ignored` / not read yet; plus the
