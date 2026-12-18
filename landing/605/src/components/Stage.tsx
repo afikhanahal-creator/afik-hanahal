@@ -89,7 +89,7 @@ export default function Stage() {
         <BuildingSequence turn={turn} label={t("הדמיית תלת־ממד של חמשת הבניינים במגרש 605", "3D rendering of the five buildings on Plot 605")} className="stage-building absolute left-1/2 max-w-none -translate-x-1/2 motion-reduce:relative motion-reduce:bottom-0" />
         <div className="hero-copy hero-text pointer-events-none absolute inset-x-0 top-0 h-svh text-white">
           <p className="hero-line max-w-[17ch] text-2xl leading-snug md:text-3xl">{t("132 דירות בחבצלת השרון, קרוב לים", "132 homes in Havatzelet HaSharon, close to the sea")}</p>
-          <small className="hero-note text-base">{t("הדמיה להמחשה בלבד", "Illustration only")}</small>
+          <small className="hero-note text-xs md:text-sm">{t("הדמיה להמחשה בלבד", "Illustration only")}</small>
         </div>
         <div className="pointer-events-none absolute inset-0 px-6 md:px-16 motion-reduce:static">
           <div className="facts-label absolute top-[13svh] max-md:hidden motion-reduce:static"><Label>{t("הפרויקט", "The project")}</Label></div>
