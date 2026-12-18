@@ -1790,6 +1790,7 @@ async function handleWebhook(req, res) {
           // (admin tab "אוטומציות"), logged in automation_log — see welcomeMetaLead
           await welcomeMetaLead(client, { id: leadId, name, phone, campaign: campaignName || formName })
           await mirrorToCRM(client, leadgen_id)
+          contactNow()   // "ויקי · הנרייטה סאלד 22-24" in the office phone's WhatsApp right away (it waited for the next tick)
 
           // ── Admin notification via Green API ──────────────────────────────
           {
@@ -2069,7 +2070,7 @@ async function syncOnePage(pageId, client, errors, { sinceSec = 0, stats = {} } 
 
           }
 
-          if (isNew) { newLeads++; await mirrorToCRM(client, lead.id, { quiet: !fresh }) }
+          if (isNew) { newLeads++; await mirrorToCRM(client, lead.id, { quiet: !fresh }); if (fresh) contactNow() }
           totalSynced++
         } catch (e) { errors.push(`Lead ${lead.id}: ${e.message}`) }
       }
@@ -2334,7 +2335,12 @@ async function remindKeyValid(key) {
 }
 // every lead's Hebrew name in the office phone's WhatsApp contacts (lib/lead-contact-sync.js)
 const OFFICE_TAILS9 = [String(process.env.BUSINESS_NOTIFY_CHATID || '972559811814').replace(/\D/g, '').slice(-9), '559811814']
-const contactDeps = () => { let book = null; return { phoneBook: () => (book ||= Auto.phoneBook().then(b => { if (!b?.size) book = null; return b })), saveWaContact: (p, n) => Auto.saveWaContact(p, n), officeTails: OFFICE_TAILS9 } }   // one read of the phone's contacts per run, shared
+const contactDeps = () => { let book = null; return { phoneBook: () => (book ||= Auto.phoneBook().then(b => { if (!b?.size) book = null; return b })), saveWaContact: (p, n) => Auto.saveWaContact(p, n), officeTails: OFFICE_TAILS9,
+  // the project goes into the contact's name ("ויקי · הנרייטה סאלד 22-24") unless the office switched it off (WhatsApp leads' settings)
+  projects: async () => cleanProjects((await Auto.getSetting('lead_projects').catch(() => ({ value: null }))).value || []),
+  projectInName: async () => (await WaIntel.getSettings(sb())).projectInName } }
+/** a lead that just arrived → its Hebrew name (with the project) into the office phone's contacts at once, in the background */
+const contactNow = () => { if (SUPABASE_URL && SUPABASE_KEY) waitUntil(syncLeadContacts(sb(), contactDeps(), { hours: 1, max: 3, budgetMs: 12000 }).catch(() => null)) }   // one read of the phone's contacts per run, shared
 /** first the names into Hebrew, then those names into WhatsApp (in this order, so a Latin name is never written to the phone) */
 const hebrewThenWhatsApp = () => (SUPABASE_URL && SUPABASE_KEY ? hebrewizeRecentNames(sb()).catch(() => null).then(h => syncLeadContacts(sb(), contactDeps(), { hours: 72, max: 4, budgetMs: 15000 }).catch(e => ({ error: e.message })).then(c => ({ hebrew: h, contacts: c }))) : Promise.resolve(null))
 async function handleAutomations(req, res, action) {
