@@ -42,8 +42,14 @@ export function loadFrames() {
   });
 }
 let hero: Promise<void> | null = null;
-/** The opening's own picture is preloaded with the page, so the building doesn't wait for it: the views start at once, behind it. */
-export const heroReady = () => (hero ??= Promise.resolve());
+/** The opening film gets the line first: the building's views wait until it plays (or the reader scrolls, or 2.5 s). With no film playing they start at once. */
+export const heroReady = () => (hero ??= new Promise<void>((ok) => {
+  const v = document.querySelector<HTMLVideoElement>(".hero-film");
+  if (!v || !v.autoplay || (!v.paused && v.readyState > 2)) return ok();
+  v.addEventListener("playing", () => ok(), { once: true });
+  addEventListener("scroll", () => ok(), { once: true, passive: true });
+  setTimeout(ok, 2500);
+}));
 /** Safari throws decoded pictures away to save memory: decode the next ones again before the scroll reaches them. */
 let at = 0;
 export function warm(i: number) {

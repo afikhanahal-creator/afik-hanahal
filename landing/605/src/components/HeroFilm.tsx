@@ -3,10 +3,10 @@ import { useEffect, useRef } from "react";
 import Pic from "./Pic";
 import { asset } from "@/lib/asset";
 
-const FILM_V = 9; // raise it when a film file is replaced under the same name
+const FILM_V = 10; // raise it when a film file is replaced under the same name
 
-/** Runs in the page's HTML right after the film, before any script of the app: a film nobody should see doesn't start, and the film fades in on its first frame. */
-const BOOT = `(function(){var v=document.currentScript.previousElementSibling,h=document.documentElement,c=navigator.connection;v.muted=true;if(matchMedia("(prefers-reduced-motion: reduce)").matches||(c&&c.saveData)||h.classList.contains("a11y-noanim")){v.removeAttribute("autoplay");v.preload="none";v.pause();return}var on=function(){v.classList.add("on")};v.addEventListener("playing",on);if(!v.paused&&v.readyState>2)on()})()`;
+/** Runs in the page's HTML right after the film, before any script of the app: a film nobody should see doesn't start, and the film shows itself on the first frame the screen really draws, which is the picture under it, so it looks as if that picture starts moving. */
+const BOOT = `(function(){var v=document.currentScript.previousElementSibling,h=document.documentElement,c=navigator.connection;v.muted=true;if(matchMedia("(prefers-reduced-motion: reduce)").matches||(c&&c.saveData)||h.classList.contains("a11y-noanim")){v.removeAttribute("autoplay");v.preload="none";v.pause();return}var on=function(){v.requestVideoFrameCallback?v.requestVideoFrameCallback(function(){v.classList.add("on")}):v.classList.add("on")};v.addEventListener("playing",on,{once:true});if(!v.paused&&v.readyState>2)on()})()`;
 
 /**
  * The opening film, sunrise to night, across the whole screen. It is written into the page's HTML with autoplay, so it starts as soon as the
@@ -16,8 +16,10 @@ const BOOT = `(function(){var v=document.currentScript.previousElementSibling,h=
 export default function HeroFilm({ alt }: { alt: string }) {
   const box = useRef<HTMLDivElement>(null);
   const src = (k: string) => `${asset(`/media/hero-${k}.mp4`)}?v=${FILM_V}`;
+  // HEVC first (40% smaller: every iPhone and Mac, and most phones play it), H.264 for the rest; the browser takes the first one it can play
+  const HEVC = `type='video/mp4; codecs="hvc1.1.6.L120.90"'`;
   // React leaves out the muted attribute, and without it no browser plays a film by itself: so the film is plain HTML
-  const html = `<video autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" class="hero-film"><source media="(max-width: 767px)" src="${src("phone")}" type="video/mp4"><source src="${src("wide")}" type="video/mp4"></video><script>${BOOT}</script>`;
+  const html = `<video autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" class="hero-film"><source media="(max-width: 767px)" src="${src("phone-h")}" ${HEVC}><source media="(max-width: 767px)" src="${src("phone")}" type="video/mp4"><source src="${src("wide-h")}" ${HEVC}><source src="${src("wide")}" type="video/mp4"></video><script>${BOOT}</script>`;
   useEffect(() => {
     const v = box.current!.querySelector("video")!, still = matchMedia("(prefers-reduced-motion: reduce)"), html = document.documentElement;
     const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
@@ -28,7 +30,7 @@ export default function HeroFilm({ alt }: { alt: string }) {
       const want = scrollY < innerHeight * 2.75 && !document.hidden && !html.classList.contains("a11y-noanim");
       if (!want) { if (!v.paused) v.pause(); } else if (v.paused) v.play().catch(() => {});
     };
-    const on = () => v.classList.add("on");
+    const on = () => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(() => v.classList.add("on")) : v.classList.add("on"));
     const turn = () => { v.classList.remove("on"); v.load(); sync(); }; // a source is chosen when the film loads, so a new width loads it again
     v.muted = true;
     v.addEventListener("playing", on);

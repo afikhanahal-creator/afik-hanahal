@@ -216,7 +216,7 @@
   .hero-sky { background: linear-gradient(#17214d, #232659 22%, #17214d 90%); }
   .hero-scene { position: absolute; inset: 0 0 auto; height: 100svh; overflow: hidden; transform-origin: 50% 60%; background: #232659; }
   .hero-still, .hero-film { object-fit: cover; object-position: 50% 100%; }
-  .hero-film { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
+  .hero-film { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .3s; }
   .hero-film.on { opacity: 1; }
   /* without motion the opening and the project stand one after the other, so the project's picture starts below the film's */
   @media (prefers-reduced-motion: reduce) { .stage-place { top: 100svh; height: min(70svh, 40rem); } .stage-color { display: none; } }
@@ -261,7 +261,7 @@
 
   /* maps: one row of equal heights on a wide screen; the plot lights up in red */
   .solo { position: relative; aspect-ratio: 11 / 10; pointer-events: none; }
-  .solo img, .solo .solo-live { transition: opacity .6s; }
+  .solo img, .solo .solo-live { transition: opacity .3s; }
   .solo .solo-live, .solo[data-on="true"] img { opacity: 0; }
   .solo[data-on="true"] .solo-live { opacity: 1; }
   .solo video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
