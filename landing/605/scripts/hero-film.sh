@@ -20,7 +20,7 @@ ffmpeg -v error -y -i "$W/a.mp4" -i "$W/b.mp4" -filter_complex "[0]fps=24,settb=
 S(){ echo "(($1-($2))*(clip((t-$3)/($4)\\,0\\,1)*clip((t-$3)/($4)\\,0\\,1)*(3-2*clip((t-$3)/($4)\\,0\\,1))))"; }
 PA="650+$(S 1230 650 4.5 5.5)-$(S 1230 1060 10.2 1.6)-$(S 1060 960 11.8 2)"; PB="500+$(S 650 500 0 3)"
 tall() { echo "crop=1040:1292:'$1':0,scale=780:968:flags=lanczos,format=yuva444p,split[s$2][k$2];[k$2]crop=780:60:0:0,scale=780:720,gblur=sigma=170:sigmaV=40:steps=3[g$2];[s$2]geq=lum='p(X,Y)':cb='cb(X,Y)':cr='cr(X,Y)':a='255*clip(Y/110\\,0\\,1)'[f$2];[g$2]pad=780:1560:0:0[p$2];[p$2][f$2]overlay=0:592:format=yuv444,fps=24,format=yuv444p,settb=AVTB[v$2]"; }
-ffmpeg -v error -y -i "$W/a.mp4" -i "$W/b.mp4" -filter_complex "[0]$(tall "$PA" 0);[1]$(tall "$PB" 1);$LOOP[o]" -map "[o]" $H -crf 26 -maxrate 2400k -bufsize 4800k "$O/hero-phone.mp4"
+ffmpeg -v error -y -i "$W/a.mp4" -i "$W/b.mp4" -filter_complex "[0]$(tall "$PA" 0);[1]$(tall "$PB" 1);$LOOP[o]" -map "[o]" $H -b:v 1100k -maxrate 1350k -bufsize 1400k "$O/hero-phone.mp4"
 # the first frames, as the pictures under the film
 ffmpeg -v error -y -i "$W/a.mp4" -i "$W/b.mp4" -filter_complex "[0]select='eq(n,29)'[o]" -map "[o]" -frames:v 1 "$W/wide.png"
 ffmpeg -v error -y -i "$O/hero-phone.mp4" -frames:v 1 "$W/phone.png"
