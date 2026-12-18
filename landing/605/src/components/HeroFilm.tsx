@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import Pic from "./Pic";
 import { asset } from "@/lib/asset";
 
-const FILM_V = 10; // raise it when a film file is replaced under the same name
+const FILM_V = 11; // raise it when a film file is replaced under the same name
 
 /** Runs in the page's HTML right after the film, before any script of the app: a film nobody should see doesn't start, and the film shows itself on the first frame the screen really draws, which is the picture under it, so it looks as if that picture starts moving. */
 const BOOT = `(function(){var v=document.currentScript.previousElementSibling,h=document.documentElement,c=navigator.connection;v.muted=true;if(matchMedia("(prefers-reduced-motion: reduce)").matches||(c&&c.saveData)||h.classList.contains("a11y-noanim")){v.removeAttribute("autoplay");v.preload="none";v.pause();return}var on=function(){v.requestVideoFrameCallback?v.requestVideoFrameCallback(function(){v.classList.add("on")}):v.classList.add("on")};v.addEventListener("playing",on,{once:true});if(!v.paused&&v.readyState>2)on()})()`;
