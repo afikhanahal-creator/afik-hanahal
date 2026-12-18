@@ -13,17 +13,21 @@ export default function Header() {
   const [cur, setCur] = useState(-1);
   const [open, setOpen] = useState(false);
   useEffect(() => {
-    let raf = 0;
+    let raf = 0, tops: number[] = [];
+    // where each section starts on the page, measured when the page changes size, never while it scrolls (a measure there forces a layout on every frame)
+    const measure = () => { tops = LINKS.map(([h]) => document.querySelector(h)!.getBoundingClientRect().top + scrollY); };
     const read = () => {
       raf = 0;
       let k = -1;
-      LINKS.forEach(([h], i) => { if (document.querySelector(h)!.getBoundingClientRect().top <= innerHeight / 2) k = i; });
+      tops.forEach((y, i) => { if (y - scrollY <= innerHeight / 2) k = i; });
       setCur(k);
     };
     const on = () => { raf ||= requestAnimationFrame(read); };
-    on();
+    const ro = new ResizeObserver(() => { measure(); on(); });
+    ro.observe(document.body);
+    measure(); on();
     addEventListener("scroll", on, { passive: true });
-    return () => { removeEventListener("scroll", on); cancelAnimationFrame(raf); };
+    return () => { removeEventListener("scroll", on); cancelAnimationFrame(raf); ro.disconnect(); };
   }, []);
   return (
     <header className="fixed inset-x-0 top-0 z-40 flex items-center justify-between p-4 md:px-8 md:py-6">
