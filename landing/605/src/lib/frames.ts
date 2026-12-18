@@ -42,11 +42,8 @@ export function loadFrames() {
   });
 }
 let hero: Promise<void> | null = null;
-/** Resolves once the first picture is decoded (or after 2.5s on a very slow line). */
-export const heroReady = () => (hero ??= Promise.race([
-  document.querySelector<HTMLImageElement>(".hero-still")?.decode().catch(() => {}) ?? Promise.resolve(),
-  new Promise<void>((r) => setTimeout(r, 2500)),
-]).then(() => {}));
+/** The opening's own picture is preloaded with the page, so the building doesn't wait for it: the views start at once, behind it. */
+export const heroReady = () => (hero ??= Promise.resolve());
 /** Safari throws decoded pictures away to save memory: decode the next ones again before the scroll reaches them. */
 let at = 0;
 export function warm(i: number) {
