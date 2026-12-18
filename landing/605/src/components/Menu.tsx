@@ -90,7 +90,7 @@ export default function Menu({ dlg, links, cur, open, onClose }: Props) {
   }, [open, dlg, links, turn, cur]);
 
   return (
-    <dialog ref={dlg} data-lenis-prevent onClose={() => { setHot(null); onClose(); }} aria-label={t("תפריט", "Menu")} className="menu curtain m-0 h-dvh max-h-none w-full max-w-none overflow-hidden text-white">
+    <dialog ref={dlg} tabIndex={-1} data-lenis-prevent onClose={() => { setHot(null); onClose(); }} aria-label={t("תפריט", "Menu")} className="menu curtain m-0 h-dvh max-h-none w-full max-w-none overflow-hidden text-white">
       <div aria-hidden className="menu-view">
         {open && <>
           <Pic wide src="/media/blue-hood.webp" alt="" fill loading="eager" sizes="(min-width:768px) 100vw, 230vw" className="object-cover" />

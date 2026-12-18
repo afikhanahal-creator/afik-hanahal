@@ -42,7 +42,7 @@ export default function Header() {
           <a href="#contact" className="pill hidden place-content-center px-5 md:grid">{t("דברו איתנו", "Talk to us")}</a>
           <a href={asset(he ? "/en/" : "/")} lang={he ? "en" : "he"} hrefLang={he ? "en" : "he"} className="pill grid place-content-center px-4 md:border-s md:border-fg">{he ? "EN" : "עב"}</a>
         </div>
-        <button type="button" aria-haspopup="dialog" onClick={() => { dlg.current?.showModal(); setOpen(true); }} className="halves"><Halves>{t("תפריט", "Menu")}</Halves></button>
+        <button type="button" aria-haspopup="dialog" onClick={() => { const d = dlg.current; d?.showModal(); d?.focus(); setOpen(true); }} className="halves"><Halves>{t("תפריט", "Menu")}</Halves></button>
       </div>
       <Menu dlg={dlg} links={LINKS} cur={Math.max(cur, 0)} open={open} onClose={() => setOpen(false)} />
     </header>

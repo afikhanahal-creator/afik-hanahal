@@ -159,6 +159,8 @@
   .curtain { --accent: #8bb0d5; background: #0d1433; clip-path: inset(0 0 100% 0); pointer-events: none; transition: clip-path .8s cubic-bezier(.76,0,.24,1), display .8s allow-discrete, overlay .8s allow-discrete; }
   .curtain[open] { clip-path: inset(0); pointer-events: auto; }
   @starting-style { .curtain[open] { clip-path: inset(0 0 100% 0); } }
+  /* the menu opens with the focus on itself, not on its first word (Safari drew the focus frame around it after a tap); Tab goes on to the words */
+  .menu:focus { outline: none; }
   .loop { touch-action: none; user-select: none; cursor: grab; }
   .loop:active { cursor: grabbing; }
   .loop-list { will-change: transform; }
