@@ -11,36 +11,50 @@ export function loadFrames() {
   const dir = window.innerWidth < 768 ? "m" : "d";
   const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
   const still = nav.connection?.saveData || matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // coarse to fine: the orbit is usable after 9 frames and gets smoother as the rest arrive
-  const order: number[] = [0, COUNT - 1];
-  for (const s of still ? [24] : [8, 4, 2, 1]) for (let i = 0; i < COUNT; i += s) if (!order.includes(i)) order.push(i);
+  // the turn the reader meets first comes first, every second view of it; then the whole way coarse to fine. Usable after a dozen views, smooth as the rest arrive
+  const order: number[] = [];
+  const add = (i: number) => { if (i < COUNT && !order.includes(i)) order.push(i); };
+  if (still) { add(0); add(COUNT - 1); for (let i = 0; i < COUNT; i += 24) add(i); }
+  else { for (let i = 0; i <= 16; i += 2) add(i); add(COUNT - 1); for (const s of [8, 4, 2, 1]) for (let i = 0; i < COUNT; i += s) add(i); }
   const FIRST = dir === "m" ? 18 : 36;
-  let next = 0, ext = "avif", all = false;
+  let next = 0, running = 0, ext = "avif", fast = false, film = true;
   const pump = (once = false) => {
-    if (!all && next >= FIRST) return;
+    // while the opening film is still loading, one view at a time; then the first views at once, the rest quietly (two at a time), and at full speed once the reader moves
+    if (film ? running > 0 : !fast && next >= FIRST && running > 2) return;
     const i = order[next++];
     if (i === undefined) return;
+    running++;
     const im = new Image();
     if (next <= 2) im.fetchPriority = "low";
     im.src = `${asset("/media/orbit/v2")}/${ext === "avif" ? dir : "fallback"}/${String(i).padStart(2, "0")}.${ext}`;
-    im.decode().then(() => { imgs![i] = im; subs.forEach((f) => f()); if (!once) pump(); }, () => { if (ext === "avif") { ext = "webp"; order.push(i); } if (!once) pump(); });
+    const done = () => { running--; if (!once) pump(); };
+    im.decode().then(() => { imgs![i] = im; subs.forEach((f) => f()); done(); }, () => { if (ext === "avif") { ext = "webp"; order.push(i); } done(); });
   };
-  // the first view of the building loads next to the opening picture, at low priority; the rest streams in right behind them
-  pump(true);
+  // the first views of the building trickle in next to the opening film, one at a time; the rest stream in once the film has enough
+  pump();
   heroReady().then(() => {
+    film = false;
     for (let k = 0; k < 6; k++) pump();
-    const rest = () => { if (all) return; all = true; for (const e of MOVES) removeEventListener(e, rest); for (let k = 0; k < 8; k++) pump(); };
+    if (still) return;
+    const go = () => { if (fast) return; fast = true; for (const e of MOVES) removeEventListener(e, go); for (let k = 0; k < 8; k++) pump(); };
     const MOVES = ["scroll", "touchstart", "pointerdown", "keydown"];
-    for (const e of MOVES) addEventListener(e, rest, { passive: true });
-    setTimeout(rest, 8000);
+    for (const e of MOVES) addEventListener(e, go, { passive: true });
+    setTimeout(go, 6000);
   });
 }
 let hero: Promise<void> | null = null;
-/** Resolves once the first picture is decoded (or after 2.5s on a very slow line). */
-export const heroReady = () => (hero ??= Promise.race([
-  document.querySelector<HTMLImageElement>(".hero-pic")?.decode().catch(() => {}) ?? Promise.resolve(),
-  new Promise<void>((r) => setTimeout(r, 2500)),
-]).then(() => {}));
+/** The opening film gets the line first: the building's views go one at a time until the film has 6 s loaded ahead of where it plays
+ *  (it plays without stopping from there), or the reader scrolls, or 8 s; on a computer only until it starts. With no film playing they go at once. */
+export const heroReady = () => (hero ??= new Promise<void>((ok) => {
+  const v = document.querySelector<HTMLVideoElement>(".hero-film");
+  if (!v || !v.autoplay) return ok();
+  // a computer's line carries both: there the views wait only for the film to start
+  if (innerWidth >= 768) { v.addEventListener("playing", () => ok(), { once: true }); setTimeout(ok, 2500); if (!v.paused && v.readyState > 2) ok(); return; }
+  const ahead = () => { const b = v.buffered; if (v.duration && b.length && b.end(b.length - 1) >= Math.min(v.duration - 0.3, v.currentTime + 6)) ok(); };
+  v.addEventListener("progress", ahead); v.addEventListener("timeupdate", ahead); ahead();
+  addEventListener("scroll", () => ok(), { once: true, passive: true });
+  setTimeout(ok, 8000);
+}));
 /** Safari throws decoded pictures away to save memory: decode the next ones again before the scroll reaches them. */
 let at = 0;
 export function warm(i: number) {

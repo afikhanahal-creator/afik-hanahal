@@ -159,6 +159,8 @@
   .curtain { --accent: #8bb0d5; background: #0d1433; clip-path: inset(0 0 100% 0); pointer-events: none; transition: clip-path .8s cubic-bezier(.76,0,.24,1), display .8s allow-discrete, overlay .8s allow-discrete; }
   .curtain[open] { clip-path: inset(0); pointer-events: auto; }
   @starting-style { .curtain[open] { clip-path: inset(0 0 100% 0); } }
+  /* the menu opens with the focus on itself, not on its first word (Safari drew the focus frame around it after a tap); Tab goes on to the words */
+  .menu:focus { outline: none; }
   .loop { touch-action: none; user-select: none; cursor: grab; }
   .loop:active { cursor: grabbing; }
   .loop-list { will-change: transform; }
@@ -207,16 +209,31 @@
 }
 
 @layer components {
-  /* first screen: the sunset picture across the whole width. The same box twice, so "605" can stand between the sky and the buildings */
+  /* first screen: the film across the whole screen (HeroFilm.tsx) */
   /* the next screen stays hidden until the script brings it in, or it flashes over the opening while the page loads */
   @media (prefers-reduced-motion: no-preference) { .facts-label, .fact, .stage-place, .stage-color, .stage-building { visibility: hidden; } }
   .digit { animation: digit-in .9s cubic-bezier(.34,1.4,.64,1) backwards; }
-  .hero-pic { animation: settle 1.8s cubic-bezier(.22,1,.36,1) backwards; }
   .hero-sky { background: linear-gradient(#17214d, #232659 22%, #17214d 90%); }
-  .hero-scene { position: absolute; --w: max(100vw, 108svh); width: var(--w); aspect-ratio: 3 / 2; top: max(9svh, 100svh - var(--w) * 2 / 3); left: max(100vw - var(--w), 50vw - var(--w) * .72); transform-origin: 50% 60%; }
-  .hero-scene.back { mask-image: linear-gradient(#0000, #000 20%); }
-  .hero-scene.front { mask-size: 100% 100%; }
-  @media (max-height: 480px) { .hero-copy { padding-bottom: 1.75rem !important; justify-content: center; } .hero-line { max-width: none !important; font-size: 1.25rem !important; } }
+  .hero-scene { position: absolute; inset: 0 0 auto; height: 100svh; overflow: hidden; transform-origin: 50% 60%; background: #232659; }
+  .hero-still, .hero-film { object-fit: cover; object-position: 50% 100%; }
+  .hero-film { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .3s; }
+  .hero-film.on { opacity: 1; }
+  /* without motion the opening and the project stand one after the other, so the project's picture starts below the film's */
+  @media (prefers-reduced-motion: reduce) { .stage-place { top: 100svh; height: min(70svh, 40rem); } .stage-color { display: none; } }
+  /* the title and the menu are white on a sky that turns from pink to blue to night */
+  .hero-shade { background: linear-gradient(#17214dc0, #17214d9c 34%, #17214d73 46%, #17214d00 60%), linear-gradient(to top, #0d1433cc, #0d143300 20%); }
+  /* phone: the line stands under the figures, in the sky, and the note between the two round buttons */
+  .hero-line { position: absolute; inset-inline: 0; margin-inline: auto; top: calc(max(5.25rem, 10svh) + 3rem + .86 * min(46vw, 25svh)); text-align: center; text-wrap: balance; }
+  .hero-text { text-shadow: 0 1px 14px #0d143380; }
+  .hero-note { position: absolute; inset-inline: 5.5rem; bottom: 2rem; text-align: center; line-height: 1.2; }
+  @media (min-width: 768px) {
+    .hero-still, .hero-film { object-position: 46% 100%; }
+    .hero-shade { background: linear-gradient(#17214d73, #17214d00 22%), linear-gradient(to top, #0d1433d9, #0d143373 22%, #0d143300 48%); }
+    .hero-text { display: grid; justify-content: end; align-content: end; gap: .5rem; padding: 0 6.5rem calc(1svh + 4.75rem); }
+    .hero-line, .hero-note { position: static; margin: 0; width: 17ch; text-align: start; }
+    .hero-note { width: auto; }
+  }
+  @media (max-height: 480px) and (min-width: 600px) { .hero-line { font-size: 1.25rem !important; } .hero-text { padding-bottom: 1.5rem; } }
 
   /* blue hour */
   .blue-scene { position: absolute; --w: max(100vw, 151svh); width: var(--w); aspect-ratio: 2560 / 1848; top: calc(47svh - var(--w) * .3148); left: max(100vw - var(--w), 50vw - var(--w) * .57); transform-origin: 57% 47%; }
@@ -244,7 +261,7 @@
 
   /* maps: one row of equal heights on a wide screen; the plot lights up in red */
   .solo { position: relative; aspect-ratio: 11 / 10; pointer-events: none; }
-  .solo img, .solo .solo-live { transition: opacity .6s; }
+  .solo img, .solo .solo-live { transition: opacity .3s; }
   .solo .solo-live, .solo[data-on="true"] img { opacity: 0; }
   .solo[data-on="true"] .solo-live { opacity: 1; }
   .solo video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
@@ -416,7 +433,6 @@ html.a11y-noanim *, html.a11y-noanim *::before, html.a11y-noanim *::after { anim
 @keyframes twinkle { from { opacity: 1; } to { opacity: .3; } }
 @keyframes drive { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 @keyframes turn { to { rotate: 360deg; } }
-@media (prefers-reduced-motion: reduce) { .twinkle, .star-dot, .digit, .hero-pic { animation: none; } .car { display: none; } }
+@media (prefers-reduced-motion: reduce) { .twinkle, .star-dot, .digit { animation: none; } .car { display: none; } }
 html.a11y-noanim .car { display: none; }
 @keyframes digit-in { from { opacity: 0; translate: 0 45%; rotate: 10deg; } }
-@keyframes settle { from { scale: 1.07; } }

@@ -9,10 +9,8 @@ import { Label } from "./ui";
 
 type Item = { src: string; cap: Txt; video?: string; pos?: string };
 const ITEMS: Item[] = [
-  { src: "/media/dusk-west.webp", pos: "74% 50%", cap: ["החזית המערבית בשקיעה", "West facade at sunset"] },
   { src: "/media/facade-west.webp", pos: "74% 50%", cap: ["החזית המערבית", "West facade"] },
   { src: "/media/facade-north.webp", cap: ["החזית הצפונית", "North facade"] },
-  { src: "/media/dusk-north.webp", cap: ["החזית הצפונית בשקיעה", "North facade at sunset"] },
   { src: "/media/aerial.webp", cap: ["מבט על המתחם", "The complex from above"] },
   { src: "/media/street.webp", cap: ["הבניינים מהרחוב", "The buildings from the street"] },
   { src: "/media/hood-south.webp", cap: ["השכונה המתוכננת, מבט לכיוון הים", "The planned neighborhood, looking toward the sea"] },

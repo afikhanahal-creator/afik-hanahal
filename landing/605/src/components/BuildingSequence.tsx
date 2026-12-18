@@ -9,11 +9,11 @@ export default function BuildingSequence({ turn, className = "", label }: { turn
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current!, g = c.getContext("2d")!;
-    let last: unknown = null, size = 0, visible = false;
+    let last: unknown = null, size = 0, visible = false, cw = c.clientWidth; // the width is read once and then kept by the ResizeObserver: reading it while the scroll moves things would force a layout on every frame
     const draw = () => {
       const im = nearest(turn.current * (COUNT - 1));
       // as many dots as the screen has, up to what the picture holds
-      const w = Math.min(Math.round(c.clientWidth * devicePixelRatio), im?.naturalWidth ?? 0);
+      const w = Math.min(Math.round(cw * devicePixelRatio), im?.naturalWidth ?? 0);
       if (!im || !w || (im === last && w === size)) return;
       if (w !== size) { c.width = w; c.height = Math.round(w / ASPECT); size = w; }
       g.clearRect(0, 0, c.width, c.height);
@@ -29,7 +29,7 @@ export default function BuildingSequence({ turn, className = "", label }: { turn
     });
     io.observe(c);
     const off = onFrame(() => visible && draw());
-    const ro = new ResizeObserver(draw);
+    const ro = new ResizeObserver(([e]) => { cw = e.contentRect.width; draw(); });
     ro.observe(c);
     draw();
     return () => { io.disconnect(); ro.disconnect(); off(); };

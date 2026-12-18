@@ -9,47 +9,48 @@ import { useLang, useT, type Txt } from "@/lib/i18n";
 import BuildingSequence, { type Turn } from "./BuildingSequence";
 import { Halves } from "./ui";
 
-const COPIES = 6, REAL = 2; // the REAL copy is the menu; the others only fill the screen above and below it
 const LINE = 0.42; // how far down the screen the lit word stands
 type Props = { dlg: RefObject<HTMLDialogElement | null>; links: [string, Txt][]; cur: number; open: boolean; onClose: () => void };
 
-/** Full-screen menu. The list runs in an endless loop with the wheel, a drag or the arrow keys, and turns the building with it. Like a picker: the word that reaches the line lights up, and the list settles on a word when it is let go. A mouse lights the word it points at. */
+/** Full-screen menu. The list has a start (the project) and an end (talk to us): the wheel, a drag or the arrow keys move it and turn the building with it, and past either end it gives a little and comes back. Like a picker: the word that reaches the line lights up, and the list settles on a word when it is let go. A mouse lights the word it points at. */
 export default function Menu({ dlg, links, cur, open, onClose }: Props) {
   const t = useT(), he = useLang() === "he", home = he ? "/" : "/en/";
   const list = useRef<HTMLDivElement>(null), go = useRef<(k: number) => void>(() => {});
-  const [hot, setHot] = useState<string | null>(null); // "copy-index" under the mouse
+  const [hot, setHot] = useState<number | null>(null); // the word under the mouse
   const [at, setAt] = useState(cur); // the word on the line
   const [turn] = useState<Turn>(() => ({ current: 0.7 }));
   const close = () => dlg.current?.close();
 
   useEffect(() => {
     if (!open) return;
-    const d = dlg.current!, el = list.current!, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const row = () => (el.children[0] as HTMLElement).offsetHeight || 1, loop = () => row() * links.length;
-    const wrap = (n: number) => ((n % loop()) + loop()) % loop();
-    let to = cur * row(), y = still ? to : to - row() * 2.2, v = 0, moved = false, last = 0, lit = -1; // it opens on the section the reader is in
+    const d = dlg.current!, el = list.current!, still = matchMedia("(prefers-reduced-motion: reduce)").matches, n = links.length;
+    const row = () => (el.children[0] as HTMLElement).offsetHeight || 1, max = () => row() * (n - 1);
+    const fit = (x: number) => Math.min(max(), Math.max(0, x));
+    const give = (x: number) => { const f = fit(x); return f + (x - f) * 0.3; }; // past an end the list only gives a little
+    let to = cur * row(), y = still ? to : to + (cur > 0 ? -1 : 1) * row() * 1.2, v = 0, moved = false, last = 0, lit = -1; // it opens on the section the reader is in
     let drag: { y: number; from: number; id: number } | null = null;
     const tick = () => {
       const h = row();
       if (!drag) {
-        if (Math.abs(v) > 0.6) { to += v; v *= 0.94; }
+        if (to < 0 || to > max()) { v = 0; to += (fit(to) - to) * (still ? 1 : 0.18); } // back from beyond an end
+        else if (Math.abs(v) > 0.6) { to = give(to + v); v *= 0.94; }
         else if (performance.now() - last > 140) to += (Math.round(to / h) * h - to) * 0.2;
       }
       y += (to - y) * (still ? 1 : 1 - Math.pow(0.9, gsap.ticker.deltaRatio()));
-      const w = wrap(y + h / 2) - h / 2, k = Math.round(w / h) % links.length; // half a row of slack keeps the word on the line inside the REAL copy
-      el.style.transform = `translate3d(0,${el.parentElement!.clientHeight * LINE - h / 2 - REAL * loop() - w}px,0)`;
-      if (k !== lit) setAt((lit = Math.abs(k)));
-      turn.current = 0.7 + 0.28 * Math.sin((y / loop()) * 2); // back and forth: the way has two ends
+      const k = Math.round(fit(y) / h);
+      el.style.transform = `translate3d(0,${el.parentElement!.clientHeight * LINE - h / 2 - y}px,0)`;
+      if (k !== lit) setAt((lit = k));
+      turn.current = 0.42 + 0.56 * (fit(y) / (max() || 1)); // the building turns from the first word to the last
       turn.draw?.();
     };
-    go.current = (k) => { v = 0; const want = k * row(); to = want + Math.round((to - want) / loop()) * loop(); };
-    const wheel = (e: WheelEvent) => { e.preventDefault(); to += e.deltaY * (e.deltaMode ? 30 : 0.8); last = performance.now(); v = 0; setHot(null); };
+    go.current = (k) => { v = 0; to = fit(k * row()); };
+    const wheel = (e: WheelEvent) => { e.preventDefault(); to = fit(to + e.deltaY * (e.deltaMode ? 30 : 0.8)); last = performance.now(); v = 0; setHot(null); };
     const down = (e: PointerEvent) => { drag = { y: e.clientY, from: to, id: e.pointerId }; moved = false; v = 0; };
     const move = (e: PointerEvent) => {
       if (!drag || e.pointerId !== drag.id) return;
       if (Math.abs(e.clientY - drag.y) > 8) moved = true;
       if (!moved) return;
-      const next = drag.from - (e.clientY - drag.y);
+      const next = give(drag.from - (e.clientY - drag.y));
       v = still ? 0 : next - to;
       to = next;
       last = performance.now();
@@ -59,11 +60,12 @@ export default function Menu({ dlg, links, cur, open, onClose }: Props) {
     const click = (e: MouseEvent) => { if (moved && (e.target as Element).closest(".loop")) { e.preventDefault(); e.stopPropagation(); } };
     const native = (e: Event) => e.preventDefault();
     const keys = (e: KeyboardEvent) => {
-      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      const step = { ArrowDown: 1, ArrowUp: -1 }[e.key], edge = { Home: 0, End: n - 1 }[e.key];
+      if (step === undefined && edge === undefined) return;
       e.preventDefault();
-      // the focus goes with the list, so Enter opens the word that is lit
-      const n = links.length, k = (((Math.round(to / row()) + (e.key === "ArrowDown" ? 1 : -1)) % n) + n) % n;
-      (el.children[REAL * n + k].firstElementChild as HTMLElement).focus({ preventScroll: true });
+      // the focus goes with the list, so Enter opens the word that is lit; it stops at the first and the last
+      const k = edge ?? Math.min(n - 1, Math.max(0, Math.round(to / row()) + step!));
+      (el.children[k].firstElementChild as HTMLElement).focus({ preventScroll: true });
     };
     d.addEventListener("wheel", wheel, { passive: false });
     d.addEventListener("pointerdown", down);
@@ -88,7 +90,7 @@ export default function Menu({ dlg, links, cur, open, onClose }: Props) {
   }, [open, dlg, links, turn, cur]);
 
   return (
-    <dialog ref={dlg} data-lenis-prevent onClose={() => { setHot(null); onClose(); }} aria-label={t("תפריט", "Menu")} className="menu curtain m-0 h-dvh max-h-none w-full max-w-none overflow-hidden text-white">
+    <dialog ref={dlg} tabIndex={-1} data-lenis-prevent onClose={() => { setHot(null); onClose(); }} aria-label={t("תפריט", "Menu")} className="menu curtain m-0 h-dvh max-h-none w-full max-w-none overflow-hidden text-white">
       <div aria-hidden className="menu-view">
         {open && <>
           <Pic wide src="/media/blue-hood.webp" alt="" fill loading="eager" sizes="(min-width:768px) 100vw, 230vw" className="object-cover" />
@@ -100,16 +102,13 @@ export default function Menu({ dlg, links, cur, open, onClose }: Props) {
       </div>
       <nav className="loop absolute inset-0 overflow-hidden" onScroll={(e) => { e.currentTarget.scrollTop = 0; }}>
         <div ref={list} className="loop-list">
-          {Array.from({ length: COPIES }, (_, c) => links.map(([h, n], k) => {
-            const id = `${c}-${k}`, real = c === REAL;
-            return (
-              <div key={id} className="loop-row" aria-hidden={!real || undefined}>
-                <a href={h} tabIndex={real ? undefined : -1} data-cursor={t("פתיחה", "Open")} data-on={hot ? hot === id : real && k === at} aria-current={real && k === cur ? "true" : undefined} onClick={close}
-                  onPointerMove={(e) => { if (e.pointerType === "mouse") setHot(id); }} onPointerLeave={() => setHot(null)}
-                  onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) { setHot(null); go.current(k); } }}>{t(n)}</a>
-              </div>
-            );
-          }))}
+          {links.map(([h, n], k) => (
+            <div key={h} className="loop-row">
+              <a href={h} data-cursor={t("פתיחה", "Open")} data-on={hot !== null ? hot === k : k === at} aria-current={k === cur ? "true" : undefined} onClick={close}
+                onPointerMove={(e) => { if (e.pointerType === "mouse") setHot(k); }} onPointerLeave={() => setHot(null)}
+                onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) { setHot(null); go.current(k); } }}>{t(n)}</a>
+            </div>
+          ))}
         </div>
       </nav>
       <div className="menu-foot">
