@@ -2644,7 +2644,7 @@ async function handleAutomations(req, res, action) {
     }
     if (req.query?.contactsync === 'run' && SUPABASE_URL && SUPABASE_KEY) {
       await hebrewizeRecentNames(sb(), { hours: req.query.all === '1' ? 24 * 365 : 72 }).catch(() => null)
-      const r = await syncLeadContacts(sb(), contactDeps(), { all: req.query.all === '1', max: 25, budgetMs: 45000 }).catch(e => ({ error: e.message }))
+      const r = await syncLeadContacts(sb(), contactDeps(), { all: req.query.all === '1', force: req.query.force === '1', max: 25, budgetMs: 45000 }).catch(e => ({ error: e.message }))
       return res.status(200).json({ ok: !r.error, leadcheck: { run: r } })
     }
     if (['check', 'run'].includes(String(req.query?.assets || '')) && SUPABASE_URL && SUPABASE_KEY) return res.status(200).json({ ok: true, assets: await Assets.assetCheck(sb(), { run: req.query.assets === 'run' }).catch(e => ({ error: e.message })) })
