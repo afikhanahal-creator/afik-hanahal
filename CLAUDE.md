@@ -551,7 +551,7 @@ next tick. **The office's own names too, once (2026-12-18 — the office: "do th
 workflow's `leadcheck` = `force` (`contactsync=run&all=1&force=1`, `contactPlan(…, { force })`): a number whose phone name is the office's
 own is written too — a fuller name of the same person (the same first name, more words: "רונן כהן" for the lead "רונן") keeps its words
 and gets the project ("רונן כהן · זרובבל 15", `force-fuller`), anything else becomes the lead's name + project; the old phone name stays on
-the lead as `crm_data.waContact.prevBook`. The automatic passes never force. The other direction** (a number that writes to the office line → a lead in proper Hebrew) is WhatsApp Lead Intelligence
+the lead as `crm_data.waContact.prevBook`. The automatic passes never force. Two leads with one phone: only the newest names the contact (`skip.shared` — they overwrote each other every run), and a number that failed 3 times is left alone even when forcing. The other direction** (a number that writes to the office line → a lead in proper Hebrew) is WhatsApp Lead Intelligence
 (see below; `mode: auto`). **Live check (counts only):** the Lead tick workflow's `leadcheck` input — `check` (`auto-tick?leadcheck=1` →
 `leadCheck()`: the last 14 days' leads — Hebrew / Latin / other, with a phone, in WhatsApp under the same name / another name / missing,
 stamped, by source — and every number that wrote to the office line: a lead, or why not — `review` / `ignored` / not read yet; plus the
