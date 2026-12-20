@@ -261,7 +261,12 @@ JSON-LD; the `ApartmentComplex` node says Netanya / the Havatzelet compound. A s
 (+ English, `content/guides.mjs`: plan area, the press's unit counts with the caveat that plan documents differ, tender מר/86/2023, what
 to check before buying, Plot 605), linked from the Sharon / central areas. No page per town: proximity / drive times to the listed towns
 were not verified, and thin town pages would be doorway pages — reach those towns with geo-targeted ads and portal listings. Never call
-the project a purchase group (קבוצת רכישה) unless the office confirms it.
+the project a purchase group (קבוצת רכישה) unless the office confirms it. **AI engines (2026-12-20 — the office: "send and promote it in the AI
+search engines too"):** `llms.txt` has a "פרויקטים בשיווק" section with the project (`scripts/build-content.mjs`), the guide is in its guides
+list, and the AI-visibility check tracks three north-Netanya questions (`q9`–`q11` in `DEFAULT_AI_QUERIES`, `lib/seo-ai.js`); an office-edited
+list gets them once (`addNewDefaults()` in `lib/seo-server.js`, flag `app_settings.seo_ai_added_netanya` — a later deletion sticks). IndexNow
+(Bing → ChatGPT search / Copilot, Yandex …) goes out with the SEO agent; Google has no submit API for ordinary pages — Search Console's URL
+Inspection → "Request indexing", by hand.
 
 ## Section addresses (paths) & the sitemap (`lib/site-routes.js`)
 
