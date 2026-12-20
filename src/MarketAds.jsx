@@ -7,13 +7,13 @@ import { adminUser } from './adminAuth.js'
 import { ACCOUNT_STATUS, isOpen } from '../lib/market-sync.js'
 import { JOB_STATUS, OPEN } from '../lib/market-refresh.js'
 import { Bars, Since, SINCE_CSS } from './MarketSince.jsx'
-import MarketPilot, { Guide, PilotForm, PILOT_CSS, dayWord, pilotLine } from './MarketPilot.jsx'
-import { pilotWhat } from '../lib/market-pilot.js'
+import MarketPilot, { Guide, PilotForm, PILOT_CSS, pilotLine } from './MarketPilot.jsx'
 import { coverLine } from '../lib/market-cover.js'
 import { filterItems } from '../lib/market-filter.js'
 import MarketGroups, { GROUPS_CSS, groupsLine } from './MarketGroups.jsx'
 import { RepliesDialog, TitlesDialog } from './MarketCopy.jsx'
 import MarketPrice, { PRICE_CSS } from './MarketPrice.jsx'
+import MarketPlan from './MarketPlan.jsx'
 import FilterBar, { useStoredFilter } from './MarketFilters.jsx'
 import { queueOrder, DEAL_LABELS, PERF_LABELS, PERF_ORDER, QUEUE_LABELS, QUEUE_ORDER, SOURCE_LABELS, jobSource } from '../lib/market-filter.js'
 import { KIND, STATE, AGENT_HOURS, adState, isStale, adUrl, problem, forecast, withAskLine, ASK_LINE, untouched } from '../lib/market-now.js'
@@ -33,8 +33,6 @@ const pic = (u, w, h) => `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=${w}&h
 const refOf = l => `${l.account}:${l.key}`
 const hh = h => `${String(h).padStart(2, '0')}:00`
 const ads = n => (n === 1 ? 'מודעה אחת' : `${n} מודעות`)
-const clock = iso => new Date(iso).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', ...TZ })
-const dayName = iso => { const k = dayKey(iso); return k === dayKey(Date.now()) ? 'היום' : k === dayKey(Date.now() + 864e5) ? 'מחר' : new Date(iso).toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'numeric', ...TZ }) }
 
 const CSS = `
 .ma{display:flex;flex-direction:column;gap:18px;padding-bottom:80px}.ma button{font-family:inherit}
@@ -193,16 +191,11 @@ const AD_FIELDS = [
   { key: 'queue', label: 'בתור', of: qKinds, labels: QUEUE_LABELS, order: QUEUE_ORDER },
   { key: 'perf', label: 'ביצועים', of: c => (!c.l ? 'noad' : c.row?.advice || 'none'), labels: { ...PERF_LABELS, noad: 'אין מודעה' }, order: [...PERF_ORDER, 'noad'] },
 ]
-const PLAN_FIELDS = [
-  { key: 'kind', label: 'פעולה', of: x => x.j.kind, labels: QUEUE_LABELS, order: QUEUE_ORDER },
-  { key: 'src', label: 'מי ביקש', of: x => jobSource(x.j), labels: SOURCE_LABELS, order: ['person', 'pilot', 'schedule'] },
-  { key: 'city', label: 'עיר', of: x => x.p?.city || '' },
-]
 const SORTS = [['queue', 'לפי סדר התור'], ['todo', 'מה שדורש טיפול קודם'], ['weak', 'הכי פחות לחיצות קודם'], ['strong', 'הכי הרבה לחיצות קודם'], ['old', 'הוותיקות קודם']]
 
 export default function MarketAds({ api, d, name, reload, view = 'ads', onSettings, onView }) {
   const [rf, setRf] = useState(null), [err, setErr] = useState(''), [busy, setBusy] = useState(false), [show, setShow] = useState('all')
-  const [f, setF] = useStoredFilter('ads', AD_FIELDS, ['sort'], { sort: 'todo' }), [pf, setPf] = useStoredFilter('plan', PLAN_FIELDS)
+  const [f, setF] = useStoredFilter('ads', AD_FIELDS, ['sort'], { sort: 'todo' })
   const [copyDlg, setCopyDlg] = useState(null), [pick, setPick] = useState([]), [dlg, setDlg] = useState(null), [dErr, setDErr] = useState(''), [said, setSaid] = useState(''), [det, setDet] = useState('')
   const load = useCallback(async () => { try { setRf(await api('market-refresh')); setErr('') } catch (e) { setErr(e.message) } }, [api])
   useEffect(() => { load(); const t = setInterval(() => { if (!document.hidden) load() }, 60e3); return () => clearInterval(t) }, [load])
@@ -310,22 +303,8 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
     {dlg?.pilot && <Dialog wide title="הטייס האוטומטי" onClose={() => setDlg(null)}><PilotForm rf={rf} d={d} props={props} name={name} busy={busy} err={dErr} onClose={() => setDlg(null)} onGo={pilot => run('market-refresh-settings', { pilot }, { dialog: true, ok: 'הטייס האוטומטי פועל.' })}/></Dialog>}
     {dlg?.guide && <Dialog wide title="מה עושה כל כפתור" onClose={() => setDlg(null)}><Guide/></Dialog>}</>
 
-  if (view === 'plan') {
-    const P = id => d.properties.find(p => p.id === id), days = {}
-    const all = order.map(x => ({ x, j: x.job, p: P(x.job.pid) })), planText = it => `${name(it.p)} ${it.p?.title || ''} ${it.j.title || ''}`, shownJobs = filterItems(all, PLAN_FIELDS, pf, planText)
-    for (const { x, j } of shownJobs) { const t = x.running ? '' : x.at, k = x.running ? 'מתבצע עכשיו' : t ? dayName(t) : 'ממתין למחשב'; (days[k] ||= []).push({ j, t, pos: x.pos }) }
-    const done = jobs.filter(j => j.endedAt && !['waiting', 'running'].includes(j.status)).sort((a, b) => b.endedAt.localeCompare(a.endedAt)).slice(0, 12)
-    const line = (j, t, right, pos) => <div className="ma-row" key={j.id}><b>{pos ? <span className="ma-qn sm" aria-label={`מקום ${pos} בתור`}>{pos}</span> : null}{t ? clock(t) : ''}</b>{P(j.pid)?.image ? <img src={pic(P(j.pid).image, 128, 96)} alt="" loading="lazy"/> : <span/>}<div style={{ minWidth: 0 }}><b>{KIND[j.kind] || 'חידוש קבוע'}: {name(P(j.pid)) || (j.pid ? 'נכס שהוסר' : 'פריט אישי')}</b>{j.title && <p className="mk-mute"><bdi>{j.title}</bdi></p>}</div>{right}</div>
-    return <div className="ma"><style>{CSS + SINCE_CSS + GROUPS_CSS + PILOT_CSS + PRICE_CSS}</style>{notes}
-      {!wait.length && !rf.pilot.rows.some(r => rf.pilot.on && r.day) && <div className="mk-card"><h3>אין פעולות בתור</h3><p className="mk-mute">מפעילים את הטייס האוטומטי, או בוחרים מודעה ולוחצים "תזמון". כאן רואים מה יקרה ומתי.</p><div><button className="mk-btn pri" onClick={() => onView('ads')}>למודעות</button></div></div>}
-      {!!order.length && <FilterBar items={all} fields={PLAN_FIELDS} f={pf} setF={setPf} text={planText} placeholder="חיפוש נכס בתור" shown={shownJobs.length} total={all.length} noun="פעולות בתור"/>}
-      {!!order.length && !shownJobs.length && <div className="mk-card"><p>אין פעולות בתור שמתאימות לסינון.</p><div><button className="mk-btn" onClick={() => setPf({ q: '' })}>ניקוי הסינון</button></div></div>}
-      {Object.entries(days).map(([k, list]) => <section className="ma-day" key={k}><h3>{k}</h3>{list.map(({ j, t, pos }) => line(j, t, <span className="mk-row" style={{ flexWrap: 'nowrap' }}><span className="mk-tag">{SOURCE_LABELS[jobSource(j)]}</span>{j.status === 'waiting' && <button className="mk-btn sm" disabled={busy} onClick={() => jobDo(j, 'cancel')}>ביטול</button>}</span>, pos))}</section>)}
-      {!!wait.length && <p className="mk-mute">השעות הן הערכה. הפעולה מתבצעת כשמחשב המשרד דולק ו-Chrome פתוח.</p>}
-      {rf.pilot.on && [...new Set(rf.pilot.rows.map(r => r.day).filter(Boolean))].sort().map(k => <section className="ma-day" key={`p${k}`}><h3>{dayWord(k)}, הטייס האוטומטי</h3>{rf.pilot.rows.filter(r => r.day === k).map(r => <div className="ma-row" key={r.pid + r.ref}><b/>{P(r.pid)?.image ? <img src={pic(P(r.pid).image, 128, 96)} alt="" loading="lazy"/> : <span/>}<div style={{ minWidth: 0 }}><b>{pilotWhat[r.kind]}: {name(P(r.pid))}</b>{r.title && <p className="mk-mute"><bdi>{r.title}</bdi></p>}</div></div>)}</section>)}
-      {!!done.length && <section className="ma-day"><h3>מה בוצע לאחרונה</h3>{done.map(j => <div className="ma-row" key={j.id}><b>{day(dayKey(j.endedAt))}</b>{P(j.pid)?.image ? <img src={pic(P(j.pid).image, 128, 96)} alt="" loading="lazy"/> : <span/>}<div style={{ minWidth: 0 }}><b>{KIND[j.kind] || 'חידוש קבוע'}: {name(P(j.pid)) || (j.pid ? 'נכס שהוסר' : 'פריט אישי')}</b>{j.note && <p className="mk-mute">{j.note}</p>}</div><span className={`mk-tag ${says(j).tone}`}>{says(j).he}</span></div>)}</section>}
-      {dialogs}</div>
-  }
+  if (view === 'plan') return <><style>{CSS + SINCE_CSS + GROUPS_CSS + PILOT_CSS + PRICE_CSS}</style><MarketPlan rf={rf} d={d} cards={cards} order={order} name={name} busy={busy} can={can} off={off} lock={lock} Dialog={Dialog} api={api}
+    whyOf={(kind, c) => item(kind, c).why} onOpen={setDet} onCancel={j => jobDo(j, 'cancel')} onDate={c => open(c.l ? 'repost' : 'publish', [c], 'date')} refresh={() => Promise.all([load(), reload()])} notes={notes} dialogs={dialogs}/></>
 
   return <div className="ma"><style>{CSS + SINCE_CSS + GROUPS_CSS + PILOT_CSS + PRICE_CSS}</style>
     <div className="ma-bar">
