@@ -14,9 +14,10 @@ import MarketGroups, { GROUPS_CSS, groupsLine } from './MarketGroups.jsx'
 import { RepliesDialog, TitlesDialog } from './MarketCopy.jsx'
 import MarketPrice, { PRICE_CSS } from './MarketPrice.jsx'
 import MarketPlan from './MarketPlan.jsx'
+import PhotoOrder from './MarketPhotoOrder.jsx'
 import FilterBar, { useStoredFilter } from './MarketFilters.jsx'
 import { queueOrder, DEAL_LABELS, PERF_LABELS, PERF_ORDER, QUEUE_LABELS, QUEUE_ORDER, SOURCE_LABELS, jobSource } from '../lib/market-filter.js'
-import { KIND, STATE, AGENT_HOURS, adState, isStale, adUrl, problem, forecast, withAskLine, ASK_LINE, untouched } from '../lib/market-now.js'
+import { KIND, STATE, AGENT_HOURS, adState, isStale, adUrl, problem, forecast, withAskLine, ASK_LINE, untouched, twinsOf, TWIN_WHY } from '../lib/market-now.js'
 
 const TZ = { timeZone: 'Asia/Jerusalem' }
 const dayKey = t => new Intl.DateTimeFormat('en-CA', TZ).format(new Date(t))
@@ -147,8 +148,8 @@ function Ask({ kind, items: all, rf, busy, err, start = 'now', onClose, onGo }) 
 }
 
 /** a new ad, or the new text of one that goes up again: the cloud writes a draft, a person changes what they want, and only then it enters the queue */
-function Write({ kind, pid: first, refId, sym: was, title: newTitle = '', choices, rf, api, busy, err, onClose, onGo }) {
-  const [pid, setPid] = useState(first || ''), [t, setT] = useState(null), [bad, setBad] = useState(''), [load, setLoad] = useState(false), [date, setDate] = useState(false), [d, setD] = useState(dayKey(Date.now() + 864e5)), [h, setH] = useState(AGENT_HOURS[1]), [acc, setAcc] = useState(rf.account), [sym, setSym] = useState(false)
+function Write({ kind, pid: first, refId, sym: was, title: newTitle = '', twins = [], choices, rf, api, busy, err, onClose, onGo }) {
+  const [pid, setPid] = useState(first || ''), [t, setT] = useState(null), [bad, setBad] = useState(''), [load, setLoad] = useState(false), [date, setDate] = useState(false), [d, setD] = useState(dayKey(Date.now() + 864e5)), [h, setH] = useState(AGENT_HOURS[1]), [acc, setAcc] = useState(rf.account), [sym, setSym] = useState(false), [sure, setSure] = useState(false)
   useEffect(() => {
     if (!pid) return
     let on = true
@@ -157,9 +158,8 @@ function Write({ kind, pid: first, refId, sym: was, title: newTitle = '', choice
     return () => { on = false }
   }, [api, pid, was, newTitle])
   const price = one => { setSym(one); setT({ ...t, text: one ? withAskLine(t.text) : t.text.split('\n').filter(x => x.trim() !== ASK_LINE).join('\n') }) }
-  const flip = u => setT({ ...t, photos: t.photos.includes(u) ? t.photos.filter(x => x !== u) : t.photos.length < 10 ? [...t.photos, u] : t.photos })
   const ok = choices.filter(c => !c.why), no = choices.filter(c => c.why)
-  return <Dialog wide title={kind === 'publish' ? 'מודעה חדשה' : 'עריכה והעלאה מחדש'} onClose={onClose} onSubmit={() => onGo([{ pid, ref: refId || '' }], date ? { day: d, hour: hh(h) } : null, { title: t.title, text: t.text, photos: t.photos }, acc, sym)}>
+  return <Dialog wide title={kind === 'publish' ? 'מודעה חדשה' : 'עריכה והעלאה מחדש'} onClose={onClose} onSubmit={() => onGo([{ pid, ref: refId || '' }], date ? { day: d, hour: hh(h) } : null, { title: t.title, text: t.text, photos: t.photos }, acc, sym, kind === 'repost' && twins.length ? twins.map(l => `${l.account}:${l.key}`) : null)}>
     {!first && <label className="ma-l">לאיזה נכס?<select className="mk-in" required value={pid} onChange={e => setPid(e.target.value)}><option value="">בחירת נכס…</option>{ok.map(c => <option key={c.pid} value={c.pid}>{c.name}</option>)}{!!no.length && <optgroup label="אי אפשר לפרסם עכשיו">{no.map(c => <option key={c.pid} disabled value={c.pid}>{c.name}: {c.why}</option>)}</optgroup>}</select></label>}
     {!first && !ok.length && <div className="mk-note">אין כרגע נכס פנוי: לכל נכס בשיווק כבר יש מודעה, או שחסר לו פרט כמו תמונות. ברשימה כתוב מה חסר, ומשלימים ב"ניהול נכסים". כדי לשנות מודעה קיימת פותחים אותה ולוחצים "עריכה והעלאה מחדש".</div>}
     {load && <p role="status">כותב טיוטה מפרטי הנכס. זה יכול לקחת עד דקה…</p>}
@@ -169,16 +169,45 @@ function Write({ kind, pid: first, refId, sym: was, title: newTitle = '', choice
       <label className="ma-l">כותרת<input className="mk-in" dir="auto" required minLength={10} maxLength={100} value={t.title} onChange={e => setT({ ...t, title: e.target.value })}/></label>
       <label className="ma-l">תיאור<textarea className="mk-in" dir="auto" required minLength={20} maxLength={3000} rows={9} value={t.text} onChange={e => setT({ ...t, text: e.target.value })}/></label>
       {!!t.warn.length && <div className="mk-note">לבדוק מול הנכס: {t.warn.join(', ')}</div>}
-      <div className="ma-l">תמונות: נבחרו {t.photos.length} מתוך עד 10. המספר הוא הסדר במודעה, והראשונה היא התמונה הראשית.<div className="ma-choose">{t.all.map((u, i) => { const n = t.photos.indexOf(u); return <button type="button" key={u} aria-pressed={n >= 0} aria-label={`תמונה ${i + 1}${n >= 0 ? `, מקום ${n + 1} במודעה` : ''}`} onClick={() => flip(u)}><img src={pic(u, 200, 150)} alt="" loading="lazy"/>{n >= 0 && <b>{n + 1}</b>}</button> })}</div></div>
+      <PhotoOrder photos={t.photos} all={t.all} onChange={photos => setT({ ...t, photos })}/>
       <PriceChoice real={t.price ? money(t.price) : ''} on={sym} set={price}/>
       <p className="mk-mute">אם הכותרת לא כוללת את הרחוב, הוא יתווסף בסופה.</p>
       {kind === 'repost' && <div className="mk-note red">{ABOUT.repost.warn} הישנה נמחקת רק אחרי שהחדשה נראתה בפייסבוק.</div>}
+      {kind === 'repost' && !!twins.length && <Twins twins={twins} sure={sure} setSure={setSure}/>}
       <div className="ma-when" role="group" aria-label="מתי"><button type="button" aria-pressed={!date} onClick={() => setDate(false)}><b>עכשיו</b><span>כשיגיע התור שלה</span></button><button type="button" aria-pressed={date} onClick={() => setDate(true)}><b>בתאריך שאבחר</b><span>ביום ובשעה שתקבעו</span></button></div>
       {date && <div className="ma-f"><label>תאריך<input className="mk-in" type="date" required min={dayKey(Date.now())} value={d} onChange={e => setD(e.target.value)}/></label><label>שעה<select className="mk-in" value={h} onChange={e => setH(Number(e.target.value))}>{AGENT_HOURS.map(x => <option key={x} value={x}>{hh(x)}</option>)}</select></label></div>}
       {kind === 'publish' && rf.accounts.length > 1 && <label className="ma-l">באיזה חשבון?<select className="mk-in" value={acc} onChange={e => setAcc(e.target.value)}>{rf.accounts.map(a => <option key={a.id} value={a.id} disabled={!!a.why}>{a.name}{a.why ? `: ${a.why}` : ''}</option>)}</select></label>}
     </>}
     {err && <div className="mk-note red" role="alert">{err}</div>}
-    <div className="mk-row">{t && <button className="mk-btn pri" disabled={busy || !t.photos.length}>{busy ? 'שומר…' : date ? 'תזמון' : kind === 'publish' ? 'לפרסם' : ABOUT.repost.go}</button>}<button type="button" className="mk-btn" onClick={onClose}>חזרה</button></div>
+    <div className="mk-row">{t && <button className="mk-btn pri" disabled={busy || !t.photos.length || (kind === 'repost' && !!twins.length && !sure)}>{busy ? 'שומר…' : date ? 'תזמון' : kind === 'publish' ? 'לפרסם' : ABOUT.repost.go}</button>}<button type="button" className="mk-btn" onClick={onClose}>חזרה</button></div>
+  </Dialog>
+}
+
+const adLine = l => `${money(l.price)} · עלתה ב-${day(l.listedAt)} · ${l.clicks ?? '?'} לחיצות${l.rejected ? ' · פייסבוק חסמה' : ''}`
+/** the property's other open ads, which go before the new one: Facebook holds a second ad of the same property back as a duplicate */
+function Twins({ twins, sure, setSure }) {
+  return <div className="mk-note red" role="group" aria-label="מודעות כפולות שיימחקו קודם">
+    <b>{twins.length === 1 ? 'לנכס יש עוד מודעה פתוחה. היא תימחק קודם' : `לנכס יש עוד ${twins.length} מודעות פתוחות. הן יימחקו קודם`}</b>, ורק אחרי שהמחיקה בוצעה ונבדקה תעלה המודעה החדשה. אם המחיקה לא תצליח, ההעלאה תבוטל, כדי שפייסבוק לא תחסום אותה ככפולה.
+    <div className="ma-list" style={{ marginTop: 8, background: 'var(--au-s1)' }}>{twins.map(l => <p key={l.key}><bdi>{l.title}</bdi><br/><span className="mk-mute">{adLine(l)}</span></p>)}</div>
+    <label className="ma-sure"><input type="checkbox" checked={sure} onChange={e => setSure(e.target.checked)}/> אני מאשר/ת למחוק {twins.length === 1 ? 'אותה' : 'אותן'} לצמיתות. אי אפשר לשחזר, כולל הלחיצות שלהן</label>
+  </div>
+}
+
+/** "delete the duplicate and upload again": which ad stays, the rest are deleted for good, then (optionally) the one that stays goes up again */
+function Dedupe({ p, ads, start, busy, err, name, onClose, onGo, onEdit }) {
+  const best = [...ads].sort((a, b) => (b.clicks ?? -1) - (a.clicks ?? -1))[0]
+  const [keep, setKeep] = useState(best?.key || start || ''), [up, setUp] = useState(true), [sure, setSure] = useState(false)
+  const drop = ads.filter(l => l.key !== keep), kept = ads.find(l => l.key === keep)
+  return <Dialog wide title={`מודעה אחת לנכס: ${name(p)}`} onClose={onClose} onSubmit={() => onGo({ keep: kept, drop, up })}>
+    <p>לנכס יש {ads.length} מודעות פתוחות עם אותן תמונות. פייסבוק חוסמת מודעה חדשה של נכס שכבר יש לו מודעה, ולכן קודם מוחקים את הכפולות. בוחרים איזו מודעה נשארת:</p>
+    <div className="ma-when" role="radiogroup" aria-label="איזו מודעה נשארת">{ads.map(l => <button type="button" role="radio" key={l.key} aria-checked={keep === l.key} aria-pressed={keep === l.key} onClick={() => { setKeep(l.key); setSure(false) }}>
+      <b><bdi>{l.title}</bdi></b><span>{adLine(l)}{l.key === best?.key ? ' · הכי הרבה לחיצות' : ''}</span></button>)}</div>
+    <label className="ma-sure"><input type="checkbox" checked={up} onChange={e => setUp(e.target.checked)}/> אחרי המחיקה, להעלות מחדש את המודעה שנשארת</label>
+    {up && <p className="mk-mute">ההעלאה מחכה שהמחיקה תבוצע ותיבדק. אם המחיקה לא תצליח, ההעלאה מתבטלת. רוצים לשנות כותרת, טקסט או סדר תמונות? <button type="button" className="ma-more" onClick={() => onEdit(kept)}>עריכה והעלאה מחדש</button></p>}
+    <div className="mk-note red"><b>{drop.length === 1 ? 'תימחק לצמיתות:' : `יימחקו לצמיתות ${drop.length} מודעות:`}</b>{drop.map(l => <p key={l.key}><bdi>{l.title}</bdi> · {adLine(l)}</p>)}</div>
+    <label className="ma-sure"><input type="checkbox" required checked={sure} onChange={e => setSure(e.target.checked)}/> אני מאשר/ת למחוק {drop.length === 1 ? 'את המודעה' : `${drop.length} מודעות`} לצמיתות</label>
+    {err && <div className="mk-note red" role="alert">{err}</div>}
+    <div className="mk-row"><button className="mk-btn ma-del" disabled={busy || !sure || !drop.length}>{busy ? 'שומר…' : up ? 'למחוק ולהעלות מחדש' : 'למחוק'}</button><button type="button" className="mk-btn" onClick={onClose}>חזרה</button></div>
   </Dialog>
 }
 
@@ -238,6 +267,7 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
   const item = (kind, c) => ({ price: c.p.price, sym: c.l?.price === 1, pid: c.p.id, ref: c.ref, name: name(c.p), title: c.l?.title || '', clicks: c.l?.clicks, active: c.l?.status === 'active' && c.p.onMarket, pending: c.l?.status === 'pending', why: can1(kind, c, true), whyReal: can1(kind, c, false) })
   const open = (kind, list, start = 'now') => { setDErr(''); setDet(''); setDlg({ kind, start, items: list.map(c => item(kind, c)) }) }
   const jobDo = (j, what) => run('market-refresh-action', { op: 'job', id: j.id, do: what }, { ok: what === 'cancel' ? 'הבקשה בוטלה.' : 'נרשם.' })
+  const gone = r => `${r.removed?.length === 1 ? 'המחיקה של הכפולה נכנסה לתור' : `${r.removed?.length || 0} מחיקות נכנסו לתור`}.${r.reposted?.length ? ' ההעלאה מחדש תתבצע רק אחרי שהמחיקה תיבדק.' : ''}${r.refused?.length ? ` לא נכנס: ${r.refused.map(x => x.why).join(', ')}.` : ''}`
   const went = kind => r => `${r.made.length === 1 ? 'הבקשה נכנסה' : `${r.made.length} בקשות נכנסו`} לתור: ${KIND[kind]}.${r.refused.length ? ` ${r.refused.length} לא נכנסו: ${r.refused.map(x => x.why).join(', ')}.` : ''}`
   const perDay = c => c.row?.s?.perDay ?? null, needs = c => Number([c.own, c.grp].some(j => j?.status === 'approval')) * 4 + Number(c.warn.length > 0) * 2 + Number(c.row?.advice === 'weak')
   const order = queueOrder(jobs, rf.eta), posOf = new Map(order.map(x => [x.job.id, x])), qOf = c => [c.own, c.grp].map(j => j && posOf.get(j.id)).filter(Boolean).sort((a, b) => a.pos - b.pos)[0] || null
@@ -252,6 +282,7 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
   const free = c => !c.own, ok = kind => c => free(c) && !item(kind, c).why, gap = cards.filter(c => c.l && d.report.priceGaps.includes(c.l.key) && c.own?.kind !== 'price')
   const none = cards.filter(c => !c.l).filter(ok('publish')), weak = cards.filter(c => c.row?.advice === 'weak' && !turn(c).startsWith('הטייס:') && !gap.includes(c)).filter(ok('repost')), sold = cards.filter(c => c.l && !c.p.onMarket).filter(ok('remove')), look = cards.filter(c => c.own?.status === 'approval' || c.grp?.status === 'approval')
   const bare = [...new Map(cards.filter(c => c.l?.status === 'active' && c.p.onMarket && rf.groups.list.length && !rf.grants[c.p.id]?.groups.length).map(c => [c.p.id, c])).values()]
+  const twinsList = [...new Map(cards.filter(c => c.l && c.p.onMarket && !c.own && twinsOf(c.p.id, d.listings).length > 1).map(c => [c.p.id, c])).values()]
   const n = (list, one, many) => (list.length === 1 ? one : `${list.length} ${many}`)
   const todo = [
     look.length && { list: look, t: n(look, 'פעולה אחת מחכה לבדיקה שלכם', 'פעולות מחכות לבדיקה שלכם'), why: 'הסוכן לא הצליח לאמת את התוצאה בפייסבוק.', b: 'לבדיקה', go: () => setDet(look[0].id), free: true },
@@ -259,17 +290,24 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
     gap.length && { list: gap, t: n(gap, 'מודעה אחת עם מחיר שונה מהמערכת', 'מודעות עם מחיר שונה מהמערכת'), why: 'קובעים מחיר אחד, והוא מתעדכן במערכת, באתר ובמודעות.', b: 'לקבוע מחיר', go: () => setCost(gap[0]) },
     weak.length && { list: weak, t: n(weak, 'מודעה אחת חלשה מהשאר', 'מודעות חלשות מהשאר'), why: 'מקבלות פחות מחצי מהלחיצות של מודעה רגילה שלנו.', b: 'להעלות מחדש', go: () => open('repost', weak) },
     bare.length && { list: bare, t: n(bare, 'מודעה אחת בלי קבוצות', 'נכסים עם מודעה שעוד לא נבחרו להם קבוצות'), why: 'פרסום בקבוצות נדל"ן באזור מביא עוד צופים לאותה מודעה.', b: 'לבחור קבוצות', go: () => openGroups(bare[0]) },
+    twinsList.length && { list: twinsList, t: n(twinsList, 'נכס אחד עם כמה מודעות פתוחות', 'נכסים עם כמה מודעות פתוחות'), why: 'פייסבוק חוסמת העלאה מחדש כשיש לנכס עוד מודעה. משאירים מודעה אחת לכל נכס.', b: 'לסדר', go: () => dedupe(twinsList[0]) },
     sold.length && { list: sold, t: n(sold, 'מודעה אחת של נכס שכבר לא בשיווק', 'מודעות של נכסים שכבר לא בשיווק'), why: 'קונים עדיין רואים אותן. כדאי להוריד.', b: 'למחוק', go: () => open('remove', sold) },
   ].filter(Boolean)
   const cur = cards.find(c => c.id === det), cardsOf = [...new Map(cards.filter(c => c.p.onMarket).map(c => [c.p.id, c])).values()]
-  const write = (kind, c, title = '') => { setDErr(''); setDet(''); setCopyDlg(null); setDlg({ write: true, kind, pid: c?.p.id || '', refId: c?.ref || '', sym: c?.l?.price === 1, title }) }
+  // the property's other open ads (a repost waits for their deletion: one ad a property)
+  const twinsFor = c => (c?.l ? twinsOf(c.p.id, d.listings).filter(l => refOf(l) !== c.ref) : [])
+  const write = (kind, c, title = '') => { setDErr(''); setDet(''); setCopyDlg(null); setDlg({ write: true, kind, pid: c?.p.id || '', refId: c?.ref || '', sym: c?.l?.price === 1, title, twins: kind === 'repost' ? twinsFor(c) : [] }) }
+  const dedupe = c => { setDErr(''); setDet(''); setCopyDlg(null); setDlg({ dedupe: true, c }) }
+  const twinNote = c => { const n = c.l && c.p.onMarket ? twinsOf(c.p.id, d.listings).length : 0; return n > 1 && !c.own && <div className="ma-job red"><BIcon name="copy" size={16}/><span><b>לנכס יש {n} מודעות פתוחות.</b> פייסבוק חוסמת העלאה מחדש ככפולה. משאירים אחת.</span><button type="button" className="mk-btn sm" title={lock} disabled={off} onClick={() => dedupe(c)}>מחיקת הכפולה והעלאה מחדש</button></div> }
   const setCost = c => { setDErr(''); setDet(''); setDlg({ price: true, c }) }, costBtn = c => can && c.p.onMarket && <button type="button" className="ma-more" style={{ minHeight: 0 }} disabled={busy} onClick={() => setCost(c)} aria-label={`קביעת מחיר: ${name(c.p)}`}>קביעת מחיר</button>
   const openGroups = c => { setDErr(''); setDet(''); setDlg({ groups: true, c }) }
   // a property has one choice of groups, so it is shown once: on its first ad
   const groupsOf = c => c.l?.status === 'active' && c.p.onMarket && c.i === 1 && <>{c.grp ? <Job j={c.grp} eta={rf.eta?.[c.grp.id]} stopped={s.stopped} busy={busy} onDo={jobDo}/> : c.sent && <Job j={c.sent}/>}<div className="mk-row"><button type="button" className="mk-btn sm" title={lock} disabled={busy || !can} onClick={() => openGroups(c)}><BIcon name="people" size={14}/> פרסום בקבוצות</button><span className="mk-mute" style={{ flex: '1 1 130px' }}>{groupsLine(rf.grants[c.p.id])}</span></div></>
   const buttons = c => c.l && !c.p.onMarket ? <div className="ma-btns"><button className="mk-btn full" title={lock} disabled={off || !!item('remove', c).why} onClick={() => open('remove', [c])}><BIcon name="trash" size={16}/> מחיקת המודעה</button></div> : !c.l ? <div className="ma-btns"><button className="mk-btn pri full" title={lock} disabled={off || !!item('publish', c).why} onClick={() => write('publish', c)}><BIcon name="upload" size={16}/> יצירת מודעה</button></div>
-    : <div className="ma-btns"><button className="mk-btn pri" title={lock} disabled={off || !!item('repost', c).why} onClick={() => open('repost', [c])}><BIcon name="upload" size={16}/> העלאה מחדש</button><button className="mk-btn" title={lock} disabled={off || !c.p.onMarket || (!!item('repost', c).why && c.l.status !== 'active')} onClick={() => open('repost', [c], 'date')}><BIcon name="calendar" size={16}/> תזמון</button></div>
-  const whyNot = c => { const w = item(c.l ? 'repost' : 'publish', c).why; return w && !c.warn.some(x => x.startsWith('הנכס')) ? `${c.l ? 'אי אפשר להעלות מחדש' : 'אי אפשר לפרסם'}: ${w}` : '' }
+    : <div className="ma-btns"><button className="mk-btn pri" title={lock} disabled={off || (!!item('repost', c).why && !twinOnly(c))} onClick={() => (twinOnly(c) ? dedupe(c) : open('repost', [c]))}><BIcon name="upload" size={16}/> העלאה מחדש</button><button className="mk-btn" title={lock} disabled={off || !c.p.onMarket || (!!item('repost', c).why && c.l.status !== 'active')} onClick={() => open('repost', [c], 'date')}><BIcon name="calendar" size={16}/> תזמון</button></div>
+  const whyNot = c => { const w = item(c.l ? 'repost' : 'publish', c).why; return w && !twinOnly(c) && !c.warn.some(x => x.startsWith('הנכס')) ? `${c.l ? 'אי אפשר להעלות מחדש' : 'אי אפשר לפרסם'}: ${w}` : '' }
+  // the only thing in the way is the property's other open ad: the buttons go through "delete the duplicate first"
+  const twinOnly = c => !!c.l && item('repost', c).why === TWIN_WHY
 
   const notes = <>
     {s.stopped && <div className="mk-note red" role="alert"><b>הכול עצור.</b> {s.stopReason}. שום פעולה לא מתבצעת. {can && <button className="mk-btn sm" disabled={busy} onClick={() => run('market-refresh-settings', { stopped: false }, { ok: 'ממשיכים לעבוד.' })}>להמשיך לעבוד</button>}</div>}
@@ -283,17 +321,21 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
       <div><div className="mk-row"><span className={`mk-tag ${STATE[cur.state].tone}`}>{STATE[cur.state].he}</span><span className="mk-mute">{[cur.p.type, cur.p.rooms && `${cur.p.rooms} חדרים`, cur.p.size && `${cur.p.size} מ"ר`, cur.p.rent ? 'להשכרה' : 'למכירה', money(cur.p.price)].filter(Boolean).join(' · ')}</span>{costBtn(cur)}</div>
         {cur.l && <><b dir="auto" style={{ textAlign: 'right', overflowWrap: 'anywhere' }}>{cur.l.title}</b><p className="mk-mute">במודעה: {money(cur.l.price)} · נבדקה בפייסבוק {when(cur.l.seenAt)}</p></>}
         {cur.warn.map(t => <div className="ma-job amber" key={t}><BIcon name="alert" size={16}/><span>{t}</span></div>)}
+        {twinNote(cur)}
         <Since row={cur.row}/>
         {cur.l && coverLine(cur.l) && <p>{coverLine(cur.l)}</p>}
         {cur.own ? <Job j={cur.own} eta={rf.eta?.[cur.own.id]} stopped={s.stopped} busy={busy} onDo={jobDo}/> : <>{cur.last && <Job j={cur.last}/>}{buttons(cur)}{whyNot(cur) && <p className="mk-mute">{whyNot(cur)}</p>}</>}
         {turn(cur) && <p className="mk-mute">{turn(cur)}</p>}
         {groupsOf(cur)}
-        {cur.l && <div className="mk-row">{!cur.own && cur.l.status === 'active' && <button type="button" className="mk-btn sm" disabled={off || !!item('renew', cur).why} onClick={() => open('renew', [cur])}><BIcon name="refresh" size={14}/> חידוש בלי מחיקה</button>}{!cur.own && cur.p.onMarket && <button type="button" className="mk-btn sm" disabled={off || !!item('repost', cur).why} onClick={() => write('repost', cur)}><BIcon name="pencil" size={14}/> עריכה והעלאה מחדש</button>}{!cur.own && cur.p.onMarket && <button type="button" className="mk-btn sm" disabled={off || !!item('remove', cur).why} onClick={() => open('remove', [cur])}><BIcon name="trash" size={14}/> מחיקת המודעה</button>}<a className="mk-btn sm" style={{ textDecoration: 'none' }} href={adUrl(cur.l)} target="_blank" rel="noopener noreferrer"><BIcon name="external" size={14}/> {cur.l.lid ? 'פתיחה בפייסבוק' : 'חיפוש בפייסבוק'}</a></div>}
+        {cur.l && <div className="mk-row">{!cur.own && cur.l.status === 'active' && <button type="button" className="mk-btn sm" disabled={off || !!item('renew', cur).why} onClick={() => open('renew', [cur])}><BIcon name="refresh" size={14}/> חידוש בלי מחיקה</button>}{!cur.own && cur.p.onMarket && <button type="button" className="mk-btn sm" disabled={off || (!!item('repost', cur).why && !twinOnly(cur))} onClick={() => write('repost', cur)}><BIcon name="pencil" size={14}/> עריכה והעלאה מחדש</button>}{!cur.own && cur.p.onMarket && <button type="button" className="mk-btn sm" disabled={off || !!item('remove', cur).why} onClick={() => open('remove', [cur])}><BIcon name="trash" size={14}/> מחיקת המודעה</button>}<a className="mk-btn sm" style={{ textDecoration: 'none' }} href={adUrl(cur.l)} target="_blank" rel="noopener noreferrer"><BIcon name="external" size={14}/> {cur.l.lid ? 'פתיחה בפייסבוק' : 'חיפוש בפייסבוק'}</a></div>}
       </div></div></Dialog>}
     {copyDlg?.kind === 'replies' && <RepliesDialog l={copyDlg.c.l} p={copyDlg.c.p} api={api} onClose={() => setCopyDlg(null)}/>}
     {copyDlg?.kind === 'titles' && <TitlesDialog l={copyDlg.c.l} p={copyDlg.c.p} listings={d.listings} api={api} adHref={adUrl(copyDlg.c.l)} canRepost={can && !off && copyDlg.c.p.onMarket && !copyDlg.c.own && !item('repost', copyDlg.c).why} onRepost={t => write('repost', copyDlg.c, t)} onClose={() => setCopyDlg(null)}/>}
     {dlg?.write && <Write {...dlg} rf={rf} api={api} busy={busy} err={dErr} choices={cardsOf.map(c => ({ pid: c.p.id, name: name(c.p), why: item('publish', c).why }))} onClose={() => setDlg(null)}
-      onGo={(items, at, ad, account, symbolic) => run('market-refresh-now', { kind: dlg.kind, items, at, ad, symbolic, ...(dlg.kind === 'publish' ? { account } : {}) }, { dialog: true, ok: went(dlg.kind) })}/>}
+      onGo={(items, at, ad, account, symbolic, drop) => run('market-refresh-now', drop ? { dedupe: true, pid: items[0].pid, keep: items[0].ref, drop, repost: true, sure: true, at, ad, symbolic } : { kind: dlg.kind, items, at, ad, symbolic, ...(dlg.kind === 'publish' ? { account } : {}) }, { dialog: true, ok: drop ? gone : went(dlg.kind) })}/>}
+    {dlg?.dedupe && <Dedupe p={dlg.c.p} ads={twinsOf(dlg.c.p.id, d.listings)} start={dlg.c.l?.key} busy={busy} err={dErr} name={name} onClose={() => setDlg(null)}
+      onEdit={l => { const c = cards.find(x => x.ref === refOf(l)); if (c) write('repost', c) }}
+      onGo={({ keep, drop, up }) => run('market-refresh-now', { dedupe: true, pid: dlg.c.p.id, keep: refOf(keep), drop: drop.map(refOf), repost: up, sure: true, symbolic: keep.price === 1 }, { dialog: true, ok: gone })}/>}
     {dlg?.groups && <Dialog wide title={`פרסום בקבוצות: ${name(dlg.c.p)}`} onClose={() => setDlg(null)}><MarketGroups p={props[dlg.c.p.id]} grant={rf.grants[dlg.c.p.id]} groups={rf.groups} left={rf.limits.groupsLeft} low={dlg.c.l?.price === 1} waiting={dlg.c.grp && dlg.c.grp.status !== 'approval'} busy={busy} err={dErr} onClose={() => setDlg(null)}
       onSave={b => run('market-refresh-now', { kind: 'groups', pid: dlg.c.p.id, ref: dlg.c.ref, ...b }, { dialog: true, ok: r => (r.made.length ? 'הקבוצות נשמרו, והפרסום בהן נכנס לתור.' : 'הקבוצות נשמרו.') })}/></Dialog>}
     {dlg?.price && <Dialog title={`קביעת מחיר: ${name(dlg.c.p)}`} onClose={() => setDlg(null)}><MarketPrice p={dlg.c.p} listings={d.listings} busy={busy} err={dErr} onClose={() => setDlg(null)}
@@ -304,7 +346,7 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
     {dlg?.guide && <Dialog wide title="מה עושה כל כפתור" onClose={() => setDlg(null)}><Guide/></Dialog>}</>
 
   if (view === 'plan') return <><style>{CSS + SINCE_CSS + GROUPS_CSS + PILOT_CSS + PRICE_CSS}</style><MarketPlan rf={rf} d={d} cards={cards} order={order} name={name} busy={busy} can={can} off={off} lock={lock} Dialog={Dialog} api={api}
-    whyOf={(kind, c) => item(kind, c).why} onOpen={setDet} onCancel={j => jobDo(j, 'cancel')} onDate={c => open(c.l ? 'repost' : 'publish', [c], 'date')} refresh={() => Promise.all([load(), reload()])} notes={notes} dialogs={dialogs}/></>
+    whyOf={(kind, c) => item(kind, c).why} onOpen={setDet} onCancel={j => jobDo(j, 'cancel')} onDate={c => open(c.l ? 'repost' : 'publish', [c], 'date')} onDedupe={c => dedupe(c)} refresh={() => Promise.all([load(), reload()])} notes={notes} dialogs={dialogs}/></>
 
   return <div className="ma"><style>{CSS + SINCE_CSS + GROUPS_CSS + PILOT_CSS + PRICE_CSS}</style>
     <div className="ma-bar">
@@ -346,6 +388,7 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
         {l && <div className="ma-num"><div><b>{x?.total ?? x?.recent?.v ?? '?'}</b><span>{x?.total != null ? `לחיצות מאז ${day(x.day)}` : x?.recent ? `לחיצות ב-${x.recent.days} ימים` : x?.knownOn ? `לחיצות: ידוע מ-${day(x.knownOn)}` : 'לחיצות: עוד לא נקרא'}</span></div>{x?.last && x.bars.length > 1 && <div><b style={{ display: 'block', fontSize: 17 }}><bdi dir="ltr">+{x.last.v}</bdi></b><span>בקריאה האחרונה</span></div>}{x && <Bars bars={x.bars.slice(-10)} quiet/>}</div>}
         {l && isStale(l) && <p className="mk-mute">המצב נבדק {when(l.seenAt)}. מאז לא נקרא מפייסבוק.</p>}
         {c.warn.map(t => <div className="ma-job amber" key={t}><BIcon name="alert" size={16}/><span>{t}</span></div>)}
+        {c.i === 1 && twinNote(c)}
         {c.own ? <Job j={c.own} eta={rf.eta?.[c.own.id]} stopped={s.stopped} busy={busy} onDo={jobDo}/> : <>{c.last && <Job j={c.last}/>}{no && <p className="mk-mute">{no}</p>}{turn(c) && <p className="mk-mute">{turn(c)}</p>}{buttons(c)}</>}
         {groupsOf(c)}
         {l && p.facts && <div className="ma-copy"><button className="mk-btn sm" onClick={() => setCopyDlg({ kind: 'replies', c })}><BIcon name="chat" size={14}/> תבניות תשובה</button><button className="mk-btn sm" onClick={() => setCopyDlg({ kind: 'titles', c })}><BIcon name="tag" size={14}/> כותרת חדשה</button></div>}

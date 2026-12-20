@@ -88,7 +88,7 @@ function Series({ Dialog, list, whyOf, busy, err, onClose, onGo }) {
   </Dialog>
 }
 
-export default function MarketPlan({ rf, d, cards, order, name, busy, can, off, lock, Dialog, whyOf, onOpen, onCancel, onDate, api, refresh, notes, dialogs }) {
+export default function MarketPlan({ rf, d, cards, order, name, busy, can, off, lock, Dialog, whyOf, onOpen, onCancel, onDate, onDedupe, api, refresh, notes, dialogs }) {
   const [show, setShow] = useState('all'), [series, setSeries] = useState(false), [sErr, setSErr] = useState(''), [sBusy, setSBusy] = useState(false), [said, setSaid] = useState('')
   const jobs = useMemo(() => (rf.jobs || []).filter(j => !j.sim), [rf])
   const P = id => d.properties.find(p => p.id === id)
@@ -162,7 +162,8 @@ export default function MarketPlan({ rf, d, cards, order, name, busy, can, off, 
         <div className="mpl-v"><span className="lbl">מצב בפייסבוק</span><span className={`mk-tag ${STATE[c.state].tone === 'mute' ? '' : STATE[c.state].tone}`}>{STATE[c.state].he}</span>{c.twins > 1 && <small>{c.twins} מודעות פתוחות לנכס</small>}</div>
         <div className="mpl-v"><span className="lbl">הפעולה האחרונה</span>{lastCell(c.last)}</div>
         <div className="mpl-v mpl-next"><span className="lbl">הפעולה הבאה</span>{nextCell(c)}
-          {!c.q && !c.own && <button className="mk-btn sm" title={lock} disabled={off || !!whyOf(c.l ? 'repost' : 'publish', c)} onClick={() => onDate(c)}><BIcon name="calendar" size={14}/> תזמון</button>}
+          {!c.q && !c.own && c.twins > 1 && c.p.onMarket && <button className="mk-btn sm" title={lock} disabled={off} onClick={() => onDedupe(c)}><BIcon name="copy" size={14}/> מחיקת הכפולה</button>}
+          {!c.q && !c.own && !(c.twins > 1 && c.p.onMarket) && <button className="mk-btn sm" title={lock} disabled={off || !!whyOf(c.l ? 'repost' : 'publish', c)} onClick={() => onDate(c)}><BIcon name="calendar" size={14}/> תזמון</button>}
           {c.q && c.q.job.status === 'waiting' && <button className="mk-btn sm" disabled={busy || !can} title={lock} onClick={() => onCancel(c.q.job)}>ביטול</button>}</div>
       </div>)}
       {!rows.length && <p className="mpl-empty">אין נכסים בשיווק ואין מודעות פתוחות.</p>}
