@@ -164,7 +164,7 @@ function EditLive({ c, api, busy, err, name, onClose, onGo }) {
   const [t, setT] = useState(null), [bad, setBad] = useState(''), [parts, setParts] = useState({ title: false, text: true, photos: true }), [keep, setKeep] = useState(true)
   useEffect(() => {
     let on = true
-    Promise.all([api('market-photos', { pid: c.p.id }), api('market-draft', { pid: c.p.id })]).then(([ph, dr]) => on && setT({ title: c.l.title || '', text: dr.text || '', photos: ph.photos || [], all: ph.all || [], used: ph.used || [] }), e => on && setBad(e.message))
+    Promise.all([api('market-photos', { pid: c.p.id, ref: c.ref }), api('market-draft', { pid: c.p.id })]).then(([ph, dr]) => on && setT({ title: c.l.title || '', text: dr.text || '', photos: ph.photos || [], all: ph.all || [], used: ph.used || [] }), e => on && setBad(e.message))
     return () => { on = false }
   }, [api, c])
   const tick = k => setParts({ ...parts, [k]: !parts[k] })
