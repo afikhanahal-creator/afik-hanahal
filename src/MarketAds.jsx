@@ -159,6 +159,30 @@ function Ask({ kind, items: all, rf, api, busy, err, start = 'now', onClose, onG
 /** keep the order for the property: every ad after this one (a new one, a repost, the autopilot, a series) takes it */
 const KeepOrder = ({ keep, setKeep }) => <label className="ma-sure"><input type="checkbox" checked={keep} onChange={e => setKeep(e.target.checked)}/> לשמור את הסדר הזה לנכס, לכל פרסום והעלאה מחדש הבאים (גם של הטייס האוטומטי)</label>
 
+/** an ad that runs on Facebook, edited in place by the computer: the same ad, its clicks and chats stay (kind 'edit') */
+function EditLive({ c, api, busy, err, name, onClose, onGo }) {
+  const [t, setT] = useState(null), [bad, setBad] = useState(''), [parts, setParts] = useState({ title: false, text: true, photos: true }), [keep, setKeep] = useState(true)
+  useEffect(() => {
+    let on = true
+    Promise.all([api('market-photos', { pid: c.p.id }), api('market-draft', { pid: c.p.id })]).then(([ph, dr]) => on && setT({ title: c.l.title || '', text: dr.text || '', photos: ph.photos || [], all: ph.all || [], used: ph.used || [] }), e => on && setBad(e.message))
+    return () => { on = false }
+  }, [api, c])
+  const tick = k => setParts({ ...parts, [k]: !parts[k] })
+  const edit = t && { ...(parts.title ? { title: t.title } : {}), ...(parts.text ? { text: t.text } : {}), ...(parts.photos ? { photos: t.photos } : {}) }
+  return <Dialog wide title={`עריכת המודעה בפייסבוק: ${name}`} onClose={onClose} onSubmit={() => { if (keep && parts.photos) api('market-photos', { pid: c.p.id, photos: t.photos }).catch(() => null); onGo(edit) }}>
+    <p className="mk-mute">המחשב במשרד יפתח את המודעה בעריכה של פייסבוק וישנה רק מה שסימנתם. זו אותה מודעה: התאריך, הלחיצות והשיחות נשארים, והמחיר והעיר לא משתנים.</p>
+    <div className="ma-when" role="group" aria-label="מה לשנות">{[['title', 'כותרת'], ['text', 'תיאור'], ['photos', 'תמונות']].map(([k, he]) => <button key={k} type="button" aria-pressed={parts[k]} onClick={() => tick(k)}><b>{parts[k] ? '✓ ' : ''}{he}</b><span>{parts[k] ? 'ישתנה' : 'נשאר כמו שהוא'}</span></button>)}</div>
+    {!t && !bad && <p role="status">טוען את המודעה…</p>}
+    {t && <>
+      {parts.title && <label className="ma-l">כותרת<input className="mk-in" dir="auto" required minLength={10} maxLength={100} value={t.title} onChange={e => setT({ ...t, title: e.target.value })}/></label>}
+      {parts.text && <label className="ma-l">תיאור (יחליף את כל התיאור שבמודעה)<textarea className="mk-in" dir="auto" required minLength={20} maxLength={3000} rows={9} value={t.text} onChange={e => setT({ ...t, text: e.target.value })}/></label>}
+      {parts.photos && <><PhotoOrder photos={t.photos} all={t.all} used={t.used} onChange={photos => setT({ ...t, photos })}/><KeepOrder keep={keep} setKeep={setKeep}/></>}
+      {c.l.price === 1 && parts.text && <p className="mk-mute">המודעה ב-₪1, והשורה "{ASK_LINE}" תישאר בתיאור.</p>}</>}
+    {(bad || err) && <div className="mk-note red" role="alert">{bad || err}</div>}
+    <div className="mk-row">{t && <button className="mk-btn pri" disabled={busy || !Object.keys(edit).length || (parts.photos && !t.photos.length)}>{busy ? 'שומר…' : 'לעריכה בפייסבוק'}</button>}<button type="button" className="mk-btn" onClick={onClose}>חזרה</button></div>
+  </Dialog>
+}
+
 /** a request that waits in the queue, edited before it goes up: title, text, photos (market-job-edit) */
 function EditJob({ j, p, name, api, busy, onClose, onSaved }) {
   const [t, setT] = useState(null), [bad, setBad] = useState(''), [saving, setSaving] = useState(false), [keep, setKeep] = useState(true)
@@ -329,6 +353,7 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
   const item = (kind, c) => ({ price: c.p.price, sym: c.l?.price === 1, pid: c.p.id, ref: c.ref, name: name(c.p), title: c.l?.title || '', clicks: c.l?.clicks, active: c.l?.status === 'active' && c.p.onMarket, pending: c.l?.status === 'pending', why: can1(kind, c, true), whyReal: can1(kind, c, false) })
   const open = (kind, list, start = 'now') => { setDErr(''); setDet(''); setDlg({ kind, start, items: list.map(c => item(kind, c)) }) }
   const editJob = j => { setDErr(''); setDet(''); setDlg({ editJob: j }) }
+  const editLive = c => { setDErr(''); setDet(''); setCopyDlg(null); setDlg({ editLive: c }) }
   const jobDo = (j, what) => run('market-refresh-action', { op: 'job', id: j.id, do: what }, { ok: what === 'cancel' ? 'הבקשה בוטלה.' : 'נרשם.' })
   const gone = r => `${r.removed?.length === 1 ? 'המחיקה של הכפולה נכנסה לתור' : `${r.removed?.length || 0} מחיקות נכנסו לתור`}.${r.reposted?.length ? ' ההעלאה מחדש תתבצע רק אחרי שהמחיקה תיבדק.' : ''}${r.refused?.length ? ` לא נכנס: ${r.refused.map(x => x.why).join(', ')}.` : ''}`
   const went = kind => r => `${r.made.length === 1 ? 'הבקשה נכנסה' : `${r.made.length} בקשות נכנסו`} לתור: ${KIND[kind]}.${r.refused.length ? ` ${r.refused.length} לא נכנסו: ${r.refused.map(x => x.why).join(', ')}.` : ''}${r.rotated?.length ? ' התמונה הראשית הוחלפה, כי היא כבר ראשית במודעה אחרת.' : ''}`
@@ -390,7 +415,7 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
         {cur.own ? <Job j={cur.own} eta={rf.eta?.[cur.own.id]} stopped={s.stopped} busy={busy} onDo={jobDo} onEdit={can ? editJob : null}/> : <>{cur.last && <Job j={cur.last}/>}{buttons(cur)}{whyNot(cur) && <p className="mk-mute">{whyNot(cur)}</p>}</>}
         {turn(cur) && <p className="mk-mute">{turn(cur)}</p>}
         {groupsOf(cur)}
-        {cur.l && <div className="mk-row">{!cur.own && cur.l.status === 'active' && <button type="button" className="mk-btn sm" disabled={off || !!item('renew', cur).why} onClick={() => open('renew', [cur])}><BIcon name="refresh" size={14}/> חידוש בלי מחיקה</button>}{!cur.own && cur.p.onMarket && <button type="button" className="mk-btn sm" disabled={off || (!!item('repost', cur).why && !twinOnly(cur))} onClick={() => write('repost', cur)}><BIcon name="pencil" size={14}/> עריכה והעלאה מחדש</button>}{!cur.own && cur.p.onMarket && <button type="button" className="mk-btn sm" disabled={off || !!item('remove', cur).why} onClick={() => open('remove', [cur])}><BIcon name="trash" size={14}/> מחיקת המודעה</button>}<a className="mk-btn sm" style={{ textDecoration: 'none' }} href={adUrl(cur.l)} target="_blank" rel="noopener noreferrer"><BIcon name="external" size={14}/> {cur.l.lid ? 'פתיחה בפייסבוק' : 'חיפוש בפייסבוק'}</a></div>}
+        {cur.l && <div className="mk-row">{!cur.own && cur.state === 'live' && <button type="button" className="mk-btn sm" title={lock} disabled={off || !!item('edit', cur).why} onClick={() => editLive(cur)}><BIcon name="pencil" size={14}/> עריכה בפייסבוק</button>}{!cur.own && cur.l.status === 'active' && <button type="button" className="mk-btn sm" disabled={off || !!item('renew', cur).why} onClick={() => open('renew', [cur])}><BIcon name="refresh" size={14}/> חידוש בלי מחיקה</button>}{!cur.own && cur.p.onMarket && <button type="button" className="mk-btn sm" disabled={off || (!!item('repost', cur).why && !twinOnly(cur))} onClick={() => write('repost', cur)}><BIcon name="pencil" size={14}/> עריכה והעלאה מחדש</button>}{!cur.own && cur.p.onMarket && <button type="button" className="mk-btn sm" disabled={off || !!item('remove', cur).why} onClick={() => open('remove', [cur])}><BIcon name="trash" size={14}/> מחיקת המודעה</button>}<a className="mk-btn sm" style={{ textDecoration: 'none' }} href={adUrl(cur.l)} target="_blank" rel="noopener noreferrer"><BIcon name="external" size={14}/> {cur.l.lid ? 'פתיחה בפייסבוק' : 'חיפוש בפייסבוק'}</a></div>}
       </div></div></Dialog>}
     {copyDlg?.kind === 'replies' && <RepliesDialog l={copyDlg.c.l} p={copyDlg.c.p} api={api} onClose={() => setCopyDlg(null)}/>}
     {copyDlg?.kind === 'wa' && <WaBizPack pid={copyDlg.c.p.id} title={name(copyDlg.c.p)} onClose={() => setCopyDlg(null)}/>}
@@ -402,6 +427,8 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
       onGo={({ keep, drop, up }) => run('market-refresh-now', { dedupe: true, pid: dlg.c.p.id, keep: refOf(keep), drop: drop.map(refOf), repost: up, sure: true, symbolic: keep.price === 1 }, { dialog: true, ok: gone })}/>}
     {dlg?.groups && <Dialog wide title={`פרסום בקבוצות: ${name(dlg.c.p)}`} onClose={() => setDlg(null)}><MarketGroups p={props[dlg.c.p.id]} grant={rf.grants[dlg.c.p.id]} groups={rf.groups} left={rf.limits.groupsLeft} low={dlg.c.l?.price === 1} waiting={dlg.c.grp && dlg.c.grp.status !== 'approval'} busy={busy} err={dErr} onClose={() => setDlg(null)}
       onSave={b => run('market-refresh-now', { kind: 'groups', pid: dlg.c.p.id, ref: dlg.c.ref, ...b }, { dialog: true, ok: r => (r.made.length ? 'הקבוצות נשמרו, והפרסום בהן נכנס לתור.' : 'הקבוצות נשמרו.') })}/></Dialog>}
+    {dlg?.editLive && <EditLive c={dlg.editLive} api={api} busy={busy} err={dErr} name={name(dlg.editLive.p)} onClose={() => setDlg(null)}
+      onGo={edit => run('market-refresh-now', { kind: 'edit', items: [{ pid: dlg.editLive.p.id, ref: dlg.editLive.ref }], edit }, { dialog: true, ok: r => `העריכה נכנסה לתור. המחשב יערוך את המודעה בפייסבוק.${r.rotated?.length ? ' התמונה הראשית הוחלפה, כי היא כבר ראשית במודעה אחרת.' : ''}` })}/>}
     {dlg?.editJob && <EditJob j={dlg.editJob} name={name(d.properties.find(z => z.id === dlg.editJob.pid))} api={api} busy={busy} onClose={() => setDlg(null)} onSaved={r => { setDlg(null); setSaid(`המודעה נשמרה ותעלה כך.${r.rotated ? ' התמונה הראשית הוחלפה, כי היא כבר ראשית במודעה אחרת.' : ''}`); load(); reload() }}/>}
     {dlg?.photos && <PhotosDlg p={dlg.c.p} name={name(dlg.c.p)} api={api} busy={busy} onClose={() => setDlg(null)} onSaved={r => { setDlg(null); setSaid(`סדר התמונות נשמר לנכס.${r.updated ? ` ${r.updated === 1 ? 'בקשה אחת בתור עודכנה' : `${r.updated} בקשות בתור עודכנו`}.` : ''}`); reload() }}/>}
     {dlg?.price && <Dialog title={`קביעת מחיר: ${name(dlg.c.p)}`} onClose={() => setDlg(null)}><MarketPrice p={dlg.c.p} listings={d.listings} busy={busy} err={dErr} onClose={() => setDlg(null)}
@@ -457,7 +484,7 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
         {c.i === 1 && twinNote(c)}
         {c.own ? <Job j={c.own} eta={rf.eta?.[c.own.id]} stopped={s.stopped} busy={busy} onDo={jobDo} onEdit={can ? editJob : null}/> : <>{c.last && <Job j={c.last}/>}{no && <p className="mk-mute">{no}</p>}{turn(c) && <p className="mk-mute">{turn(c)}</p>}{buttons(c)}</>}
         {groupsOf(c)}
-        <div className="ma-copy">{l && p.facts && <><button className="mk-btn sm" onClick={() => setCopyDlg({ kind: 'replies', c })}><BIcon name="chat" size={14}/> תבניות תשובה</button><button className="mk-btn sm" onClick={() => setCopyDlg({ kind: 'titles', c })}><BIcon name="tag" size={14}/> כותרת חדשה</button></>}{p.id && <button className="mk-btn sm" onClick={() => setCopyDlg({ kind: 'wa', c })}><FaWhatsapp size={14} color="#25D366"/> וואטסאפ ביזנס</button>}</div>
+        <div className="ma-copy">{l && p.facts && <><button className="mk-btn sm" onClick={() => setCopyDlg({ kind: 'replies', c })}><BIcon name="chat" size={14}/> תבניות תשובה</button><button className="mk-btn sm" onClick={() => setCopyDlg({ kind: 'titles', c })}><BIcon name="tag" size={14}/> כותרת חדשה</button></>}{l && !c.own && state === 'live' && can && <button className="mk-btn sm" disabled={off || !!item('edit', c).why} title={item('edit', c).why || ''} onClick={() => editLive(c)}><BIcon name="pencil" size={14}/> עריכת המודעה</button>}{p.id && <button className="mk-btn sm" onClick={() => setCopyDlg({ kind: 'wa', c })}><FaWhatsapp size={14} color="#25D366"/> וואטסאפ ביזנס</button>}</div>
         <button className="ma-more" onClick={() => setDet(c.id)}>כל התמונות והנתונים</button>
       </div></article> })}</div>
     {!rows.length && <div className="mk-card"><p>אין מודעות שמתאימות לסינון הזה.</p><div><button className="mk-btn" onClick={() => { setShow('all'); setF({ q: '', sort: f.sort }) }}>להציג הכול</button></div></div>}
