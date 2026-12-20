@@ -89,7 +89,7 @@ function Series({ Dialog, list, whyOf, busy, err, onClose, onGo }) {
   </Dialog>
 }
 
-export default function MarketPlan({ rf, d, cards, order, name, busy, can, off, lock, Dialog, whyOf, onOpen, onCancel, onDate, onDedupe, api, refresh, notes, dialogs }) {
+export default function MarketPlan({ rf, d, cards, order, name, busy, can, off, lock, Dialog, whyOf, onOpen, onCancel, onEdit, onDate, onDedupe, api, refresh, notes, dialogs }) {
   const [layout, setLayoutRaw] = useState(() => { try { return localStorage.getItem('afik_mk_plan_view') || 'list' } catch { return 'list' } }), setLayout = v => { setLayoutRaw(v); try { localStorage.setItem('afik_mk_plan_view', v) } catch {} }
   const [show, setShow] = useState('all'), [series, setSeries] = useState(false), [sErr, setSErr] = useState(''), [sBusy, setSBusy] = useState(false), [said, setSaid] = useState('')
   const jobs = useMemo(() => (rf.jobs || []).filter(j => !j.sim), [rf])
@@ -178,13 +178,14 @@ export default function MarketPlan({ rf, d, cards, order, name, busy, can, off, 
       {!!look.length && <div className="mpl-day"><h4>מחכה להחלטה שלכם</h4>{look.map(j => { const p = P(j.pid), c = cards.find(z => [z.own, z.grp].some(x => x?.id === j.id)) || cards.find(z => z.p.id === j.pid); return <div className="mpl-job" key={j.id}>
         <b><BIcon name="alert" size={16}/></b>{p?.image ? <img src={pic(p.image, 112, 84)} alt="" loading="lazy"/> : <span className="ph"/>}
         <div style={{ minWidth: 0 }}><strong>{KIND[j.kind] || 'חידוש'}: {name(p) || 'פריט אישי'}</strong><p>{j.note || 'הסוכן לא הצליח לאמת את התוצאה בפייסבוק.'}</p></div>
-        <span className="acts"><span className="mk-tag amber">מחכה להחלטה</span>{c && <button className="mk-btn sm" onClick={() => onOpen(c.id)}>לבדיקה</button>}</span></div> })}</div>}
+        <span className="acts"><span className="mk-tag amber">מחכה להחלטה</span>{onEdit && ['publish', 'repost'].includes(j.kind) && /תמונה/.test(j.note || '') && <button className="mk-btn sm" disabled={busy} onClick={() => onEdit(j)}><BIcon name="image" size={14}/> החלפת תמונות</button>}{c && <button className="mk-btn sm" onClick={() => onOpen(c.id)}>לבדיקה</button>}</span></div> })}</div>}
       {!order.length && !look.length && <p className="mpl-empty">אין פעולות בתור. "תזמון" בשורה של מודעה, או "תזמון סדרה" למעלה, מכניסים לכאן.</p>}
       {dayOrder.map(k => <div className="mpl-day" key={k}><h4>{dayTitle(k)}</h4>{days[k].map(x => { const j = x.job, p = P(j.pid); return <div className="mpl-job" key={j.id}>
         <b>{x.running ? <BIcon name="refresh" size={16}/> : x.at && k !== 'look' ? clock(x.at) : `#${x.pos}`}</b>
         {p?.image ? <img src={pic(p.image, 112, 84)} alt="" loading="lazy"/> : <span className="ph"/>}
         <div style={{ minWidth: 0 }}><strong>{KIND[j.kind] || 'חידוש'}: {name(p) || (j.pid ? 'נכס שהוסר' : `פריט אישי · ${j.title || ''}`)}</strong><p>מקום {x.pos} בתור · {SOURCE_LABELS[jobSource(j)]}</p></div>
         <span className="acts"><span className={`mk-tag ${x.running ? 'amber' : ''}`}>{x.running ? 'מתבצעת' : 'ממתינה'}</span>
+          {j.status === 'waiting' && onEdit && ['publish', 'repost'].includes(j.kind) && j.manual && <button className="mk-btn sm" disabled={busy} onClick={() => onEdit(j)}><BIcon name="pencil" size={14}/> עריכה</button>}
           {j.status === 'waiting' && <button className="mk-btn sm" disabled={busy || !can} title={lock} onClick={() => onCancel(j)}>ביטול</button>}
 </span>
       </div> })}</div>)}

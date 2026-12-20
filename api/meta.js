@@ -1461,6 +1461,7 @@ async function handleMarket(req, res, action) {
     if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
     if (['market-refresh-settings', 'market-refresh-action', 'market-refresh-now'].includes(action)) { const by = gate(req).who?.name || 'admin', r = await ({ 'market-refresh-action': Renew.act, 'market-refresh-now': Renew.ask }[action] || Renew.settings)(sb(), deps, b, { by }); if (action === 'market-refresh-now' && r.made?.length) waitUntil(Renew.prepare(sb(), deps, r.made).catch(() => null)); return res.status(r.error ? 409 : 200).json(r) }
     if (action === 'market-price') { const r = await Renew.setPrice(sb(), deps, b, { by: gate(req).who?.name || 'admin' }); if (r.ok) waitUntil(Renew.prepare(sb(), deps).catch(() => null)); return res.status(r.error ? 409 : 200).json(r) }
+    if (action === 'market-job-edit') { const r = await Renew.editJob(sb(), deps, b, { by: gate(req).who?.name || 'admin' }); return res.status(r.error ? 409 : 200).json(r) }
     if (action === 'market-photos') { const r = await Renew.setPhotos(sb(), deps, b); return res.status(r.error ? 409 : 200).json(r) }
     if (action === 'market-draft') { const r = await Renew.draft(sb(), deps, b); return res.status(r.error ? 409 : 200).json(r) }
     if (action === 'market-settings') return res.status(200).json(await Market.settings(sb(), b))
