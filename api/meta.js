@@ -177,6 +177,8 @@ async function handleGreenHook(req, res) {
   if (stored && ev.kind === 'message' && ev.row.direction === 'in') {
     waitUntil(Promise.all([
       Auto.onIncomingMessage(ev.row).catch(e => console.error('[green-hook] callback', e.message)),
+      // the Kurkoos site's WhatsApp button: one short "how can we help" reply (lib/automations.js onKurkoosSiteOpener)
+      Auto.onKurkoosSiteOpener(ev.row).catch(e => console.error('[green-hook] kurkoos opener', e.message)),
       // WhatsApp Lead Intelligence: who wrote, which project, a Hebrew name, a lead (lib/wa-intel-server.js) — nothing is sent to them
       WaIntel.onIncoming(sb(), ev.row).catch(e => console.error('[green-hook] wa-intel', e.message)),
     ]))
