@@ -12,6 +12,8 @@ import { coverLine } from '../lib/market-cover.js'
 import { filterItems } from '../lib/market-filter.js'
 import MarketGroups, { GROUPS_CSS, groupsLine } from './MarketGroups.jsx'
 import { RepliesDialog, TitlesDialog } from './MarketCopy.jsx'
+import WaBizPack from './WaBizPack.jsx'
+import { FaWhatsapp } from 'react-icons/fa'
 import MarketPrice, { PRICE_CSS } from './MarketPrice.jsx'
 import MarketPlan from './MarketPlan.jsx'
 import PhotoOrder from './MarketPhotoOrder.jsx'
@@ -58,7 +60,7 @@ const CSS = `
 .ma-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:11px;flex:1;min-width:0}.ma-body h3{font-size:16.5px;line-height:1.35}.ma-body .sub{font-size:13px;color:var(--au-text2);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.45}
 .ma-num{display:flex;gap:16px;align-items:flex-end;min-height:56px}.ma-num>div:first-child b{display:block;font-size:30px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}.ma-num span{font-size:12.5px;color:var(--au-text2)}.ma-num .ms-bars{margin-inline-start:auto}.ma-num .ms-bars button{width:9px}
 .ma-title{display:flex;align-items:center;gap:8px}.ma-live{flex:none;margin-inline-start:auto;width:14px;height:14px;border-radius:50%;background:#2F8A5F;box-shadow:0 0 0 4px rgba(47,138,95,.22)}
-.ma-copy{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ma-copy .mk-btn{min-height:38px}
+.ma-copy{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ma-copy .mk-btn{min-height:38px}.ma-copy>:last-child:nth-child(odd){grid-column:1/-1}.ma-copy:empty{display:none}
 .ma-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}.ma-btns .mk-btn{min-height:42px;padding:0 8px}.ma-btns .full{grid-column:1/-1}.ma-more{border:0;background:none;color:var(--au-brand-text);font-size:13px;font-weight:600;cursor:pointer;padding:0;min-height:30px;text-decoration:underline;text-underline-offset:3px}
 .ma-job{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center;border-radius:10px;padding:9px 12px;background:rgba(var(--brand-rgb),.09);font-size:13.5px;line-height:1.5}.ma-job>span:not(.mk-sp){flex:1 1 160px;min-width:0}.ma-job.amber{background:rgba(192,138,46,.13)}.ma-job.green{background:rgba(47,138,95,.12)}.ma-job.red{background:rgba(180,69,63,.11)}
 .ma-pack{flex-basis:100%;border-top:1px solid var(--au-line);padding-top:8px}.ma-pack summary{cursor:pointer;font-weight:700}.ma-pack b{display:block;margin:8px 0 4px}.ma-pack p{white-space:pre-line}.ma-packpics{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}.ma-packpics img{width:72px;height:54px;object-fit:cover;border-radius:6px}
@@ -330,6 +332,7 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
         {cur.l && <div className="mk-row">{!cur.own && cur.l.status === 'active' && <button type="button" className="mk-btn sm" disabled={off || !!item('renew', cur).why} onClick={() => open('renew', [cur])}><BIcon name="refresh" size={14}/> חידוש בלי מחיקה</button>}{!cur.own && cur.p.onMarket && <button type="button" className="mk-btn sm" disabled={off || (!!item('repost', cur).why && !twinOnly(cur))} onClick={() => write('repost', cur)}><BIcon name="pencil" size={14}/> עריכה והעלאה מחדש</button>}{!cur.own && cur.p.onMarket && <button type="button" className="mk-btn sm" disabled={off || !!item('remove', cur).why} onClick={() => open('remove', [cur])}><BIcon name="trash" size={14}/> מחיקת המודעה</button>}<a className="mk-btn sm" style={{ textDecoration: 'none' }} href={adUrl(cur.l)} target="_blank" rel="noopener noreferrer"><BIcon name="external" size={14}/> {cur.l.lid ? 'פתיחה בפייסבוק' : 'חיפוש בפייסבוק'}</a></div>}
       </div></div></Dialog>}
     {copyDlg?.kind === 'replies' && <RepliesDialog l={copyDlg.c.l} p={copyDlg.c.p} api={api} onClose={() => setCopyDlg(null)}/>}
+    {copyDlg?.kind === 'wa' && <WaBizPack pid={copyDlg.c.p.id} title={name(copyDlg.c.p)} onClose={() => setCopyDlg(null)}/>}
     {copyDlg?.kind === 'titles' && <TitlesDialog l={copyDlg.c.l} p={copyDlg.c.p} listings={d.listings} api={api} adHref={adUrl(copyDlg.c.l)} canRepost={can && !off && copyDlg.c.p.onMarket && !copyDlg.c.own && !item('repost', copyDlg.c).why} onRepost={t => write('repost', copyDlg.c, t)} onClose={() => setCopyDlg(null)}/>}
     {dlg?.write && <Write {...dlg} rf={rf} api={api} busy={busy} err={dErr} choices={cardsOf.map(c => ({ pid: c.p.id, name: name(c.p), why: item('publish', c).why }))} onClose={() => setDlg(null)}
       onGo={(items, at, ad, account, symbolic, drop) => run('market-refresh-now', drop ? { dedupe: true, pid: items[0].pid, keep: items[0].ref, drop, repost: true, sure: true, at, ad, symbolic } : { kind: dlg.kind, items, at, ad, symbolic, ...(dlg.kind === 'publish' ? { account } : {}) }, { dialog: true, ok: drop ? gone : went(dlg.kind) })}/>}
@@ -391,7 +394,7 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
         {c.i === 1 && twinNote(c)}
         {c.own ? <Job j={c.own} eta={rf.eta?.[c.own.id]} stopped={s.stopped} busy={busy} onDo={jobDo}/> : <>{c.last && <Job j={c.last}/>}{no && <p className="mk-mute">{no}</p>}{turn(c) && <p className="mk-mute">{turn(c)}</p>}{buttons(c)}</>}
         {groupsOf(c)}
-        {l && p.facts && <div className="ma-copy"><button className="mk-btn sm" onClick={() => setCopyDlg({ kind: 'replies', c })}><BIcon name="chat" size={14}/> תבניות תשובה</button><button className="mk-btn sm" onClick={() => setCopyDlg({ kind: 'titles', c })}><BIcon name="tag" size={14}/> כותרת חדשה</button></div>}
+        <div className="ma-copy">{l && p.facts && <><button className="mk-btn sm" onClick={() => setCopyDlg({ kind: 'replies', c })}><BIcon name="chat" size={14}/> תבניות תשובה</button><button className="mk-btn sm" onClick={() => setCopyDlg({ kind: 'titles', c })}><BIcon name="tag" size={14}/> כותרת חדשה</button></>}{p.id && <button className="mk-btn sm" onClick={() => setCopyDlg({ kind: 'wa', c })}><FaWhatsapp size={14} color="#25D366"/> וואטסאפ ביזנס</button>}</div>
         <button className="ma-more" onClick={() => setDet(c.id)}>כל התמונות והנתונים</button>
       </div></article> })}</div>
     {!rows.length && <div className="mk-card"><p>אין מודעות שמתאימות לסינון הזה.</p><div><button className="mk-btn" onClick={() => { setShow('all'); setF({ q: '', sort: f.sort }) }}>להציג הכול</button></div></div>}

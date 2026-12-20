@@ -2454,6 +2454,19 @@ overview (this property: state, "הוספה לקטלוג עכשיו" / "עדכו
 נכנס לבד / רק בלחיצה", the properties already on the site that aren't in it with "הוספת כל ה-N"); the catalog link is
 `https://wa.me/c/972559811814`. Live check: the Lead tick workflow's `wacat` = `check` (counts) / `run`. QA: the scratchpad's
 `wcat/qa.cjs` and `mkt/qa-cat.cjs`.
+**Copy to the shop, publish as a status (2026-12-20 — the office: "let me upload and publish ads to our WhatsApp Business page; make it
+easy to copy all the information into the WhatsApp shop"):** `src/WaBizPack.jsx` — "וואטסאפ ביזנס" on every Marketplace ad card, and "העתקה
+לחנות ופרסום כסטטוס" on the catalog card (the Marketing Center, the connections list). Tab **חנות**: the item's state (in the shop → its
+`wa.me/p/<productId>/972559811814` link; not yet → "הוספה אוטומטית לחנות"), every field ready to copy (name, price — empty when hidden,
+description, link, code) + "העתקת הכל", a preview like the shop, the photos (≤ 10, the app's limit) — one tap downloads one, "שמירת כל
+התמונות" opens the phone's share sheet ("שמירת תמונות" → the gallery) or a ZIP on a computer —, and the phone's steps (Green puts one photo on
+an item; the rest are added by hand). Tab **פרסום כסטטוס**: the caption (`statusCaption()`: the deal + title, place, facts, price as chosen,
+phone, link with `utm_medium=status`; ≤ 1024, editable), a 9:16 preview, "פרסום כסטטוס" after a confirm → `POST wa-catalog { op: 'status',
+ids, caption, test }` → `postStatus()` (Green `sendMediaStatus`, the main photo as a 1080×1920 JPEG; seen 24 h by whoever saved the office's
+number), "בדיקת חיבור" = the same call to one number that isn't on WhatsApp (Green skips it — checks access, publishes to nobody). Rules in
+`lib/wa-catalog.js` (tested): `bizPack()`, `statusProblem()` (a property once in 24 h, 3 property statuses a day; tests and failures don't
+count), `statusError()` (403 beta → "ask Green API's support to open the status methods"). History `wa_catalog.statusLog` (≤ 40); `GET
+wa-catalog?pack=<id>` → `packView()`.
 **Every connection proven the same day** (`agenttest=1`): the Facebook page (an unpublished post with 10 photos, read back and
 deleted), Instagram (a 10-photo carousel container processed, never published), the site, WhatsApp (a text to the office line, stored);
 Meta token never expiring with every scope, Drive, Calendar and GA4 connected; the second page (Danielle Wander) has no Instagram linked.

@@ -929,10 +929,20 @@ async function handleCatalog(req, res, action) {
   try {
     if (action === 'wa-catalog-kick' && req.method === 'POST') { runCatalogInBackground(); return res.status(202).json({ ok: true, queued: true }) }
     if (action !== 'wa-catalog') return res.status(404).json({ error: 'not found' })
+    if (req.method === 'GET' && req.query?.pack) {
+      const v = await Catalog.packView(catalogDeps(), String(req.query.pack).replace(/\D/g, '').slice(0, 20))
+      return v ? res.status(200).json(v) : res.status(404).json({ error: 'הנכס לא נמצא' })
+    }
     if (req.method === 'GET') return res.status(200).json(await Catalog.catalogView(catalogDeps()))
     if (req.method !== 'POST') return res.status(405).json({ error: 'method' })
     const b = req.body || {}
     const ids = v => (Array.isArray(v) ? v : [v]).map(x => String(x || '')).filter(x => /^\d{1,20}$/.test(x)).slice(0, 40)
+    if (b.op === 'status') {   // a property as a WhatsApp status (main admin / office manager / editor — roleGate decides)
+      const id = ids(b.ids)[0]
+      if (!id) return res.status(400).json({ error: 'חסר נכס' })
+      const r = await Catalog.postStatus(catalogDeps(), id, { caption: typeof b.caption === 'string' ? b.caption : '', test: !!b.test })
+      return res.status(r.ok ? 200 : r.code === 'limit' ? 429 : 502).json({ ...r, view: await Catalog.packView(catalogDeps(), id) })
+    }
     if (b.op === 'settings') { await Catalog.putSettings({ ...(await Catalog.getSettings()), ...(b.settings || {}) }); return res.status(200).json(await Catalog.catalogView(catalogDeps())) }
     const add = b.op === 'add' ? ids(b.ids) : [], remove = b.op === 'remove' ? ids(b.ids) : []
     const r = await Catalog.syncCatalog(catalogDeps(), { budgetMs: 40000, max: Math.max(3, add.length + remove.length), add, remove })
