@@ -430,7 +430,7 @@ console.log(`[content] ${sectionPages} section pages (${SECTION_ROUTES.length} s
 const spa = [...sitemapEntries(TODAY, ORIGIN)]
 // Project pages: ready-made static exports in public/ (source in landing/)
 const P605 = `${ORIGIN}/605-Havatzelet-HaSharon-Netanya/`
-sitemap.push({ he: P605, en: P605 + 'en/', lastmod: '2026-12-16', priority: '0.9' })
+sitemap.push({ he: P605, en: P605 + 'en/', lastmod: '2026-12-20', priority: '0.9' })
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${[...spa, ...sitemap].map(e => LANGS.filter(l => e[l]).map(l => `  <url><loc>${e[l]}</loc><lastmod>${e.lastmod}</lastmod><priority>${e.priority}</priority>${e.en ? `<xhtml:link rel="alternate" hreflang="he" href="${e.he}"/><xhtml:link rel="alternate" hreflang="en" href="${e.en}"/><xhtml:link rel="alternate" hreflang="x-default" href="${e.he}"/>` : ''}</url>`).join('\n')).join('\n')}

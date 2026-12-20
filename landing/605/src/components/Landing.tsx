@@ -1,6 +1,7 @@
 "use client";
 import { LangProvider, useT, type Lang } from "@/lib/i18n";
 import Break from "./Break";
+import Faq from "./Faq";
 import Contact from "./Contact";
 import Footer from "./Footer";
 import Gallery from "./Gallery";
@@ -36,6 +37,7 @@ function Sections() {
         <Break src="/media/facade-west.webp" dusk="/media/dusk-west.webp" pos="72% 50%" alt={t("הדמיה של בנייני מגרש 605 ממערב, ביום ובשקיעה", "Rendering of the Plot 605 buildings from the west, by day and at sunset")} caption={t("החזית המערבית בשעת שקיעה", "The west facade at sunset")} />
         <Units />
         <Gallery />
+        <Faq />
         <Contact />
       </main>
       <Footer />
