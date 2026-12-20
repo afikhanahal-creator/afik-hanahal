@@ -27,7 +27,7 @@ export default function HeroFilm({ alt }: { alt: string }) {
     const phone = matchMedia("(max-width: 767px)");
     // it plays while the opening is on screen (its own stretch of scroll, then the zoom out of it): further down the scroll belongs to the 3D building
     const sync = () => {
-      const want = scrollY < innerHeight * (phone.matches ? 1.65 : 2.75) && !document.hidden && !html.classList.contains("a11y-noanim");
+      const want = scrollY < innerHeight * 1.05 && !document.hidden && !html.classList.contains("a11y-noanim");
       if (!want) { if (!v.paused) v.pause(); } else if (v.paused) v.play().catch(() => {});
     };
     const on = () => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(() => v.classList.add("on")) : v.classList.add("on"));

@@ -21,7 +21,16 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     let lenis: Lenis | undefined;
     const raf = (t: number) => { if (!lenis) return; lenis.options.lerp = root.classList.contains("a11y-noanim") ? 1 : 0.12; lenis.raf(t * 1000); };
     if (!reduce) {
-      lenis = new Lenis({ anchors: true, lerp: 0.12 });
+      // the same scroll for one turn of the wheel in every browser: Firefox may count it in lines, which Lenis reads as half of what Chrome, Edge and Safari move;
+      // on a tall screen a turn moves a little more, so it takes as many turns as on a laptop; and a "page" setting or a fast trackpad flick never jumps more than a quarter of the screen in one event
+      const wheel = (d: { deltaX: number; deltaY: number; event: WheelEvent | TouchEvent }) => {
+        if (d.event.type !== "wheel") return true;
+        const e = d.event as WheelEvent, max = innerHeight * 0.25, k = gsap.utils.clamp(1, 1.35, innerHeight / 800) * (e.deltaMode === 1 ? 2 : 1);
+        d.deltaY *= k; d.deltaX *= k;
+        d.deltaY = gsap.utils.clamp(-max, max, d.deltaY);
+        return true;
+      };
+      lenis = new Lenis({ anchors: true, lerp: 0.12, virtualScroll: wheel });
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(raf);
       gsap.ticker.lagSmoothing(0);

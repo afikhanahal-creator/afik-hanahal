@@ -88,7 +88,7 @@ export default function Gallery() {
     const wheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
-      s.to = null; s.v += e.deltaX * dir * 0.06; s.idle = performance.now();
+      s.to = null; s.v += e.deltaX * (e.deltaMode ? 33 : 1) * dir * 0.06; s.idle = performance.now();
     };
     const native = (e: Event) => e.preventDefault();
     const hover = (e: PointerEvent) => { s.hover = e.type === "pointerenter" && e.pointerType === "mouse"; };

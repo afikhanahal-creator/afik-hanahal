@@ -11,8 +11,8 @@ import { asset } from "@/lib/asset";
 import { useT } from "@/lib/i18n";
 
 /** Full-width film, sunrise to night, that dissolves into the project section: one sticky building, dark to light. The camera starts over the roofs and comes down to the street around it. */
-/** The film's hold, in timeline units (1 unit = 2.5 screens of scroll). Changing one means changing the section's height and its zones below too. */
-export const HERO_H = { phone: 0.25, wide: 0.72 };
+/** The film's hold, in timeline units (1 unit = 2.5 screens of scroll): a tenth of a screen, then the film leaves; two turns of the wheel or two swipes bring the building. Changing it means changing the section's height and its zones below too. */
+export const HERO_H = 0.04;
 
 export default function Stage() {
   const root = useRef<HTMLElement>(null);
@@ -21,13 +21,13 @@ export default function Stage() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia(root);
-    mm.add({ ok: "(prefers-reduced-motion: no-preference)", phone: "(max-width: 767px)" }, (ctx) => {
+    mm.add({ ok: "(prefers-reduced-motion: no-preference)" }, (ctx) => {
       if (!ctx.conditions!.ok) return;
       const cam = { p: 0 }; // 0..1 along the camera's way; it glides after the scroll, so a flick on a phone stays smooth
       // the film's own stretch of scroll before anything else moves (timeline units: 1 = the rest of the scene = 2.5 screens).
-      // On a phone a short one: two swipes and the reader is on the building, nobody is made to sit through the film. The section's height follows (HERO_H)
-      const H = ctx.conditions!.phone ? HERO_H.phone : HERO_H.wide;
-      const way = (s: number) => gsap.utils.clamp(0, 1, (s * (1 + H) - H - 0.3) / 0.62);
+      // A short one, on every screen: two turns of the wheel or two swipes and the reader is on the building, nobody is made to sit through the film
+      const H = HERO_H;
+      const way = (s: number) => gsap.utils.clamp(0, 1, (s * (1 + H) - H - 0.22) / 0.7); // it starts to turn as soon as it is in, and ends where it always did
       const look = { x: 0 }; // the mouse turns the building a little on top of the scroll
       const draw = () => { turn.current = cam.p + look.x * 0.07; turn.draw?.(); };
       const from = innerWidth < 768 ? 98 : 64; // where the colour starts: the top of the picture, or just under the figures
@@ -43,23 +43,23 @@ export default function Stage() {
         defaults: { ease: "none" },
         scrollTrigger: { trigger: root.current, start: "top top", end: "bottom bottom", scrub: true, onUpdate: (s) => { gsap.to(cam, { p: way(s.progress), duration: 0.3, ease: "power2.out", overwrite: true, onUpdate: draw }); } },
       })
-        // the film has the first screens of scroll to itself (two on a computer, half a screen on a phone): it only comes a little closer
+        // the film has the first tenth of a screen to itself: it only comes a little closer
         .to(".hero-scene", { scale: 1.06, duration: H }, 0)
         .to(".hero-num", { yPercent: -2, duration: H }, 0)
         // the title loosens as the page moves: every figure rises at its own pace and the star turns
-        .to(".hero-num", { yPercent: -5, duration: 0.38 }, H)
-        .to(".hero-word", { yPercent: -12, duration: 0.38 }, H)
-        .to(".drift", { yPercent: (i: number) => [-4, -9, -6, -16][i], xPercent: (i: number) => [-4, 0, 3, innerWidth < 768 ? 0 : 10][i], rotate: (i: number) => [-3, 0, 3, innerWidth < 768 ? 8 : 70][i], duration: 0.38 }, H)
-        .to(".hero-scene", { scale: 1.22, duration: 0.38 }, H)
-        .to(".hero-copy", { autoAlpha: 0, duration: 0.07 }, H + 0.2)
-        .to([".hero-sky", ".hero-scene"], { autoAlpha: 0, duration: 0.1 }, H + 0.27)
-        .to(".hero-num", { opacity: 0, duration: 0.1 }, H + 0.27) // opacity alone: the page's title stays there for screen readers
-        // the film leaves over half a screen; the building comes in while the sunset is still leaving, so there is never an empty screen between them
-        .fromTo(".stage-building", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06 }, H + 0.28)
-        .fromTo(".stage-building", { scale: 0.8, yPercent: 18 }, { scale: 1, yPercent: 0, duration: 0.16, ease: "power2.out" }, H + 0.28)
-        .fromTo(".stage-place", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, H + 0.29)
-        .fromTo([".stage-place img", ".stage-color img"], { scale: 1.16, xPercent: -3 }, { scale: 1.04, xPercent: 2, duration: 0.71 }, H + 0.29)
-        .fromTo(".stage-color", { visibility: "hidden" }, { visibility: "inherit", duration: 0.01 }, H + 0.29)
+        .to(".hero-num", { yPercent: -5, duration: 0.28 }, H)
+        .to(".hero-word", { yPercent: -12, duration: 0.28 }, H)
+        .to(".drift", { yPercent: (i: number) => [-4, -9, -6, -16][i], xPercent: (i: number) => [-4, 0, 3, innerWidth < 768 ? 0 : 10][i], rotate: (i: number) => [-3, 0, 3, innerWidth < 768 ? 8 : 70][i], duration: 0.28 }, H)
+        .to(".hero-scene", { scale: 1.22, duration: 0.28 }, H)
+        .to(".hero-copy", { autoAlpha: 0, duration: 0.06 }, H + 0.13)
+        .to([".hero-sky", ".hero-scene"], { autoAlpha: 0, duration: 0.08 }, H + 0.19)
+        .to(".hero-num", { opacity: 0, duration: 0.08 }, H + 0.19) // opacity alone: the page's title stays there for screen readers
+        // the film leaves over a third of a screen; the building comes in while the sunset is still leaving, so there is never an empty screen between them
+        .fromTo(".stage-building", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06 }, H + 0.2)
+        .fromTo(".stage-building", { scale: 0.8, yPercent: 18 }, { scale: 1, yPercent: 0, duration: 0.16, ease: "power2.out" }, H + 0.2)
+        .fromTo(".stage-place", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.08 }, H + 0.21)
+        .fromTo([".stage-place img", ".stage-color img"], { scale: 1.16, xPercent: -3 }, { scale: 1.04, xPercent: 2, duration: 0.79 }, H + 0.21)
+        .fromTo(".stage-color", { visibility: "hidden" }, { visibility: "inherit", duration: 0.01 }, H + 0.21)
         // the full colour runs down the picture, from the sea to the fields, as far as the reader has scrolled. Two opposite moves: the soft edge travels, the picture stands still
         .fromTo(".stage-wipe", { y: 0, yPercent: -from }, { y: 0, yPercent: 0, duration: 0.54 }, H + 0.38)
         .fromTo(".stage-still", { y: 0, yPercent: from }, { y: 0, yPercent: 0, duration: 0.54 }, H + 0.38)
@@ -71,15 +71,15 @@ export default function Stage() {
     return () => mm.revert();
   }, [turn]);
   return (
-    <section ref={root} id="top" className="relative h-[412svh] md:h-[530svh] motion-reduce:h-auto md:motion-reduce:h-auto">
+    <section ref={root} id="top" className="relative h-[360svh] motion-reduce:h-auto">
       {/* the first views of the building come with the page itself, before the script runs */}
       {["00", "08"].flatMap((n) => [
         <link key={"m" + n} rel="preload" as="image" type="image/avif" media="(max-width: 767px)" fetchPriority="low" href={asset(`/media/orbit/v2/m/${n}.avif`)} />,
         <link key={"d" + n} rel="preload" as="image" type="image/avif" media="(min-width: 768px)" fetchPriority="low" href={asset(`/media/orbit/v2/d/${n}.avif`)} />,
       ])}
-      <div data-theme-zone="dark" className="pointer-events-none absolute inset-x-0 top-0 h-[46.9%] md:h-[58.7%] motion-reduce:h-[42%] md:motion-reduce:h-[42%]" />
-      <div data-theme-zone="light" className="pointer-events-none absolute inset-x-0 bottom-0 h-[53.1%] md:h-[41.3%] motion-reduce:h-[58%] md:motion-reduce:h-[58%]" />
-      <div id="project" className="absolute top-[51.2%] md:top-[62%] motion-reduce:top-1/2 md:motion-reduce:top-1/2" />
+      <div data-theme-zone="dark" className="pointer-events-none absolute inset-x-0 top-0 h-[33.3%] motion-reduce:h-[42%]" />
+      <div data-theme-zone="light" className="pointer-events-none absolute inset-x-0 bottom-0 h-[66.7%] motion-reduce:h-[58%]" />
+      <div id="project" className="absolute top-[51.5%] motion-reduce:top-1/2" />
       <div className="sticky top-0 h-svh overflow-hidden motion-reduce:static motion-reduce:h-auto motion-reduce:pb-16">
         <div className="hero-sky absolute inset-x-0 top-0 h-svh" />
         <div className="hero-scene"><HeroFilm alt={t("הדמיה: מבט מרחפן על חמשת הבניינים במגרש 605, עם הים והחוף מאחור", "Rendering: a drone view of the five buildings on Plot 605, with the sea and the beach behind them")} /></div>
