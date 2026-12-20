@@ -216,8 +216,11 @@
   .hero-sky { background: linear-gradient(#17214d, #232659 22%, #17214d 90%); }
   .hero-scene { position: absolute; inset: 0 0 auto; height: 100svh; overflow: hidden; transform-origin: 50% 60%; background: #232659; }
   .hero-still, .hero-film { object-fit: cover; object-position: 50% 100%; }
-  .hero-film { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .3s; }
-  .hero-film.on { opacity: 1; }
+  /* the film is visible from the start, with its own first frame as the poster: an iPhone doesn't start a film it can't see, so a film waiting at opacity 0 for its first frame never started there */
+  .hero-film { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* an iPhone puts its own round play icon over a film it didn't start: never shown here, the film starts by itself or becomes a moving picture */
+  .hero-film::-webkit-media-controls, .hero-film::-webkit-media-controls-panel, .hero-film::-webkit-media-controls-overlay-play-button,
+  .hero-film::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; opacity: 0 !important; }
   /* without motion the opening and the project stand one after the other, so the project's picture starts below the film's */
   @media (prefers-reduced-motion: reduce) { .stage-place { top: 100svh; height: min(70svh, 40rem); } .stage-color { display: none; } }
   /* the title and the menu are white on a sky that turns from pink to blue to night */

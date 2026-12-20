@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { FaWhatsapp } from 'react-icons/fa'
 import { adminToken } from './adminAuth.js'
 import { BIcon } from './brandIcons.jsx'
+import WaBizPack from './WaBizPack.jsx'
 
 const H = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${adminToken()}` })
 async function api(body) {
@@ -51,7 +52,7 @@ const CSS = `
 `
 
 export default function WaCatalogCard({ propertyId = '' }) {
-  const [v, setV] = useState(null), [err, setErr] = useState(''), [busy, setBusy] = useState(''), [msg, setMsg] = useState(null)
+  const [v, setV] = useState(null), [err, setErr] = useState(''), [busy, setBusy] = useState(''), [msg, setMsg] = useState(null), [pack, setPack] = useState(null)
   const load = useCallback(() => api().then(d => { setV({ rows: [], settings: { mode: 'auto' }, log: [], ...d }); setErr('') }).catch(e => setErr(e.message)), [])
   useEffect(() => { load() }, [load])
   const act = async (op, ids, label) => {
@@ -95,10 +96,12 @@ export default function WaCatalogCard({ propertyId = '' }) {
           <div className="wcat-btns">
             {canAdd && <button className="wcat-btn pri" disabled={!!busy} onClick={() => act('add', [row.id], 'הנכס נוסף לקטלוג בוואטסאפ.')}><BIcon name="plus" size={14}/>{busy ? 'מוסיפים…' : row.status === 'error' ? 'ניסיון חוזר' : 'הוספה לקטלוג עכשיו'}</button>}
             {row.status === 'stale' && <button className="wcat-btn pri" disabled={!!busy} onClick={() => act('add', [row.id], 'הפריט בקטלוג עודכן.')}><BIcon name="refresh" size={14}/>עדכון עכשיו</button>}
+            <button className="wcat-btn" onClick={() => setPack({ id: row.id, title: row.title })}><BIcon name="copy" size={14}/>העתקה לחנות ופרסום כסטטוס</button>
             {(row.status === 'in' || row.status === 'stale') && <button className="wcat-btn" disabled={!!busy} onClick={() => { if (window.confirm('להסיר את הנכס מהקטלוג בוואטסאפ? הוא לא ייכנס שוב עד שתוסיפו אותו.')) act('remove', [row.id], 'הנכס הוסר מהקטלוג.') }}><BIcon name="trash" size={14}/>הסרה מהקטלוג</button>}
           </div>
           {Msg}
-          <div className="wcat-note">בקטלוג נכנסת התמונה הראשית של הנכס (Green API מעלה תמונה אחת לכל פריט). שאר התמונות בעמוד הנכס שבקישור. נכס שנמכר, הושכר או הוסתר מהאתר יוצא מהקטלוג לבד.</div>
+          <div className="wcat-note">בקטלוג נכנסת התמונה הראשית של הנכס (Green API מעלה תמונה אחת לכל פריט). את שאר התמונות מוסיפים בטלפון: "העתקה לחנות" שומר אותן ומעתיק כל שדה. נכס שנמכר, הושכר או הוסתר מהאתר יוצא מהקטלוג לבד.</div>
+          {pack && <WaBizPack pid={pack.id} title={pack.title} onClose={() => { setPack(null); load() }}/>}
         </div>
       </div>
     )
@@ -130,6 +133,7 @@ export default function WaCatalogCard({ propertyId = '' }) {
               <div key={r.id} className="wcat-row">
                 {r.image && <img className="wcat-img" src={thumb(r.image)} alt="" loading="lazy"/>}
                 <div className="wcat-t"><b>{r.title}</b><span>{r.city}{r.price === false ? ' · בלי מחיר' : ''}</span></div>
+                <button className="wcat-btn" onClick={() => setPack({ id: r.id, title: r.title })} aria-label={`העתקה לחנות: ${r.title}`}><BIcon name="copy" size={14}/></button>
                 <button className="wcat-btn" disabled={!!busy} onClick={() => act('add', [r.id], `${r.title} נוסף לקטלוג.`)}>{busy === `add${r.id}` ? 'מוסיפים…' : 'הוספה'}</button>
               </div>
             ))}
@@ -138,6 +142,7 @@ export default function WaCatalogCard({ propertyId = '' }) {
         {Msg}
         {by('linked').length > 0 && <details className="wcat-note"><summary style={{ cursor: 'pointer', fontWeight: 600 }}>{by('linked').length} נכסים כבר בקטלוג כפריטים שהוספתם ידנית</summary>{by('linked').map(r => <div key={r.id}>{r.title}{r.linkedTo ? ` ← "${r.linkedTo}"` : ''}</div>)}</details>}
         {v.log?.length > 0 && <div className="wcat-note">אחרון: {v.log[0].op === 'create' ? 'נוסף' : v.log[0].op === 'update' ? 'עודכן' : 'הוסר'} "{v.log[0].name}" · {when(v.log[0].at)}{v.log[0].ok ? '' : ' (נכשל)'}</div>}
+        {pack && <WaBizPack pid={pack.id} title={pack.title} onClose={() => { setPack(null); load() }}/>}
         <div className="wcat-note">המחיר בכל פריט הולך לפי הבחירה "עם מחיר / בלי מחיר" במרכז השיווק של הנכס. כשנכס עולה לאתר נשלחת למשרד הודעת טקסט קצרה, בלי תמונות.</div>
       </div>
     </div>
