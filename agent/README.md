@@ -109,7 +109,9 @@ A repost is: the new ad goes up, it is seen on Facebook, and only then the old o
 4. Publish the new ad by the publishing rules of the agent's own instructions: the property's photos from the system (a real, clear photo first), its price
    (a job with `askPrice`: exactly that number, usually 1, in the price field and nothing else; the office chose it, and the text says the price is on request. The system's price may be missing then, and that
    isn't a mismatch), its city chosen from the list, facts from the system only, the street and number in the title. A job with `pack` brings the title, the text and the photos in order, written in the cloud: use
-   them, after comparing every fact with `property`. `pack.writtenBy` means a person of the office wrote or approved these words: use them as they are, and when a fact
+   them, after comparing every fact with `property`. **Rule one: the first photo is exactly `pack.order[0]` (no pack: `order[0]`), numbered like `afik.py fetch` saves
+   them, and the photos go in that order.** The cloud checked that this photo isn't the main photo of any other ad (the one being replaced included); never put another
+   photo first, and with neither `pack.order` nor `order` publish nothing and report `failed` ("אין סדר תמונות"). `pack.writtenBy` means a person of the office wrote or approved these words: use them as they are, and when a fact
    contradicts `property`, publish nothing and report `mismatch` with what. No groups here (a `groups` job comes by itself if the office approved some), no boost. Press Publish once.
 5. Reload "Your listings". The new ad is there with the right title, price and first photo (being reviewed is fine) → go on. Not there → report
    `published` with `"verified": false`, and the old ad stays.

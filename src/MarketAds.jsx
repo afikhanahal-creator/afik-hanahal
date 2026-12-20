@@ -145,7 +145,7 @@ function Ask({ kind, items: all, rf, api, busy, err, start = 'now', onClose, onG
     {!!good.length && <div className="ma-list">{good.map(x => <p key={idOf(x)}>{good.length > 1 && <button type="button" className="ma-more" style={{ float: 'left' }} aria-label={`להוציא מהרשימה: ${x.name}`} onClick={() => setOut([...out, idOf(x)])}>להוציא</button>}<b>{x.name}</b>{x.title && <><br/><bdi className="mk-mute">{x.title}</bdi></>}{kind === 'repost' && x.pending && <><br/>המודעה מסומנת "בהמתנה". החדשה תעלה כמודעה פעילה.</>}</p>)}</div>}
     {one && !ord && <div className="ma-l">סדר התמונות במודעה<div className="mk-row"><button type="button" className="mk-btn sm" onClick={arrange}><BIcon name="image" size={14}/> סידור התמונות מחדש</button><span className="mk-mute">בלי זה, התמונות יעלו בסדר שבמערכת.</span></div>{ordErr && <span className="mk-note red">{ordErr}</span>}</div>}
     {one && ord?.loading && <p role="status">טוען את התמונות…</p>}
-    {one && ord?.t && <><PhotoOrder photos={ord.t.photos} all={ord.t.all} onChange={photos => setOrd({ t: { ...ord.t, photos } })}/><div className="mk-row"><span className="mk-mute" style={{ flex: 1 }}>התמונה הראשונה היא הראשית. התיאור והכותרת נכתבים מפרטי הנכס.</span><button type="button" className="mk-btn sm" onClick={() => setOrd(null)}>בלי שינוי בסדר</button></div><KeepOrder keep={keep} setKeep={setKeep}/></>}
+    {one && ord?.t && <><PhotoOrder photos={ord.t.photos} all={ord.t.all} used={ord.t.used} onChange={photos => setOrd({ t: { ...ord.t, photos } })}/><div className="mk-row"><span className="mk-mute" style={{ flex: 1 }}>התמונה הראשונה היא הראשית. התיאור והכותרת נכתבים מפרטי הנכס.</span><button type="button" className="mk-btn sm" onClick={() => setOrd(null)}>בלי שינוי בסדר</button></div><KeepOrder keep={keep} setKeep={setKeep}/></>}
     {!!bad.length && <div className="mk-note"><b>{bad.length === 1 ? 'אחת לא מתאימה ולא תיכלל:' : `${bad.length} לא מתאימות ולא ייכללו:`}</b>{bad.map(x => <p key={`${x.pid}${x.ref}`}>{x.name}: {x.why}</p>)}</div>}
     {!!good.length && (<>
       <ol>{a.steps.map(s => <li key={s}>{s}</li>)}</ol>{a.warn && <div className={`mk-note${kind === 'repost' || del ? ' red' : ''}`}>{a.warn}</div>}</>)}
@@ -167,7 +167,7 @@ function PhotosDlg({ p, name, api, busy, onClose, onSaved }) {
   return <Dialog wide title={`סדר התמונות במרקטפלייס: ${name}`} onClose={onClose} onSubmit={save}>
     <p className="mk-mute">הסדר נשמר לנכס. כל מודעה חדשה, העלאה מחדש, הטייס האוטומטי והתזמונים יעלו את התמונות בסדר הזה, ומודעות של הנכס שממתינות בתור יתעדכנו עכשיו. מודעה שכבר רצה בפייסבוק לא משתנה עד שתעלה מחדש.</p>
     {!t && !bad && <p role="status">טוען את התמונות…</p>}
-    {t && <PhotoOrder photos={t.photos} all={t.all} onChange={photos => setT({ ...t, photos })}/>}
+    {t && <PhotoOrder photos={t.photos} all={t.all} used={t.used} onChange={photos => setT({ ...t, photos })}/>}
     {bad && <div className="mk-note red" role="alert">{bad}</div>}
     <div className="mk-row">{t && <button className="mk-btn pri" disabled={busy || saving || !t.photos.length}>{saving ? 'שומר…' : 'שמירת הסדר'}</button>}<button type="button" className="mk-btn" onClick={onClose}>חזרה</button></div>
   </Dialog>
@@ -195,7 +195,7 @@ function Write({ kind, pid: first, refId, sym: was, title: newTitle = '', twins 
       <label className="ma-l">כותרת<input className="mk-in" dir="auto" required minLength={10} maxLength={100} value={t.title} onChange={e => setT({ ...t, title: e.target.value })}/></label>
       <label className="ma-l">תיאור<textarea className="mk-in" dir="auto" required minLength={20} maxLength={3000} rows={9} value={t.text} onChange={e => setT({ ...t, text: e.target.value })}/></label>
       {!!t.warn.length && <div className="mk-note">לבדוק מול הנכס: {t.warn.join(', ')}</div>}
-      <PhotoOrder photos={t.photos} all={t.all} onChange={photos => setT({ ...t, photos })}/>
+      <PhotoOrder photos={t.photos} all={t.all} used={t.used} onChange={photos => setT({ ...t, photos })}/>
       <KeepOrder keep={keep} setKeep={setKeep}/>
       <PriceChoice real={t.price ? money(t.price) : ''} on={sym} set={price}/>
       <p className="mk-mute">אם הכותרת לא כוללת את הרחוב, הוא יתווסף בסופה.</p>
@@ -295,7 +295,7 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
   const open = (kind, list, start = 'now') => { setDErr(''); setDet(''); setDlg({ kind, start, items: list.map(c => item(kind, c)) }) }
   const jobDo = (j, what) => run('market-refresh-action', { op: 'job', id: j.id, do: what }, { ok: what === 'cancel' ? 'הבקשה בוטלה.' : 'נרשם.' })
   const gone = r => `${r.removed?.length === 1 ? 'המחיקה של הכפולה נכנסה לתור' : `${r.removed?.length || 0} מחיקות נכנסו לתור`}.${r.reposted?.length ? ' ההעלאה מחדש תתבצע רק אחרי שהמחיקה תיבדק.' : ''}${r.refused?.length ? ` לא נכנס: ${r.refused.map(x => x.why).join(', ')}.` : ''}`
-  const went = kind => r => `${r.made.length === 1 ? 'הבקשה נכנסה' : `${r.made.length} בקשות נכנסו`} לתור: ${KIND[kind]}.${r.refused.length ? ` ${r.refused.length} לא נכנסו: ${r.refused.map(x => x.why).join(', ')}.` : ''}`
+  const went = kind => r => `${r.made.length === 1 ? 'הבקשה נכנסה' : `${r.made.length} בקשות נכנסו`} לתור: ${KIND[kind]}.${r.refused.length ? ` ${r.refused.length} לא נכנסו: ${r.refused.map(x => x.why).join(', ')}.` : ''}${r.rotated?.length ? ' התמונה הראשית הוחלפה, כי היא כבר ראשית במודעה אחרת.' : ''}`
   const perDay = c => c.row?.s?.perDay ?? null, needs = c => Number([c.own, c.grp].some(j => j?.status === 'approval')) * 4 + Number(c.warn.length > 0) * 2 + Number(c.row?.advice === 'weak')
   const order = queueOrder(jobs, rf.eta), posOf = new Map(order.map(x => [x.job.id, x])), qOf = c => [c.own, c.grp].map(j => j && posOf.get(j.id)).filter(Boolean).sort((a, b) => a.pos - b.pos)[0] || null
   const sort = f.sort === 'queue' || show === 'queue' ? 'queue' : f.sort || 'todo'
