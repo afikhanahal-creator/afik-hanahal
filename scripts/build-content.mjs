@@ -456,6 +456,9 @@ ${COMPANY.he.summary}
 - אתר: ${ORIGIN}/ · אנגלית: ${ORIGIN}/en/company/
 - פרופיל חברה (עברית): ${abs(pagePath('company', '', 'he'))} · Company profile (English): ${abs(pagePath('company', '', 'en'))}
 
+## פרויקטים בשיווק
+- [מגרש 605, חבצלת השרון — דירות חדשות בצפון נתניה](${ORIGIN}/605-Havatzelet-HaSharon-Netanya/) — 132 יחידות דיור בחמישה בניינים של 9 קומות בשכונת חבצלת (תמ״ל 1071) בצפון נתניה, ליד הים: דירות 3, 4 ו-5 חדרים, דירות גן ופנטהאוזים, עם אומדן עלויות לכל סוג דירה, תוכניות קומה ובחירת דירה בתלת־ממד. English: ${ORIGIN}/605-Havatzelet-HaSharon-Netanya/en/
+
 ## שירותים
 ${SERVICES.map(p => llmsLine(p, 'service', 'he')).join('\n')}
 
