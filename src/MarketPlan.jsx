@@ -10,6 +10,7 @@ import { starts } from '../lib/market-since.js'
 import { SOURCE_LABELS, jobSource } from '../lib/market-filter.js'
 import { dayWord } from './MarketPilot.jsx'
 import { pilotWhat } from '../lib/market-pilot.js'
+import MarketCalendar from './MarketCalendar.jsx'
 
 const TZ = { timeZone: 'Asia/Jerusalem' }
 const dayKey = t => new Intl.DateTimeFormat('en-CA', TZ).format(new Date(t))
@@ -89,6 +90,7 @@ function Series({ Dialog, list, whyOf, busy, err, onClose, onGo }) {
 }
 
 export default function MarketPlan({ rf, d, cards, order, name, busy, can, off, lock, Dialog, whyOf, onOpen, onCancel, onDate, onDedupe, api, refresh, notes, dialogs }) {
+  const [layout, setLayoutRaw] = useState(() => { try { return localStorage.getItem('afik_mk_plan_view') || 'list' } catch { return 'list' } }), setLayout = v => { setLayoutRaw(v); try { localStorage.setItem('afik_mk_plan_view', v) } catch {} }
   const [show, setShow] = useState('all'), [series, setSeries] = useState(false), [sErr, setSErr] = useState(''), [sBusy, setSBusy] = useState(false), [said, setSaid] = useState('')
   const jobs = useMemo(() => (rf.jobs || []).filter(j => !j.sim), [rf])
   const P = id => d.properties.find(p => p.id === id)
@@ -146,6 +148,7 @@ export default function MarketPlan({ rf, d, cards, order, name, busy, can, off, 
   return <div className="ma mpl"><style>{PLAN_CSS}</style>{notes}
     <div aria-live="polite">{said && <div className="ma-job green"><BIcon name="check" size={16}/><span>{said}</span><button className="mk-btn sm" onClick={() => setSaid('')}>סגירה</button></div>}</div>
     <div className="mpl-head"><h3>מה בתור, מה הצליח ומה הבא</h3>
+      <div className="mpl-tabs" role="group" aria-label="תצוגה"><button type="button" aria-pressed={layout === 'list'} onClick={() => setLayout('list')}>רשימה</button><button type="button" aria-pressed={layout === 'cal'} onClick={() => setLayout('cal')}><BIcon name="calendar" size={14}/> לוח שנה</button></div>
       <button className="mk-btn pri" title={lock} disabled={off} onClick={() => { setSErr(''); setSeries(true) }}><BIcon name="calendar" size={16}/> תזמון סדרה: מודעה כל יום או יומיים</button></div>
 
     <div className="mpl-sum">
@@ -154,6 +157,8 @@ export default function MarketPlan({ rf, d, cards, order, name, busy, can, off, 
       <button type="button" aria-pressed={show === 'bad'} onClick={() => { setShow(show === 'bad' ? 'all' : 'bad'); document.getElementById('mpl-hist')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}><b><i className="red"/>{badN}</b><strong>נכשלו או לא בוצעו</strong><small>ב-14 הימים האחרונים, עם הסיבה</small></button>
     </div>
 
+    {layout === 'cal' && <MarketCalendar cards={cards} closed={closed} order={order} pilot={rf.pilot.on ? rf.pilot.rows : []} P={P} name={name} onOpen={onOpen}/>}
+    {layout === 'list' && <>
     <section className="mpl-box" aria-label="כל המודעות"><h3>כל המודעות <small>{rows.length} · מה שמחכה להחלטה ומה שבתור קודם, אחר כך מי שעלתה הכי מזמן</small></h3>
       <div className="mpl-th" aria-hidden="true"><span>מודעה</span><span>עלתה לאחרונה</span><span>מצב בפייסבוק</span><span>הפעולה האחרונה</span><span>הפעולה הבאה</span></div>
       {rows.map(c => <div className="mpl-tr" key={c.id}>
@@ -186,6 +191,7 @@ export default function MarketPlan({ rf, d, cards, order, name, busy, can, off, 
       {rf.pilot.on && [...new Set(rf.pilot.rows.map(r => !r.job && !r.why && r.day).filter(Boolean))].sort().map(k => <div className="mpl-day" key={`p${k}`}><h4>{dayWord(k)}, מתוכנן בטייס האוטומטי</h4>{rf.pilot.rows.filter(r => r.day === k && !r.job && !r.why).map(r => { const p = P(r.pid); return <div className="mpl-job" key={r.pid + r.ref}><b/>{p?.image ? <img src={pic(p.image, 112, 84)} alt="" loading="lazy"/> : <span className="ph"/>}<div style={{ minWidth: 0 }}><strong>{pilotWhat[r.kind]}: {name(p)}</strong>{r.title && <p><bdi>{r.title}</bdi></p>}</div><span className="acts"><span className="mk-tag">עוד לא בתור</span></span></div> })}</div>)}
     </section>
 
+    </>}
     <section className="mpl-box" id="mpl-hist" aria-label="מה בוצע"><h3>מה בוצע <small>{closed.length} הפעולות האחרונות, עם התוצאה והסיבה</small></h3>
       <div className="mpl-tabs" role="group" aria-label="סינון לפי תוצאה">{[['all', 'הכול', closed.length], ['ok', 'הצליחו', closed.filter(j => outcome(j).key === 'ok').length], ['bad', 'נכשלו או לא בוצעו', closed.filter(j => outcome(j).key === 'bad').length], ['cancel', 'בוטלו', closed.filter(j => outcome(j).key === 'cancel').length]].map(([k, he, n]) => <button key={k} aria-pressed={show === k} onClick={() => setShow(k)}>{he} <b>{n}</b></button>)}</div>
       {!hist.length && <p className="mpl-empty">אין פעולות כאלה.</p>}
