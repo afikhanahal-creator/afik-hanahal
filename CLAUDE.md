@@ -251,6 +251,17 @@ and `src/RealEstateCalc.jsx`; update both every January.
 `/605-Havatzelet-HaSharon-Netanya/` (+ `en/`) is a Next.js static export with its source in `landing/605` and the built files committed in
 `public/605-Havatzelet-HaSharon-Netanya` (Vercel only copies them). Never edit the built files: change the source, run
 `npm run publish-page` in `landing/605`, commit both. Leads post to `/api/contacts` with source `page_project_605`.
+**SEO for north Netanya (2026-12-20 — the office: "start marketing and improve the SEO of Havatzelet HaSharon; we want to be first for
+buying an apartment around Netanya, Hadera, Even Yehuda…"):** a competitor look that day (web search, not Google's live ranking): Madlan
+and Yad2 own every "דירות למכירה ב<city>" query with a URL per city × filter (and Madlan auto-generates pages per plot in the Havatzelet
+compound); news sites own the plan / tender queries; "תמ״ל 1071" / "מתחם חבצלת" had almost no commercial page. So: the page's title is
+"דירות חדשות בצפון נתניה | מגרש 605, חבצלת השרון", the hero line says north Netanya, and a visible FAQ (`src/components/Faq.tsx`, the
+answers built from `src/lib/data.ts` in `src/lib/faq.ts` — a sold apartment or a new estimate changes them) is also the page's `FAQPage`
+JSON-LD; the `ApartmentComplex` node says Netanya / the Havatzelet compound. A sourced guide, `/guides/havatzelet-north-netanya-tamal-1071/`
+(+ English, `content/guides.mjs`: plan area, the press's unit counts with the caveat that plan documents differ, tender מר/86/2023, what
+to check before buying, Plot 605), linked from the Sharon / central areas. No page per town: proximity / drive times to the listed towns
+were not verified, and thin town pages would be doorway pages — reach those towns with geo-targeted ads and portal listings. Never call
+the project a purchase group (קבוצת רכישה) unless the office confirms it.
 
 ## Section addresses (paths) & the sitemap (`lib/site-routes.js`)
 

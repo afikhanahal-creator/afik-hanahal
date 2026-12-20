@@ -4,6 +4,7 @@ import type { Lang } from "@/lib/i18n";
 import { asset } from "@/lib/asset";
 import { BOOT } from "@/lib/a11y";
 import { V } from "@/lib/image-loader";
+import { FAQ } from "@/lib/faq";
 
 const font = IBM_Plex_Sans_Hebrew({ weight: "400", subsets: ["hebrew", "latin"], variable: "--font-plex" });
 // the bold is used only in the cost tables, so it loads when one of them is opened
@@ -13,10 +14,10 @@ const url = (l: Lang) => SITE + asset(l === "he" ? "/" : "/en/");
 
 export function metadataFor(lang: Lang): Metadata {
   const he = lang === "he";
-  const title = he ? "מגרש 605, חבצלת השרון | אפיק הנחל" : "Plot 605, Havatzelet HaSharon | Afik Hanahal";
+  const title = he ? "דירות חדשות בצפון נתניה | מגרש 605, חבצלת השרון" : "New Homes in North Netanya | Plot 605, Havatzelet HaSharon";
   const description = he
-    ? "132 דירות ב־9 קומות בשכונה החדשה שמצפון לנתניה. דירות 3 עד 5 חדרים, דירות גן ופנטהאוזים, עם בחירת דירה במודל תלת־ממד."
-    : "132 homes on 9 floors in the new neighborhood north of Netanya. 3 to 5 room apartments, garden apartments and penthouses, with a 3D apartment picker.";
+    ? "132 דירות חדשות בשכונת חבצלת בצפון נתניה (תמ״ל 1071), ליד הים: 3 עד 5 חדרים, דירות גן ופנטהאוזים. אומדן עלויות, תוכניות ובחירת דירה בתלת־ממד."
+    : "132 new homes in the Havatzelet neighborhood, north Netanya (TAMAL 1071), near the sea: 3 to 5 rooms, garden apartments, penthouses. Costs, plans, 3D picker.";
   return {
     title, description,
     alternates: { canonical: url(lang), languages: { he: url("he"), en: url("en"), "x-default": url("he") } },
@@ -51,7 +52,8 @@ function graph(lang: Lang) {
     "@context": "https://schema.org",
     "@graph": [
       { "@type": "WebPage", "@id": url(lang) + "#page", url: url(lang), name: m.title, description: m.description, inLanguage: lang, publisher: org, about: { "@id": url("he") + "#project" }, primaryImageOfPage: { "@type": "ImageObject", url: SITE + asset("/media/og.jpg"), width: 1200, height: 630 } },
-      { "@type": "ApartmentComplex", "@id": url("he") + "#project", name, url: url(lang), image: [SITE + asset("/media/og.jpg"), SITE + asset("/media/facade-west.webp")], numberOfAccommodationUnits: 132, address: { "@type": "PostalAddress", addressLocality: he ? "חבצלת השרון" : "Havatzelet HaSharon", addressCountry: "IL" } },
+      { "@type": "ApartmentComplex", "@id": url("he") + "#project", name, url: url(lang), image: [SITE + asset("/media/og.jpg"), SITE + asset("/media/facade-west.webp")], numberOfAccommodationUnits: 132, description: m.description, address: { "@type": "PostalAddress", addressLocality: he ? "נתניה" : "Netanya", addressRegion: he ? "צפון נתניה, מתחם חבצלת (תמ״ל 1071)" : "North Netanya, Havatzelet compound (TAMAL 1071)", addressCountry: "IL" }, containedInPlace: { "@type": "Place", name: he ? "מתחם חבצלת, צפון נתניה" : "Havatzelet compound, north Netanya" } },
+      { "@type": "FAQPage", "@id": url(lang) + "#faq", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q[he ? 0 : 1], acceptedAnswer: { "@type": "Answer", text: f.a[he ? 0 : 1] } })) },
       { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: he ? "אפיק הנחל" : "Afik Hanahal", item: SITE + (he ? "/" : "/en/") }, { "@type": "ListItem", position: 2, name, item: url(lang) }] },
     ],
   };

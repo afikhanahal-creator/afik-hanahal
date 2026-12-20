@@ -1125,4 +1125,92 @@ export const GUIDES = [
       ],
     },
   },
+  {
+    slug: 'havatzelet-north-netanya-tamal-1071', cta: 'buy', updated: '2026-12-20', image: '/605-Havatzelet-HaSharon-Netanya/media/og.jpg',
+    related: { services: ['land-investment'], areas: ['sharon-region', 'central-israel'], guides: ['rmi-tenders-and-private-land', 'developer-vs-contractor', 'plot-price-components'], tools: ['purchase-tax-calculator'] },
+    he: {
+      h1: 'מתחם חבצלת (תמ״ל 1071): השכונה החדשה בצפון נתניה',
+      cardTitle: 'השכונה החדשה בצפון נתניה (תמ״ל 1071)',
+      metaTitle: 'מתחם חבצלת, תמ״ל 1071: השכונה החדשה בצפון נתניה',
+      description: 'מה זה תמ״ל 1071, איפה נבנית שכונת חבצלת בצפון נתניה, כמה דירות מתוכננות, מה ידוע על המכרזים ומה לבדוק לפני שקונים דירה חדשה בשכונה.',
+      summary: 'תמ״ל 1071, **"מתחם חבצלת"**, היא תוכנית לשכונת מגורים חדשה **בצפון נתניה**, על קרקע חקלאית של מושב חבצלת השרון, בין נתניה לחבצלת השרון ובקרבת הים. זו תוכנית של הוועדה לתכנון מתחמים מועדפים לדיור (ותמ״ל). כאן ריכזנו מה ידוע עליה ממקורות ציבוריים, ומה כדאי לבדוק לפני שקונים בה דירה.',
+      sections: [
+        { h2: 'איפה השכונה ומה גודלה', paras: [
+          'לפי תקנון התוכנית, שטחה כ-**1,553 דונם**, והיא חלה על שטחים בתחום נתניה ובתחום המועצה האזורית עמק חפר. המושב חבצלת השרון נמצא על חוף הים, מעט צפונה לנתניה. ([תקנון התוכנית](https://apps.land.gov.il/IturTabotData/takanonim/merkaz/4050538.pdf))',
+          'לפי הדיווחים בעיתונות מדובר בכ-**2,800 יחידות דיור** ועוד כ-500 יחידות לדיור מוגן, לצד שטחי תעסוקה ומבני ציבור. ([ynet](https://www.ynet.co.il/economy/article/HJmYg5hnv), [מרכז הנדל״ן](https://www.nadlancenter.co.il/article/3236)) במסמכים נלווים של התוכנית מופיעים גם מספרים אחרים, ולכן את הנתון המעודכן כדאי לבדוק במערכת התכנון (מבא״ת).',
+          'לתוכנית יש גם תיקון, **תמ״ל 1071/א** ("תוספת זכויות מתחם חבצלת"), על שטח של כ-378 דונם. ([תקנון התיקון](https://apps.land.gov.il/IturTabotData/takanonim/merkaz/4052543.pdf))',
+        ] },
+        { h2: 'מה מתוכנן בשכונה', bullets: [
+          'מגרשים לבנייה רוויה, עם בניינים בגבהים שונים.',
+          'פארק ושטחים פתוחים, בתי ספר וגני ילדים, לפי התוכנית.',
+          'מסוף תחבורה ושטחי תעסוקה.',
+          'מבני ציבור ומגרשים לדיור מיוחד.',
+        ] },
+        { h2: 'המכרזים של רשות מקרקעי ישראל', paras: [
+          'את רוב המגרשים בשכונה משווקת רשות מקרקעי ישראל (רמ״י) במכרזים ליזמים. במכרז **מר/86/2023**, שנסגר באפריל 2024, שווקו **515 יחידות דיור** בהיקף של כ-606 מיליון ₪, עם עשרות הצעות לכל מגרש. ([מרכז הנדל״ן](https://www.nadlancenter.co.il/article/9738), [Funder](https://www.funder.co.il/article/164270))',
+          'המשמעות לקונים: בשכונה יבנו כמה יזמים במקביל, כל אחד במגרש שלו ובלוח זמנים משלו. לכן כדאי להשוות פרויקטים לפי המגרש, שלב הבנייה, הערבויות והמחיר הכולל, לא רק לפי השם של השכונה.',
+        ] },
+        { h2: 'מגרש 605 בשכונה', paras: [
+          '[מגרש 605](/605-Havatzelet-HaSharon-Netanya/) נמצא בקצה הצפון־מערבי של השכונה, ליד הפארק המתוכנן. מתוכננים בו **132 יחידות דיור בחמישה בניינים של 9 קומות**: דירות 3, 4 ו-5 חדרים, דירות גן ופנטהאוזים. בעמוד הפרויקט יש אומדן עלויות לכל סוג דירה, תוכניות קומה ובחירת דירה במודל תלת־ממד.',
+        ] },
+        { h2: 'מה לבדוק לפני שקונים דירה חדשה בשכונה', bullets: [
+          '**מצב התכנון והרישוי** של המגרש: האם יש היתר בנייה, ומה כתוב בתוכנית על הבניין עצמו.',
+          '**מי היזם ומי הקבלן**, ומה הניסיון שלהם בפרויקטים דומים.',
+          '**ערבויות לפי חוק המכר**: על כל תשלום צריכה להיות ערבות או בטוחה אחרת שהחוק מכיר בה.',
+          '**מה כלול במחיר**: מע״מ, מחסן, חניה, הצמדה למדד, ומה נשאר כאומדן.',
+          '**לוח זמנים**: מתי מתוכנן האכלוס, ומה קורה במקרה של עיכוב.',
+          '**התשתיות סביב**: כבישים, מוסדות חינוך ותחבורה. בשכונה חדשה הם נבנים בשלבים.',
+          'בדקו את הפרטים עם עורך דין מקרקעין לפני שחותמים.',
+        ] },
+      ],
+      faq: [
+        { q: 'מה זה תמ״ל 1071?', a: 'תוכנית של הוועדה לתכנון מתחמים מועדפים לדיור (ותמ״ל) להקמת שכונת מגורים חדשה, "מתחם חבצלת", בצפון נתניה, על קרקע חקלאית של מושב חבצלת השרון. שטחה לפי התקנון כ-1,553 דונם.' },
+        { q: 'כמה דירות ייבנו בשכונת חבצלת?', a: 'לפי הדיווחים בעיתונות כ-2,800 יחידות דיור ועוד כ-500 לדיור מוגן. במסמכי התוכנית מופיעים גם מספרים אחרים, ולכן את הנתון המעודכן כדאי לבדוק במבא״ת.' },
+        { q: 'האם השכונה בנתניה או בעמק חפר?', a: 'לפי תקנון התוכנית, היא חלה על שטחים בתחום נתניה ובתחום המועצה האזורית עמק חפר.' },
+        { q: 'איך מקבלים פרטים על מגרש 605?', a: 'בעמוד הפרויקט יש את סוגי הדירות, אומדן העלויות ותוכניות הקומה. אפשר גם להתקשר אלינו ל-055-981-1814 או לכתוב בוואטסאפ.' },
+      ],
+    },
+    en: {
+      h1: 'The Havatzelet compound (Plan TAMAL 1071): the new neighbourhood in north Netanya',
+      cardTitle: 'The new neighbourhood in north Netanya (TAMAL 1071)',
+      metaTitle: 'Havatzelet (TAMAL 1071): New Neighbourhood in North Netanya',
+      description: 'What Plan TAMAL 1071 is, where the Havatzelet neighbourhood is in north Netanya, how many homes are planned, the tenders, and what to check before buying.',
+      summary: 'Plan TAMAL 1071, the **"Havatzelet compound"**, is a plan for a new residential neighbourhood in **north Netanya**, on agricultural land of Moshav Havatzelet HaSharon, between Netanya and the moshav, close to the sea. It is a plan of the national committee for preferred housing sites (VATMAL). Here is what public sources say about it, and what to check before buying a home there.',
+      sections: [
+        { h2: 'Where it is and how big', paras: [
+          'According to the plan\'s regulations, it covers about **1,553 dunams**, within Netanya and the Emek Hefer Regional Council. Moshav Havatzelet HaSharon sits on the coast, just north of Netanya. ([plan regulations](https://apps.land.gov.il/IturTabotData/takanonim/merkaz/4050538.pdf))',
+          'Press reports speak of about **2,800 homes** plus about 500 sheltered-housing units, alongside employment space and public buildings. ([ynet](https://www.ynet.co.il/economy/article/HJmYg5hnv), [Nadlan Center](https://www.nadlancenter.co.il/article/3236)) Supporting plan documents give other figures too, so check the current number in the planning system (Mavat).',
+          'The plan also has an amendment, **TAMAL 1071/A** ("additional rights, Havatzelet compound"), covering about 378 dunams. ([amendment regulations](https://apps.land.gov.il/IturTabotData/takanonim/merkaz/4052543.pdf))',
+        ] },
+        { h2: 'What is planned in the neighbourhood', bullets: [
+          'Plots for apartment buildings of different heights.',
+          'A park and open spaces, schools and kindergartens, according to the plan.',
+          'A transport terminal and employment space.',
+          'Public buildings and plots for special housing.',
+        ] },
+        { h2: 'The Israel Land Authority tenders', paras: [
+          'Most plots in the neighbourhood are marketed by the Israel Land Authority in tenders to developers. Tender **MR/86/2023**, closed in April 2024, marketed **515 homes** for about ₪606 million, with dozens of bids per plot. ([Nadlan Center](https://www.nadlancenter.co.il/article/9738), [Funder](https://www.funder.co.il/article/164270))',
+          'For buyers this means several developers build side by side, each on its own plot and timetable. Compare projects by plot, construction stage, guarantees and total price, not just by the neighbourhood\'s name.',
+        ] },
+        { h2: 'Plot 605 in the neighbourhood', paras: [
+          '[Plot 605](/605-Havatzelet-HaSharon-Netanya/en/) is at the north-western edge of the neighbourhood, next to the planned park. It is planned for **132 homes in five 9-floor buildings**: 3, 4 and 5 room apartments, garden apartments and penthouses. The project page shows a cost estimate per apartment type, floor plans and a 3D apartment picker.',
+        ] },
+        { h2: 'What to check before buying a new home here', bullets: [
+          '**Planning and permit status** of the plot: is there a building permit, and what the plan says about the building itself.',
+          '**Who the developer and the contractor are**, and their record on similar projects.',
+          '**Sale Law guarantees**: every payment should be secured by a guarantee or another security the law recognises.',
+          '**What the price includes**: VAT, storage, parking, index linkage, and what is still an estimate.',
+          '**Timetable**: the planned handover date, and what happens if it is late.',
+          '**Infrastructure around it**: roads, schools and transport are built in stages in a new neighbourhood.',
+          'Go over the details with a real-estate lawyer before signing.',
+        ] },
+      ],
+      faq: [
+        { q: 'What is Plan TAMAL 1071?', a: 'A plan of the national committee for preferred housing sites (VATMAL) for a new residential neighbourhood, the "Havatzelet compound", in north Netanya, on agricultural land of Moshav Havatzelet HaSharon. Its area per the regulations is about 1,553 dunams.' },
+        { q: 'How many homes will be built in the Havatzelet neighbourhood?', a: 'Press reports say about 2,800 homes plus about 500 sheltered-housing units. Plan documents give other figures too, so check the current number in Mavat.' },
+        { q: 'Is the neighbourhood in Netanya or in Emek Hefer?', a: 'According to the plan\'s regulations, it covers land within Netanya and within the Emek Hefer Regional Council.' },
+        { q: 'How do I get details about Plot 605?', a: 'The project page lists the apartment types, cost estimates and floor plans. You can also call us on 055-981-1814 or write on WhatsApp.' },
+      ],
+    },
+  },
 ]

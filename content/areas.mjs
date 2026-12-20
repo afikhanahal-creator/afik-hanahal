@@ -159,7 +159,7 @@ export const AREAS = [
   },
   {
     slug: 'sharon-region', cta: 'land', updated: U,
-    related: { services: ['land-for-sale', 'land-brokerage', 'real-estate-development', 'land-investment'], areas: ['hod-hasharon', 'kfar-saba', 'raanana', 'herzliya'], guides: ['agricultural-vs-residential-land', 'land-due-diligence-checklist', 'agricultural-land-investment', 'rezoning-process', 'what-is-real-estate-development', 'buying-a-nahala', 'undivided-land-musha'], glossary: ['private-land', 'agricultural-land', 'taba', 'district-committee', 'vatmal'] },
+    related: { services: ['land-for-sale', 'land-brokerage', 'real-estate-development', 'land-investment'], areas: ['hod-hasharon', 'kfar-saba', 'raanana', 'herzliya'], guides: ['agricultural-vs-residential-land', 'land-due-diligence-checklist', 'agricultural-land-investment', 'rezoning-process', 'what-is-real-estate-development', 'buying-a-nahala', 'undivided-land-musha', 'havatzelet-north-netanya-tamal-1071'], glossary: ['private-land', 'agricultural-land', 'taba', 'district-committee', 'vatmal'] },
     he: {
       h1: 'נדל"ן וקרקעות בשרון — המדריך של אפיק הנחל לאזור', cardTitle: 'אזור השרון', placeName: 'השרון',
       metaTitle: 'נדל"ן וקרקעות בשרון: הוד השרון, כפר סבא, רעננה, הרצליה ורמת השרון | אפיק הנחל',
@@ -240,7 +240,7 @@ export const AREAS = [
   },
   {
     slug: 'central-israel', cta: 'land', updated: U,
-    related: { services: ['land-for-sale', 'land-brokerage', 'land-investment', 'real-estate-development', 'project-management-supervision'], areas: ['sharon-region', 'hod-hasharon', 'kfar-saba', 'raanana', 'herzliya', 'ramat-hasharon'], guides: ['rmi-tenders-and-private-land', 'land-due-diligence-checklist', 'rezoning-process', 'agricultural-land-investment', 'what-is-real-estate-development'], glossary: ['private-land', 'agricultural-land', 'vatmal', 'district-committee', 'taba'] },
+    related: { services: ['land-for-sale', 'land-brokerage', 'land-investment', 'real-estate-development', 'project-management-supervision'], areas: ['sharon-region', 'hod-hasharon', 'kfar-saba', 'raanana', 'herzliya', 'ramat-hasharon'], guides: ['rmi-tenders-and-private-land', 'land-due-diligence-checklist', 'rezoning-process', 'agricultural-land-investment', 'what-is-real-estate-development', 'havatzelet-north-netanya-tamal-1071'], glossary: ['private-land', 'agricultural-land', 'vatmal', 'district-committee', 'taba'] },
     he: {
       h1: 'קרקעות ונדל"ן במרכז הארץ — איתור, שיווק ויזמות', cardTitle: 'מרכז הארץ', placeName: 'מחוז המרכז',
       metaTitle: 'קרקעות, מגרשים ונדל"ן במרכז הארץ: איתור, שיווק ויזמות | אפיק הנחל',
