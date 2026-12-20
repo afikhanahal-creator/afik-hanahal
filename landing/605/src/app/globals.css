@@ -218,11 +218,6 @@
   .hero-still, .hero-film { object-fit: cover; object-position: 50% 100%; }
   /* the film is visible from the start, with its own first frame as the poster: an iPhone doesn't start a film it can't see, so a film waiting at opacity 0 for its first frame never started there */
   .hero-film { position: absolute; inset: 0; width: 100%; height: 100%; }
-  /* a phone that blocks films that start by themselves (an iPhone on Low Power Mode): a button starts it */
-  .film-play { position: absolute; inset-inline: 0; bottom: 5.5rem; margin-inline: auto; width: max-content; z-index: 2; display: none; align-items: center; gap: .5rem; padding: .7rem 1.15rem; border-radius: 999px; background: #0d1433b3; color: #fff; font-size: 1rem; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid #ffffff40; }
-  .film-blocked .film-play { display: inline-flex; }
-  .a11y-noanim .film-play { display: none !important; }
-  @media (min-width: 768px) { .film-play { bottom: 2.5rem; } }
   /* without motion the opening and the project stand one after the other, so the project's picture starts below the film's */
   @media (prefers-reduced-motion: reduce) { .stage-place { top: 100svh; height: min(70svh, 40rem); } .stage-color { display: none; } }
   /* the title and the menu are white on a sky that turns from pink to blue to night */

@@ -3,7 +3,6 @@ import { useEffect, useRef } from "react";
 import Pic from "./Pic";
 import { asset } from "@/lib/asset";
 import { V } from "@/lib/image-loader";
-import { useT } from "@/lib/i18n";
 
 const FILM_V = 11; // raise it when a film file is replaced under the same name
 // the poster is the picture already under the film, so it comes from the cache
@@ -12,20 +11,21 @@ const poster = (k: string) => `${asset(`/media/hero-view-${k}.avif`)}?v=${V}`;
 /**
  * Runs in the page's HTML right after the film, before any script of the app.
  * - It asks the film to play at once: a film that only has autoplay waits until the browser thinks the whole film will download in time; play() starts on the first seconds.
- * - A phone that blocks playing by itself (an iPhone on Low Power Mode) gets the film on the first touch.
+ * - An iPhone or a Mac that blocks films starting by themselves (Low Power Mode) gets the same film as a moving picture: Safari plays an MP4 inside an <img>,
+ *   silent and looping, and a picture is never blocked. Any other phone that refuses gets the film on the first touch.
  * - A phone that says it plays HEVC and then can't decode it gets the plain H.264 file.
  * - The film is on screen from the start (an iPhone doesn't start a film it can't see), with its own first frame as the poster: the same picture as the one under it, so it looks as if that picture starts moving.
- * - If the phone still refuses, the page gets "film-blocked" and shows a button that starts it.
  * Nothing starts with "stop animations" or data saving. The phone's own "reduce motion" doesn't stop it: a slow, silent film, and the site's menu stops it.
  */
 const BOOT = `(function(){var v=document.currentScript.previousElementSibling,h=document.documentElement,m=matchMedia("(max-width: 767px)").matches,c=navigator.connection,ev=["touchend","pointerup","click","keydown"];v.muted=true;v.poster=m?"${poster("p")}":"${poster("w")}";if((c&&c.saveData)||h.classList.contains("a11y-noanim")){v.removeAttribute("autoplay");v.preload="none";v.pause();return}
-var on=function(){if(h.classList.contains("film-blocked"))h.classList.remove("film-blocked");v.classList.add("on")};
+var on=function(){v.classList.add("on")},apple=navigator.vendor==="Apple Computer, Inc.";
+var still=function(){if(!apple||v.dataset.img||h.classList.contains("a11y-noanim"))return;v.dataset.img="1";var i=document.createElement("img");i.className="hero-film hero-img";i.alt="";i.setAttribute("aria-hidden","true");i.onload=function(){v.pause();v.style.display="none"};i.onerror=function(){i.remove()};i.src=v.getElementsByTagName("source")[m?1:3].src;v.parentNode.insertBefore(i,v.nextSibling)};v._still=still;
 var kick=function(){if(h.classList.contains("a11y-noanim")||scrollY>innerHeight)return;var p=v.play();if(p&&p.then)p.then(function(){ev.forEach(function(e){removeEventListener(e,kick,true)})},function(){})};
-var go=function(){var p=v.play();if(p&&p.catch)p.catch(function(){if(v.paused&&!h.classList.contains("film-blocked"))h.classList.add("film-blocked");ev.forEach(function(e){addEventListener(e,kick,{capture:true,passive:true})})})};
+var go=function(){var p=v.play();if(p&&p.catch)p.catch(function(){if(v.paused)still();ev.forEach(function(e){addEventListener(e,kick,{capture:true,passive:true})})})};
 var plain=function(){if(v.dataset.plain)return;v.dataset.plain="1";var s=v.getElementsByTagName("source");v.src=s[m?1:3].src;v.load();go()};
 v.addEventListener("playing",on);v.addEventListener("error",plain);var s0=v.getElementsByTagName("source");s0[s0.length-1].addEventListener("error",plain);
 setTimeout(function(){if(!v.paused&&v.readyState>2&&v.currentTime===0&&/-h\\.mp4/.test(v.currentSrc))plain()},6000);
-go()})()`;
+setTimeout(function(){if(v.paused&&scrollY<innerHeight)still()},2500);go()})()`;
 
 /**
  * The opening film, sunrise to night, across the whole screen. It is written into the page's HTML with autoplay, so it starts as soon as the
@@ -33,7 +33,7 @@ go()})()`;
  * stays when a film can't or shouldn't play (data saving, "stop animations", a phone that blocks playing).
  */
 export default function HeroFilm({ alt }: { alt: string }) {
-  const box = useRef<HTMLDivElement>(null), t = useT();
+  const box = useRef<HTMLDivElement>(null);
   const src = (k: string) => `${asset(`/media/hero-${k}.mp4`)}?v=${FILM_V}`;
   // HEVC first (40% smaller: every iPhone and Mac, and most phones play it), H.264 for the rest; the browser takes the first one it can play
   const HEVC = `type='video/mp4; codecs="hvc1.1.6.L120.90"'`;
@@ -47,7 +47,9 @@ export default function HeroFilm({ alt }: { alt: string }) {
     // it plays while the opening is on screen (its own stretch of scroll, then the zoom out of it): further down the scroll belongs to the 3D building
     const sync = () => {
       const want = scrollY < innerHeight * 1.05 && !document.hidden && !html.classList.contains("a11y-noanim");
-      if (!want) { if (!v.paused) v.pause(); } else if (v.paused) v.play().catch(() => { if (v.paused && !html.classList.contains("film-blocked")) html.classList.add("film-blocked"); }); // refused: the button starts it (only once: the class change itself calls sync again)
+      const img = box.current?.querySelector<HTMLImageElement>(".hero-img");
+      if (img) { img.style.visibility = want ? "" : "hidden"; return; } // a picture can't pause: hidden, it stops
+      if (!want) { if (!v.paused) v.pause(); } else if (v.paused) v.play().catch(() => { if (v.paused) (v as HTMLVideoElement & { _still?: () => void })._still?.(); }); // refused on an iPhone: the moving picture
     };
     const on = () => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(() => v.classList.add("on")) : v.classList.add("on"));
     const turn = () => { v.classList.remove("on"); if (v.dataset.plain) v.src = v.getElementsByTagName("source")[phone.matches ? 1 : 3].src; v.load(); sync(); }; // a source is chosen when the film loads, so a new width loads it again
@@ -71,10 +73,6 @@ export default function HeroFilm({ alt }: { alt: string }) {
     <>
       <Pic wide src="/media/hero-view.webp" alt={alt} fill loading="eager" fetchPriority="high" sizes="100vw" className="hero-still" />
       <div ref={box} className="contents" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: html }} />
-      <button type="button" className="film-play" onClick={() => box.current?.querySelector("video")?.play().catch(() => {})}>
-        <svg aria-hidden viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M4 2.5v11l9-5.5z" /></svg>
-        {t("הפעלת הסרטון", "Play the film")}
-      </button>
     </>
   );
 }
