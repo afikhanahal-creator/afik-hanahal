@@ -1415,8 +1415,10 @@ async function marketWrite(pid) {
   let st = await Mkt.state(sb(), pid)
   if (st.error) return st
   if (!st.docs.fb_market?.content || wrong(st.docs.fb_market).length) { const g = await Mkt.generate(sb(), pid, 'fb_market'); if (g.error) return g; st = await Mkt.state(sb(), pid) }
-  const doc = st.docs.fb_market
-  return { title: doc.content.title, text: doc.content.description, photos: MktRules.suggestPhotos(st.property.images || [], st.photoTags, 'fb_market'), warn: wrong(doc) }
+  const doc = st.docs.fb_market, own = st.property.images || []
+  // the order a person set for Marketplace (market-photos / the Marketing Center's photo picker) wins; else by the photo categories
+  const chosen = (doc.media || []).filter(u => own.includes(u))
+  return { title: doc.content.title, text: doc.content.description, photos: chosen.length ? chosen.slice(0, 10) : MktRules.suggestPhotos(own, st.photoTags, 'fb_market'), warn: wrong(doc) }
 }
 /** one price for a property: the record, Render's copy, the intake row it came from, and the site's snapshot and static pages */
 async function marketPrice(pid, price) {
@@ -1438,7 +1440,8 @@ async function marketPrice(pid, price) {
 async function handleMarket(req, res, action) {
   res.setHeader('Cache-Control', 'no-store')
   if (!SUPABASE_URL || !SUPABASE_KEY) return res.status(503).json({ error: 'Supabase לא מוגדר' })
-  const deps = { properties: () => propStore().list({ timeout: 8000 }), notify: text => Auto.notifyTeam(text), write: marketWrite, savePrice: marketPrice }, b = req.body || {}
+  const deps = { properties: () => propStore().list({ timeout: 8000 }), notify: text => Auto.notifyTeam(text), write: marketWrite, savePrice: marketPrice, savePhotos: (pid, media) => Mkt.saveDoc(sb(), pid, 'fb_market', { media }),
+    photosOf: async pid => { const st = await Mkt.state(sb(), pid); const own = st.property?.images || [], chosen = (st.docs?.fb_market?.media || []).filter(u => own.includes(u)); return chosen.length ? chosen.slice(0, 10) : MktRules.suggestPhotos(own, st.photoTags, 'fb_market').slice(0, 10) } }, b = req.body || {}
   try {
     if (action.startsWith('market-agent-')) {
       if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
@@ -1458,6 +1461,7 @@ async function handleMarket(req, res, action) {
     if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
     if (['market-refresh-settings', 'market-refresh-action', 'market-refresh-now'].includes(action)) { const by = gate(req).who?.name || 'admin', r = await ({ 'market-refresh-action': Renew.act, 'market-refresh-now': Renew.ask }[action] || Renew.settings)(sb(), deps, b, { by }); if (action === 'market-refresh-now' && r.made?.length) waitUntil(Renew.prepare(sb(), deps, r.made).catch(() => null)); return res.status(r.error ? 409 : 200).json(r) }
     if (action === 'market-price') { const r = await Renew.setPrice(sb(), deps, b, { by: gate(req).who?.name || 'admin' }); if (r.ok) waitUntil(Renew.prepare(sb(), deps).catch(() => null)); return res.status(r.error ? 409 : 200).json(r) }
+    if (action === 'market-photos') { const r = await Renew.setPhotos(sb(), deps, b); return res.status(r.error ? 409 : 200).json(r) }
     if (action === 'market-draft') { const r = await Renew.draft(sb(), deps, b); return res.status(r.error ? 409 : 200).json(r) }
     if (action === 'market-settings') return res.status(200).json(await Market.settings(sb(), b))
     if (action === 'market-action') { const r = await Market.act(sb(), deps, b, { by: gate(req).who?.name || 'admin' }); return res.status(r.error ? 409 : 200).json(r) }
