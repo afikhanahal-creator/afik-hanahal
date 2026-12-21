@@ -1,7 +1,8 @@
 // "מרקטפלייס" → "המודעות שלי" and "לוח זמנים" (stages 5–7; rules lib/market-now.js, server lib/market-refresh-server.js). One card = one ad: its photo, is it
 // running, the clicks since it went up, and two buttons. A button puts a request in the queue; Claude in the office's Chrome does it. The page always
 // says what is worth doing now, what is waiting and when it will happen, so nobody has to know how it works inside.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { BIcon } from './brandIcons.jsx'
 import { adminUser } from './adminAuth.js'
 import { ACCOUNT_STATUS, isOpen } from '../lib/market-sync.js'
@@ -51,7 +52,7 @@ const CSS = `
 .ma-bar{display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--au-text2)}.ma-bar b{color:var(--au-text);font-weight:600}
 .ma-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--au-text3);margin-inline-end:7px;flex:none}.ma-dot.green{background:#2F8A5F}.ma-dot.amber{background:#C08A2E}.ma-dot.red{background:#B4453F}
 .ma-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.ma-kpi{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:right;border:1px solid var(--au-line);border-radius:16px;background:var(--au-s1);padding:16px 18px;cursor:pointer;color:var(--au-text);min-width:0}.ma-kpi:hover{border-color:var(--au-brand)}.ma-kpi[aria-pressed=true]{border-color:var(--au-brand);box-shadow:inset 0 0 0 1px var(--au-brand)}
-.ma-kpi b{display:block;font-size:32px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}.ma-kpi strong{display:block;font-size:14px;font-weight:600;margin-top:5px}.ma-kpi small{display:block;font-size:12.5px;color:var(--au-text2);margin-top:2px}
+.ma-kpi b{display:block;font-size:32px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}.ma-kpi b.ma-na{font-size:20px;color:var(--au-text2);font-weight:600;padding:6px 0 4px}.ma-kpi strong{display:block;font-size:14px;font-weight:600;margin-top:5px}.ma-kpi small{display:block;font-size:12.5px;color:var(--au-text2);margin-top:2px}
 .ma-todo{border:1px solid var(--au-line);border-radius:16px;background:var(--au-s1);padding:6px 18px}.ma-todo h3{padding:12px 0 6px;font-size:16px}.ma-todo>div{display:flex;gap:10px 14px;align-items:center;border-top:1px solid var(--au-line);padding:11px 0}.ma-todo>div>span{flex:1 1 220px;min-width:0}.ma-todo>div b{display:block;font-size:14.5px}.ma-todo small{font-size:13px;color:var(--au-text2)}
 .ma>[aria-live]:empty{margin-top:-18px}.ma-todo .ma-th{display:flex;flex:0 0 112px}.ma-th img{width:52px;height:40px;object-fit:cover;border-radius:8px;border:2px solid var(--au-card-solid);margin-inline-start:-22px}.ma-th img:first-child{margin-inline-start:0}
 .ma-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.ma-tabs{display:flex;gap:6px;flex-wrap:wrap}.ma-tabs button{border:1px solid var(--au-line2);background:transparent;color:var(--au-text);border-radius:999px;font-size:13.5px;font-weight:600;min-height:38px;padding:0 14px;cursor:pointer}.ma-tabs button[aria-pressed=true]{background:var(--au-brand);border-color:transparent;color:#fff}.ma-tabs button b{margin-inline-start:6px;font-variant-numeric:tabular-nums}
@@ -78,8 +79,15 @@ const CSS = `
 .ma-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:11px;flex:1;min-width:0}.ma-body h3{font-size:16.5px;line-height:1.35}.ma-body .sub{font-size:13px;color:var(--au-text2);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.45}
 .ma-num{display:flex;gap:16px;align-items:flex-end;min-height:56px}.ma-num>div:first-child b{display:block;font-size:30px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}.ma-num span{font-size:12.5px;color:var(--au-text2)}.ma-num .ms-bars{margin-inline-start:auto}.ma-num .ms-bars button{width:9px}
 .ma-title{display:flex;align-items:center;gap:8px}.ma-live{flex:none;margin-inline-start:auto;width:14px;height:14px;border-radius:50%;background:#2F8A5F;box-shadow:0 0 0 4px rgba(47,138,95,.22)}
+.ma-morebtn{padding:0!important;width:42px;min-width:42px}
+.ma-menu{position:fixed;z-index:1200;box-sizing:border-box;direction:rtl;background:var(--au-pop,var(--au-s1));border:1px solid var(--au-line2);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.08);padding:6px;display:flex;flex-direction:column;transform-origin:top left;animation:ma-menu-in 150ms cubic-bezier(.23,1,.32,1)}.ma-menu.up{transform-origin:bottom left}
+.ma-menu button{display:flex;gap:10px;align-items:center;text-align:right;border:0;background:none;color:var(--au-text);font:inherit;font-size:14px;padding:9px 10px;border-radius:9px;cursor:pointer;min-height:44px}.ma-menu button:hover,.ma-menu button:focus-visible{background:rgba(var(--ov),.06);outline:none}.ma-menu button:disabled{opacity:.45;cursor:not-allowed}
+.ma-menu b{display:block;font-weight:600}.ma-menu small{display:block;font-size:12px;color:var(--au-text2);margin-top:1px}.ma-mi{flex:none;width:30px;height:30px;border-radius:8px;background:rgba(var(--ov),.06);display:flex;align-items:center;justify-content:center;color:var(--au-text2)}
+@keyframes ma-menu-in{from{opacity:0;transform:scale(.97) translateY(-4px)}}.ma-menu.up{animation-name:ma-menu-up}@keyframes ma-menu-up{from{opacity:0;transform:scale(.97) translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.ma-menu,.ma-menu.up{animation:ma-fade 120ms ease}@keyframes ma-fade{from{opacity:0}}}
+.ma-nodata{font-size:13px;color:var(--au-text2);display:flex;gap:6px;align-items:center;min-height:56px}
 .ma-copy{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ma-copy .mk-btn{min-height:38px}.ma-copy>:last-child:nth-child(odd){grid-column:1/-1}.ma-copy:empty{display:none}
-.ma-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}.ma-btns .mk-btn{min-height:42px;padding:0 8px}.ma-btns .full{grid-column:1/-1}.ma-more{border:0;background:none;color:var(--au-brand-text);font-size:13px;font-weight:600;cursor:pointer;padding:0;min-height:30px;text-decoration:underline;text-underline-offset:3px}
+.ma-btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 42px;gap:8px;margin-top:auto}.ma-btns.one{grid-template-columns:minmax(0,1fr) 42px}.ma-btns .mk-btn{white-space:nowrap}.ma-card{container-type:inline-size}@container (max-width:300px){.ma-btns .mk-btn:not(.ma-morebtn) svg{display:none}.ma-btns .mk-btn{padding:0 6px}}.ma-btns.solo{grid-template-columns:42px;justify-content:end}.ma-btns .mk-btn{min-height:42px;padding:0 8px}.ma-btns .full{grid-column:1/-1}.ma-more{border:0;background:none;color:var(--au-brand-text);font-size:13px;font-weight:600;cursor:pointer;padding:0;min-height:30px;text-decoration:underline;text-underline-offset:3px}
 .ma-job{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center;border-radius:10px;padding:9px 12px;background:rgba(var(--brand-rgb),.09);font-size:13.5px;line-height:1.5}.ma-job>span:not(.mk-sp){flex:1 1 160px;min-width:0}.ma-job.amber{background:rgba(192,138,46,.13)}.ma-job.green{background:rgba(47,138,95,.12)}.ma-job.red{background:rgba(180,69,63,.11)}
 .ma-pack{flex-basis:100%;border-top:1px solid var(--au-line);padding-top:8px}.ma-pack summary{cursor:pointer;font-weight:700}.ma-pack b{display:block;margin:8px 0 4px}.ma-pack p{white-space:pre-line}.ma-packpics{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}.ma-packpics img{width:72px;height:54px;object-fit:cover;border-radius:6px}
 .ma-pick{position:sticky;bottom:12px;z-index:5;display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center;background:var(--au-pop);border:1px solid var(--au-brand);border-radius:16px;padding:12px 16px;box-shadow:0 8px 28px rgba(0,0,0,.25)}
@@ -179,6 +187,44 @@ function Ask({ kind, items: all, rf, api, busy, err, start = 'now', onClose, onG
 const KeepOrder = ({ keep, setKeep }) => <label className="ma-sure"><input type="checkbox" checked={keep} onChange={e => setKeep(e.target.checked)}/> לשמור את הסדר הזה לנכס, לכל פרסום והעלאה מחדש הבאים (גם של הטייס האוטומטי)</label>
 
 /** an ad that runs on Facebook, edited in place by the computer: the same ad, its clicks and chats stay (kind 'edit') */
+/** "עוד": the card's secondary actions in one menu, so a card shows one main action. A portal with a fixed position (cards clip), keyboard and Esc */
+function More({ items, label }) {
+  const [open, setOpen] = useState(false), [pos, setPos] = useState(null), btn = useRef(null), menu = useRef(null)
+  const list = items.filter(Boolean)
+  const place = useCallback(() => {
+    const r = btn.current?.getBoundingClientRect(); if (!r) return
+    const h = menu.current?.offsetHeight || 300, w = Math.min(280, innerWidth - 16)
+    const up = r.bottom + h + 8 > innerHeight && r.top - h - 8 > 0
+    setPos({ top: up ? r.top - h - 6 : r.bottom + 6, left: Math.max(8, Math.min(r.left, innerWidth - w - 8)), w, up })
+  }, [])
+  useLayoutEffect(() => { if (open) place(); else setPos(null) }, [open, place])
+  // the first item takes the focus once the menu stands in its place
+  useEffect(() => { if (open && pos) menu.current?.querySelector('button:not(:disabled)')?.focus({ preventScroll: true }) }, [open, !!pos])
+  useEffect(() => {
+    if (!open) return
+    const out = e => { if (!menu.current?.contains(e.target) && !btn.current?.contains(e.target)) setOpen(false) }
+    const key = e => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); btn.current?.focus() } }
+    const close = () => setOpen(false)
+    document.addEventListener('pointerdown', out); document.addEventListener('keydown', key, true); addEventListener('resize', close); addEventListener('scroll', place, true)
+    return () => { document.removeEventListener('pointerdown', out); document.removeEventListener('keydown', key, true); removeEventListener('resize', close); removeEventListener('scroll', place, true) }
+  }, [open, place])
+  const arrows = e => {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
+    e.preventDefault()
+    const b = [...menu.current.querySelectorAll('button:not(:disabled)')], i = b.indexOf(document.activeElement)
+    const n = e.key === 'Home' ? 0 : e.key === 'End' ? b.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + b.length) % b.length
+    b[n]?.focus()
+  }
+  if (!list.length) return null
+  return <>
+    <button ref={btn} type="button" className="mk-btn ma-morebtn" aria-haspopup="menu" aria-expanded={open} aria-label={label} title="עוד פעולות" onClick={() => setOpen(!open)}><BIcon name="moreH" size={18}/></button>
+    {open && createPortal(<div ref={menu} role="menu" className={`ma-menu${pos?.up ? ' up' : ''}`} style={pos ? { top: pos.top, left: pos.left, width: pos.w } : { visibility: 'hidden', top: 0, left: 0 }} onKeyDown={arrows}>
+      {list.map(x => <button key={x.label} type="button" role="menuitem" disabled={x.disabled} title={x.title || ''} onClick={() => { setOpen(false); x.onClick() }}>
+        <span className="ma-mi">{x.icon}</span><span><b>{x.label}</b>{x.sub && <small>{x.sub}</small>}</span></button>)}
+    </div>, document.body)}
+  </>
+}
+
 function EditLive({ c, api, busy, err, name, onClose, onGo }) {
   const [t, setT] = useState(null), [bad, setBad] = useState(''), [parts, setParts] = useState({ title: false, text: true, photos: true }), [keep, setKeep] = useState(true)
   useEffect(() => {
@@ -413,9 +459,21 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
   const setCost = c => { setDErr(''); setDet(''); setDlg({ price: true, c }) }, costBtn = c => can && c.p.onMarket && <button type="button" className="ma-more" style={{ minHeight: 0 }} disabled={busy} onClick={() => setCost(c)} aria-label={`קביעת מחיר: ${name(c.p)}`}>קביעת מחיר</button>
   const openGroups = c => { setDErr(''); setDet(''); setDlg({ groups: true, c }) }
   // a property has one choice of groups, so it is shown once: on its first ad
-  const groupsOf = c => c.l?.status === 'active' && c.p.onMarket && c.i === 1 && <>{c.grp ? <Job j={c.grp} eta={rf.eta?.[c.grp.id]} stopped={s.stopped} busy={busy} onDo={jobDo} onEdit={can ? editJob : null}/> : c.sent && <Job j={c.sent}/>}<div className="mk-row"><button type="button" className="mk-btn sm" title={lock} disabled={busy || !can} onClick={() => openGroups(c)}><BIcon name="people" size={14}/> פרסום בקבוצות</button><span className="mk-mute" style={{ flex: '1 1 130px' }}>{groupsLine(rf.grants[c.p.id])}</span></div></>
-  const buttons = c => c.l && !c.p.onMarket ? <div className="ma-btns"><button className="mk-btn full" title={lock} disabled={off || !!item('remove', c).why} onClick={() => open('remove', [c])}><BIcon name="trash" size={16}/> מחיקת המודעה</button></div> : !c.l ? <div className="ma-btns"><button className="mk-btn pri full" title={lock} disabled={off || !!item('publish', c).why} onClick={() => write('publish', c)}><BIcon name="upload" size={16}/> יצירת מודעה</button></div>
-    : <div className="ma-btns">{c.state === 'live' && <button className="mk-btn full" title={item('edit', c).why || lock} disabled={off || !!item('edit', c).why} onClick={() => editLive(c)}><BIcon name="pencil" size={16}/> עריכת המודעה</button>}<button className="mk-btn pri" title={lock} disabled={off || (!!item('repost', c).why && !twinOnly(c))} onClick={() => (twinOnly(c) ? dedupe(c) : open('repost', [c]))}><BIcon name="upload" size={16}/> העלאה מחדש</button><button className="mk-btn" title={lock} disabled={off || !c.p.onMarket || (!!item('repost', c).why && c.l.status !== 'active')} onClick={() => open('repost', [c], 'date')}><BIcon name="calendar" size={16}/> תזמון</button></div>
+  const groupsOf = c => c.l?.status === 'active' && c.p.onMarket && c.i === 1 && <>{c.grp ? <Job j={c.grp} eta={rf.eta?.[c.grp.id]} stopped={s.stopped} busy={busy} onDo={jobDo} onEdit={can ? editJob : null}/> : c.sent && <Job j={c.sent}/>}</>
+  // the card's own actions: one main action (+ edit when the ad runs) and "עוד" for the rest
+  const moreOf = c => [
+    c.l && c.p.onMarket && !c.own && { icon: <BIcon name="calendar" size={16}/>, label: 'תזמון העלאה מחדש', sub: 'ביום ובשעה שתבחרו', disabled: off || (!!item('repost', c).why && c.l.status !== 'active'), title: lock, onClick: () => open('repost', [c], 'date') },
+    can && c.p.onMarket && { icon: <BIcon name="tag" size={16}/>, label: 'קביעת מחיר', sub: 'במערכת, באתר ובמודעות', onClick: () => setCost(c) },
+    c.l?.status === 'active' && c.p.onMarket && c.i === 1 && { icon: <BIcon name="people" size={16}/>, label: 'פרסום בקבוצות', sub: groupsLine(rf.grants[c.p.id]), disabled: busy || !can, title: lock, onClick: () => openGroups(c) },
+    c.l && c.p.facts && { icon: <BIcon name="chat" size={16}/>, label: 'תבניות תשובה', sub: 'לענות לפונים עם פרטי הנכס', onClick: () => setCopyDlg({ kind: 'replies', c }) },
+    c.l && c.p.facts && { icon: <BIcon name="pencil" size={16}/>, label: 'כותרת חדשה', sub: 'רעיונות לכותרת שמביאה לחיצות', onClick: () => setCopyDlg({ kind: 'titles', c }) },
+    c.p.id && { icon: <FaWhatsapp size={16} color="#25D366"/>, label: 'וואטסאפ ביזנס', sub: 'לחנות ולסטטוס', onClick: () => setCopyDlg({ kind: 'wa', c }) },
+    c.l && { icon: <BIcon name="external" size={16}/>, label: 'פתיחה בפייסבוק', onClick: () => window.open(adUrl(c.l), '_blank', 'noopener') },
+    { icon: <BIcon name="image" size={16}/>, label: 'כל התמונות והנתונים', onClick: () => setDet(c.id) },
+  ]
+  const more = c => <More items={moreOf(c)} label={`עוד פעולות: ${name(c.p)}`}/>
+  const buttons = c => c.l && !c.p.onMarket ? <div className="ma-btns one"><button className="mk-btn" title={lock} disabled={off || !!item('remove', c).why} onClick={() => open('remove', [c])}><BIcon name="trash" size={16}/> מחיקת המודעה</button>{more(c)}</div> : !c.l ? <div className="ma-btns one"><button className="mk-btn pri" title={lock} disabled={off || !!item('publish', c).why} onClick={() => write('publish', c)}><BIcon name="upload" size={16}/> יצירת מודעה</button>{more(c)}</div>
+    : <div className={`ma-btns${c.state === 'live' ? '' : ' one'}`}><button className="mk-btn pri" title={lock} disabled={off || (!!item('repost', c).why && !twinOnly(c))} onClick={() => (twinOnly(c) ? dedupe(c) : open('repost', [c]))}><BIcon name="upload" size={16}/> העלאה מחדש</button>{c.state === 'live' && <button className="mk-btn" title={item('edit', c).why || lock} disabled={off || !!item('edit', c).why} onClick={() => editLive(c)}><BIcon name="pencil" size={16}/> עריכה</button>}{more(c)}</div>
   const whyNot = c => { const w = item(c.l ? 'repost' : 'publish', c).why; return w && !twinOnly(c) && !c.warn.some(x => x.startsWith('הנכס')) ? `${c.l ? 'אי אפשר להעלות מחדש' : 'אי אפשר לפרסם'}: ${w}` : '' }
   // the only thing in the way is the property's other open ad: the buttons go through "delete the duplicate first"
   const twinOnly = c => !!c.l && item('repost', c).why === TWIN_WHY
@@ -424,8 +482,8 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
   const top = withAd.length < 2 ? [] : [
     { k: 'new', he: 'עלתה לאחרונה', c: pickBy((a, b) => upOf(b).localeCompare(upOf(a))), v: c => `${agoText(upOf(c))} · ${day(upOf(c))}` },
     { k: 'old', he: 'הכי ותיקה', c: pickBy((a, b) => (upOf(a) || '9').localeCompare(upOf(b) || '9')), v: c => `${agoText(upOf(c))} · ${day(upOf(c))}` },
-    { k: 'clicks', he: 'הכי הרבה לחיצות', c: pickBy((a, b) => (clicksOf(b) ?? -1) - (clicksOf(a) ?? -1)), v: c => `${clicksOf(c) ?? '?'} לחיצות` },
-    { k: 'few', he: 'הכי מעט לחיצות', c: pickBy((a, b) => (clicksOf(a) ?? 1e9) - (clicksOf(b) ?? 1e9)), v: c => `${clicksOf(c) ?? '?'} לחיצות` },
+    { k: 'clicks', he: 'הכי הרבה לחיצות', c: pickBy((a, b) => (clicksOf(b) ?? -1) - (clicksOf(a) ?? -1)), v: c => (clicksOf(c) == null ? 'אין עדיין נתון' : `${clicksOf(c)} לחיצות`) },
+    { k: 'few', he: 'הכי מעט לחיצות', c: pickBy((a, b) => (clicksOf(a) ?? 1e9) - (clicksOf(b) ?? 1e9)), v: c => (clicksOf(c) == null ? 'אין עדיין נתון' : `${clicksOf(c)} לחיצות`) },
   ].filter(t => t.c).map(t => ({ ...t, v: t.v(t.c) }))
   const notes = <>
     {s.stopped && <div className="mk-note red" role="alert"><b>הכול עצור.</b> {s.stopReason}. שום פעולה לא מתבצעת. {can && <button className="mk-btn sm" disabled={busy} onClick={() => run('market-refresh-settings', { stopped: false }, { ok: 'ממשיכים לעבוד.' })}>להמשיך לעבוד</button>}</div>}
@@ -486,7 +544,7 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
     {!can && <div className="mk-note">אתם יכולים לראות את כל הנתונים. פרסום, העלאה מחדש, תזמון ומחיקה פתוחים למנהלים.</div>}
     <div className="ma-kpis">
       <button className="ma-kpi" aria-pressed={show === 'live'} onClick={() => setShow(show === 'live' ? 'all' : 'live')}><b>{live}</b><strong>מודעות רצות עכשיו</strong><small>{new Set(cards.filter(IS.live).map(c => c.p.id)).size} מתוך {d.properties.filter(p => p.onMarket).length} נכסים בשיווק</small></button>
-      <button className="ma-kpi" onClick={() => onView('board')}><b>{fresh.length ? fresh.reduce((a, b) => a + b, 0) : '?'}</b><strong>לחיצות חדשות</strong><small>{fresh.length ? `מאז הקריאה הקודמת, ב-${ads(fresh.length)}` : 'יופיע אחרי שתי קריאות'}</small></button>
+      <button className="ma-kpi" onClick={() => onView('board')}><b className={fresh.length ? '' : 'ma-na'}>{fresh.length ? fresh.reduce((a, b) => a + b, 0) : 'עוד אין'}</b><strong>לחיצות חדשות</strong><small>{fresh.length ? `מאז הקריאה הקודמת, ב-${ads(fresh.length)}` : 'יופיע אחרי שתי קריאות'}</small></button>
       <button className="ma-kpi" onClick={() => onView('plan')}><b>{wait.length}</b><strong>פעולות בתור</strong><small>{wait[0] ? (wait[0].status === 'running' ? 'אחת מתבצעת עכשיו' : rf.eta?.[wait[0].id] ? `הבאה: ${when(rf.eta[wait[0].id])}` : 'ממתין למחשב') : `נשארו היום ${rf.limits.left} מתוך ${rf.limits.cap}`}</small></button>
       <button className="ma-kpi" aria-pressed={show === 'todo'} onClick={() => setShow(show === 'todo' ? 'all' : 'todo')}><b>{cards.filter(IS.todo).length}</b><strong>דורש טיפול</strong><small>מחיר שונה, נכס שנסגר או פעולה לבדיקה</small></button>
     </div>
@@ -496,7 +554,7 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
     {!!todo.length && <section className="ma-todo"><h3>מה כדאי לעשות עכשיו</h3>{todo.map(x => <div key={x.t}>{thumbs(x.list)}<span><b>{x.t}</b><small>{x.why}</small></span><button className="mk-btn" title={x.free ? '' : lock} disabled={!x.free && off} onClick={x.go}>{x.b}</button></div>)}</section>}
 
     {!!order.length && <section className="ma-q" aria-label="התור"><div className="mk-row"><h3 style={{ flex: 1 }}>בתור: מה עולה ומתי</h3><span className="mk-mute">{order.length === 1 ? 'פעולה אחת' : `${order.length} פעולות`}</span><button className="ma-more" onClick={() => onView('plan')}>לוח הזמנים המלא</button></div>
-      <ol>{(qAll ? order : order.slice(0, 8)).map(x => { const j = x.job, c = cards.find(k => [k.own, k.grp].some(y => y?.id === j.id)) || cards.find(k => k.p.id === j.pid && k.ref === j.ref) || cards.find(k => k.p.id === j.pid), p = d.properties.find(z => z.id === j.pid), l = c?.l || d.listings.find(z => refOf(z) === j.ref)
+      <ol>{(qAll ? order : order.slice(0, 3)).map(x => { const j = x.job, c = cards.find(k => [k.own, k.grp].some(y => y?.id === j.id)) || cards.find(k => k.p.id === j.pid && k.ref === j.ref) || cards.find(k => k.p.id === j.pid), p = d.properties.find(z => z.id === j.pid), l = c?.l || d.listings.find(z => refOf(z) === j.ref)
         const wait = j.status === 'waiting', upload = ['publish', 'repost'].includes(j.kind), editable = can && wait && upload, liveEdit = can && wait && !upload && c?.state === 'live' && j.kind !== 'edit'
         const photos = upload && j.pack?.photos?.length ? j.pack.photos : p?.images?.length ? p.images : p?.image ? [p.image] : l?.thumb ? [l.thumb] : []
         const title = upload ? j.pack?.title : l?.title || j.title, text = upload ? j.pack?.text : '', fbEdit = !j.pid && l?.lid ? `https://www.facebook.com/marketplace/edit/?listing_id=${l.lid}` : ''
@@ -512,7 +570,7 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
           {liveEdit && <button className="mk-btn sm" disabled={busy || !!item('edit', c).why} title={item('edit', c).why || ''} onClick={() => editLive(c)} aria-label={`עריכת המודעה בפייסבוק: ${name(p)}`}><BIcon name="pencil" size={14}/> עריכת המודעה</button>}
           {fbEdit && <a className="mk-btn sm" href={fbEdit} target="_blank" rel="noopener noreferrer"><BIcon name="pencil" size={14}/> עריכה בפייסבוק</a>}
           {can && <button className="mk-btn sm" disabled={busy} onClick={() => jobDo(j, 'cancel')} aria-label={`ביטול: ${name(p) || j.title || ''}`}>ביטול</button>}</span>}</li> })}</ol>
-      {order.length > 8 && <button className="ma-more" onClick={() => setQAll(!qAll)}>{qAll ? 'להציג פחות' : `להציג את כל ${order.length} הפעולות בתור`}</button>}</section>}
+      {order.length > 3 && <button className="ma-more" aria-expanded={qAll} onClick={() => setQAll(!qAll)}>{qAll ? 'להציג רק את 3 הבאות' : `להציג את כל ${order.length} הפעולות בתור`}</button>}</section>}
 
     <FilterBar items={base} fields={AD_FIELDS} f={{ ...f, sort }} setF={setF} text={adText} placeholder="חיפוש לפי רחוב, עיר או כותרת" sorts={SORTS} shown={rows.length} total={base.length} noun="מודעות"
       lead={<div className="ma-tabs" role="group" aria-label="מצב">{FILTERS.map(([k, he]) => <button key={k} aria-pressed={show === k} onClick={() => setShow(k)}>{he}<b>{cards.filter(IS[k]).length}</b></button>)}</div>}/>
@@ -522,15 +580,14 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
         <span className="ma-badge"><span className={`ma-dot ${STATE[state].tone}`}/>{STATE[state].he}</span>
         {l && <label className="ma-sel"><input type="checkbox" checked={on} aria-label={`סימון ${name(p)}, ${l.title}`} onChange={e => setPick(e.target.checked ? [...pick, c.ref] : pick.filter(r => r !== c.ref))}/></label>}
         {p.images?.length > 1 && <span className="ma-nphoto">{p.images.length} תמונות</span>}{(() => { const x = qOf(c); return x && <span className={`ma-qpos${x.running ? ' run' : ''}`}>{x.running ? 'מתבצע עכשיו' : `#${x.pos} בתור`}</span> })()}</div>
-      <div className="ma-body"><div><h3 className="ma-title">{name(p)}{state === 'live' && <span className="ma-live" role="img" aria-label="המודעה פעילה ורצה" title="המודעה פעילה ורצה בפייסבוק"/>}</h3><p className="mk-mute">{money(p.price)}{c.of > 1 ? ` · מודעה ${c.i} מתוך ${c.of}` : ''} {costBtn(c)}</p>{l && upOf(c) && <p className="ma-up"><BIcon name="calendar" size={13}/> עלתה {agoText(upOf(c))} <span>({day(upOf(c))})</span></p>}{l && <p className="sub" dir="auto" style={{ textAlign: 'right' }}>{l.title}</p>}</div>
-        {l && <div className="ma-num"><div><b>{x?.total ?? x?.recent?.v ?? '?'}</b><span>{x?.total != null ? `לחיצות מאז ${day(x.day)}` : x?.recent ? `לחיצות ב-${x.recent.days} ימים` : x?.knownOn ? `לחיצות: ידוע מ-${day(x.knownOn)}` : 'לחיצות: עוד לא נקרא'}</span></div>{x?.last && x.bars.length > 1 && <div><b style={{ display: 'block', fontSize: 17 }}><bdi dir="ltr">+{x.last.v}</bdi></b><span>בקריאה האחרונה</span></div>}{x && <Bars bars={x.bars.slice(-10)} quiet/>}</div>}
+      <div className="ma-body"><div><h3 className="ma-title">{name(p)}</h3><p className="mk-mute">{money(p.price)}{c.of > 1 ? ` · מודעה ${c.i} מתוך ${c.of}` : ''} {costBtn(c)}</p>{l && upOf(c) && <p className="ma-up"><BIcon name="calendar" size={13}/> עלתה {agoText(upOf(c))} <span>({day(upOf(c))})</span></p>}{l && <p className="sub" dir="auto" style={{ textAlign: 'right' }}>{l.title}</p>}</div>
+        {l && !(x?.total != null || x?.recent) && <p className="ma-nodata"><BIcon name="bars" size={15}/> {x?.knownOn ? `לחיצות: ידוע מ-${day(x.knownOn)}` : 'עוד אין נתון לחיצות. יופיע אחרי הסנכרון הבא'}</p>}
+        {l && (x?.total != null || x?.recent) && <div className="ma-num"><div><b>{x?.total ?? x?.recent?.v}</b><span>{x?.total != null ? `לחיצות מאז ${day(x.day)}` : x?.recent ? `לחיצות ב-${x.recent.days} ימים` : x?.knownOn ? `לחיצות: ידוע מ-${day(x.knownOn)}` : 'לחיצות: עוד לא נקרא'}</span></div>{x?.last && x.bars.length > 1 && <div><b style={{ display: 'block', fontSize: 17 }}><bdi dir="ltr">+{x.last.v}</bdi></b><span>בקריאה האחרונה</span></div>}{x && <Bars bars={x.bars.slice(-10)} quiet/>}</div>}
         {l && isStale(l) && <p className="mk-mute">המצב נבדק {when(l.seenAt)}. מאז לא נקרא מפייסבוק.</p>}
         {c.warn.map(t => <div className="ma-job amber" key={t}><BIcon name="alert" size={16}/><span>{t}</span></div>)}
         {c.i === 1 && twinNote(c)}
-        {c.own ? <Job j={c.own} eta={rf.eta?.[c.own.id]} stopped={s.stopped} busy={busy} onDo={jobDo} onEdit={can ? editJob : null}/> : <>{c.last && <Job j={c.last}/>}{no && <p className="mk-mute">{no}</p>}{turn(c) && <p className="mk-mute">{turn(c)}</p>}{buttons(c)}</>}
+        {c.own ? <><Job j={c.own} eta={rf.eta?.[c.own.id]} stopped={s.stopped} busy={busy} onDo={jobDo} onEdit={can ? editJob : null}/><div className="ma-btns solo">{more(c)}</div></> : <>{c.last && <Job j={c.last}/>}{no && <p className="mk-mute">{no}</p>}{turn(c) && <p className="mk-mute">{turn(c)}</p>}{buttons(c)}</>}
         {groupsOf(c)}
-        <div className="ma-copy">{l && p.facts && <><button className="mk-btn sm" onClick={() => setCopyDlg({ kind: 'replies', c })}><BIcon name="chat" size={14}/> תבניות תשובה</button><button className="mk-btn sm" onClick={() => setCopyDlg({ kind: 'titles', c })}><BIcon name="tag" size={14}/> כותרת חדשה</button></>}{p.id && <button className="mk-btn sm" onClick={() => setCopyDlg({ kind: 'wa', c })}><FaWhatsapp size={14} color="#25D366"/> וואטסאפ ביזנס</button>}</div>
-        <button className="ma-more" onClick={() => setDet(c.id)}>כל התמונות והנתונים</button>
       </div></article> })}</div>
     {!rows.length && <div className="mk-card"><p>אין מודעות שמתאימות לסינון הזה.</p><div><button className="mk-btn" onClick={() => { setShow('all'); setF({ q: '', sort: f.sort }) }}>להציג הכול</button></div></div>}
 

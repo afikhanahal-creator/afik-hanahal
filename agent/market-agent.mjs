@@ -58,6 +58,19 @@ export const declaredOf = text => { const m = /^([\d,]+) active listings?$/m.exe
 export const parseChats = text => String(text).split(/\r?\n/).map(l => /^\s*(\d+)\t(.+)$/.exec(l)).filter(Boolean).map(m => ({ n: Number(m[1]), title: m[2].trim().slice(0, 200) }))
 
 /** "<Boost id>\t<photo address>" per line (pics.txt): the ad's first photo as "Your listings" shows it. Facebook's address expires in days, so the CRM keeps a copy */
+const FB_PIC = /^https:\/\/[\w.-]+\.(?:fbcdn\.net|facebook\.com)\//
+/** "<Boost id or ->\t<title>\t<price line>\t<photo address>" per card, in the page's order: every ad has a photo, a Boost button or not (sold, pending, out of stock) */
+export const parsePicCards = text => String(text).split(/\r?\n/).map(l => l.split('\t').map(x => x.trim())).filter(p => p.length === 4 && p[1] && FB_PIC.test(p[3])).map(([id, title, price, pic]) => ({ id: /^\d{6,25}$/.test(id) ? id : '', title: title.slice(0, 200), price: Number((/₪([\d,]+)/.exec(price) || [])[1]?.replace(/,/g, '') ?? NaN), pic: pic.slice(0, 1500) }))
+/** each ad gets its own photo: by its Boost id, else the next unused card with the same title and price */
+export function attachPics(listings, text, aligned) {
+  const byId = aligned ? parsePics(text) : new Map(), cards = parsePicCards(text), used = new Set()
+  for (const l of listings) {
+    if (l.post && byId.has(l.post)) { l.pic = byId.get(l.post); continue }
+    const i = cards.findIndex((c, k) => !used.has(k) && c.title === l.title && c.price === l.price && (!c.id || !aligned || c.id === l.post))
+    if (i >= 0) { used.add(i); l.pic = cards[i].pic }
+  }
+  return listings.filter(l => l.pic).length
+}
 export const parsePics = text => new Map(String(text).split(/\r?\n/).map(l => l.split('\t').map(x => x.trim())).filter(p => /^\d{6,25}$/.test(p[0]) && /^https:\/\/[\w.-]+\.(?:fbcdn\.net|facebook\.com)\//.test(p[1] || '')).map(p => [p[0], p[1].slice(0, 1500)]))
 /** "<listing id>" of every ad whose window was opened, by its Boost id — the seventh column of stats.txt: the ad's own page on Facebook */
 export const parseLids = text => new Map(String(text).split(/\r?\n/).map(l => l.split('\t')).filter(p => /^\d{6,25}$/.test(p[0]) && /^\d{6,25}$/.test((p[6] || '').trim())).map(p => [p[0], p[6].trim()]))
@@ -84,7 +97,7 @@ export function build(dir, { today = new Intl.DateTimeFormat('en-CA', { timeZone
   const declared = declaredOf(text), running = p.listings.filter(l => l.status === 'active').length, whole = declared == null || running >= declared
   const chats = file('chats.txt'), stats = file('stats.txt')
   const pics = file('pics.txt')
-  if (pics != null && aligned) { const m = parsePics(pics); for (const l of p.listings) if (l.post && m.has(l.post)) l.pic = m.get(l.post) }
+  if (pics != null) attachPics(p.listings, pics, aligned)
   if (stats != null) { const lids = parseLids(stats); for (const l of p.listings) if (l.post && lids.has(l.post)) l.lid = lids.get(l.post) }
   return { ...body, listings: p.listings, expected: p.listings.length + p.skipped, complete: read.complete === true && p.skipped === 0 && aligned && whole, note: [body.note, p.skipped ? `${p.skipped} מודעות לא נקראו` : '', aligned ? '' : 'מזהי המודעות לא תאמו', whole ? '' : `בפייסבוק ${declared} מודעות פעילות, ונקראו ${running}`].filter(Boolean).join(' · '), ...(chats != null ? { chats: parseChats(chats), chatsComplete: read.chatsComplete === true } : {}), ...(stats != null ? { periods: parseStats(stats) } : {}) }
 }
