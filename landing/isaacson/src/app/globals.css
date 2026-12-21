@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Narkiss Asaf (Fontef), the office's licence: Regular 400 and Bold 700, self-hosted. Every text on the page uses it. */
+@font-face { font-family: "Narkiss Asaf"; src: url("/Isaacson-Medical-Center-Hod-HaSharon/fonts/narkiss-asaf-400.woff2") format("woff2"); font-weight: 100 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Narkiss Asaf"; src: url("/Isaacson-Medical-Center-Hod-HaSharon/fonts/narkiss-asaf-700.woff2") format("woff2"); font-weight: 600 900; font-style: normal; font-display: swap; }
+
 /* Palette sampled from the project presentation: navy #0f1c22, ice #eeece6, blue #9cc3b4 */
 @property --bg { syntax: "<color>"; inherits: true; initial-value: #0f1c22; }
 @property --fg { syntax: "<color>"; inherits: true; initial-value: #eeece6; }
