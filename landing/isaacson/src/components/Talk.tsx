@@ -17,6 +17,16 @@ export default function Talk() {
   const [muted, setMuted] = useState(true);
   const [paused, setPaused] = useState(true);
   const [shown, setShown] = useState(true); // false: the phone refused, the picture under it shows
+  const [cue, setCue] = useState("");
+  // the captions are drawn by the page, large and the same on every phone: the browser's own caption box is small and differs from one phone to another
+  useEffect(() => {
+    const el = v.current!, tracks = [...el.textTracks];
+    const mine = tracks.find((x) => x.language === lang) ?? tracks[0];
+    tracks.forEach((x) => { x.mode = x === mine ? "hidden" : "disabled"; });
+    const show = () => setCue([...(mine.activeCues ?? [])].map((c) => (c as VTTCue).text).join("\n"));
+    mine.addEventListener("cuechange", show); show();
+    return () => mine.removeEventListener("cuechange", show);
+  }, [lang]);
   useEffect(() => {
     const el = v.current!, html = document.documentElement;
     const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
@@ -60,9 +70,10 @@ export default function Talk() {
               style={{ visibility: shown ? "visible" : "hidden" }}>
               <source src={src("talk-h")} type='video/mp4; codecs="hvc1.1.6.L120.90"' />
               <source src={src("talk")} type="video/mp4" />
-              <track kind="captions" srcLang="he" label="עברית" src={asset("/media/talk-he.vtt")} default={lang === "he"} />
-              <track kind="captions" srcLang="en" label="English" src={asset("/media/talk-en.vtt")} default={lang === "en"} />
+              <track kind="captions" srcLang="he" label="עברית" src={asset("/media/talk-he.vtt")} />
+              <track kind="captions" srcLang="en" label="English" src={asset("/media/talk-en.vtt")} />
             </video>
+            {cue && shown && <p aria-hidden className="talk-cue"><span>{cue}</span></p>}
             <div className="absolute inset-x-3 top-3 flex flex-wrap gap-2 md:inset-x-4 md:top-4">
               <button type="button" onClick={sound} className="sound !static" aria-pressed={!muted}>
                 <svg viewBox="0 0 24 24" aria-hidden><path d="M4 9h4l5-4v14l-5-4H4z" />{muted ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12" />}</svg>

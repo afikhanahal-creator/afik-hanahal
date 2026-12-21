@@ -316,9 +316,45 @@ html.a11y-noanim .car { display: none; }
   .junction text { font-family: inherit; }
   .talk-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 1.25rem; background: #0a1418; }
   .talk-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .talk-cue { position: absolute; inset-inline: 4%; bottom: 5%; margin: 0; text-align: center; pointer-events: none; }
+  .talk-cue span { display: inline; padding: .18em .5em; -webkit-box-decoration-break: clone; box-decoration-break: clone; border-radius: .35em; background: #0a1418d9; color: #fff;
+    font-size: clamp(1rem, .8rem + 1.1vw, 1.625rem); line-height: 1.55; white-space: pre-line; text-wrap: balance; }
   .talk-frame video::cue { font-family: "Narkiss Asaf", Arial, sans-serif; font-size: clamp(.95rem, 1.6vw, 1.35rem); line-height: 1.4; color: #fff; background: #0a1418cc; }
   .sound { position: absolute; inset-inline-start: 1rem; bottom: 1rem; display: flex; align-items: center; gap: .55rem; min-height: 2.75rem; padding: 0 1.1rem; border-radius: 99px; background: #0a1418d9; color: #fff; font-size: 1rem; line-height: 1; }
   .sound svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
   .faq summary { list-style: none; cursor: pointer; } .faq summary::-webkit-details-marker { display: none; }
   .faq .plus { transition: rotate .3s; } .faq[open] .plus { rotate: 45deg; }
 }
+
+/* soft light behind the sections: eucalyptus and porcelain glows, the calm of a clinic with the depth of a premium address. Painted once, never animated */
+@layer components {
+  main > section { position: relative; isolation: isolate; }
+  main > section::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  main > section[data-theme-zone="dark"]::before {
+    background:
+      radial-gradient(60% 45% at 85% 12%, #2f6b5b40, #2f6b5b00 70%),
+      radial-gradient(50% 40% at 8% 70%, #9cc3b41f, #9cc3b400 70%); }
+  main > section[data-theme-zone="light"]::before {
+    background:
+      radial-gradient(55% 40% at 90% 8%, #9cc3b459, #9cc3b400 72%),
+      radial-gradient(45% 35% at 5% 88%, #2c6b5b1f, #2c6b5b00 70%); }
+  #top::before { display: none; }
+  html.a11y-hi main > section::before { display: none; }
+}
+
+/* pictures on the whole screen (Zoom.tsx) */
+@layer components {
+  .zoom-in { border-radius: 1.25rem; cursor: zoom-in; }
+  .zoom-tag { position: absolute; inset-inline-end: .75rem; bottom: .75rem; display: flex; align-items: center; gap: .4rem; min-height: 2.5rem; padding: 0 .9rem; border-radius: 99px; background: #0a1418d9; color: #fff; font-size: .9375rem; line-height: 1; }
+  .zoom-tag svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .zoom-dlg { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; background: #0a1418f5; color: #fff; overflow: hidden; overscroll-behavior: contain; }
+  .zoom-dlg[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); animation: fade .35s ease-out; }
+  .zoom-dlg::backdrop { background: #0a1418cc; }
+  .zoom-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: max(.75rem, env(safe-area-inset-top)) 1rem .75rem; }
+  .zoom-bar p { opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .zoom-x { flex: none; display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 1.15rem; border-radius: 99px; background: #fff; color: #0f1c22; font-size: 1.0625rem; line-height: 1; }
+  .zoom-x svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; }
+  .zoom-stage { display: grid; place-items: center; padding: 0 1rem max(1rem, env(safe-area-inset-bottom)); overflow: auto; touch-action: pinch-zoom pan-x pan-y; }
+  .zoom-img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: .5rem; }
+}
+@keyframes fade { from { opacity: 0; } }

@@ -1,5 +1,5 @@
 "use client";
-import Pic from "./Pic";
+import Zoom from "./Zoom";
 import { PARCEL } from "@/lib/data";
 import { useLang, useT, type Txt } from "@/lib/i18n";
 
@@ -44,11 +44,11 @@ export default function Location() {
 
       <div className="mt-24 grid gap-10 md:mt-32 md:grid-cols-2">
         <figure>
-          <Pic src="/media/aerial.webp" alt={t("צילום אוויר: מגרש החניה מסומן בצהוב, בפינת ז׳בוטינסקי ודרך רמתיים", "Aerial photo: the car park marked in yellow, at Jabotinsky and Derech Ramatayim")} width={949} height={776} sizes="(min-width:768px) 45vw, 100vw" className="h-auto w-full rounded-[1.25rem]" />
+          <Zoom src="/media/aerial.webp" alt={t("צילום אוויר: מגרש החניה מסומן בצהוב, בפינת ז׳בוטינסקי ודרך רמתיים", "Aerial photo: the car park marked in yellow, at Jabotinsky and Derech Ramatayim")} w={949} h={776} sizes="(min-width:768px) 45vw, 100vw" />
           <figcaption className="t-body mt-4">{t("המגרש: חניה ציבורית של כ־4 דונם, צמודה לבאר איזקסון.", "The plot: a public car park of about 4 dunams, next to Be'er Isaacson.")}</figcaption>
         </figure>
         <figure>
-          <Pic src="/media/zoning.webp" alt={t("מפת ייעוד הקרקע: המגרש מסומן בורוד, שטח ציבורי פתוח", "Land-use map: the plot outlined in pink, public open space")} width={1212} height={801} sizes="(min-width:768px) 45vw, 100vw" className="h-auto w-full rounded-[1.25rem]" />
+          <Zoom src="/media/zoning.webp" alt={t("מפת ייעוד הקרקע: המגרש מסומן בורוד, שטח ציבורי פתוח", "Land-use map: the plot outlined in pink, public open space")} w={1212} h={801} sizes="(min-width:768px) 45vw, 100vw" />
           <figcaption className="mt-4">
             <dl>
               {PARCEL.map(([k, v]) => (
@@ -61,7 +61,7 @@ export default function Location() {
           </figcaption>
         </figure>
         <figure className="md:col-span-2">
-          <Pic wide src="/media/tma70.webp" alt={t("מפת תמ״א 70, תוכנית המתאר הארצית למטרו, עם המגרש מסומן באדום", "TMA 70 map, the national metro outline plan, with the plot marked in red")} width={1387} height={785} sizes="100vw" className="h-auto w-full rounded-[1.25rem]" />
+          <Zoom wide src="/media/tma70.webp" alt={t("מפת תמ״א 70, תוכנית המתאר הארצית למטרו, עם המגרש מסומן באדום", "TMA 70 map, the national metro outline plan, with the plot marked in red")} w={1387} h={785} sizes="100vw" />
           <figcaption className="t-body mt-4 max-w-[60ch]">{t("המגרש (מסומן באדום) על מפת תמ״א 70, תוכנית המתאר הארצית למטרו.", "The plot (marked in red) on the TMA 70 map, the national outline plan for the metro.")}</figcaption>
         </figure>
       </div>

@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import BuildingSequence, { type Turn } from "./BuildingSequence";
 import Pic from "./Pic";
+import Zoom from "./Zoom";
 import { PROGRAM } from "@/lib/data";
 import { useT, type Txt } from "@/lib/i18n";
 
@@ -56,9 +57,17 @@ export default function Building() {
       <div className="hidden px-6 py-10 motion-reduce:block md:px-16">
         <Pic wide src="/media/tower-day.webp" alt={t("מודל תלת־ממד של המרכז הרפואי המתוכנן", "3D model of the planned medical center")} width={1920} height={1180} sizes="100vw" className="h-auto w-full" />
       </div>
+      <div className="grid gap-6 px-6 pb-16 md:grid-cols-2 md:px-16 md:pb-24">
+        {([["tower-day", ["המודל ביום: המגדל על המגרש, דרך רמתיים מימין והקניון מאחור", "The model by day: the tower on the plot, Derech Ramatayim on the right, the mall behind"]], ["tower-night", ["המודל בערב, כשהמבנה מואר", "The model in the evening, the building lit"]]] as const).map(([k, alt]) => (
+          <figure key={k} className="rounded-[1.25rem] bg-[#13252c]">
+            <Zoom wide src={`/media/${k}.webp`} alt={t(alt)} w={2560} h={1574} sizes="(min-width:768px) 46vw, 100vw" />
+            <figcaption className="t-small px-4 pb-4 pt-1">{t(alt)}</figcaption>
+          </figure>
+        ))}
+      </div>
       <div className="grid gap-10 px-6 pb-24 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:px-16 md:pb-36">
         <figure>
-          <Pic src="/media/render.webp" alt={t("הדמיית המרכז הרפואי המבוקש, מגדל זכוכית בצומת", "Rendering of the requested medical center, a glass tower at the junction")} width={640} height={379} sizes="(min-width:768px) 45vw, 100vw" className="h-auto w-full rounded-[1.25rem]" />
+          <Zoom src="/media/render.webp" alt={t("הדמיית המרכז הרפואי המבוקש, מגדל זכוכית בצומת", "Rendering of the requested medical center, a glass tower at the junction")} w={1280} h={758} sizes="(min-width:768px) 45vw, 100vw" />
           <figcaption className="t-small mt-3">{t("הדמיה: SHAPE Architects. להמחשה בלבד.", "Rendering: SHAPE Architects. For illustration only.")}</figcaption>
         </figure>
         <dl className="self-end">

@@ -13,7 +13,7 @@ const envs = [skyEnv(renderer), skyEnv(renderer, true)];
 const mk = (s: number) => {
   const l = new THREE.DirectionalLight("#fff", 1);
   l.castShadow = true; l.shadow.mapSize.set(s, s);
-  Object.assign(l.shadow.camera, { left: -170, right: 170, top: 170, bottom: -170, near: 1, far: 600 });
+  Object.assign(l.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, near: 1, far: 900 });
   l.shadow.bias = -0.0006; l.shadow.normalBias = 0.06;
   scene.add(l, l.target); return l;
 };
@@ -42,9 +42,9 @@ let h = 1; const halton = (i: number, b: number) => { let f = 1, r = 0; while (i
   for (let i = 0; i < o.n; i++) {
     h = i + 1;
     const sa = halton(h, 2) * 6.283, sr = Math.sqrt(halton(h, 3)) * 0.035;
-    sun.position.set(-0.78 + Math.cos(sa) * sr, 0.72 + Math.sin(sa) * sr, 0.5 + Math.cos(sa * 2) * sr).normalize().multiplyScalar(320);
+    sun.position.set(-0.78 + Math.cos(sa) * sr, 0.72 + Math.sin(sa) * sr, 0.5 + Math.cos(sa * 2) * sr).normalize().multiplyScalar(420);
     const z = 0.06 + 0.94 * halton(h, 5), p = halton(h, 7) * 6.283, r = Math.sqrt(1 - z * z);
-    sky.position.set(r * Math.cos(p), z, r * Math.sin(p)).multiplyScalar(320); sky.intensity = night ? 0.75 : 1.75;
+    sky.position.set(r * Math.cos(p), z, r * Math.sin(p)).multiplyScalar(420); sky.intensity = night ? 0.75 : 1.75;
     cam.setViewOffset(o.w, o.h, halton(h, 2) - 0.5, halton(h, 3) - 0.5, o.w, o.h);
     renderer.autoClear = true; renderer.setRenderTarget(a); renderer.render(scene, cam);
     add.uniforms.t.value = a.texture; quad.material = add as any; renderer.autoClear = false; renderer.setRenderTarget(b); renderer.render(qs, qc);
