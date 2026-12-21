@@ -7,6 +7,8 @@ import { pickDeletions, summarize, pickProjects, CLEANUP_DEFAULTS } from '../lib
 
 const TOKEN = process.env.VERCEL_TOKEN
 const DRY = /^(1|true|yes)$/i.test(process.env.DRY_RUN || '')
+// REPORT=1: what the team runs and pays for (plan, every project's deployments, domains, crons, last activity) — deletes nothing
+const REPORT = /^(1|true|yes)$/i.test(process.env.REPORT || '')
 const API = 'https://api.vercel.com'
 // without the key nothing is ever deleted: the run fails, so GitHub tells the owner (it used to pass quietly for two weeks)
 if (!TOKEN) { console.log('::error::VERCEL_TOKEN is not set — no deployment is deleted and Deployment Storage keeps growing. Add it under Settings → Secrets and variables → Actions.'); process.exit(1) }
@@ -29,6 +31,26 @@ async function teams() {
   return t.length ? t : [null]       // a token scoped to one team lists it; a personal one has no team
 }
 
+if (REPORT) {
+  const day = 864e5, now = Date.now()
+  for (const teamId of await teams()) {
+    const t = teamId ? await api(`/v2/teams/${teamId}`).catch(e => ({ error: e.message })) : {}
+    console.log(JSON.stringify({ team: t.slug || teamId || 'personal', plan: t.billing?.plan || t.plan || null, status: t.billing?.status || null, period: t.billing?.period ? { start: new Date(t.billing.period.start).toISOString().slice(0, 10), end: new Date(t.billing.period.end).toISOString().slice(0, 10) } : null, addons: t.billing?.addons || null, error: t.error }))
+    const { projects: list = [] } = await api('/v9/projects', { teamId, limit: 100 }).catch(() => ({}))
+    for (const p of list) {
+      const r = await api('/v6/deployments', { projectId: p.id, teamId, limit: 100 }).catch(() => ({ deployments: [] }))
+      const deps = r.deployments || []
+      const last = deps.reduce((m, d) => Math.max(m, d.created || 0), 0)
+      const dom = await api(`/v9/projects/${p.id}/domains`, { teamId }).catch(() => ({ domains: [] }))
+      console.log(JSON.stringify({ project: p.name, created: p.createdAt ? new Date(p.createdAt).toISOString().slice(0, 10) : null, framework: p.framework || null,
+        repo: p.link?.type ? `${p.link.type}` : null, deployments: deps.length, more: !!r.pagination?.next,
+        last: last ? new Date(last).toISOString().slice(0, 10) : null, daysIdle: last ? Math.round((now - last) / day) : null,
+        last30: deps.filter(d => now - (d.created || 0) < 30 * day).length, domains: (dom.domains || []).length,
+        crons: (p.crons?.definitions || []).length, region: p.serverlessFunctionRegion || null, paused: !!p.paused }))
+    }
+  }
+  process.exit(0)
+}
 let deleted = 0, failed = 0, projects = 0
 for (const teamId of await teams()) {
   const { projects: list = [] } = await api('/v9/projects', { teamId, limit: 100 }).catch(() => ({}))

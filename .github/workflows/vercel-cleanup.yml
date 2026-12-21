@@ -13,6 +13,10 @@ on:
         description: 'Only count, delete nothing'
         type: boolean
         default: false
+      report:
+        description: 'Only report: plan, projects, deployments, domains, last activity'
+        type: boolean
+        default: false
 concurrency:
   group: vercel-cleanup
   cancel-in-progress: false
@@ -37,4 +41,5 @@ jobs:
           VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
           VERCEL_PROJECT: ${{ vars.VERCEL_PROJECT }}
           DRY_RUN: ${{ inputs.dry_run }}
+          REPORT: ${{ inputs.report }}
         run: node scripts/vercel-cleanup.mjs
