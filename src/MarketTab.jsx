@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { adminToken } from './adminAuth.js'
 import { BIcon } from './brandIcons.jsx'
 import MarketAds from './MarketAds.jsx'
+import MarketPersonal from './MarketPersonal.jsx'
 import MarketBoard from './MarketBoard.jsx'
 import { SinceTable } from './MarketSince.jsx'
 import { LEAD_HOW } from '../lib/market-leads.js'
@@ -30,7 +31,7 @@ const money = n => (n == null ? 'לא זמין' : `₪${Number(n).toLocaleString
 const thumb = u => (u ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=120&h=90&fit=cover&output=webp` : '')
 const STAGE = Object.fromEntries(PIPELINE.map(s => [s.id, s.he || s.label || s.id]))
 const PAIR = code => `node "$HOME\\.claude\\scheduled-tasks\\afik-marketplace-agent\\market-agent.mjs" pair ${code}`
-const TABS = [['ads', 'המודעות שלי'], ['plan', 'לוח זמנים'], ['board', 'נתונים'], ['leads', 'לידים'], ['table', 'טבלה מלאה'], ['settings', 'חיבור והגדרות']]
+const TABS = [['ads', 'המודעות שלי'], ['plan', 'לוח זמנים'], ['personal', 'פריטים אישיים'], ['board', 'נתונים'], ['leads', 'לידים'], ['table', 'טבלה מלאה'], ['settings', 'חיבור והגדרות']]
 const TYPE = { profile: 'פרופיל אישי', page: 'עמוד עסקי' }
 const pname = p => (p ? [p.street, p.city].filter(Boolean).join(', ') || p.title : '')
 const ageOf = iso => { const d = (Date.now() - Date.parse(iso)) / 864e5; return !(d >= 0) ? 'old' : d <= 7 ? 'w' : d <= 30 ? 'm' : d <= 90 ? 'q' : 'old' }
@@ -76,6 +77,8 @@ export default function MarketTab() {
   const [busy, setBusy] = useState('')
   const [code, setCode] = useState('')
   const [tab, setTab] = useState('ads')
+  const [focus, setFocus] = useState(''), focused = useCallback(() => setFocus(''), [])
+  const openAd = l => { setFocus(adRef(l)); setTab('ads'); window.scrollTo(0, 0) }
   const [show, setShow] = useState('open')
   const [acc, setAcc] = useState('')
   const [lf, setLf] = useStoredFilter('leads', leadFields({}))
@@ -129,7 +132,9 @@ export default function MarketTab() {
         <div className="mk-kpi"><b>{d.leads ? d.leads.total : 'לא זמין'}</b><span>לידים ממרקטפלייס{d.leads?.loose ? `, ${d.leads.loose} בלי מודעה` : ''}</span></div>
       </div>}
 
-      {(tab === 'ads' || tab === 'plan') && !!d.runs.length && <MarketAds view={tab} api={api} d={d} name={name} reload={load} onSettings={() => setTab('settings')} onView={t => { setTab(t); window.scrollTo(0, 0) }}/>}
+      {(tab === 'ads' || tab === 'plan') && !!d.runs.length && <MarketAds view={tab} api={api} d={d} name={name} reload={load} focus={focus} onFocused={focused} onSettings={() => setTab('settings')} onView={t => { setTab(t); window.scrollTo(0, 0) }}/>}
+
+      {tab === 'personal' && <MarketPersonal api={api} d={d} reload={load}/>}
 
       {tab === 'board' && !!d.runs.length && d.since && <SinceTable rows={d.since} name={name} prop={prop}/>}
 
@@ -171,7 +176,7 @@ export default function MarketTab() {
       {tab === 'table' && !!d.listings.length && <section className="mk-card">
         <h3>כל המודעות</h3>
         <FilterBar items={base} fields={tFields} f={tf} setF={setTf} text={tText} placeholder="חיפוש לפי כותרת או נכס" sorts={TABLE_SORTS} shown={rows.length} total={base.length} noun="מודעות" lead={<div className="mk-row">
-          <select className="mk-in" value={show} onChange={e => setShow(e.target.value)} aria-label="אילו מודעות"><option value="open">נדל"ן, פתוחות</option><option value="closed">נדל"ן, סגורות</option><option value="personal">פריטים אישיים</option><option value="all">הכול</option></select>
+          <select className="mk-in" value={show} onChange={e => setShow(e.target.value)} aria-label="אילו מודעות"><option value="open">נדל"ן, פתוחות</option><option value="closed">נדל"ן, סגורות</option><option value="personal">פריטים אישיים (יש להם לשונית משלהם)</option><option value="all">הכול</option></select>
           {d.accounts.length > 1 && <select className="mk-in" value={acc} onChange={e => setAcc(e.target.value)} aria-label="חשבון"><option value="">כל החשבונות</option>{d.accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select>}
           </div>}/>
         <div className="mk-wrap"><table className="mk-tbl"><thead><tr><th>מודעה</th><th>נכס</th><th>מחיר</th><th>מצב</th><th>פורסמה</th><th title="פייסבוק: כמה פעמים נצפה דף המודעה ב-14 הימים האחרונים">קליקים, 14 ימים</th><th>תשובה וקישור</th><th>לידים</th></tr></thead>
@@ -184,7 +189,7 @@ export default function MarketTab() {
               <a className="mk-btn sm" href={adUrl(l)} target="_blank" rel="noopener noreferrer" aria-label={`פתיחה בפייסבוק: ${l.title}`}>פתיחה</a>
               {l.status === 'active' && <button className="mk-btn sm pri" disabled={!canBump || busy === `bump:${adRef(l)}` || bumped[adRef(l)]} title={canBump ? 'החידוש של פייסבוק: המודעה חוזרת לראש הרשימה. נכנס לתור של המחשב במשרד' : 'פתוח למנהלים בלבד'}
                 onClick={() => bump(l)}>{bumped[adRef(l)] ? 'בתור' : busy === `bump:${adRef(l)}` ? 'שולח…' : 'הקפצה'}</button>}
-            </div> : !l.link ? <span className="mk-mute">אחרי שיוך לנכס</span> : <><div className="mk-row" style={{ flexWrap: 'nowrap' }}>{isOpen(l) && prop[l.pid]?.onMarket && <button className="mk-btn sm pri" onClick={() => setReplies(l)} aria-label={`תבניות תשובה לצ'אט, ${l.title}`}>תבניות תשובה</button>}<button className="mk-btn sm" onClick={() => copy(l.key, l.link)} aria-label={`העתקת קישור המעקב של ${l.title}`}>{copied === l.key ? 'הועתק' : 'קישור'}</button></div>{r.priceGaps.includes(l.key) && <div className="mk-tag amber" style={{ marginTop: 5 }}>המחיר באתר שונה</div>}<label className="mk-mute mk-chk"><input type="checkbox" checked={l.linkIn} disabled={!!busy || (l.linkIn && !l.linkedAt)} onChange={e => action('linked', { op: 'linked', account: l.account, key: l.key, on: e.target.checked })}/> נמצא במודעה</label>{l.linkIn && <div className="mk-mute">{l.linkClicks == null ? 'קליקים: לא זמין' : `${l.linkClicks} קליקים בקישור`}</div>}</>}</td>
+            </div> : <>{isOpen(l) && l.pid && <button className="mk-btn sm" style={{ marginBottom: 6 }} onClick={() => openAd(l)} aria-label={`פתיחה ועריכה: ${l.title}`}><BIcon name="pencil" size={13}/> פתיחה ועריכה</button>}{!l.link ? <div className="mk-mute">אחרי שיוך לנכס</div> : <><div className="mk-row" style={{ flexWrap: 'nowrap' }}>{isOpen(l) && prop[l.pid]?.onMarket && <button className="mk-btn sm pri" onClick={() => setReplies(l)} aria-label={`תבניות תשובה לצ'אט, ${l.title}`}>תבניות תשובה</button>}<button className="mk-btn sm" onClick={() => copy(l.key, l.link)} aria-label={`העתקת קישור המעקב של ${l.title}`}>{copied === l.key ? 'הועתק' : 'קישור'}</button></div>{r.priceGaps.includes(l.key) && <div className="mk-tag amber" style={{ marginTop: 5 }}>המחיר באתר שונה</div>}<label className="mk-mute mk-chk"><input type="checkbox" checked={l.linkIn} disabled={!!busy || (l.linkIn && !l.linkedAt)} onChange={e => action('linked', { op: 'linked', account: l.account, key: l.key, on: e.target.checked })}/> נמצא במודעה</label>{l.linkIn && <div className="mk-mute">{l.linkClicks == null ? 'קליקים: לא זמין' : `${l.linkClicks} קליקים בקישור`}</div>}</>}</>}</td>
             <td className="mk-num">{l.kind === 'personal' ? '' : !l.leads ? 'לא זמין' : l.leads.total ? <><b>{l.leads.total}</b><div className="mk-mute">{l.leads.qualified} איכותיים</div><div className="mk-mute">{[l.leads.link && `${l.leads.link} מהקישור`, l.leads.person && `${l.leads.person} ידנית`].filter(Boolean).join(', ')}</div></> : l.linkIn ? 0 : <span className="mk-mute">לא נמדד</span>}</td></tr>)}</tbody></table></div>
         {!rows.length && <p className="mk-mute">אין מודעות בסינון הזה.</p>}
         <p className="mk-mute">"לא נמדד": עוד לא נכנסו דרך קישור המעקב של המודעה, ולא סומן שהוא נמצא בה, אז אי אפשר לדעת אם הגיעו ממנה לידים. קישור בתוך טקסט של מודעה לא לחיץ בפייסבוק במחשב, ולכן שולחים אותו בצ'אט. קליק בקישור הוא כניסה לדף הנכס באתר, ולא אותו דבר כמו קליק בפייסבוק.</p>
