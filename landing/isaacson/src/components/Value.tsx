@@ -35,7 +35,7 @@ export default function Value() {
         </ol>
         <blockquote className="mx-auto mt-16 max-w-3xl text-center md:mt-28">
           <span aria-hidden className="mx-auto mb-7 block h-px w-16 bg-accent" />
-          <p data-fill className="text-balance text-[clamp(1.5rem,1.1rem+1.7vw,2.5rem)] leading-[1.25]">{t("מרכז רפואי לא משרת רק את מי שגר לידו. הוא מושך אליו אנשים מכל האזור, והפעילות שלו מורגשת גם בסביבה הקרובה.", "A medical center does not serve only the people who live next to it. It draws people from the whole region, and its activity is felt in its surroundings too.")}</p>
+          <p data-fill className="text-balance text-[clamp(1.25rem,1rem+1.1vw,1.9375rem)] leading-[1.25]">{t("מרכז רפואי לא משרת רק את מי שגר לידו. הוא מושך אליו אנשים מכל האזור, והפעילות שלו מורגשת גם בסביבה הקרובה.", "A medical center does not serve only the people who live next to it. It draws people from the whole region, and its activity is felt in its surroundings too.")}</p>
         </blockquote>
       </div>
     </section>

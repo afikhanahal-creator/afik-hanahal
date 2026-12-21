@@ -4,7 +4,7 @@ import Pic from "./Pic";
 import { asset } from "@/lib/asset";
 import { useLang, useT } from "@/lib/i18n";
 
-const V = 3; // raise when the film is replaced under the same name
+const V = 4; // raise when the film is replaced under the same name
 
 /**
  * Israel Ben-Yehuda on the plot. The film starts by itself, silent and with captions, once it is on screen, and stops when it leaves;
@@ -31,19 +31,24 @@ export default function Talk() {
     const el = v.current!, html = document.documentElement;
     const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
     let seen = false, byHand = false;
-    const tryPlay = () => el.play().then(() => setShown(true), () => { if (el.paused) setShown(false); });
+    // a phone may refuse the first try (the film isn't loaded yet, or it wants a touch first): the next scroll or touch tries again, so nobody has to press a button
+    let busy = false, last = 0;
+    const again = () => { if (seen && !byHand && !busy && el.paused && !saving && !html.classList.contains("a11y-noanim") && !matchMedia("(prefers-reduced-motion: reduce)").matches && Date.now() - last > 400) tryPlay(); };
+    const tryPlay = (): Promise<void> => { busy = true; last = Date.now(); return el.play().then(() => setShown(true), () => { if (el.paused) setShown(false); }).finally(() => { busy = false; }); };
+    const evs = ["touchend", "pointerup", "scroll", "canplay"] as const;
+    evs.forEach((k) => (k === "canplay" ? el : window).addEventListener(k, again, { passive: true }));
     const near = new IntersectionObserver(([e]) => { if (e.isIntersecting && !saving) { el.preload = "auto"; near.disconnect(); } }, { rootMargin: "1600px 0px" });
     const view = new IntersectionObserver(([e]) => {
       seen = e.isIntersecting;
       if (!seen) { if (!el.paused) el.pause(); return; }
       if (byHand || saving || html.classList.contains("a11y-noanim") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       tryPlay();
-    }, { threshold: 0.45 });
+    }, { threshold: 0.2 });
     near.observe(el); view.observe(el);
     const sync = () => { setPaused(el.paused); setMuted(el.muted); };
     const mark = () => { byHand = true; };
     el.addEventListener("play", sync); el.addEventListener("pause", sync); el.addEventListener("volumechange", sync); el.addEventListener("by-hand", mark);
-    return () => { near.disconnect(); view.disconnect(); el.removeEventListener("play", sync); el.removeEventListener("pause", sync); el.removeEventListener("volumechange", sync); el.removeEventListener("by-hand", mark); };
+    return () => { evs.forEach((k) => (k === "canplay" ? el : window).removeEventListener(k, again)); near.disconnect(); view.disconnect(); el.removeEventListener("play", sync); el.removeEventListener("pause", sync); el.removeEventListener("volumechange", sync); el.removeEventListener("by-hand", mark); };
   }, []);
   const sound = () => {
     const el = v.current!;

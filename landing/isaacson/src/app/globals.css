@@ -300,12 +300,12 @@ html.a11y-noanim .car { display: none; }
 /* ---- Isaacson: the type scale. One family, two weights; size, weight, colour and space make the order ---- */
 @layer components {
   .t-kicker { font-size: clamp(.9375rem, .85rem + .25vw, 1.125rem); line-height: 1.3; letter-spacing: .04em; color: var(--accent); }
-  .t-display { font-weight: 700; font-size: clamp(2.75rem, 7.6vw, 6.25rem); line-height: .98; letter-spacing: -.02em; text-wrap: balance; }
-  .t-h2 { font-weight: 700; font-size: clamp(1.875rem, 3.9vw, 3.625rem); line-height: 1.1; letter-spacing: -.015em; text-wrap: balance; }
-  .t-h3 { font-weight: 700; font-size: clamp(1.25rem, 1.05rem + .7vw, 1.6875rem); line-height: 1.22; text-wrap: balance; }
-  .t-lead { font-weight: 400; font-size: clamp(1.25rem, 1.02rem + .95vw, 1.875rem); line-height: 1.4; text-wrap: pretty; }
-  .t-body { font-weight: 400; font-size: clamp(1.0625rem, .98rem + .26vw, 1.25rem); line-height: 1.65; text-wrap: pretty; }
-  .t-small { font-weight: 400; font-size: clamp(.9375rem, .9rem + .14vw, 1.0625rem); line-height: 1.55; opacity: .8; }
+  .t-display { font-weight: 700; font-size: clamp(2.375rem, 6.2vw, 5.25rem); line-height: 1; letter-spacing: -.02em; text-wrap: balance; }
+  .t-h2 { font-weight: 700; font-size: clamp(1.5625rem, 3vw, 2.875rem); line-height: 1.12; letter-spacing: -.012em; text-wrap: balance; }
+  .t-h3 { font-weight: 700; font-size: clamp(1.0625rem, .98rem + .42vw, 1.375rem); line-height: 1.25; text-wrap: balance; }
+  .t-lead { font-weight: 400; font-size: clamp(1.0625rem, .95rem + .6vw, 1.5rem); line-height: 1.45; text-wrap: pretty; }
+  .t-body { font-weight: 400; font-size: clamp(.9375rem, .9rem + .2vw, 1.0625rem); line-height: 1.65; text-wrap: pretty; }
+  .t-small { font-weight: 400; font-size: clamp(.8125rem, .79rem + .1vw, .875rem); line-height: 1.55; opacity: .8; }
   .t-num { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
   .rule { border-top: 1px solid color-mix(in srgb, var(--fg) 22%, transparent); }
   .hero-shade { background: linear-gradient(#0a1418b3, #0a141800 34%), linear-gradient(to top, #0a1418f2, #0a141899 26%, #0a141800 58%); }
@@ -393,7 +393,7 @@ html.a11y-noanim .car { display: none; }
 @layer components {
   .hero-facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 2.5rem; margin-top: .25rem; padding-top: 1.1rem; border-top: 1px solid #ffffff4d; }
   @media (max-width: 767px) { .hero-facts { justify-content: center; gap: 1.5rem; width: 100%; } }
-  .orbit-ground { position: absolute; inset: 0; opacity: .16; filter: grayscale(.35) contrast(1.05); mask-image: radial-gradient(ellipse 62% 58% at 50% 55%, #000 30%, transparent 78%); pointer-events: none; }
+  .orbit-ground { position: absolute; inset: 0; opacity: .34; filter: grayscale(.25) contrast(1.08); mask-image: radial-gradient(ellipse 82% 74% at 50% 54%, #000 42%, transparent 92%); pointer-events: none; }
   @media (max-width: 767px) {
     main section h2, main section > div > .t-lead, main section .t-lead[data-fill], .center-m { text-align: center; margin-inline: auto; }
     .orbit-step > div { text-align: center; }
@@ -480,3 +480,36 @@ html.a11y-noanim .car { display: none; }
 
 /* one palette: the blue-hour picture is pulled from navy toward the page's own deep teal, so the place section belongs to the rest */
 @layer components { .blue-stage img { filter: hue-rotate(-17deg) saturate(.86); } }
+
+/* the menu on a phone: calmer rows */
+@media (max-width: 767px) { .loop-row { height: clamp(2.9rem, 6.6svh, 3.9rem); font-size: clamp(1.6rem, 3.9svh, 2.25rem); } .menu-foot { font-size: .9375rem; gap: .75rem; } .menu-foot > a:first-child { font-size: 1rem; } }
+
+/* the model's four figures (Building.tsx): no boxes. One large figure at a time stands on the picture, and a rail says where the reader is */
+@layer components {
+  .orbit-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, var(--bg) 0%, color-mix(in srgb, var(--bg) 82%, transparent) 24%, transparent 46%); }
+  .facts { position: absolute; inset-inline: 1.5rem; top: max(5.5rem, 11svh); display: grid; text-align: center; }
+  .facts > li { grid-area: 1 / 1; opacity: 0; transform: translateY(18px); transition: opacity .28s ease, transform .28s ease; }
+  .facts > li[data-on="true"] { opacity: 1; transform: none; transition: opacity .6s cubic-bezier(.23,1,.32,1) .14s, transform .6s cubic-bezier(.23,1,.32,1) .14s; }
+  .fact-n { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 .28em; font-weight: 700; line-height: .95; }
+  .fact-n .t-num { font-size: clamp(4rem, 23vw, 6.5rem); letter-spacing: -.035em; color: var(--accent); }
+  .fact-u { font-size: clamp(1.25rem, 5.4vw, 1.75rem); }
+  .fact-p { margin: .9rem auto 0; max-width: 30ch; font-size: 1rem; line-height: 1.5; opacity: .88; text-wrap: balance; }
+  .fact-rail { position: absolute; inset-inline: 1.5rem; bottom: 6rem; display: flex; gap: .4rem; }
+  .fact-rail li { flex: 1; height: 2px; background: color-mix(in srgb, var(--fg) 26%, transparent); transition: background .4s; }
+  .fact-rail li:is([data-on="true"], [data-done="true"]) { background: var(--accent); }
+  .fact-rail span { display: none; }
+  @media (min-width: 768px) {
+    .orbit-shade { background: linear-gradient(to left, var(--bg) 0%, color-mix(in srgb, var(--bg) 86%, transparent) 22%, transparent 46%); }
+    .orbit-shade:dir(ltr) { background: linear-gradient(to right, var(--bg) 0%, color-mix(in srgb, var(--bg) 86%, transparent) 22%, transparent 46%); }
+    .facts { inset-inline: 4rem auto; top: 46%; translate: 0 -50%; width: min(34vw, 30rem); text-align: start; }
+    .fact-n { justify-content: flex-start; flex-direction: column; align-items: flex-start; gap: .1em; }
+    .fact-n .t-num { font-size: clamp(5rem, 9.4vw, 9rem); }
+    .fact-u { font-size: clamp(1.5rem, 2.2vw, 2.25rem); }
+    .fact-p { margin-inline: 0; margin-top: 1.25rem; max-width: 32ch; font-size: clamp(1rem, .95rem + .2vw, 1.125rem); }
+    .fact-rail { inset-inline: 4rem auto; bottom: 7rem; width: min(34vw, 30rem); gap: .75rem; }
+    .fact-rail li { height: auto; background: none !important; border-top: 2px solid color-mix(in srgb, var(--fg) 26%, transparent); padding-top: .6rem; transition: border-color .4s, opacity .4s; opacity: .55; }
+    .fact-rail li:is([data-on="true"], [data-done="true"]) { border-color: var(--accent); }
+    .fact-rail li[data-on="true"] { opacity: 1; }
+    .fact-rail span { display: block; font-size: .875rem; line-height: 1.2; }
+  }
+}

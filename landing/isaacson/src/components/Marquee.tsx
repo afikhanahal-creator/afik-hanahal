@@ -36,7 +36,7 @@ export default function Marquee() {
       <p className="sr-only" dir={dir}>{words.join(", ")}</p>
       <div aria-hidden className="band-track flex w-max">
         {Array.from({ length: SETS }, (_, i) => (
-          <div key={i} dir={dir} className="flex shrink-0 items-center whitespace-nowrap text-[clamp(1.875rem,4.6vw,4.25rem)] font-bold leading-none">
+          <div key={i} dir={dir} className="flex shrink-0 items-center whitespace-nowrap text-[clamp(1.375rem,3.2vw,3rem)] font-bold leading-none">
             {words.map((w, k) => (<span key={k} className="flex items-center"><span className={k % 2 ? "text-accent" : ""}>{w}</span><Star /></span>))}
           </div>
         ))}

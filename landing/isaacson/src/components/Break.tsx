@@ -20,7 +20,7 @@ export default function Break({ tall, src, dusk, alt, caption, pos, label }: { t
       // the lower phone picture is whole on the screen earlier: it is wide and in colour by then, and stays so until it leaves
       const low = tall && innerWidth < 768, full = low ? "top 22%" : "top top";
       gsap.fromTo(".frame", { clipPath: "inset(12% 10% 12% 10%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger, start: "top 90%", end: full, scrub: true } });
-      gsap.fromTo(".pic", { scale: 1.18 }, { scale: 1, ease: "none", scrollTrigger: { trigger, start: "top bottom", end: "bottom top", scrub: true } });
+      gsap.fromTo(".pic", { scale: 1.08 }, { scale: 1, ease: "none", scrollTrigger: { trigger, start: "top bottom", end: "bottom top", scrub: true } });
       gsap.fromTo(".tone", { filter: "grayscale(1)" }, { filter: "grayscale(0)", ease: "none", scrollTrigger: { trigger, start: low ? "top 70%" : "top 55%", end: full, scrub: true } });
       gsap.fromTo(".tone", { filter: "grayscale(0)" }, { filter: "grayscale(1)", ease: "none", immediateRender: false, scrollTrigger: { trigger, start: low ? "bottom 45%" : "bottom 75%", end: low ? "bottom 8%" : "bottom 15%", scrub: true } });
       if (dusk) gsap.fromTo(".dusk", { opacity: 0 }, { opacity: 1, ease: "none", scrollTrigger: { trigger, start: "top top", end: "bottom 115%", scrub: true } });

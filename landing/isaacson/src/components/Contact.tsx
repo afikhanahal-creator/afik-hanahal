@@ -24,9 +24,9 @@ export default function Contact() {
         <div className="flex flex-col justify-between">
           <div>
           <h2 className="t-h2 relative max-md:text-center"><span className="underline decoration-accent decoration-2 underline-offset-[.16em]">{t("דברו איתנו", "Talk to us")}</span></h2>
-          <p data-fill className="relative mt-5 max-w-[32ch] max-md:mx-auto max-md:text-center max-md:text-balance text-[1.0625rem] leading-relaxed md:mt-8 md:max-w-[28ch] md:text-[clamp(1.5rem,1.9vw,2.1rem)] md:leading-snug">{t("רוצים לשמוע עוד על המרכז הרפואי, על המגרש או על ההזדמנויות סביבו? השאירו פרטים ונחזור אליכם.", "Would you like to hear more about the medical center, the plot or the opportunities around it? Leave your details and we will get back to you.")}</p>
+          <p data-fill className="relative mt-5 max-w-[32ch] max-md:mx-auto max-md:text-center max-md:text-balance text-base leading-relaxed md:mt-8 md:max-w-[30ch] md:text-[clamp(1.25rem,1.5vw,1.625rem)] md:leading-snug">{t("רוצים לשמוע עוד על המרכז הרפואי, על המגרש או על ההזדמנויות סביבו? השאירו פרטים ונחזור אליכם.", "Would you like to hear more about the medical center, the plot or the opportunities around it? Leave your details and we will get back to you.")}</p>
           </div>
-          <ul className="mt-6 border-t border-fg/30 text-[.9375rem] md:mt-8 md:text-lg xl:mt-14 xl:grid xl:grid-cols-[1.45fr_1fr] xl:gap-x-12 xl:border-t-0">
+          <ul className="mt-6 border-t border-fg/30 text-[.9375rem] md:mt-8 md:text-base xl:mt-14 xl:grid xl:grid-cols-[1.45fr_1fr] xl:gap-x-12 xl:border-t-0">
             {[
               { href: bookLink(lang), k: t("קביעת שיחה עם ישראל בן יהודה", "Book a call with Israel Ben-Yehuda"), v: t("בחירת מועד", "Pick a time") },
               { href: `tel:${OFFICE.tel}`, k: t("שיחת טלפון", "Phone call"), v: OFFICE.tel },
