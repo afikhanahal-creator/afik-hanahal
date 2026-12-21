@@ -3,8 +3,8 @@
  * Read from the architects' rendering (SHAPE Architects): a glass podium with a low wing toward Derech Ramatayim,
  * a tower of stacked glass volumes with planted terraces between them, about 20 floors. Indicative only, not a construction model.
  * The surroundings are laid out from the satellite view (Google Maps, measured with its scale bar; the middle of the plot = 0, 0):
- * Jabotinsky to the north with the Azrieli (Margalit) mall and its car park beyond it, Derech Ramatayim (Route 402) to the east
- * with farms and greenhouses across it, the senior residence to the west, Park HaKvasim and Be'er Isaacson to the south.
+ * Jabotinsky to the north with a car park and the pyramid-roofed leisure centre beyond it, Derech Ramatayim (Route 402) to the east
+ * with farms and greenhouses across it, the senior residence and then the Azrieli (Margalit) mall to the west, Park HaKvasim and Be'er Isaacson to the south.
  */
 import * as THREE from "three";
 
@@ -27,10 +27,11 @@ export function createSite() {
   };
   const box = new THREE.BoxGeometry(1, 1, 1), leaf = new THREE.IcosahedronGeometry(1, 1);
   const cyl = new THREE.CylinderGeometry(0.5, 0.5, 1, 48), cone = new THREE.ConeGeometry(0.5, 1, 48);
-  const geos = { box, leaf, cyl, cone };
+  const pyr = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4, 1, false, Math.PI / 4); // a four-sided roof over a 1 x 1 square
+  const geos = { box, leaf, cyl, cone, pyr };
   const batches = new Map<string, { g: keyof typeof geos; m: keyof typeof mats; mx: THREE.Matrix4[]; c: THREE.Color[] }>();
   // the model's base, in metres from the middle of the plot: the mall to the north, the farms east of Derech Ramatayim, the park to the south
-  const X0 = -150, X1 = 140, Z0 = -215, Z1 = 150;
+  const X0 = -250, X1 = 140, Z0 = -215, Z1 = 215;
   const put = (g: keyof typeof geos, m: keyof typeof mats, p: [number, number, number], s: [number, number, number], color = "#ffffff", ry = 0) => {
     if (p[0] < X0 || p[0] > X1 || p[2] < Z0 || p[2] > Z1) return;
     const k = g + m;
@@ -138,43 +139,62 @@ export function createSite() {
   for (let x = 44; x < 74; x += 2.2) { cube(x, x + 1, -56, -52, 0.09, 0.11, "#f2f2ee"); cube(x, x + 1, -30, -26, 0.09, 0.11, "#f2f2ee"); }
   cube(X0, 40.5, -55, -51, 0.02, 0.22, "#d8d3c9"); cube(X0, 40.5, -31, -28.5, 0.02, 0.22, "#d8d3c9");
   cube(-21, -13, -30.6, -28.8, 0.22, 2.9, "#9fb3c2", "lit"); cube(-21.4, -12.6, -31, -28.4, 2.9, 3.1, "#5d6670"); // the bus stop on Jabotinsky
-  // north of Jabotinsky: the mall's car park, and the Azrieli (Margalit) mall with its glass cone
+  // north of Jabotinsky, across the road: a car park, and the leisure centre with its white pyramid roof and tennis courts (measured on the satellite view)
   lot(-57, 40, -137, -56, [-128, -113, -98, -83, -68], 0.78);
   cube(-62, -57, -150, -55, 0.02, 0.12, "#7d8188"); cube(40, 43, -137, -56, 0.02, 0.22, "#d8d3c9");
-  block(-46, 36, -206, -150, 15, "#d6d1c7", "#efece6");
-  cube(-46.4, 36.4, -150.6, -149.6, 0.2, 5.5, "#a9bccb", "lit"); // the shop fronts toward the car park
-  put("cyl", "glass", [-4, 15 + 4, -178], [46, 8, 46], "#c7d3dc"); put("cone", "glass", [-4, 23 + 7, -178], [46, 14, 46], "#d7e1e8"); // the glass cone over the mall's hall
-  cube(-30, -10, -200, -186, 15.9, 18, "#c9c4ba"); cube(14, 30, -170, -158, 15.9, 17.4, "#c9c4ba"); // plant on the roof
-  cube(-20, 12, -150, -142, 4.6, 5.2, "#f1f2f3"); for (const x of [-18, -6, 6, 10]) cube(x - 0.3, x + 0.3, -143, -142.4, 0.2, 4.6, "#f1f2f3"); // the entrance canopy
-  // north-west: shops and offices, a small red-roof house, the school's buildings with solar panels
-  block(-134, -78, -140, -102, 10, "#cdc7bc", "#e8e2d6"); block(-122, -96, -172, -146, 7, "#d2ccc1");
-  house(-107, -68, 9, 17, 5.5, "#b75a3e", 0.04);
-  block(-150, -118, -215, -176, 13, "#cfc9bf");
-  for (let x = -148; x < -120; x += 3.6) put("box", "metal", [x, 14.6, -196], [3, 0.2, 30], "#2d3a52", 0); // solar panels
-  scatter(-150, -60, -100, -58, 14, 6, 11); scatter(-150, -64, -176, -142, 8, 6, 10); scatter(-90, -50, -215, -150, 10, 7, 12);
-  // west of the plot: the lane along it, a car park, the senior residence ("עד 120"), its garden
+  block(-38, 24, -210, -150, 6.5, "#dcd8cf", "#efece6");
+  put("pyr", "matte", [-7, 6.5 + 9, -180], [56, 18, 56], "#f6f6f3", 0.2); // the pyramid roof
+  cube(-38.4, 24.4, -150.6, -149.6, 0.2, 4.2, "#a9bccb", "lit"); // the restaurant fronts toward the car park
+  block(24, 40, -178, -152, 5, "#e4e0d7"); cube(-20, 12, -150, -143, 4.2, 4.7, "#f1f2f3");
+  cube(-84, -62, Z0, -172, 0.02, 0.12, "#b5604a"); for (const z of [-204, -188]) cube(-84, -62, z - 0.15, z + 0.15, 0.12, 0.14, "#f2f2ee"); cube(-73.2, -72.8, Z0, -172, 0.12, 0.14, "#f2f2ee"); // tennis courts
+  cube(-60, -40, Z0, -190, 0.02, 0.1, "#9fb27b"); scatter(-60, -40, -213, -160, 8, 6, 10);
+  // north-west: a car park, the small red-roof house, the high school with solar panels on its roofs
+  lot(-108, -64, -122, -62, [-110, -92, -74], 0.7, false);
+  house(-121, -86, 9, 17, 5.5, "#b75a3e", 0.04);
+  block(-214, -178, -170, -128, 11, "#cfc9bf"); block(-176, -148, -160, -118, 9, "#d2ccc1"); block(-240, -218, -168, -132, 8, "#cfc9bf");
+  for (let x = -212; x < -180; x += 3.6) put("box", "metal", [x, 12.4, -149], [3, 0.2, 36], "#2d3a52", 0);
+  for (let x = -174; x < -150; x += 3.6) put("box", "metal", [x, 10.4, -139], [3, 0.2, 36], "#2d3a52", 0);
+  scatter(-250, -112, -112, -58, 26, 6, 12); scatter(-146, -112, -200, -172, 8, 6, 10); scatter(-250, -150, -213, -176, 10, 7, 12);
+  // west of the plot: the lane along it and a car park, then the Azrieli (Margalit) mall, a long block on Jabotinsky with solar panels over its roof
   cube(-57, -43, -28.5, 31, 0.02, 0.09, "#6f737a"); cube(-43, -41, -28.5, 31, 0.02, 0.22, "#d8d3c9");
-  lot(-134, -60, -27, -6, [-17], 0.85, false);
-  block(-118, -72, -2, 82, 8, "#c9c3b8", "#e7e1d6"); // its base
-  block(-99, -76, 0, 40, 34, "#c6b9a8", "#ece6dc"); block(-97, -75, 44, 80, 28, "#c6b9a8", "#ece6dc"); block(-118, -101, 30, 58, 19, "#c6b9a8", "#e9e3d8");
-  cube(-150, -120, 8, 150, 0.02, 0.07, "#b8c49b"); scatter(-150, -121, 10, 148, 16, 6, 12);
-  house(-136, 96, 12, 22, 6, "#c06a4c", 0.02); house(-134, 128, 14, 18, 6.5, "#b9644a", -0.03); block(-118, -86, 92, 140, 12, "#c9a493");
+  lot(-148, -60, -27, -6, [-17], 0.85, false);
+  block(X0, -154, -27, 16, 14, "#d9d5cc", "#f0ede7");
+  cube(-154.2, -153.6, -24, 13, 0.2, 6, "#a9bccb", "lit"); cube(X0, -154, -27.6, -27, 0.2, 5, "#a9bccb", "lit"); // the mall's glass fronts: toward the car park, and along Jabotinsky
+  cube(-153.6, -146, -12, 2, 6, 6.6, "#f1f2f3"); for (const z of [-11, 1]) cube(-146.8, -146.2, z - 0.3, z + 0.3, 0.2, 6, "#f1f2f3"); // the entrance canopy
+  for (let x = X0 + 4; x < -160; x += 3.4) for (const z of [-17, 4]) put("box", "metal", [x, 15.2, z], [2.8, 0.2, 15], "#2d3a52", 0); // solar panels
+  cube(X0 + 6, -162, -7.5, -5.5, 14.9, 16.4, "#b9cbd6", "glass"); // the skylight along the mall's hall
+  cube(X0, -150, 18, 30, 0.02, 0.09, "#6f737a"); cube(-156, -148, 30, Z1, 0.02, 0.09, "#6f737a"); // Nachlieli St. behind the mall, and the lane west of the residence
+  // the senior residence ("עד 120"): seven-floor wings with tiled roofs around courtyards, a round tower at its south end
+  const wing = (x0: number, x1: number, z0: number, z1: number, h = 24) => {
+    block(x0, x1, z0, z1, h, "#b4553c", "#efe7d8");
+    cube(x0 + 2.2, x1 - 2.2, z0 + 2.2, z1 - 2.2, h + 0.9, h + 1.3, "#cfc9bf"); // the flat middle of the roof inside the tiles
+  };
+  wing(-107, -84, -4, 58); wing(-146, -107, 8, 30, 21);
+  wing(-142, -122, 58, 150); wing(-104, -84, 58, 150); wing(-122, -104, 58, 76, 21); wing(-122, -104, 132, 150, 21);
+  cube(-122, -104, 76, 132, 0.02, 0.12, "#d9cfb8"); scatter(-121, -105, 80, 130, 9, 5, 9); // the courtyard
+  for (let y = 0; y < 62; y += 3.1) { put("cyl", "matte", [-113, y + 1.4, 190], [30, 2.8, 30], "#a98a72"); put("cyl", "matte", [-113, y + 2.95, 190], [31.4, 0.3, 31.4], "#e3d6c3"); } // the round tower
+  put("cyl", "matte", [-113, 63, 190], [18, 3, 18], "#8f7461");
+  cube(-146, -84, 150, 174, 0.02, 0.08, "#b8c49b"); scatter(-146, -84, 152, 172, 10, 6, 11); scatter(-146, -108, 32, 56, 6, 6, 10);
+  // further west: rows of houses with red tiled roofs
+  for (const x of [-236, -212, -188, -166]) for (let z = 46; z < 208; z += 25) house(x + (rand() - 0.5), z + (rand() - 0.5) * 2, 15, 18, 6.2, pick(["#c4573d", "#bb5238", "#c96044"]), (rand() - 0.5) * 0.04);
+  scatter(-250, -158, 36, 212, 22, 4, 8, (x, z) => { const k = [-236, -212, -188, -166].some((c) => Math.abs(x - c) < 9); return !k; });
   // south: Park HaKvasim, the dog garden, Be'er Isaacson's old well house, the playground, paths
   cube(-60, 40.5, 31, Z1, 0.02, 0.07, "#9fb27b");
-  for (const [a, b, c, d] of [[-50, 38, 52, 55], [-14, -11, 31, 150], [10, 13, 70, 150], [-50, 13, 96, 99]] as const) cube(a, b, c, d, 0.07, 0.1, "#d6c7a6");
+  for (const [a, b, c, d] of [[-50, 38, 52, 55], [-14, -11, 31, Z1], [10, 13, 70, Z1], [-50, 13, 96, 99]] as const) cube(a, b, c, d, 0.07, 0.1, "#d6c7a6");
   cube(-40, -20, 36, 54, 0.07, 0.12, "#e2d3ad"); for (const [a, b, c, d] of [[-40.2, -19.8, 35.8, 36.2], [-40.2, -19.8, 53.8, 54.2], [-40.2, -39.8, 36, 54], [-20.2, -19.8, 36, 54]] as const) cube(a, b, c, d, 0, 1.4, "#8a8f94"); // the dog garden and its fence
   cube(6, 17, 60, 70, 0.07, 3.2, "#e7e2d8"); cube(5.4, 17.6, 59.4, 70.6, 3.2, 3.7, "#c8bfae"); cube(9, 14, 63, 67, 3.7, 6.5, "#d9d1c2"); // the well house
-  cube(-26, -12, 130, 146, 0.07, 0.15, "#d9c9a3"); put("box", "matte", [-19, 2.2, 138], [7, 4.4, 5], "#2f5fa8"); put("box", "matte", [-19, 4.8, 138], [8, 0.4, 6], "#3c6db9"); // the playground's shade
-  scatter(-58, 39, 32, 48, 26, 6, 12); scatter(-58, 39, 56, 148, 46, 5, 13, (x, z) => !(x > -41 && x < -19 && z < 56) && !(x > 4 && x < 19 && z > 58 && z < 72) && !(x > -27 && x < -11 && z > 129));
+  cube(-30, -12, 162, 182, 0.07, 0.15, "#d9c9a3"); put("box", "matte", [-21, 2.2, 172], [9, 4.4, 7], "#2f5fa8"); put("box", "matte", [-21, 4.8, 172], [10, 0.4, 8], "#3c6db9"); // the playground's shade
+  scatter(-58, 39, 32, 48, 26, 6, 12); scatter(-58, 39, 56, Z1 - 3, 70, 5, 13, (x, z) => !(x > -41 && x < -19 && z < 56) && !(x > 4 && x < 19 && z > 58 && z < 72) && !(x > -31 && x < -11 && z > 160 && z < 184));
+  cube(-84, -60, 31, Z1, 0.02, 0.07, "#9fb27b"); scatter(-82, -62, 34, Z1 - 3, 18, 6, 12);
   // east of Derech Ramatayim: farmhouses, a kindergarten, greenhouses, net houses, an orchard
   house(96, -128, 16, 30, 6, "#b9b2a6", 0.02); block(108, 140, -146, -100, 7, "#c4b49c"); house(112, -76, 12, 10, 5, "#b75a3e", -0.05);
   house(118, 10, 11, 13, 5.5, "#b5593c", 0.06); house(98, 28, 9, 8, 4.5, "#bf6a4a", -0.08); house(110, -18, 7, 9, 4.6, "#c9a98c", 0.03);
   block(100, 124, 50, 66, 4.5, "#c45f45", "#f1ece2"); cube(100, 124, 66, 78, 0.02, 0.4, "#d9c9a3"); // the kindergarten and its yard
   for (const [x, z0, z1] of [[129, 40, 90], [134.6, 42, 88]] as const) { cube(x - 2.6, x + 2.6, z0, z1, 0, 2.6, "#eef1f2"); cube(x - 1.6, x + 1.6, z0, z1, 2.6, 3.6, "#f6f7f7"); } // greenhouses
   cube(126, 140, 92, 120, 0, 5.4, "#2f3538", "glass"); // the net house
-  cube(79, X1, -215, 150, 0.02, 0.06, "#c9c09f");
+  cube(79, X1, Z0, Z1, 0.02, 0.06, "#c9c09f");
   scatter(82, 138, -210, -150, 16, 6, 10); scatter(82, 100, -95, 40, 18, 6, 11); scatter(126, 140, -95, 40, 7, 5, 9);
-  for (let z = 92; z < 148; z += 6.5) for (let x = 84; x < 122; x += 5.5 + rand() * 1.2) tree(x + (rand() - 0.5), z + (rand() - 0.5), 3.4 + rand() * 1.4); // the orchard
+  for (let z = 92; z < Z1 - 3; z += 6.5) for (let x = 84; x < 122; x += 5.5 + rand() * 1.2) tree(x + (rand() - 0.5), z + (rand() - 0.5), 3.4 + rand() * 1.4); // the orchard
 
   // ---- the plot: a podium, a wing toward the junction, the tower -------------------
   cube(-43, 40.5, -28.5, 31, 0.06, 0.3, "#e3dfd6"); // the plot, today the car park: about 5 dunams at the corner

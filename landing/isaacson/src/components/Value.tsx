@@ -13,7 +13,7 @@ const GAINS: { h: Txt; p: Txt }[] = [
 export default function Value() {
   const t = useT();
   return (
-    <section id="value" data-theme-zone="light" aria-labelledby="value-h" className="px-6 py-16 md:px-16 md:py-28">
+    <section id="value" data-theme-zone="light" aria-labelledby="value-h" className="px-6 pb-16 pt-24 md:px-16 md:pb-28 md:pt-40">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-24">
         <h2 id="value-h" data-reveal className="t-h2 max-w-[14ch]">{t("זה לא רק עניין של רפואה.", "It is not only about medicine.")}</h2>
         <div className="t-body max-w-[46ch] space-y-5 lg:pt-3">
@@ -24,10 +24,10 @@ export default function Value() {
       </div>
 
       <div className="mt-16 md:mt-24">
-        <h3 className="t-h3 max-w-[24ch]">{t("מה מרכז רפואי חדש יכול להביא לאזור", "What a new medical center can bring to the area")}</h3>
+        <h3 className="t-h3 max-w-[24ch] max-md:mx-auto max-md:text-center">{t("מה מרכז רפואי חדש יכול להביא לאזור", "What a new medical center can bring to the area")}</h3>
         <ol className="mt-8 border-b border-fg/20 md:mt-12">
           {GAINS.map((g) => (
-            <li key={g.h[0]} className="gain rule">
+            <li key={g.h[0]} className="gain rule max-md:text-center">
               <h4 className="t-h3">{t(g.h)}</h4>
               <p className="t-body mt-2 opacity-80 md:mt-0">{t(g.p)}</p>
             </li>

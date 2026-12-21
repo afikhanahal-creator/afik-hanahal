@@ -4,8 +4,8 @@ import type { Txt } from "./i18n";
 export const FAQ: { q: Txt; a: Txt }[] = [
   {
     q: ["איפה בדיוק יוקם המרכז הרפואי?", "Where exactly would the medical center stand?"],
-    a: ["בהוד השרון, בפינת הרחובות ז׳בוטינסקי ודרך רמתיים, על מגרש של כ־4 דונם שמשמש היום כחניה ציבורית. קניון עזריאלי הוד השרון (מרגלית) נמצא מעבר לז׳בוטינסקי, מצפון למגרש, ופארק הכבשים ובאר איזקסון מדרום.",
-      "In Hod HaSharon, at the corner of Jabotinsky St. and Derech Ramatayim, on a plot of about 4 dunams that is a public car park today. The Azrieli Hod HaSharon (Margalit) mall is across Jabotinsky, north of the plot, and Park HaKvasim and Be'er Isaacson are to the south."],
+    a: ["בהוד השרון, בפינת הרחובות ז׳בוטינסקי ודרך רמתיים, על מגרש של כ־4 דונם שמשמש היום כחניה ציבורית. קניון עזריאלי הוד השרון (מרגלית) נמצא על ז׳בוטינסקי, ממערב למגרש, ופארק הכבשים ובאר איזקסון מדרום.",
+      "In Hod HaSharon, at the corner of Jabotinsky St. and Derech Ramatayim, on a plot of about 4 dunams that is a public car park today. The Azrieli Hod HaSharon (Margalit) mall is on Jabotinsky, west of the plot, and Park HaKvasim and Be'er Isaacson are to the south."],
   },
   {
     q: ["מה מתוכנן במבנה?", "What is planned in the building?"],

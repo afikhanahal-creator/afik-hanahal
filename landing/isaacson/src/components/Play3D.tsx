@@ -34,10 +34,10 @@ export default function Play3D() {
       scene.add(sun, sun.target, hemi);
       const cam = new THREE.PerspectiveCamera(30, 1, 5, 3000);
       const wide = el.clientWidth > el.clientHeight; // a wide screen starts closer, a tall phone needs the distance to fit the plot
-      if (wide) cam.position.set(215, 165, 275); else cam.position.set(330, 250, 420);
+      if (wide) cam.position.set(235, 190, 330); else cam.position.set(360, 290, 510);
       const ctl = new OrbitControls(cam, renderer.domElement);
-      ctl.target.set(-6, 22, -26); ctl.enableDamping = true; ctl.dampingFactor = 0.08; ctl.enablePan = false;
-      ctl.minDistance = 150; ctl.maxDistance = 900; ctl.minPolarAngle = 0.25; ctl.maxPolarAngle = 1.45; ctl.autoRotate = !matchMedia("(prefers-reduced-motion: reduce)").matches; ctl.autoRotateSpeed = 0.6;
+      ctl.target.set(-45, 20, -8); ctl.enableDamping = true; ctl.dampingFactor = 0.08; ctl.enablePan = false;
+      ctl.minDistance = 150; ctl.maxDistance = 1100; ctl.minPolarAngle = 0.25; ctl.maxPolarAngle = 1.45; ctl.autoRotate = !matchMedia("(prefers-reduced-motion: reduce)").matches; ctl.autoRotateSpeed = 0.6;
       ctl.addEventListener("start", () => { ctl.autoRotate = false; });
       const light = (n: boolean) => {
         site.setNight(n ? 1 : 0); scene.environment = envs[n ? 1 : 0]; scene.environmentIntensity = n ? 0.35 : 0.25;

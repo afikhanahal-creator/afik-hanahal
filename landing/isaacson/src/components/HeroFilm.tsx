@@ -4,7 +4,7 @@ import Pic from "./Pic";
 import { asset } from "@/lib/asset";
 import { V } from "@/lib/image-loader";
 
-const FILM_V = 5; // raise it when a film file is replaced under the same name
+const FILM_V = 6; // raise it when a film file is replaced under the same name
 // the poster is the picture already under the film, so it comes from the cache
 const poster = (k: string) => `${asset(`/media/hero-view-${k}.avif`)}?v=${V}`; // -p on a phone, -w on a big screen
 

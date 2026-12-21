@@ -18,6 +18,13 @@ export default function Talk() {
   const [paused, setPaused] = useState(true);
   const [shown, setShown] = useState(true); // false: the phone refused, the picture under it shows
   const [cue, setCue] = useState("");
+  const [big, setBig] = useState(false); // the film on the whole screen
+  useEffect(() => {
+    if (!big) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setBig(false); };
+    document.documentElement.classList.add("talk-big"); addEventListener("keydown", esc);
+    return () => { document.documentElement.classList.remove("talk-big"); removeEventListener("keydown", esc); };
+  }, [big]);
   // the captions are drawn by the page, large and the same on every phone: the browser's own caption box is small and differs from one phone to another
   useEffect(() => {
     const el = v.current!, tracks = [...el.textTracks];
@@ -63,11 +70,11 @@ export default function Talk() {
   };
   const src = (k: string) => `${asset(`/media/${k}.mp4`)}?v=${V}`;
   return (
-    <section id="ben-yehuda" data-theme-zone="dark" aria-labelledby="by-h" className="px-6 py-16 md:px-16 md:py-28">
+    <section id="ben-yehuda" data-theme-zone="dark" aria-labelledby="by-h" className="px-6 pb-16 pt-24 md:px-16 md:pb-28 md:pt-40">
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-end lg:gap-20">
         <div>
           <h2 id="by-h" data-reveal className="t-h2 max-w-[16ch]">{t("ישראל בן יהודה, על המגרש ועל העיר", "Israel Ben-Yehuda, on the plot and the city")}</h2>
-          <div className="talk-frame mt-10">
+          <div className="talk-frame mt-10" data-big={big} data-lenis-prevent={big || undefined}>
             <Pic src="/media/talk-poster.webp" alt="" fill sizes="(min-width:1024px) 58vw, 100vw" className="object-cover" />
             <video ref={v} muted playsInline preload="none" poster={asset("/media/talk-poster-m.webp") + "?v=1"} disablePictureInPicture disableRemotePlayback
               aria-label={t("סרטון: ישראל בן יהודה במגרש החניה בפינת ז׳בוטינסקי ודרך רמתיים", "Video: Israel Ben-Yehuda at the car park at Jabotinsky and Derech Ramatayim")}
@@ -78,6 +85,10 @@ export default function Talk() {
               <track kind="captions" srcLang="en" label="English" src={asset("/media/talk-en.vtt") + "?v=" + V} />
             </video>
             {cue && shown && <p aria-hidden className="talk-cue"><span>{cue}</span></p>}
+            <button type="button" className="talk-size" onClick={() => setBig(!big)} aria-pressed={big} aria-label={big ? t("הקטנת הסרטון", "Make the film smaller") : t("הגדלת הסרטון למסך מלא", "Make the film full screen")}>
+              <svg viewBox="0 0 24 24" aria-hidden>{big ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}</svg>
+              <span>{big ? t("הקטנה", "Smaller") : t("הגדלה", "Enlarge")}</span>
+            </button>
           </div>
           <div className="mt-4 flex flex-wrap gap-2 max-md:justify-center">
               <button type="button" onClick={sound} className="sound" aria-pressed={!muted}>

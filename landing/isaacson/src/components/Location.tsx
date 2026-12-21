@@ -17,7 +17,7 @@ const ACCESS: { h: Txt; p: Txt }[] = [
   { h: ["כביש 531 וכביש 4", "Route 531 and Route 4"], p: ["כביש 531 מצפון, בצומת מל״ל, וכביש 4 מדרום דרך מחלף ירקון.", "Route 531 to the north at the Malal junction, and Route 4 to the south through the Yarkon interchange."] },
   { h: ["אוטובוסים ליד המגרש", "Buses by the plot"], p: ["תחנות בשני הרחובות, ז׳בוטינסקי ודרך רמתיים, צמודות לצומת.", "Stops on both streets, Jabotinsky and Derech Ramatayim, right at the junction."] },
   { h: ["רכבת", "Rail"], p: ["שתי תחנות בקו השרון בעיר: הוד השרון–סוקולוב וכפר סבא–נורדאו.", "Two Sharon-line stations in the city: Hod HaSharon–Sokolov and Kfar Saba–Nordau."] },
-  { h: ["הקניון והפארק", "The mall and the park"], p: ["קניון עזריאלי הוד השרון (מרגלית) מעבר לז׳בוטינסקי, מצפון למגרש. פארק הכבשים ובאר איזקסון מדרום.", "The Azrieli Hod HaSharon (Margalit) mall across Jabotinsky, north of the plot. Park HaKvasim and Be'er Isaacson to the south."] },
+  { h: ["הקניון והפארק", "The mall and the park"], p: ["קניון עזריאלי הוד השרון (מרגלית) על ז׳בוטינסקי, ממערב למגרש, אחרי הדיור המוגן. פארק הכבשים ובאר איזקסון מדרום.", "The Azrieli Hod HaSharon (Margalit) mall on Jabotinsky, west of the plot, past the senior residence. Park HaKvasim and Be'er Isaacson to the south."] },
 ];
 
 export default function Location() {
@@ -32,16 +32,16 @@ export default function Location() {
         <div>
           <ul>
             {ACCESS.map((a) => (
-              <li key={a.h[0]} className="rule py-5 first:border-t-0 first:pt-0">
+              <li key={a.h[0]} className="rule py-5 first:border-t-0 first:pt-0 max-md:text-center">
                 <h3 className="t-h3">{t(a.h)}</h3>
                 <p className="t-body mt-1.5 opacity-80">{t(a.p)}</p>
               </li>
             ))}
           </ul>
-          <div className="rule mt-4 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-6 pt-8">
-            <p className="t-num text-[clamp(1.75rem,3.1vw,2.75rem)] leading-none" dir="ltr"><Count value="250,000+" /></p>
+          <div className="rule mt-4 grid items-baseline gap-x-6 gap-y-2 pt-8 max-md:justify-items-center max-md:text-center md:grid-cols-[auto_minmax(0,1fr)]">
+            <p className="t-num text-[clamp(1.75rem,3.1vw,2.75rem)] leading-none" dir="ltr"><Count value="+250,000" /></p>
             <p className="t-body">{t("תושבים בהוד השרון, בכפר סבא וברעננה יחד, שלוש ערים צמודות.", "residents of Hod HaSharon, Kfar Saba and Ra'anana together, three adjoining cities.")}</p>
-            <p className="t-small col-span-2 mt-3">{t("הוד השרון 67,415 (הלמ״ס, אוקטובר 2026), כפר סבא 98,664 ורעננה 85,835 (ביטוח לאומי, אוקטובר 2026).", "Hod HaSharon 67,415 (CBS, October 2026), Kfar Saba 98,664 and Ra'anana 85,835 (National Insurance, October 2026).")}</p>
+            <p className="t-small mt-3 md:col-span-2">{t("הוד השרון 67,415 (הלמ״ס, אוקטובר 2026), כפר סבא 98,664 ורעננה 85,835 (ביטוח לאומי, אוקטובר 2026).", "Hod HaSharon 67,415 (CBS, October 2026), Kfar Saba 98,664 and Ra'anana 85,835 (National Insurance, October 2026).")}</p>
           </div>
         </div>
       </div>

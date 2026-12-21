@@ -5,6 +5,7 @@ import { asset } from "@/lib/asset";
 import { OFFICE, bookLink } from "@/lib/data";
 import { useLang, useT, type Txt } from "@/lib/i18n";
 import BuildingSequence, { type Turn } from "./BuildingSequence";
+import Pic from "./Pic";
 import { Halves } from "./ui";
 
 const LINE = 0.42; // how far down the screen the lit word stands
@@ -89,6 +90,8 @@ export default function Menu({ dlg, links, cur, open, onClose }: Props) {
 
   return (
     <dialog ref={dlg} tabIndex={-1} data-lenis-prevent onClose={() => { setHot(null); onClose(); }} aria-label={t("תפריט", "Menu")} className="menu curtain m-0 h-dvh max-h-none w-full max-w-none overflow-hidden text-white">
+      {/* the architects' rendering, faded behind everything: it is asked for only once the menu opens */}
+      <div aria-hidden className="menu-view" data-on={open}>{open && <Pic wide src="/media/render.webp" alt="" fill sizes="(min-width:768px) 100vw, 180vw" className="object-cover" />}</div>
       <div aria-hidden className="menu-art">
         <BuildingSequence turn={turn} className="w-full" />
       </div>

@@ -13,11 +13,11 @@ import { useT, type Txt } from "@/lib/i18n";
  */
 const LABELS: { k: keyof typeof B.spots; name: Txt; far?: boolean; main?: boolean }[] = [
   { k: "center", name: ["המרכז הרפואי", "The medical center"], main: true },
-  { k: "mall", name: ["קניון עזריאלי", "Azrieli mall"], far: true },
+  { k: "mall", name: ["קניון עזריאלי (מרגלית)", "Azrieli (Margalit) mall"], far: true },
   { k: "well", name: ["באר איזקסון", "Be'er Isaacson"] },
   { k: "ramatayim", name: ["דרך רמתיים", "Derech Ramatayim"] },
   { k: "park", name: ["פארק הכבשים", "Park HaKvasim"], far: true },
-  { k: "senior", name: ["הדיור המוגן", "Senior residence"], far: true },
+  { k: "senior", name: ["עד 120, דיור מוגן", "Ad 120 senior residence"] },
   { k: "jabotinsky", name: ["ז׳בוטינסקי", "Jabotinsky"], far: true },
 ];
 const path = (pts: number[][]) => "M" + pts.map((p) => p.join(" ")).join("L");
@@ -47,7 +47,7 @@ export default function BlueScene({ title, id }: { title: Txt; id: string }) {
     <div ref={root} className="h-[175svh] motion-reduce:h-auto md:h-[200svh]">
       <div className="blue-sky sticky top-0 h-svh overflow-hidden">
         <div className="blue-stage">
-          <Pic wide src="/media/blue.webp" alt={t("הצומת בשעה הכחולה, מתוך המודל: המגרש מסומן בכחול, דרך רמתיים מימין, הקניון מאחור והפארק מלפנים", "The junction at blue hour, from the model: the plot marked in blue, Derech Ramatayim on the right, the mall behind and the park in front")} fill sizes="(min-width:768px) 122vw, 340vw" priority={false} />
+          <Pic wide src="/media/blue.webp" alt={t("הצומת בשעה הכחולה, מתוך המודל: המגרש מסומן בכחול, דרך רמתיים מימין, הדיור המוגן והקניון משמאל והפארק מלפנים", "The junction at blue hour, from the model: the plot marked in blue, Derech Ramatayim on the right, the senior residence and the mall on the left, the park in front")} fill sizes="(min-width:768px) 122vw, 340vw" priority={false} />
           <svg aria-hidden viewBox={`0 0 ${B.w} ${B.h}`} className="absolute inset-0 size-full">
             <g className="blue-mark">
               <polygon points={plot} fill="#4db9e6" fillOpacity=".26" />

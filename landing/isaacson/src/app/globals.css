@@ -513,3 +513,29 @@ html.a11y-noanim .car { display: none; }
     .fact-rail span { display: block; font-size: .875rem; line-height: 1.2; }
   }
 }
+
+/* the talk on the whole screen and back (Talk.tsx) */
+@layer components {
+  .talk-size { position: absolute; top: .75rem; inset-inline-end: .75rem; z-index: 2; display: inline-flex; align-items: center; gap: .45rem; height: 2.5rem; padding-inline: .9rem; border-radius: 99px; background: #0a1418cc; color: #fff; font-size: .9375rem; line-height: 1; transition: transform .16s cubic-bezier(.23,1,.32,1), background .2s; }
+  .talk-size svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .talk-size:active { transform: scale(.96); }
+  @media (hover: hover) and (pointer: fine) { .talk-size:hover { background: #0a1418; } }
+  .talk-frame[data-big="true"] { position: fixed; inset: 0; z-index: 70; margin: 0; aspect-ratio: auto; border-radius: 0; background: #000; }
+  .talk-frame[data-big="true"] video, .talk-frame[data-big="true"] img { object-fit: contain; }
+  .talk-frame[data-big="true"] .talk-size { top: max(.9rem, env(safe-area-inset-top)); background: #fff; color: #0f1c22; font-weight: 700; }
+  .talk-frame[data-big="true"] .talk-cue { bottom: max(8%, env(safe-area-inset-bottom)); }
+  html.talk-big { overflow: hidden; }
+  html.talk-big header, html.talk-big .a11y-fab, html.talk-big .wa-fab { visibility: hidden; }
+  .hero-status { display: inline-flex; align-items: center; gap: .55rem; font-size: .875rem; line-height: 1.3; opacity: .9; }
+  .hero-status::before { content: ""; width: .5rem; height: .5rem; border-radius: 99px; background: var(--accent); flex: none; }
+}
+
+/* the menu's backdrop: the rendering at low strength, easing closer as the menu opens */
+@layer components {
+  .menu-view img { opacity: 0; scale: 1.1; object-position: 28% 40%; filter: saturate(.8); transition: opacity 1.1s ease .15s, scale 2.4s cubic-bezier(.23,1,.32,1) .1s; }
+  .menu-view[data-on="true"] img { opacity: .5; scale: 1; }
+  .menu-view::after { background: linear-gradient(270deg, #0a1418f5 8%, #0a1418c7 36%, #0a141866 72%), linear-gradient(#0a141899, #0a141800 38%, #0a141800 62%, #0a1418e6) !important; }
+  .menu-view:dir(ltr)::after { background: linear-gradient(90deg, #0a1418f5 8%, #0a1418c7 36%, #0a141866 72%), linear-gradient(#0a141899, #0a141800 38%, #0a141800 62%, #0a1418e6) !important; }
+  @media (max-width: 767px) { .menu-view img { object-position: 22% 40%; } .menu-view[data-on="true"] img { opacity: .42; } .menu-view::after, .menu-view:dir(ltr)::after { background: linear-gradient(#0a1418b3, #0a141873 35%, #0a1418a6 60%, #0a1418f2) !important; } }
+  @media (prefers-reduced-motion: reduce) { .menu-view img { transition: none; scale: 1; } }
+}
