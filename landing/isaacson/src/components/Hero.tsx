@@ -24,7 +24,7 @@ export default function Hero() {
             </div>
           ))}
         </dl>
-        <p className="text-[.875rem] leading-snug opacity-80 md:text-[.9375rem]">{t("תכנון מבוקש. הפרויקט טרם אושר.", "A requested plan. Not yet approved.")}</p>
+        <p className="text-[.9375rem] leading-snug opacity-80 md:text-base">{t("תכנון מבוקש. הפרויקט טרם אושר.", "A requested plan. Not yet approved.")}</p>
       </div>
     </section>
   );

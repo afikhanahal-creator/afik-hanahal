@@ -50,10 +50,10 @@ export default function BlueScene({ title, id }: { title: Txt; id: string }) {
           <Pic wide src="/media/blue.webp" alt={t("הצומת בשעה הכחולה, מתוך המודל: המגרש מסומן בכחול, דרך רמתיים מימין, הקניון מאחור והפארק מלפנים", "The junction at blue hour, from the model: the plot marked in blue, Derech Ramatayim on the right, the mall behind and the park in front")} fill sizes="(min-width:768px) 122vw, 340vw" priority={false} />
           <svg aria-hidden viewBox={`0 0 ${B.w} ${B.h}`} className="absolute inset-0 size-full">
             <g className="blue-mark">
-              <polygon points={plot} fill="#3fa2ff" fillOpacity=".26" />
-              <polygon points={plot} fill="none" stroke="#5fb6ff" strokeWidth="22" strokeOpacity=".35" className="blue-glow" />
-              <polygon points={plot} fill="none" stroke="#bfe3ff" strokeWidth="5" strokeLinejoin="round" />
-              <polygon points={plot} fill="none" stroke="#7cc4ff" strokeWidth="4" className="blue-ping" style={{ transformOrigin: `${cx}px ${cy}px` }} />
+              <polygon points={plot} fill="#4db9e6" fillOpacity=".26" />
+              <polygon points={plot} fill="none" stroke="#6cc8ee" strokeWidth="22" strokeOpacity=".35" className="blue-glow" />
+              <polygon points={plot} fill="none" stroke="#c9ecf8" strokeWidth="5" strokeLinejoin="round" />
+              <polygon points={plot} fill="none" stroke="#8fd6f2" strokeWidth="4" className="blue-ping" style={{ transformOrigin: `${cx}px ${cy}px` }} />
             </g>
             {LANES.flatMap((l, i) => Array.from({ length: l.n }, (_, k) => (
               <g key={`${i}-${k}`} className="car" style={{ offsetPath: `path("${l.d}")`, animationDuration: `${l.s}s`, animationDelay: `${-((k / l.n) + i * 0.13) * l.s}s` }}>
@@ -66,7 +66,7 @@ export default function BlueScene({ title, id }: { title: Txt; id: string }) {
             return <span key={l.k} className={"spot" + (l.far ? " far" : "") + (l.main ? " main" : "")} style={{ left: `${(x / B.w) * 100}%`, top: `${(y / B.h) * 100}%` }}><b>{t(l.name)}</b></span>;
           })}
         </div>
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[38%] bg-gradient-to-b from-[#06122d] to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[38%] bg-gradient-to-b from-[#0a1418] to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-bg to-transparent" />
         <div className="relative px-6 pt-24 md:px-16 md:pt-28">
           <h2 id={id} data-reveal className="t-h2 max-w-[15ch] text-white">{t(title)}</h2>

@@ -4,7 +4,7 @@ import Pic from "./Pic";
 import { asset } from "@/lib/asset";
 import { useLang, useT } from "@/lib/i18n";
 
-const V = 2; // raise when the film is replaced under the same name
+const V = 3; // raise when the film is replaced under the same name
 
 /**
  * Israel Ben-Yehuda on the plot. The film starts by itself, silent and with captions, once it is on screen, and stops when it leaves;

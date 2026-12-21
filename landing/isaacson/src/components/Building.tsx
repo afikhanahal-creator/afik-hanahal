@@ -4,7 +4,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import BuildingSequence, { type Turn } from "./BuildingSequence";
 import Pic from "./Pic";
-import Zoom from "./Zoom";
 import Play3D from "./Play3D";
 import { useT, type Txt } from "@/lib/i18n";
 
@@ -57,11 +56,7 @@ export default function Building() {
       <div className="hidden px-6 py-10 motion-reduce:block md:px-16">
         <Pic wide src="/media/tower-day.webp" alt={t("מודל תלת־ממד של המרכז הרפואי המתוכנן", "3D model of the planned medical center")} width={1920} height={1180} sizes="100vw" className="h-auto w-full" />
       </div>
-      <div className="flex justify-center px-6 pb-12 md:pb-16"><Play3D /></div>
-      <figure className="mx-auto max-w-6xl px-6 pb-16 md:px-16 md:pb-24">
-        <Zoom wide src="/media/render.webp" alt={t("הדמיית המרכז הרפואי המבוקש, מגדל זכוכית בצומת", "Rendering of the requested medical center, a glass tower at the junction")} w={2560} h={1504} sizes="(min-width:1280px) 72rem, 100vw" />
-        <figcaption className="t-small mt-3 max-md:text-center">{t("הדמיית האדריכלים. להמחשה בלבד.", "The architects' rendering. For illustration only.")}</figcaption>
-      </figure>
+      <div className="flex justify-center px-6 pb-16 md:pb-24"><Play3D /></div>
     </section>
   );
 }

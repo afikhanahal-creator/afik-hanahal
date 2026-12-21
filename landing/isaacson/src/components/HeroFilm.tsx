@@ -4,7 +4,7 @@ import Pic from "./Pic";
 import { asset } from "@/lib/asset";
 import { V } from "@/lib/image-loader";
 
-const FILM_V = 4; // raise it when a film file is replaced under the same name
+const FILM_V = 5; // raise it when a film file is replaced under the same name
 // the poster is the picture already under the film, so it comes from the cache
 const poster = (k: string) => `${asset(`/media/hero-view-${k}.avif`)}?v=${V}`; // -p on a phone, -w on a big screen
 
@@ -39,7 +39,7 @@ export default function HeroFilm({ alt }: { alt: string }) {
   // HEVC first (40% smaller: every iPhone and Mac, and most phones play it), H.264 for the rest; the browser takes the first one it can play
   const HEVC = `type='video/mp4; codecs="hvc1.1.6.L120.90"'`;
   // React leaves out the muted attribute, and without it no browser plays a film by itself: so the film is plain HTML
-  const html = `<video autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" class="hero-film" data-pm="${src("hero-m")}" data-pd="${src("hero")}"><source src="${src("hero-m-h")}" media="(max-width: 767px)" ${HEVC}><source src="${src("hero-m")}" media="(max-width: 767px)" type="video/mp4"><source src="${src("hero-h")}" ${HEVC}><source src="${src("hero")}" type="video/mp4"></video><script>${BOOT}</script>`;
+  const html = `<video autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" class="hero-film" data-pm="${src("hero-m")}" data-pd="${src("hero")}"><source src="${src("hero-m")}" media="(max-width: 767px)" type="video/mp4"><source src="${src("hero-h")}" ${HEVC}><source src="${src("hero")}" type="video/mp4"></video><script>${BOOT}</script>`;
   useEffect(() => {
     const v = box.current!.querySelector("video")!, html = document.documentElement;
     const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;

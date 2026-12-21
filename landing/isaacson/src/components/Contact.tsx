@@ -1,4 +1,5 @@
 "use client";
+import Pic from "./Pic";
 import { useState } from "react";
 import { OFFICE, bookLink, waLink } from "@/lib/data";
 import { useLang, useT } from "@/lib/i18n";
@@ -14,7 +15,11 @@ export default function Contact() {
     try { await submitLead({ name: d.name, phone: d.phone, email: d.email, note: d.note }, lang); setState("sent"); } catch { setState("error"); }
   }
   return (
-    <section id="contact" data-theme-zone="dark" className="relative isolate scroll-mt-12 px-6 pb-10 pt-8 md:px-16 md:pb-16 md:pt-12">
+    <section id="contact" data-theme-zone="dark" className="relative isolate scroll-mt-12 overflow-hidden px-6 pb-10 pt-[50svh] md:px-16 md:pb-16 md:pt-[62svh]">
+      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[62svh] overflow-hidden md:h-[78svh]">
+        <div data-parallax className="absolute inset-x-0 -inset-y-[8%]"><Pic wide src="/media/tower-night.webp" alt="" fill sizes="(min-width:768px) 100vw, 170vw" className="object-cover object-[50%_30%]" /></div>
+        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,#0f1c22_0%,#0f1c2200_22%,#0f1c2200_45%,#0f1c22_100%)]" />
+      </div>
       <div className="grid gap-10 md:gap-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_34rem] lg:gap-[clamp(3rem,7vw,9rem)]">
         <div className="flex flex-col justify-between">
           <div>
