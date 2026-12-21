@@ -1,4 +1,7 @@
 "use client";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useT, type Txt } from "@/lib/i18n";
 
 /** Sources: he.wikipedia (צבי איזקסון, מירון ח. איזקסון, הוד השרון), Walla Finance 23.10.2008 (the mall's ownership). */
@@ -12,6 +15,18 @@ const TIMELINE: { y: Txt; h: Txt; p: Txt }[] = [
 
 export default function Family() {
   const t = useT();
+  const list = useRef<HTMLOListElement>(null);
+  // a line down the side of the years fills as you read, and each year lights up when its line reaches it
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia(list);
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const ol = list.current!;
+      gsap.fromTo(".tl-fill", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: ol, start: "top 65%", end: "bottom 65%", scrub: true } });
+      ol.querySelectorAll(".tl-item").forEach((li) => ScrollTrigger.create({ trigger: li, start: "top 65%", toggleClass: "lit" }));
+    });
+    return () => mm.revert();
+  }, []);
   return (
     <section id="isaacson" data-theme-zone="light" aria-labelledby="fam-h" className="px-6 py-24 md:px-16 md:py-40">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-24">
@@ -20,9 +35,10 @@ export default function Family() {
           <h2 id="fam-h" data-reveal className="t-h2 mt-4 max-w-[12ch]">{t("משפחת איזקסון והוד השרון", "The Isaacson family and Hod HaSharon")}</h2>
           <p className="t-lead mt-8 max-w-[28ch] opacity-90">{t("מאה שנה של קרקע בשרון: מפרדסים, דרך יישובים, ועד נדל״ן.", "A hundred years of land in the Sharon: from orchards, through settlements, to real estate.")}</p>
         </div>
-        <ol>
+        <ol ref={list} className="tl relative ps-8 md:ps-10">
+          <span aria-hidden className="tl-track"><span className="tl-fill" /></span>
           {TIMELINE.map((x) => (
-            <li key={x.h[0]} className="rule grid gap-2 py-7 first:border-t-0 first:pt-0 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-8">
+            <li key={x.h[0]} className="tl-item rule relative grid gap-2 py-7 first-of-type:border-t-0 first-of-type:pt-0 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-8">
               <p className="t-num whitespace-nowrap text-2xl leading-tight text-accent md:text-3xl" dir={/^\d/.test(x.y[0]) ? "ltr" : undefined}>{t(x.y)}</p>
               <div>
                 <h3 className="t-h3">{t(x.h)}</h3>

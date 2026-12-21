@@ -26,6 +26,8 @@ const mode = process.argv[2] || "orbit";
 if (mode === "test") {
   mkdirSync(process.argv[3], { recursive: true });
   for (const u of [0, 0.3, 0.6, 1]) console.log(u, await shot(`${process.argv[3]}/view-${u * 10}.webp`, { w: W, h: H, ...view(u), n: 24, q: 0.8 }));
+} else if (mode === "posters") {
+  console.log("night", await shot("public/media/tower-night.webp", { w: 2560, h: 1574, az: 140, el: 15, dist: 640, ty: 22, tx: -6, tz: -26, n: 160, q: 0.92, night: 1 }));
 } else {
   mkdirSync("render/d", { recursive: true });
   let d = 0;

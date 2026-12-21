@@ -199,7 +199,7 @@ export function createSite() {
     im.castShadow = im.receiveShadow = true;
     group.add(im);
   }
-  return { group, setNight: (n: number) => { mats.lit.emissiveIntensity = n * 0.9; }, height: y + 4 };
+  return { group, setNight: (n: number) => { mats.lit.emissiveIntensity = n * 1.15; }, height: y + 4 };
 }
 
 /** Small gradient sky used for reflections by the offline renders (scripts/stage.ts). */
@@ -207,7 +207,7 @@ export function skyEnv(renderer: THREE.WebGLRenderer, night = false) {
   const s = new THREE.Scene();
   s.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide,
-    uniforms: { a: { value: new THREE.Color(night ? "#1c2b5e" : "#4f8cc9") }, b: { value: new THREE.Color(night ? "#46598f" : "#f4f7fa") }, c: { value: new THREE.Color(night ? "#141a33" : "#a7a99a") } },
+    uniforms: { a: { value: new THREE.Color(night ? "#10232b" : "#4f8cc9") }, b: { value: new THREE.Color(night ? "#3d5a60" : "#f4f7fa") }, c: { value: new THREE.Color(night ? "#0d171c" : "#a7a99a") } },
     vertexShader: "varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
     fragmentShader: "varying vec3 p;uniform vec3 a,b,c;void main(){gl_FragColor=vec4(p.y>0.?mix(b,a,pow(p.y,.5)):c,1.);}",
   })));

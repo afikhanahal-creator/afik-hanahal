@@ -1,6 +1,7 @@
 "use client";
 import HeroFilm from "./HeroFilm";
 import { FACTS } from "@/lib/data";
+import Count from "./Count";
 import { useT } from "@/lib/i18n";
 
 /** The first screen: the plot from the air as it is today, the name, the address and the three figures of the plan. */
@@ -20,7 +21,7 @@ export default function Hero() {
           {FACTS.map((f) => (
             <div key={f.n} className="flex flex-col-reverse gap-1">
               <dt className="text-[.8125rem] leading-tight opacity-80 md:text-base">{t(f.t)}</dt>
-              <dd className="t-num text-[clamp(1.75rem,4.4vw,3.75rem)] leading-none" dir="ltr">{f.n}</dd>
+              <dd className="t-num text-[clamp(1.75rem,4.4vw,3.75rem)] leading-none" dir="ltr"><Count value={f.n} ms={1900} /></dd>
             </div>
           ))}
         </dl>

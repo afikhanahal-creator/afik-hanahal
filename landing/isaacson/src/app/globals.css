@@ -362,3 +362,26 @@ html.a11y-noanim .car { display: none; }
   .zoom-img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: .5rem; }
 }
 @keyframes fade { from { opacity: 0; } }
+
+/* the junction drawing (Location.tsx): it draws itself the first time it is on screen */
+@layer components {
+  .junction .j-in { opacity: 0; transition: opacity .7s cubic-bezier(.23,1,.32,1) var(--d, 0s); }
+  .junction .j-draw { fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s cubic-bezier(.65,0,.35,1) var(--d, 0s); }
+  .junction .j-plot { opacity: 0; transform-box: fill-box; transform-origin: center; scale: .9; transition: opacity .8s ease-out .8s, scale .9s cubic-bezier(.23,1,.32,1) .8s; }
+  .junction .j-ping { opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .junction.on .j-in, .junction.on .j-plot { opacity: 1; scale: 1; }
+  .junction.on .j-draw { stroke-dashoffset: 0; }
+  .junction.on .j-ping { animation: j-ping 2.6s cubic-bezier(.23,1,.32,1) 1.6s infinite; }
+  @keyframes j-ping { 0% { opacity: .9; scale: 1; } 70%, 100% { opacity: 0; scale: 1.22; } }
+  html.a11y-noanim .junction .j-ping { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .junction .j-in, .junction .j-plot { opacity: 1; scale: 1; transition: none; } .junction .j-draw { stroke-dashoffset: 0; transition: none; } .junction .j-ping { display: none; } }
+
+  /* the family's timeline (Family.tsx) */
+  .tl-track { position: absolute; inset-block: .4rem 3rem; inset-inline-start: .45rem; width: 2px; background: color-mix(in oklab, var(--fg) 14%, transparent); border-radius: 2px; }
+  .tl-fill { position: absolute; inset: 0; background: var(--accent); transform-origin: top; border-radius: 2px; }
+  .tl-item::before { content: ""; position: absolute; inset-inline-start: calc(-2rem + .45rem - 6px); top: 2.15rem; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 2px solid color-mix(in oklab, var(--fg) 30%, transparent); transition: background .5s, border-color .5s, scale .5s cubic-bezier(.23,1,.32,1); }
+  .tl-item:first-of-type::before { top: .35rem; }
+  .tl-item.lit::before { background: var(--accent); border-color: var(--accent); scale: 1.15; }
+  @media (min-width: 768px) { .tl-item::before { inset-inline-start: calc(-2.5rem + .45rem - 6px); } }
+  @media (prefers-reduced-motion: reduce) { .tl-item::before { background: var(--accent); border-color: var(--accent); } }
+}
