@@ -74,8 +74,8 @@ export default function Talk() {
               style={{ visibility: shown ? "visible" : "hidden" }}>
               <source src={src("talk-h")} type='video/mp4; codecs="hvc1.1.6.L120.90"' />
               <source src={src("talk")} type="video/mp4" />
-              <track kind="captions" srcLang="he" label="עברית" src={asset("/media/talk-he.vtt")} />
-              <track kind="captions" srcLang="en" label="English" src={asset("/media/talk-en.vtt")} />
+              <track kind="captions" srcLang="he" label="עברית" src={asset("/media/talk-he.vtt") + "?v=" + V} />
+              <track kind="captions" srcLang="en" label="English" src={asset("/media/talk-en.vtt") + "?v=" + V} />
             </video>
             {cue && shown && <p aria-hidden className="talk-cue"><span>{cue}</span></p>}
           </div>
