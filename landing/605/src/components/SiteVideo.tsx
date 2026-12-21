@@ -11,5 +11,5 @@ export default function SiteVideo({ src, poster, label, contain }: { src: string
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  return <video ref={v} src={asset(src)} poster={asset(poster)} muted loop playsInline controls preload="none" className={"absolute inset-0 size-full " + (contain ? "object-contain" : "object-cover")} aria-label={label} />;
+  return <video ref={v} src={asset(src)} poster={asset(poster)} muted loop playsInline autoPlay preload="none" onClick={(e) => { const el = e.currentTarget; if (el.paused) el.play().catch(() => {}); else el.pause(); }} className={"absolute inset-0 size-full " + (contain ? "object-contain" : "object-cover")} aria-label={label} />;
 }

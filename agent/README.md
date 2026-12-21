@@ -22,6 +22,10 @@ is kept in `~/.afik/market-agent.json` and opens only `market-agent-*`. "נית�
    ```js
    [...document.querySelectorAll('[aria-label^="Boost listing for"]')].map(a => (/target_id=(\d+)/.exec(a.href || '') || [])[1]).join(',')
    ```
+   and the first photo of every ad in `pics.txt` (read only; the CRM keeps a copy, since Facebook's photo addresses expire in a few days):
+   ```js
+   [...document.querySelectorAll('[aria-label^="Boost listing for"]')].map(a => { let e = a, im = null; for (let d = 0; e && d < 15 && !im; d++) { if (e.querySelectorAll('[aria-label^="Boost listing for"]').length > 1) break; im = [...e.querySelectorAll('img')].find(i => /fbcdn/.test(i.src)); e = e.parentElement } return im ? (/target_id=(\d+)/.exec(a.href || '') || [])[1] + '\t' + im.src : '' }).filter(Boolean).join('\n')
+   ```
 4. `/marketplace/you/insights`: the four account numbers for the last 7 days.
    Then each open real-estate ad's own statistics. Never click by position in that window: "Mark as sold", "Edit title" and "Delete listing" are in
    it, and it moves when the browser's size changes (it did on 2026-12-15). On "Your listings" define this once; it touches only the "Insights" tab,

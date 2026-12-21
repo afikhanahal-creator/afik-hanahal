@@ -150,7 +150,6 @@ export default function Gallery() {
             <Pic src={x.src} alt="" fill sizes="(min-width:768px) 44vw, 130vw" draggable={false} className="object-cover" style={{ objectPosition: x.pos }} />
             <span className="card3-shine" />
             <span className="card3-foot"><span>{t(x.cap)}</span></span>
-            {x.video && <svg viewBox="0 0 24 24" className="absolute inset-0 m-auto size-20 text-white" aria-hidden><path d="M8 5v14l11-7z" fill="currentColor" /></svg>}
           </button>
         ))}
       </div>

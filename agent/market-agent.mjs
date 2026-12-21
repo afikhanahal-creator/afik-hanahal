@@ -57,6 +57,8 @@ export const declaredOf = text => { const m = /^([\d,]+) active listings?$/m.exe
 /** "<count>\t<title>" per line — titles and counts only */
 export const parseChats = text => String(text).split(/\r?\n/).map(l => /^\s*(\d+)\t(.+)$/.exec(l)).filter(Boolean).map(m => ({ n: Number(m[1]), title: m[2].trim().slice(0, 200) }))
 
+/** "<Boost id>\t<photo address>" per line (pics.txt): the ad's first photo as "Your listings" shows it. Facebook's address expires in days, so the CRM keeps a copy */
+export const parsePics = text => new Map(String(text).split(/\r?\n/).map(l => l.split('\t').map(x => x.trim())).filter(p => /^\d{6,25}$/.test(p[0]) && /^https:\/\/[\w.-]+\.(?:fbcdn\.net|facebook\.com)\//.test(p[1] || '')).map(p => [p[0], p[1].slice(0, 1500)]))
 /** "<listing id>" of every ad whose window was opened, by its Boost id — the seventh column of stats.txt: the ad's own page on Facebook */
 export const parseLids = text => new Map(String(text).split(/\r?\n/).map(l => l.split('\t')).filter(p => /^\d{6,25}$/.test(p[0]) && /^\d{6,25}$/.test((p[6] || '').trim())).map(p => [p[0], p[6].trim()]))
 /** "<id>\t<title>\t<days>\t<clicks>\t<saves>\t<shares>[\t<listing id>]" per line, from each ad's statistics window; a number that wasn't there stays empty */
@@ -81,6 +83,8 @@ export function build(dir, { today = new Intl.DateTimeFormat('en-CA', { timeZone
   // fewer running ads than Facebook counts = the page wasn't read to its end, whatever read.json says
   const declared = declaredOf(text), running = p.listings.filter(l => l.status === 'active').length, whole = declared == null || running >= declared
   const chats = file('chats.txt'), stats = file('stats.txt')
+  const pics = file('pics.txt')
+  if (pics != null && aligned) { const m = parsePics(pics); for (const l of p.listings) if (l.post && m.has(l.post)) l.pic = m.get(l.post) }
   if (stats != null) { const lids = parseLids(stats); for (const l of p.listings) if (l.post && lids.has(l.post)) l.lid = lids.get(l.post) }
   return { ...body, listings: p.listings, expected: p.listings.length + p.skipped, complete: read.complete === true && p.skipped === 0 && aligned && whole, note: [body.note, p.skipped ? `${p.skipped} מודעות לא נקראו` : '', aligned ? '' : 'מזהי המודעות לא תאמו', whole ? '' : `בפייסבוק ${declared} מודעות פעילות, ונקראו ${running}`].filter(Boolean).join(' · '), ...(chats != null ? { chats: parseChats(chats), chatsComplete: read.chatsComplete === true } : {}), ...(stats != null ? { periods: parseStats(stats) } : {}) }
 }
@@ -92,7 +96,7 @@ export async function post(path, body, token) {
   return d
 }
 async function main([cmd, arg, file]) {
-  if (cmd === 'check') { const b = build(arg); return { account: b.account, checks: b.checks, complete: b.complete, note: b.note, listings: b.listings?.length, withId: b.listings?.filter(l => l.post).length, noClicks: b.listings?.filter(l => l.clicks == null).length, chats: b.chats?.reduce((n, c) => n + c.n, 0) ?? null, stats: b.periods?.length ?? null } }
+  if (cmd === 'check') { const b = build(arg); return { account: b.account, checks: b.checks, complete: b.complete, note: b.note, listings: b.listings?.length, withId: b.listings?.filter(l => l.post).length, noClicks: b.listings?.filter(l => l.clicks == null).length, pics: b.listings?.filter(l => l.pic).length ?? null, chats: b.chats?.reduce((n, c) => n + c.n, 0) ?? null, stats: b.periods?.length ?? null } }
   if (cmd === 'pair') {
     if (!arg) throw new Error('חסר קוד. מפיקים אותו במסך "מרקטפלייס" ← חיבור מחשב')
     const { token } = await post('market-agent-pair', { code: arg })
