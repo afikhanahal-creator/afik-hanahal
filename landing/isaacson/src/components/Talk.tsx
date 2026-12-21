@@ -4,7 +4,7 @@ import Pic from "./Pic";
 import { asset } from "@/lib/asset";
 import { useLang, useT } from "@/lib/i18n";
 
-const V = 1; // raise when the film is replaced under the same name
+const V = 2; // raise when the film is replaced under the same name
 
 /**
  * Israel Ben-Yehuda on the plot. The film starts by itself, silent and with captions, once it is on screen, and stops when it leaves;
@@ -32,7 +32,7 @@ export default function Talk() {
     const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
     let seen = false, byHand = false;
     const tryPlay = () => el.play().then(() => setShown(true), () => { if (el.paused) setShown(false); });
-    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting && !saving) { el.preload = "auto"; near.disconnect(); } }, { rootMargin: "900px 0px" });
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting && !saving) { el.preload = "auto"; near.disconnect(); } }, { rootMargin: "1600px 0px" });
     const view = new IntersectionObserver(([e]) => {
       seen = e.isIntersecting;
       if (!seen) { if (!el.paused) el.pause(); return; }
@@ -58,11 +58,10 @@ export default function Talk() {
   };
   const src = (k: string) => `${asset(`/media/${k}.mp4`)}?v=${V}`;
   return (
-    <section id="ben-yehuda" data-theme-zone="dark" aria-labelledby="by-h" className="px-6 py-24 md:px-16 md:py-40">
+    <section id="ben-yehuda" data-theme-zone="dark" aria-labelledby="by-h" className="px-6 py-16 md:px-16 md:py-28">
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-end lg:gap-20">
         <div>
-          <p className="t-kicker">{t("מהשטח", "On the ground")}</p>
-          <h2 id="by-h" data-reveal className="t-h2 mt-4 max-w-[16ch]">{t("ישראל בן יהודה, על המגרש ועל העיר", "Israel Ben-Yehuda, on the plot and the city")}</h2>
+          <h2 id="by-h" data-reveal className="t-h2 max-w-[16ch]">{t("ישראל בן יהודה, על המגרש ועל העיר", "Israel Ben-Yehuda, on the plot and the city")}</h2>
           <div className="talk-frame mt-10">
             <Pic src="/media/talk-poster.webp" alt="" fill sizes="(min-width:1024px) 58vw, 100vw" className="object-cover" />
             <video ref={v} muted playsInline preload="none" poster={asset("/media/talk-poster-m.webp") + "?v=1"} disablePictureInPicture disableRemotePlayback

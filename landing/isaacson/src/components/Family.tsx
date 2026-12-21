@@ -28,11 +28,10 @@ export default function Family() {
     return () => mm.revert();
   }, []);
   return (
-    <section id="isaacson" data-theme-zone="light" aria-labelledby="fam-h" className="px-6 py-24 md:px-16 md:py-40">
+    <section id="isaacson" data-theme-zone="light" aria-labelledby="fam-h" className="px-6 py-16 md:px-16 md:py-28">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-24">
         <div className="lg:sticky lg:top-32 lg:self-start">
-          <p className="t-kicker">{t("השם על הקרקע", "The name on the land")}</p>
-          <h2 id="fam-h" data-reveal className="t-h2 mt-4 max-w-[12ch]">{t("משפחת איזקסון והוד השרון", "The Isaacson family and Hod HaSharon")}</h2>
+          <h2 id="fam-h" data-reveal className="t-h2 max-w-[12ch]">{t("משפחת איזקסון והוד השרון", "The Isaacson family and Hod HaSharon")}</h2>
           <p className="t-lead mt-8 max-w-[28ch] opacity-90">{t("מאה שנה של קרקע בשרון: מפרדסים, דרך יישובים, ועד נדל״ן.", "A hundred years of land in the Sharon: from orchards, through settlements, to real estate.")}</p>
         </div>
         <ol ref={list} className="tl relative ps-8 md:ps-10">

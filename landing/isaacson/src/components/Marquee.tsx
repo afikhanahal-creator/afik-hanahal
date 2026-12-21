@@ -10,7 +10,7 @@ const SETS = 4;
 export default function Marquee() {
   const t = useT(), dir = useLang() === "he" ? "rtl" : "ltr";
   const root = useRef<HTMLElement>(null);
-  const words = [t("מרכז רפואי", "Medical center"), t("הוד השרון", "Hod HaSharon"), t("ז׳בוטינסקי פינת דרך רמתיים", "Jabotinsky and Derech Ramatayim"), t("20 קומות", "20 floors"), t("24,000 מ״ר", "24,000 sqm")];
+  const words = [t("מרכז רפואי", "Medical center"), t("הוד השרון", "Hod HaSharon"), t("ז׳בוטינסקי פינת דרך רמתיים", "Jabotinsky and Derech Ramatayim"), t("רפואה ליד הבית", "Care close to home")];
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.registerPlugin(ScrollTrigger);
@@ -32,7 +32,7 @@ export default function Marquee() {
     return () => { gsap.ticker.remove(tick); st.kill(); io.disconnect(); };
   }, [dir]);
   return (
-    <section ref={root} data-theme-zone="dark" aria-label={t("המקום", "The place")} className="relative overflow-hidden py-14 md:py-24" dir="ltr">
+    <section ref={root} data-theme-zone="dark" aria-label={t("המקום", "The place")} className="relative overflow-hidden py-10 md:py-16" dir="ltr">
       <p className="sr-only" dir={dir}>{words.join(", ")}</p>
       <div aria-hidden className="band-track flex w-max">
         {Array.from({ length: SETS }, (_, i) => (

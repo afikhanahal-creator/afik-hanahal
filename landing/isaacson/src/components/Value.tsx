@@ -13,7 +13,7 @@ const GAINS: { h: Txt; p: Txt }[] = [
 export default function Value() {
   const t = useT();
   return (
-    <section id="value" data-theme-zone="light" aria-labelledby="value-h" className="px-6 py-24 md:px-16 md:py-40">
+    <section id="value" data-theme-zone="light" aria-labelledby="value-h" className="px-6 py-16 md:px-16 md:py-28">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-24">
         <h2 id="value-h" data-reveal className="t-h2 max-w-[14ch]">{t("זה לא רק עניין של רפואה.", "It is not only about medicine.")}</h2>
         <div className="t-body max-w-[46ch] space-y-5 lg:pt-3">
@@ -25,20 +25,18 @@ export default function Value() {
         </div>
       </div>
 
-      <div className="mt-24 md:mt-36">
+      <div className="mt-16 md:mt-24">
         <h3 className="t-h3 max-w-[24ch]">{t("מה מרכז רפואי חדש יכול להביא לאזור", "What a new medical center can bring to the area")}</h3>
         <ol className="mt-8 border-b border-fg/20 md:mt-12">
-          {GAINS.map((g, i) => (
+          {GAINS.map((g) => (
             <li key={g.h[0]} className="gain rule">
-              <span aria-hidden className="t-num text-[clamp(1.5rem,3.4vw,3.25rem)] leading-none text-accent" dir="ltr">{String(i + 1).padStart(2, "0")}</span>
               <h4 className="t-h3">{t(g.h)}</h4>
-              <p className="t-body col-start-2 mt-2 opacity-80 md:col-start-3 md:mt-0">{t(g.p)}</p>
+              <p className="t-body mt-2 opacity-80 md:mt-0">{t(g.p)}</p>
             </li>
           ))}
         </ol>
-        <blockquote className="mt-20 grid gap-6 md:mt-28 md:grid-cols-[7rem_minmax(0,1fr)] md:gap-10">
-          <p className="t-kicker md:pt-3">{t("היתרון הגדול", "The big advantage")}</p>
-          <p className="t-lead max-w-[34ch]">{t("מרכז רפואי לא משרת רק את מי שגר לידו. הוא מושך אליו אנשים מכל האזור, והפעילות שלו מורגשת גם בסביבה הקרובה.", "A medical center does not serve only the people who live next to it. It draws people from the whole region, and its activity is felt in its surroundings too.")}</p>
+        <blockquote className="mx-auto mt-14 max-w-[34ch] text-center md:mt-20">
+          <p className="t-lead">{t("מרכז רפואי לא משרת רק את מי שגר לידו. הוא מושך אליו אנשים מכל האזור, והפעילות שלו מורגשת גם בסביבה הקרובה.", "A medical center does not serve only the people who live next to it. It draws people from the whole region, and its activity is felt in its surroundings too.")}</p>
         </blockquote>
       </div>
     </section>
