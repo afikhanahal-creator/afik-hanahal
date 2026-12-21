@@ -282,6 +282,15 @@ it "Plot 605, Havatzelet HaSharon" (`PROJECTS` in `lib/english-values.js`). Live
 (the page's leads per source / day, in the project, in WhatsApp with it, Meta campaigns naming the plot) and `run` (names the project,
 puts every page lead in it, writes their WhatsApp contacts — `force`, the office asked for it — ≤ 25 a call; repeat until `contactsTodo` is
 0). A new landing page = one more `SOURCE_PROJECTS` entry.
+**A WhatsApp message about the project is a lead in it (2026-12-21 — the office: "a new lead wrote to us about Havatzelet HaSharon; recognise
+by yourself that it is a lead interested in the project, save it in WhatsApp and add it as a new lead"):** the page's WhatsApp button sends
+"שלום, הגעתי דרך הפרוייקט של חבצלת השרון מגרש 605…". `specForText()` (`lib/source-project.js`, each spec's `phrases`: "חבצלת השרון", "מגרש /
+גוש / פרויקט 605", Havatzelet, Plot 605 — "חבצלת" alone is a street in many towns and isn't enough) runs in WhatsApp Lead Intelligence's
+`analyzeAndAct()` over the person's own words: the project is that one (`status: 'auto'`, 0.98) and a number that isn't a lead is created
+as one in it (unless the office set it aside or Claude is sure it is a supplier; `mode: suggest` = a person approves) — even when Claude is
+unsure or down — so the name with the project is saved in the office phone's WhatsApp (tested in `lib/wa-intel-server.test.mjs`). Live:
+the Lead tick workflow's `srcproject` = `wa` (the numbers that wrote about it in 10 days: a lead, in the project, in WhatsApp) / `warun`
+(reads them again — four a call — and writes the names; repeat until `left` is 0).
 
 ## Section addresses (paths) & the sitemap (`lib/site-routes.js`)
 
