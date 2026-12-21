@@ -27,6 +27,13 @@ import { properHebrewName } from '../lib/name-proof.js'
 import { manualLeadRow } from '../lib/manual-lead.js'
 import { statusForStage } from '../lib/lead-status-sync.js'
 import { roleGate, isAdminReq } from '../lib/admin-auth.js'
+import { createClient } from '@supabase/supabase-js'
+import { waitUntil } from '@vercel/functions'
+import { specFor, ensureSourceProjects, withSourceProject } from '../lib/source-project.js'
+import { syncLeadContacts } from '../lib/lead-contact-sync.js'
+import { phoneBook } from '../lib/automations.js'
+import { cleanProjects } from '../lib/projects.js'
+import { cleanSettings } from '../lib/wa-intel.js'
 
 // ── Lead backup (Vercel Blob) ────────────────────────────────────────────────
 // If Supabase refuses the INSERT (quota / paused project / outage) the lead used to exist only in the
@@ -162,6 +169,41 @@ const CORS = {
 }
 
 // ── Supabase helpers ──────────────────────────────────────────────────────────
+
+// A lead from a project's own landing page (lib/source-project.js — the 605 page, a booking made from it) is saved in that
+// project from its first second, its name with the project ("דנה כהן · חבצלת השרון גוש 605"), like a WhatsApp lead whose project is
+// known. The project is made the first time it is needed. A failed read changes nothing (never a list written over blind).
+async function placeInProject(row) {
+  if (!specFor(row) || !SUPA_URL || !SUPA_KEY) return { row, inName: true, placed: false }
+  try {
+    const r = await supaFetch('/app_settings?key=in.(lead_projects,wa_intel_settings)&select=key,value', { signal: AbortSignal.timeout(4000) })
+    if (!r.ok) return { row, inName: true, placed: false }
+    const rows = await r.json().catch(() => null)
+    if (!Array.isArray(rows)) return { row, inName: true, placed: false }
+    const get = k => rows.find(x => x.key === k)?.value
+    const ens = ensureSourceProjects(get('lead_projects') || [])
+    if (ens.changed) {
+      const w = await supaFetch('/app_settings', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ key: 'lead_projects', value: ens.projects }) })
+      if (!w.ok) return { row, inName: true, placed: false }
+    }
+    const inName = cleanSettings(get('wa_intel_settings') || {}).projectInName
+    const next = withSourceProject(row, ens.projects, { projectInName: inName })
+    return { row: next, inName, placed: next !== row, projects: ens.projects }
+  } catch (e) { console.warn('[new-lead] project:', e.message); return { row, inName: true, placed: false } }
+}
+const OFFICE_TAILS9 = [String(process.env.BUSINESS_NOTIFY_CHATID || '972559811814').replace(/\D/g, '').slice(-9), '559811814']
+/** the lead's Hebrew name with its project into the office phone's WhatsApp contacts, in the background (as a Meta lead's) */
+function contactSoon({ projects, inName }) {
+  if (!SUPA_URL || !SUPA_KEY || !String(SUPA_KEY).length) return
+  const client = createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: false } })
+  let book = null
+  const deps = {
+    phoneBook: () => (book ||= phoneBook().then(b => { if (!b?.size) book = null; return b })),
+    saveWaContact: (p, n) => saveWaContact(p, n), officeTails: OFFICE_TAILS9,
+    projects: async () => projects || [], projectInName: async () => inName !== false,
+  }
+  try { waitUntil(syncLeadContacts(client, deps, { hours: 1, max: 3, budgetMs: 12000 }).catch(() => null)) } catch { /* outside Vercel */ }
+}
 
 async function supaFetch(path, opts = {}) {
   const r = await fetch(`${SUPA_URL}/rest/v1${path}`, {
@@ -513,7 +555,9 @@ export default async function handler(req, res) {
         // can see exactly where each lead came from (shown in the lead drawer as "מקור").
         crm_data:     { origin: sanitizeOrigin(b.origin, b.lang), ...(b.name && heName !== String(b.name).trim() ? { originalName: String(b.name).trim().slice(0, 120) } : {}) },
       }
-      console.log(`[new-lead] ${row.name || '—'} | ${row.phone || '—'} | source=${row.source}`)
+      const placed = await placeInProject(row)
+      if (placed.placed) Object.assign(row, placed.row)
+      console.log(`[new-lead] ${row.name || '—'} | ${row.phone || '—'} | source=${row.source}${placed.placed ? ` | project=${row.crm_data.projectName}` : ''}`)
 
       // A lead with no phone and no email can't be called back: an empty form (a mis-click, a bot) used to land as
       // "ליד חדש: אנונימי" with nothing in it. The admin panel (token) may still add such a lead by hand.
@@ -580,6 +624,7 @@ export default async function handler(req, res) {
       // CRM webhook (admin settings → crmWebhook): forwarded from here, so the public site never has to
       // read the admin settings (that read used to go to Render on every page view)
       forwardToCrmWebhook(row).catch(() => {})
+      if (placed.placed && insertOk && row.phone) contactSoon(placed)   // the name with the project into the office phone's WhatsApp now
 
       if (shouldNotify) {
         // Fire all 3 notifications immediately, in parallel. Hard 12s cap fits the 30s maxDuration.
