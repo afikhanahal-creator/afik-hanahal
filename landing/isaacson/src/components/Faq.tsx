@@ -6,7 +6,7 @@ import { useT } from "@/lib/i18n";
 export default function Faq() {
   const t = useT();
   return (
-    <section id="faq" data-theme-zone="light" aria-labelledby="faq-h" className="px-6 py-24 md:px-16 md:py-36">
+    <section id="faq" data-theme-zone="light" aria-labelledby="faq-h" className="px-6 py-16 md:px-16 md:py-28">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-24">
         <h2 id="faq-h" className="t-h2 max-w-[10ch]">{t("שאלות ותשובות", "Questions and answers")}</h2>
         <div className="border-b border-fg/20">

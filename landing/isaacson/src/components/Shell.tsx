@@ -35,20 +35,29 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       gsap.ticker.add(raf);
       gsap.ticker.lagSmoothing(0);
     }
+    const ios: IntersectionObserver[] = [];
+    let later = 0; // one refresh after a batch of new triggers, not one each
+    const settle = () => { clearTimeout(later); later = window.setTimeout(() => ScrollTrigger.refresh(), 150); };
+    const lazy = (sel: string, fn: (el: HTMLElement) => void) => {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; io.unobserve(e.target); ctx.add(() => fn(e.target as HTMLElement)); settle(); }), { rootMargin: "900px 0px" });
+      document.querySelectorAll<HTMLElement>(sel).forEach((el) => io.observe(el));
+      ios.push(io);
+    };
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>("[data-theme-zone]").forEach((el) => {
         ScrollTrigger.create({ trigger: el, start: "top 50%", end: "bottom 50%", onToggle: (s) => { if (s.isActive) root.dataset.theme = el.dataset.themeZone; } });
       });
       ScrollTrigger.create({ start: 0, end: "max", onUpdate: (s) => { if (dot.current) dot.current.style.transform = `translateY(${s.progress * 72}px)`; } });
       if (reduce) return;
-      gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
+      // each heading and paragraph is split only as it nears the screen: splitting them all on load was a second of blocked main thread on a phone
+      lazy("[data-reveal]", (el) => {
         SplitText.create(el, {
           type: "lines", mask: "lines", autoSplit: true, aria: "none", linesClass: "reveal-line",
           onSplit: (s) => gsap.from(s.lines, { yPercent: 105, duration: 0.9, ease: "power3.out", stagger: 0.08, scrollTrigger: { trigger: el, start: "top 88%", once: true } }),
         });
       });
       // words fill in as they are read
-      gsap.utils.toArray<HTMLElement>("[data-fill]").forEach((el) => {
+      lazy("[data-fill]", (el) => {
         SplitText.create(el, { type: "words", wordDelimiter: " ", aria: "none", onSplit: (s) => gsap.from(s.words, { opacity: 0.72, ease: "none", stagger: 0.12, duration: 0.3, scrollTrigger: { trigger: el, start: "top 85%", end: "bottom 45%", scrub: true } }) });
       });
       gsap.utils.toArray<HTMLElement>("[data-slash]").forEach((el) => gsap.from(el, { xPercent: 150, rotate: 60, opacity: 0, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 90%", once: true } }));
@@ -56,7 +65,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     });
     const refresh = () => ScrollTrigger.refresh();
     window.addEventListener("load", refresh);
-    return () => { ctx.revert(); gsap.ticker.remove(raf); lenis?.destroy(); window.removeEventListener("load", refresh); };
+    return () => { clearTimeout(later); ios.forEach((io) => io.disconnect()); ctx.revert(); gsap.ticker.remove(raf); lenis?.destroy(); window.removeEventListener("load", refresh); };
   }, []);
   return (
     <>

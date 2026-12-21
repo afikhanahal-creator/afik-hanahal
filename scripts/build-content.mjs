@@ -28,6 +28,21 @@ const RUBIK_FACES = `@font-face{font-family:Rubik;font-style:normal;font-weight:
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DIST = path.join(ROOT, 'dist')
+
+// Large films are kept in the repository as ~1.5 MB parts (name.mp4.part00, .part01 …: a push of a big file times out
+// on the office's line); they are joined back into name.mp4 here, and the parts are left out of the site.
+;(function joinParts(dir) {
+  if (!fs.existsSync(dir)) return
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const f = path.join(dir, e.name)
+    if (e.isDirectory()) { joinParts(f); continue }
+    const m = e.name.match(/^(.+)\.part00$/)
+    if (!m) continue
+    const parts = fs.readdirSync(dir).filter((n) => n.startsWith(m[1] + '.part')).sort()
+    fs.writeFileSync(path.join(dir, m[1]), Buffer.concat(parts.map((n) => fs.readFileSync(path.join(dir, n)))))
+    for (const n of parts) fs.unlinkSync(path.join(dir, n))
+  }
+})(DIST)
 const ORIGIN = SITE.origin
 const TODAY = new Date().toISOString().slice(0, 10)
 const LANGS = ['he', 'en']

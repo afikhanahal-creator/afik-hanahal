@@ -1,4 +1,5 @@
 "use client";
+import Pic from "./Pic";
 import { useState } from "react";
 import { OFFICE, bookLink, waLink } from "@/lib/data";
 import { useLang, useT } from "@/lib/i18n";
@@ -14,14 +15,18 @@ export default function Contact() {
     try { await submitLead({ name: d.name, phone: d.phone, email: d.email, note: d.note }, lang); setState("sent"); } catch { setState("error"); }
   }
   return (
-    <section id="contact" data-theme-zone="dark" className="relative isolate scroll-mt-12 px-6 pb-10 pt-8 md:px-16 md:pb-16 md:pt-12">
+    <section id="contact" data-theme-zone="dark" className="relative isolate scroll-mt-12 overflow-hidden px-6 pb-10 pt-[50svh] md:px-16 md:pb-16 md:pt-[62svh]">
+      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[62svh] overflow-hidden md:h-[78svh]">
+        <div data-parallax className="absolute inset-x-0 -inset-y-[8%]"><Pic wide src="/media/tower-night.webp" alt="" fill sizes="(min-width:768px) 100vw, 170vw" className="object-cover object-[50%_30%]" /></div>
+        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,#0f1c22_0%,#0f1c2200_22%,#0f1c2200_45%,#0f1c22_100%)]" />
+      </div>
       <div className="grid gap-10 md:gap-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_34rem] lg:gap-[clamp(3rem,7vw,9rem)]">
         <div className="flex flex-col justify-between">
           <div>
           <h2 className="t-h2 relative max-md:text-center"><span className="underline decoration-accent decoration-2 underline-offset-[.16em]">{t("דברו איתנו", "Talk to us")}</span></h2>
-          <p data-fill className="relative mt-5 max-w-[32ch] max-md:mx-auto max-md:text-center max-md:text-balance text-[1.0625rem] leading-relaxed md:mt-8 md:max-w-[28ch] md:text-[clamp(1.5rem,1.9vw,2.1rem)] md:leading-snug">{t("רוצים לשמוע עוד על המרכז הרפואי, על המגרש או על ההזדמנויות סביבו? השאירו פרטים ונחזור אליכם.", "Would you like to hear more about the medical center, the plot or the opportunities around it? Leave your details and we will get back to you.")}</p>
+          <p data-fill className="relative mt-5 max-w-[32ch] max-md:mx-auto max-md:text-center max-md:text-balance text-base leading-relaxed md:mt-8 md:max-w-[30ch] md:text-[clamp(1.25rem,1.5vw,1.625rem)] md:leading-snug">{t("רוצים לשמוע עוד על המרכז הרפואי, על המגרש או על ההזדמנויות סביבו? השאירו פרטים ונחזור אליכם.", "Would you like to hear more about the medical center, the plot or the opportunities around it? Leave your details and we will get back to you.")}</p>
           </div>
-          <ul className="mt-6 border-t border-fg/30 text-[.9375rem] md:mt-8 md:text-lg xl:mt-14 xl:grid xl:grid-cols-[1.45fr_1fr] xl:gap-x-12 xl:border-t-0">
+          <ul className="mt-6 border-t border-fg/30 text-[.9375rem] md:mt-8 md:text-base xl:mt-14 xl:grid xl:grid-cols-[1.45fr_1fr] xl:gap-x-12 xl:border-t-0">
             {[
               { href: bookLink(lang), k: t("קביעת שיחה עם ישראל בן יהודה", "Book a call with Israel Ben-Yehuda"), v: t("בחירת מועד", "Pick a time") },
               { href: `tel:${OFFICE.tel}`, k: t("שיחת טלפון", "Phone call"), v: OFFICE.tel },

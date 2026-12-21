@@ -24,7 +24,6 @@ export const PROGRAM: [Txt, Txt][] = [
   [["מבנה", "Building"], ["מרכז רפואי בן 20 קומות", "A 20-floor medical center"]],
   [["שטח בנוי", "Built area"], ["24,000 מ״ר", "24,000 sqm"]],
   [["מתחת לקרקע", "Below ground"], ["5 קומות חניה, 350 מקומות", "5 parking floors, 350 spaces"]],
-  [["אדריכלות", "Architects"], ["SHAPE Architects", "SHAPE Architects"]],
 ];
 
 /** The office that runs this site and receives the form. */

@@ -30,14 +30,14 @@ export default function Header() {
     return () => { removeEventListener("scroll", on); cancelAnimationFrame(raf); ro.disconnect(); };
   }, []);
   return (
-    <header className="fixed inset-x-0 top-0 z-40 flex items-center justify-between p-4 md:px-8 md:py-6">
-      <a href="#top" data-magnetic className="relative flex gap-[.4em] overflow-hidden rounded-full border border-fg bg-bg px-4 py-3 leading-none sm:px-5">
+    <header className="fixed inset-x-0 top-0 z-40 flex items-center justify-between gap-3 p-4 md:px-8 md:py-6">
+      <a href="#top" data-magnetic className="relative flex min-w-0 gap-[.4em] overflow-hidden rounded-full border border-fg bg-bg px-4 py-3 leading-none sm:px-5">
         <span className="font-bold">{t("איזקסון", "Isaacson")}</span>
         {/* the name of the section on screen rolls in here */}
-        <span key={cur} className="roll whitespace-nowrap">{cur < 0 ? t("הוד השרון", "Hod HaSharon") : <><span className="text-accent">/</span> {t(LINKS[cur][1])}</>}</span>
+        <span key={cur} className="roll min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{cur < 0 ? t("הוד השרון", "Hod HaSharon") : <><span className="text-accent">/</span> {t(LINKS[cur][1])}</>}</span>
         <span className="sr-only">{t(", לראש העמוד", ", back to top")}</span>
       </a>
-      <div className="flex items-stretch gap-2 leading-none">
+      <div className="flex flex-none items-stretch gap-2 leading-none">
         <div className="hidden items-stretch overflow-hidden rounded-full border border-fg bg-bg sm:flex">
           <a href="#contact" className="pill hidden place-content-center px-5 md:grid">{t("דברו איתנו", "Talk to us")}</a>
           <a href={asset(he ? "/en/" : "/")} lang={he ? "en" : "he"} hrefLang={he ? "en" : "he"} className="pill grid place-content-center px-4 md:border-s md:border-fg">{he ? "EN" : "עב"}</a>

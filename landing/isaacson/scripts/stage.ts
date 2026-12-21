@@ -13,7 +13,7 @@ const envs = [skyEnv(renderer), skyEnv(renderer, true)];
 const mk = (s: number) => {
   const l = new THREE.DirectionalLight("#fff", 1);
   l.castShadow = true; l.shadow.mapSize.set(s, s);
-  Object.assign(l.shadow.camera, { left: -170, right: 170, top: 170, bottom: -170, near: 1, far: 600 });
+  Object.assign(l.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, near: 1, far: 900 });
   l.shadow.bias = -0.0006; l.shadow.normalBias = 0.06;
   scene.add(l, l.target); return l;
 };
@@ -28,8 +28,16 @@ vec3 neutral(vec3 c){float s=.8-.04,d=.15;float x=min(c.r,min(c.g,c.b));float o=
 void main(){vec4 c=texture2D(t,v)/n;vec3 r=neutral(c.rgb/max(c.a,1e-4)*ex);r=mix(r*12.92,1.055*pow(max(r,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,r));gl_FragColor=vec4(r*c.a,c.a);}`, uniforms: { t: { value: null }, n: { value: 1 }, ex: { value: 1 } }, depthTest: false, blending: THREE.NoBlending });
 
 let h = 1; const halton = (i: number, b: number) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
-(window as any).shot = async (o: { w: number; h: number; az: number; el: number; dist: number; ty: number; tx?: number; tz?: number; fov?: number; night?: number; n: number; q: number }) => {
-  const t = new THREE.Vector3(o.tx ?? 0, o.ty, o.tz ?? 0), az = (o.az * Math.PI) / 180, el = (o.el * Math.PI) / 180, night = o.night ?? 0;
+type Shot = { w: number; h: number; az: number; el: number; dist: number; ty: number; tx?: number; tz?: number; fov?: number; night?: number; blue?: number; n: number; q: number };
+const place = (o: Shot) => {
+  const t = new THREE.Vector3(o.tx ?? 0, o.ty, o.tz ?? 0), az = (o.az * Math.PI) / 180, el = (o.el * Math.PI) / 180;
+  cam.fov = o.fov ?? 24; cam.aspect = o.w / o.h; cam.clearViewOffset();
+  cam.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(o.dist).add(t); cam.lookAt(t); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+};
+/** Where points of the model land in a frame of the same camera, in pixels: for drawing roads, labels and the plot's outline over a render. */
+(window as any).project = (o: Shot, pts: [number, number, number][]) => { place(o); return pts.map(([x, y, z]) => { const v = new THREE.Vector3(x, y, z).project(cam); return [Math.round(((v.x + 1) / 2) * o.w * 10) / 10, Math.round(((1 - v.y) / 2) * o.h * 10) / 10]; }); };
+(window as any).shot = async (o: Shot) => {
+  const t = new THREE.Vector3(o.tx ?? 0, o.ty, o.tz ?? 0), az = (o.az * Math.PI) / 180, el = (o.el * Math.PI) / 180, night = o.night ?? 0, blue = o.blue ?? 0;
   renderer.setPixelRatio(1); renderer.setSize(o.w, o.h, false); renderer.setClearColor(0, 0);
   cam.fov = o.fov ?? 24; cam.aspect = o.w / o.h;
   cam.position.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(o.dist).add(t); cam.lookAt(t);
@@ -37,20 +45,20 @@ let h = 1; const halton = (i: number, b: number) => { let f = 1, r = 0; while (i
   const a = new THREE.WebGLRenderTarget(o.w, o.h, { type: THREE.HalfFloatType, samples: 4 });
   const b = new THREE.WebGLRenderTarget(o.w, o.h, { type: THREE.FloatType, depthBuffer: false });
   renderer.setRenderTarget(b); renderer.clear();
-  sun.color.set(night ? "#c3d2f5" : "#fff0dc"); sun.intensity = night ? 0.75 : 3.1;
-  sky.color.set(night ? "#a3b4e0" : "#cfe0f5"); amb.color.set(night ? "#93a4d4" : "#e8eef8"); amb.intensity = night ? 0.22 : 0.3;
+  sun.color.set(blue ? "#9db5e6" : night ? "#b6c8d6" : "#fff0dc"); sun.intensity = blue ? 0.8 : night ? 0.5 : 3.1;
+  sky.color.set(blue ? "#7c9be0" : night ? "#8eaab4" : "#cfe0f5"); amb.color.set(blue ? "#6f8fd6" : night ? "#7f98a3" : "#e8eef8"); amb.intensity = blue ? 0.32 : night ? 0.2 : 0.3;
   for (let i = 0; i < o.n; i++) {
     h = i + 1;
     const sa = halton(h, 2) * 6.283, sr = Math.sqrt(halton(h, 3)) * 0.035;
-    sun.position.set(-0.78 + Math.cos(sa) * sr, 0.72 + Math.sin(sa) * sr, 0.5 + Math.cos(sa * 2) * sr).normalize().multiplyScalar(320);
+    sun.position.set(-0.78 + Math.cos(sa) * sr, 0.72 + Math.sin(sa) * sr, 0.5 + Math.cos(sa * 2) * sr).normalize().multiplyScalar(420);
     const z = 0.06 + 0.94 * halton(h, 5), p = halton(h, 7) * 6.283, r = Math.sqrt(1 - z * z);
-    sky.position.set(r * Math.cos(p), z, r * Math.sin(p)).multiplyScalar(320); sky.intensity = night ? 0.75 : 1.75;
+    sky.position.set(r * Math.cos(p), z, r * Math.sin(p)).multiplyScalar(420); sky.intensity = blue ? 0.95 : night ? 0.6 : 1.75;
     cam.setViewOffset(o.w, o.h, halton(h, 2) - 0.5, halton(h, 3) - 0.5, o.w, o.h);
     renderer.autoClear = true; renderer.setRenderTarget(a); renderer.render(scene, cam);
     add.uniforms.t.value = a.texture; quad.material = add as any; renderer.autoClear = false; renderer.setRenderTarget(b); renderer.render(qs, qc);
   }
   renderer.setRenderTarget(null); renderer.autoClear = true;
-  out.uniforms.t.value = b.texture; out.uniforms.n.value = o.n; out.uniforms.ex.value = night ? 1.5 : 1; quad.material = out as any; renderer.render(qs, qc);
+  out.uniforms.t.value = b.texture; out.uniforms.n.value = o.n; out.uniforms.ex.value = blue ? 1.45 : night ? 1.5 : 1; quad.material = out as any; renderer.render(qs, qc);
   const blob: Blob = await new Promise((r) => renderer.domElement.toBlob((x) => r(x!), "image/webp", o.q));
   a.dispose(); b.dispose();
   const bytes = new Uint8Array(await blob.arrayBuffer()); let s = ""; for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192));
