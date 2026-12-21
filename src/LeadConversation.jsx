@@ -15,6 +15,7 @@ import SaveFilesToTemplate from './SaveFilesToTemplate.jsx'
 import { FORWARD_MAX_MSGS } from '../lib/wa-actions.js'
 import Splitter, { SPLITTER_CSS } from './Splitter.jsx'
 import { CATEGORIES, getTemplate, mergeConfig, stageCategory, leadProperty } from '../lib/automations-shared.js'
+import { projectGroups, projectSections, openingView, projectView, viewProject, templateMatches } from './lib/templateProjects.js'
 import { messageToTemplate } from '../lib/template-edit.js'
 import ChatMsgMenu from './ChatMsgMenu.jsx'
 import ChatForward from './ChatForward.jsx'
@@ -425,12 +426,17 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
   const stageCat = stageCategory(tplLead || {}, { hasOut, hasIn })
   const [qCat, setQCat] = useState('')
   const qCats = useMemo(() => groups.map(g => ({ id: g.id, n: g.items.length, c: CATEGORIES.find(c => c.id === g.id) })), [groups])
-  const curCat = qCat || (qCats.some(c => c.id === stageCat) ? stageCat : 'all')
+  // the projects that have templates (the lead's own first); the window opens on the lead's project when it has any
+  const leadProj = leadProperty(tplLead || {})
+  const qProjects = useMemo(() => projectGroups(groups.flatMap(g => g.items), leadProj), [groups, leadProj])
+  const curCat = qCat || openingView({ groups: qProjects, stageCat, hasStage: qCats.some(c => c.id === stageCat) })
+  const curProj = viewProject(curCat)
   const qSections = useMemo(() => {
+    if (!qText && curProj) return projectSections(groups.flatMap(g => g.items), curProj, CATEGORIES, lang)
     if (!qText) return curCat === 'all' ? groups : groups.filter(g => g.id === curCat).map(g => ({ ...g, label: '' }))
-    const hits = groups.flatMap(g => g.items).filter(x => `${x.title} ${x.text}`.toLowerCase().includes(qText))
+    const hits = groups.flatMap(g => g.items).filter(x => templateMatches(x, qText))
     return hits.length ? [{ id: 'q', label: '', items: hits }] : []
-  }, [groups, qText, curCat])
+  }, [groups, qText, curCat, curProj, lang])
   const qFlat = useMemo(() => qSections.flatMap(g => g.items), [qSections])
   useEffect(() => { setQActive(0); if (qListRef.current) qListRef.current.scrollTop = 0 }, [qText, tplLang, quick, curCat])
   useEffect(() => { qListRef.current?.querySelector(`[data-qi="${qActive}"]`)?.scrollIntoView({ block: 'nearest' }) }, [qActive])
@@ -634,6 +640,10 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
         .lcv-qcat:hover{border-color:${teal}}
         .lcv-qcat:focus-visible{outline:2px solid ${teal};outline-offset:2px}
         .lcv-qcat i{width:7px;height:7px;border-radius:50%;flex:none}
+        .lcv-qlbl{flex:none;display:inline-flex;align-items:center;height:27px;font-size:11.5px;font-weight:700;color:${WA.subText}}
+        .lcv-qprojs{padding-bottom:6px}
+        .lcv-qcat .pn{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:17px;padding:0 5px;border-radius:999px;font-size:11px;font-weight:600;background:${isDark ? 'rgba(134,150,160,.18)' : '#F0F2F5'};color:inherit}
+        .lcv-qcat[aria-pressed=true] .pn{background:rgba(255,255,255,.25)}
         .lcv-qcat .n{font-size:11.5px;opacity:.7}
         .lcv-qcat .st{font-size:10.5px;font-weight:600;padding:0 6px;border-radius:999px;line-height:16px;background:rgba(255,255,255,.25)}
         .lcv-qcat[aria-pressed=false] .st{background:${teal}1F;color:${teal}}
@@ -719,6 +729,23 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
               </div>
               <button type="button" className="lcv-ib" style={{ width: 34, height: 34 }} onClick={() => closeQuick()} aria-label={lang === 'en' ? 'Close' : 'סגירה'}>{I.close}</button>
             </div>
+            {qProjects.length > 0 && (
+              <div className="lcv-qcats lcv-qprojs" role="group" aria-label={lang === 'en' ? 'Projects' : 'פרויקטים'}>
+                <span className="lcv-qlbl">{lang === 'en' ? 'Projects' : 'פרויקטים'}</span>
+                {qProjects.map(g => {
+                  const id = projectView(g.name), on = !qText && curCat === id
+                  return (
+                    <button key={id} type="button" className="lcv-qcat" aria-pressed={on} onClick={() => { setQCat(id); setQq('') }}
+                      title={lang === 'en' ? `Every template of ${g.name}` : `כל התבניות של ${g.name}`}
+                      style={on ? { background: teal, borderColor: teal, color: '#fff' } : undefined}>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>
+                      <bdi>{g.name}</bdi><span className="pn">{g.n}</span>
+                      {g.mine && <span className="st">{lang === 'en' ? 'lead\'s' : 'של הליד'}</span>}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
             <div className="lcv-qcats" role="group" aria-label={lang === 'en' ? 'Categories' : 'קטגוריות'}>
               {[...qCats, { id: 'all', n: qCats.reduce((a, c) => a + c.n, 0) }].map(c => {
                 const on = !qText && curCat === c.id

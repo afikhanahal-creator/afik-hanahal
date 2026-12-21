@@ -19,6 +19,7 @@ import { untemplate } from '../lib/template-edit.js'
 import { imageThumb } from './lib/templateImage.js'
 import { Icon, CatTile } from './uiIcons.jsx'
 import { useMsgLang } from './lib/msgLang.js'
+import { projectGroups, projectSections, openingView, projectView, viewProject, templateMatches } from './lib/templateProjects.js'
 
 const TR = {
   he: {
@@ -26,14 +27,14 @@ const TR = {
     edit: 'עריכת התבנית', editTip: 'שינוי הנוסח של התבנית עצמה, לכל הלידים', sent: 'נשלח', sentNow: 'נשלח', reset: 'שחזור הנוסח', none: 'לא נמצאו תבניות',
     close: 'סגירה', back: 'חזרה לרשימה', preview: 'תצוגה מקדימה', for: n => (n ? `כך ${n} יקבלו את ההודעה` : 'כך הליד יקבל את ההודעה'),
     keys: 'Enter הכנסה לתיבה · Ctrl+Enter שליחה', count: n => `${n} תבניות`, noImg: 'בלי התמונה', withImg: 'עם התמונה', editable: 'אפשר לערוך את הטקסט כאן לפני השליחה',
-    he: 'עברית', en: 'English', langLabel: 'שפת ההודעה',
+    he: 'עברית', en: 'English', langLabel: 'שפת ההודעה', projects: 'פרויקטים', byStage: 'לפי שלב', mine: 'של הליד', projectTip: 'כל התבניות של הפרויקט, לפי סדר השיחה',
   },
   en: {
     title: 'Templates', search: 'Search by name or a word in the message', all: 'All', rec: 'Recommended', send: 'Send now', sending: 'Sending…', insert: 'Put in the box',
     edit: 'Edit the template', editTip: 'Change the template itself, for every lead', sent: 'Sent', sentNow: 'Sent', reset: 'Restore wording', none: 'No templates found',
     close: 'Close', back: 'Back to the list', preview: 'Preview', for: n => (n ? `What ${n} will receive` : 'What the lead will receive'),
     keys: 'Enter to the box · Ctrl+Enter send', count: n => `${n} templates`, noImg: 'Without the picture', withImg: 'With the picture', editable: 'You can edit the text here before sending',
-    he: 'עברית', en: 'English', langLabel: 'Message language',
+    he: 'עברית', en: 'English', langLabel: 'Message language', projects: 'Projects', byStage: 'By stage', mine: 'lead\'s', projectTip: 'Every template of the project, in the conversation\'s order',
   },
 }
 const norm = s => String(s || '').replace(/\s+/g, ' ').trim()
@@ -94,6 +95,14 @@ const CSS = `
 .ctp-chips::-webkit-scrollbar{display:none}
 .ctp-chips button{flex:none;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--ctp-line);background:transparent;color:var(--ctp-sub);font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;min-height:0;display:inline-flex;align-items:center;gap:6px}
 .ctp-chips button[aria-pressed=true]{border-color:var(--ctp-green);background:rgba(0,168,132,.10);color:var(--ctp-text);font-weight:600}
+.ctp-plabel{flex:none;display:inline-flex;align-items:center;height:30px;font-size:11.5px;font-weight:700;color:var(--ctp-sub)}
+.ctp-navh{padding:10px 9px 4px;font-size:11px;font-weight:700;color:var(--ctp-sub);letter-spacing:.01em}
+.ctp-navh:first-child{padding-top:2px}
+.ctp-ptile{display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center;border-radius:7px;background:rgba(var(--brand-rgb,63,78,176),.12);color:var(--ctp-text);flex:none}
+.ctp-pn{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:18px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:600;background:var(--ctp-soft);color:var(--ctp-sub);font-variant-numeric:tabular-nums}
+[aria-pressed=true]>.ctp-pn{background:var(--ctp-panel)}
+.ctp-ptag{flex:none;display:inline-flex;align-items:center;gap:3px;max-width:140px;height:18px;padding:0 7px;border-radius:999px;font-size:10.5px;font-weight:600;color:var(--ctp-sub);background:var(--ctp-soft);border:1px solid var(--ctp-line);overflow:hidden;white-space:nowrap}
+.ctp-ptag span{overflow:hidden;text-overflow:ellipsis}
 .ctp-stage{flex:none;font-size:10.5px;font-weight:600;padding:0 6px;line-height:16px;border-radius:999px;background:rgba(0,168,132,.14);color:var(--ctp-green)}
 .ctp-nav{display:flex;flex-direction:column;gap:2px;padding:10px 8px;overflow-y:auto;border-inline-end:1px solid var(--ctp-line)}
 .ctp-nav button{display:flex;align-items:center;gap:9px;height:36px;padding:0 9px;border:none;border-radius:9px;background:transparent;color:var(--ctp-text);font:inherit;font-size:13px;cursor:pointer;text-align:start;min-height:0}
@@ -186,19 +195,23 @@ export default function ChatTemplatePicker({ WA, lead, msgs = [], autoConfig, la
   const [busy, setBusy] = useState(null)
   const [justSent, setJustSent] = useState({})
 
-  const { all, sentIds, recommended, stageCat } = useTemplateData({ lead, msgs, autoConfig, tplLang })
+  const { all, sentIds, recommended, stageCat, leadProp } = useTemplateData({ lead, msgs, autoConfig, tplLang })
   const ql = q.trim().toLowerCase()
-  const view = viewPick || (all.some(x => x.cat === stageCat) ? stageCat : 'all')
+  // the projects that have templates, the lead's own first; the window opens on it when it has any
+  const projGroups = useMemo(() => projectGroups(all, leadProp), [all, leadProp])
+  const view = viewPick || openingView({ groups: projGroups, stageCat, hasStage: all.some(x => x.cat === stageCat) })
+  const viewProj = viewProject(view)
   const counts = useMemo(() => Object.fromEntries(CATEGORIES.map(c => [c.id, all.filter(x => x.cat === c.id).length])), [all])
   const sections = useMemo(() => {
-    if (ql) return [{ id: 'q', items: all.filter(x => `${x.he_title} ${x.en_title} ${x.text}`.toLowerCase().includes(ql)) }]
+    if (ql) return [{ id: 'q', items: all.filter(x => templateMatches(x, ql)) }]
+    if (viewProj) return projectSections(all, viewProj, CATEGORIES, lang)
     if (view === 'rec') return [{ id: 'rec', items: recommended }]
     if (view !== 'all') return [{ id: view, items: all.filter(x => x.cat === view) }]
     return [
       { id: 'rec', label: t.rec, star: true, items: recommended },
       ...CATEGORIES.map(c => ({ id: c.id, label: lang === 'en' ? c.en : c.he, color: c.color, items: all.filter(x => x.cat === c.id) })),
     ].filter(s => s.items.length)
-  }, [all, recommended, ql, view, lang, t.rec])
+  }, [all, recommended, ql, view, viewProj, lang, t.rec])
   useEffect(() => { listRef.current && (listRef.current.scrollTop = 0) }, [view])
   const flat = useMemo(() => sections.flatMap(s => s.items.map(x => ({ x, key: `${s.id}:${x.id}` }))), [sections])
   const cur = flat.find(r => r.key === selKey) || flat[0] || null
@@ -237,7 +250,9 @@ export default function ChatTemplatePicker({ WA, lead, msgs = [], autoConfig, la
 
   // a button per category in the pipeline's order (פתיחה · נוצר קשר · מתעניין · רוצה להתקדם · לא ענה …), then recommended and all
   const views = [...CATEGORIES.filter(c => counts[c.id]).map(c => ({ id: c.id, label: lang === 'en' ? c.en_short : c.short, full: lang === 'en' ? c.en : c.he, n: counts[c.id], cat: c, stage: c.id === stageCat })), { id: 'rec', label: t.rec, n: recommended.length, icon: 'star' }, { id: 'all', label: t.all, n: all.length, icon: 'file' }].filter(v => v.n)
+  const projViews = projGroups.map(g => ({ id: projectView(g.name), label: g.name, full: `${g.name} · ${t.projectTip}`, n: g.n, mine: g.mine }))
   const stageTag = <span className="ctp-stage">{lang === 'en' ? 'stage' : 'השלב'}</span>
+  const mineTag = <span className="ctp-stage">{t.mine}</span>
 
   const header = (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px 10px' }}>
@@ -267,7 +282,7 @@ export default function ChatTemplatePicker({ WA, lead, msgs = [], autoConfig, la
                 onClick={() => { setSelKey(key); if (!split) setShowPv(true) }} onDoubleClick={() => insert(x)}>
                 <Thumb x={x}/>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="t"><span>{titleOf(x, tplLang)}</span>{wasSent && <span className="ctp-badge"><Icon name="check" size={11} sw={2.4}/>{t.sent}</span>}</div>
+                  <div className="t"><span>{titleOf(x, tplLang)}</span>{x.project && !viewProj && <span className="ctp-ptag" title={x.project}><Icon name="home" size={10}/><span>{x.project}</span></span>}{wasSent && <span className="ctp-badge"><Icon name="check" size={11} sw={2.4}/>{t.sent}</span>}</div>
                   <div className="p">{(edits[ek(x)] ?? x.text).replace(/\n+/g, ' · ') || '—'}</div>
                 </div>
                 {!split && <span style={{ color: 'var(--ctp-sub)' }}><Icon name={rtl ? 'chevronLeft' : 'chevronRight'} size={16}/></span>}
@@ -323,14 +338,30 @@ export default function ChatTemplatePicker({ WA, lead, msgs = [], autoConfig, la
     <div ref={rootRef} className="ctp ctp-in" dir={rtl ? 'rtl' : 'ltr'} onKeyDown={onKey}
       style={{ ...vars(WA), flexShrink: 0, height: 'min(540px, 66vh)', display: 'flex', flexDirection: 'column', background: 'var(--ctp-panel)', borderTop: '1px solid var(--ctp-line)', boxShadow: '0 -8px 24px rgba(11,20,26,.08)' }}>
       {header}
+      {!wide && projViews.length > 0 && (
+        <div className="ctp-chips" role="group" aria-label={t.projects}>
+          <span className="ctp-plabel">{t.projects}</span>
+          {projViews.map(v => <button key={v.id} type="button" aria-pressed={!ql && view === v.id} title={v.full} onClick={() => pickView(v.id)}><Icon name="home" size={13}/><bdi>{v.label}</bdi><span className="ctp-pn">{v.n}</span>{v.mine && mineTag}</button>)}
+        </div>
+      )}
       {!wide && (
-        <div className="ctp-chips" role="group" aria-label={t.title}>
+        <div className="ctp-chips" role="group" aria-label={t.byStage}>
           {views.map(v => <button key={v.id} type="button" aria-pressed={!ql && view === v.id} title={v.full} onClick={() => pickView(v.id)}>{v.icon === 'star' ? <span style={{ color: 'var(--ctp-green)' }}><Icon name="star" size={13} sw={2}/></span> : v.cat ? <span style={{ width: 7, height: 7, borderRadius: '50%', background: v.cat.color, flex: 'none' }}/> : null}{v.label} <span style={{ opacity: .7 }}>{v.n}</span>{v.stage && stageTag}</button>)}
         </div>
       )}
       <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: wide ? '196px minmax(0,1fr) minmax(320px,1.08fr)' : split ? 'minmax(0,1fr) minmax(280px,1fr)' : 'minmax(0,1fr)', borderTop: '1px solid var(--ctp-line)' }}>
         {wide && (
           <nav className="ctp-nav" aria-label={t.title}>
+            {projViews.length > 0 && <>
+              <div className="ctp-navh">{t.projects}</div>
+              {projViews.map(v => (
+                <button key={v.id} type="button" aria-pressed={!ql && view === v.id} title={v.full} onClick={() => pickView(v.id)}>
+                  <span className="ctp-ptile"><Icon name="home" size={14}/></span>
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.label}</span>{v.mine && mineTag}<span className="n">{v.n}</span>
+                </button>
+              ))}
+              <div className="ctp-navh">{t.byStage}</div>
+            </>}
             {views.map(v => (
               <button key={v.id} type="button" aria-pressed={!ql && view === v.id} title={v.full} onClick={() => pickView(v.id)}>
                 {v.cat ? <CatTile cat={v.cat.id} color={v.cat.color} size={24} radius={7}/> : <span style={{ display: 'inline-flex', width: 24, height: 24, alignItems: 'center', justifyContent: 'center', borderRadius: 7, background: 'rgba(0,168,132,.12)', color: 'var(--ctp-green)' }}><Icon name={v.icon} size={13} sw={2}/></span>}
@@ -347,9 +378,9 @@ export default function ChatTemplatePicker({ WA, lead, msgs = [], autoConfig, la
 
 // ── Over the empty message box: the messages that fit this lead now — a click puts one in the box, the arrow sends ──
 const QT = {
-  he: { label: 'הצעות', more: 'כל התבניות', sendTip: 'שליחה מיידית', putTip: 'להכניס לתיבה', props: 'הודעות נכסים', propsTip: 'ההודעות ששמרתם לכל נכס, עם הקבצים והתמונות שלהן',
+  he: { label: 'הצעות', more: 'כל התבניות', sendTip: 'שליחה מיידית', putTip: 'להכניס לתיבה', props: 'לפי פרויקט', propsTip: 'התבניות של כל פרויקט, עם הקבצים והתמונות שלהן',
     files: n => (n === 1 ? 'קובץ אחד' : `${n} קבצים`), thisLead: 'הנכס של הליד', noProps: 'עוד אין הודעות לנכסים. שומרים הודעה כתבנית (▾ על הודעה → "שמירה כתבנית") ובוחרים לה נכס.', put: 'לתיבה', send: 'שלח' },
-  en: { label: 'Suggested', more: 'All templates', sendTip: 'Send now', putTip: 'Put in the box', props: 'Property messages', propsTip: 'The messages saved for each property, with their files and pictures',
+  en: { label: 'Suggested', more: 'All templates', sendTip: 'Send now', putTip: 'Put in the box', props: 'By project', propsTip: 'The templates of each project, with their files and pictures',
     files: n => (n === 1 ? '1 file' : `${n} files`), thisLead: "The lead's property", noProps: 'No property messages yet. Save a message as a template (▾ on a message → "Save as a template") and pick its property.', put: 'To the box', send: 'Send' },
 }
 const PaperClip = ({ n }) => n ? <span className="ctp-badge" style={{ gap: 3 }}><Icon name="paperclip" size={11}/>{n}</span> : null
@@ -443,16 +474,17 @@ export function ChatTemplateMenu({ WA, lead, msgs = [], autoConfig, lang = 'he',
   const [busy, setBusy] = useState(null)
   const [pos, setPos] = useState(null)
   const btnRef = useRef(null), menuRef = useRef(null), listRef = useRef(null)
-  const { all, sentIds, recommended, stageCat } = useTemplateData({ lead, msgs, autoConfig, tplLang })
+  const { all, sentIds, recommended, stageCat, leadProp } = useTemplateData({ lead, msgs, autoConfig, tplLang })
 
-  // sections: recommended, then personal, then every other category (search = one flat list)
+  // sections: recommended, the lead's project, then personal, then every other category (search = one flat list)
   const ql = q.trim().toLowerCase()
   const sections = useMemo(() => {
-    if (ql) return [{ id: 'q', items: all.filter(x => `${x.he_title} ${x.en_title} ${x.text}`.toLowerCase().includes(ql)) }]
-    // the lead's stage first (what fits now), then the pipeline's order
+    if (ql) return [{ id: 'q', items: all.filter(x => templateMatches(x, ql)) }]
+    // the lead's stage first (what fits now), then the pipeline's order; the lead's own project's templates right after the recommended
     const order = [stageCat, ...CATEGORIES.map(c => c.id).filter(id => id !== stageCat)]
-    return [{ id: 'rec', label: t.rec, star: true, items: recommended }, ...order.map(id => { const c = catOf(id); return { id, label: c ? (lang === 'en' ? c.en : c.he) : id, color: c?.color, items: all.filter(x => x.cat === id) } })].filter(sc => sc.items.length)
-  }, [all, recommended, ql, lang, t.rec, stageCat])
+    const mine = leadProp ? all.filter(x => sameProject(x.project, leadProp)) : []
+    return [{ id: 'rec', label: t.rec, star: true, items: recommended }, ...(mine.length ? [{ id: 'proj', label: String(leadProp), home: true, items: mine }] : []), ...order.map(id => { const c = catOf(id); return { id, label: c ? (lang === 'en' ? c.en : c.he) : id, color: c?.color, items: all.filter(x => x.cat === id) } })].filter(sc => sc.items.length)
+  }, [all, recommended, ql, lang, t.rec, stageCat, leadProp])
   const flat = sections.flatMap(sc => sc.items.map(x => ({ x, key: `${sc.id}:${x.id}` })))
 
   const place = () => {
@@ -509,7 +541,7 @@ export function ChatTemplateMenu({ WA, lead, msgs = [], autoConfig, lang = 'he',
             {!flat.length && <p style={{ textAlign: 'center', color: 'var(--ctp-sub)', fontSize: 13, padding: 22, margin: 0 }}>{t.none}</p>}
             {sections.map(sc => (
               <div key={sc.id}>
-                {sc.label && <div className="ctp-sec">{sc.star ? <span style={{ color: 'var(--ctp-green)' }}><Icon name="star" size={13} sw={2}/></span> : <span style={{ width: 7, height: 7, borderRadius: '50%', background: sc.color }}/>}{sc.label}<span style={{ fontWeight: 500 }}>· {sc.items.length}</span></div>}
+                {sc.label && <div className="ctp-sec">{sc.star ? <span style={{ color: 'var(--ctp-green)' }}><Icon name="star" size={13} sw={2}/></span> : sc.home ? <Icon name="home" size={12}/> : <span style={{ width: 7, height: 7, borderRadius: '50%', background: sc.color }}/>}{sc.label}<span style={{ fontWeight: 500 }}>· {sc.items.length}</span></div>}
                 {sc.items.map(x => {
                   i += 1
                   const idx = i, on = idx === active

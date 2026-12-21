@@ -291,6 +291,21 @@ as one in it (unless the office set it aside or Claude is sure it is a supplier;
 unsure or down — so the name with the project is saved in the office phone's WhatsApp (tested in `lib/wa-intel-server.test.mjs`). Live:
 the Lead tick workflow's `srcproject` = `wa` (the numbers that wrote about it in 10 days: a lead, in the project, in WhatsApp) / `warun`
 (reads them again — four a call — and writes the names; repeat until `left` is 0).
+**The project's templates, and templates by project (2026-12-21 — the office: "templates for Havatzelet HaSharon with detailed project
+information, organised by project so we can pick easily, in plain language"):** eleven bilingual templates `hav605_01`–`hav605_11`, project
+"חבצלת השרון גוש 605", written from `landing/605/src/lib/data.ts` / `faq.ts` only (first reply · all the details · prices by type ·
+available now · land payments · where · what TAMAL 1071 is · garden apartments and penthouses · after a call · a meeting · no answer;
+the first two carry `og.jpg` of the page). The cost estimates, the 8 available five-room apartments and the land-payment stages are
+written into the text: **when an apartment is sold or an estimate changes, update `hav605_03`–`hav605_05`, `hav605_08` and `hav605_11`
+too** (the Lead tick workflow's `tpladd`, the same ids). **Every templates window has the projects:** `src/lib/templateProjects.js`
+(tested — `projectGroups()`, `projectSections()`, `openingView()`, `templateMatches()`): the chats' window (`ChatTemplatePicker` —
+"פרויקטים" over the stage categories in its side column, a row of chips on a narrow pane) and the Lead Center / lead card / inbox
+quick replies (`LeadConversation`, `.lcv-qprojs`) list every project that has templates (the lead's own first, "של הליד", the count
+in a pill), a project shows its templates by the conversation's order, and **the window opens on the lead's project when it has
+templates** (else on the stage's category, as before); the header menu has the lead's project right after "מומלצות"; a row outside
+its project's view shows the project as a tag; search also matches the project's name; the suggestions strip's button reads "לפי
+פרויקט". A template belongs to a project by its `project` field (the templates tab's "פרויקט / קבוצה"). QA: the scratchpad's
+`hav/qa.cjs` (the chats' window) and `hav/qa-card.cjs` (the lead card), `W=1440` / `W=390`.
 
 ## Project page: Isaacson Medical Center (`landing/isaacson`)
 
