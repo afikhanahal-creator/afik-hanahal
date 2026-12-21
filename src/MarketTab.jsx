@@ -52,7 +52,7 @@ const TABLE_SORTS = [['new', 'החדשות קודם'], ['clicks', 'הכי הרב
 
 const CSS = `
 .mk{direction:rtl;display:flex;flex-direction:column;gap:16px;color:var(--au-text);font-size:14px}.mk h2{margin:0;font-size:21px;font-weight:700}.mk h3{margin:0;font-size:15px;font-weight:700}.mk p{margin:0;line-height:1.55}
-.mk-mute{color:var(--au-text2);font-size:13px}.mk-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mk-sp{flex:1}
+.mk-mute{color:var(--au-text2);font-size:13px}.mk-tabn{display:inline-block;margin-inline-start:6px;min-width:20px;padding:1px 6px;border-radius:999px;background:rgba(var(--ov),.08);color:var(--au-text2);font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;line-height:17px}[aria-selected=true] .mk-tabn{background:rgba(var(--brand-rgb),.14);color:var(--au-brand-text)}.mk-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mk-sp{flex:1}
 .mk-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--au-line2);background:var(--au-s1);color:var(--au-text);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
 .mk-btn.sm{min-height:32px;padding:0 10px;font-size:12.5px}.mk-chk{display:flex;gap:5px;align-items:center;white-space:nowrap;margin-top:5px}.mk-btn:disabled{opacity:.5;cursor:not-allowed}.mk-btn.pri{background:var(--au-brand);border-color:transparent;color:#fff}.mk-btn:focus-visible,.mk-in:focus-visible{outline:2px solid var(--au-brand);outline-offset:2px}
 .mk-card{border:1px solid var(--au-line);border-radius:14px;background:var(--au-s1);padding:14px 16px;display:flex;flex-direction:column;gap:11px;min-width:0}
@@ -116,7 +116,7 @@ export default function MarketTab() {
       <div className="mk-row">
         <div className="adm-intro" style={{ flex: '1 1 340px' }}><h2>מרקטפלייס</h2><p className="mk-mute">הסוכן מפרסם ומרענן את המודעות בפייסבוק, וכאן רואים מה הוא עושה ומה זה מביא.</p></div>
       </div>
-      <div className="mk-tabs" role="tablist">{TABS.map(([k, he]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{he}</button>)}</div>
+      <div className="mk-tabs" role="tablist">{TABS.map(([k, he]) => { const n = d ? { personal: d.listings.filter(l => l.kind === 'personal' && isOpen(l)).length, leads: d.leads?.total || 0 }[k] : 0; return <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{he}{!!n && <span className="mk-tabn">{n}</span>}</button> })}</div>
       {err && <div className="mk-note red" role="alert">{err}</div>}
       {note && !err && <div className="mk-note" role="status">{note} <button className="mk-btn sm" onClick={() => setNote('')}>סגירה</button></div>}
       {last && !last.ok && <div className="mk-note red" role="alert"><b>הסנכרון האחרון נכשל</b> ({at(last.at)}): {last.note}</div>}

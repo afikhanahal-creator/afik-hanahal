@@ -13,7 +13,7 @@ export const PILOT_CSS = `
 .mp-list{border:1px solid var(--au-line);border-radius:14px;max-height:min(320px,40dvh);overflow:auto;padding:0 12px}.mp-list label{display:flex;gap:12px;align-items:center;min-height:56px;padding:8px 2px;border-top:1px solid var(--au-line);cursor:pointer}.mp-list label:first-child{border-top:0}.ma-dlg .mp-list input,.ma-dlg .mp-yes input{width:20px;height:20px;flex:none}.mp-list span{flex:1;min-width:0}.mp-list b{display:block;font-size:14.5px}.mp-list small{font-size:12.5px;color:var(--au-text2)}
 .mp-yes{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-size:14.5px;line-height:1.5}.mp-yes small{display:block;font-size:13px;color:var(--au-text2)}
 .mp-g{display:flex;flex-direction:column}.mp-g>div{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;border-top:1px solid var(--au-line);padding:12px 0}.mp-g>div:first-child{border-top:0}.mp-g b{font-size:14.5px}.mp-g .mk-tag{justify-self:start}.mp-g p{font-size:13.5px;line-height:1.55}
-@media(max-width:640px){.mp{padding:16px}.mp .mk-btn.big{flex:1 1 100%}.mp-n{gap:8px}.mp-n b{font-size:22px}.mp-g>div{grid-template-columns:minmax(0,1fr) auto}.mp-g p{grid-column:1/-1}}`
+@media(max-width:640px){.mp{padding:14px 16px;gap:12px}.mp h3{font-size:17px}.mp-h p{font-size:13px}.mp .mk-btn.big{flex:1 1 100%}.mp-h .mk-row .mk-btn{flex:1 1 0}.mp-n{gap:8px;padding-top:10px}.mp-n b{font-size:17px}.mp-n span{font-size:12px;line-height:1.35;display:block}.mp-g>div{grid-template-columns:minmax(0,1fr) auto}.mp-g p{grid-column:1/-1}}`
 
 const TZ = { timeZone: 'Asia/Jerusalem' }, key = t => new Intl.DateTimeFormat('en-CA', TZ).format(new Date(t))
 /** "היום" · "מחר" · "יום ה׳, 18.12" */
