@@ -292,6 +292,24 @@ unsure or down — so the name with the project is saved in the office phone's W
 the Lead tick workflow's `srcproject` = `wa` (the numbers that wrote about it in 10 days: a lead, in the project, in WhatsApp) / `warun`
 (reads them again — four a call — and writes the names; repeat until `left` is 0).
 
+## Project page: Isaacson Medical Center (`landing/isaacson`)
+
+`/Isaacson-Medical-Center-Hod-HaSharon/` (+ `en/`) — built 2026-12-21 from the 605 page's code (the office: "duplicate the Havatzelet
+HaSharon landing page for the Isaacson medical center"). Same rules: source in `landing/isaacson`, built files committed in
+`public/Isaacson-Medical-Center-Hod-HaSharon` (never edit them), `node scripts/publish.mjs` in `landing/isaacson`, commit both. Leads post
+to `/api/contacts` with source `page_project_isaacson` and land in the CRM project "מרכז רפואי איזקסון" (`SOURCE_PROJECTS` in
+`lib/source-project.js`). **The project is a proposal, not an approved plan:** the plot (block 6446 parcel 4010, plan 423-0746032) is zoned
+public open space and used as a car park; the figures (20 floors, 24,000 sqm, 5 basements, 350 spaces) come from the SHAPE Architects
+deck — every page, the FAQ and the footer say so; never present it as approved or invent figures. Sections: the drone film of the plot
+(from the office's WhatsApp video), a 3D massing model that turns with the scroll (`src/lib/tower.ts`, rendered offline by
+`scripts/render.mjs` → `scripts/pack.mjs render`, frames in `media/orbit/v1`), what a medical center brings (the office's own text), the
+junction drawn as an SVG + access (Route 402 / 531 / 4, buses, the two rail stations — sourced, no drive times), the Isaacson family
+(sourced from Hebrew Wikipedia and Walla 2008: Tzvi Isaacson's 1920s land north of Petah Tikva, the Margalit mall stake until 2008),
+Israel Ben-Yehuda's talk (silent autoplay when on screen, Hebrew / English captions `media/talk-{he,en}.vtt` transcribed with the
+ivrit-ai Whisper model and corrected, "sound" button, never a play icon), FAQ (= FAQPage JSON-LD), contact, footer. Font: **Narkiss Asaf**
+400 / 700 (Fontef, files the office supplied — the web licence is the office's), self-hosted in `fonts/`; one family, the order comes from
+the `t-*` scale in `globals.css`. Pictures: `node scripts/images.mjs <sources>` (the sources: the deck's images and the film's frames).
+
 ## Section addresses (paths) & the sitemap (`lib/site-routes.js`)
 
 (2026-11-18 — the office: "a path for every section you click, so the site is easy to organise and promote, a proper sitemap, more

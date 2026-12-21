@@ -1,0 +1,8 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+# the media and fonts live once in the repo: public/Isaacson-Medical-Center-Hod-HaSharon/{media,fonts}
+public/
+tsconfig.tsbuildinfo
+render/
