@@ -33,7 +33,7 @@ import { hebrewFullName } from '../lib/hebrew-names.js'
 import { properHebrewName } from '../lib/name-proof.js'
 import { hebrewizeRecentNames } from '../lib/hebrew-lead-names.js'
 import { syncLeadContacts, leadCheck } from '../lib/lead-contact-sync.js'
-import { assignSourceProjects } from '../lib/source-project.js'
+import { assignSourceProjects, specForText } from '../lib/source-project.js'
 import { parseGreenHook, rowToGreen, mergeHistory, historyToRow } from '../lib/green-hook.js'
 import { forwardGreenHook } from '../lib/green-forward.js'
 import { avatarExpiry, avatarFresh, avatarPhone, socialAvatarFresh, socialKey, avatarKey, profileLinkOf } from '../lib/wa-avatar.js'
@@ -2654,6 +2654,37 @@ async function handleAutomations(req, res, action) {
     // are in the project "חבצלת השרון גוש 605" and saved in the office phone's WhatsApp with it, and the Meta campaign names that
     // mention the plot. `run` makes / names the project, puts every such lead in it (name + project) and writes the phone's
     // contacts (≤ 25 a call — repeat until `contactsTodo` is 0). Counts and campaign names only: the workflow's log is public.
+    // ?srcproject=wa|warun — the numbers that wrote to the office line about a SOURCE_PROJECTS project in the last 10 days
+    // ("הגעתי דרך הפרוייקט של חבצלת השרון מגרש 605…"): a lead or not, in the project or not, the phone's WhatsApp name; `warun` reads
+    // each one again (WhatsApp Lead Intelligence → a lead in the project) and writes their names into the phone. Counts only.
+    if (['wa', 'warun'].includes(String(req.query?.srcproject || '')) && SUPABASE_URL && SUPABASE_KEY) {
+      const run = req.query.srcproject === 'warun'
+      const since = new Date(Date.now() - 10 * 864e5).toISOString()
+      const { data: rows } = await sb().from('wa_messages').select('phone,body,ts').eq('direction', 'in').gte('ts', since)
+        .or('body.ilike.%חבצלת%,body.ilike.%605%,body.ilike.%havatzelet%').order('ts', { ascending: false }).limit(300)
+      const phones = [...new Set((rows || []).filter(r => specForText(r.body)).map(r => r.phone))].slice(0, 12)
+      const out = { numbers: phones.length, newest: (rows || []).find(r => specForText(r.body))?.ts || null, processed: [], leads: [] }
+      let budget = 4                                   // a Claude read each (~10 s): four a call, repeat until nothing is left
+      for (const p of phones) {
+        const before = await Auto.findLeadByPhone(p).catch(() => null)
+        const done = before && specForText(before.crm_data?.projectName || '') && (before.crm_data?.waContact?.ok || before.crm_data?.waIntel?.contactSync?.ok)
+        if (run && !done && budget > 0) {
+          budget--
+          const r = await WaIntel.processPhone(sb(), p, { force: true, reason: 'office' }).catch(e => ({ error: e.message }))
+          out.processed.push({ action: r.action || null, skipped: r.skipped || null, error: r.error || null })
+        }
+        const lead = await Auto.findLeadByPhone(p).catch(() => null)
+        const c = lead?.crm_data || {}
+        out.leads.push({ lead: !!lead, project: c.projectName || '', inName: !!(lead?.name || '').includes(' · '), wa: c.waContact?.ok || c.waIntel?.contactSync?.ok || false, source: lead?.source || '' })
+      }
+      if (run) {
+        const ids = []
+        for (const p of phones) { const l = await Auto.findLeadByPhone(p).catch(() => null); if (l?.id) ids.push(l.id) }
+        if (ids.length) out.contacts = await syncLeadContacts(sb(), contactDeps(), { ids, force: true, max: 12, budgetMs: 30000 }).then(r => ({ written: r.written, done: r.done, keep: r.keep, failed: r.failed, error: r.error }), e => ({ error: e.message }))
+      }
+      out.left = phones.length - out.leads.filter(l => l.lead && specForText(l.project) && l.wa).length
+      return res.status(200).json({ ok: true, srcproject: out })
+    }
     if (['check', 'run'].includes(String(req.query?.srcproject || '')) && SUPABASE_URL && SUPABASE_KEY) {
       const run = req.query.srcproject === 'run'
       const a = await sourceProjects({ all: true, dry: !run, rename: run }).catch(e => ({ error: e.message }))
