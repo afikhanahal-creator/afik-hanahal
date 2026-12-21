@@ -42,6 +42,8 @@ const CSS = `
 .mp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
 .mp-card{display:flex;flex-direction:column;gap:10px;border:1px solid var(--au-line);border-radius:18px;background:var(--au-s1);padding:14px 16px;min-width:0}.mp-card.closed{opacity:.72}
 .mp-head{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center}.mp-ic{width:52px;height:52px;border-radius:14px;background:rgba(var(--brand-rgb),.1);color:var(--au-brand-text);display:flex;align-items:center;justify-content:center}
+.mp-head.ph{grid-template-columns:minmax(0,1fr)}.mp-photo{position:relative;display:block;margin:-14px -16px 0;aspect-ratio:4/3;max-height:230px;border-radius:18px 18px 0 0;overflow:hidden;background:rgba(var(--ov),.06)}.mp-photo img{width:100%;height:100%;object-fit:cover;display:block}.mp-photo .mk-tag{position:absolute;top:10px;right:10px;background:var(--au-s1);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.mp-nopic{font-size:12px;color:var(--au-text2);margin:2px 0 0}
 .mp-head h3{margin:0;font-size:15.5px;line-height:1.35;overflow-wrap:anywhere}.mp-head p{margin:2px 0 0;font-size:13px;color:var(--au-text2)}
 .mp-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mp-facts div{border-radius:10px;background:rgba(var(--ov),.04);padding:7px 10px;min-width:0}.mp-facts b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.mp-facts span{font-size:12px;color:var(--au-text2)}
 .mp-job{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-radius:10px;padding:8px 11px;background:rgba(var(--brand-rgb),.09);font-size:13px;line-height:1.5}.mp-job>span{flex:1 1 150px;min-width:0}.mp-job.green{background:rgba(47,138,95,.12)}.mp-job.red{background:rgba(180,69,63,.11)}.mp-job.amber{background:rgba(192,138,46,.13)}
@@ -94,7 +96,8 @@ export default function MarketPersonal({ api, d, reload }) {
     <FilterBar items={items} fields={FIELDS} f={f} setF={setF} text={text} placeholder="חיפוש לפי שם הפריט" sorts={SORTS} shown={rows.length} total={items.length} noun="פריטים"/>
     {!items.length && <div className="mk-card"><p>אין כרגע פריטים אישיים בחשבון. מודעה שאינה נדל"ן מופיעה כאן אחרי הסנכרון הבא.</p></div>}
     <div className="mp-grid">{rows.map(l => { const st = STATE[stateOf(l)], w = why(l), open = date === l.ref; return <article key={l.ref} className={`mp-card${stateOf(l) === 'closed' ? ' closed' : ''}`} aria-label={l.title}>
-      <div className="mp-head"><span className="mp-ic"><BIcon name="tag" size={24}/></span><div><h3 dir="auto" style={{ textAlign: 'right' }}>{l.title}</h3><p>{money(l.price)} · <span className={`mk-tag ${st.tone}`}>{st.he}</span></p></div></div>
+      {l.thumb && <a className="mp-photo" href={adUrl(l)} target="_blank" rel="noopener noreferrer" aria-label={`פתיחת המודעה בפייסבוק: ${l.title}`}><img src={l.thumb} alt="" loading="lazy"/><span className={`mk-tag ${st.tone}`}>{st.he}</span></a>}
+      <div className={`mp-head${l.thumb ? ' ph' : ''}`}>{!l.thumb && <span className="mp-ic"><BIcon name="tag" size={24}/></span>}<div><h3 dir="auto" style={{ textAlign: 'right' }}>{l.title}</h3><p>{money(l.price)}{!l.thumb && <> · <span className={`mk-tag ${st.tone}`}>{st.he}</span></>}</p>{!l.thumb && isOpen(l) && <p className="mp-nopic">התמונה תופיע אחרי הסנכרון הבא</p>}</div></div>
       <div className="mp-facts"><div><b>{ago(l.listedAt) || '?'}</b><span>עלתה{l.listedAt ? ` (${day(l.listedAt)})` : ''}</span></div><div><b>{l.clicks ?? '?'}</b><span>לחיצות, 14 ימים</span></div></div>
       {jobLine(l)}
       {open && <form className="mp-date" onSubmit={e => { e.preventDefault(); const fd = new FormData(e.currentTarget); bump(l, { day: fd.get('d'), hour: fd.get('h') }) }}>

@@ -165,7 +165,7 @@ function Peek({ e, pos, pinned, can, busy, today, twins = 0, onClose, onOpen, on
       {pinned && <>
         <div className="mcal-pacts">
           {e.c && <button type="button" className={movable(e) ? '' : 'pri'} onClick={() => { onClose(); onOpen(e.c.id) }}><BIcon name="eye" size={15}/> פתיחת המודעה</button>}
-          {movable(e) && j.manual && ['publish', 'repost'].includes(j.kind) && onEdit && <button type="button" disabled={busy} onClick={() => { onClose(); onEdit(j) }}><BIcon name="pencil" size={15}/> טקסט ותמונות</button>}
+          {movable(e) && ['publish', 'repost'].includes(j.kind) && onEdit && <button type="button" disabled={busy} onClick={() => { onClose(); onEdit(j) }}><BIcon name="pencil" size={15}/> טקסט ותמונות</button>}
           {movable(e) && can && <button type="button" className={moving ? '' : 'pri'} aria-expanded={moving} onClick={() => setMoving(!moving)}><BIcon name="calendar" size={15}/> יום ושעה אחרים</button>}
           {movable(e) && can && <button type="button" className="danger" disabled={busy} onClick={() => { onClose(); onCancel(j) }}>ביטול הבקשה</button>}
           {!movable(e) && e.kind !== 'queue' && e.c && !e.c.own && e.c.p?.onMarket && twins > 1 && onDedupe && can && <button type="button" onClick={() => { onClose(); onDedupe(e.c) }}><BIcon name="trash" size={15}/> מחיקת הכפולה והעלאה מחדש</button>}

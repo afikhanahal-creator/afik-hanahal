@@ -186,7 +186,7 @@ export default function MarketPlan({ rf, d, cards, order, name, busy, can, off, 
         {p?.image ? <img src={pic(p.image, 112, 84)} alt="" loading="lazy"/> : <span className="ph"/>}
         <div style={{ minWidth: 0 }}><strong>{KIND[j.kind] || 'חידוש'}: {name(p) || (j.pid ? 'נכס שהוסר' : `פריט אישי · ${j.title || ''}`)}</strong><p>מקום {x.pos} בתור · {SOURCE_LABELS[jobSource(j)]}</p></div>
         <span className="acts"><span className={`mk-tag ${x.running ? 'amber' : ''}`}>{x.running ? 'מתבצעת' : 'ממתינה'}</span>
-          {j.status === 'waiting' && onEdit && ['publish', 'repost'].includes(j.kind) && j.manual && <button className="mk-btn sm" disabled={busy} onClick={() => onEdit(j)}><BIcon name="pencil" size={14}/> עריכה</button>}
+          {j.status === 'waiting' && onEdit && ['publish', 'repost'].includes(j.kind) && <button className="mk-btn sm" disabled={busy} onClick={() => onEdit(j)}><BIcon name="pencil" size={14}/> עריכה</button>}
           {j.status === 'waiting' && <button className="mk-btn sm" disabled={busy || !can} title={lock} onClick={() => onCancel(j)}>ביטול</button>}
 </span>
       </div> })}</div>)}
