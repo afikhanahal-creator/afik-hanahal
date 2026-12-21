@@ -267,6 +267,21 @@ list, and the AI-visibility check tracks three north-Netanya questions (`q9`–`
 list gets them once (`addNewDefaults()` in `lib/seo-server.js`, flag `app_settings.seo_ai_added_netanya` — a later deletion sticks). IndexNow
 (Bing → ChatGPT search / Copilot, Yandex …) goes out with the SEO agent; Google has no submit API for ordinary pages — Search Console's URL
 Inspection → "Request indexing", by hand.
+**The page's leads are a project of their own (2026-12-21 — the office: "everyone who leaves details on the new Havatzelet landing page
+goes into the CRM, under a new project 'חבצלת השרון גוש 605', with the names updated in WhatsApp and in the system"):** the form posts to
+`/api/contacts` (source `page_project_605`, listing title "מגרש 605, חבצלת השרון"), and `lib/source-project.js` (tested) says which leads
+belong to which project — `SOURCE_PROJECTS`: the form's `source`, a booking made from the page (`origin.ref`), or the page address in the
+lead's origin (Hebrew or `/en/`). A new lead is saved in the project from its first second (`placeInProject()` in `api/contacts.js`:
+`crm_data.projectId` / `projectName`, the name "דנה כהן · חבצלת השרון גוש 605" unless WhatsApp leads' `projectInName` is off; the project is
+made the first time it is needed — `ensureSourceProjects()`, aliases "מגרש 605, חבצלת השרון" / "מגרש 605" …, so older leads with only the
+listing title match it too; a failed read of `lead_projects` writes nothing) and its name goes into the office phone's WhatsApp contacts in
+the background (`contactSoon()` → `syncLeadContacts`). Every `auto-tick` / `auto-run` runs `assignSourceProjects()` over the last 72 h
+(after the Hebrew names, before the phone's contacts) for any path the form didn't take (a booking, a restore). A lead the office took
+out of every project or put in another one by hand is never moved; the automatic passes never rename the project. English messages call
+it "Plot 605, Havatzelet HaSharon" (`PROJECTS` in `lib/english-values.js`). Live: the Lead tick workflow's `srcproject` input — `check`
+(the page's leads per source / day, in the project, in WhatsApp with it, Meta campaigns naming the plot) and `run` (names the project,
+puts every page lead in it, writes their WhatsApp contacts — `force`, the office asked for it — ≤ 25 a call; repeat until `contactsTodo` is
+0). A new landing page = one more `SOURCE_PROJECTS` entry.
 
 ## Section addresses (paths) & the sitemap (`lib/site-routes.js`)
 
