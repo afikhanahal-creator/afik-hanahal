@@ -305,7 +305,10 @@ in a pill), a project shows its templates by the conversation's order, and **the
 templates** (else on the stage's category, as before); the header menu has the lead's project right after "מומלצות"; a row outside
 its project's view shows the project as a tag; search also matches the project's name; the suggestions strip's button reads "לפי
 פרויקט". A template belongs to a project by its `project` field (the templates tab's "פרויקט / קבוצה"). QA: the scratchpad's
-`hav/qa.cjs` (the chats' window) and `hav/qa-card.cjs` (the lead card), `W=1440` / `W=390`.
+`hav/qa.cjs` (the chats' window) and `hav/qa-card.cjs` (the lead card), `W=1440` / `W=390`. **Henrietta Szold 22-24's ten templates (2026-12-21, `hsz22_01`–`hsz22_10`,
+project "הנרייטה סאלד 22-24")** from the published property `1779830330799` (semi-detached, 7 rooms, 300 m² on a 380 m² plot, garden, pool,
+Tabu, permit, works started, entry January 2028, ₪9,900,000, "2 left"); the first two carry `/img/wa/kurkoos-mini-neighborhood.jpg` —
+update them when a house sells or the price changes.
 
 ## Project page: Isaacson Medical Center (`landing/isaacson`)
 
