@@ -5,6 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import BuildingSequence, { type Turn } from "./BuildingSequence";
 import Pic from "./Pic";
 import Zoom from "./Zoom";
+import Play3D from "./Play3D";
 import { useT, type Txt } from "@/lib/i18n";
 
 const STEPS: { k: Txt; h: Txt; p: Txt }[] = [
@@ -33,14 +34,14 @@ export default function Building() {
   return (
     <section ref={root} id="building" data-theme-zone="dark" aria-labelledby="building-h" className="relative">
       <div className="px-6 pt-16 md:px-16 md:pt-28">
-        <h2 id="building-h" className="t-h2 max-w-[16ch]">{t("מוקד רפואי אחד, בכתובת שכולם מכירים", "One medical hub, at an address everyone knows")}</h2>
+        <h2 id="building-h" className="t-h2 mid max-w-[18ch]">{t("מוקד רפואי אחד, בכתובת שכולם מכירים", "One medical hub, at an address everyone knows")}</h2>
       </div>
       <div className="relative motion-reduce:hidden">
         <div className="orbit-stick">
           {/* the place as it is today, faded behind the model: the same corner seen from the air */}
           <div aria-hidden className="orbit-ground"><Pic src="/media/aerial.webp" alt="" fill sizes="100vw" className="object-cover" /></div>
           <BuildingSequence turn={turn} label={t("מודל תלת־ממד של המרכז הרפואי המתוכנן והסביבה", "3D model of the planned medical center and its surroundings")} className="absolute left-1/2 top-[56%] w-[min(150vw,100svh)] max-w-none -translate-x-1/2 -translate-y-1/2 md:top-1/2 md:w-[min(96vw,150svh)]" />
-          <p className="t-small absolute bottom-5 start-6 md:start-16">{t("מודל נפחי להמחשה, לפי הדמיית SHAPE Architects", "Massing model for illustration, after the SHAPE Architects rendering")}</p>
+          <p className="t-small absolute bottom-5 start-6 md:start-16">{t("מודל נפחי, להמחשה", "Massing model, for illustration")}</p>
         </div>
         <div className="relative -mt-[100svh] px-6 pb-[40svh] md:px-16">
           {STEPS.map((s) => (
@@ -56,9 +57,10 @@ export default function Building() {
       <div className="hidden px-6 py-10 motion-reduce:block md:px-16">
         <Pic wide src="/media/tower-day.webp" alt={t("מודל תלת־ממד של המרכז הרפואי המתוכנן", "3D model of the planned medical center")} width={1920} height={1180} sizes="100vw" className="h-auto w-full" />
       </div>
-      <figure className="mx-auto max-w-5xl px-6 pb-16 md:px-16 md:pb-24">
-        <Zoom src="/media/render.webp" alt={t("הדמיית המרכז הרפואי המבוקש, מגדל זכוכית בצומת", "Rendering of the requested medical center, a glass tower at the junction")} w={1280} h={758} sizes="(min-width:1024px) 64rem, 100vw" />
-        <figcaption className="t-small mt-3 max-md:text-center">{t("ההדמיה של SHAPE Architects, המשרד שתכנן את ההצעה. להמחשה בלבד.", "The rendering by SHAPE Architects, the practice behind the proposal. For illustration only.")}</figcaption>
+      <div className="flex justify-center px-6 pb-12 md:pb-16"><Play3D /></div>
+      <figure className="mx-auto max-w-6xl px-6 pb-16 md:px-16 md:pb-24">
+        <Zoom wide src="/media/render.webp" alt={t("הדמיית המרכז הרפואי המבוקש, מגדל זכוכית בצומת", "Rendering of the requested medical center, a glass tower at the junction")} w={2560} h={1504} sizes="(min-width:1280px) 72rem, 100vw" />
+        <figcaption className="t-small mt-3 max-md:text-center">{t("הדמיית האדריכלים. להמחשה בלבד.", "The architects' rendering. For illustration only.")}</figcaption>
       </figure>
     </section>
   );

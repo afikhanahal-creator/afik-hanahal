@@ -20,8 +20,6 @@ export default function Value() {
           <p data-fill className="t-lead">{t("הוד השרון נמצאת בלב אזור מגורים ותיק ומתפתח, שמשרת אוכלוסייה גדולה גם מהערים השכנות.", "Hod HaSharon sits at the heart of an established, growing residential area that serves a large population from the neighboring cities too.")}</p>
           <p>{t("מרכז רפואי חדש בעיר יכול להפוך לכתובת עבור אלפי תושבים שזקוקים לשירותי רפואה, בדיקות וייעוץ מקצועי לאורך כל השנה. המשמעות היא פחות נסיעות מחוץ לאזור, יותר שירותים זמינים קרוב לבית, ותנועה חדשה של אנשי מקצוע, עובדים ועסקים שיגיעו בעקבות הפעילות במקום.",
             "A new medical center in the city can become the address for thousands of residents who need medical services, tests and professional advice all year round. That means fewer trips out of the area, more services close to home, and a new flow of professionals, staff and businesses that follow the activity there.")}</p>
-          <p>{t("זו הזדמנות להוסיף להוד השרון מוקד פעילות משמעותי, כזה שמשתלב בחיי היומיום של התושבים ומשפיע גם על סביבת העסקים והשירותים בעיר.",
-            "It is a chance to give Hod HaSharon a significant center of activity, one that fits into residents' daily lives and shapes the city's businesses and services as well.")}</p>
         </div>
       </div>
 

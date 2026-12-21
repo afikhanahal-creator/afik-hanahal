@@ -1,9 +1,15 @@
 "use client";
-import Zoom from "./Zoom";
+import MapFigure, { type MapProps } from "./MapFigure";
 import Count from "./Count";
 import BlueScene from "./BlueScene";
 import { PARCEL } from "@/lib/data";
 import { useT, type Txt } from "@/lib/i18n";
+
+// Each outline was traced on its own picture, in that picture's pixels.
+type M = Omit<MapProps, "className" | "sizes">;
+const AERIAL: M = { src: "/media/aerial.webp", w: 949, h: 776, plot: [[503, 196], [715, 190], [768, 214], [782, 376], [505, 378]], pin: [640, 285], down: true, alt: ["צילום אוויר של הצומת: מגרש החניה בפינת ז׳בוטינסקי ודרך רמתיים, והפארק מדרום לו", "Aerial photo of the junction: the car park at Jabotinsky and Derech Ramatayim, the park south of it"], caption: ["המגרש היום: חניה ציבורית של כ־4 דונם, צמודה לפארק ולבאר איזקסון", "The plot today: a public car park of about 4 dunams, next to the park and Be'er Isaacson"] };
+const ZONING: M = { src: "/media/zoning.webp", w: 1212, h: 801, plot: [[460, 176], [520, 181], [521, 137], [648, 134], [655, 150], [650, 505], [535, 497], [520, 690], [477, 690], [470, 440], [358, 440], [358, 426], [465, 425]], pin: [560, 330], alt: ["תשריט ייעודי הקרקע: החלקה מסומנת, שטח ציבורי פתוח", "Land-use map: the parcel outlined, public open space"], caption: ["החלקה בתשריט ייעודי הקרקע", "The parcel on the land-use map"] };
+const METRO: M = { src: "/media/tma70.webp", w: 1387, h: 785, plot: [[978, 612], [1036, 612], [1036, 652], [978, 652]], pin: [1007, 632], down: true, alt: ["מפת תמ״א 70, תוכנית המתאר הארצית למטרו, עם מיקום המגרש בצומת ז׳בוטינסקי ודרך רמתיים", "TMA 70 map, the national metro outline plan, with the plot at the Jabotinsky and Derech Ramatayim junction"], caption: ["המגרש על מפת תמ״א 70, תוכנית המתאר הארצית למטרו", "The plot on the TMA 70 map, the national outline plan for the metro"] };
 
 /** Facts with their public source: Hebrew Wikipedia (Hod HaSharon, Route 402), CBS / National Insurance population figures (October 2026), the plot's GIS record. */
 const ACCESS: { h: Txt; p: Txt }[] = [
@@ -20,7 +26,7 @@ export default function Location() {
     <section id="location" data-theme-zone="dark" aria-labelledby="loc-h">
       <BlueScene id="loc-h" title={["הצומת שכל הוד השרון עוברת בו", "The junction all of Hod HaSharon passes through"]} />
       <div className="px-6 pb-16 md:px-16 md:pb-28">
-      <p className="t-lead max-w-[38ch] opacity-90 max-md:-mt-[10svh] max-md:relative">{t("פינת ז׳בוטינסקי ודרך רמתיים, ליד קניון מרגלית. מי שנוסע בעיר, נכנס אליה או יוצא ממנה, עובר כאן.", "The corner of Jabotinsky and Derech Ramatayim, by the Margalit mall. Whoever drives through the city, into it or out of it, passes here.")}</p>
+      <p className="t-lead mid max-w-[38ch] opacity-90 max-md:relative max-md:-mt-[10svh]">{t("פינת ז׳בוטינסקי ודרך רמתיים, ליד קניון מרגלית. מי שנוסע בעיר, נכנס אליה או יוצא ממנה, עובר כאן.", "The corner of Jabotinsky and Derech Ramatayim, by the Margalit mall. Whoever drives through the city, into it or out of it, passes here.")}</p>
 
       <div className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
         <div>
@@ -33,35 +39,27 @@ export default function Location() {
             ))}
           </ul>
           <div className="rule mt-4 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-6 pt-8">
-            <p className="t-num text-[clamp(2.5rem,5vw,4.5rem)] leading-none" dir="ltr"><Count value="250,000+" /></p>
+            <p className="t-num text-[clamp(2.125rem,4vw,3.5rem)] leading-none" dir="ltr"><Count value="250,000+" /></p>
             <p className="t-body">{t("תושבים בהוד השרון, בכפר סבא וברעננה יחד, שלוש ערים צמודות.", "residents of Hod HaSharon, Kfar Saba and Ra'anana together, three adjoining cities.")}</p>
             <p className="t-small col-span-2 mt-3">{t("הוד השרון 67,415 (הלמ״ס, אוקטובר 2026), כפר סבא 98,664 ורעננה 85,835 (ביטוח לאומי, אוקטובר 2026).", "Hod HaSharon 67,415 (CBS, October 2026), Kfar Saba 98,664 and Ra'anana 85,835 (National Insurance, October 2026).")}</p>
           </div>
         </div>
       </div>
 
-      <div className="mt-16 grid gap-10 md:mt-20 md:grid-cols-2">
-        <figure>
-          <Zoom src="/media/aerial.webp" alt={t("צילום אוויר: מגרש החניה מסומן בצהוב, בפינת ז׳בוטינסקי ודרך רמתיים", "Aerial photo: the car park marked in yellow, at Jabotinsky and Derech Ramatayim")} w={949} h={776} sizes="(min-width:768px) 45vw, 100vw" />
-          <figcaption className="t-body mt-4">{t("המגרש: חניה ציבורית של כ־4 דונם, צמודה לבאר איזקסון.", "The plot: a public car park of about 4 dunams, next to Be'er Isaacson.")}</figcaption>
-        </figure>
-        <figure>
-          <Zoom src="/media/zoning.webp" alt={t("מפת ייעוד הקרקע: המגרש מסומן בורוד, שטח ציבורי פתוח", "Land-use map: the plot outlined in pink, public open space")} w={1212} h={801} sizes="(min-width:768px) 45vw, 100vw" />
-          <figcaption className="mt-4">
-            <dl>
-              {PARCEL.map(([k, v]) => (
-                <div key={k[0]} className="rule flex items-baseline justify-between gap-6 py-2.5">
-                  <dt className="t-small !opacity-75">{t(k)}</dt>
-                  <dd className="t-body text-end" dir="auto">{t(v)}</dd>
-                </div>
-              ))}
-            </dl>
-          </figcaption>
-        </figure>
-        <figure className="md:col-span-2">
-          <Zoom wide src="/media/tma70.webp" alt={t("מפת תמ״א 70, תוכנית המתאר הארצית למטרו, עם המגרש מסומן באדום", "TMA 70 map, the national metro outline plan, with the plot marked in red")} w={1387} h={785} sizes="100vw" />
-          <figcaption className="t-body mt-4 max-w-[60ch]">{t("המגרש (מסומן באדום) על מפת תמ״א 70, תוכנית המתאר הארצית למטרו.", "The plot (marked in red) on the TMA 70 map, the national outline plan for the metro.")}</figcaption>
-        </figure>
+      <div className="mt-16 grid gap-x-10 gap-y-12 md:mt-20 md:grid-cols-2">
+        <MapFigure {...AERIAL} sizes="(min-width:768px) 45vw, 100vw" />
+        <div>
+          <MapFigure {...ZONING} sizes="(min-width:768px) 45vw, 100vw" />
+          <dl className="mt-5">
+            {PARCEL.map(([k, v]) => (
+              <div key={k[0]} className="rule flex items-baseline justify-between gap-6 py-2.5">
+                <dt className="t-small">{t(k)}</dt>
+                <dd className="t-body text-end" dir="auto">{t(v)}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <MapFigure {...METRO} className="md:col-span-2" sizes="100vw" />
       </div>
       </div>
     </section>

@@ -3,12 +3,12 @@
 import sharp from "sharp";
 import path from "node:path";
 const src = process.argv[2], D = "public/media/";
-const SETS = { "hero-view": "hero0.png", "talk-poster": "talk0.png", render: "deck5_2.png", aerial: "deck2_2.png", zoning: "deck3_2.png", tma70: "deck4_2.png", "tower-day": "tower-day.webp", "tower-night": "tower-night.webp", blue: "blue.webp" };
+const SETS = { "hero-view": "hero0.png", "talk-poster": "talk0.png", render: "up/render4x-clean.jpg", aerial: "deck2_2.png", zoning: "deck3_2.png", tma70: "deck4_2.png", "tower-day": "tower-day.webp", "tower-night": "tower-night.webp", blue: "blue.webp" };
 // the model's own renders come at 4K: they keep it on a big screen; the blue scene fills a phone screen sideways, so its phone file is wider
 const BIG = new Set(["tower-day", "tower-night", "blue"]), PHONE = { blue: 2000 };
 for (const [n, f] of Object.entries(SETS)) {
-  // the rendering came at 640 px: it is enlarged twice with a sharp filter, the best that file allows
-  const base = n === "render" ? await sharp(path.join(src, f)).resize({ width: 1280, kernel: "lanczos3" }).sharpen({ sigma: 0.8 }).png().toBuffer() : path.join(src, f);
+  // the rendering came at 640 px and was enlarged 4x with an AI upscaler (up/render4x.jpg)
+  const base = path.join(src, f);
   const im = () => sharp(base).resize({ width: BIG.has(n) ? 3840 : 2560, withoutEnlargement: true });
   await im().webp({ quality: 90, alphaQuality: 95, smartSubsample: true }).toFile(D + n + ".webp");
   await im().resize({ width: 828, withoutEnlargement: true }).webp({ quality: 84 }).toFile(D + n + "-m.webp");

@@ -9,8 +9,8 @@ export const FAQ: { q: Txt; a: Txt }[] = [
   },
   {
     q: ["מה מתוכנן במבנה?", "What is planned in the building?"],
-    a: ["לפי מצגת האדריכלים (SHAPE Architects): מרכז רפואי בן 20 קומות בהיקף של כ־24,000 מ״ר, ומתחתיו 5 קומות חניה עם כ־350 מקומות.",
-      "According to the architects' presentation (SHAPE Architects): a 20-floor medical center of about 24,000 sqm, with 5 underground parking floors and about 350 spaces."],
+    a: ["לפי מצגת האדריכלים: מרכז רפואי בן 20 קומות בהיקף של כ־24,000 מ״ר, ומתחתיו 5 קומות חניה עם כ־350 מקומות.",
+      "According to the architects' presentation: a 20-floor medical center of about 24,000 sqm, with 5 underground parking floors and about 350 spaces."],
   },
   {
     q: ["באיזה שלב נמצא הפרויקט?", "What stage is the project at?"],

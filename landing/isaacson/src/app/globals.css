@@ -300,12 +300,12 @@ html.a11y-noanim .car { display: none; }
 /* ---- Isaacson: the type scale. One family, two weights; size, weight, colour and space make the order ---- */
 @layer components {
   .t-kicker { font-size: clamp(.9375rem, .85rem + .25vw, 1.125rem); line-height: 1.3; letter-spacing: .04em; color: var(--accent); }
-  .t-display { font-weight: 700; font-size: clamp(3rem, 8.4vw, 7rem); line-height: .95; letter-spacing: -.02em; text-wrap: balance; }
-  .t-h2 { font-weight: 700; font-size: clamp(2.125rem, 4.4vw, 4.25rem); line-height: 1.06; letter-spacing: -.015em; text-wrap: balance; }
-  .t-h3 { font-weight: 700; font-size: clamp(1.375rem, 1.05rem + .9vw, 1.875rem); line-height: 1.22; text-wrap: balance; }
-  .t-lead { font-size: clamp(1.3125rem, 1rem + 1.3vw, 2.125rem); line-height: 1.35; text-wrap: pretty; }
-  .t-body { font-size: clamp(1.0625rem, .97rem + .3vw, 1.25rem); line-height: 1.7; text-wrap: pretty; }
-  .t-small { font-size: clamp(.9375rem, .9rem + .12vw, 1rem); line-height: 1.55; opacity: .8; }
+  .t-display { font-weight: 700; font-size: clamp(2.75rem, 7.6vw, 6.25rem); line-height: .98; letter-spacing: -.02em; text-wrap: balance; }
+  .t-h2 { font-weight: 700; font-size: clamp(1.875rem, 3.9vw, 3.625rem); line-height: 1.1; letter-spacing: -.015em; text-wrap: balance; }
+  .t-h3 { font-weight: 700; font-size: clamp(1.1875rem, 1.02rem + .65vw, 1.5625rem); line-height: 1.25; text-wrap: balance; }
+  .t-lead { font-weight: 400; font-size: clamp(1.1875rem, 1rem + .85vw, 1.75rem); line-height: 1.42; text-wrap: pretty; }
+  .t-body { font-weight: 400; font-size: clamp(1rem, .95rem + .26vw, 1.1875rem); line-height: 1.7; text-wrap: pretty; }
+  .t-small { font-weight: 400; font-size: clamp(.875rem, .85rem + .12vw, .9375rem); line-height: 1.55; opacity: .78; }
   .t-num { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
   .rule { border-top: 1px solid color-mix(in srgb, var(--fg) 22%, transparent); }
   .hero-shade { background: linear-gradient(#0a1418b3, #0a141800 34%), linear-gradient(to top, #0a1418f2, #0a141899 26%, #0a141800 58%); }
@@ -318,13 +318,16 @@ html.a11y-noanim .car { display: none; }
   @media (min-width: 768px) { .gain { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 3rem; padding-block: 1.9rem; align-items: baseline; } }
   /* the junction drawing */
   .junction text { font-family: inherit; }
-  .talk-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 1.25rem; background: #0a1418; }
+  .talk-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 1.25rem; background: #0a1418; container-type: inline-size; }
   .talk-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .talk-cue { position: absolute; inset-inline: 4%; bottom: 5%; margin: 0; text-align: center; pointer-events: none; }
-  .talk-cue span { display: inline; padding: .18em .5em; -webkit-box-decoration-break: clone; box-decoration-break: clone; border-radius: .35em; background: #0a1418d9; color: #fff;
-    font-size: clamp(1rem, .8rem + 1.1vw, 1.625rem); line-height: 1.55; white-space: pre-line; text-wrap: balance; }
-  .talk-frame video::cue { font-family: "Narkiss Asaf", Arial, sans-serif; font-size: clamp(.95rem, 1.6vw, 1.35rem); line-height: 1.4; color: #fff; background: #0a1418cc; }
-  .sound { position: absolute; inset-inline-start: 1rem; bottom: 1rem; display: flex; align-items: center; gap: .55rem; min-height: 2.75rem; padding: 0 1.1rem; border-radius: 99px; background: #0a1418d9; color: #fff; font-size: 1rem; line-height: 1; }
+  /* the caption is sized from the film's own width, so it is the same share of the picture on a phone and on a big screen */
+  .talk-cue { position: absolute; inset-inline: 6%; bottom: 6%; margin: 0; display: flex; justify-content: center; pointer-events: none; }
+  .talk-cue span { max-width: 100%; padding: .3em .8em; border-radius: .5em; background: #0a1418e0; color: #fff; font-size: clamp(.875rem, 3.3cqw, 1.5rem); font-weight: 700; line-height: 1.35; text-align: center; white-space: pre-line; text-wrap: balance; }
+  .talk-frame video::cue { font-family: "Narkiss Asaf", Arial, sans-serif; font-size: 1rem; color: #fff; background: #0a1418cc; }
+  .sound { display: inline-flex; align-items: center; gap: .55rem; height: 2.75rem; padding: 0 1.15rem; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--fg) 35%, transparent); color: var(--fg); font-size: 1rem; line-height: 1; transition: transform .16s cubic-bezier(.23,1,.32,1), background .2s, color .2s; }
+  .sound:active { transform: scale(.97); }
+  .sound[aria-pressed="false"] { background: var(--fg); color: var(--bg); border-color: transparent; font-weight: 700; }
+  @media (hover: hover) and (pointer: fine) { .sound:hover { background: var(--accent); color: #0f1c22; border-color: transparent; } }
   .sound svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
   .faq summary { list-style: none; cursor: pointer; } .faq summary::-webkit-details-marker { display: none; }
   .faq .plus { transition: rotate .3s; } .faq[open] .plus { rotate: 45deg; }
@@ -355,7 +358,7 @@ html.a11y-noanim .car { display: none; }
   .zoom-dlg[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); animation: fade .35s ease-out; }
   .zoom-dlg::backdrop { background: #0a1418cc; }
   .zoom-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: max(.75rem, env(safe-area-inset-top)) 1rem .75rem; }
-  .zoom-bar p { opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .zoom-bar p { text-wrap: balance; }
   .zoom-x { flex: none; display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 1.15rem; border-radius: 99px; background: #fff; color: #0f1c22; font-size: 1.0625rem; line-height: 1; }
   .zoom-x svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; }
   .zoom-stage { display: grid; place-items: center; padding: 0 1rem max(1rem, env(safe-area-inset-bottom)); overflow: auto; touch-action: pinch-zoom pan-x pan-y; }
@@ -415,3 +418,62 @@ html.a11y-noanim .car { display: none; }
   html.a11y-noanim .blue-ping, html.a11y-noanim .car { animation: none; }
   @media (prefers-reduced-motion: reduce) { .blue-ping { animation: none; } }
 }
+
+/* maps with the plot marked (MapFigure.tsx), and one close button for every full-screen picture */
+@layer components {
+  .close-x { flex: none; display: inline-flex; align-items: center; gap: .5rem; height: 2.75rem; padding-inline: 1.1rem; border-radius: 99px; background: #fff; color: #0f1c22; font-size: 1rem; font-weight: 700; line-height: 1; transition: transform .16s cubic-bezier(.23,1,.32,1), background .2s; }
+  .close-x svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  .close-x:active { transform: scale(.96); }
+  @media (hover: hover) and (pointer: fine) { .close-x:hover { background: #9cc3b4; } }
+  @media (max-width: 767px) { .close-x { width: 2.75rem; padding: 0; justify-content: center; } .close-x span { display: none; } }
+  .pin { position: absolute; translate: -50% -50%; display: grid; place-items: center; }
+  .pin b { position: relative; background: #0b1d44; color: #fff; border-radius: 99px; padding: .45em .85em; line-height: 1; font-size: clamp(.85rem, 1vw, 1rem); white-space: nowrap; }
+  .pin::before { content: ""; position: absolute; inset: -.5em; border-radius: 99px; background: #3fa2ff; opacity: .4; animation: pulse 2s ease-out infinite; }
+  .map img { transition: filter .4s; }
+  .plot { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .plot-dim { fill: #06122d; opacity: 0; transition: opacity .35s; }
+  .plot-area { fill: #3fa2ff; fill-opacity: 0; stroke: #9fd4ff; stroke-width: 3; stroke-linejoin: round; stroke-opacity: 0; transition: stroke-opacity .4s, fill-opacity .4s .15s; }
+  .map .pin { transition: translate .4s cubic-bezier(.23,1,.32,1); }
+  :is(.map:focus-visible, .map[data-lit="true"]) .plot-dim { opacity: .45; }
+  :is(.map:focus-visible, .map[data-lit="true"]) .plot-area { fill-opacity: .45; stroke-opacity: 1; }
+  :is(.map:focus-visible, .map[data-lit="true"]) .pin[data-over] { --by: clamp(1.9rem, 2.6vw, 2.4rem); translate: -50% calc(-50% - var(--by)); }
+  :is(.map:focus-visible, .map[data-lit="true"]) .pin[data-over="down"] { translate: -50% calc(-50% + var(--by)); }
+  .map-big .map .pin[data-over] { --by: 4rem; }
+  :is(.map:focus-visible, .map[data-lit="true"]) .pin b { background: #3fa2ff; color: #04122b; }
+  .map-zoom { position: absolute; bottom: .6rem; inset-inline-end: .6rem; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 99px; background: #0a1418d9; color: #fff; }
+  .map-big .map { cursor: zoom-out; }
+  .map-big { margin: auto; max-width: 96vw; background: none; overflow: visible; color: #fff; }
+  .map-big::backdrop { background: #06122df2; }
+  .map-big:focus-visible { outline: none; }
+  .map-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: .75rem; color: #fff; }
+  .map-hint { display: none; }
+  .map-pane { max-width: 92vw; max-height: 80svh; overflow: auto; overscroll-behavior: contain; border-radius: .75rem; }
+  .map-pane .map { width: max(min(92vw, 78svh * var(--ar)), 46rem); }
+  .map-big .plot-dim { opacity: .2 !important; }
+  @media (max-width: 767px) {
+    .map-big[open] { display: flex; flex-direction: column; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; background: #06122d; overflow: hidden; }
+    .map-big::backdrop { background: #06122d; }
+    .map-bar { padding: max(1rem, env(safe-area-inset-top)) 1rem 1rem; font-size: 1.0625rem; line-height: 1.35; }
+    .map-pane { flex: none; max-width: none; max-height: none; margin-block: auto; border-radius: 0; overflow-y: hidden; scrollbar-width: none; }
+    .map-pane .map { width: max(100vw, min(46rem, 66svh * var(--ar))); border-radius: 0; }
+    .map-hint { display: block; padding: 1rem 1rem max(1.5rem, env(safe-area-inset-bottom)); text-align: center; font-size: .9375rem; color: #eeece6cc; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pin::before { animation: none; } }
+}
+
+/* the live 3D model (Play3D.tsx) */
+@layer components {
+  .play-btn { display: inline-flex; align-items: center; gap: .6rem; height: 3rem; padding-inline: 1.4rem; border-radius: 99px; background: var(--accent); color: #0f1c22; font-size: 1.0625rem; font-weight: 700; line-height: 1; transition: transform .16s cubic-bezier(.23,1,.32,1), background .2s; }
+  .play-btn svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+  .play-btn:active { transform: scale(.97); }
+  @media (hover: hover) and (pointer: fine) { .play-btn:hover { background: #fff; } }
+  .play-dlg[open] { grid-template-rows: auto minmax(0, 1fr) auto; background: radial-gradient(120% 90% at 50% 60%, #1b3340 0%, #0f1c22 60%, #0a1418 100%); }
+  .play-dlg .sound { color: #fff; border-color: #fff6; }
+  .play-dlg .sound[aria-pressed="false"] { background: #fff; color: #0f1c22; }
+  .play-stage { position: relative; display: grid; place-items: center; min-height: 0; touch-action: none; cursor: grab; }
+  .play-stage:active { cursor: grabbing; }
+  .play-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+}
+
+/* text that sits in the middle on every screen */
+@layer components { .mid { text-align: center; margin-inline: auto; } }

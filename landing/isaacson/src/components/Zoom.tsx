@@ -25,8 +25,8 @@ export default function Zoom({ src, alt, w, h, sizes, className = "", wide }: { 
         onTouchStart={(e) => { from.current = e.touches.length === 1 ? e.touches[0].clientY : 0; }}
         onTouchEnd={(e) => { if (from.current && e.changedTouches[0].clientY - from.current > 110 && (visualViewport?.scale ?? 1) <= 1.02) close(); }}>
         <div className="zoom-bar">
-          <p className="t-body">{alt}</p>
-          <button type="button" onClick={close} className="zoom-x"><svg viewBox="0 0 24 24" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>{t("סגירה", "Close")}</button>
+          <p className="t-small !opacity-90">{alt}</p>
+          <button type="button" onClick={close} className="close-x" aria-label={t("סגירה", "Close")}><svg viewBox="0 0 24 24" aria-hidden><path d="m6 6 12 12M18 6 6 18" /></svg><span>{t("סגירה", "Close")}</span></button>
         </div>
         <div className="zoom-stage">
           {/* eslint-disable-next-line @next/next/no-img-element */}

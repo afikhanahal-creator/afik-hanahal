@@ -20,11 +20,11 @@ export default function Hero() {
           {FACTS.map((f) => (
             <div key={f.n} className="flex flex-col-reverse items-center gap-1 md:items-start">
               <dt className="text-[.9375rem] leading-tight opacity-85 md:text-[1.0625rem]">{t(f.t)}</dt>
-              <dd className="t-num text-[clamp(1.75rem,3.4vw,3rem)] leading-none" dir="ltr"><Count value={f.n} ms={1900} /></dd>
+              <dd className="t-num text-[clamp(1.5rem,2.6vw,2.375rem)] leading-none" dir="ltr"><Count value={f.n} ms={1900} /></dd>
             </div>
           ))}
         </dl>
-        <p className="text-[.875rem] leading-snug opacity-80 md:text-[.9375rem]">{t("תכנון מבוקש, לפי מצגת SHAPE Architects. הפרויקט טרם אושר.", "Requested plan, from the SHAPE Architects presentation. Not yet approved.")}</p>
+        <p className="text-[.875rem] leading-snug opacity-80 md:text-[.9375rem]">{t("תכנון מבוקש. הפרויקט טרם אושר.", "A requested plan. Not yet approved.")}</p>
       </div>
     </section>
   );

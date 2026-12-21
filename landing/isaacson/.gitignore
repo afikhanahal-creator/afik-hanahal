@@ -6,3 +6,5 @@ next-env.d.ts
 public/
 tsconfig.tsbuildinfo
 render/
+model/
+t-*.mjs
