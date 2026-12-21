@@ -22,9 +22,12 @@ is kept in `~/.afik/market-agent.json` and opens only `market-agent-*`. "נית�
    ```js
    [...document.querySelectorAll('[aria-label^="Boost listing for"]')].map(a => (/target_id=(\d+)/.exec(a.href || '') || [])[1]).join(',')
    ```
-   and the first photo of every ad in `pics.txt` (read only; the CRM keeps a copy, since Facebook's photo addresses expire in a few days):
+   and the first photo of every ad in `pics.txt`, one line per card in the page's order: `<Boost id or ->`, title, price line, photo (read only; the
+   CRM keeps a copy, since Facebook's photo addresses expire in a few days). Every card counts, also a sold, pending or out-of-stock one with no Boost button.
+   An answer is cut at about 1,000 characters, so read `__pics.slice(0, 5).join('\n')`, the next five and so on:
    ```js
-   [...document.querySelectorAll('[aria-label^="Boost listing for"]')].map(a => { let e = a, im = null; for (let d = 0; e && d < 15 && !im; d++) { if (e.querySelectorAll('[aria-label^="Boost listing for"]').length > 1) break; im = [...e.querySelectorAll('img')].find(i => /fbcdn/.test(i.src)); e = e.parentElement } return im ? (/target_id=(\d+)/.exec(a.href || '') || [])[1] + '\t' + im.src : '' }).filter(Boolean).join('\n')
+   const main = document.querySelector('[role=main]'), fb = e => [...e.querySelectorAll('img')].filter(i => /fbcdn/.test(i.src)).length
+   window.__pics = [...main.querySelectorAll('img')].filter(i => /fbcdn/.test(i.src)).map(im => { let e = im; while (e.parentElement && e.parentElement !== main && fb(e.parentElement) === 1) e = e.parentElement; const L = e.innerText.split('\n').map(s => s.trim()).filter(Boolean), k = L.findIndex(s => /^₪[\d,]/.test(s)), b = e.querySelector('[aria-label^="Boost listing for"]'); return k > 0 ? [(/target_id=(\d+)/.exec(b?.href || '') || [])[1] || '-', L[k - 1], L[k], im.src].join('\t') : '' }).filter(Boolean); __pics.length
    ```
 4. `/marketplace/you/insights`: the four account numbers for the last 7 days.
    Then each open real-estate ad's own statistics. Never click by position in that window: "Mark as sold", "Edit title" and "Delete listing" are in
