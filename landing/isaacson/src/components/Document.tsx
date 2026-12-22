@@ -20,7 +20,7 @@ export function metadataFor(lang: Lang): Metadata {
     title: he ? "מרכז רפואי איזקסון, הוד השרון" : "Isaacson Medical Center, Hod HaSharon",
     description: he ? "מרכז רפואי מבוקש בצומת ז׳בוטינסקי ודרך רמתיים: ההדמיה, המודל, המיקום וסיפור המקום." : "A requested medical center at Jabotinsky and Derech Ramatayim: the rendering, the model, the location and the story of the place.",
   };
-  const image = SITE + asset(`/media/share-${lang}.jpg`);
+  const image = SITE + asset(`/media/share2-${lang}.jpg`);
   return {
     title, description,
     alternates: { canonical: url(lang), languages: { he: url("he"), en: url("en"), "x-default": url("he") } },
@@ -55,8 +55,8 @@ function graph(lang: Lang) {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "WebPage", "@id": url(lang) + "#page", url: url(lang), name: m.title, description: m.description, inLanguage: lang, publisher: org, about: { "@id": url("he") + "#project" }, primaryImageOfPage: { "@type": "ImageObject", url: SITE + asset(`/media/share-${lang}.jpg`), width: 1200, height: 630 } },
-      { "@type": "Place", "@id": url("he") + "#project", name, url: url(lang), image: [SITE + asset(`/media/share-${lang}.jpg`), SITE + asset("/media/tower-day.webp")], description: m.description,
+      { "@type": "WebPage", "@id": url(lang) + "#page", url: url(lang), name: m.title, description: m.description, inLanguage: lang, publisher: org, about: { "@id": url("he") + "#project" }, primaryImageOfPage: { "@type": "ImageObject", url: SITE + asset(`/media/share2-${lang}.jpg`), width: 1200, height: 630 } },
+      { "@type": "Place", "@id": url("he") + "#project", name, url: url(lang), image: [SITE + asset(`/media/share2-${lang}.jpg`), SITE + asset("/media/tower-day.webp")], description: m.description,
         address: { "@type": "PostalAddress", streetAddress: he ? "ז׳בוטינסקי פינת דרך רמתיים" : "Jabotinsky St. at Derech Ramatayim", addressLocality: he ? "הוד השרון" : "Hod HaSharon", addressCountry: "IL" },
         geo: { "@type": "GeoCoordinates", latitude: 32.1431, longitude: 34.8941 }, additionalProperty: FACTS.map((f) => ({ "@type": "PropertyValue", name: f.t[he ? 0 : 1], value: f.n })) },
       { "@type": "FAQPage", "@id": url(lang) + "#faq", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q[he ? 0 : 1], acceptedAnswer: { "@type": "Answer", text: f.a[he ? 0 : 1] } })) },

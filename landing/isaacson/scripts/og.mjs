@@ -1,4 +1,4 @@
-// The picture people see when the page's link is shared (WhatsApp, Facebook ...): public/media/share-{he,en}.jpg, 1200x630.
+// The picture people see when the page's link is shared (WhatsApp, Facebook ...): public/media/share2-{he,en}.jpg, 1200x630.
 // Run: node scripts/og.mjs. WhatsApp keeps a picture by its address, so after a change give the files a new name here and in Document.tsx.
 import puppeteer from "puppeteer-core";
 import sharp from "sharp";
@@ -20,7 +20,7 @@ const html = (he) => `<style>${font(400)}${font(700)}
 const b = await puppeteer.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true });
 for (const l of ["he", "en"]) {
   const p = await b.newPage(); await p.setViewport({ width: 1200, height: 630, deviceScaleFactor: 2 }); await p.setContent(html(l === "he"), { waitUntil: "load" }); await p.evaluate(() => document.fonts.ready.then(() => 1));
-  const f = `${D}share-${l}.jpg`; await sharp(await p.screenshot({ type: "png" })).resize(1200, 630).jpeg({ quality: 84, mozjpeg: true, chromaSubsampling: "4:4:4" }).toFile(f);
+  const f = `${D}share2-${l}.jpg`; await sharp(await p.screenshot({ type: "png" })).resize(1200, 630).jpeg({ quality: 84, mozjpeg: true, chromaSubsampling: "4:4:4" }).toFile(f);
   console.log(f, Math.round(statSync(f).size / 1024) + "K"); await p.close();
 }
 await b.close();

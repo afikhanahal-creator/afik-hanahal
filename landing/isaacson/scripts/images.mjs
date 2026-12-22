@@ -3,7 +3,7 @@
 import sharp from "sharp";
 import path from "node:path";
 const src = process.argv[2], D = "public/media/";
-const SETS = { "hero-view": "hero0.png", "talk-poster": "talk0.png", render: "up/render4x-clean.jpg", aerial: "deck2_2.png", zoning: "deck3_2.png", tma70: "deck4_2.png", "tower-day": "tower-day.webp", "tower-night": "tower-night.webp", blue: "blue.webp" };
+const SETS = { "hero-view": "hero0.png", "talk-poster": "talk0.png", aerial: "deck2_2.png", zoning: "deck3_2.png", tma70: "deck4_2.png", "tower-day": "tower-day.webp", "tower-night": "tower-night.webp", blue: "blue.webp" };
 // the model's own renders come at 4K: they keep it on a big screen; the blue scene fills a phone screen sideways, so its phone file is wider
 const BIG = new Set(["tower-day", "tower-night", "blue"]), PHONE = { blue: 2000, render: 2200 };
 for (const [n, f] of Object.entries(SETS)) {
