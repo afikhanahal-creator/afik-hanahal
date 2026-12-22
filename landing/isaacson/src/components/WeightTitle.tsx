@@ -49,7 +49,7 @@ export default function WeightTitle({ lines, className = "" }: { lines: Line[]; 
     <h1 ref={root} className={"wt " + className} aria-label={lines.map((l) => l.text).join(" ")}>
       {lines.map((l, n) => (
         <span key={n} aria-hidden className={l.className}>{l.text.split(" ").map((w, k) => (
-          <span key={k}><span className="wt-word">{[...w].map((ch, c) => <span key={c} className="wl" data-ch={ch} style={{ "--i": i++ } as React.CSSProperties}>{ch}</span>)}</span>{" "}</span>
+          <span key={k}><span className="wt-word">{[...w].map((ch, c) => <span key={c} className="wl" data-ch={ch} style={{ "--i": i++ } as React.CSSProperties}><span className="wb">{ch}</span></span>)}</span>{" "}</span>
         ))}</span>
       ))}
     </h1>
