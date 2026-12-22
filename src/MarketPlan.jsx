@@ -7,10 +7,10 @@ import { BIcon } from './brandIcons.jsx'
 import { JOB_STATUS, OPEN } from '../lib/market-refresh.js'
 import { KIND, STATE, AGENT_HOURS, untouched } from '../lib/market-now.js'
 import { starts } from '../lib/market-since.js'
-import { SOURCE_LABELS, jobSource } from '../lib/market-filter.js'
 import { dayWord } from './MarketPilot.jsx'
 import { pilotWhat } from '../lib/market-pilot.js'
 import MarketCalendar from './MarketCalendar.jsx'
+import MarketQueue from './MarketQueue.jsx'
 
 const TZ = { timeZone: 'Asia/Jerusalem' }
 const dayKey = t => new Intl.DateTimeFormat('en-CA', TZ).format(new Date(t))
@@ -89,8 +89,8 @@ function Series({ Dialog, list, whyOf, busy, err, onClose, onGo }) {
   </Dialog>
 }
 
-export default function MarketPlan({ rf, d, cards, order, name, busy, can, off, lock, Dialog, whyOf, onOpen, onCancel, onEdit, onDate, onDedupe, api, refresh, notes, dialogs }) {
-  const [layout, setLayoutRaw] = useState(() => { try { return localStorage.getItem('afik_mk_plan_view') || 'list' } catch { return 'list' } }), setLayout = v => { setLayoutRaw(v); try { localStorage.setItem('afik_mk_plan_view', v) } catch {} }
+export default function MarketPlan({ rf, d, cards, order, name, busy, can, off, lock, Dialog, whyOf, onOpen, onCancel, onEdit, onDate, onDedupe, onEditLive, liveWhy, api, refresh, notes, dialogs }) {
+  const [layout, setLayoutRaw] = useState(() => { try { return localStorage.getItem('afik_mk_plan_view2') || 'queue' } catch { return 'list' } }), setLayout = v => { setLayoutRaw(v); try { localStorage.setItem('afik_mk_plan_view2', v) } catch {} }
   const [show, setShow] = useState('all'), [series, setSeries] = useState(false), [sErr, setSErr] = useState(''), [sBusy, setSBusy] = useState(false), [said, setSaid] = useState('')
   const jobs = useMemo(() => (rf.jobs || []).filter(j => !j.sim), [rf])
   const P = id => d.properties.find(p => p.id === id)
@@ -139,26 +139,23 @@ export default function MarketPlan({ rf, d, cards, order, name, busy, can, off, 
   }
   const look = jobs.filter(j => j.status === 'approval')
   const todayN = order.filter(x => x.running || (x.at && dayKey(x.at) === dayKey(Date.now()))).length
-  const days = {}
-  for (const x of order) { const k = x.running ? 'now' : x.at ? dayKey(x.at) : 'wait'; (days[k] ||= []).push(x) }
-  const dayTitle = k => ({ now: 'מתבצע עכשיו', wait: 'ממתין למחשב' })[k] || dayWord(k)
-  const dayOrder = Object.keys(days).sort((a, b) => Number(b === 'now') - Number(a === 'now') || a.localeCompare(b))
   const hist = closed.filter(j => show === 'all' || outcome(j).key === show)
 
   return <div className="ma mpl"><style>{PLAN_CSS}</style>{notes}
     <div aria-live="polite">{said && <div className="ma-job green"><BIcon name="check" size={16}/><span>{said}</span><button className="mk-btn sm" onClick={() => setSaid('')}>סגירה</button></div>}</div>
     <div className="mpl-head"><h3>מה בתור, מה הצליח ומה הבא</h3>
-      <div className="mpl-tabs" role="group" aria-label="תצוגה"><button type="button" aria-pressed={layout === 'list'} onClick={() => setLayout('list')}>רשימה</button><button type="button" aria-pressed={layout === 'cal'} onClick={() => setLayout('cal')}><BIcon name="calendar" size={14}/> לוח שנה</button></div>
+      <div className="mpl-tabs" role="group" aria-label="תצוגה"><button type="button" aria-pressed={layout === 'queue'} onClick={() => setLayout('queue')}><BIcon name="clock" size={14}/> התור לתזמון <b>{order.length + look.length}</b></button><button type="button" aria-pressed={layout === 'cal'} onClick={() => setLayout('cal')}><BIcon name="calendar" size={14}/> לוח שנה</button><button type="button" aria-pressed={layout === 'list'} onClick={() => setLayout('list')}><BIcon name="bars" size={14}/> כל המודעות</button></div>
       <button className="mk-btn pri" title={lock} disabled={off} onClick={() => { setSErr(''); setSeries(true) }}><BIcon name="calendar" size={16}/> תזמון סדרה: מודעה כל יום או יומיים</button></div>
 
     <div className="mpl-sum">
-      <button type="button" onClick={() => document.getElementById('mpl-queue')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><b><i/>{order.length}</b><strong>ממתינות בתור</strong><small>{look.length ? `ועוד ${look.length === 1 ? 'אחת מחכה' : `${look.length} מחכות`} להחלטה שלכם` : order.length ? `${todayN} מהן היום` : 'שום דבר לא ממתין'}</small></button>
+      <button type="button" aria-pressed={layout === 'queue'} onClick={() => setLayout('queue')}><b><i/>{order.length}</b><strong>ממתינות בתור</strong><small>{look.length ? `ועוד ${look.length === 1 ? 'אחת מחכה' : `${look.length} מחכות`} להחלטה שלכם` : order.length ? `${todayN} מהן היום` : 'שום דבר לא ממתין'}</small></button>
       <button type="button" aria-pressed={show === 'ok'} onClick={() => { setShow(show === 'ok' ? 'all' : 'ok'); document.getElementById('mpl-hist')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}><b><i className="green"/>{okN}</b><strong>הצליחו</strong><small>ב-14 הימים האחרונים</small></button>
       <button type="button" aria-pressed={show === 'bad'} onClick={() => { setShow(show === 'bad' ? 'all' : 'bad'); document.getElementById('mpl-hist')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}><b><i className="red"/>{badN}</b><strong>נכשלו או לא בוצעו</strong><small>ב-14 הימים האחרונים, עם הסיבה</small></button>
     </div>
 
     {layout === 'cal' && <MarketCalendar cards={cards} closed={closed} order={order} pilot={rf.pilot.on ? rf.pilot.rows : []} P={P} name={name} onOpen={onOpen} onEdit={onEdit} onCancel={onCancel} onDate={onDate} onDedupe={onDedupe} can={can && !off} busy={busy}
       onMove={async (j, at) => { try { const r = await api('market-refresh-action', { op: 'job', id: j.id, do: 'move', at }); await refresh(); return r } catch (e) { return { error: e.message } } }}/>}
+    {layout === 'queue' && <MarketQueue order={order} jobs={jobs} pilot={rf.pilot.on ? rf.pilot.rows : []} cards={cards} d={d} name={name} can={can && !off} busy={busy} lock={lock} onOpen={onOpen} onEdit={onEdit} onEditLive={onEditLive} liveWhy={liveWhy} onCancel={onCancel} onDate={onDate} api={api} refresh={refresh}/>}
     {layout === 'list' && <>
     <section className="mpl-box" aria-label="כל המודעות"><h3>כל המודעות <small>{rows.length} · מה שמחכה להחלטה ומה שבתור קודם, אחר כך מי שעלתה הכי מזמן</small></h3>
       <div className="mpl-th" aria-hidden="true"><span>מודעה</span><span>עלתה לאחרונה</span><span>מצב בפייסבוק</span><span>הפעולה האחרונה</span><span>הפעולה הבאה</span></div>
@@ -175,23 +172,6 @@ export default function MarketPlan({ rf, d, cards, order, name, busy, can, off, 
       {!rows.length && <p className="mpl-empty">אין נכסים בשיווק ואין מודעות פתוחות.</p>}
     </section>
 
-    <section className="mpl-box" id="mpl-queue" aria-label="התור"><h3>בתור <small>{order.length ? 'לפי הסדר שבו יתבצעו. השעות הן הערכה' : ''}</small></h3>
-      {!!look.length && <div className="mpl-day"><h4>מחכה להחלטה שלכם</h4>{look.map(j => { const p = P(j.pid), c = cards.find(z => [z.own, z.grp].some(x => x?.id === j.id)) || cards.find(z => z.p.id === j.pid); return <div className="mpl-job" key={j.id}>
-        <b><BIcon name="alert" size={16}/></b>{p?.image ? <img src={pic(p.image, 112, 84)} alt="" loading="lazy"/> : <span className="ph"/>}
-        <div style={{ minWidth: 0 }}><strong>{KIND[j.kind] || 'חידוש'}: {name(p) || 'פריט אישי'}</strong><p>{j.note || 'הסוכן לא הצליח לאמת את התוצאה בפייסבוק.'}</p></div>
-        <span className="acts"><span className="mk-tag amber">מחכה להחלטה</span>{onEdit && ['publish', 'repost'].includes(j.kind) && /תמונה/.test(j.note || '') && <button className="mk-btn sm" disabled={busy} onClick={() => onEdit(j)}><BIcon name="image" size={14}/> החלפת תמונות</button>}{c && <button className="mk-btn sm" onClick={() => onOpen(c.id)}>לבדיקה</button>}</span></div> })}</div>}
-      {!order.length && !look.length && <p className="mpl-empty">אין פעולות בתור. "תזמון" בשורה של מודעה, או "תזמון סדרה" למעלה, מכניסים לכאן.</p>}
-      {dayOrder.map(k => <div className="mpl-day" key={k}><h4>{dayTitle(k)}</h4>{days[k].map(x => { const j = x.job, p = P(j.pid); return <div className="mpl-job" key={j.id}>
-        <b>{x.running ? <BIcon name="refresh" size={16}/> : x.at && k !== 'look' ? clock(x.at) : `#${x.pos}`}</b>
-        {p?.image ? <img src={pic(p.image, 112, 84)} alt="" loading="lazy"/> : <span className="ph"/>}
-        <div style={{ minWidth: 0 }}><strong>{KIND[j.kind] || 'חידוש'}: {name(p) || (j.pid ? 'נכס שהוסר' : `פריט אישי · ${j.title || ''}`)}</strong><p>מקום {x.pos} בתור · {SOURCE_LABELS[jobSource(j)]}</p></div>
-        <span className="acts"><span className={`mk-tag ${x.running ? 'amber' : ''}`}>{x.running ? 'מתבצעת' : 'ממתינה'}</span>
-          {j.status === 'waiting' && onEdit && ['publish', 'repost'].includes(j.kind) && <button className="mk-btn sm" disabled={busy} onClick={() => onEdit(j)}><BIcon name="pencil" size={14}/> עריכה</button>}
-          {j.status === 'waiting' && <button className="mk-btn sm" disabled={busy || !can} title={lock} onClick={() => onCancel(j)}>ביטול</button>}
-</span>
-      </div> })}</div>)}
-      {rf.pilot.on && [...new Set(rf.pilot.rows.map(r => !r.job && !r.why && r.day).filter(Boolean))].sort().map(k => <div className="mpl-day" key={`p${k}`}><h4>{dayWord(k)}, מתוכנן בטייס האוטומטי</h4>{rf.pilot.rows.filter(r => r.day === k && !r.job && !r.why).map(r => { const p = P(r.pid); return <div className="mpl-job" key={r.pid + r.ref}><b/>{p?.image ? <img src={pic(p.image, 112, 84)} alt="" loading="lazy"/> : <span className="ph"/>}<div style={{ minWidth: 0 }}><strong>{pilotWhat[r.kind]}: {name(p)}</strong>{r.title && <p><bdi>{r.title}</bdi></p>}</div><span className="acts"><span className="mk-tag">עוד לא בתור</span></span></div> })}</div>)}
-    </section>
 
     </>}
     <section className="mpl-box" id="mpl-hist" aria-label="מה בוצע"><h3>מה בוצע <small>{closed.length} הפעולות האחרונות, עם התוצאה והסיבה</small></h3>

@@ -29,6 +29,18 @@ export const EV = {
 const KINDS = Object.keys(EV)
 
 export const CAL_CSS = `
+.mcal-wrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start}
+.mcal-side{position:sticky;top:12px;display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 140px);overflow:auto;padding:12px;border:1px solid var(--au-line);border-radius:16px;background:var(--au-s1)}
+.mcal-side h4{margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}.mcal-side h4 b{font-size:12px;background:var(--au-brand);color:#fff;border-radius:999px;padding:1px 8px}
+.mcal-side>p{margin:0 0 4px;font-size:12.5px;color:var(--au-text2)}.mcal-side h5{margin:8px 0 2px;font-size:12.5px;font-weight:700;color:var(--au-text2)}.mcal-sempty{color:var(--au-text3)!important}
+.mcal-si{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;padding:6px;border:1px solid var(--au-line);border-radius:10px;background:var(--au-bg);font:inherit;text-align:right;cursor:pointer;color:var(--au-text)}
+.mcal-si.grab{cursor:grab}.mcal-si.dragging{opacity:.4}.mcal-si img,.mcal-si .ph{width:48px;height:36px;border-radius:6px;object-fit:cover;background:rgba(var(--ov),.06)}
+.mcal-si .t{min-width:0;display:flex;flex-direction:column}.mcal-si b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mcal-si small{font-size:11.5px;color:var(--au-text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mcal-si time{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+@media(hover:hover) and (pointer:fine){.mcal-si:hover{border-color:rgba(var(--brand-rgb),.4)}}
+.mcal-th{width:16px;height:16px;border-radius:4px;object-fit:cover;flex:none}.mcal-f.only{font-weight:700}
+@media(max-width:1180px){.mcal-wrap{grid-template-columns:minmax(0,1fr)}.mcal-side{position:static;max-height:none}}
+@media(max-width:760px){.mcal-side{display:none}}
+
 .mcal{display:flex;flex-direction:column;gap:14px}
 .mcal-top{display:flex;gap:12px 18px;align-items:center;flex-wrap:wrap;border:1px solid var(--au-line);border-radius:16px;background:var(--au-s1);padding:12px 14px}
 .mcal-mon{display:flex;align-items:center;gap:4px}.mcal-mon h3{font-size:19px;font-weight:700;min-width:150px;text-align:center;letter-spacing:-.01em}
@@ -106,7 +118,7 @@ function eventsOf({ cards, closed, order, pilot, P, name }) {
   }
   for (const x of order) {
     const j = x.job, p = P(j.pid), c = cards.find(z => z.own?.id === j.id || z.grp?.id === j.id) || cards.find(z => z.p.id === j.pid), at = x.running ? new Date().toISOString() : x.at || j.due
-    if (at) out.push({ day: dayKey(at), at, kind: 'queue', plan: true, c, job: j, title: KIND[j.kind] || 'חידוש', name: name(p) || 'פריט אישי', short: p ? short(p) : 'פריט אישי', img: p?.image, running: x.running })
+    if (at) out.push({ day: dayKey(at), at, kind: 'queue', plan: true, c, job: j, title: KIND[j.kind] || 'חידוש', name: name(p) || 'פריט אישי', short: p ? short(p) : 'פריט אישי', img: j.pack?.photos?.[0] || p?.image, running: x.running, pos: x.pos })
   }
   for (const r of pilot) if (r.day && !r.job && !r.why) { const p = P(r.pid), c = cards.find(z => z.p.id === r.pid && (!r.ref || z.ref === r.ref)); out.push({ day: r.day, kind: 'pilot', plan: true, c, title: pilotWhat[r.kind], name: name(p), short: short(p), img: p?.image }) }
   return out.sort((a, b) => a.day.localeCompare(b.day) || String(a.at || '').localeCompare(String(b.at || '')))
@@ -226,8 +238,10 @@ export default function MarketCalendar({ cards, closed, order, pilot = [], P, na
   const dragEnd = ({ active, over }) => { const e = active.data.current.e, k = over?.id; setDrag(null); if (!k || k < today || k === e.day) return; move(e, atFor(k, e.job, today)) }
 
   const chip = e => <Chip key={keyOf(e)} id={keyOf(e)} e={e} can={canMove(e)} cls={`mcal-ev ${EV[e.kind].tone}${e.plan ? ' plan' : ''}${e.moving ? ' moving' : ''}`} label={`${tip(e)}${canMove(e) ? '. אפשר לגרור ליום אחר' : ''}`}
-    onEnter={el => hoverOn(e, el)} onLeave={hoverOff} onPick={el => pin(e, el)}><span className={`mcal-dot ${EV[e.kind].tone}`}/>{e.plan && e.at && <time>{clock(e.at)}</time>}<span>{e.short}</span></Chip>
+    onEnter={el => hoverOn(e, el)} onLeave={hoverOff} onPick={el => pin(e, el)}>{e.plan && e.img ? <img className="mcal-th" src={pic(e.img, 40, 40)} alt=""/> : <span className={`mcal-dot ${EV[e.kind].tone}`}/>}{e.plan && e.at && <time>{clock(e.at)}</time>}<span>{e.short}</span></Chip>
   const phoneDays = Object.keys(byDay).filter(k => k.startsWith(month)).sort()
+  const onlyPlan = KINDS.every(k => ['queue', 'pilot'].includes(k) ? !hide.includes(k) : hide.includes(k))
+  const side = events.filter(e => e.plan && e.day >= today)
   const flip = k => setHide(hide.includes(k) ? hide.filter(x => x !== k) : [...hide, k])
   return <div className="mcal"><style>{CAL_CSS}</style>
     <div className="mcal-top">
@@ -237,13 +251,13 @@ export default function MarketCalendar({ cards, closed, order, pilot = [], P, na
         <button type="button" className="mcal-nav" onClick={() => go(1)} aria-label="החודש הבא"><BIcon name="chevronLeft" size={18}/></button>
         <button type="button" className="mcal-today" disabled={month === today.slice(0, 7)} onClick={() => { setMonth(today.slice(0, 7)); setOpen('') }}>היום</button>
       </div>
-      <div className="mcal-filt" role="group" aria-label="מה להציג">{KINDS.map(k => <button type="button" key={k} className="mcal-f" aria-pressed={!hide.includes(k)} onClick={() => flip(k)} title={hide.includes(k) ? 'להציג' : 'להסתיר'}>
+      <div className="mcal-filt" role="group" aria-label="מה להציג"><button type="button" className="mcal-f only" aria-pressed={onlyPlan} onClick={() => setHide(onlyPlan ? [] : KINDS.filter(k => !['queue', 'pilot'].includes(k)))}><BIcon name="clock" size={13}/>רק מה שמתוזמן</button>{KINDS.map(k => <button type="button" key={k} className="mcal-f" aria-pressed={!hide.includes(k)} onClick={() => flip(k)} title={hide.includes(k) ? 'להציג' : 'להסתיר'}>
         <span className={`mcal-dot ${EV[k].tone}`}/>{EV[k].many}<b>{count(k)}</b></button>)}</div>
     </div>
     {msg && <div className={`mcal-msg mcal-toast${msg.red ? ' red' : ''}`} role="status"><span style={{ flex: 1 }}>{msg.text}</span>
       {msg.undo && <button type="button" disabled={busy} onClick={() => move(msg.undo.e, msg.undo.at)}>ביטול ההזזה</button>}<button type="button" onClick={() => setMsg(null)} aria-label="סגירת ההודעה">✕</button></div>}
     <DndContext sensors={sensors} onDragStart={dragStart} onDragEnd={dragEnd} onDragCancel={() => setDrag(null)} accessibility={{ announcements: { onDragStart: () => 'הבקשה הורמה', onDragOver: ({ over }) => (over ? `מעל ${Number(String(over.id).slice(8))} בחודש` : ''), onDragEnd: ({ over }) => (over ? `הועברה ל-${Number(String(over.id).slice(8))} בחודש` : 'לא הוזזה'), onDragCancel: () => 'לא הוזזה' } }}>
-    <div className={`mcal-grid${drag ? ' dragon' : ''}`} role="grid" aria-label={`לוח שנה, ${title}`}>
+    <div className="mcal-wrap"><div className={`mcal-grid${drag ? ' dragon' : ''}`} role="grid" aria-label={`לוח שנה, ${title}`}>
       {WEEK.map(w => <div className="mcal-wd" role="columnheader" key={w}>{w}</div>)}
       {cells.map((k, i) => { const list = byDay[k] || [], many = list.length > 4 && open !== k, n = Number(k.slice(8))
         return <Cell key={k} k={k} can={!!drag && k >= today && k !== drag.day} cls={`mcal-day${k.startsWith(month) ? '' : ' out'}${k === today ? ' today' : ''}${k < today ? ' past' : ''}${list.length ? ' has' : ''}${i % 7 === 6 ? ' sat' : ''}`} aria-label={`${n}${k === today ? ', היום' : ''}${list.length ? `, ${list.length} אירועים` : ''}`}>
@@ -252,6 +266,12 @@ export default function MarketCalendar({ cards, closed, order, pilot = [], P, na
           {many && <button type="button" className="mcal-more" onClick={() => setOpen(k)}>+ עוד {list.length - 3}</button>}
         </Cell> })}
     </div>
+    <aside className="mcal-side" aria-label="ממתינות בתור"><h4>בתור לתזמון <b>{side.length}</b></h4><p>גוררים מכאן ליום בלוח, או לוחצים לפעולות</p>
+      {!side.length && <p className="mcal-sempty">אין שום דבר מתוזמן.</p>}
+      {side.map((e, i) => { const k = `side:${keyOf(e)}`, dk = side[i - 1]?.day !== e.day
+        return <div key={k}>{dk && <h5>{dayWord(e.day)}</h5>}<Chip id={k} e={e} can={canMove(e)} cls={`mcal-si${e.moving ? ' moving' : ''}`} label={`${tip(e)}${canMove(e) ? '. אפשר לגרור ליום אחר' : ''}`} onEnter={el => hoverOn(e, el)} onLeave={hoverOff} onPick={el => pin(e, el)}>
+          {e.img ? <img src={pic(e.img, 96, 72)} alt="" loading="lazy"/> : <span className="ph"/>}<span className="t"><b>{e.name}</b><small>{e.kind === 'pilot' ? 'טייס אוטומטי, עוד לא בתור' : `${e.title}${e.pos ? ` · #${e.pos}` : ''}`}</small></span><time>{e.running ? 'עכשיו' : e.at ? clock(e.at) : ''}</time></Chip></div> })}
+    </aside></div>
     <DragOverlay dropAnimation={null}>{drag && <div className={`mcal-ev mcal-ghost ${EV[drag.kind].tone} plan`}><span className={`mcal-dot ${EV[drag.kind].tone}`}/>{drag.at && <time>{clock(drag.at)}</time>}<span>{drag.short}</span></div>}</DragOverlay>
     </DndContext>
     <div className="mcal-list">{!phoneDays.length && <div className="mcal-empty">אין מה להציג בחודש הזה.</div>}
