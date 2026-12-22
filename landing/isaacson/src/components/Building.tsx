@@ -6,7 +6,7 @@ import BuildingSequence, { type Turn } from "./BuildingSequence";
 import Pic from "./Pic";
 import Play3D from "./Play3D";
 import ORBIT from "@/lib/orbit.json";
-import { useT, type Txt } from "@/lib/i18n";
+import { useLang, useT, type Txt } from "@/lib/i18n";
 
 // Four figures, one at a time: each stands alone on the screen while the model turns, so the reader takes in one fact per view.
 const STEPS: { k: Txt; n: string; u: Txt; p: Txt }[] = [
@@ -26,7 +26,7 @@ const PLACES: { k: keyof typeof ORBIT; name: Txt; c?: string }[] = [
 /** The planned building as a 3D model: first the whole neighbourhood with its places named, then the camera flies in to the tower as the page is read. */
 export default function Building() {
   const root = useRef<HTMLElement>(null);
-  const t = useT();
+  const t = useT(), he = useLang() === "he";
   const [turn] = useState<Turn>(() => ({ current: 0 }));
   const [at, setAt] = useState(-1); // -1: the heading (phones)
   const model = useRef<HTMLDivElement>(null);
@@ -67,7 +67,7 @@ export default function Building() {
     <section ref={root} id="building" data-theme-zone="dark" aria-labelledby="building-h" className="relative">
       {/* on a phone the heading is the first view of the model's way: it stands large on the same stage, and gives its place to the first figure */}
       <div className="build-head px-6 md:px-16 md:pt-32" data-on={at < 0}>
-        <h2 id="building-h" className="t-h2 mid max-w-[18ch] max-md:max-w-none"><span className="bh">{t("מוקד רפואי אחד,", "One medical hub,")}</span> <span className="bh">{t("בכתובת", "at an address")}</span> <span className="bh">{t("שכולם מכירים", "everyone knows")}</span></h2>
+        <h2 id="building-h" className="t-h2 mid max-w-[18ch] max-md:max-w-none">{(he ? ["מוקד רפואי אחד", "בכתובת שכולם מכירים"] : ["One medical hub", "at an address", "everyone knows"]).map((x) => <span key={x} className="bh">{x} </span>)}</h2>
       </div>
       <div className="orbit-run relative h-[285svh] md:h-[280svh] motion-reduce:hidden">
         <div className="orbit-stick">
