@@ -32,7 +32,7 @@ export default function Contact() {
           <p className="relative mt-3 max-w-[32ch] t-lead opacity-85 max-md:mx-auto max-md:text-center max-md:text-balance md:mt-6 md:max-w-[34ch]">{t("על המרכז הרפואי, על המגרש ועל ההזדמנויות סביבו.", "About the medical center, the plot and the opportunities around it.")}</p>
           <a href={bookLink(lang)} className="meet mt-7 md:mt-10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={asset("/media/israel.webp")} alt="" width={288} height={288} loading="lazy" />
+            <img src={asset("/media/israel.webp") + "?v=2"} alt="" width={480} height={480} loading="lazy" />
             <span className="meet-text"><b className="t-h3 block">{t("קביעת שיחה עם ישראל בן יהודה", "Book a call with Israel Ben-Yehuda")}</b><span className="meet-go">{t("בוחרים יום ושעה", "Pick a day and time")}<svg aria-hidden viewBox="0 0 24 24" className="meet-arrow md:hidden" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 12h16M13 5l7 7-7 7" /></svg></span></span>
             <svg aria-hidden viewBox="0 0 24 24" className="meet-arrow max-md:hidden" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 12h16M13 5l7 7-7 7" /></svg>
           </a>
