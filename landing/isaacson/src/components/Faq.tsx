@@ -1,4 +1,5 @@
 "use client";
+import WeightTitle from "./WeightTitle";
 import { FAQ } from "@/lib/faq";
 import { useT } from "@/lib/i18n";
 
@@ -8,7 +9,7 @@ export default function Faq() {
   return (
     <section id="faq" data-theme-zone="light" aria-labelledby="faq-h" className="px-6 pb-6 pt-12 md:px-16 md:pb-16 md:pt-28">
       <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-24">
-        <h2 id="faq-h" className="t-h2 max-w-[10ch]">{t("שאלות ותשובות", "Questions and answers")}</h2>
+        <WeightTitle id="faq-h" className="t-h2 max-w-[10ch]" lines={t("שאלות ותשובות", "Questions and answers")} />
         <div className="border-b border-fg/20">
           {FAQ.map((f) => (
             <details key={f.q[0]} className="faq rule">

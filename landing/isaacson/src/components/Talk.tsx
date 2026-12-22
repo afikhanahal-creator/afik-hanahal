@@ -1,4 +1,5 @@
 "use client";
+import WeightTitle from "./WeightTitle";
 import { useEffect, useRef, useState } from "react";
 import Pic from "./Pic";
 import { asset } from "@/lib/asset";
@@ -95,7 +96,7 @@ export default function Talk() {
     <section id="ben-yehuda" data-theme-zone="dark" aria-labelledby="by-h" className="px-6 pb-10 pt-14 md:px-16 md:pb-24 md:pt-28">
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-end lg:gap-20">
         <div>
-          <h2 id="by-h" data-reveal className="t-h2 max-w-[16ch]">{t("ישראל בן יהודה, על המגרש ועל העיר", "Israel Ben-Yehuda, on the plot and the city")}</h2>
+          <WeightTitle id="by-h" className="t-h2 max-w-[16ch]" lines={t("ישראל בן יהודה, על המגרש ועל העיר", "Israel Ben-Yehuda, on the plot and the city")} />
           <div className="mt-7 md:mt-10"><div className="talk-slot"><div className="talk-frame" data-big={big} data-lenis-prevent={big || undefined} onClick={(e) => { if (big && e.target === e.currentTarget) setBig(false); }}><div className="talk-box">
             <Pic src="/media/talk-poster.webp" alt="" fill sizes="(min-width:1024px) 58vw, 100vw" />
             <video ref={v} muted playsInline preload="none" poster={asset("/media/talk-poster-m.webp") + "?v=1"} disablePictureInPicture disableRemotePlayback

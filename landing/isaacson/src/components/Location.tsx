@@ -25,7 +25,7 @@ export default function Location() {
   const t = useT();
   return (
     <section id="location" data-theme-zone="dark" aria-labelledby="loc-h">
-      <BlueScene id="loc-h" title={["הצומת שכל הוד השרון עוברת בו", "The junction all of Hod HaSharon passes through"]} />
+      <BlueScene id="loc-h" title={["הצומת שמחברת את כל הוד השרון והסביבה", "The junction that connects all of Hod HaSharon and its surroundings"]} />
       <div className="px-6 pb-16 md:px-16 md:pb-28">
       <div className="max-md:relative max-md:-mt-[7svh] md:mt-6">
         <div>
@@ -37,10 +37,10 @@ export default function Location() {
               </li>
             ))}
           </ul>
-          <div className="rule mt-4 grid items-baseline gap-x-6 gap-y-2 pt-8 max-md:justify-items-center max-md:text-center md:grid-cols-[auto_minmax(0,1fr)]">
-            <p className="t-num text-[clamp(1.75rem,3.1vw,2.75rem)] leading-none" dir="ltr"><Count value="+250,000" /></p>
+          <div className="rule mt-4 grid justify-items-center gap-y-3 pt-8 text-center md:pt-12">
+            <p className="t-num text-[clamp(2.25rem,4.4vw,4rem)] leading-none text-accent" dir="ltr"><Count value="+250,000" /></p>
             <p className="t-body">{t("תושבים בהוד השרון, בכפר סבא וברעננה יחד, שלוש ערים צמודות.", "residents of Hod HaSharon, Kfar Saba and Ra'anana together, three adjoining cities.")}</p>
-            <p className="t-small mt-3 md:col-span-2">{t("הוד השרון 67,415 (הלמ״ס, אוקטובר 2026), כפר סבא 98,664 ורעננה 85,835 (ביטוח לאומי, אוקטובר 2026).", "Hod HaSharon 67,415 (CBS, October 2026), Kfar Saba 98,664 and Ra'anana 85,835 (National Insurance, October 2026).")}</p>
+            <p className="t-small mt-1">{t("הוד השרון 67,415 (הלמ״ס, אוקטובר 2026), כפר סבא 98,664 ורעננה 85,835 (ביטוח לאומי, אוקטובר 2026).", "Hod HaSharon 67,415 (CBS, October 2026), Kfar Saba 98,664 and Ra'anana 85,835 (National Insurance, October 2026).")}</p>
           </div>
         </div>
       </div>
@@ -58,7 +58,7 @@ export default function Location() {
             ))}
           </dl>
         </div>
-        <MapFigure {...METRO} className="md:col-span-2" sizes="100vw" />
+        <MapFigure {...METRO} className="md:col-span-2 md:mx-auto md:w-[min(100%,52rem)]" sizes="(min-width:768px) 52rem, 100vw" />
       </div>
       </div>
     </section>

@@ -1,4 +1,5 @@
 "use client";
+import WeightTitle from "./WeightTitle";
 import { useEffect, useRef } from "react";
 import { later } from "@/lib/later";
 import gsap from "gsap";
@@ -74,7 +75,7 @@ export default function BlueScene({ title, id }: { title: Txt; id: string }) {
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[38%] bg-gradient-to-b from-[#0b1a14] to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-bg to-transparent" />
         <div className="relative px-6 pt-24 md:px-16 md:pt-28">
-          <h2 id={id} data-reveal className="t-h2 max-w-[15ch] text-white">{t(title)}</h2>
+          <WeightTitle id={id} className="t-h2 max-w-[17ch] text-white" lines={t(title)} />
         </div>
       </div>
     </div>

@@ -1,4 +1,5 @@
 "use client";
+import WeightTitle from "./WeightTitle";
 import { useT, type Txt } from "@/lib/i18n";
 
 const GAINS: { h: Txt; p: Txt }[] = [
@@ -17,7 +18,7 @@ export default function Value() {
       {/* a computer: the claim stays on the side while the five gains are read; a phone: one after the other */}
       <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-[clamp(4rem,8vw,10rem)]">
         <div className="lg:sticky lg:top-32 lg:self-start">
-          <h2 id="value-h" data-reveal className="t-h2 max-w-[14ch]">{t("זה לא רק עניין של רפואה.", "It is not only about medicine.")}</h2>
+          <WeightTitle id="value-h" className="t-h2 max-w-[14ch]" lines={t("זה לא רק עניין של רפואה.", "It is not only about medicine.")} />
           <div className="t-body mt-8 max-w-[44ch] space-y-5 max-md:mx-auto max-md:text-balance max-md:text-center lg:mt-10">
             <p data-fill className="t-lead">{t("הוד השרון נמצאת בלב אזור מגורים ותיק ומתפתח, שמשרת אוכלוסייה גדולה גם מהערים השכנות.", "Hod HaSharon sits at the heart of an established, growing residential area that serves a large population from the neighboring cities too.")}</p>
             <p className="opacity-85">{t("מרכז רפואי חדש בעיר יכול להפוך לכתובת עבור אלפי תושבים שזקוקים לשירותי רפואה, בדיקות וייעוץ מקצועי לאורך כל השנה.", "A new medical center in the city can become the address for thousands of residents who need medical services, tests and professional advice all year round.")}</p>

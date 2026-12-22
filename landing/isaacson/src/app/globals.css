@@ -250,12 +250,16 @@
   /* the opening's name: thin letters that thicken one after the other, and grow heavier near the mouse, the finger or the passing wave (WeightTitle.tsx) */
   .wt { cursor: default; }
   .wt-word { display: inline-block; white-space: nowrap; }
-  .wl { --w: 0; position: relative; display: inline-block; color: color-mix(in srgb, #fff, #9cc3b4 calc(var(--w) * 100%)); -webkit-text-stroke: calc(var(--w) * .042em) currentColor; translate: 0 calc(var(--w) * -.05em); }
-  .wb { display: inline-block; animation: thicken .8s cubic-bezier(.4,0,.2,1) calc(.35s + var(--i) * .055s) backwards; } /* opacity only: the phone draws it without the page's own thread */
-  .wl::before { content: attr(data-ch) / ""; position: absolute; inset: 0; text-align: center; font-weight: 400; color: #fff; opacity: 0; -webkit-text-stroke: 0; animation: thin .8s cubic-bezier(.4,0,.2,1) calc(.35s + var(--i) * .055s) backwards; }
+  .wl { --w: 0; position: relative; display: inline-block; color: color-mix(in srgb, currentColor, var(--accent) calc(var(--w) * 100%)); -webkit-text-stroke: calc(var(--w) * .042em) currentColor; translate: 0 calc(var(--w) * -.05em); }
+  .wb { display: inline-block; } /* opacity only: the phone draws it without the page's own thread */
+  .wl::before { content: attr(data-ch) / ""; position: absolute; inset: 0; text-align: center; font-weight: 400; opacity: 0; -webkit-text-stroke: 0; }
+  .wt[data-wait] .wb { opacity: 0; } .wt[data-wait] .wl::before { opacity: 1; }
+  .wt:is([data-first], [data-come]) .wb { animation: thicken .8s cubic-bezier(.4,0,.2,1) calc(var(--d, .1s) + var(--i) * .045s) backwards; }
+  .wt:is([data-first], [data-come]) .wl::before { animation: thin .8s cubic-bezier(.4,0,.2,1) calc(var(--d, .1s) + var(--i) * .045s) backwards; }
+  .wt[data-first] { --d: .35s; }
   @keyframes thicken { from { opacity: 0; } }
   @keyframes thin { from { opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { .wb, .wl::before { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .wt .wb, .wt .wl::before { animation: none !important; } }
   .faq[open] > p { animation: answer .25s cubic-bezier(.23,1,.32,1); }
   @keyframes answer { from { opacity: 0; translate: 0 -6px; } }
   @media (max-width: 767px) { [data-at-contact] .wa-fab { opacity: 0; scale: .9; visibility: hidden; } }

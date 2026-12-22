@@ -1,4 +1,5 @@
 "use client";
+import WeightTitle from "./WeightTitle";
 import { useEffect, useRef, useState } from "react";
 import { later } from "@/lib/later";
 import gsap from "gsap";
@@ -68,7 +69,7 @@ export default function Building() {
     <section ref={root} id="building" data-theme-zone="dark" aria-labelledby="building-h" className="relative">
       {/* on a phone the heading is the first view of the model's way: it stands large on the same stage, and gives its place to the first figure */}
       <div className="build-head px-6 md:px-16" data-on={at < 0}>
-        <h2 id="building-h" className="t-h2 mid max-w-[18ch] max-md:max-w-none">{(he ? ["מוקד רפואי אחד", "בכתובת שכולם מכירים"] : ["One medical hub", "at an address", "everyone knows"]).map((x) => <span key={x} className="bh">{x} </span>)}</h2>
+        <WeightTitle id="building-h" className="t-h2 mid max-w-[18ch] max-md:max-w-none" lines={(he ? ["מוקד רפואי אחד", "בכתובת שכולם מכירים"] : ["One medical hub", "at an address", "everyone knows"]).map((text) => ({ text, className: "bh" }))} />
       </div>
       <div className="orbit-run relative h-[285svh] md:h-[280svh] motion-reduce:hidden">
         <div className="orbit-stick">

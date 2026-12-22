@@ -1,4 +1,5 @@
 "use client";
+import WeightTitle from "./WeightTitle";
 import Pic from "./Pic";
 import { useEffect, useRef, useState } from "react";
 import { asset } from "@/lib/asset";
@@ -28,7 +29,7 @@ export default function Contact() {
       <div aria-hidden className="dusk"><div className="dusk-pic"><Pic wide src="/media/tower-night.webp" alt="" fill sizes="(min-width:768px) 100vw, 240vw" className="object-cover md:object-[50%_30%]" /></div></div>
       <div className="grid gap-8 md:gap-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-end lg:gap-[clamp(3rem,7vw,9rem)] xl:grid-cols-[minmax(0,1fr)_34rem]">
         <div>
-          <h2 className="t-h2 relative">{t("דברו איתנו", "Talk to us")}</h2>
+          <WeightTitle className="t-h2 relative" lines={t("דברו איתנו", "Talk to us")} />
           <p className="relative mt-3 max-w-[32ch] t-lead opacity-85 max-md:mx-auto max-md:text-center max-md:text-balance md:mt-6 md:max-w-[34ch]">{t("על המרכז הרפואי, על המגרש ועל ההזדמנויות סביבו.", "About the medical center, the plot and the opportunities around it.")}</p>
           <a href={bookLink(lang)} className="meet mt-7 md:mt-10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
