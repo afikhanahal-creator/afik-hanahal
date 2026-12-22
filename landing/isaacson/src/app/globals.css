@@ -201,10 +201,34 @@
 
   /* the last screen: the neighborhood at blue hour behind the words, the form on a light sheet */
   .evening { position: absolute; inset: 0; z-index: -1; opacity: .6; mask-image: linear-gradient(#0000, #000 45% 62%, #0000); }
-  @media (min-width: 1024px) {
-    .lead-card { --bg: #eeece6; --fg: #12251e; --accent: #2c6b5b; color-scheme: light; background: var(--bg); color: var(--fg); border-radius: 18px; padding: clamp(2rem, 2.8vw, 3.25rem); box-shadow: 0 30px 80px #06120d80; }
-    .ball[data-on-card] { --fg: #12251e; --bg: #eeece6; }
+  .lead-card { --bg: #eeece6; --fg: #12251e; --accent: #2c6b5b; color-scheme: light; background: var(--bg); color: var(--fg); border-radius: 22px; padding: 1.75rem 1.4rem 1.5rem; box-shadow: 0 24px 60px #06120d73; }
+  @media (min-width: 768px) { .lead-card { padding: clamp(2rem, 2.8vw, 3.25rem); } }
+  .ball[data-on-card] { --fg: #12251e; --bg: #eeece6; }
+  .more summary { display: flex; align-items: center; gap: .55rem; min-height: 3rem; margin-top: .4rem; list-style: none; cursor: pointer; font-size: 1rem; color: var(--accent); }
+  .more summary::-webkit-details-marker { display: none; }
+  .more summary span { font-size: 1.5rem; line-height: 1; transition: rotate .2s cubic-bezier(.23,1,.32,1); }
+  .more[open] summary span { rotate: 45deg; }
+  /* the tower at dusk */
+  .dusk { position: relative; height: 54svh; min-height: 21rem; margin-inline: -1.25rem; overflow: hidden; background: radial-gradient(58% 52% at 50% 46%, #9cc3b438, #9cc3b400 100%); mask-image: linear-gradient(#0000, #000 14% 76%, #0000); }
+  .dusk-pic { position: absolute; top: -21%; left: 50%; height: 150%; aspect-ratio: 1200 / 738; translate: -51.5% 0; }
+  @media (min-width: 768px) {
+    .dusk { position: absolute; inset: 0 0 auto; z-index: -1; height: 78svh; margin: 0; background: none; mask-image: linear-gradient(#0000, #000 22% 45%, #0000); }
+    .dusk-pic { inset: 0; height: auto; aspect-ratio: auto; translate: none; }
   }
+  /* a call with Israel first, then the three other ways */
+  .meet { display: flex; align-items: center; gap: 1rem; padding: .8rem; border: 1px solid #eeece638; border-radius: 22px; background: #eeece612; transition: background .2s, border-color .2s, transform .16s cubic-bezier(.23,1,.32,1); }
+  .meet img { flex: none; width: 4.75rem; height: 4.75rem; border-radius: 15px; object-fit: cover; }
+  .meet-arrow { flex: none; width: 1.4rem; height: 1.4rem; margin-inline-end: .35rem; color: var(--accent); }
+  .meet-arrow:dir(rtl) { scale: -1 1; }
+  .ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin-top: .6rem; }
+  .ways a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem; min-height: 5rem; border: 1px solid #eeece638; border-radius: 18px; font-size: 1rem; line-height: 1.2; transition: background .2s, border-color .2s, transform .16s cubic-bezier(.23,1,.32,1); }
+  .ways svg { width: 1.5rem; height: 1.5rem; color: var(--accent); }
+  .meet:active, .ways a:active { transform: scale(.97); }
+  @media (hover: hover) { .meet:hover, .ways a:hover { background: #eeece624; border-color: #9cc3b4; } }
+  @media (min-width: 768px) { .meet { gap: 1.4rem; } .meet img { width: 6.5rem; height: 6.5rem; } }
+  @media (min-width: 1024px) { .ways { grid-template-columns: 1fr 1fr minmax(max-content, 1.2fr); } .ways a { align-items: flex-start; min-height: 7.25rem; padding: 1rem 1.1rem; font-size: 1.125rem; } .ways bdi { font-size: .9375rem; opacity: .8; } }
+  .wa-fab { transition: opacity .2s, scale .2s, visibility .2s; }
+  @media (max-width: 767px) { [data-at-contact] .wa-fab { opacity: 0; scale: .9; visibility: hidden; } }
   .skip { position: fixed; top: 0; left: 50%; z-index: 60; translate: -50% -110%; padding: .9rem 1.5rem; border-radius: 0 0 14px 14px; background: #fff; color: #12251e; line-height: 1.2; text-decoration: underline; }
   .skip:focus { translate: -50% 0; }
   .a11y-fab { position: fixed; bottom: 1rem; left: 1rem; z-index: 30; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 99px; background: #fff; color: #12251e; box-shadow: 0 4px 18px #0005; transition: background .2s, color .2s; }
@@ -353,7 +377,8 @@ html.a11y-noanim .car { display: none; }
     background:
       radial-gradient(55% 40% at 90% 8%, #9cc3b459, #9cc3b400 72%),
       radial-gradient(45% 35% at 5% 88%, #2c6b5b1f, #2c6b5b00 70%); }
-  #top::before { display: none; }
+  #top::before, main > section#contact::before { display: none; }
+  main > section#faq::before { mask-image: linear-gradient(#000 70%, #0000); }
   html.a11y-hi main > section::before { display: none; }
 }
 

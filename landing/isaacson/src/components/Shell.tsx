@@ -81,7 +81,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 function WhatsApp() {
   const t = useT(), lang = useLang();
   return (
-    <a href={waLink(lang)} target="_blank" rel="noopener noreferrer" data-magnetic aria-label={t("וואטסאפ לאפיק הנחל", "WhatsApp Afik Hanahal")} className="fixed bottom-4 right-4 z-30 grid size-14 place-items-center rounded-full bg-[#25D366] text-white shadow-[0_4px_18px_#0005] md:bottom-6 md:right-6">
+    <a href={waLink(lang)} target="_blank" rel="noopener noreferrer" data-magnetic aria-label={t("וואטסאפ לאפיק הנחל", "WhatsApp Afik Hanahal")} className="wa-fab fixed bottom-4 right-4 z-30 grid size-14 place-items-center rounded-full bg-[#25D366] text-white shadow-[0_4px_18px_#0005] md:bottom-6 md:right-6">
       <svg viewBox="0 0 24 24" className="size-8" fill="currentColor" aria-hidden><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.2-.2.3-.8 1-.9 1.1-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5C10 8.900 9.400 7.400 9.200 6.800c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.500s1.100 2.900 1.200 3.100c.1.2 2.100 3.200 5.100 4.500.7.3 1.300.5 1.700.6.7.2 1.400.2 1.900.1.6-.1 1.800-.7 2-1.400.2-.7.2-1.300.2-1.400-.1-.2-.3-.2-.7-.3M12 21.800c-1.800 0-3.500-.5-5-1.400l-.4-.2-3.700 1 1-3.600-.2-.4a9.800 9.800 0 1 1 8.300 4.600M20.500 3.500A11.800 11.800 0 0 0 1.900 17.700L.2 24l6.500-1.700A11.800 11.800 0 0 0 20.500 3.500"/></svg>
     </a>
   );
