@@ -12,6 +12,7 @@ import { DndContext, DragOverlay, MouseSensor, useSensor, useSensors, useDraggab
 import { BIcon } from './brandIcons.jsx'
 import { KIND, AGENT_HOURS } from '../lib/market-now.js'
 import { dayWord } from './MarketPilot.jsx'
+import WhenPicker from './MarketWhen.jsx'
 import { starts } from '../lib/market-since.js'
 import { pilotWhat } from '../lib/market-pilot.js'
 
@@ -89,7 +90,7 @@ export const CAL_CSS = `
 .mcal-pacts{display:flex;flex-wrap:wrap;gap:6px;padding-top:6px;border-top:1px solid var(--au-line);margin-top:4px}
 .mcal-pacts button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--au-line2);background:transparent;color:var(--au-text);border-radius:10px;min-height:36px;padding:0 11px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .mcal-pacts button.pri{background:var(--au-brand);border-color:transparent;color:#fff}.mcal-pacts button.danger{color:var(--au-red-text)}.mcal-pacts button:disabled{opacity:.5;cursor:default}
-.mcal-pmove{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px;align-items:end;padding-top:6px}
+.mcal-pmove{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-top:6px}.mcal-peek:has(.mcal-pmove){overflow:auto;width:380px}
 .mcal-pmove label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--au-text2);font-weight:600}
 .mcal-pmove input,.mcal-pmove select{min-height:38px;border:1px solid var(--au-line2);border-radius:9px;background:var(--au-s1);color:var(--au-text);font:inherit;font-size:14px;padding:0 8px;width:100%}
 .mcal-pmove .row{grid-column:1/-1;display:flex;gap:6px}
@@ -155,7 +156,6 @@ function Peek({ e, pos, pinned, can, busy, today, twins = 0, onClose, onOpen, on
   // the card is as tall as its content: once drawn it is kept inside the window (above the event when there is no room under it)
   const [fit, setFit] = useState(null)
   useLayoutEffect(() => { const el = ref.current; if (!el || !pos) return; const h = el.offsetHeight, t = pos.top + h > window.innerHeight - 8 ? Math.max(8, (pos.above ?? window.innerHeight) - 8 - h) : pos.top; setFit(t + h > window.innerHeight - 8 ? 8 : t) }, [pos, pinned, moving, err])
-  const hours = [...new Set([...AGENT_HOURS.map(h => `${String(h).padStart(2, '0')}:00`), hour])].sort()
   const when = e.kind === 'queue' ? (e.running ? 'מתבצעת עכשיו' : `${dayWord(e.day)} ב-${clock(e.at)}`) : e.kind === 'pilot' ? `${dayWord(e.day)}, לפי הטייס האוטומטי` : `${dayWord(e.day)}${e.at ? ` ב-${clock(e.at)}` : ''}`
   const title = pack?.title || j?.edit?.title || l?.title || (e.kind === 'queue' ? '' : e.title)
   const text = pack?.text || j?.edit?.text || ''
@@ -185,8 +185,7 @@ function Peek({ e, pos, pinned, can, busy, today, twins = 0, onClose, onOpen, on
         </div>
         {e.kind === 'pilot' && <div className="mcal-hint">את היום הזה בחר הטייס האוטומטי. כדי לקבוע אחר, מתזמנים את המודעה בעצמכם.</div>}
         {moving && <div className="mcal-pmove">
-          <label>יום<input type="date" min={today} max={plusDays(today, 89)} value={day} onChange={x => setDay(x.target.value)}/></label>
-          <label>שעה<select value={hour} onChange={x => setHour(x.target.value)}>{hours.map(h => <option key={h} value={h}>{h}</option>)}</select></label>
+          <WhenPicker compact day={day} hour={hour} onChange={x => { setDay(x.day); setHour(x.hour) }}/>
           <div className="row"><button type="button" className="mk-btn pri" disabled={busy || !day} onClick={save}>{busy ? 'שומר…' : 'שמירת המועד'}</button><button type="button" className="mk-btn" onClick={() => setMoving(false)}>חזרה</button></div>
           <div className="mcal-hint" style={{ gridColumn: '1/-1' }}>זה המועד המוקדם ביותר. הפעולה רצה כשמחשב המשרד דולק ו-Chrome פתוח, עד 3 ביום ובהפרש של שעה.</div>
         </div>}

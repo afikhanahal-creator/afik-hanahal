@@ -8,7 +8,8 @@ import { adminUser } from './adminAuth.js'
 import { ACCOUNT_STATUS, isOpen } from '../lib/market-sync.js'
 import { JOB_STATUS, OPEN } from '../lib/market-refresh.js'
 import { Bars, Since, SINCE_CSS } from './MarketSince.jsx'
-import MarketPilot, { Guide, PilotForm, PILOT_CSS, pilotLine } from './MarketPilot.jsx'
+import MarketPilot, { Guide, PilotForm, PILOT_CSS, pilotLine, dayWord } from './MarketPilot.jsx'
+import WhenPicker, { HOURS, firstSlot, ilDay, ilHour } from './MarketWhen.jsx'
 import { coverLine } from '../lib/market-cover.js'
 import { filterItems } from '../lib/market-filter.js'
 import MarketGroups, { GROUPS_CSS, groupsLine } from './MarketGroups.jsx'
@@ -101,6 +102,9 @@ const CSS = `
 .ma-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:3px}.ma-strip button{border:0;padding:0;background:none;cursor:pointer;aspect-ratio:4/3;border-radius:5px;overflow:hidden;opacity:.72}.ma-strip button[aria-current=true]{opacity:1;box-shadow:0 0 0 2px var(--au-brand)}.ma-strip img{width:100%;height:100%;object-fit:cover;display:block}
 .ma-day{border:1px solid var(--au-line);border-radius:16px;background:var(--au-s1);padding:4px 18px}.ma-day h3{padding:12px 0 8px}.ma-row{display:grid;grid-template-columns:96px 64px minmax(0,1fr) auto;gap:8px 14px;align-items:center;border-top:1px solid var(--au-line);padding:11px 0}.ma-row>b{font-size:16px;font-variant-numeric:tabular-nums}.ma-row img{width:64px;height:48px;object-fit:cover;border-radius:9px;display:block}
 .ma .mk-btn.ma-del,.ma-dlg .mk-btn.ma-del{background:#B4453F;border-color:transparent;color:#fff}.ma-sure{display:flex;gap:10px;align-items:center;font-size:14.5px;font-weight:600;min-height:44px;cursor:pointer}.ma-sure input{width:20px;height:20px;flex:none}
+.ma-when{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:rgba(var(--brand-rgb),.07);color:var(--au-text)}.ma-when.amber{background:rgba(192,138,46,.12)}.ma-when>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.ma-when b{font-size:14px}.ma-when small{font-size:13px;color:var(--au-text2)}.ma-when>svg{flex:none;margin-top:2px}
+.ma-seg{display:inline-flex;padding:3px;border-radius:12px;background:rgba(var(--ov),.06);gap:3px;flex-wrap:wrap}.ma-seg button{border:0;border-radius:9px;padding:8px 14px;background:transparent;color:var(--au-text2);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;min-height:0}.ma-seg button[aria-pressed=true]{background:var(--au-s1);color:var(--au-text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.ma-check{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;border:1px solid rgba(192,138,46,.45);background:rgba(192,138,46,.06);font-size:14px;color:var(--au-text);cursor:pointer}.ma-check input{width:20px;height:20px;flex:none;accent-color:var(--au-brand);margin-top:1px}
 .ma-l{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--au-text2)}.ma-l textarea{padding:10px;line-height:1.55;resize:vertical;min-height:150px}.ma-choose{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.ma-choose button{position:relative;border:0;padding:0;background:none;border-radius:10px;overflow:hidden;aspect-ratio:4/3;cursor:pointer;opacity:.55}.ma-choose button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 2.5px var(--au-brand)}.ma-choose img{width:100%;height:100%;object-fit:cover;display:block}.ma-choose b{position:absolute;top:5px;right:5px;min-width:24px;height:24px;border-radius:12px;background:var(--au-brand);color:#fff;font-size:13px;line-height:24px;text-align:center}
 @media(max-width:1100px){.ma-snap{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.ma-qrow{grid-template-columns:30px minmax(0,1fr)}.ma-qrow .ma-qw{grid-column:2;flex-direction:row;gap:8px;align-items:baseline;text-align:right}.ma-qstrip{flex-wrap:wrap}.ma-qrow .ma-qi{grid-template-columns:84px minmax(0,1fr);gap:10px}.ma-qrow .ma-qi>img,.ma-qrow .ma-qi>.ma-qph{width:84px;height:63px}.ma-qstrip img{width:32px;height:24px}.ma-qa{max-width:none;justify-content:flex-start}.ma-qa .mk-btn{min-height:40px}.ma-qrow .ma-qt b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.ma-qa{grid-column:2/-1}.ma-qw{min-width:0}.ma-kpis{grid-template-columns:1fr 1fr}.ma-kpi{padding:13px 14px}.ma-kpi b{font-size:27px}.ma-det{grid-template-columns:minmax(0,1fr)}.ma-todo>div{flex-wrap:wrap}.ma-todo .mk-btn{flex:1 1 100%;min-height:44px}.ma-pick .mk-btn{flex:1 1 auto;min-height:44px}.ma-pick .mk-sp{display:none}.ma-row{grid-template-columns:84px minmax(0,1fr) auto}.ma-row img{display:none}.ma-dlg form{padding:14px 16px 18px}.ma-tools .mk-in{flex:1 1 100%}}
@@ -153,7 +157,7 @@ const ABOUT = {
 
 /** one request, or many: now or on a date. Again and again is the autopilot's work (MarketPilot.jsx) */
 function Ask({ kind, items: all, rf, api, busy, err, start = 'now', onClose, onGo }) {
-  const a = ABOUT[kind], [at, setAt] = useState(start), [d, setD] = useState(dayKey(Date.now() + 864e5)), [h, setH] = useState(AGENT_HOURS[1]), [out, setOut] = useState([]), [sure, setSure] = useState(false), del = kind === 'remove', priced = ['publish', 'repost'].includes(kind), [sym, setSym] = useState(priced && all.every(x => x.sym || !x.price)), idOf = x => `${x.pid}${x.ref}`, items = all.filter(x => !out.includes(idOf(x))).map(x => (priced && !sym ? { ...x, why: x.whyReal } : x))
+  const a = ABOUT[kind], [at, setAt] = useState(start), [d, setD] = useState(dayKey(Date.now() + 864e5)), [h, setH] = useState(hh(AGENT_HOURS[1])), [out, setOut] = useState([]), [sure, setSure] = useState(false), del = kind === 'remove', priced = ['publish', 'repost'].includes(kind), [sym, setSym] = useState(priced && all.every(x => x.sym || !x.price)), idOf = x => `${x.pid}${x.ref}`, items = all.filter(x => !out.includes(idOf(x))).map(x => (priced && !sym ? { ...x, why: x.whyReal } : x))
   const good = items.filter(x => !x.why), bad = items.filter(x => x.why), due = new Date().toISOString()
   // the same estimate the server gives, with these requests at the end of the line
   const line = [...rf.jobs.filter(j => j.status === 'waiting' && !j.sim).sort((x, y) => x.due.localeCompare(y.due)), ...good.map((x, i) => ({ id: `new${i}`, kind, status: 'waiting', due }))]
@@ -162,12 +166,11 @@ function Ask({ kind, items: all, rf, api, busy, err, start = 'now', onClose, onG
   const one = priced && good.length === 1 ? good[0] : null, [ord, setOrd] = useState(null), [ordErr, setOrdErr] = useState(''), [keep, setKeep] = useState(true)
   const arrange = () => { setOrdErr(''); setOrd({ loading: true }); api('market-draft', { pid: one.pid }).then(r => setOrd({ t: r }), e => { setOrd(null); setOrdErr(e.message) }) }
   const adOf = () => (one && ord?.t ? { title: ord.t.title, text: sym ? withAskLine(ord.t.text) : ord.t.text, photos: ord.t.photos } : null)
-  return <Dialog title={`${a.title}${good.length > 1 ? `: ${ads(good.length)}` : ''}`} onClose={onClose} onSubmit={() => { const ad = adOf(); if (ad && keep) api('market-photos', { pid: one.pid, photos: ad.photos }).catch(() => null); onGo(good, at === 'date' ? { day: d, hour: hh(h) } : null, priced && sym, ad) }}>
+  return <Dialog title={`${a.title}${good.length > 1 ? `: ${ads(good.length)}` : ''}`} onClose={onClose} onSubmit={() => { const ad = adOf(); if (ad && keep) api('market-photos', { pid: one.pid, photos: ad.photos }).catch(() => null); onGo(good, at === 'date' ? { day: d, hour: h } : null, priced && sym, ad) }}>
     <div className="ma-when" role="group" aria-label="מתי">
       <button type="button" aria-pressed={at === 'now'} onClick={() => setAt('now')}><b>עכשיו</b><span>{first ? `צפוי ${when(first)}${good.length > 1 && last ? `, האחרונה ${when(last)}` : ''}` : 'ברגע שהמחשב פנוי'}</span></button>
       <button type="button" aria-pressed={at === 'date'} onClick={() => setAt('date')}><b>בתאריך שאבחר</b><span>פעם אחת, ביום ובשעה שתקבעו</span></button></div>
-    {at !== 'now' && <div className="ma-f">
-      <label>תאריך<input className="mk-in" type="date" required min={dayKey(Date.now())} value={d} onChange={e => setD(e.target.value)}/></label><label>שעה<select className="mk-in" value={h} onChange={e => setH(Number(e.target.value))}>{AGENT_HOURS.map(x => <option key={x} value={x}>{hh(x)}</option>)}</select></label></div>}
+    {at !== 'now' && <WhenPicker day={d} hour={h} onChange={x => { setD(x.day); setH(x.hour) }}/>}
     {priced && <PriceChoice real={all.some(x => x.price) ? (all.length === 1 ? money(all[0].price) : 'המחיר האמיתי') : ''} on={sym} set={setSym}/>}
     {!!good.length && <div className="ma-list">{good.map(x => <p key={idOf(x)}>{good.length > 1 && <button type="button" className="ma-more" style={{ float: 'left' }} aria-label={`להוציא מהרשימה: ${x.name}`} onClick={() => setOut([...out, idOf(x)])}>להוציא</button>}<b>{x.name}</b>{x.title && <><br/><bdi className="mk-mute">{x.title}</bdi></>}{kind === 'repost' && x.pending && <><br/>המודעה מסומנת "בהמתנה". החדשה תעלה כמודעה פעילה.</>}</p>)}</div>}
     {one && !ord && <div className="ma-l">סדר התמונות במודעה<div className="mk-row"><button type="button" className="mk-btn sm" onClick={arrange}><BIcon name="image" size={14}/> סידור התמונות מחדש</button><span className="mk-mute">בלי זה, התמונות יעלו בסדר שבמערכת.</span></div>{ordErr && <span className="mk-note red">{ordErr}</span>}</div>}
@@ -249,8 +252,13 @@ function EditLive({ c, api, busy, err, name, onClose, onGo }) {
 }
 
 /** a request that waits in the queue, edited before it goes up: title, text, photos (market-job-edit) */
+const dayWordOf = k => { const w = dayWord(k); return ['היום', 'מחר'].includes(w) ? w : `ל${w}` }
 function EditJob({ j, p, name, api, busy, onClose, onSaved }) {
   const [t, setT] = useState(null), [bad, setBad] = useState(''), [saving, setSaving] = useState(false), [keep, setKeep] = useState(true)
+  // when it goes up (2026-12-22): a waiting request says its day and hour and can move; a stopped one goes back to the queue after a person checked Facebook
+  const stopped = j.status === 'approval', future = j.due && Date.parse(j.due) > Date.now() + 60e3
+  const [timeOpen, setTimeOpen] = useState(stopped), [at, setAt] = useState(() => (future && HOURS.includes(ilHour(j.due)) ? { day: ilDay(j.due), hour: ilHour(j.due) } : firstSlot()))
+  const [sure, setSure] = useState(false), [now, setNow] = useState(!future)
   useEffect(() => {
     let on = true
     Promise.all([api('market-photos', { pid: j.pid }), j.pack ? null : api('market-draft', { pid: j.pid })]).then(([ph, dr]) => {
@@ -263,13 +271,18 @@ function EditJob({ j, p, name, api, busy, onClose, onSaved }) {
   const save = async () => {
     setSaving(true); setBad('')
     try {
-      const r = await api('market-job-edit', { id: j.id, ad: { title: t.title, text: t.text, photos: t.photos } })
+      const r = await api('market-job-edit', { id: j.id, ad: { title: t.title, text: t.text, photos: t.photos }, ...(timeOpen && !(stopped && now) ? { at } : {}), ...(stopped ? { requeue: true, sure } : {}) })
       if (keep) await api('market-photos', { pid: j.pid, photos: t.photos }).catch(() => null)
       onSaved(r)
     } catch (e) { setBad(e.message) } finally { setSaving(false) }
   }
   return <Dialog wide title={`עריכת המודעה: ${name}`} onClose={onClose} onSubmit={save}>
-    <p className="mk-mute">{KIND[j.kind]} שממתינה בתור{j.due ? `, ${when(j.due)}` : ''}. מה שתשמרו כאן יעלה לפייסבוק כמו שהוא. אפשר לערוך עד שהמחשב מתחיל לבצע.</p>
+    <div className={`ma-when ${stopped ? 'amber' : ''}`}><BIcon name={stopped ? 'alert' : 'clock'} size={18}/><div>
+      {stopped ? <><b>{KIND[j.kind]}: לא בתור. היא נעצרה ומחכה להחלטה שלכם.</b><small>{j.note || 'הסוכן לא הצליח לסיים.'}</small></>
+        : <><b>{KIND[j.kind]}: בתור{future ? `, מתוזמנת ל${when(j.due)}` : ', תתבצע בביקור הבא של המחשב במשרד'}.</b><small>אפשר לערוך עד שהמחשב מתחיל לבצע. מה שתשמרו כאן יעלה לפייסבוק כמו שהוא.</small></>}
+    </div>{!stopped && <button type="button" className="mk-btn sm" aria-expanded={timeOpen} onClick={() => setTimeOpen(!timeOpen)}><BIcon name="calendar" size={14}/> {timeOpen ? 'בלי לשנות מועד' : 'שינוי יום ושעה'}</button>}</div>
+    {stopped && <div className="ma-l" role="group" aria-label="מתי להחזיר לתור"><div className="ma-seg"><button type="button" aria-pressed={now} onClick={() => setNow(true)}>בביקור הבא של המחשב</button><button type="button" aria-pressed={!now} onClick={() => setNow(false)}>ביום ושעה שאבחר</button></div></div>}
+    {timeOpen && !(stopped && now) && <WhenPicker day={at.day} hour={at.hour} onChange={setAt} note="לא לפני המועד הזה. המכסה היומית והשעה בין פעולות עדיין קובעות, וזה קורה כשמחשב המשרד דולק."/>}
     {!t && !bad && <p role="status">טוען את המודעה…</p>}
     {t && <>
       <label className="ma-l">כותרת<input className="mk-in" dir="auto" required minLength={10} maxLength={100} value={t.title} onChange={e => setT({ ...t, title: e.target.value })}/></label>
@@ -278,8 +291,9 @@ function EditJob({ j, p, name, api, busy, onClose, onSaved }) {
       <KeepOrder keep={keep} setKeep={setKeep}/>
       {j.symbolic && <p className="mk-mute">המודעה עולה ב-₪1, והשורה "{ASK_LINE}" תישאר בתיאור.</p>}
       <p className="mk-mute">המחיר, העיר והפרטים נלקחים מהמערכת. אם הכותרת לא כוללת את הרחוב, הוא יתווסף בסופה.</p></>}
+    {stopped && t && <label className="ma-check"><input type="checkbox" checked={sure} onChange={e => setSure(e.target.checked)}/><span>בדקתי בפייסבוק: לא עלתה מודעה חדשה לנכס{j.kind === 'repost' ? ', והמודעה הישנה עדיין שם' : ''}. אפשר להחזיר לתור.</span></label>}
     {bad && <div className="mk-note red" role="alert">{bad}</div>}
-    <div className="mk-row">{t && <button className="mk-btn pri" disabled={busy || saving || !t.photos.length}>{saving ? 'שומר…' : 'שמירת המודעה'}</button>}<button type="button" className="mk-btn" onClick={onClose}>חזרה</button></div>
+    <div className="mk-row">{t && <button className="mk-btn pri" disabled={busy || saving || !t.photos.length || (stopped && !sure)}>{saving ? 'שומר…' : stopped ? (now ? 'שמירה והחזרה לתור' : `שמירה ותזמון ${dayWordOf(at.day)} ב-${at.hour}`) : timeOpen ? `שמירה ותזמון ${dayWordOf(at.day)} ב-${at.hour}` : 'שמירת המודעה'}</button>}<button type="button" className="mk-btn" onClick={onClose}>חזרה</button></div>
   </Dialog>
 }
 
@@ -299,7 +313,7 @@ function PhotosDlg({ p, name, api, busy, onClose, onSaved }) {
 
 /** a new ad, or the new text of one that goes up again: the cloud writes a draft, a person changes what they want, and only then it enters the queue */
 function Write({ kind, pid: first, refId, sym: was, title: newTitle = '', twins = [], choices, rf, api, busy, err, onClose, onGo }) {
-  const [keep, setKeep] = useState(true), [pid, setPid] = useState(first || ''), [t, setT] = useState(null), [bad, setBad] = useState(''), [load, setLoad] = useState(false), [date, setDate] = useState(false), [d, setD] = useState(dayKey(Date.now() + 864e5)), [h, setH] = useState(AGENT_HOURS[1]), [acc, setAcc] = useState(rf.account), [sym, setSym] = useState(false), [sure, setSure] = useState(false)
+  const [keep, setKeep] = useState(true), [pid, setPid] = useState(first || ''), [t, setT] = useState(null), [bad, setBad] = useState(''), [load, setLoad] = useState(false), [date, setDate] = useState(false), [d, setD] = useState(dayKey(Date.now() + 864e5)), [h, setH] = useState(hh(AGENT_HOURS[1])), [acc, setAcc] = useState(rf.account), [sym, setSym] = useState(false), [sure, setSure] = useState(false)
   useEffect(() => {
     if (!pid) return
     let on = true
@@ -309,7 +323,7 @@ function Write({ kind, pid: first, refId, sym: was, title: newTitle = '', twins 
   }, [api, pid, was, newTitle])
   const price = one => { setSym(one); setT({ ...t, text: one ? withAskLine(t.text) : t.text.split('\n').filter(x => x.trim() !== ASK_LINE).join('\n') }) }
   const ok = choices.filter(c => !c.why), no = choices.filter(c => c.why)
-  return <Dialog wide title={kind === 'publish' ? 'מודעה חדשה' : 'עריכה והעלאה מחדש'} onClose={onClose} onSubmit={() => (keep && api('market-photos', { pid, photos: t.photos }).catch(() => null), onGo)([{ pid, ref: refId || '' }], date ? { day: d, hour: hh(h) } : null, { title: t.title, text: t.text, photos: t.photos }, acc, sym, kind === 'repost' && twins.length ? twins.map(l => `${l.account}:${l.key}`) : null)}>
+  return <Dialog wide title={kind === 'publish' ? 'מודעה חדשה' : 'עריכה והעלאה מחדש'} onClose={onClose} onSubmit={() => (keep && api('market-photos', { pid, photos: t.photos }).catch(() => null), onGo)([{ pid, ref: refId || '' }], date ? { day: d, hour: h } : null, { title: t.title, text: t.text, photos: t.photos }, acc, sym, kind === 'repost' && twins.length ? twins.map(l => `${l.account}:${l.key}`) : null)}>
     {!first && <label className="ma-l">לאיזה נכס?<select className="mk-in" required value={pid} onChange={e => setPid(e.target.value)}><option value="">בחירת נכס…</option>{ok.map(c => <option key={c.pid} value={c.pid}>{c.name}</option>)}{!!no.length && <optgroup label="אי אפשר לפרסם עכשיו">{no.map(c => <option key={c.pid} disabled value={c.pid}>{c.name}: {c.why}</option>)}</optgroup>}</select></label>}
     {!first && !ok.length && <div className="mk-note">אין כרגע נכס פנוי: לכל נכס בשיווק כבר יש מודעה, או שחסר לו פרט כמו תמונות. ברשימה כתוב מה חסר, ומשלימים ב"ניהול נכסים". כדי לשנות מודעה קיימת פותחים אותה ולוחצים "עריכה והעלאה מחדש".</div>}
     {load && <p role="status">כותב טיוטה מפרטי הנכס. זה יכול לקחת עד דקה…</p>}
@@ -326,7 +340,7 @@ function Write({ kind, pid: first, refId, sym: was, title: newTitle = '', twins 
       {kind === 'repost' && <div className="mk-note red">{ABOUT.repost.warn} הישנה נמחקת רק אחרי שהחדשה נראתה בפייסבוק.</div>}
       {kind === 'repost' && !!twins.length && <Twins twins={twins} sure={sure} setSure={setSure}/>}
       <div className="ma-when" role="group" aria-label="מתי"><button type="button" aria-pressed={!date} onClick={() => setDate(false)}><b>עכשיו</b><span>כשיגיע התור שלה</span></button><button type="button" aria-pressed={date} onClick={() => setDate(true)}><b>בתאריך שאבחר</b><span>ביום ובשעה שתקבעו</span></button></div>
-      {date && <div className="ma-f"><label>תאריך<input className="mk-in" type="date" required min={dayKey(Date.now())} value={d} onChange={e => setD(e.target.value)}/></label><label>שעה<select className="mk-in" value={h} onChange={e => setH(Number(e.target.value))}>{AGENT_HOURS.map(x => <option key={x} value={x}>{hh(x)}</option>)}</select></label></div>}
+      {date && <WhenPicker day={d} hour={h} onChange={x => { setD(x.day); setH(x.hour) }}/>}
       {kind === 'publish' && rf.accounts.length > 1 && <label className="ma-l">באיזה חשבון?<select className="mk-in" value={acc} onChange={e => setAcc(e.target.value)}>{rf.accounts.map(a => <option key={a.id} value={a.id} disabled={!!a.why}>{a.name}{a.why ? `: ${a.why}` : ''}</option>)}</select></label>}
     </>}
     {err && <div className="mk-note red" role="alert">{err}</div>}

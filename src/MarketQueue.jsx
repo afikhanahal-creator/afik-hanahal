@@ -6,10 +6,11 @@
 import { useMemo, useState } from 'react'
 import { BIcon } from './brandIcons.jsx'
 import FilterBar, { useStoredFilter } from './MarketFilters.jsx'
-import { KIND, AGENT_HOURS } from '../lib/market-now.js'
+import { KIND } from '../lib/market-now.js'
 import { QUEUE_LABELS, SOURCE_LABELS, jobSource, normText } from '../lib/market-filter.js'
 import { pilotWhat } from '../lib/market-pilot.js'
 import { dayWord } from './MarketPilot.jsx'
+import WhenPicker, { HOURS, firstSlot } from './MarketWhen.jsx'
 
 const TZ = { timeZone: 'Asia/Jerusalem' }
 const dayKey = t => new Intl.DateTimeFormat('en-CA', TZ).format(new Date(t))
@@ -52,7 +53,7 @@ export const QUEUE_CSS = `
 .mq-strip{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.mq-strip img{width:46px;height:34px;object-fit:cover;border-radius:6px;border:1px solid var(--au-line)}.mq-strip small{font-size:12px;color:var(--au-text2)}
 .mq-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .mq-w{display:flex;flex-direction:column;gap:2px;text-align:start}.mq-w b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--au-text)}.mq-w span{font-size:13px;color:var(--au-text2)}.mq-w small{font-size:12px;color:var(--au-text3)}
-.mq-move{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:end;padding:12px;border-radius:12px;background:rgba(var(--brand-rgb),.05);border:1px solid rgba(var(--brand-rgb),.2)}
+.mq-move{grid-column:1/-1;display:flex;flex-direction:column;gap:10px}.mq-mv-acts{display:flex;gap:8px;flex-wrap:wrap}
 .mq-move .quick button[aria-pressed=true]{border-color:var(--au-brand);background:rgba(var(--brand-rgb),.1);color:var(--au-brand-text)}
 .mq-move label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--au-text2)}.mq-move .quick{display:flex;gap:6px;flex-wrap:wrap}
 .mq-move p{flex:1 1 100%;margin:0;font-size:12.5px;color:var(--au-text2)}.mq-move p.err{color:var(--au-red-text)}
@@ -85,17 +86,13 @@ export function queueRows({ order, jobs, pilot, cards, d, name }) {
 }
 
 function Move({ r, busy, onMove, onClose }) {
-  const today = dayKey(Date.now()), cur = r.j.due || r.at
-  const [day, setDay] = useState(cur ? dayKey(cur) : today), [hour, setHour] = useState(cur ? hhmm(cur) : '10:00'), [err, setErr] = useState(''), [go, setGo] = useState(false)
-  const hours = [...new Set([...AGENT_HOURS.flatMap(h => [`${String(h).padStart(2, '0')}:00`, `${String(h).padStart(2, '0')}:30`]), hour])].sort()
-  const save = async (d0 = day, h0 = hour) => { setGo(true); setErr(''); const x = await onMove(r.j, { day: d0, hour: h0 }); setGo(false); if (x?.error) setErr(x.error); else onClose() }
+  const cur = r.j.due && Date.parse(r.j.due) > Date.now() ? { day: dayKey(r.j.due), hour: hhmm(r.j.due) } : firstSlot()
+  const [at, setAt] = useState(HOURS.includes(cur.hour) ? cur : { ...cur, hour: firstSlot().hour }), [err, setErr] = useState(''), [go, setGo] = useState(false)
+  const save = async () => { setGo(true); setErr(''); const x = await onMove(r.j, at); setGo(false); if (x?.error) setErr(x.error); else onClose() }
   return <div className="mq-move" role="group" aria-label={`מועד חדש: ${r.name}`}>
-    <div className="quick">{[[today, 'היום'], [plus(today, 1), 'מחר'], [plus(today, 2), 'מחרתיים'], [plus(today, 7), 'בעוד שבוע']].map(([k, he]) => <button type="button" key={k} className="mk-btn sm" aria-pressed={day === k} onClick={() => setDay(k)}>{he}</button>)}</div>
-    <label>יום<input className="mk-in" type="date" min={today} value={day} onChange={e => setDay(e.target.value)}/></label>
-    <label>שעה<select className="mk-in" value={hour} onChange={e => setHour(e.target.value)}>{hours.map(h => <option key={h} value={h}>{h}</option>)}</select></label>
-    <button type="button" className="mk-btn pri" disabled={busy || go || !day || day < today} onClick={() => save()}>{go ? 'שומר…' : `קביעה ל${dayWord(day)} ב-${hour}`}</button>
-    <button type="button" className="mk-btn" onClick={onClose}>ביטול</button>
-    <p className={err ? 'err' : ''} role={err ? 'alert' : undefined}>{err || 'הבקשה תתבצע לא לפני המועד הזה. המכסה היומית והשעה בין פעולות עדיין קובעות, וזה קורה כשמחשב המשרד דולק.'}</p>
+    <WhenPicker day={at.day} hour={at.hour} onChange={setAt} note="הבקשה לא תתבצע לפני המועד הזה. המכסה היומית והשעה בין פעולות עדיין קובעות, וזה קורה כשמחשב המשרד דולק."/>
+    <div className="mq-mv-acts"><button type="button" className="mk-btn pri" disabled={busy || go} onClick={save}>{go ? 'שומר…' : 'שמירת המועד'}</button><button type="button" className="mk-btn" onClick={onClose}>ביטול</button></div>
+    {err && <p className="err" role="alert">{err}</p>}
   </div>
 }
 
@@ -125,7 +122,7 @@ export default function MarketQueue({ order, jobs, pilot, cards, d, name, can, b
 
   const rowEl = r => {
     const wait = r.j?.status === 'waiting' && !r.x?.running, st = STATUS[r.status], live = r.c?.state === 'live'
-    const editable = can && wait && r.upload && onEdit, liveEdit = can && wait && !r.upload && live && r.kind !== 'edit' && onEditLive
+    const editable = can && r.upload && onEdit && (wait || (r.status === 'approval' && r.j?.manual)), liveEdit = can && wait && !r.upload && live && r.kind !== 'edit' && onEditLive
     return <article key={r.id} className={`mq-row${r.status === 'running' ? ' run' : r.status === 'approval' ? ' look' : r.status === 'pilot' ? ' plan' : ''}`} aria-label={`${QUEUE_LABELS[r.kind] || KIND[r.kind] || ''}: ${r.name}`}>
       <button type="button" className="mq-ph" onClick={() => (editable ? onEdit(r.j) : r.c && onOpen(r.c.id))} aria-label={editable ? `הטקסט והתמונות: ${r.name}` : `כל הפרטים: ${r.name}`}>
         {r.photos[0] ? <img src={pic(r.photos[0], 336, 252)} alt="" loading="lazy"/> : <BIcon name="image" size={24}/>}
@@ -139,11 +136,10 @@ export default function MarketQueue({ order, jobs, pilot, cards, d, name, can, b
         {r.kind === 'renew' && <span className="mq-tx">חידוש של פייסבוק משאיר את הטקסט והתמונות כמו שהם.</span>}
         {r.photos.length > 1 && <span className="mq-strip" aria-label={r.own ? `${r.photos.length} תמונות יעלו בסדר הזה` : `${r.photos.length} תמונות לנכס`}>{r.photos.slice(1, 7).map((u, i) => <img key={u + i} src={pic(u, 92, 68)} alt="" loading="lazy"/>)}{r.photos.length > 7 && <small>+{r.photos.length - 7}</small>}{!r.own && r.upload && <small>הסדר הסופי ייקבע כשהטקסט ייכתב</small>}</span>}
         <div className="mq-acts">
-          {editable && <button type="button" className="mk-btn sm pri" disabled={busy} onClick={() => onEdit(r.j)}><BIcon name="image" size={14}/> טקסט ותמונות</button>}
+          {editable && <button type="button" className="mk-btn sm pri" disabled={busy} onClick={() => onEdit(r.j)}><BIcon name="image" size={14}/> {r.status === 'approval' ? 'עריכה והחזרה לתור' : 'טקסט ותמונות'}</button>}
           {can && wait && <button type="button" className="mk-btn sm" aria-expanded={moving === r.id} disabled={busy} onClick={() => setMoving(moving === r.id ? '' : r.id)}><BIcon name="calendar" size={14}/> שינוי מועד</button>}
           {liveEdit && <button type="button" className="mk-btn sm" disabled={busy || !!liveWhy?.(r.c)} title={liveWhy?.(r.c) || ''} onClick={() => onEditLive(r.c)}><BIcon name="pencil" size={14}/> עריכת המודעה</button>}
           {r.status === 'pilot' && can && r.c && onDate && <button type="button" className="mk-btn sm" disabled={busy} title={lock} onClick={() => onDate(r.c)}><BIcon name="calendar" size={14}/> לקבוע יום אחר</button>}
-          {r.status === 'approval' && r.upload && can && onEdit && /תמונה/.test(r.j.note || '') && <button type="button" className="mk-btn sm" onClick={() => onEdit(r.j)}><BIcon name="image" size={14}/> החלפת תמונות</button>}
           {r.c && <button type="button" className="mk-btn sm" onClick={() => onOpen(r.c.id)}>{r.status === 'approval' ? 'לבדיקה' : 'פתיחת המודעה'}</button>}
           {can && wait && <button type="button" className="mk-btn sm" disabled={busy} onClick={() => onCancel(r.j)}>ביטול</button>}
         </div>

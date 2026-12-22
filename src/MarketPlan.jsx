@@ -11,6 +11,7 @@ import { dayWord } from './MarketPilot.jsx'
 import { pilotWhat } from '../lib/market-pilot.js'
 import MarketCalendar from './MarketCalendar.jsx'
 import MarketQueue from './MarketQueue.jsx'
+import WhenPicker from './MarketWhen.jsx'
 
 const TZ = { timeZone: 'Asia/Jerusalem' }
 const dayKey = t => new Intl.DateTimeFormat('en-CA', TZ).format(new Date(t))
@@ -64,24 +65,23 @@ export const PLAN_CSS = `
 
 /** several properties, one a day (or every two days …): each gets its own request on its own day; the queue keeps the day's cap and the hour between two */
 function Series({ Dialog, list, whyOf, busy, err, onClose, onGo }) {
-  const [start, setStart] = useState(plus(dayKey(Date.now()), 1)), [every, setEvery] = useState(2), [hour, setHour] = useState(10), [what, setWhat] = useState('repost')
+  const [start, setStart] = useState(plus(dayKey(Date.now()), 1)), [every, setEvery] = useState(2), [hour, setHour] = useState('10:00'), [what, setWhat] = useState('repost')
   const rows = list.map(c => { const kind = c.l ? what : 'publish', why = whyOf(kind, c); return { c, kind, why } })
   // one ad a property is ticked at first (the one that went up longest ago, the list's order): a second ad of a property is chosen on purpose
   const [on, setOn] = useState(() => { const seen = new Set(); return rows.filter(r => !r.why && !seen.has(r.c.p.id) && seen.add(r.c.p.id)).map(r => r.c.id) })
   const chosen = rows.filter(r => on.includes(r.c.id) && !r.why), plan = chosen.map((r, i) => ({ ...r, day: plus(start, i * every) }))
-  return <Dialog wide title="תזמון סדרה של מודעות" onClose={onClose} onSubmit={() => onGo(plan, hh(hour))}>
+  return <Dialog wide title="תזמון סדרה של מודעות" onClose={onClose} onSubmit={() => onGo(plan, hour)}>
     <p className="mk-mute">בוחרים נכסים, וכל אחד עולה ביום משלו. הסדר הוא מהמודעה שעלתה הכי מזמן. אפשר לבטל כל אחת מהן עד שהיא מתחילה.</p>
+    <WhenPicker day={start} hour={hour} onChange={x => { setStart(x.day); setHour(x.hour) }} note="זה היום והשעה של המודעה הראשונה. כל הבאות באותה שעה."/>
     <div className="ma-f">
-      <label>מתחילים ב<input className="mk-in" type="date" required min={dayKey(Date.now())} value={start} onChange={e => setStart(e.target.value)}/></label>
       <label>כל כמה ימים<select className="mk-in" value={every} onChange={e => setEvery(Number(e.target.value))}>{[1, 2, 3, 4, 7].map(n => <option key={n} value={n}>{n === 1 ? 'כל יום' : n === 2 ? 'כל יומיים' : `כל ${n} ימים`}</option>)}</select></label>
-      <label>בשעה<select className="mk-in" value={hour} onChange={e => setHour(Number(e.target.value))}>{AGENT_HOURS.map(x => <option key={x} value={x}>{hh(x)}</option>)}</select></label>
       <label>במודעה שכבר קיימת<select className="mk-in" value={what} onChange={e => setWhat(e.target.value)}><option value="repost">הסרה והעלאה מחדש</option><option value="renew">חידוש בלי מחיקה</option></select></label>
     </div>
     <div className="mpl-pick" role="group" aria-label="נכסים">{rows.map(({ c, kind, why }) => <label key={c.id} aria-disabled={!!why}>
       <input type="checkbox" disabled={!!why} checked={!why && on.includes(c.id)} onChange={e => setOn(e.target.checked ? [...on, c.id] : on.filter(x => x !== c.id))}/>
       {c.p.image ? <img src={pic(c.p.image, 104, 78)} alt="" loading="lazy"/> : <span className="ph"/>}
       <span><b>{c.name}</b><small>{why ? `לא אפשרי: ${why}` : `${KIND[kind]}${c.up ? ` · עלתה לאחרונה ${ago(c.up.day)}` : ''}${c.twins > 1 ? ` · לנכס יש ${c.twins} מודעות פתוחות, ופייסבוק עלולה לחסום את החדשה ככפולה` : ''}`}</small></span></label>)}</div>
-    {!!plan.length && <><b>כך זה ייראה</b><div className="mpl-prev">{plan.map(r => <div key={r.c.id}><b>{dayWord(r.day)} ב-{hh(hour)}</b><span>{KIND[r.kind]}: {r.c.name}</span></div>)}</div></>}
+    {!!plan.length && <><b>כך זה ייראה</b><div className="mpl-prev">{plan.map(r => <div key={r.c.id}><b>{dayWord(r.day)} ב-{hour}</b><span>{KIND[r.kind]}: {r.c.name}</span></div>)}</div></>}
     {what === 'repost' && plan.some(r => r.kind === 'repost') && <div className="mk-note red">בהסרה והעלאה מחדש המודעה הישנה נמחקת אחרי שהחדשה נראתה בפייסבוק. אי אפשר לשחזר אותה.</div>}
     <p className="mk-mute">השעה היא הזמן המוקדם ביותר. הפעולה מתבצעת כשמחשב המשרד דולק ו-Chrome פתוח, עד 3 ביום ובהפרש של שעה לפחות.</p>
     {err && <div className="mk-note red" role="alert">{err}</div>}
