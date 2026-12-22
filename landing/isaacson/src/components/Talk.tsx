@@ -126,12 +126,12 @@ export default function Talk() {
               {shown && <button type="button" data-sound onClick={stop} className="sound">{paused ? t("המשך", "Resume") : t("עצירה", "Pause")}</button>}
             </div>
         </div>
-        <div>
+        <div className="max-md:text-center">
           <blockquote className="t-pull">{t("״שטח אדיר שישרת את העיר הזאת בשנים הקרובות: מרכז רפואי אחד גדול.״", "“A vast site that will serve this city in the coming years: one large medical center.”")}</blockquote>
           <div className="rule mt-10 pt-8">
             <p className="t-h3">{t("ישראל בן יהודה", "Israel Ben-Yehuda")}</p>
             <p className="t-small mt-1 !opacity-80">{t("מייסד ומנכ״ל, אפיק הנחל", "Founder & CEO, Afik Hanahal")}</p>
-            <p className="t-body mt-5 opacity-85">{t("כמעט 30 שנה בעולם הנדל״ן, אחרי שנים של עשייה ציבורית. מייצג בעלי קרקע מול רוכשים, קבוצות וחברות בנייה, ומוביל תוכניות של שינוי ייעוד, השבחת קרקע והתחדשות עירונית עד העלייה לקרקע.",
+            <p className="t-body mt-5 opacity-85 max-md:text-pretty">{t("כמעט 30 שנה בעולם הנדל״ן, אחרי שנים של עשייה ציבורית. מייצג בעלי קרקע מול רוכשים, קבוצות וחברות בנייה, ומוביל תוכניות של שינוי ייעוד, השבחת קרקע והתחדשות עירונית עד העלייה לקרקע.",
               "Nearly 30 years in real estate, after years of public service. He represents landowners before buyers, groups and construction companies, and leads plans for rezoning, land enhancement and urban renewal through to breaking ground.")}</p>
             <p className="t-body mt-4 opacity-85">{t("הוד השרון היא העיר שלו: הוא חי בה 75 שנה, ומכיר את הקרקעות, השכונות והתוכניות שלה מקרוב.", "Hod HaSharon is his city: he has lived there for 75 years and knows its land, neighborhoods and plans closely.")}</p>
           </div>

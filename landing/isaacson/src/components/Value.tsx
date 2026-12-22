@@ -16,10 +16,10 @@ export default function Value() {
     <section id="value" data-theme-zone="light" aria-labelledby="value-h" className="px-6 pb-16 pt-20 md:px-16 md:pb-28 md:pt-32">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-24">
         <h2 id="value-h" data-reveal className="t-h2 max-w-[14ch]">{t("זה לא רק עניין של רפואה.", "It is not only about medicine.")}</h2>
-        <div className="t-body max-w-[46ch] space-y-5 lg:pt-3">
+        <div className="t-body max-w-[46ch] space-y-5 max-md:mx-auto max-md:text-balance max-md:text-center lg:pt-3">
           <p data-fill className="t-lead">{t("הוד השרון נמצאת בלב אזור מגורים ותיק ומתפתח, שמשרת אוכלוסייה גדולה גם מהערים השכנות.", "Hod HaSharon sits at the heart of an established, growing residential area that serves a large population from the neighboring cities too.")}</p>
-          <p>{t("מרכז רפואי חדש בעיר יכול להפוך לכתובת עבור אלפי תושבים שזקוקים לשירותי רפואה, בדיקות וייעוץ מקצועי לאורך כל השנה. המשמעות היא פחות נסיעות מחוץ לאזור, יותר שירותים זמינים קרוב לבית, ותנועה חדשה של אנשי מקצוע, עובדים ועסקים שיגיעו בעקבות הפעילות במקום.",
-            "A new medical center in the city can become the address for thousands of residents who need medical services, tests and professional advice all year round. That means fewer trips out of the area, more services close to home, and a new flow of professionals, staff and businesses that follow the activity there.")}</p>
+          <p>{t("מרכז רפואי חדש בעיר יכול להפוך לכתובת עבור אלפי תושבים שזקוקים לשירותי רפואה, בדיקות וייעוץ מקצועי לאורך כל השנה.",
+            "A new medical center in the city can become the address for thousands of residents who need medical services, tests and professional advice all year round.")}</p>
         </div>
       </div>
 
@@ -33,10 +33,6 @@ export default function Value() {
             </li>
           ))}
         </ol>
-        <blockquote className="mx-auto mt-16 max-w-3xl text-center md:mt-28">
-          <span aria-hidden className="mx-auto mb-7 block h-px w-16 bg-accent" />
-          <p data-fill className="t-pull">{t("מרכז רפואי לא משרת רק את מי שגר לידו. הוא מושך אליו אנשים מכל האזור, והפעילות שלו מורגשת גם בסביבה הקרובה.", "A medical center does not serve only the people who live next to it. It draws people from the whole region, and its activity is felt in its surroundings too.")}</p>
-        </blockquote>
       </div>
     </section>
   );

@@ -36,13 +36,15 @@
   ::selection { background: #9cc3b4; color: #12251e; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   button { cursor: pointer; }
+  a, button, summary, label { -webkit-tap-highlight-color: transparent; }
 }
 
 @layer components {
-  .btn { display: inline-block; border: 1px solid var(--fg); border-radius: 99px; padding: .9rem 1.6rem; font-size: 1.125rem; line-height: 1; background: var(--fg); color: var(--bg); transition: opacity .2s; }
-  .btn:hover { opacity: .85; }
+  .btn { display: inline-block; border: 1px solid var(--fg); border-radius: 99px; padding: .9rem 1.6rem; font-size: 1.125rem; line-height: 1; background: var(--fg); color: var(--bg); transition: opacity .2s, transform .16s cubic-bezier(.23,1,.32,1); }
+  .btn:active { transform: scale(.98); }
+  @media (hover: hover) { .btn:hover { opacity: .85; } }
   /* sending the form: the sunset colour rises from below and an arrow comes in. On a phone it answers the finger */
-  .btn-send { position: relative; isolation: isolate; overflow: hidden; transition: color .35s, border-color .35s, box-shadow .45s; }
+  .btn-send { position: relative; isolation: isolate; overflow: hidden; transition: color .25s, border-color .25s, box-shadow .3s, transform .16s cubic-bezier(.23,1,.32,1); }
   .btn-send::before { content: ""; position: absolute; z-index: -1; inset: -1px; border-radius: inherit; background: #9cc3b4; transform: translateY(102%); transition: transform .5s cubic-bezier(.19,1,.22,1); }
   .btn-send > span { position: relative; display: inline-block; transition: translate .5s cubic-bezier(.19,1,.22,1); }
   .btn-send > span > svg { --d: 1; position: absolute; inset-inline-end: -1.65rem; top: 50%; width: 1.2rem; height: 1.2rem; margin-top: -.6rem; opacity: 0; scale: var(--d) 1; translate: calc(var(--d) * -.9rem) 0; transition: translate .5s cubic-bezier(.19,1,.22,1), opacity .3s; }
@@ -67,10 +69,11 @@
   /* a thin line that is drawn bright from the mouse outwards */
   .line-fx { position: relative; --lx: 50%; }
   .line-fx::after { content: ""; position: absolute; inset-inline: 0; bottom: -1px; height: 2px; background: var(--fg); box-shadow: 0 0 14px color-mix(in srgb, var(--fg) 70%, transparent); transform-origin: var(--lx) 50%; transform: scaleX(0); opacity: 0; transition: transform .7s cubic-bezier(.19,1,.22,1), opacity .45s; pointer-events: none; }
-  .line-fx:is(:hover, :focus-within, :focus-visible, [data-hot="true"])::after { transform: scaleX(1); opacity: 1; }
+  .line-fx:is(:focus-within, :focus-visible, [data-hot="true"])::after { transform: scaleX(1); opacity: 1; }
+  @media (hover: hover) { .line-fx:hover::after { transform: scaleX(1); opacity: 1; } }
   .line-fx > span:first-child { transition: opacity .3s, translate .45s cubic-bezier(.19,1,.22,1); }
   label.line-fx:is(:hover, :focus-within) > span:first-child { opacity: 1; translate: 0 -.15rem; }
-  .way { transition: padding .25s; } .way:hover { padding-inline-start: .75rem; }
+  .way { transition: opacity .2s; } @media (hover: hover) { .way:hover { opacity: .8; } }
   .field { display: block; width: 100%; background: none; font-size: clamp(1.25rem, .9rem + 1.2vw, 1.5rem); line-height: 1.5; outline: none; }
   .menu::backdrop { background: none; }
 
@@ -79,9 +82,9 @@
 @media (prefers-reduced-motion: reduce) { :root { transition: none; } }
 @layer components {
   .round { display: grid; place-items: center; width: 3rem; height: 3rem; border: 1px solid currentColor; border-radius: 99px; transition: background .2s, color .2s; }
-  .round:hover { background: #eeece6; color: #12251e; }
+  @media (hover: hover) { .round:hover { background: #eeece6; color: #12251e; } }
   figure .round.absolute { background: #12251ecc; color: #fff; }
-  figure .round.absolute:hover { background: #eeece6; color: #12251e; }
+  @media (hover: hover) { figure .round.absolute:hover { background: #eeece6; color: #12251e; } }
   .fade-in { animation: fade .45s ease-out; }
 }
 @keyframes fade { from { opacity: 0; scale: 1.03; } }
@@ -209,6 +212,7 @@
   .more summary span { font-size: 1.5rem; line-height: 1; transition: rotate .2s cubic-bezier(.23,1,.32,1); }
   .more[open] summary span { rotate: 45deg; }
   /* the tower at dusk */
+  html:not(.a11y-hi) #contact { --bg: #12251e; --fg: #eeece6; --accent: #9cc3b4; background: var(--bg); color: var(--fg); } /* its own ground: the lit tower never stands on the light page */
   .dusk { position: relative; height: 54svh; min-height: 21rem; margin-inline: -1.25rem; overflow: hidden; background: radial-gradient(58% 52% at 50% 46%, #9cc3b438, #9cc3b400 100%); mask-image: linear-gradient(#0000, #000 14% 76%, #0000); }
   .dusk-pic { position: absolute; top: -21%; left: 50%; height: 150%; aspect-ratio: 1200 / 738; translate: -51.5% 0; }
   @media (min-width: 768px) {
@@ -227,7 +231,13 @@
   @media (hover: hover) { .meet:hover, .ways a:hover { background: #eeece624; border-color: #9cc3b4; } }
   @media (min-width: 768px) { .meet { gap: 1.4rem; } .meet img { width: 6.5rem; height: 6.5rem; } }
   @media (min-width: 1024px) { .ways { grid-template-columns: 1fr 1fr minmax(max-content, 1.2fr); } .ways a { align-items: flex-start; min-height: 7.25rem; padding: 1rem 1.1rem; font-size: 1.125rem; } .ways bdi { font-size: .9375rem; opacity: .8; } }
-  .wa-fab { transition: opacity .2s, scale .2s, visibility .2s; }
+  .wa-fab { transition: opacity .2s, scale .16s cubic-bezier(.23,1,.32,1), visibility .2s; }
+  .wa-fab:active, .a11y-fab:active { scale: .94; }
+  .halves:active .half { background: var(--fg); color: var(--bg); }
+  /* a phone: the name is set as wide as the line over it, one lockup */
+  @media (max-width: 767px) { .hero-name { display: block; font-size: 1.46em; line-height: .95; } }
+  .faq[open] > p { animation: answer .25s cubic-bezier(.23,1,.32,1); }
+  @keyframes answer { from { opacity: 0; translate: 0 -6px; } }
   @media (max-width: 767px) { [data-at-contact] .wa-fab { opacity: 0; scale: .9; visibility: hidden; } }
   .skip { position: fixed; top: 0; left: 50%; z-index: 60; translate: -50% -110%; padding: .9rem 1.5rem; border-radius: 0 0 14px 14px; background: #fff; color: #12251e; line-height: 1.2; text-decoration: underline; }
   .skip:focus { translate: -50% 0; }
@@ -344,7 +354,7 @@ html.a11y-noanim .car { display: none; }
   .t-h3 { font-weight: 700; font-size: clamp(1.0625rem, 1rem + .27vw, 1.3125rem); line-height: 1.25; text-wrap: balance; }
   .t-lead { font-weight: 400; font-size: clamp(1.0625rem, 1.02rem + .39vw, 1.4375rem); line-height: 1.45; text-wrap: pretty; }
   .t-body { font-weight: 400; font-size: clamp(.9375rem, .9rem + .2vw, 1.0625rem); line-height: 1.65; text-wrap: pretty; }
-  .t-small { font-weight: 400; font-size: clamp(.8125rem, .79rem + .1vw, .875rem); line-height: 1.55; opacity: .8; }
+  .t-small { font-weight: 400; font-size: clamp(.8125rem, .79rem + .1vw, .875rem); line-height: 1.55; opacity: .8; text-wrap: balance; }
   .t-num { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
   .rule { border-top: 1px solid color-mix(in srgb, var(--fg) 22%, transparent); }
   .hero-shade { background: linear-gradient(#0b1a14b3, #0b1a1400 34%), linear-gradient(to top, #0b1a14f2, #0b1a1499 26%, #0b1a1400 58%); }
@@ -378,7 +388,7 @@ html.a11y-noanim .car { display: none; }
 /* soft light behind the sections: eucalyptus and porcelain glows, the calm of a clinic with the depth of a premium address. Painted once, never animated */
 @layer components {
   main > section { position: relative; isolation: isolate; }
-  main > section::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  main > section::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; mask-image: linear-gradient(#0000, #000 14rem calc(100% - 14rem), #0000); } /* the glow fades at both ends, so no edge shows where two sections meet */
   main > section[data-theme-zone="dark"]::before {
     background:
       radial-gradient(60% 45% at 85% 12%, #2f6b5b40, #2f6b5b00 70%),
@@ -388,7 +398,8 @@ html.a11y-noanim .car { display: none; }
       radial-gradient(55% 40% at 90% 8%, #9cc3b459, #9cc3b400 72%),
       radial-gradient(45% 35% at 5% 88%, #2c6b5b1f, #2c6b5b00 70%); }
   #top::before, main > section#contact::before { display: none; }
-  main > section#faq::before { mask-image: linear-gradient(#000 70%, #0000); }
+  /* the film ends in the deep shade: the next section starts from it */
+  main > section#building::before { mask-image: none; background: linear-gradient(#0b1a14, #0b1a1400 16rem); }
   html.a11y-hi main > section::before { display: none; }
 }
 
