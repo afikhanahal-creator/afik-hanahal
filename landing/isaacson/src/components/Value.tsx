@@ -14,25 +14,26 @@ export default function Value() {
   const t = useT();
   return (
     <section id="value" data-theme-zone="light" aria-labelledby="value-h" className="px-6 pb-16 pt-20 md:px-16 md:pb-28 md:pt-32">
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-24">
-        <h2 id="value-h" data-reveal className="t-h2 max-w-[14ch]">{t("זה לא רק עניין של רפואה.", "It is not only about medicine.")}</h2>
-        <div className="t-body max-w-[46ch] space-y-5 max-md:mx-auto max-md:text-balance max-md:text-center lg:pt-3">
-          <p data-fill className="t-lead">{t("הוד השרון נמצאת בלב אזור מגורים ותיק ומתפתח, שמשרת אוכלוסייה גדולה גם מהערים השכנות.", "Hod HaSharon sits at the heart of an established, growing residential area that serves a large population from the neighboring cities too.")}</p>
-          <p>{t("מרכז רפואי חדש בעיר יכול להפוך לכתובת עבור אלפי תושבים שזקוקים לשירותי רפואה, בדיקות וייעוץ מקצועי לאורך כל השנה.",
-            "A new medical center in the city can become the address for thousands of residents who need medical services, tests and professional advice all year round.")}</p>
+      {/* a computer: the claim stays on the side while the five gains are read; a phone: one after the other */}
+      <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-[clamp(4rem,8vw,10rem)]">
+        <div className="lg:sticky lg:top-32 lg:self-start">
+          <h2 id="value-h" data-reveal className="t-h2 max-w-[14ch]">{t("זה לא רק עניין של רפואה.", "It is not only about medicine.")}</h2>
+          <div className="t-body mt-8 max-w-[44ch] space-y-5 max-md:mx-auto max-md:text-balance max-md:text-center lg:mt-10">
+            <p data-fill className="t-lead">{t("הוד השרון נמצאת בלב אזור מגורים ותיק ומתפתח, שמשרת אוכלוסייה גדולה גם מהערים השכנות.", "Hod HaSharon sits at the heart of an established, growing residential area that serves a large population from the neighboring cities too.")}</p>
+            <p className="opacity-85">{t("מרכז רפואי חדש בעיר יכול להפוך לכתובת עבור אלפי תושבים שזקוקים לשירותי רפואה, בדיקות וייעוץ מקצועי לאורך כל השנה.", "A new medical center in the city can become the address for thousands of residents who need medical services, tests and professional advice all year round.")}</p>
+          </div>
         </div>
-      </div>
-
-      <div className="mt-16 md:mt-24">
-        <h3 className="t-sub max-w-[22ch] max-md:mx-auto max-md:text-center">{t("מה מרכז רפואי חדש יכול להביא לאזור", "What a new medical center can bring to the area")}</h3>
-        <ol className="mt-8 border-b border-fg/20 md:mt-12">
-          {GAINS.map((g) => (
-            <li key={g.h[0]} className="gain rule max-md:text-center">
-              <h4 className="t-h3">{t(g.h)}</h4>
-              <p className="t-body mt-2 opacity-80 md:mt-0">{t(g.p)}</p>
-            </li>
-          ))}
-        </ol>
+        <div>
+          <h3 className="t-sub max-w-[22ch] max-md:mx-auto max-md:text-center lg:max-w-none">{t("מה מרכז רפואי חדש יכול להביא לאזור", "What a new medical center can bring to the area")}</h3>
+          <ol className="mt-8 border-b border-fg/20 lg:mt-9">
+            {GAINS.map((g) => (
+              <li key={g.h[0]} className="gain rule max-md:text-center">
+                <h4 className="t-h3">{t(g.h)}</h4>
+                <p className="t-body opacity-80">{t(g.p)}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );

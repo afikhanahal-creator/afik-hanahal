@@ -374,8 +374,16 @@ html.a11y-noanim .car { display: none; }
   .orbit-step { min-height: 72svh; display: flex; align-items: center; }
   .orbit-step > div { max-width: 26rem; padding: 1.5rem 1.75rem; border-radius: 1.25rem; background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
   /* what the center brings: one numbered row each, no pictures */
-  .gain { display: grid; grid-template-columns: minmax(0, 1fr); padding-block: 1.4rem; }
-  @media (min-width: 768px) { .gain { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 3rem; padding-block: 1.9rem; align-items: baseline; } }
+  .gain { display: grid; gap: .5rem; padding-block: 1.4rem; }
+  @media (min-width: 1024px) {
+    .gain { position: relative; gap: .6rem; padding-block: 2rem; }
+    .gain .t-h3 { font-size: clamp(1.3125rem, 1.45vw, 1.625rem); }
+    .gain .t-body { max-width: 52ch; }
+    /* the line over the row on which the mouse stands lights up, from its start */
+    .gain::before { content: ""; position: absolute; top: -1px; inset-inline: 0; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.23,1,.32,1); }
+    .gain:dir(rtl)::before { transform-origin: right; }
+  }
+  @media (min-width: 1024px) and (hover: hover) { .gain:hover::before { transform: none; } }
   /* the junction drawing */
   .junction text { font-family: inherit; }
   /* the talk: .talk-slot keeps the film's place on the page, .talk-frame is the part that goes full screen, .talk-box is always exactly 16:9, so nothing is ever cut.
@@ -531,6 +539,7 @@ html.a11y-noanim .car { display: none; }
 @layer components {
   .play-btn { display: inline-flex; align-items: center; gap: .6rem; height: 3rem; padding-inline: 1.4rem; border-radius: 99px; background: var(--accent); color: #12251e; font-size: 1.0625rem; font-weight: 700; line-height: 1; transition: transform .16s cubic-bezier(.23,1,.32,1), background .2s; }
   .play-btn svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+  @media (min-width: 768px) { .play-btn { height: 2.625rem; gap: .5rem; padding-inline: 1.15rem; font-size: .9375rem; } .play-btn svg { width: 1.1rem; height: 1.1rem; } }
   .play-btn:active { transform: scale(.97); }
   @media (hover: hover) and (pointer: fine) { .play-btn:hover { background: #fff; } }
   .play-dlg[open] { grid-template-rows: auto minmax(0, 1fr) auto; background: radial-gradient(120% 90% at 50% 60%, #1d3b30 0%, #12251e 60%, #0b1a14 100%); }
