@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { later } from "@/lib/later";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useT, type Txt } from "@/lib/i18n";
@@ -17,7 +18,7 @@ export default function Family() {
   const t = useT();
   const list = useRef<HTMLOListElement>(null);
   // a line down the side of the years fills as you read, and each year lights up when its line reaches it
-  useEffect(() => {
+  useEffect(() => later(() => {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia(list);
     mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -26,7 +27,7 @@ export default function Family() {
       ol.querySelectorAll(".tl-item").forEach((li) => ScrollTrigger.create({ trigger: li, start: "top 65%", toggleClass: "lit" }));
     });
     return () => mm.revert();
-  }, []);
+  }), []);
   return (
     <section id="isaacson" data-theme-zone="light" aria-labelledby="fam-h" className="px-6 pb-12 pt-20 md:px-16 md:pb-24 md:pt-32">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-24">

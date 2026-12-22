@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { later } from "@/lib/later";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import BuildingSequence, { type Turn } from "./BuildingSequence";
@@ -30,7 +31,7 @@ export default function Building() {
   const [turn] = useState<Turn>(() => ({ current: 0 }));
   const [at, setAt] = useState(-1); // -1: the heading (phones)
   const model = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useEffect(() => later(() => {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia(root);
     mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -62,7 +63,7 @@ export default function Building() {
       return () => ro.disconnect();
     });
     return () => mm.revert();
-  }, [turn]);
+  }), [turn]);
   return (
     <section ref={root} id="building" data-theme-zone="dark" aria-labelledby="building-h" className="relative">
       {/* on a phone the heading is the first view of the model's way: it stands large on the same stage, and gives its place to the first figure */}

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { later } from "@/lib/later";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
@@ -15,7 +16,7 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 /** Smooth scroll, light/dark switching, text reveals, parallax, progress dot. */
 export default function Shell({ children }: { children: React.ReactNode }) {
   const t = useT(), dot = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
+  useEffect(() => later(() => {
     const root = document.documentElement;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let lenis: Lenis | undefined;
@@ -66,7 +67,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     const refresh = () => ScrollTrigger.refresh();
     window.addEventListener("load", refresh);
     return () => { clearTimeout(later); ios.forEach((io) => io.disconnect()); ctx.revert(); gsap.ticker.remove(raf); lenis?.destroy(); window.removeEventListener("load", refresh); };
-  }, []);
+  }), []);
   return (
     <>
       <a href="#main" className="skip" onClick={(e) => { e.preventDefault(); e.stopPropagation(); document.getElementById("main")!.focus(); }}>{t("דילוג לתוכן הראשי", "Skip to main content")}</a>

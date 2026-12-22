@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { later } from "@/lib/later";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Pic from "./Pic";
@@ -12,7 +13,7 @@ import { useT } from "@/lib/i18n";
 export default function Break({ tall, src, dusk, alt, caption, pos, label }: { tall?: boolean; src: string; dusk?: string; alt: string; caption: string; pos: string; label?: string }) {
   const root = useRef<HTMLElement>(null);
   const t = useT();
-  useEffect(() => {
+  useEffect(() => later(() => {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia(root);
     mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -26,7 +27,7 @@ export default function Break({ tall, src, dusk, alt, caption, pos, label }: { t
       if (dusk) gsap.fromTo(".dusk", { opacity: 0 }, { opacity: 1, ease: "none", scrollTrigger: { trigger, start: "top top", end: "bottom 115%", scrub: true } });
     });
     return () => mm.revert();
-  }, [dusk, tall]);
+  }), [dusk, tall]);
   return (
     <section ref={root} data-theme-zone="dark" className={dusk ? "h-[210svh] motion-reduce:h-auto" : ""}>
       <figure className={"sticky top-0 h-svh overflow-hidden motion-reduce:relative" + (tall ? " max-md:aspect-[4/5] max-md:h-auto" : "")}>

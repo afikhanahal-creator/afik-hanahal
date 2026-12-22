@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { later } from "@/lib/later";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Pic from "./Pic";
@@ -31,7 +32,7 @@ const LANES = [
 export default function BlueScene({ title, id }: { title: Txt; id: string }) {
   const t = useT();
   const root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useEffect(() => later(() => {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia(root);
     mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -42,7 +43,7 @@ export default function BlueScene({ title, id }: { title: Txt; id: string }) {
         .fromTo(".spot", { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.12, stagger: 0.06 }, 0.42);
     });
     return () => mm.revert();
-  }, []);
+  }), []);
   const plot = B.plot.map((p) => p.join(",")).join(" ");
   const [cx, cy] = [B.plot.reduce((a, p) => a + p[0], 0) / 4, B.plot.reduce((a, p) => a + p[1], 0) / 4];
   return (
