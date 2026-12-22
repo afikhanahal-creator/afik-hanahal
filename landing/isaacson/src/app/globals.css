@@ -411,6 +411,7 @@ html.a11y-noanim .car { display: none; }
   #top::before, main > section#contact::before { display: none; }
   /* the film ends in the deep shade: the next section starts from it */
   main > section#building::before { mask-image: none; background: linear-gradient(#0b1a14, #0b1a1400 16rem); }
+  @media (max-width: 767px) { main > section#building { overflow-x: clip; } }
   html.a11y-hi main > section::before { display: none; }
 }
 
@@ -548,6 +549,15 @@ html.a11y-noanim .car { display: none; }
 /* the model's four figures (Building.tsx): no boxes. One large figure at a time stands on the picture, and a rail says where the reader is */
 @layer components {
   .orbit-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, var(--bg) 0%, color-mix(in srgb, var(--bg) 82%, transparent) 24%, transparent 46%); }
+  @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+    .orbit-shade { background: linear-gradient(to bottom, #0b1a14 0%, #0b1a14d9 26%, #0b1a1400 52%); }
+    .build-head { position: sticky; top: 0; z-index: 2; height: 100svh; margin-bottom: -100svh; padding-top: max(6.25rem, 15svh); pointer-events: none; opacity: 0; scale: .94; translate: 0 -18px; transition: opacity .3s ease, scale .4s cubic-bezier(.23,1,.32,1), translate .4s cubic-bezier(.23,1,.32,1); }
+    .build-head[data-on="true"] { opacity: 1; scale: 1; translate: 0 0; }
+    .build-head h2 { font-size: min(11.4vw, 7.6svh); line-height: 1.06; letter-spacing: -.02em; }
+    .build-head h2:lang(en) { font-size: min(9.7vw, 7svh); }
+    .bh { display: block; white-space: nowrap; } .bh:first-child { color: var(--accent); }
+  }
+  @media (max-width: 767px) and (prefers-reduced-motion: reduce) { .build-head { padding-top: 4rem; } }
   .facts { position: absolute; inset-inline: 1.5rem; top: max(6.5rem, 13.5svh); display: grid; text-align: center; }
   .facts > li { grid-area: 1 / 1; opacity: 0; transform: translateY(18px); transition: opacity .28s ease, transform .28s ease; }
   .facts > li[data-on="true"] { opacity: 1; transform: none; transition: opacity .6s cubic-bezier(.23,1,.32,1) .14s, transform .6s cubic-bezier(.23,1,.32,1) .14s; }
@@ -634,6 +644,7 @@ html.a11y-noanim .car { display: none; }
   .place.road b, .place.road b:dir(ltr) { background: none; padding: 0; text-shadow: 0 1px 6px #0b1a14, 0 0 2px #0b1a14; font-weight: 400; bottom: 0; }
   .place.road::after { display: none; }
   /* a phone: the four places around are named, each label pulled to its own side so none covers another; the tower and the road speak for themselves */
+  @media (max-width: 767px) and (max-height: 520px) { .place { display: none; } } /* the smallest phone has no room for the names under the words */
   @media (max-width: 767px) { .place:is(.road, .center) { display: none; } .place.home b { translate: -72% 0; bottom: .3rem; } .place.shop b { translate: -34% 0; bottom: 1.5rem; } .place.shop::after { height: 1.5rem; } .place.school b { translate: -42% 0; } }
   @media (min-width: 768px) { .model { top: 52%; width: min(80vw, 138svh); } .model:dir(rtl) { left: 35%; } .model:dir(ltr) { left: 65%; } }
 

@@ -28,7 +28,7 @@ export default function Building() {
   const root = useRef<HTMLElement>(null);
   const t = useT();
   const [turn] = useState<Turn>(() => ({ current: 0 }));
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useState(-1); // -1: the heading (phones)
   const model = useRef<HTMLDivElement>(null);
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -51,11 +51,13 @@ export default function Building() {
       };
       const draw = () => { turn.current = cam.p; turn.draw?.(); place(); };
       ro.observe(box); place();
-      let cur = 0;
+      let cur = -2;
+      const phone = matchMedia("(max-width: 767px)"), step = (p: number) => { const k = phone.matches ? Math.min(STEPS.length - 1, Math.floor(p * 5.4 - 1)) : Math.min(STEPS.length - 1, Math.floor(p * STEPS.length)); if (k !== cur) { cur = k; setAt(k); } };
+      step(0);
+      if (phone.matches) gsap.fromTo(".bh", { opacity: 0.12, y: 26 }, { opacity: 1, y: 0, ease: "none", stagger: 0.35, scrollTrigger: { trigger: ".orbit-run", start: "top 85%", end: "top 12%", scrub: true } });
       ScrollTrigger.create({ trigger: ".orbit-run", start: "top top", end: "bottom bottom", onUpdate: (st) => {
         gsap.to(cam, { p: st.progress, duration: 0.35, ease: "power2.out", overwrite: true, onUpdate: draw });
-        const k = Math.min(STEPS.length - 1, Math.floor(st.progress * STEPS.length));
-        if (k !== cur) { cur = k; setAt(k); }
+        step(st.progress);
       } });
       return () => ro.disconnect();
     });
@@ -63,10 +65,11 @@ export default function Building() {
   }, [turn]);
   return (
     <section ref={root} id="building" data-theme-zone="dark" aria-labelledby="building-h" className="relative">
-      <div className="px-6 pt-20 md:px-16 md:pt-32">
-        <h2 id="building-h" className="t-h2 mid max-w-[18ch]">{t("מוקד רפואי אחד, בכתובת שכולם מכירים", "One medical hub, at an address everyone knows")}</h2>
+      {/* on a phone the heading is the first view of the model's way: it stands large on the same stage, and gives its place to the first figure */}
+      <div className="build-head px-6 md:px-16 md:pt-32" data-on={at < 0}>
+        <h2 id="building-h" className="t-h2 mid max-w-[18ch] max-md:max-w-none"><span className="bh">{t("מוקד רפואי אחד,", "One medical hub,")}</span> <span className="bh">{t("בכתובת", "at an address")}</span> <span className="bh">{t("שכולם מכירים", "everyone knows")}</span></h2>
       </div>
-      <div className="orbit-run relative h-[250svh] md:h-[280svh] motion-reduce:hidden">
+      <div className="orbit-run relative h-[285svh] md:h-[280svh] motion-reduce:hidden">
         <div className="orbit-stick">
           {/* the place as it is today, faded behind the model: the same corner seen from the air */}
           <div aria-hidden className="orbit-ground"><Pic src="/media/aerial.webp" alt="" fill sizes="100vw" className="object-cover" /></div>
