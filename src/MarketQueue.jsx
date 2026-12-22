@@ -34,6 +34,11 @@ const FIELDS = [
 const SORTS = [['order', 'לפי הסדר שבו יתבצעו'], ['asked', 'מה שהתבקש לאחרונה קודם'], ['name', 'לפי שם הנכס']]
 
 export const QUEUE_CSS = `
+.mq-next{display:grid;grid-template-columns:200px minmax(0,1fr) 170px;gap:18px;align-items:center;padding:16px;border-radius:18px;border:1.5px solid rgba(var(--brand-rgb),.45);background:linear-gradient(0deg,rgba(var(--brand-rgb),.05),rgba(var(--brand-rgb),.05)),var(--au-s1)}
+.mq-nph{width:200px;height:150px;border:0;padding:0;border-radius:14px;overflow:hidden;cursor:pointer;background:rgba(var(--ov),.06);display:flex;align-items:center;justify-content:center;color:var(--au-text3)}.mq-nph img{width:100%;height:100%;object-fit:cover}
+.mq-nb{min-width:0;display:flex;flex-direction:column;gap:6px}.mq-nk{font-size:12.5px;font-weight:700;color:var(--au-brand-text);letter-spacing:.02em}.mq-nb h4{margin:0;font-size:19px;font-weight:700}.mq-nb p{margin:0}
+.mq-after{font-size:13px;color:var(--au-text2)}.mq-nw{display:flex;flex-direction:column;gap:3px;align-items:flex-start}.mq-nw b{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}.mq-nw span{font-size:14px;color:var(--au-text2)}.mq-nw small{font-size:12.5px;color:var(--au-text3);margin-bottom:6px}
+@media(max-width:760px){.mq-next{grid-template-columns:110px minmax(0,1fr);gap:10px 12px;padding:12px}.mq-nph{width:110px;height:82px}.mq-nw{grid-column:1/-1;flex-direction:row;align-items:baseline;gap:8px;flex-wrap:wrap}.mq-nw b{font-size:22px}.mq-nb h4{font-size:16px}}
 .mq{display:flex;flex-direction:column;gap:14px}
 .mq-sum{display:flex;gap:8px;flex-wrap:wrap}.mq-sum button{display:flex;align-items:baseline;gap:8px;min-height:44px;padding:8px 14px;border-radius:14px;border:1px solid var(--au-line2);background:var(--au-s1);color:var(--au-text);font:inherit;cursor:pointer;transition:var(--tr-fast,background .15s,border-color .15s)}
 .mq-sum button b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.mq-sum button span{font-size:13.5px;color:var(--au-text2)}.mq-sum button[aria-pressed=true]{border-color:var(--au-brand);background:rgba(var(--brand-rgb),.08)}
@@ -123,7 +128,7 @@ export default function MarketQueue({ order, jobs, pilot, cards, d, name, can, b
   const rowEl = r => {
     const wait = r.j?.status === 'waiting' && !r.x?.running, st = STATUS[r.status], live = r.c?.state === 'live'
     const editable = can && r.upload && onEdit && (wait || (r.status === 'approval' && r.j?.manual)), liveEdit = can && wait && !r.upload && live && r.kind !== 'edit' && onEditLive
-    return <article key={r.id} className={`mq-row${r.status === 'running' ? ' run' : r.status === 'approval' ? ' look' : r.status === 'pilot' ? ' plan' : ''}`} aria-label={`${QUEUE_LABELS[r.kind] || KIND[r.kind] || ''}: ${r.name}`}>
+    return <article key={r.id} id={`mq-${r.id}`} className={`mq-row${r.status === 'running' ? ' run' : r.status === 'approval' ? ' look' : r.status === 'pilot' ? ' plan' : ''}`} aria-label={`${QUEUE_LABELS[r.kind] || KIND[r.kind] || ''}: ${r.name}`}>
       <button type="button" className="mq-ph" onClick={() => (editable ? onEdit(r.j) : r.c && onOpen(r.c.id))} aria-label={editable ? `הטקסט והתמונות: ${r.name}` : `כל הפרטים: ${r.name}`}>
         {r.photos[0] ? <img src={pic(r.photos[0], 336, 252)} alt="" loading="lazy"/> : <BIcon name="image" size={24}/>}
         {r.x && !r.x.running && <span className="pos">#{r.x.pos}</span>}{r.photos.length > 1 && <em>{r.photos.length} תמונות</em>}</button>
@@ -150,7 +155,17 @@ export default function MarketQueue({ order, jobs, pilot, cards, d, name, can, b
     </article>
   }
 
+  const nexts = all.filter(r => r.x).sort((a, b) => Number(!!b.x.running) - Number(!!a.x.running) || a.x.pos - b.x.pos), nx = nexts[0]
   return <div className="mq"><style>{QUEUE_CSS}</style>
+    {nx && <section className="mq-next" aria-label="הבא בתור">
+      <button type="button" className="mq-nph" onClick={() => (nx.upload && can && onEdit && nx.j.status === 'waiting' ? onEdit(nx.j) : nx.c && onOpen(nx.c.id))}>{nx.photos[0] ? <img src={pic(nx.photos[0], 480, 360)} alt=""/> : <BIcon name="image" size={28}/>}</button>
+      <div className="mq-nb"><span className="mq-nk">{nx.x.running ? 'מתבצע עכשיו' : 'הבא בתור'}</span>
+        <h4>{nx.name}</h4>{nx.title && <p className="mq-tt" dir="auto">{nx.title}</p>}
+        <div className="mq-tags"><span className="mq-tag brand">{QUEUE_LABELS[nx.kind] || KIND[nx.kind]}</span><span className="mq-tag">{SOURCE_LABELS[nx.source]}</span>{nx.photos.length > 1 && <span className="mq-tag">{nx.photos.length} תמונות</span>}</div>
+        {nexts.length > 1 && <p className="mq-after"><b>אחריו:</b> {nexts.slice(1, 4).map(r => `${r.name}${r.at ? ` (${dayWord(dayKey(r.at))} ${clock(r.at)})` : ''}`).join(' · ')}{nexts.length > 4 ? ` ועוד ${nexts.length - 4}` : ''}</p>}</div>
+      <div className="mq-nw">{nx.x.running ? <><b>עכשיו</b><span>בדפדפן במשרד</span></> : nx.at ? <><b>{clock(nx.at)}</b><span>{dayWord(dayKey(nx.at))}</span><small>{inHow(nx.at)}</small></> : <><b>ממתין</b><span>למחשב במשרד</span></>}
+        {nx.j.status === 'waiting' && !nx.x.running && can && <button type="button" className="mk-btn sm" onClick={() => { setMoving(nx.id); setTimeout(() => document.getElementById(`mq-${nx.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60) }}><BIcon name="calendar" size={14}/> שינוי מועד</button>}</div>
+    </section>}
     <div className="mq-sum" role="group" aria-label="סינון מהיר">
       <button type="button" aria-pressed={!f.when?.length && !f.status?.length} onClick={() => setF({ ...f, when: [], status: [] })}><b>{all.length}</b><span>הכול</span></button>
       <button type="button" aria-pressed={f.when?.length === 1 && f.when[0] === 'today'} onClick={() => pickBucket('today')}><b>{n('today') + n('now')}</b><span>היום</span></button>

@@ -1,6 +1,7 @@
 // "מרקטפלייס" — Marketplace Control Center, stage 1 (/admin-panel/marketplace): the Facebook accounts and their last real check, the last
 // sync and whether it was full, the ads nobody tied to a property, the properties without an ad, and every ad that was found.
 // Rules: lib/market-sync.js · server: lib/market-sync-server.js. A number that isn't available says so — it is never shown as 0.
+import MarketClicks from './MarketClicks.jsx'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { adminToken } from './adminAuth.js'
 import { BIcon } from './brandIcons.jsx'
@@ -135,6 +136,8 @@ export default function MarketTab() {
       {(tab === 'ads' || tab === 'plan') && !!d.runs.length && <MarketAds view={tab} api={api} d={d} name={name} reload={load} focus={focus} onFocused={focused} onSettings={() => setTab('settings')} onView={t => { setTab(t); window.scrollTo(0, 0) }}/>}
 
       {tab === 'personal' && <MarketPersonal api={api} d={d} reload={load}/>}
+
+      {tab === 'board' && !!d.runs.length && <MarketClicks d={d} name={name} api={api} onOpen={openAd}/>}
 
       {tab === 'board' && !!d.runs.length && d.since && <SinceTable rows={d.since} name={name} prop={prop}/>}
 
