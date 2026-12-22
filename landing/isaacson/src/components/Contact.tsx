@@ -33,8 +33,8 @@ export default function Contact() {
           <a href={bookLink(lang)} className="meet mt-7 md:mt-10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={asset("/media/israel.webp")} alt="" width={288} height={288} loading="lazy" />
-            <span className="min-w-0 flex-1"><b className="t-h3 block">{t("קביעת שיחה עם ישראל בן יהודה", "Book a call with Israel Ben-Yehuda")}</b><span className="mt-1 block text-[.9375rem] opacity-80 md:text-base">{t("בוחרים יום ושעה", "Pick a day and time")}</span></span>
-            <svg aria-hidden viewBox="0 0 24 24" className="meet-arrow" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 12h16M13 5l7 7-7 7" /></svg>
+            <span className="meet-text"><b className="t-h3 block">{t("קביעת שיחה עם ישראל בן יהודה", "Book a call with Israel Ben-Yehuda")}</b><span className="meet-go">{t("בוחרים יום ושעה", "Pick a day and time")}<svg aria-hidden viewBox="0 0 24 24" className="meet-arrow md:hidden" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 12h16M13 5l7 7-7 7" /></svg></span></span>
+            <svg aria-hidden viewBox="0 0 24 24" className="meet-arrow max-md:hidden" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 12h16M13 5l7 7-7 7" /></svg>
           </a>
           <ul className="ways">
             {[
@@ -49,7 +49,7 @@ export default function Contact() {
           </ul>
         </div>
         <form onSubmit={send} className="lead-card">
-          <h3 className="t-sub">{t("השאירו פרטים ונחזור אליכם", "Leave your details and we will call you back")}</h3>
+          <h3 className="t-sub max-md:text-center">{t("השאירו פרטים ונחזור אליכם", "Leave your details and we will call you back")}</h3>
           <Field name="name" label={t("שם מלא", "Full name")} autoComplete="name" />
           <Field name="phone" label={t("טלפון", "Phone")} type="tel" autoComplete="tel" pattern="[0-9+\-\s\(\)]{9,}" title={t("מספר טלפון, לפחות 9 ספרות", "Phone number, at least 9 digits")} ltr />
           <details className="more" onInvalidCapture={(e) => { e.currentTarget.open = true; }}>
