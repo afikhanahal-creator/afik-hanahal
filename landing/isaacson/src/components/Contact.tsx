@@ -29,11 +29,11 @@ export default function Contact() {
       <div className="grid gap-8 md:gap-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-end lg:gap-[clamp(3rem,7vw,9rem)] xl:grid-cols-[minmax(0,1fr)_34rem]">
         <div>
           <h2 className="t-h2 relative">{t("דברו איתנו", "Talk to us")}</h2>
-          <p className="relative mt-3 max-w-[32ch] text-[1.0625rem] leading-relaxed opacity-85 max-md:mx-auto max-md:text-center max-md:text-balance md:mt-6 md:max-w-[34ch] md:text-[clamp(1.25rem,1.5vw,1.5rem)] md:leading-snug">{t("על המרכז הרפואי, על המגרש ועל ההזדמנויות סביבו.", "About the medical center, the plot and the opportunities around it.")}</p>
+          <p className="relative mt-3 max-w-[32ch] t-lead opacity-85 max-md:mx-auto max-md:text-center max-md:text-balance md:mt-6 md:max-w-[34ch]">{t("על המרכז הרפואי, על המגרש ועל ההזדמנויות סביבו.", "About the medical center, the plot and the opportunities around it.")}</p>
           <a href={bookLink(lang)} className="meet mt-7 md:mt-10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={asset("/media/israel.webp")} alt="" width={288} height={288} loading="lazy" />
-            <span className="min-w-0 flex-1"><b className="block text-[1.125rem] leading-snug md:text-[1.375rem]">{t("קביעת שיחה עם ישראל בן יהודה", "Book a call with Israel Ben-Yehuda")}</b><span className="mt-1 block text-[.9375rem] opacity-80 md:text-base">{t("בוחרים יום ושעה", "Pick a day and time")}</span></span>
+            <span className="min-w-0 flex-1"><b className="t-h3 block">{t("קביעת שיחה עם ישראל בן יהודה", "Book a call with Israel Ben-Yehuda")}</b><span className="mt-1 block text-[.9375rem] opacity-80 md:text-base">{t("בוחרים יום ושעה", "Pick a day and time")}</span></span>
             <svg aria-hidden viewBox="0 0 24 24" className="meet-arrow" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 12h16M13 5l7 7-7 7" /></svg>
           </a>
           <ul className="ways">
@@ -49,7 +49,7 @@ export default function Contact() {
           </ul>
         </div>
         <form onSubmit={send} className="lead-card">
-          <h3 className="text-[1.375rem] leading-tight md:text-2xl lg:text-3xl">{t("השאירו פרטים ונחזור אליכם", "Leave your details and we will call you back")}</h3>
+          <h3 className="t-sub">{t("השאירו פרטים ונחזור אליכם", "Leave your details and we will call you back")}</h3>
           <Field name="name" label={t("שם מלא", "Full name")} autoComplete="name" />
           <Field name="phone" label={t("טלפון", "Phone")} type="tel" autoComplete="tel" pattern="[0-9+\-\s\(\)]{9,}" title={t("מספר טלפון, לפחות 9 ספרות", "Phone number, at least 9 digits")} ltr />
           <details className="more" onInvalidCapture={(e) => { e.currentTarget.open = true; }}>

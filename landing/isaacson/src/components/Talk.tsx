@@ -127,7 +127,7 @@ export default function Talk() {
             </div>
         </div>
         <div>
-          <blockquote className="t-lead">{t("״שטח אדיר שישרת את העיר הזאת בשנים הקרובות: מרכז רפואי אחד גדול.״", "“A vast site that will serve this city in the coming years: one large medical center.”")}</blockquote>
+          <blockquote className="t-pull">{t("״שטח אדיר שישרת את העיר הזאת בשנים הקרובות: מרכז רפואי אחד גדול.״", "“A vast site that will serve this city in the coming years: one large medical center.”")}</blockquote>
           <div className="rule mt-10 pt-8">
             <p className="t-h3">{t("ישראל בן יהודה", "Israel Ben-Yehuda")}</p>
             <p className="t-small mt-1 !opacity-80">{t("מייסד ומנכ״ל, אפיק הנחל", "Founder & CEO, Afik Hanahal")}</p>

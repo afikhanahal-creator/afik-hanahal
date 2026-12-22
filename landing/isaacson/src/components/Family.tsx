@@ -38,7 +38,7 @@ export default function Family() {
           <span aria-hidden className="tl-track"><span className="tl-fill" /></span>
           {TIMELINE.map((x) => (
             <li key={x.h[0]} className="tl-item rule relative grid gap-2 py-7 first-of-type:border-t-0 first-of-type:pt-0 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-8">
-              <p className="t-num whitespace-nowrap text-2xl leading-tight text-accent md:text-3xl" dir={/^\d/.test(x.y[0]) ? "ltr" : undefined}>{t(x.y)}</p>
+              <p className="t-sub whitespace-nowrap tabular-nums text-accent"><bdi dir={/^\d/.test(x.y[0]) ? "ltr" : undefined}>{t(x.y)}</bdi></p>
               <div>
                 <h3 className="t-h3">{t(x.h)}</h3>
                 <p className="t-body mt-2 opacity-85">{t(x.p)}</p>

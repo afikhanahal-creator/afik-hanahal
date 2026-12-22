@@ -24,7 +24,7 @@ export default function Value() {
       </div>
 
       <div className="mt-16 md:mt-24">
-        <h3 className="t-h3 max-w-[24ch] max-md:mx-auto max-md:text-center">{t("מה מרכז רפואי חדש יכול להביא לאזור", "What a new medical center can bring to the area")}</h3>
+        <h3 className="t-sub max-w-[22ch] max-md:mx-auto max-md:text-center">{t("מה מרכז רפואי חדש יכול להביא לאזור", "What a new medical center can bring to the area")}</h3>
         <ol className="mt-8 border-b border-fg/20 md:mt-12">
           {GAINS.map((g) => (
             <li key={g.h[0]} className="gain rule max-md:text-center">
@@ -35,7 +35,7 @@ export default function Value() {
         </ol>
         <blockquote className="mx-auto mt-16 max-w-3xl text-center md:mt-28">
           <span aria-hidden className="mx-auto mb-7 block h-px w-16 bg-accent" />
-          <p data-fill className="text-balance text-[clamp(1.25rem,1rem+1.1vw,1.9375rem)] leading-[1.25]">{t("מרכז רפואי לא משרת רק את מי שגר לידו. הוא מושך אליו אנשים מכל האזור, והפעילות שלו מורגשת גם בסביבה הקרובה.", "A medical center does not serve only the people who live next to it. It draws people from the whole region, and its activity is felt in its surroundings too.")}</p>
+          <p data-fill className="t-pull">{t("מרכז רפואי לא משרת רק את מי שגר לידו. הוא מושך אליו אנשים מכל האזור, והפעילות שלו מורגשת גם בסביבה הקרובה.", "A medical center does not serve only the people who live next to it. It draws people from the whole region, and its activity is felt in its surroundings too.")}</p>
         </blockquote>
       </div>
     </section>
