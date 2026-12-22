@@ -7,7 +7,7 @@ import { useT, type Txt } from "@/lib/i18n";
 /** `plot` is the outline of the plot in the picture's own w x h units. */
 export type MapProps = { src: string; w: number; h: number; plot: [number, number][]; pin?: [number, number]; down?: boolean; alt: Txt; caption: Txt; className?: string; sizes: string };
 
-/** A small map. The plot lights up in blue under the mouse (on touch screens: when the map reaches the middle of the screen); a click opens it large. */
+/** A small map. The plot lights up in sage under the mouse (on touch screens: when the map reaches the middle of the screen); a click opens it large. */
 export default function MapFigure(p: MapProps) {
   const t = useT();
   const root = useRef<HTMLElement>(null), dlg = useRef<HTMLDialogElement>(null), pane = useRef<HTMLDivElement>(null);

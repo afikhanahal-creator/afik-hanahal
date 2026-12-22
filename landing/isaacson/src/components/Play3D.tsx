@@ -28,20 +28,20 @@ export default function Play3D() {
       scene.add(site.group);
       const envs = [skyEnv(renderer, false), skyEnv(renderer, true)];
       const sun = new THREE.DirectionalLight("#fff0dc", 3);
-      sun.position.set(-260, 240, 170); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6;
-      Object.assign(sun.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, near: 1, far: 900 });
-      const hemi = new THREE.HemisphereLight("#dfeaf7", "#8d8a7f", 0.9);
+      sun.position.set(230, 400, 360); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6;
+      Object.assign(sun.shadow.camera, { left: -330, right: 330, top: 330, bottom: -330, near: 1, far: 1200 });
+      const hemi = new THREE.HemisphereLight("#e4efec", "#8d8a7f", 0.9);
       scene.add(sun, sun.target, hemi);
       const cam = new THREE.PerspectiveCamera(30, 1, 5, 3000);
       const wide = el.clientWidth > el.clientHeight; // a wide screen starts closer, a tall phone needs the distance to fit the plot
-      if (wide) cam.position.set(215, 165, 275); else cam.position.set(330, 250, 420);
+      if (wide) cam.position.set(330, 300, 420); else cam.position.set(480, 420, 620);
       const ctl = new OrbitControls(cam, renderer.domElement);
-      ctl.target.set(-6, 22, -26); ctl.enableDamping = true; ctl.dampingFactor = 0.08; ctl.enablePan = false;
-      ctl.minDistance = 150; ctl.maxDistance = 900; ctl.minPolarAngle = 0.25; ctl.maxPolarAngle = 1.45; ctl.autoRotate = !matchMedia("(prefers-reduced-motion: reduce)").matches; ctl.autoRotateSpeed = 0.6;
+      ctl.target.set(-60, 16, 0); ctl.enableDamping = true; ctl.dampingFactor = 0.08; ctl.enablePan = false;
+      ctl.minDistance = 150; ctl.maxDistance = 1300; ctl.minPolarAngle = 0.25; ctl.maxPolarAngle = 1.45; ctl.autoRotate = !matchMedia("(prefers-reduced-motion: reduce)").matches; ctl.autoRotateSpeed = 0.6;
       ctl.addEventListener("start", () => { ctl.autoRotate = false; });
       const light = (n: boolean) => {
         site.setNight(n ? 1 : 0); scene.environment = envs[n ? 1 : 0]; scene.environmentIntensity = n ? 0.35 : 0.25;
-        sun.color.set(n ? "#b6c8d6" : "#fff0dc"); sun.intensity = n ? 0.45 : 3; hemi.intensity = n ? 0.28 : 0.9; hemi.color.set(n ? "#7f98a3" : "#dfeaf7");
+        sun.color.set(n ? "#bfd3ca" : "#fff0dc"); sun.intensity = n ? 0.45 : 3; hemi.intensity = n ? 0.28 : 0.9; hemi.color.set(n ? "#86a297" : "#e4efec");
         renderer.toneMappingExposure = n ? 1.45 : 1;
       };
       light(false); api.current = { night: light };

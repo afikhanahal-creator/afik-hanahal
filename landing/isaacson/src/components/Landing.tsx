@@ -2,7 +2,6 @@
 import { LangProvider, useT, type Lang } from "@/lib/i18n";
 import Break from "./Break";
 import Building from "./Building";
-import Marquee from "./Marquee";
 import Contact from "./Contact";
 import Family from "./Family";
 import Faq from "./Faq";
@@ -21,7 +20,6 @@ export default function Landing({ lang }: { lang: Lang }) {
         <Header />
         <main id="main" tabIndex={-1} className="outline-none!">
           <Hero />
-          <Marquee />
           <Building />
           <Vision />
           <Value />
@@ -42,5 +40,5 @@ export default function Landing({ lang }: { lang: Lang }) {
 function Vision() {
   const t = useT();
   return <Break src="/media/render.webp" pos="30% 50%" alt={t("הדמיית המרכז הרפואי המבוקש, מגדל זכוכית בצומת", "Rendering of the requested medical center, a glass tower at the junction")}
-    caption={t("מגדל זכוכית אחד, בפינה שכולם מכירים", "One glass tower, on a corner everyone knows")} label={t("הדמיית האדריכלים, להמחשה בלבד", "The architects' rendering, for illustration only")} />;
+    caption={t("מגדל זכוכית בין הצומת לפארק", "A glass tower between the junction and the park")} label={t("הדמיית האדריכלים, להמחשה בלבד", "The architects' rendering, for illustration only")} />;
 }

@@ -4,7 +4,7 @@ import Pic from "./Pic";
 import { asset } from "@/lib/asset";
 import { V } from "@/lib/image-loader";
 
-const FILM_V = 5; // raise it when a film file is replaced under the same name
+const FILM_V = 8; // raise it when a film file is replaced under the same name
 // the poster is the picture already under the film, so it comes from the cache
 const poster = (k: string) => `${asset(`/media/hero-view-${k}.avif`)}?v=${V}`; // -p on a phone, -w on a big screen
 
@@ -25,7 +25,7 @@ var kick=function(){if(h.classList.contains("a11y-noanim")||scrollY>innerHeight)
 var go=function(){var p=v.play();if(p&&p.catch)p.catch(function(){hide();if(v.paused)still();ev.forEach(function(e){addEventListener(e,kick,{capture:true,passive:true})})})};
 var plain=function(){if(v.dataset.plain)return;v.dataset.plain="1";v.src=v.dataset.p;v.load();go()};
 v.addEventListener("playing",on);v.addEventListener("error",plain);var s0=v.getElementsByTagName("source");s0[s0.length-1].addEventListener("error",plain);
-setTimeout(function(){if(!v.paused&&v.readyState>2&&v.currentTime===0&&/-h\\.mp4/.test(v.currentSrc))plain()},6000);
+setTimeout(function(){if(!v.paused&&v.readyState>2&&v.currentTime===0&&/-[ha]\\.mp4/.test(v.currentSrc))plain()},6000);
 setTimeout(function(){if(v.paused&&scrollY<innerHeight){hide();still()}},2500);go()})()`;
 
 /**
@@ -36,10 +36,11 @@ setTimeout(function(){if(v.paused&&scrollY<innerHeight){hide();still()}},2500);g
 export default function HeroFilm({ alt }: { alt: string }) {
   const box = useRef<HTMLDivElement>(null);
   const src = (k: string) => `${asset(`/media/${k}.mp4`)}?v=${FILM_V}`;
-  // HEVC first (40% smaller: every iPhone and Mac, and most phones play it), H.264 for the rest; the browser takes the first one it can play
+  // AV1 first (a third of the H.264 file: Chrome, Edge, Firefox, Android and the newer iPhones), then HEVC (every other iPhone and Mac), H.264 for the rest; the browser takes the first one it can play
+  const AV1 = `type='video/mp4; codecs="av01.0.08M.10"'`;
   const HEVC = `type='video/mp4; codecs="hvc1.1.6.L120.90"'`;
   // React leaves out the muted attribute, and without it no browser plays a film by itself: so the film is plain HTML
-  const html = `<video autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" class="hero-film" data-pm="${src("hero-m")}" data-pd="${src("hero")}"><source src="${src("hero-m")}" media="(max-width: 767px)" type="video/mp4"><source src="${src("hero-h")}" ${HEVC}><source src="${src("hero")}" type="video/mp4"></video><script>${BOOT}</script>`;
+  const html = `<video autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" class="hero-film" data-pm="${src("hero-m")}" data-pd="${src("hero")}"><source src="${src("hero-m-a")}" media="(max-width: 767px)" ${AV1}><source src="${src("hero-m-h")}" media="(max-width: 767px)" ${HEVC}><source src="${src("hero-m")}" media="(max-width: 767px)" type="video/mp4"><source src="${src("hero-a")}" ${AV1}><source src="${src("hero-h")}" ${HEVC}><source src="${src("hero")}" type="video/mp4"></video><script>${BOOT}</script>`;
   useEffect(() => {
     const v = box.current!.querySelector("video")!, html = document.documentElement;
     const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;

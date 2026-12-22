@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { later } from "@/lib/later";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Pic from "./Pic";
@@ -12,7 +13,7 @@ import { useT } from "@/lib/i18n";
 export default function Break({ tall, src, dusk, alt, caption, pos, label }: { tall?: boolean; src: string; dusk?: string; alt: string; caption: string; pos: string; label?: string }) {
   const root = useRef<HTMLElement>(null);
   const t = useT();
-  useEffect(() => {
+  useEffect(() => later(() => {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia(root);
     mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -26,7 +27,7 @@ export default function Break({ tall, src, dusk, alt, caption, pos, label }: { t
       if (dusk) gsap.fromTo(".dusk", { opacity: 0 }, { opacity: 1, ease: "none", scrollTrigger: { trigger, start: "top top", end: "bottom 115%", scrub: true } });
     });
     return () => mm.revert();
-  }, [dusk, tall]);
+  }), [dusk, tall]);
   return (
     <section ref={root} data-theme-zone="dark" className={dusk ? "h-[210svh] motion-reduce:h-auto" : ""}>
       <figure className={"sticky top-0 h-svh overflow-hidden motion-reduce:relative" + (tall ? " max-md:aspect-[4/5] max-md:h-auto" : "")}>
@@ -35,9 +36,9 @@ export default function Break({ tall, src, dusk, alt, caption, pos, label }: { t
             <Pic wide tall={tall} src={src} alt={alt} fill sizes="(min-width:768px) 100vw, 170vw" className="object-cover" style={{ objectPosition: pos }} />
             {dusk && <Pic wide src={dusk} alt="" fill sizes="(min-width:768px) 100vw, 170vw" className="dusk object-cover" style={{ objectPosition: pos }} />}
           </div></div>
-          <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#0a1418]/85 to-transparent" />
-          <figcaption className={"absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-x-8 gap-y-2 p-6 text-white md:px-16 md:pb-28" + (tall ? "" : " max-md:pb-24")}>
-            <span className="t-h2 max-w-[14ch]">{caption}</span>
+          <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#0b1a14]/85 to-transparent" />
+          <figcaption className={"absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-x-8 gap-y-2 p-6 text-white max-md:justify-center max-md:text-center md:px-16 md:pb-28" + (tall ? "" : " max-md:pb-24")}>
+            <span className="t-h2 max-w-[14ch] max-md:w-full max-md:max-w-none">{caption}</span>
             <span className="t-small !opacity-90">{label ?? t("הדמיה", "Rendering")}</span>
           </figcaption>
         </div>

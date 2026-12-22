@@ -3,7 +3,7 @@
 import sharp from "sharp";
 import path from "node:path";
 const src = process.argv[2], D = "public/media/";
-const SETS = { "hero-view": "hero0.png", "talk-poster": "talk0.png", render: "up/render4x-clean.jpg", aerial: "deck2_2.png", zoning: "deck3_2.png", tma70: "deck4_2.png", "tower-day": "tower-day.webp", "tower-night": "tower-night.webp", blue: "blue.webp" };
+const SETS = { "hero-view": "hero0.png", "talk-poster": "talk0.png", aerial: "deck2_2.png", zoning: "deck3_2.png", tma70: "deck4_2.png", "tower-day": "tower-day.webp", "tower-night": "tower-night.webp", blue: "blue.webp" };
 // the model's own renders come at 4K: they keep it on a big screen; the blue scene fills a phone screen sideways, so its phone file is wider
 const BIG = new Set(["tower-day", "tower-night", "blue"]), PHONE = { blue: 2000, render: 2200 };
 for (const [n, f] of Object.entries(SETS)) {
@@ -19,4 +19,4 @@ for (const [n, f] of Object.entries(SETS)) {
 }
 // the picture shown when the page is shared: the model at night on the page's own ink
 const night = await sharp(path.join(src, "tower-night.webp")).resize({ height: 600 }).toBuffer();
-await sharp({ create: { width: 1200, height: 630, channels: 3, background: "#0f1c22" } }).composite([{ input: night, gravity: "center" }]).jpeg({ quality: 84 }).toFile(D + "og.jpg");
+await sharp({ create: { width: 1200, height: 630, channels: 3, background: "#12251e" } }).composite([{ input: night, gravity: "center" }]).jpeg({ quality: 84 }).toFile(D + "og.jpg");

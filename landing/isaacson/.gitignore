@@ -8,3 +8,4 @@ tsconfig.tsbuildinfo
 render/
 model/
 t-*.mjs
+scripts/t-*.mjs

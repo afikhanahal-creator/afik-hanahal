@@ -4,7 +4,9 @@ import gsap from "gsap";
 import { asset } from "@/lib/asset";
 import { OFFICE, bookLink } from "@/lib/data";
 import { useLang, useT, type Txt } from "@/lib/i18n";
-import BuildingSequence, { type Turn } from "./BuildingSequence";
+import type { Turn } from "./BuildingSequence";
+import MenuTower from "./MenuTower";
+import Pic from "./Pic";
 import { Halves } from "./ui";
 
 const LINE = 0.42; // how far down the screen the lit word stands
@@ -16,7 +18,9 @@ export default function Menu({ dlg, links, cur, open, onClose }: Props) {
   const list = useRef<HTMLDivElement>(null), go = useRef<(k: number) => void>(() => {});
   const [hot, setHot] = useState<number | null>(null); // the word under the mouse
   const [at, setAt] = useState(cur); // the word on the line
-  const [turn] = useState<Turn>(() => ({ current: 0.7 }));
+  const [turn] = useState<Turn>(() => ({ current: 0 }));
+  const [seen, setSeen] = useState(false); // opened once: from then on the tower stays ready
+  if (open && !seen) setSeen(true);
   const close = () => dlg.current?.close();
 
   useEffect(() => {
@@ -38,7 +42,7 @@ export default function Menu({ dlg, links, cur, open, onClose }: Props) {
       const k = Math.round(fit(y) / h);
       el.style.transform = `translate3d(0,${el.parentElement!.clientHeight * LINE - h / 2 - y}px,0)`;
       if (k !== lit) setAt((lit = k));
-      turn.current = 0.42 + 0.56 * (fit(y) / (max() || 1)); // the building turns from the first word to the last
+      turn.current = fit(y) / (max() || 1); // the building turns from the first word to the last
       turn.draw?.();
     };
     go.current = (k) => { v = 0; to = fit(k * row()); };
@@ -89,8 +93,10 @@ export default function Menu({ dlg, links, cur, open, onClose }: Props) {
 
   return (
     <dialog ref={dlg} tabIndex={-1} data-lenis-prevent onClose={() => { setHot(null); onClose(); }} aria-label={t("תפריט", "Menu")} className="menu curtain m-0 h-dvh max-h-none w-full max-w-none overflow-hidden text-white">
+      {/* the skyline over the junction at dusk: it is asked for only once the menu opens */}
+      <div aria-hidden className="menu-view" data-on={open}>{seen && <Pic wide src="/media/menu-dusk.webp" alt="" fill sizes="(min-width:768px) 100vw, 230vw" className="object-cover" />}</div>
       <div aria-hidden className="menu-art">
-        <BuildingSequence turn={turn} className="w-full" />
+        {seen && <MenuTower turn={turn} />}
       </div>
       <nav className="loop absolute inset-0 overflow-hidden" onScroll={(e) => { e.currentTarget.scrollTop = 0; }}>
         <div ref={list} className="loop-list">

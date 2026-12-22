@@ -3,7 +3,7 @@ import Document, { metadataFor } from "@/components/Document";
 import "../globals.css";
 
 export const metadata = metadataFor("he");
-export const viewport: Viewport = { themeColor: "#17214d" };
+export const viewport: Viewport = { themeColor: "#12251e" };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return <Document lang="he">{children}</Document>;
 }
