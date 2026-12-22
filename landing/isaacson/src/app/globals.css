@@ -350,7 +350,7 @@ html.a11y-noanim .car { display: none; }
   /* the talk: .talk-slot keeps the film's place on the page, .talk-frame is the part that goes full screen, .talk-box is always exactly 16:9, so nothing is ever cut.
      These rules sit on elements of their own, with no Tailwind classes on them: a utility wins over this layer, and a margin and an object-cover left on the frame broke the full screen before. */
   .talk-slot { aspect-ratio: 16 / 9; }
-  .talk-frame { width: 100%; height: 100%; }
+  .talk-frame { position: relative; width: 100%; height: 100%; }
   .talk-box { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 1.25rem; background: #0b1a14; container-type: inline-size; }
   .talk-box > :is(video, img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   /* the caption is sized from the film's own width, so it is the same share of the picture on a phone and on a big screen */
@@ -551,13 +551,20 @@ html.a11y-noanim .car { display: none; }
   .talk-size svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .talk-size:active { transform: scale(.96); }
   @media (hover: hover) and (pointer: fine) { .talk-size:hover { background: #0b1a14; } }
-  .talk-frame[data-big="true"] { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: #000; container-type: size; cursor: zoom-out; animation: talk-in .3s ease-out; }
+  .talk-frame[data-big="true"] { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: #000; container-type: size; animation: talk-in .3s ease-out; }
   .talk-frame[data-big="true"] .talk-box { width: min(100cqw, 100cqh * 16 / 9); border-radius: 0; cursor: default; }
   .talk-frame[data-big="true"] .talk-size { background: #fff; color: #12251e; font-weight: 700; }
-  /* a phone held upright: the film lies along the screen's long side, or full screen would be hardly bigger than the page's own size */
+  .talk-sound { inset-inline: .75rem auto; }
+  .talk-frame[data-big="true"] .talk-size { top: calc(1rem + env(safe-area-inset-top)); inset-inline-end: calc(1rem + env(safe-area-inset-right)); height: 2.75rem; }
+  .talk-frame[data-big="true"] .talk-sound { inset-inline: calc(1rem + env(safe-area-inset-left)) auto; background: #0b1a14cc; color: #fff; box-shadow: inset 0 0 0 1px #ffffff40; }
+  .talk-turn { display: none; }
+  @media (max-width: 767px) { .talk-frame[data-big="false"] .talk-size { width: 2.5rem; padding: 0; justify-content: center; } .talk-frame[data-big="false"] .talk-size span { display: none; } }
+  /* an upright phone: the film stays upright, whole, from edge to edge; the captions stand under it, large, and turning the phone fills the screen */
   @media (orientation: portrait) and (max-width: 767px) {
-    .talk-frame[data-big="true"] { padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom); }
-    .talk-frame[data-big="true"] .talk-box { width: min(100cqh, 100cqw * 16 / 9); flex: none; rotate: 90deg; }
+    .talk-frame[data-big="true"] .talk-box { overflow: visible; }
+    .talk-frame[data-big="true"] .talk-cue { inset-inline: 5%; top: calc(100% + 1.25rem); bottom: auto; }
+    .talk-frame[data-big="true"] .talk-cue span { padding: 0; background: none; font-size: 1.375rem; }
+    .talk-frame[data-big="true"] .talk-turn { display: block; position: absolute; inset-inline: 1.5rem; bottom: calc(1.5rem + env(safe-area-inset-bottom)); margin: 0; text-align: center; font-size: .9375rem; color: #ffffffb3; }
   }
   @keyframes talk-in { from { opacity: 0; } }
   /* only the film is painted: the page under it, its fixed buttons and the strip behind the phone's clock all turn black */
