@@ -3,7 +3,7 @@
 // Run by .github/workflows/vercel-cleanup.yml twice a day. Needs VERCEL_TOKEN (vercel.com → Account Settings → Tokens; scope:
 // the team afik-hanahal-s-projects). Optional: VERCEL_TEAM_ID, VERCEL_PROJECT (comma-separated names / ids = only those),
 // DRY_RUN=1 (only count). The repository is public: the log prints project names and counts only.
-import { pickDeletions, summarize, pickProjects, CLEANUP_DEFAULTS } from '../lib/vercel-cleanup.js'
+import { pickDeletions, summarize, pickProjects, pickProjectDeletions, CLEANUP_DEFAULTS } from '../lib/vercel-cleanup.js'
 
 const TOKEN = process.env.VERCEL_TOKEN
 const DRY = /^(1|true|yes)$/i.test(process.env.DRY_RUN || '')
@@ -31,6 +31,27 @@ async function teams() {
   return t.length ? t : [null]       // a token scoped to one team lists it; a personal one has no team
 }
 
+// DELETE_PROJECTS=<exact names>: delete those whole projects — only unlinked ones idle for 60+ days (pickProjectDeletions);
+// with DRY_RUN=1 only says what would go. Nothing else runs.
+if (process.env.DELETE_PROJECTS) {
+  let gone = 0, refused = 0
+  for (const teamId of await teams()) {
+    const { projects: list = [] } = await api('/v9/projects', { teamId, limit: 100 }).catch(() => ({}))
+    const last = {}
+    for (const p of list) {
+      const r = await api('/v6/deployments', { projectId: p.id, teamId, limit: 1 }).catch(() => ({ deployments: [] }))
+      last[p.id] = (r.deployments || [])[0]?.created || 0
+    }
+    for (const x of pickProjectDeletions(list, process.env.DELETE_PROJECTS, last)) {
+      if (!x.ok) { refused++; console.log(JSON.stringify({ project: x.project.name, deleted: false, why: x.why })); continue }
+      if (DRY) { console.log(JSON.stringify({ project: x.project.name, wouldDelete: true, idleDays: x.idleDays })); continue }
+      try { await api(`/v9/projects/${x.project.id}`, { teamId }, 'DELETE'); gone++; console.log(JSON.stringify({ project: x.project.name, deleted: true, idleDays: x.idleDays })) }
+      catch (e) { refused++; console.log(JSON.stringify({ project: x.project.name, deleted: false, why: e.message })) }
+    }
+  }
+  console.log(JSON.stringify({ projectsDeleted: gone, refused, dryRun: DRY }))
+  process.exit(refused && !gone ? 1 : 0)
+}
 if (REPORT) {
   const day = 864e5, now = Date.now()
   for (const teamId of await teams()) {
