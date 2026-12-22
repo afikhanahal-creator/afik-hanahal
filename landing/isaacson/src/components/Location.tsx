@@ -26,7 +26,7 @@ export default function Location() {
   return (
     <section id="location" data-theme-zone="dark" aria-labelledby="loc-h">
       <BlueScene id="loc-h" title={["הצומת שמחברת את כל הוד השרון והסביבה", "The junction that connects all of Hod HaSharon and its surroundings"]} />
-      <div className="px-6 pb-16 md:px-16 md:pb-28">
+      <div className="px-6 pb-10 md:px-16 md:pb-28">
       <div className="max-md:relative max-md:-mt-[7svh] md:mt-6">
         <div>
           <ul className="lg:grid lg:grid-cols-2 lg:gap-x-20">
@@ -45,7 +45,7 @@ export default function Location() {
         </div>
       </div>
 
-      <div className="mt-16 grid gap-x-10 gap-y-12 md:mt-20 md:grid-cols-2">
+      <div className="mt-12 grid gap-x-10 gap-y-12 md:mt-20 md:grid-cols-2">
         <MapFigure {...AERIAL} sizes="(min-width:768px) 45vw, 100vw" />
         <div>
           <MapFigure {...ZONING} sizes="(min-width:768px) 45vw, 100vw" />

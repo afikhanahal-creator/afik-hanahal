@@ -100,7 +100,7 @@ export default function Building() {
           {STEPS.map((s) => <div key={s.n}><dt className="t-h2"><span dir="ltr">{s.n}</span></dt><dd className="t-body mt-1">{t(s.u)}</dd></div>)}
         </dl>
       </div>
-      <div className="flex justify-center px-6 pb-16 md:pb-20 md:pt-14"><Play3D /></div>
+      <div className="flex justify-center px-6 pb-12 pt-8 md:pb-20 md:pt-14"><Play3D /></div>
     </section>
   );
 }

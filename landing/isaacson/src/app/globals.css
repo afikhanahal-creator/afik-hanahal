@@ -555,6 +555,7 @@ html.a11y-noanim .car { display: none; }
   .play-btn { display: inline-flex; align-items: center; gap: .6rem; height: 3rem; padding-inline: 1.4rem; border-radius: 99px; background: var(--accent); color: #12251e; font-size: 1.0625rem; font-weight: 700; line-height: 1; transition: transform .16s cubic-bezier(.23,1,.32,1), background .2s; }
   .play-btn svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
   @media (min-width: 768px) { .play-btn { height: 2.625rem; gap: .5rem; padding-inline: 1.15rem; font-size: .9375rem; } .play-btn svg { width: 1.1rem; height: 1.1rem; } }
+  @media (max-width: 767px) { .play-btn { height: 2.875rem; font-size: 1rem; } }
   .play-btn:active { transform: scale(.97); }
   @media (hover: hover) and (pointer: fine) { .play-btn:hover { background: #fff; } }
   .play-dlg[open] { grid-template-rows: auto minmax(0, 1fr) auto; background: radial-gradient(120% 90% at 50% 60%, #1d3b30 0%, #12251e 60%, #0b1a14 100%); }
@@ -574,7 +575,7 @@ html.a11y-noanim .car { display: none; }
 @layer components {
   .orbit-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, var(--bg) 0%, color-mix(in srgb, var(--bg) 82%, transparent) 24%, transparent 46%); }
   @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-    .orbit-shade { background: linear-gradient(to bottom, #0b1a14 0%, #0b1a14d9 26%, #0b1a1400 52%); }
+    .orbit-shade { background: linear-gradient(to top, #12251e, #12251e00 13%), linear-gradient(to bottom, #0b1a14 0%, #0b1a14d9 26%, #0b1a1400 52%); } /* the model melts into the page under it too */
     .build-head { position: sticky; top: 0; z-index: 2; height: 100svh; margin-bottom: -100svh; padding-top: max(6.25rem, 15svh); pointer-events: none; opacity: 0; scale: .94; translate: 0 -18px; transition: opacity .3s ease, scale .4s cubic-bezier(.23,1,.32,1), translate .4s cubic-bezier(.23,1,.32,1); }
     .build-head[data-on="true"] { opacity: 1; scale: 1; translate: 0 0; }
     .build-head h2 { font-size: min(7.9vw, 5.6svh); line-height: 1.14; letter-spacing: -.015em; }
