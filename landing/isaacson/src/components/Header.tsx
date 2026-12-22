@@ -47,7 +47,7 @@ export default function Header() {
         </div>
         <button type="button" aria-haspopup="dialog" onClick={() => { const d = dlg.current; d?.showModal(); d?.focus(); setOpen(true); }} className="halves"><Halves>{t("תפריט", "Menu")}</Halves></button>
       </div>
-      <Menu dlg={dlg} links={LINKS} cur={cur} open={open} onClose={() => setOpen(false)} />
+      <Menu dlg={dlg} links={LINKS} cur={Math.max(cur, 0)} open={open} onClose={() => setOpen(false)} />
     </header>
   );
 }

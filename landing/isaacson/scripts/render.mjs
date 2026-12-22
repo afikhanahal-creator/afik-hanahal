@@ -54,6 +54,10 @@ if (mode === "test") {
   for (const [k, v] of Object.entries(spots)) out.spots[k] = (await P([v]))[0];
   writeFileSync("src/lib/blue.json", JSON.stringify(out));
   if (!process.env.LINES) console.log("blue", await shot("public/media/blue.webp", B));
+} else if (mode === "menu") {
+  // the lit tower turning with the menu's list (src/components/MenuTower.tsx); then: node scripts/menu-dusk.mjs
+  mkdirSync("render/menu", { recursive: true });
+  for (let i = 0; i < 31; i++) await shot("render/menu/" + String(i).padStart(2, "0") + ".webp", { w: 1400, h: 910, az: mix(72, 6, i / 30), el: 11, dist: 440, ty: 38, tx: -10, tz: -4, n: 28, q: 0.92, night: 1 });
 } else if (mode === "posters") {
   console.log("day", await shot("public/media/tower-day.webp", { w: 2880, h: 1770, az: 38, el: 10, dist: 430, ty: 40, tx: -12, tz: -4, n: 56, q: 0.93 }));
   console.log("night", await shot("public/media/tower-night.webp", { w: 2880, h: 1770, az: 38, el: 10, dist: 430, ty: 40, tx: -12, tz: -4, n: 56, q: 0.93, night: 1 }));
