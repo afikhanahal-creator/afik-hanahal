@@ -3412,6 +3412,11 @@ Rules that keep it near zero:
   `afik-hanahal-s-projects`, then this repository → Settings → Secrets and variables → Actions → `VERCEL_TOKEN` (never in chat or
   code). A second net that needs no token: each project → Settings → Deployment Retention (shortest for preview / errored /
   canceled and production).
+  **Old projects deleted (2026-12-22 — the office: "clean what isn't relevant so we don't pay for nothing"):** the workflow's `report`
+  input listed the team (Hobby, $0) and three projects with no repository and no deployment for 6–7 months — `album-studio`,
+  `solaya-chatbot`, `hod-hasharon-6446` — deleted with the office's approval through the `delete_projects` input
+  (`DELETE_PROJECTS`, `pickProjectDeletions()` in `lib/vercel-cleanup.js`, tested: exact names only, never a project linked to Git
+  or deployed in the last 60 days, never `afik-hanahal` / `kurkoos-group`; with `dry_run` it only says what would go).
 - Measure with the "Site speed probe" action, `actions: traffic`: wire size, gzip and the 304 of every API answer, and
   the photo sizes through the CDN. Usage itself: vercel.com → the team → Usage → Fast Origin Transfer.
 
