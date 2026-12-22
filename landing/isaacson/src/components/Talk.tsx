@@ -70,12 +70,12 @@ export default function Talk() {
   };
   const src = (k: string) => `${asset(`/media/${k}.mp4`)}?v=${V}`;
   return (
-    <section id="ben-yehuda" data-theme-zone="dark" aria-labelledby="by-h" className="px-6 pb-16 pt-24 md:px-16 md:pb-28 md:pt-40">
+    <section id="ben-yehuda" data-theme-zone="dark" aria-labelledby="by-h" className="px-6 pb-10 pt-14 md:px-16 md:pb-24 md:pt-28">
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-end lg:gap-20">
         <div>
           <h2 id="by-h" data-reveal className="t-h2 max-w-[16ch]">{t("ישראל בן יהודה, על המגרש ועל העיר", "Israel Ben-Yehuda, on the plot and the city")}</h2>
-          <div className="talk-frame mt-10" data-big={big} data-lenis-prevent={big || undefined}>
-            <Pic src="/media/talk-poster.webp" alt="" fill sizes="(min-width:1024px) 58vw, 100vw" className="object-cover" />
+          <div className="mt-7 md:mt-10"><div className="talk-slot"><div className="talk-frame" data-big={big} data-lenis-prevent={big || undefined} onClick={(e) => { if (big && e.target === e.currentTarget) setBig(false); }}><div className="talk-box">
+            <Pic src="/media/talk-poster.webp" alt="" fill sizes="(min-width:1024px) 58vw, 100vw" />
             <video ref={v} muted playsInline preload="none" poster={asset("/media/talk-poster-m.webp") + "?v=1"} disablePictureInPicture disableRemotePlayback
               aria-label={t("סרטון: ישראל בן יהודה במגרש החניה בפינת ז׳בוטינסקי ודרך רמתיים", "Video: Israel Ben-Yehuda at the car park at Jabotinsky and Derech Ramatayim")}
               style={{ visibility: shown ? "visible" : "hidden" }}>
@@ -86,10 +86,10 @@ export default function Talk() {
             </video>
             {cue && shown && <p aria-hidden className="talk-cue"><span>{cue}</span></p>}
             <button type="button" className="talk-size" onClick={() => setBig(!big)} aria-pressed={big} aria-label={big ? t("הקטנת הסרטון", "Make the film smaller") : t("הגדלת הסרטון למסך מלא", "Make the film full screen")}>
-              <svg viewBox="0 0 24 24" aria-hidden>{big ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}</svg>
-              <span>{big ? t("הקטנה", "Smaller") : t("הגדלה", "Enlarge")}</span>
+              <svg viewBox="0 0 24 24" aria-hidden>{big ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}</svg>
+              <span>{big ? t("סגירה", "Close") : t("הגדלה", "Enlarge")}</span>
             </button>
-          </div>
+          </div></div></div></div>
           <div className="mt-4 flex flex-wrap gap-2 max-md:justify-center">
               <button type="button" onClick={sound} className="sound" aria-pressed={!muted}>
                 <svg viewBox="0 0 24 24" aria-hidden><path d="M4 9h4l5-4v14l-5-4H4z" />{muted ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12" />}</svg>

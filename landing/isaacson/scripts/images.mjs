@@ -19,4 +19,4 @@ for (const [n, f] of Object.entries(SETS)) {
 }
 // the picture shown when the page is shared: the model at night on the page's own ink
 const night = await sharp(path.join(src, "tower-night.webp")).resize({ height: 600 }).toBuffer();
-await sharp({ create: { width: 1200, height: 630, channels: 3, background: "#0f1c22" } }).composite([{ input: night, gravity: "center" }]).jpeg({ quality: 84 }).toFile(D + "og.jpg");
+await sharp({ create: { width: 1200, height: 630, channels: 3, background: "#12251e" } }).composite([{ input: night, gravity: "center" }]).jpeg({ quality: 84 }).toFile(D + "og.jpg");

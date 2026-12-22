@@ -19,31 +19,44 @@ const shot = async (file, o) => {
   }
   throw new Error("the GPU keeps failing on " + file);
 };
-// From high over the junction, looking down at the whole plot, around and down to the height of the podium. Degrees: 0 = from the south, 90 = from the east.
+// One move in two parts: first the whole neighbourhood from high up, so its places are read, then the camera flies in to the tower itself.
+// Degrees: 0 = from the south, 90 = from the east.
 const FRAMES = 72, W = 1600, H = 1040;
-const view = (u) => ({ az: 165 - 122 * u, el: 14 + 30 * (1 - u) ** 1.4, dist: 770 + 240 * (1 - u) ** 1.4, ty: 24 - 12 * (1 - u) ** 1.4, tx: -52, tz: -4 });
+const mix = (a, b, k) => a + (b - a) * k, ease = (k) => k * k * (3 - 2 * k);
+const view = (u) => { const k = ease(Math.min(1, Math.max(0, (u - 0.12) / 0.88))); return { az: mix(128, 38, 0.18 * u + 0.82 * k), el: mix(47, 11, k), dist: Math.exp(mix(Math.log(1280), Math.log(345), k)), tx: mix(-64, -6, k), ty: mix(-32, 43, k), tz: mix(6, -2, k) }; };
 const mode = process.argv[2] || "orbit";
 if (mode === "test") {
   mkdirSync(process.argv[3], { recursive: true });
-  for (const u of [0, 0.3, 0.6, 1]) console.log(u, await shot(`${process.argv[3]}/view-${u * 10}.webp`, { w: W, h: H, ...view(u), n: 24, q: 0.8 }));
+  for (const u of [0, 0.25, 0.5, 0.75, 1]) console.log(u, await shot(`${process.argv[3]}/view-${u * 10}.webp`, { w: W, h: H, ...view(u), n: 24, q: 0.8 }));
+} else if (mode === "spots") {
+  // where the known places land in every view of the orbit, as shares of the picture: the labels over the model follow it (src/lib/orbit.json)
+  const S = { shop: [-203, 18, -2], home: [-100, 30, 68], sport: [-19, 24, -146], school: [-147, 17, -115], road: [-92, 1, -41], center: [-8, 96, -3] };
+  await fresh(); const out = {};
+  for (const [k, v] of Object.entries(S)) out[k] = [];
+  for (let i = 0; i < FRAMES; i++) { const p = await page.evaluate((o, p) => window.project(o, p), { w: W, h: H, ...view(i / (FRAMES - 1)) }, Object.values(S)); Object.keys(S).forEach((k, n) => out[k].push([+(p[n][0] / W).toFixed(4), +(p[n][1] / H).toFixed(4)])); }
+  writeFileSync("src/lib/orbit.json", JSON.stringify(out)); console.log("spots", JSON.stringify(out.shop[0]), JSON.stringify(out.center[71]));
 } else if (mode === "blue") {
   // the junction at blue hour for the location section, with the lines and points to draw over it (public/media/blue.json)
-  const B = { w: 2560, h: 1640, az: 28, el: 33, dist: 690, ty: 0, tx: -46, tz: -18, fov: 30, night: 1, blue: 1, n: 56, q: 0.9 };
+  const B = { w: 2560, h: 1640, az: 28, el: 36, dist: 780, ty: 0, tx: -62, tz: -22, fov: 30, night: 1, blue: 1, n: 56, q: 0.9 };
   const line = (pts) => pts;
   const seg = (a, b, n = 24) => Array.from({ length: n + 1 }, (_, i) => [a[0] + (b[0] - a[0]) * i / n, 0.9, a[1] + (b[1] - a[1]) * i / n]);
-  const lanes = { jabE: seg([-250, -46], [43, -46], 34), jabW: seg([43, -36], [-250, -36], 34), ramN: seg([50.6, 215], [50.6, -215], 46), ramS: seg([67.2, -215], [67.2, 215], 46) };
-  const spots = { center: [-8, 88, -3], mall: [-200, 22, -6], park: [-12, 12, 112], senior: [-110, 34, 70], ramatayim: [59, 1, 118], jabotinsky: [-112, 1, -41], well: [11, 8, 65], farms: [112, 6, 70] };
+  const lanes = { jabE: seg([-282, -46], [43, -46], 34), jabW: seg([43, -36], [-282, -36], 34), ramN: seg([50.6, 215], [50.6, -215], 46), ramS: seg([67.2, -215], [67.2, 215], 46) };
+  const spots = { center: [-8, 88, -3], mall: [-203, 18, -2], park: [-12, 12, 112], senior: [-100, 30, 68], sport: [-19, 24, -146], school: [-147, 17, -115], ramatayim: [59, 1, 118], jabotinsky: [-112, 1, -41], well: [11, 8, 65], farms: [112, 6, 70] };
   const plot = [[-43, 0.4, -28.5], [40.5, 0.4, -28.5], [40.5, 0.4, 31], [-43, 0.4, 31]];
   await fresh();
   const P = async (pts) => page.evaluate((o, p) => window.project(o, p), B, pts);
   const out = { w: B.w, h: B.h, lanes: {}, spots: {}, plot: await P(plot) };
+  // the tower's outline in the picture: the cars of Jabotinsky pass behind it
+  const pts = (await P([-31, 15].flatMap((x) => [-23, 19].flatMap((z) => [[x, 0, z], [x, 13, z]])).concat([-30, 8].flatMap((x) => [-20, 12].map((z) => [x, 86, z]))))).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const half = (l) => l.reduce((h, p) => { while (h.length > 1 && (h.at(-1)[0] - h.at(-2)[0]) * (p[1] - h.at(-2)[1]) <= (h.at(-1)[1] - h.at(-2)[1]) * (p[0] - h.at(-2)[0])) h.pop(); h.push(p); return h; }, []).slice(0, -1);
+  out.tower = [...half(pts), ...half([...pts].reverse())];
   for (const [k, v] of Object.entries(lanes)) out.lanes[k] = await P(v);
   for (const [k, v] of Object.entries(spots)) out.spots[k] = (await P([v]))[0];
   writeFileSync("src/lib/blue.json", JSON.stringify(out));
-  console.log("blue", await shot("public/media/blue.webp", B));
+  if (!process.env.LINES) console.log("blue", await shot("public/media/blue.webp", B));
 } else if (mode === "posters") {
-  console.log("day", await shot("public/media/tower-day.webp", { w: 2880, h: 1770, az: 128, el: 15, dist: 700, ty: 22, tx: -30, tz: -16, n: 56, q: 0.93 }));
-  console.log("night", await shot("public/media/tower-night.webp", { w: 2880, h: 1770, az: 128, el: 15, dist: 700, ty: 22, tx: -30, tz: -16, n: 56, q: 0.93, night: 1 }));
+  console.log("day", await shot("public/media/tower-day.webp", { w: 2880, h: 1770, az: 38, el: 10, dist: 430, ty: 40, tx: -12, tz: -4, n: 56, q: 0.93 }));
+  console.log("night", await shot("public/media/tower-night.webp", { w: 2880, h: 1770, az: 38, el: 10, dist: 430, ty: 40, tx: -12, tz: -4, n: 56, q: 0.93, night: 1 }));
 } else {
   mkdirSync("render/d", { recursive: true });
   let d = 0;

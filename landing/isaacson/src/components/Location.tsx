@@ -17,7 +17,8 @@ const ACCESS: { h: Txt; p: Txt }[] = [
   { h: ["כביש 531 וכביש 4", "Route 531 and Route 4"], p: ["כביש 531 מצפון, בצומת מל״ל, וכביש 4 מדרום דרך מחלף ירקון.", "Route 531 to the north at the Malal junction, and Route 4 to the south through the Yarkon interchange."] },
   { h: ["אוטובוסים ליד המגרש", "Buses by the plot"], p: ["תחנות בשני הרחובות, ז׳בוטינסקי ודרך רמתיים, צמודות לצומת.", "Stops on both streets, Jabotinsky and Derech Ramatayim, right at the junction."] },
   { h: ["רכבת", "Rail"], p: ["שתי תחנות בקו השרון בעיר: הוד השרון–סוקולוב וכפר סבא–נורדאו.", "Two Sharon-line stations in the city: Hod HaSharon–Sokolov and Kfar Saba–Nordau."] },
-  { h: ["הקניון והפארק", "The mall and the park"], p: ["קניון עזריאלי הוד השרון (מרגלית) על ז׳בוטינסקי, ממערב למגרש, אחרי הדיור המוגן. פארק הכבשים ובאר איזקסון מדרום.", "The Azrieli Hod HaSharon (Margalit) mall on Jabotinsky, west of the plot, past the senior residence. Park HaKvasim and Be'er Isaacson to the south."] },
+  { h: ["לצד המגרש", "On the plot's side"], p: ["הדיור המוגן עד 120, קניון עזריאלי (מרגלית), פארק הכבשים ובאר איזקסון.", "The Ad 120 senior residence, the Azrieli (Margalit) mall, Park HaKvasim and Be'er Isaacson."] },
+  { h: ["מעבר לז׳בוטינסקי", "Across Jabotinsky"], p: ["קאנטרי ספורטן, המסעדות ותיכון הדרים.", "The Sportan country club, the restaurants and the Hadarim high school."] },
 ];
 
 export default function Location() {
@@ -28,11 +29,11 @@ export default function Location() {
       <div className="px-6 pb-16 md:px-16 md:pb-28">
       <p className="t-lead mid max-w-[38ch] opacity-90 max-md:relative max-md:-mt-[10svh]">{t("פינת ז׳בוטינסקי ודרך רמתיים, ליד קניון מרגלית. מי שנוסע בעיר, נכנס אליה או יוצא ממנה, עובר כאן.", "The corner of Jabotinsky and Derech Ramatayim, by the Margalit mall. Whoever drives through the city, into it or out of it, passes here.")}</p>
 
-      <div className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
+      <div className="mt-12 lg:mt-16">
         <div>
-          <ul>
+          <ul className="lg:grid lg:grid-cols-2 lg:gap-x-20">
             {ACCESS.map((a) => (
-              <li key={a.h[0]} className="rule py-5 first:border-t-0 first:pt-0 max-md:text-center">
+              <li key={a.h[0]} className="rule py-5 max-lg:first:border-t-0 max-lg:first:pt-0 max-md:text-center">
                 <h3 className="t-h3">{t(a.h)}</h3>
                 <p className="t-body mt-1.5 opacity-80">{t(a.p)}</p>
               </li>
@@ -65,5 +66,3 @@ export default function Location() {
     </section>
   );
 }
-
-/** The junction as a calm drawing: north up, the plot lit in the page's accent. Positions follow the satellite view, not a survey. */

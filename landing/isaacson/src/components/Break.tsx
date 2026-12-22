@@ -35,7 +35,7 @@ export default function Break({ tall, src, dusk, alt, caption, pos, label }: { t
             <Pic wide tall={tall} src={src} alt={alt} fill sizes="(min-width:768px) 100vw, 170vw" className="object-cover" style={{ objectPosition: pos }} />
             {dusk && <Pic wide src={dusk} alt="" fill sizes="(min-width:768px) 100vw, 170vw" className="dusk object-cover" style={{ objectPosition: pos }} />}
           </div></div>
-          <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#0a1418]/85 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#0b1a14]/85 to-transparent" />
           <figcaption className={"absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-x-8 gap-y-2 p-6 text-white md:px-16 md:pb-28" + (tall ? "" : " max-md:pb-24")}>
             <span className="t-h2 max-w-[14ch]">{caption}</span>
             <span className="t-small !opacity-90">{label ?? t("הדמיה", "Rendering")}</span>

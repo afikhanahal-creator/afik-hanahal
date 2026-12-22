@@ -28,7 +28,7 @@ export default function Family() {
     return () => mm.revert();
   }, []);
   return (
-    <section id="isaacson" data-theme-zone="light" aria-labelledby="fam-h" className="px-6 pb-16 pt-24 md:px-16 md:pb-28 md:pt-40">
+    <section id="isaacson" data-theme-zone="light" aria-labelledby="fam-h" className="px-6 pb-12 pt-20 md:px-16 md:pb-24 md:pt-32">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-24">
         <div className="lg:sticky lg:top-32 lg:self-start">
           <h2 id="fam-h" data-reveal className="t-h2 max-w-[12ch] max-md:mx-auto max-md:text-center">{t("משפחת איזקסון והוד השרון", "The Isaacson family and Hod HaSharon")}</h2>

@@ -15,10 +15,10 @@ export default function Contact() {
     try { await submitLead({ name: d.name, phone: d.phone, email: d.email, note: d.note }, lang); setState("sent"); } catch { setState("error"); }
   }
   return (
-    <section id="contact" data-theme-zone="dark" className="relative isolate scroll-mt-12 overflow-hidden px-6 pb-10 pt-[50svh] md:px-16 md:pb-16 md:pt-[62svh]">
+    <section id="contact" data-theme-zone="dark" className="relative isolate scroll-mt-12 overflow-hidden px-6 pb-10 pt-[44svh] md:px-16 md:pb-16 md:pt-[60svh]">
       <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[62svh] overflow-hidden md:h-[78svh]">
         <div data-parallax className="absolute inset-x-0 -inset-y-[8%]"><Pic wide src="/media/tower-night.webp" alt="" fill sizes="(min-width:768px) 100vw, 170vw" className="object-cover object-[50%_30%]" /></div>
-        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,#0f1c22_0%,#0f1c2200_22%,#0f1c2200_45%,#0f1c22_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,#12251e_0%,#12251e00_22%,#12251e00_45%,#12251e_100%)]" />
       </div>
       <div className="grid gap-10 md:gap-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_34rem] lg:gap-[clamp(3rem,7vw,9rem)]">
         <div className="flex flex-col justify-between">
@@ -38,7 +38,7 @@ export default function Contact() {
           </ul>
         </div>
         <form onSubmit={send} className="lead-card">
-          <h3 className="max-md:pb-4 max-md:text-center max-md:text-[clamp(2.375rem,8vw,8.5rem)] max-md:leading-none md:pb-2 md:text-2xl lg:text-3xl"><span className="max-md:underline decoration-accent decoration-2 underline-offset-[.16em]">{t("השארת פרטים", "Leave your details")}</span></h3>
+          <h3 className="max-md:pb-4 max-md:text-center max-md:text-[clamp(1.5625rem,7vw,2rem)] max-md:leading-tight md:pb-2 md:text-2xl lg:text-3xl"><span className="max-md:underline decoration-accent decoration-2 underline-offset-[.16em]">{t("השארת פרטים", "Leave your details")}</span></h3>
           <Field name="name" label={t("שם מלא", "Full name")} autoComplete="name" />
           <Field name="phone" label={t("טלפון", "Phone")} type="tel" autoComplete="tel" pattern="[0-9+\-\s\(\)]{9,}" title={t("מספר טלפון, לפחות 9 ספרות", "Phone number, at least 9 digits")} ltr />
           <Field name="email" label={t("אימייל (לא חובה)", "Email (optional)")} type="email" autoComplete="email" ltr required={false} />

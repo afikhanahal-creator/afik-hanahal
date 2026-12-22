@@ -7,6 +7,9 @@ import { Halves } from "./ui";
 
 const LINKS: [string, Txt][] = [["#building", ["הבניין", "The building"]], ["#value", ["מה זה נותן לאזור", "What it brings"]], ["#location", ["המיקום והגישה", "Location and access"]], ["#isaacson", ["משפחת איזקסון", "The Isaacson family"]], ["#ben-yehuda", ["ישראל בן יהודה", "Israel Ben-Yehuda"]], ["#contact", ["דברו איתנו", "Talk to us"]]];
 
+// the short names for the pill on top: a phone has no room for the full ones
+const SHORT: Txt[] = [["הבניין", "The building"], ["לאזור", "The area"], ["המיקום", "Location"], ["המשפחה", "The family"], ["בן יהודה", "Ben-Yehuda"], ["דברו איתנו", "Contact"]];
+
 export default function Header() {
   const dlg = useRef<HTMLDialogElement>(null);
   const t = useT(), he = useLang() === "he";
@@ -34,7 +37,7 @@ export default function Header() {
       <a href="#top" data-magnetic className="relative flex min-w-0 gap-[.4em] overflow-hidden rounded-full border border-fg bg-bg px-4 py-3 leading-none sm:px-5">
         <span className="font-bold">{t("איזקסון", "Isaacson")}</span>
         {/* the name of the section on screen rolls in here */}
-        <span key={cur} className="roll min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{cur < 0 ? t("הוד השרון", "Hod HaSharon") : <><span className="text-accent">/</span> {t(LINKS[cur][1])}</>}</span>
+        <span key={cur} className="roll min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{cur < 0 ? t("הוד השרון", "Hod HaSharon") : <><span className="text-accent">/</span> <span className="md:hidden">{t(SHORT[cur])}</span><span className="max-md:hidden">{t(LINKS[cur][1])}</span></>}</span>
         <span className="sr-only">{t(", לראש העמוד", ", back to top")}</span>
       </a>
       <div className="flex flex-none items-stretch gap-2 leading-none">

@@ -13,7 +13,7 @@ const GAINS: { h: Txt; p: Txt }[] = [
 export default function Value() {
   const t = useT();
   return (
-    <section id="value" data-theme-zone="light" aria-labelledby="value-h" className="px-6 pb-16 pt-24 md:px-16 md:pb-28 md:pt-40">
+    <section id="value" data-theme-zone="light" aria-labelledby="value-h" className="px-6 pb-16 pt-20 md:px-16 md:pb-28 md:pt-32">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-24">
         <h2 id="value-h" data-reveal className="t-h2 max-w-[14ch]">{t("זה לא רק עניין של רפואה.", "It is not only about medicine.")}</h2>
         <div className="t-body max-w-[46ch] space-y-5 lg:pt-3">
