@@ -13,7 +13,7 @@ import { useLang, useT, type Txt } from "@/lib/i18n";
 // Four figures, one at a time: each stands alone on the screen while the model turns, so the reader takes in one fact per view.
 const STEPS: { k: Txt; n: string; u: Txt; p: Txt }[] = [
   { k: ["הקרקע", "The ground"], n: "4", u: ["דונם בצומת", "dunams at the junction"], p: ["מגרש החניה בפינת ז׳בוטינסקי ודרך רמתיים, ליד הקניון והפארק.", "The car park at Jabotinsky and Derech Ramatayim, by the mall and the park."] },
-  { k: ["המגדל", "The tower"], n: "20", u: ["קומות", "floors"], p: ["נפחי זכוכית שמונחים זה על זה, ובין כל שניים קומת מרפסות ירוקה.", "Glass volumes stacked on one another, with a green terrace floor between each two."] },
+  { k: ["המגדל", "The tower"], n: "20", u: ["קומות", "floors"], p: ["נפחי זכוכית על קו חזית אחד, וביניהם קומות מרפסת נסוגות.", "Glass volumes on one facade line, with recessed terrace floors between them."] },
   { k: ["השטח", "The area"], n: "24,000", u: ["מ״ר בנויים", "built sqm"], p: ["לובי וכנף נמוכה בגובה הרחוב, ומעליהם קומות המרכז הרפואי.", "A lobby and a low wing at street level, and above them the floors of the medical center."] },
   { k: ["החניה", "Parking"], n: "350", u: ["מקומות חניה", "parking spaces"], p: ["5 קומות מתחת לבניין. הקרקע שמעליהן מתפנה לכיכר ולעצים.", "5 floors under the building. The ground above them is freed for a plaza and trees."] },
 ];

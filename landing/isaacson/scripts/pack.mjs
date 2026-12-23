@@ -2,11 +2,11 @@
 // Rendered again? Publish under a new folder name (here and in src/lib/frames.ts): /media/orbit is cached for a year.
 import sharp from "sharp";
 import { mkdirSync, readdirSync } from "node:fs";
-const src = process.argv[2], out = "public/media/orbit/v5";
+const src = process.argv[2], out = "public/media/orbit/v6";
 for (const k of ["d", "m", "fallback"]) mkdirSync(`${out}/${k}`, { recursive: true });
 let d = 0, m = 0, cut = [];
-for (const f of readdirSync(`${src}/d`)) {
-  const n = f.replace(".webp", ".avif"), im = () => sharp(`${src}/d/${f}`);
+for (const f of readdirSync(`${src}/d6`)) {
+  const n = f.replace(".webp", ".avif"), im = () => sharp(`${src}/d6/${f}`);
   d += (await im().avif({ quality: 56, effort: 6 }).toFile(`${out}/d/${n}`)).size;
   m += (await im().resize(1280).sharpen({ sigma: 0.6 }).avif({ quality: 50, effort: 6 }).toFile(`${out}/m/${n}`)).size;
   await im().resize(720).webp({ quality: 68 }).toFile(`${out}/fallback/${f}`);

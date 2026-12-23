@@ -26,7 +26,7 @@ export function loadFrames() {
     running++;
     const im = new Image();
     if (next <= 2) im.fetchPriority = "low";
-    im.src = `${asset("/media/orbit/v5")}/${ext === "avif" ? dir : "fallback"}/${String(i).padStart(2, "0")}.${ext}`;
+    im.src = `${asset("/media/orbit/v6")}/${ext === "avif" ? dir : "fallback"}/${String(i).padStart(2, "0")}.${ext}`;
     const done = () => { running--; if (!once) pump(); };
     im.decode().then(() => { imgs![i] = im; subs.forEach((f) => f()); done(); }, () => { if (ext === "avif") { ext = "webp"; order.push(i); } done(); });
   };

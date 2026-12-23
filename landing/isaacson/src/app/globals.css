@@ -493,7 +493,7 @@ html.a11y-noanim .car { display: none; }
 @layer components {
   .blue-sky { background: radial-gradient(120% 80% at 50% 70%, #23493c 0%, #162f26 45%, #0b1a14 100%); }
   .blue-stage { position: absolute; left: 50%; top: 60%; width: max(100vw, calc(100svh * 2560 / 1640)); aspect-ratio: 2560 / 1640; translate: -50% -50%; transform-origin: 47% 55%; }
-  @media (max-width: 767px) { .blue-stage { width: calc(100svh * 2560 / 1640 * 1.02); top: 56%; } }
+  @media (max-width: 767px) { .blue-stage { width: calc(100svh * 2560 / 1640 * 1.02); top: 59%; left: 64%; } }
   .blue-glow { filter: blur(10px); }
   .car { offset-rotate: auto; animation: drive linear infinite; }
   @keyframes drive { from { offset-distance: 0%; } to { offset-distance: 100%; } }

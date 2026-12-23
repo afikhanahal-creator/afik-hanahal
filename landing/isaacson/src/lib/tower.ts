@@ -1,7 +1,9 @@
 /**
  * Massing model of the planned Isaacson medical center, in metres: x = east, z = south, y = up; the middle of the plot = 0, 0.
- * The building is read from the architects' rendering: a glass podium with a low wing toward Derech Ramatayim, a tower of stacked
- * glass volumes with planted terraces between them, about 20 floors. Indicative only, not a construction model.
+ * The building is read from the architects' rendering, which looks from the north-east over the junction (the camera's last view here):
+ * every glass volume of the tower stands on ONE footprint, its facades on one line (never a wider volume); only the terrace floors between
+ * them step back. 20 floors: an open ground floor, 3 of the podium, a terrace floor, 9, a terrace floor, 5. The low wing floats on columns on
+ * the Jabotinsky side (north) and runs west past the tower, with a garden on its roof. Indicative only, not a construction model.
  * The surroundings were measured on Google Maps' satellite view (2.02 px a metre, 2026-12-22). South of Jabotinsky, west of the plot: the
  * "Ad 120" senior residence, then the Azrieli (Margalit) mall. North of it, across the road: a car park, the Sportan country club and the
  * restaurants under and beside its white pyramid roof, tennis courts, and the Hadarim high school.
@@ -23,8 +25,9 @@ export function createSite() {
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color();
   const mats = {
     matte: new THREE.MeshStandardMaterial({ roughness: 0.9 }),
-    glass: new THREE.MeshStandardMaterial({ color: "#9cb4ae", roughness: 0.06, metalness: 0.55 }),
-    lit: new THREE.MeshStandardMaterial({ color: "#c3d3cd", roughness: 0.12, metalness: 0.4, emissive: "#ffd6a0", emissiveIntensity: 0 }),
+    glass: new THREE.MeshStandardMaterial({ roughness: 0.14, metalness: 0.12 }),
+    soft: new THREE.MeshStandardMaterial({ roughness: 0.14, metalness: 0.12, emissive: "#ffc98a", emissiveIntensity: 0 }),
+    lit: new THREE.MeshStandardMaterial({ roughness: 0.14, metalness: 0.12, emissive: "#ffd6a0", emissiveIntensity: 0 }),
     metal: new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.2 }),
     leaf: new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }),
   };
@@ -50,32 +53,43 @@ export function createSite() {
     put("box", m, [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], [x1 - x0, y1 - y0, z1 - z0], color);
   };
   const leafCols = ["#6d8f50", "#7d9e5c", "#5d7f45", "#93ad6a"];
-  const shrubs = (x0: number, x1: number, z0: number, z1: number, y: number, n: number) => {
-    for (let i = 0; i < n; i++) { const s = 0.6 + rand() * 0.9; put("leaf", "leaf", [x0 + rand() * (x1 - x0), y + s * 0.5, z0 + rand() * (z1 - z0)], [s, s * 0.8, s], leafCols[(rand() * 4) | 0], rand() * 3); }
+  const shrubs = (x0: number, x1: number, z0: number, z1: number, y: number, n: number, size = 1) => {
+    for (let i = 0; i < n; i++) { const s = (0.6 + rand() * 0.9) * size; put("leaf", "leaf", [x0 + rand() * (x1 - x0), y + s * 0.5, z0 + rand() * (z1 - z0)], [s, s * 0.8, s], leafCols[(rand() * 4) | 0], rand() * 3); }
   };
 
-  /** A glass volume: floor slabs as white bands, vertical aluminium fins every 1.5 m, the glass set back behind them. */
-  const glassBox = (x0: number, x1: number, z0: number, z1: number, y0: number, floors: number, fin = 1.5) => {
+  const WHITE = "#ffffff";
+  /** The glass of the whole tower darkens from the sky at its top to the park at its foot, as it does in the rendering. */
+  const glassAt = (y: number, side: number) => {
+    const k = Math.min(1, Math.max(0, y / 84)), a = new THREE.Color("#5c7a72"), b = new THREE.Color("#a2bfc0"), c = new THREE.Color("#dcebed");
+    const g = k < 0.5 ? a.lerp(b, k * 2) : b.lerp(c, k * 2 - 1);
+    return "#" + g.multiplyScalar((0.93 + rand() * 0.13) * (side ? 1.1 : 1)).getHexString();
+  };
+  /** A curtain wall on four sides: single panes between slim fins, a fine line at every floor, a white frame round each face. */
+  const glassBox = (x0: number, x1: number, z0: number, z1: number, y0: number, floors: number, fin = 1.45) => {
     const y1 = y0 + floors * FLOOR;
-    cube(x0 + 0.3, x1 - 0.3, z0 + 0.3, z1 - 0.3, y0, y1, "#ffffff", "lit");
-    for (let f = 0; f <= floors; f++) cube(x0, x1, z0, z1, y0 + f * FLOOR - 0.22, y0 + f * FLOOR + 0.22, "#f4f5f6");
-    const fins = (a: number, b: number, at: number, alongX: boolean, out: number) => {
-      const n = Math.max(2, Math.round((b - a) / fin));
-      for (let i = 1; i < n; i++) {
-        const u = a + ((b - a) * i) / n;
-        if (alongX) put("box", "metal", [u, (y0 + y1) / 2, at + out * 0.18], [0.1, y1 - y0, 0.42], "#e9ecef");
-        else put("box", "metal", [at + out * 0.18, (y0 + y1) / 2, u], [0.42, y1 - y0, 0.1], "#e9ecef");
+    cube(x0 + 0.45, x1 - 0.45, z0 + 0.45, z1 - 0.45, y0 + 0.1, y1 - 0.1, "#3c4d4a");
+    const face = (a: number, b: number, at: number, alongX: boolean, o: number) => {
+      const n = Math.max(2, Math.round((b - a) / fin)), w = (b - a) / n;
+      for (let i = 0; i < n; i++) for (let f = 0; f < floors; f++) {
+        const u = a + w * (i + 0.5), y = y0 + (f + 0.5) * FLOOR, l = rand(), m = l < 0.58 ? "lit" : l < 0.9 ? "soft" : "glass", c = glassAt(y, alongX ? 0 : 1);
+        if (alongX) put("box", m, [u, y, at - o * 0.3], [w, FLOOR, 0.12], c); else put("box", m, [at - o * 0.3, y, u], [0.12, FLOOR, w], c);
       }
+      for (let i = 1; i < n; i++) { const u = a + w * i; if (alongX) put("box", "metal", [u, (y0 + y1) / 2, at - o * 0.05], [0.11, y1 - y0, 0.42], WHITE); else put("box", "metal", [at - o * 0.05, (y0 + y1) / 2, u], [0.42, y1 - y0, 0.11], WHITE); }
+      for (let f = 1; f < floors; f++) { const y = y0 + f * FLOOR; if (alongX) put("box", "metal", [(a + b) / 2, y, at - o * 0.14], [b - a, 0.17, 0.26], "#dfe5e4"); else put("box", "metal", [at - o * 0.14, y, (a + b) / 2], [0.26, 0.17, b - a], "#dfe5e4"); }
     };
-    fins(x0, x1, z0, true, -1); fins(x0, x1, z1, true, 1); fins(z0, z1, x0, false, -1); fins(z0, z1, x1, false, 1);
+    face(x0, x1, z0, true, -1); face(x0, x1, z1, true, 1); face(z0, z1, x0, false, -1); face(z0, z1, x1, false, 1);
+    for (const y of [y0, y1]) cube(x0 - 0.18, x1 + 0.18, z0 - 0.18, z1 + 0.18, y - (y === y0 ? 0.12 : 0.42), y + (y === y0 ? 0.42 : 0.12), WHITE, "metal"); // the frame: below, above and at the corners
+    for (const x of [x0, x1]) for (const z of [z0, z1]) cube(x - 0.24, x + 0.24, z - 0.24, z + 0.24, y0, y1, WHITE, "metal");
     return y1;
   };
-  /** A planted terrace floor between two glass volumes. */
-  const terrace = (x0: number, x1: number, z0: number, z1: number, y: number, inset: number) => {
-    cube(x0, x1, z0, z1, y - 0.5, y, "#f4f5f6");
-    cube(x0 + inset, x1 - inset, z0 + inset, z1 - inset, y, y + FLOOR, "#ffffff", "lit");
-    put("box", "matte", [(x0 + x1) / 2, y + 1.05, z0 + 0.1], [x1 - x0, 1.1, 0.06], "#dfe6ea");
-    shrubs(x0 + 0.8, x1 - 0.8, z0 + 0.8, z0 + inset - 0.4, y, 22); shrubs(x0 + 0.8, x0 + inset - 0.4, z0 + 1, z1 - 1, y, 14);
+  /** A terrace floor: clear glass set back on every side, columns at its edge, planting and a glass rail along the outside. */
+  const terrace = (x0: number, x1: number, z0: number, z1: number, y: number, inset: number, green: number) => {
+    cube(x0 + inset, x1 - inset, z0 + inset, z1 - inset, y, y + FLOOR, "#7d9994", "lit");
+    for (let u = x0 + inset; u <= x1 - inset + 0.1; u += (x1 - x0 - inset * 2) / 6) for (const z of [z0 + inset, z1 - inset]) cube(u - 0.09, u + 0.09, z - 0.09, z + 0.09, y, y + FLOOR, "#33413e", "metal");
+    for (let u = z0 + inset; u <= z1 - inset + 0.1; u += (z1 - z0 - inset * 2) / 5) for (const x of [x0 + inset, x1 - inset]) cube(x - 0.09, x + 0.09, u - 0.09, u + 0.09, y, y + FLOOR, "#33413e", "metal");
+    for (const x of [x0 + 1.5, (x0 + x1) / 2, x1 - 1.5]) for (const z of [z0 + 1.5, z1 - 1.5]) put("cyl", "metal", [x, y + FLOOR / 2, z], [0.7, FLOOR, 0.7], "#dfe4e2");
+    if (green) for (const [a, b, c, d] of [[x0, x1, z0, z0 + 0.9], [x0, x1, z1 - 0.9, z1], [x0, x0 + 0.9, z0, z1], [x1 - 0.9, x1, z0, z1]] as const) { cube(a + 0.25, b - 0.25, c + 0.25, d - 0.25, y, y + 0.5, "#d8ddd8"); const n = Math.round(((b - a) + (d - c)) * green); shrubs(a + 0.4, b - 0.4, c + 0.4, d - 0.4, y + 0.4, n, 0.55); }
+    for (const [a, b, c, d] of [[x0, x1, z0, z0 + 0.06], [x0, x1, z1 - 0.06, z1], [x0, x0 + 0.06, z0, z1], [x1 - 0.06, x1, z0, z1]] as const) cube(a, b, c, d, y, y + 1.05, "#c9dad9", "glass"); // the rail
     return y + FLOOR;
   };
 
@@ -209,22 +223,38 @@ export function createSite() {
   scatter(82, 138, -240, -150, 22, 6, 10); scatter(82, 100, -95, 40, 18, 6, 11); scatter(126, 140, -95, 40, 7, 5, 9);
   for (let z = 92; z < Z1 - 3; z += 7) for (let x = 84; x < 122; x += 5.5 + rand() * 1.2) tree(x + (rand() - 0.5), z + (rand() - 0.5), 3.4 + rand() * 1.4); // the orchard
 
-  // ---- the plot: a podium, a wing toward the junction, the tower -------------------
+  // ---- the plot: an open ground floor, the podium, the low wing over the plaza, the tower ----------------
   cube(-43, 40.5, -28.5, 31, 0.06, 0.3, "#e3dfd6"); // the plot, today the car park: about 5 dunams at the corner
-  for (const [x, z, h] of [[-38, 26, 7], [-24, 27, 6], [-9, 26.5, 7.5], [9, 27, 6.5], [24, 26, 8], [35, 20, 6], [35, 4, 7], [36, -14, 6.5], [-38, -24, 6], [-20, -25, 7]] as const) tree(x, z, h, 0.3);
-  shrubs(-40, 38, 19, 29, 0.3, 46);
-  glassBox(-30, 14, -22, 18, 0.3, 3, 1.6); // the podium: entrance, lobby, outpatient clinics
-  cube(-30.5, 14.5, -22.5, 18.5, 12.6, 13.2, "#f4f5f6");
-  glassBox(10, 34, -18, 6, 4.4, 2, 1.6); // the low wing toward Derech Ramatayim
-  cube(10, 34, -18, 6, 12.6, 13, "#f4f5f6"); shrubs(13, 32, -16, 4, 13, 46);
-  for (const x of [16, 28]) cube(x - 0.4, x + 0.4, -15, 3, 0.3, 4.4, "#f4f5f6"); // columns under the wing
-  let y = 13.2;
-  y = glassBox(-22, 4, -16, 10, y, 6);
-  y = terrace(-24, 6, -18, 12, y, 2.4);
-  y = glassBox(-30, 8, -20, 12, y, 5); // the middle volume reaches out west
-  y = terrace(-26, 6, -19, 11, y, 2.6);
-  y = glassBox(-20, 6, -17, 11, y, 6);
-  cube(-20.4, 6.4, -17.4, 11.4, y, y + 0.6, "#f4f5f6"); cube(-12, 0, -9, 3, y + 0.6, y + 4, "#d7dbdf"); // the roof and its plant room
+  for (const [x, z, h] of [[-38, 26, 7], [-24, 27, 6], [-9, 26.5, 7.5], [9, 27, 6.5], [24, 26, 8], [35, 20, 6], [35, 4, 7], [27, 12, 6], [-39.5, 6, 7]] as const) tree(x, z, h, 0.3);
+  shrubs(-40, 38, 20, 29, 0.3, 46);
+  // the plaza toward the junction: paving in bands, long planters, benches, a few young trees
+  for (let x = 8; x < 40; x += 4) cube(x, x + 0.22, -28, 18, 0.3, 0.33, "#cfcabd");
+  for (let z = -26; z < 18; z += 4) cube(6.5, 40, z, z + 0.22, 0.3, 0.33, "#cfcabd");
+  for (const [x0, x1, z0, z1] of [[13, 23, -24, -21.5], [28, 37, -14, -11.5], [13, 22, -6, -3.5], [28, 37, -26, -23.5]] as const) {
+    cube(x0, x1, z0, z1, 0.3, 0.85, "#e9e7e0"); cube(x0 + 0.25, x1 - 0.25, z0 + 0.25, z1 - 0.25, 0.85, 0.95, "#6f8a52"); shrubs(x0 + 0.5, x1 - 0.5, z0 + 0.5, z1 - 0.5, 0.9, 16); tree((x0 + x1) / 2, (z0 + z1) / 2, 5.6, 0.8);
+    cube(x0, x1, z1 + 0.5, z1 + 1.05, 0.3, 0.78, "#a98a67");
+  }
+  const T = { x0: -27, x1: 5, z0: -13, z1: 15 }, G = 5.6; // the one footprint of the tower, and the height of the open ground floor
+  cube(T.x0 - 1, T.x1 - 2.6, T.z0 + 2.6, T.z1 - 2.6, 0.3, G, "#5d7672", "lit"); // the lobby, set back behind the columns
+  for (let x = T.x0 - 3; x <= T.x1 - 0.4; x += 6.9) for (const z of [T.z0 + 0.7, T.z1 - 0.7]) cube(x - 0.42, x + 0.42, z - 0.42, z + 0.42, 0.3, G, WHITE);
+  for (let z = T.z0 + 0.7; z <= T.z1; z += 6.65) cube(T.x1 - 1.12, T.x1 - 0.28, z - 0.42, z + 0.42, 0.3, G, WHITE);
+  let y = glassBox(T.x0 - 4, T.x1, T.z0, T.z1, G, 3); // the podium: flush with the tower on the east and the north
+  // the low wing: two floors over the plaza, columns under it, a garden on it
+  const W = { x0: -34.5, x1: -0.4, z0: -27, z1: T.z0 };
+  const roof = glassBox(W.x0, W.x1, W.z0, W.z1 + 0.4, G, 2, 1.6);
+  for (let x = W.x0 + 1.4; x <= W.x1; x += 6.2) for (const z of [W.z0 + 1.3, W.z0 + 8]) cube(x - 0.4, x + 0.4, z - 0.4, z + 0.4, 0.3, G, WHITE);
+  cube(W.x0 + 1.5, W.x1 - 9, W.z0 + 8.2, W.z1, 0.3, G, "#5d7672", "lit"); // the clinics' own entrance, under the wing
+  cube(W.x0 + 0.5, W.x1 - 0.5, W.z0 + 0.5, W.z1, roof, roof + 0.3, "#7d9a5c"); cube(W.x0 + 3, W.x1 - 3, W.z1 - 4.4, W.z1 - 2.2, roof + 0.3, roof + 0.36, "#ddd6c6");
+  for (const [a, b, c, d] of [[W.x0, W.x1, W.z0 - 0.1, W.z0 + 0.35], [W.x0 - 0.1, W.x0 + 0.35, W.z0, W.z1], [W.x1 - 0.35, W.x1 + 0.1, W.z0, W.z1]] as const) cube(a, b, c, d, roof, roof + 0.75, WHITE, "metal");
+  shrubs(W.x0 + 1.4, W.x1 - 1.4, W.z0 + 1.4, W.z1 - 5, roof + 0.3, 95, 0.7); for (const x of [-30, -23.5, -15, -7]) tree(x, W.z0 + 5 + (x % 3), 3.6, roof + 0.3);
+  const podium = y;
+  y = terrace(T.x0, T.x1, T.z0, T.z1, y, 3.2, 1.6);
+  y = glassBox(T.x0, T.x1, T.z0, T.z1, y, 9);
+  y = terrace(T.x0, T.x1, T.z0, T.z1, y, 3.2, 0);
+  y = glassBox(T.x0, T.x1, T.z0, T.z1, y, 5);
+  glassBox(T.x0 - 4, T.x0 - 0.3, -3, 13, podium, 14, 1.6); // the slim stair and lift volume behind, a little lower than the roof
+  for (const [a, b, c, d] of [[T.x0, T.x1, T.z0, T.z0 + 0.4], [T.x0, T.x1, T.z1 - 0.4, T.z1], [T.x0, T.x0 + 0.4, T.z0, T.z1], [T.x1 - 0.4, T.x1, T.z0, T.z1]] as const) cube(a, b, c, d, y, y + 1.1, WHITE, "metal"); // the parapet
+  cube(T.x0 + 0.4, T.x1 - 0.4, T.z0 + 0.4, T.z1 - 0.4, y, y + 0.2, "#cfd3cf"); cube(-20, -3, -5, 8, y, y + 2.8, "#d3d8d5"); for (const x of [-17, -12.5, -8]) put("cyl", "metal", [x, y + 3.1, 1.5], [2.6, 0.7, 2.6], "#aeb6b2"); // plant, set back so the street never sees it
 
   for (const b of batches.values()) {
     const im = new THREE.InstancedMesh(geos[b.g], mats[b.m], b.mx.length);
@@ -232,7 +262,7 @@ export function createSite() {
     im.castShadow = im.receiveShadow = true;
     group.add(im);
   }
-  return { group, setNight: (n: number) => { mats.lit.emissiveIntensity = n * 1.15; }, height: y + 4 };
+  return { group, setNight: (n: number) => { mats.lit.emissiveIntensity = n * 1.05; mats.soft.emissiveIntensity = n * 0.55; }, height: y + 4 };
 }
 
 /** Small gradient sky used for reflections by the offline renders (scripts/stage.ts). */

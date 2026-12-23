@@ -4,7 +4,7 @@ import Pic from "./Pic";
 import { asset } from "@/lib/asset";
 import { V } from "@/lib/image-loader";
 
-const FILM_V = 8; // raise it when a film file is replaced under the same name
+const FILM_V = 9; // raise it when a film file is replaced under the same name
 // the poster is the picture already under the film, so it comes from the cache
 const poster = (k: string) => `${asset(`/media/hero-view-${k}.avif`)}?v=${V}`; // -p on a phone, -w on a big screen
 
@@ -39,8 +39,10 @@ export default function HeroFilm({ alt }: { alt: string }) {
   // AV1 first (a third of the H.264 file: Chrome, Edge, Firefox, Android and the newer iPhones), then HEVC (every other iPhone and Mac), H.264 for the rest; the browser takes the first one it can play
   const AV1 = `type='video/mp4; codecs="av01.0.08M.10"'`;
   const HEVC = `type='video/mp4; codecs="hvc1.1.6.L120.90"'`;
+  // 4K only where the screen itself has the pixels for it: a big retina screen or a 4K monitor
+  const BIG = "(min-width: 2200px), (min-width: 1500px) and (min-resolution: 1.5dppx)";
   // React leaves out the muted attribute, and without it no browser plays a film by itself: so the film is plain HTML
-  const html = `<video autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" class="hero-film" data-pm="${src("hero-m")}" data-pd="${src("hero")}"><source src="${src("hero-m-a")}" media="(max-width: 767px)" ${AV1}><source src="${src("hero-m-h")}" media="(max-width: 767px)" ${HEVC}><source src="${src("hero-m")}" media="(max-width: 767px)" type="video/mp4"><source src="${src("hero-a")}" ${AV1}><source src="${src("hero-h")}" ${HEVC}><source src="${src("hero")}" type="video/mp4"></video><script>${BOOT}</script>`;
+  const html = `<video autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" class="hero-film" data-pm="${src("hero-m")}" data-pd="${src("hero")}"><source src="${src("hero-m-a")}" media="(max-width: 767px)" ${AV1}><source src="${src("hero-m-h")}" media="(max-width: 767px)" ${HEVC}><source src="${src("hero-m")}" media="(max-width: 767px)" type="video/mp4"><source src="${src("hero-4k-a")}" media="${BIG}" ${AV1.replace("08M", "12M")}><source src="${src("hero-4k-h")}" media="${BIG}" ${HEVC.replace("L120", "L150")}><source src="${src("hero-a")}" ${AV1}><source src="${src("hero-h")}" ${HEVC}><source src="${src("hero")}" type="video/mp4"></video><script>${BOOT}</script>`;
   useEffect(() => {
     const v = box.current!.querySelector("video")!, html = document.documentElement;
     const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;

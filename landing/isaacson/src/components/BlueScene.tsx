@@ -51,7 +51,7 @@ export default function BlueScene({ title, id }: { title: Txt; id: string }) {
     <div ref={root} className="h-[150svh] motion-reduce:h-auto md:h-[165svh]">
       <div className="blue-sky sticky top-0 h-svh overflow-hidden">
         <div className="blue-stage">
-          <Pic wide src="/media/blue.webp" alt={t("הצומת בשעת ערב, מתוך המודל: המגרש מסומן, דרך רמתיים מימין, הדיור המוגן והקניון משמאל והפארק מלפנים", "The junction at dusk, from the model: the plot marked, Derech Ramatayim on the right, the senior residence and the mall on the left, the park in front")} fill sizes="(min-width:768px) 122vw, 340vw" priority={false} />
+          <Pic wide src="/media/blue.webp" alt={t("הצומת בשעת ערב, מתוך המודל: המגרש מסומן, דרך רמתיים משמאל, הדיור המוגן והקניון מימין והפארק מאחור", "The junction at dusk, from the model: the plot marked, Derech Ramatayim on the left, the senior residence and the mall on the right, the park behind")} fill sizes="(min-width:768px) 122vw, 340vw" priority={false} />
           <svg aria-hidden viewBox={`0 0 ${B.w} ${B.h}`} className="absolute inset-0 size-full">
             <g className="blue-mark">
               <polygon points={plot} fill="#9cc3b4" fillOpacity=".26" />
@@ -59,7 +59,7 @@ export default function BlueScene({ title, id }: { title: Txt; id: string }) {
               <polygon points={plot} fill="none" stroke="#eefaf4" strokeWidth="5" strokeLinejoin="round" />
               <polygon points={plot} fill="none" stroke="#cfeade" strokeWidth="4" className="blue-ping" style={{ transformOrigin: `${cx}px ${cy}px` }} />
             </g>
-            {/* the tower stands in front of Jabotinsky: the cars pass behind it */}
+            {/* the tower hides nothing it shouldn't: no car light is drawn over it */}
             <mask id="behind"><rect width={B.w} height={B.h} fill="#fff" /><polygon points={path(B.tower).slice(1).replaceAll("L", " ")} fill="#000" /></mask>
             <g mask="url(#behind)">{LANES.flatMap((l, i) => Array.from({ length: l.n }, (_, k) => (
               <g key={`${i}-${k}`} className="car" style={{ offsetPath: `path("${l.d}")`, animationDuration: `${l.s}s`, animationDelay: `${-((k / l.n) + i * 0.13) * l.s}s` }}>
