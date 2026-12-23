@@ -23,11 +23,14 @@ export function createSite() {
   const rand = rng(1071);
   const group = new THREE.Group();
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color();
+  // evening light behind glass: bright under the ceiling, softer toward the floor of every pane
+  const glow = new THREE.DataTexture(new Uint8Array(Array.from({ length: 16 }, (_, i) => { const v = Math.round(255 * (0.4 + 0.6 * (i / 15) ** 1.3)); return [v, v, v, 255]; }).flat()), 1, 16);
+  glow.magFilter = glow.minFilter = THREE.LinearFilter; glow.colorSpace = THREE.NoColorSpace; glow.needsUpdate = true;
   const mats = {
     matte: new THREE.MeshStandardMaterial({ roughness: 0.9 }),
     glass: new THREE.MeshStandardMaterial({ roughness: 0.14, metalness: 0.12 }),
-    soft: new THREE.MeshStandardMaterial({ roughness: 0.14, metalness: 0.12, emissive: "#ffc98a", emissiveIntensity: 0 }),
-    lit: new THREE.MeshStandardMaterial({ roughness: 0.14, metalness: 0.12, emissive: "#ffd6a0", emissiveIntensity: 0 }),
+    soft: new THREE.MeshStandardMaterial({ roughness: 0.14, metalness: 0.12, emissive: "#ffcb8e", emissiveMap: glow, emissiveIntensity: 0 }),
+    lit: new THREE.MeshStandardMaterial({ roughness: 0.14, metalness: 0.12, emissive: "#ffd09a", emissiveMap: glow, emissiveIntensity: 0 }),
     metal: new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.2 }),
     leaf: new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }),
   };
@@ -58,20 +61,20 @@ export function createSite() {
   };
 
   const WHITE = "#ffffff";
-  /** The glass of the whole tower darkens from the sky at its top to the park at its foot, as it does in the rendering. */
+  /** Clean glass (the office, 2026-12-23): no dark pane by day or by night, every window lit in the evening. It still darkens a little from the sky at its top to the park at its foot, as it does in the rendering. */
   const glassAt = (y: number, side: number) => {
-    const k = Math.min(1, Math.max(0, y / 84)), a = new THREE.Color("#5c7a72"), b = new THREE.Color("#a2bfc0"), c = new THREE.Color("#dcebed");
+    const k = Math.min(1, Math.max(0, y / 84)), a = new THREE.Color("#a3c4c0"), b = new THREE.Color("#c4dee1"), c = new THREE.Color("#e6f3f6");
     const g = k < 0.5 ? a.lerp(b, k * 2) : b.lerp(c, k * 2 - 1);
-    return "#" + g.multiplyScalar((0.93 + rand() * 0.13) * (side ? 1.1 : 1)).getHexString();
+    return "#" + g.multiplyScalar((0.97 + rand() * 0.06) * (side ? 1.1 : 1)).getHexString();
   };
   /** A curtain wall on four sides: single panes between slim fins, a fine line at every floor, a white frame round each face. */
   const glassBox = (x0: number, x1: number, z0: number, z1: number, y0: number, floors: number, fin = 1.45) => {
     const y1 = y0 + floors * FLOOR;
-    cube(x0 + 0.45, x1 - 0.45, z0 + 0.45, z1 - 0.45, y0 + 0.1, y1 - 0.1, "#3c4d4a");
+    cube(x0 + 0.45, x1 - 0.45, z0 + 0.45, z1 - 0.45, y0 + 0.1, y1 - 0.1, "#86a19b");
     const face = (a: number, b: number, at: number, alongX: boolean, o: number) => {
       const n = Math.max(2, Math.round((b - a) / fin)), w = (b - a) / n;
       for (let i = 0; i < n; i++) for (let f = 0; f < floors; f++) {
-        const u = a + w * (i + 0.5), y = y0 + (f + 0.5) * FLOOR, l = rand(), m = l < 0.58 ? "lit" : l < 0.9 ? "soft" : "glass", c = glassAt(y, alongX ? 0 : 1);
+        const u = a + w * (i + 0.5), y = y0 + (f + 0.5) * FLOOR, m = rand() < 0.62 ? "lit" : "soft", c = glassAt(y, alongX ? 0 : 1);
         if (alongX) put("box", m, [u, y, at - o * 0.3], [w, FLOOR, 0.12], c); else put("box", m, [at - o * 0.3, y, u], [0.12, FLOOR, w], c);
       }
       for (let i = 1; i < n; i++) { const u = a + w * i; if (alongX) put("box", "metal", [u, (y0 + y1) / 2, at - o * 0.05], [0.11, y1 - y0, 0.42], WHITE); else put("box", "metal", [at - o * 0.05, (y0 + y1) / 2, u], [0.42, y1 - y0, 0.11], WHITE); }
@@ -84,9 +87,9 @@ export function createSite() {
   };
   /** A terrace floor: clear glass set back on every side, columns at its edge, planting and a glass rail along the outside. */
   const terrace = (x0: number, x1: number, z0: number, z1: number, y: number, inset: number, green: number) => {
-    cube(x0 + inset, x1 - inset, z0 + inset, z1 - inset, y, y + FLOOR, "#7d9994", "lit");
-    for (let u = x0 + inset; u <= x1 - inset + 0.1; u += (x1 - x0 - inset * 2) / 6) for (const z of [z0 + inset, z1 - inset]) cube(u - 0.09, u + 0.09, z - 0.09, z + 0.09, y, y + FLOOR, "#33413e", "metal");
-    for (let u = z0 + inset; u <= z1 - inset + 0.1; u += (z1 - z0 - inset * 2) / 5) for (const x of [x0 + inset, x1 - inset]) cube(x - 0.09, x + 0.09, u - 0.09, u + 0.09, y, y + FLOOR, "#33413e", "metal");
+    cube(x0 + inset, x1 - inset, z0 + inset, z1 - inset, y, y + FLOOR, "#b9d2cf", "lit");
+    for (let u = x0 + inset; u <= x1 - inset + 0.1; u += (x1 - x0 - inset * 2) / 6) for (const z of [z0 + inset, z1 - inset]) cube(u - 0.09, u + 0.09, z - 0.09, z + 0.09, y, y + FLOOR, "#a9bcb7", "metal");
+    for (let u = z0 + inset; u <= z1 - inset + 0.1; u += (z1 - z0 - inset * 2) / 5) for (const x of [x0 + inset, x1 - inset]) cube(x - 0.09, x + 0.09, u - 0.09, u + 0.09, y, y + FLOOR, "#a9bcb7", "metal");
     for (const x of [x0 + 1.5, (x0 + x1) / 2, x1 - 1.5]) for (const z of [z0 + 1.5, z1 - 1.5]) put("cyl", "metal", [x, y + FLOOR / 2, z], [0.7, FLOOR, 0.7], "#dfe4e2");
     if (green) for (const [a, b, c, d] of [[x0, x1, z0, z0 + 0.9], [x0, x1, z1 - 0.9, z1], [x0, x0 + 0.9, z0, z1], [x1 - 0.9, x1, z0, z1]] as const) { cube(a + 0.25, b - 0.25, c + 0.25, d - 0.25, y, y + 0.5, "#d8ddd8"); const n = Math.round(((b - a) + (d - c)) * green); shrubs(a + 0.4, b - 0.4, c + 0.4, d - 0.4, y + 0.4, n, 0.55); }
     for (const [a, b, c, d] of [[x0, x1, z0, z0 + 0.06], [x0, x1, z1 - 0.06, z1], [x0, x0 + 0.06, z0, z1], [x1 - 0.06, x1, z0, z1]] as const) cube(a, b, c, d, y, y + 1.05, "#c9dad9", "glass"); // the rail
@@ -235,7 +238,7 @@ export function createSite() {
     cube(x0, x1, z1 + 0.5, z1 + 1.05, 0.3, 0.78, "#a98a67");
   }
   const T = { x0: -27, x1: 5, z0: -13, z1: 15 }, G = 5.6; // the one footprint of the tower, and the height of the open ground floor
-  cube(T.x0 - 1, T.x1 - 2.6, T.z0 + 2.6, T.z1 - 2.6, 0.3, G, "#5d7672", "lit"); // the lobby, set back behind the columns
+  cube(T.x0 - 1, T.x1 - 2.6, T.z0 + 2.6, T.z1 - 2.6, 0.3, G, "#a3bfba", "lit"); // the lobby, set back behind the columns
   for (let x = T.x0 - 3; x <= T.x1 - 0.4; x += 6.9) for (const z of [T.z0 + 0.7, T.z1 - 0.7]) cube(x - 0.42, x + 0.42, z - 0.42, z + 0.42, 0.3, G, WHITE);
   for (let z = T.z0 + 0.7; z <= T.z1; z += 6.65) cube(T.x1 - 1.12, T.x1 - 0.28, z - 0.42, z + 0.42, 0.3, G, WHITE);
   let y = glassBox(T.x0 - 4, T.x1, T.z0, T.z1, G, 3); // the podium: flush with the tower on the east and the north
@@ -243,7 +246,7 @@ export function createSite() {
   const W = { x0: -34.5, x1: -0.4, z0: -27, z1: T.z0 };
   const roof = glassBox(W.x0, W.x1, W.z0, W.z1 + 0.4, G, 2, 1.6);
   for (let x = W.x0 + 1.4; x <= W.x1; x += 6.2) for (const z of [W.z0 + 1.3, W.z0 + 8]) cube(x - 0.4, x + 0.4, z - 0.4, z + 0.4, 0.3, G, WHITE);
-  cube(W.x0 + 1.5, W.x1 - 9, W.z0 + 8.2, W.z1, 0.3, G, "#5d7672", "lit"); // the clinics' own entrance, under the wing
+  cube(W.x0 + 1.5, W.x1 - 9, W.z0 + 8.2, W.z1, 0.3, G, "#a3bfba", "lit"); // the clinics' own entrance, under the wing
   cube(W.x0 + 0.5, W.x1 - 0.5, W.z0 + 0.5, W.z1, roof, roof + 0.3, "#7d9a5c"); cube(W.x0 + 3, W.x1 - 3, W.z1 - 4.4, W.z1 - 2.2, roof + 0.3, roof + 0.36, "#ddd6c6");
   for (const [a, b, c, d] of [[W.x0, W.x1, W.z0 - 0.1, W.z0 + 0.35], [W.x0 - 0.1, W.x0 + 0.35, W.z0, W.z1], [W.x1 - 0.35, W.x1 + 0.1, W.z0, W.z1]] as const) cube(a, b, c, d, roof, roof + 0.75, WHITE, "metal");
   shrubs(W.x0 + 1.4, W.x1 - 1.4, W.z0 + 1.4, W.z1 - 5, roof + 0.3, 95, 0.7); for (const x of [-30, -23.5, -15, -7]) tree(x, W.z0 + 5 + (x % 3), 3.6, roof + 0.3);
@@ -262,7 +265,7 @@ export function createSite() {
     im.castShadow = im.receiveShadow = true;
     group.add(im);
   }
-  return { group, setNight: (n: number) => { mats.lit.emissiveIntensity = n * 1.05; mats.soft.emissiveIntensity = n * 0.55; }, height: y + 4 };
+  return { group, setNight: (n: number) => { mats.lit.emissiveIntensity = n * 1; mats.soft.emissiveIntensity = n * 0.8; }, height: y + 4 };
 }
 
 /** Small gradient sky used for reflections by the offline renders (scripts/stage.ts). */

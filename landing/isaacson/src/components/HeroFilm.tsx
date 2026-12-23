@@ -37,7 +37,7 @@ export default function HeroFilm({ alt }: { alt: string }) {
   const box = useRef<HTMLDivElement>(null);
   const src = (k: string) => `${asset(`/media/${k}.mp4`)}?v=${FILM_V}`;
   // AV1 first (a third of the H.264 file: Chrome, Edge, Firefox, Android and the newer iPhones), then HEVC (every other iPhone and Mac), H.264 for the rest; the browser takes the first one it can play
-  const AV1 = `type='video/mp4; codecs="av01.0.08M.10"'`;
+  const AV1 = `type='video/mp4; codecs="av01.0.08M.08"'`;
   const HEVC = `type='video/mp4; codecs="hvc1.1.6.L120.90"'`;
   // 4K only where the screen itself has the pixels for it: a big retina screen or a 4K monitor
   const BIG = "(min-width: 2200px), (min-width: 1500px) and (min-resolution: 1.5dppx)";

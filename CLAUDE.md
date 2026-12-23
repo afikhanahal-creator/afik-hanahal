@@ -335,7 +335,7 @@ tower in `tower.ts` was rebuilt to the rendering: every glass volume on ONE foot
 ground floor on columns, 3 podium floors, a green terrace floor, 9, a clear terrace floor, 5 = 20; the low wing (`W`) floats on the Jabotinsky side with a
 garden on it; a slim stair volume behind. **Every camera now ends over the junction (from the north-east), the rendering's own side**: `view()`, `blue`,
 `posters`, `menu` in `render.mjs`, the sun in `stage.ts` and `Play3D.tsx`. `render.mjs close <dir>` = the model next to the rendering, day and night.
-Folders: frames `render/d6` → `media/orbit/v6`, menu `render/menu2` → `media/orbit/menu2`. **Films:** the 1024x576 WhatsApp source was enlarged with the
+Folders: frames `render/d7` → `media/orbit/v7`, menu `render/menu3` → `media/orbit/menu3`. **No dark window, by day or by night** (the office, same day): every pane is `lit` or `soft`. **Films:** the 1024x576 WhatsApp source was enlarged with the
 office's own Real-ESRGAN (`realesr-animevideov3`) and mixed 60 / 40 with the real footage (more looks drawn; faces keep the camera's picture); 4K files
 (`hero-4k-a`, `hero-4k-h`) go only to screens with the pixels for them (`BIG` in `HeroFilm.tsx`). The details are the enlarger's: the original camera file is still the real upgrade.
 

@@ -60,15 +60,15 @@ if (mode === "test") {
   if (!process.env.LINES) console.log("blue", await shot("public/media/blue.webp", B));
 } else if (mode === "menu") {
   // the lit tower turning with the menu's list (src/components/MenuTower.tsx); then: node scripts/menu-dusk.mjs
-  mkdirSync("render/menu2", { recursive: true });
-  for (let i = 0; i < 31; i++) await shot("render/menu2/" + String(i).padStart(2, "0") + ".webp", { w: 1400, h: 910, az: mix(196, 128, i / 30), el: 11, dist: 440, ty: 38, tx: -13, tz: -2, n: 28, q: 0.92, night: 1 });
+  mkdirSync("render/menu3", { recursive: true });
+  for (let i = 0; i < 31; i++) await shot("render/menu3/" + String(i).padStart(2, "0") + ".webp", { w: 1400, h: 910, az: mix(196, 128, i / 30), el: 11, dist: 440, ty: 38, tx: -13, tz: -2, n: 28, q: 0.92, night: 1 });
 } else if (mode === "posters") {
   console.log("day", await shot("public/media/tower-day.webp", { w: 2880, h: 1770, az: 153, el: 10, dist: 430, ty: 40, tx: -13, tz: -2, n: 56, q: 0.93 }));
   console.log("night", await shot("public/media/tower-night.webp", { w: 2880, h: 1770, az: 153, el: 10, dist: 430, ty: 40, tx: -13, tz: -2, n: 56, q: 0.93, night: 1 }));
 } else {
-  mkdirSync("render/d6", { recursive: true });
+  mkdirSync("render/d7", { recursive: true });
   let d = 0;
-  for (let i = 0; i < FRAMES; i++) d += await shot("render/d6/" + String(i).padStart(2, "0") + ".webp", { w: W, h: H, ...view(i / (FRAMES - 1)), n: 40, q: 0.92 });
+  for (let i = 0; i < FRAMES; i++) d += await shot("render/d7/" + String(i).padStart(2, "0") + ".webp", { w: W, h: H, ...view(i / (FRAMES - 1)), n: 40, q: 0.92 });
   console.log("orbit MB", (d / 1e6).toFixed(1));
 }
 await browser.close();
