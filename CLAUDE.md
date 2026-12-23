@@ -2593,6 +2593,18 @@ send to the office line are saved by the phone itself — that is WhatsApp's own
 Photos" off; Android: Settings → Chats → "Media visibility" off). Live check (counts only): the Lead tick workflow's `wacat` = `media`
 (`auto-tick?officemedia=1`: the photos / files in the office line's chat in the last 30 days, per day, ours vs the phone's).
 
+### Every paid AI call in the owner's AI control center (2026-12-23)
+
+The kurkoos-group admin (`/admin?tab=ai`) lists what each project pays. `recordAiUsage()` also sends each call there (`lib/ai-control.js`,
+tested): `POST https://www.kurkoos-group.co.il/api/ai-control` with `AI_CONTROL_SECRET` (Vercel, the same value as in the kurkoos-group
+project; missing = nothing is sent), in the background (`waitUntil`, 5 s, errors swallowed), **numbers only**. **A new `feature` needs a line in
+`JOBS`** (feature → `AF-*` id, the registry in the kurkoos-group repository; a test fails without it). Also recorded since then: the WhatsApp
+bot (`wa-reply`), voice processing (`voice`, it was `other`), transcription (`transcribe`: OpenAI at its token price, outside the Claude caps;
+ElevenLabs reports no usage → `transcribe-unmetered`, cost unknown, never 0) and the texts that pass `api/ai/messages.js` (`property-text`).
+Not recorded: browser calls straight to the Render backend (`VITE_API_URL`). `features[f].live` = already sent live; `ai_control_unsent:<day>` =
+live calls that failed. `node scripts/ai-control-history.mjs [--dry]` sends total − live + unsent per day and feature under a fixed `dedupe`
+key, so it can run any number of times.
+
 ### What the Claude API costs us — a meter and a daily cap (2026-12-08 — the office: "make sure you aren't eating our API credits")
 
 The Console said $2.40 left. **Every Claude call is metered** (`lib/ai-usage.js`, tested in `lib/ai-usage.test.mjs`): `claudeJson()` takes
