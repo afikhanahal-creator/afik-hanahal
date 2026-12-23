@@ -38,11 +38,6 @@ const UP = new Set(['publish', 'repost', 'renew'])
 export const PLAN_CSS = `
 .mpl{display:flex;flex-direction:column;gap:18px}
 .mpl-head{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center}.mpl-head h3{font-size:17px;flex:1 1 220px}
-.mpl-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.mpl-sum button{display:flex;flex-direction:column;align-items:stretch;text-align:right;border:1px solid var(--au-line);border-radius:16px;background:var(--au-s1);color:var(--au-text);padding:14px 16px;cursor:pointer;font:inherit;min-width:0}
-.mpl-sum button[aria-pressed=true]{border-color:var(--au-brand);box-shadow:inset 0 0 0 1px var(--au-brand)}
-.mpl-sum b{font-size:30px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:9px}.mpl-sum strong{font-size:14px;font-weight:600;margin-top:4px}.mpl-sum small{font-size:12.5px;color:var(--au-text2);margin-top:2px}
-.mpl-sum i{width:11px;height:11px;border-radius:50%;flex:none;background:var(--au-brand)}.mpl-sum i.green{background:#2F8A5F}.mpl-sum i.red{background:#B4453F}
 .mpl-box{border:1px solid var(--au-line);border-radius:16px;background:var(--au-s1);padding:6px 18px 10px}.mpl-box>h3{padding:12px 0 4px;font-size:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mpl-box>h3 small{font-size:12.5px;font-weight:400;color:var(--au-text2)}
 .mpl-th,.mpl-tr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.2fr) minmax(150px,1fr);gap:12px;align-items:center}
 .mpl-th{font-size:12px;color:var(--au-text2);font-weight:600;padding:8px 0}
@@ -54,13 +49,13 @@ export const PLAN_CSS = `
 .mpl-day{border-top:1px solid var(--au-line);padding:10px 0 4px}.mpl-day>h4{margin:0 0 4px;font-size:14px;font-weight:700}
 .mpl-job{display:grid;grid-template-columns:64px 56px minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:8px 0}.mpl-job>b{font-size:15px;font-variant-numeric:tabular-nums}.mpl-job img,.mpl-job .ph{width:56px;height:42px;border-radius:8px;object-fit:cover;background:rgba(var(--ov),.07)}
 .mpl-job strong{display:block;font-size:14px;font-weight:600}.mpl-job p{font-size:12.5px;color:var(--au-text2);line-height:1.5;margin:2px 0 0;overflow-wrap:anywhere}.mpl-job .acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.mpl-tabs{display:flex;gap:6px;flex-wrap:wrap}.mpl-tabs button{border:1px solid var(--au-line2);background:transparent;color:var(--au-text);border-radius:999px;font:inherit;font-size:13px;font-weight:600;min-height:34px;padding:0 13px;cursor:pointer}.mpl-tabs button[aria-pressed=true]{background:var(--au-brand);border-color:transparent;color:#fff}
+.mpl-tabs{display:flex;gap:6px;flex-wrap:wrap}.mpl-tabs button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--au-line2);background:transparent;color:var(--au-text);border-radius:999px;font:inherit;font-size:13px;font-weight:600;min-height:34px;padding:0 13px;cursor:pointer}.mpl-tabs button[aria-pressed=true]{background:var(--au-brand);border-color:transparent;color:#fff}
 .mpl-empty{padding:14px 0;color:var(--au-text2);font-size:13.5px}
 .mpl-pick{display:flex;flex-direction:column;max-height:290px;overflow:auto;border:1px solid var(--au-line);border-radius:12px;padding:0 12px}
 .mpl-pick label{display:grid;grid-template-columns:22px 52px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--au-line);cursor:pointer;font-size:13.5px}.mpl-pick label:first-child{border-top:0}.mpl-pick img,.mpl-pick .ph{width:52px;height:39px;border-radius:7px;object-fit:cover;background:rgba(var(--ov),.07)}.mpl-pick small{display:block;color:var(--au-text2);font-size:12.5px}.mpl-pick label[aria-disabled=true]{cursor:not-allowed;opacity:.6}
 .mpl-prev{display:flex;flex-direction:column;border:1px solid var(--au-line);border-radius:12px;padding:2px 12px;font-size:13.5px}.mpl-prev div{display:grid;grid-template-columns:190px minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid var(--au-line)}.mpl-prev div:first-child{border-top:0}.mpl-prev b{font-variant-numeric:tabular-nums}
 @media(max-width:860px){.mpl-th{display:none}.mpl-tr{grid-template-columns:1fr 1fr;gap:10px 14px;padding:14px 0}.mpl-tr>div:first-child{grid-column:1/-1}.mpl-tr .lbl{display:block;font-size:11.5px;color:var(--au-text3);font-weight:600;margin-bottom:2px}.mpl-next{grid-column:1/-1}.mpl-next .mk-btn{min-height:42px}}
-@media(max-width:640px){.mpl-sum{grid-template-columns:1fr 1fr 1fr;gap:8px}.mpl-sum button{padding:11px 12px}.mpl-sum b{font-size:24px}.mpl-sum small{display:none}.mpl-job{grid-template-columns:56px minmax(0,1fr)}.mpl-job img,.mpl-job .ph{display:none}.mpl-job .acts{grid-column:1/-1;justify-content:flex-start}.mpl-prev div{grid-template-columns:1fr}.mpl-box{padding:4px 14px 8px}}
+@media(max-width:640px){.mpl-job{grid-template-columns:56px minmax(0,1fr)}.mpl-job img,.mpl-job .ph{display:none}.mpl-job .acts{grid-column:1/-1;justify-content:flex-start}.mpl-prev div{grid-template-columns:1fr}.mpl-box{padding:4px 14px 8px}}
 `
 
 /** several properties, one a day (or every two days …): each gets its own request on its own day; the queue keeps the day's cap and the hour between two */
@@ -95,7 +90,6 @@ export default function MarketPlan({ rf, d, cards, order, name, busy, can, off, 
   const jobs = useMemo(() => (rf.jobs || []).filter(j => !j.sim), [rf])
   const P = id => d.properties.find(p => p.id === id)
   const closed = useMemo(() => jobs.filter(j => j.endedAt && !OPEN.has(j.status)).sort((a, b) => b.endedAt.localeCompare(a.endedAt)), [jobs])
-  const recent = closed.filter(j => Date.now() - Date.parse(j.endedAt) < 14 * 864e5), okN = recent.filter(j => outcome(j).key === 'ok').length, badN = recent.filter(j => outcome(j).key === 'bad').length
   const eta = new Map(order.map(x => [x.job.id, x]))
 
   // every ad (or a property on the market with none): when it last went up, its last action, and what comes next
@@ -138,7 +132,6 @@ export default function MarketPlan({ rf, d, cards, order, name, busy, can, off, 
     return <small>לא מתוזמן</small>
   }
   const look = jobs.filter(j => j.status === 'approval')
-  const todayN = order.filter(x => x.running || (x.at && dayKey(x.at) === dayKey(Date.now()))).length
   const hist = closed.filter(j => show === 'all' || outcome(j).key === show)
 
   return <div className="ma mpl"><style>{PLAN_CSS}</style>{notes}
@@ -146,12 +139,6 @@ export default function MarketPlan({ rf, d, cards, order, name, busy, can, off, 
     <div className="mpl-head"><h3>מה בתור, מה הצליח ומה הבא</h3>
       <div className="mpl-tabs" role="group" aria-label="תצוגה"><button type="button" aria-pressed={layout === 'queue'} onClick={() => setLayout('queue')}><BIcon name="clock" size={14}/> התור לתזמון <b>{order.length + look.length}</b></button><button type="button" aria-pressed={layout === 'cal'} onClick={() => setLayout('cal')}><BIcon name="calendar" size={14}/> לוח שנה</button><button type="button" aria-pressed={layout === 'list'} onClick={() => setLayout('list')}><BIcon name="bars" size={14}/> כל המודעות</button></div>
       <button className="mk-btn pri" title={lock} disabled={off} onClick={() => { setSErr(''); setSeries(true) }}><BIcon name="calendar" size={16}/> תזמון סדרה: מודעה כל יום או יומיים</button></div>
-
-    <div className="mpl-sum">
-      <button type="button" aria-pressed={layout === 'queue'} onClick={() => setLayout('queue')}><b><i/>{order.length}</b><strong>ממתינות בתור</strong><small>{look.length ? `ועוד ${look.length === 1 ? 'אחת מחכה' : `${look.length} מחכות`} להחלטה שלכם` : order.length ? `${todayN} מהן היום` : 'שום דבר לא ממתין'}</small></button>
-      <button type="button" aria-pressed={show === 'ok'} onClick={() => { setShow(show === 'ok' ? 'all' : 'ok'); document.getElementById('mpl-hist')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}><b><i className="green"/>{okN}</b><strong>הצליחו</strong><small>ב-14 הימים האחרונים</small></button>
-      <button type="button" aria-pressed={show === 'bad'} onClick={() => { setShow(show === 'bad' ? 'all' : 'bad'); document.getElementById('mpl-hist')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}><b><i className="red"/>{badN}</b><strong>נכשלו או לא בוצעו</strong><small>ב-14 הימים האחרונים, עם הסיבה</small></button>
-    </div>
 
     {layout === 'cal' && <MarketCalendar cards={cards} closed={closed} order={order} pilot={rf.pilot.on ? rf.pilot.rows : []} P={P} name={name} onOpen={onOpen} onEdit={onEdit} onCancel={onCancel} onDate={onDate} onDedupe={onDedupe} can={can && !off} busy={busy}
       onMove={async (j, at) => { try { const r = await api('market-refresh-action', { op: 'job', id: j.id, do: 'move', at }); await refresh(); return r } catch (e) { return { error: e.message } } }}/>}

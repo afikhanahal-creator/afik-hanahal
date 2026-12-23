@@ -24,7 +24,7 @@ export const WHEN_CSS = `
 .mw-c{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--au-line2);background:transparent;color:var(--au-text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:0;min-width:0;transition:var(--tr-fast,background .15s,border-color .15s)}
 .mw-c[aria-pressed=true]{background:var(--au-brand);border-color:var(--au-brand);color:#fff}
 @media(hover:hover) and (pointer:fine){.mw-c:not([aria-pressed=true]):not(:disabled):hover{border-color:rgba(var(--brand-rgb),.5);background:rgba(var(--brand-rgb),.06)}}
-.mw-cal{border:1px solid var(--au-line);border-radius:14px;padding:8px;background:var(--au-bg)}
+.mw .dtp-cal{width:100%}.mw .dtp-day{min-width:0;max-width:100%}.mw .dtp-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.mw-cal{min-width:0;align-self:start;border:1px solid var(--au-line);border-radius:14px;padding:8px;background:var(--au-bg)}
 .mw-h{display:flex;flex-direction:column;gap:8px;min-width:0}.mw-h>span{font-size:12.5px;font-weight:700;color:var(--au-text2)}
 .mw-hs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
 .mw-hs .mw-c{height:36px;padding:0;font-variant-numeric:tabular-nums}.mw-hs .mw-c:disabled{opacity:.35;cursor:default}

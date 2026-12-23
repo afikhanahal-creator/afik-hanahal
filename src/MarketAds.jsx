@@ -18,6 +18,7 @@ import WaBizPack from './WaBizPack.jsx'
 import { FaWhatsapp } from 'react-icons/fa'
 import MarketPrice, { PRICE_CSS } from './MarketPrice.jsx'
 import MarketPlan from './MarketPlan.jsx'
+import MarketNow from './MarketNow.jsx'
 import PhotoOrder from './MarketPhotoOrder.jsx'
 import FilterBar, { useStoredFilter } from './MarketFilters.jsx'
 import { queueOrder, DEAL_LABELS, PERF_LABELS, PERF_ORDER, QUEUE_LABELS, QUEUE_ORDER, SOURCE_LABELS, jobSource } from '../lib/market-filter.js'
@@ -102,7 +103,7 @@ const CSS = `
 .ma-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:3px}.ma-strip button{border:0;padding:0;background:none;cursor:pointer;aspect-ratio:4/3;border-radius:5px;overflow:hidden;opacity:.72}.ma-strip button[aria-current=true]{opacity:1;box-shadow:0 0 0 2px var(--au-brand)}.ma-strip img{width:100%;height:100%;object-fit:cover;display:block}
 .ma-day{border:1px solid var(--au-line);border-radius:16px;background:var(--au-s1);padding:4px 18px}.ma-day h3{padding:12px 0 8px}.ma-row{display:grid;grid-template-columns:96px 64px minmax(0,1fr) auto;gap:8px 14px;align-items:center;border-top:1px solid var(--au-line);padding:11px 0}.ma-row>b{font-size:16px;font-variant-numeric:tabular-nums}.ma-row img{width:64px;height:48px;object-fit:cover;border-radius:9px;display:block}
 .ma .mk-btn.ma-del,.ma-dlg .mk-btn.ma-del{background:#B4453F;border-color:transparent;color:#fff}.ma-sure{display:flex;gap:10px;align-items:center;font-size:14.5px;font-weight:600;min-height:44px;cursor:pointer}.ma-sure input{width:20px;height:20px;flex:none}
-.ma-when{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:rgba(var(--brand-rgb),.07);color:var(--au-text)}.ma-when.amber{background:rgba(192,138,46,.12)}.ma-when>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.ma-when b{font-size:14px}.ma-when small{font-size:13px;color:var(--au-text2)}.ma-when>svg{flex:none;margin-top:2px}
+.ma-status{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:rgba(var(--brand-rgb),.07);color:var(--au-text)}.ma-status.amber{background:rgba(192,138,46,.12)}.ma-status{flex-wrap:wrap}.ma-status>div{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:3px}.ma-status b{font-size:14px}.ma-status small{font-size:13px;color:var(--au-text2)}.ma-status>svg{flex:none;margin-top:2px}
 .ma-seg{display:inline-flex;padding:3px;border-radius:12px;background:rgba(var(--ov),.06);gap:3px;flex-wrap:wrap}.ma-seg button{border:0;border-radius:9px;padding:8px 14px;background:transparent;color:var(--au-text2);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;min-height:0}.ma-seg button[aria-pressed=true]{background:var(--au-s1);color:var(--au-text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .ma-check{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;border:1px solid rgba(192,138,46,.45);background:rgba(192,138,46,.06);font-size:14px;color:var(--au-text);cursor:pointer}.ma-check input{width:20px;height:20px;flex:none;accent-color:var(--au-brand);margin-top:1px}
 .ma-l{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--au-text2)}.ma-l textarea{padding:10px;line-height:1.55;resize:vertical;min-height:150px}.ma-choose{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.ma-choose button{position:relative;border:0;padding:0;background:none;border-radius:10px;overflow:hidden;aspect-ratio:4/3;cursor:pointer;opacity:.55}.ma-choose button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 2.5px var(--au-brand)}.ma-choose img{width:100%;height:100%;object-fit:cover;display:block}.ma-choose b{position:absolute;top:5px;right:5px;min-width:24px;height:24px;border-radius:12px;background:var(--au-brand);color:#fff;font-size:13px;line-height:24px;text-align:center}
@@ -277,7 +278,7 @@ function EditJob({ j, p, name, api, busy, onClose, onSaved }) {
     } catch (e) { setBad(e.message) } finally { setSaving(false) }
   }
   return <Dialog wide title={`עריכת המודעה: ${name}`} onClose={onClose} onSubmit={save}>
-    <div className={`ma-when ${stopped ? 'amber' : ''}`}><BIcon name={stopped ? 'alert' : 'clock'} size={18}/><div>
+    <div className={`ma-status ${stopped ? 'amber' : ''}`}><BIcon name={stopped ? 'alert' : 'clock'} size={18}/><div>
       {stopped ? <><b>{KIND[j.kind]}: לא בתור. היא נעצרה ומחכה להחלטה שלכם.</b><small>{j.note || 'הסוכן לא הצליח לסיים.'}</small></>
         : <><b>{KIND[j.kind]}: בתור{future ? `, מתוזמנת ל${when(j.due)}` : ', תתבצע בביקור הבא של המחשב במשרד'}.</b><small>אפשר לערוך עד שהמחשב מתחיל לבצע. מה שתשמרו כאן יעלה לפייסבוק כמו שהוא.</small></>}
     </div>{!stopped && <button type="button" className="mk-btn sm" aria-expanded={timeOpen} onClick={() => setTimeOpen(!timeOpen)}><BIcon name="calendar" size={14}/> {timeOpen ? 'בלי לשנות מועד' : 'שינוי יום ושעה'}</button>}</div>
@@ -540,9 +541,13 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
     {dlg?.pilot && <Dialog wide title="הטייס האוטומטי" onClose={() => setDlg(null)}><PilotForm rf={rf} d={d} props={props} name={name} busy={busy} err={dErr} onClose={() => setDlg(null)} onGo={pilot => run('market-refresh-settings', { pilot }, { dialog: true, ok: 'הטייס האוטומטי פועל.' })}/></Dialog>}
     {dlg?.guide && <Dialog wide title="מה עושה כל כפתור" onClose={() => setDlg(null)}><Guide/></Dialog>}</>
 
+  if (view === 'now') return <><style>{CSS + SINCE_CSS + GROUPS_CSS + PILOT_CSS + PRICE_CSS}</style><MarketNow d={d} cards={cards} order={order} jobs={jobs} name={name} upOf={upOf} stopped={s.stopped} can={can} off={off} lock={lock} whyOf={(kind, c) => item(kind, c).why}
+    onOpen={setDet} onEdit={can ? editJob : null} onDate={c => open('repost', [c], 'date')} onWrite={c => write('publish', c)} onNew={() => write('publish')} onView={onView} notes={notes} dialogs={dialogs}/></>
+
   if (view === 'plan') return <><style>{CSS + SINCE_CSS + GROUPS_CSS + PILOT_CSS + PRICE_CSS}</style><MarketPlan rf={rf} d={d} cards={cards} order={order} name={name} busy={busy} can={can} off={off} lock={lock} Dialog={Dialog} api={api}
     whyOf={(kind, c) => item(kind, c).why} onOpen={setDet} onCancel={j => jobDo(j, 'cancel')} onEdit={can ? editJob : null} onDate={c => open(c.l ? 'repost' : 'publish', [c], 'date')} onDedupe={c => dedupe(c)} onEditLive={can ? editLive : null} liveWhy={c => item('edit', c).why} refresh={() => Promise.all([load(), reload()])} notes={notes} dialogs={dialogs}/></>
 
+  const pilotCard = <MarketPilot rf={rf} d={d} name={name} can={can} lock={lock} busy={busy} onEdit={() => special('pilot')} onOff={() => run('market-refresh-settings', { pilot: { on: false } }, { ok: 'הטייס האוטומטי כובה. מה שחיכה בתור שלו בוטל.' })} onPlan={() => onView('plan')}/>
   return <div className="ma"><style>{CSS + SINCE_CSS + GROUPS_CSS + PILOT_CSS + PRICE_CSS}</style>
     <div className="ma-bar">
       <span><span className={`ma-dot ${st?.tone || 'red'}`}/><b>{acc ? <bdi>{acc.name}</bdi> : 'אין חשבון'}</b> {st ? st.he : 'צריך לחבר'}</span>
@@ -554,7 +559,7 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
       <button className="ma-more" onClick={() => special('guide')}>מה עושה כל כפתור?</button>
     </div>
     {notes}
-    <MarketPilot rf={rf} d={d} name={name} can={can} lock={lock} busy={busy} onEdit={() => special('pilot')} onOff={() => run('market-refresh-settings', { pilot: { on: false } }, { ok: 'הטייס האוטומטי כובה. מה שחיכה בתור שלו בוטל.' })} onPlan={() => onView('plan')}/>
+    {rf.pilot.on && pilotCard}
     {!can && <div className="mk-note">אתם יכולים לראות את כל הנתונים. פרסום, העלאה מחדש, תזמון ומחיקה פתוחים למנהלים.</div>}
     <div className="ma-kpis">
       <button className="ma-kpi" aria-pressed={show === 'live'} onClick={() => setShow(show === 'live' ? 'all' : 'live')}><b>{live}</b><strong>מודעות רצות עכשיו</strong><small>{new Set(cards.filter(IS.live).map(c => c.p.id)).size} מתוך {d.properties.filter(p => p.onMarket).length} נכסים בשיווק</small></button>
@@ -566,6 +571,8 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
       <button className="ma-sn-ad" onClick={() => setDet(t.c.id)} aria-label={`${t.he}: ${name(t.c.p)}`}>{t.c.p.image ? <img src={pic(t.c.p.image, 120, 90)} alt="" loading="lazy"/> : <span className="ma-qph"/>}<span><small>{t.he}</small><b>{name(t.c.p)}</b><em>{t.v}</em></span></button>
       <button className="ma-more" onClick={() => { setShow('all'); setF({ ...f, sort: t.k }) }}>כל המודעות לפי זה</button></div>)}</section>}
     {!!todo.length && <section className="ma-todo"><h3>מה כדאי לעשות עכשיו</h3>{todo.map(x => <div key={x.t}>{thumbs(x.list)}<span><b>{x.t}</b><small>{x.why}</small></span><button className="mk-btn" title={x.free ? '' : lock} disabled={!x.free && off} onClick={x.go}>{x.b}</button></div>)}</section>}
+
+    {!rf.pilot.on && pilotCard}
 
     {!!order.length && <section className="ma-q" aria-label="התור"><div className="mk-row"><h3 style={{ flex: 1 }}>בתור: מה עולה ומתי</h3><span className="mk-mute">{order.length === 1 ? 'פעולה אחת' : `${order.length} פעולות`}</span><button className="ma-more" onClick={() => onView('plan')}>לוח הזמנים המלא</button></div>
       <ol>{(qAll ? order : order.slice(0, 3)).map(x => { const j = x.job, c = cards.find(k => [k.own, k.grp].some(y => y?.id === j.id)) || cards.find(k => k.p.id === j.pid && k.ref === j.ref) || cards.find(k => k.p.id === j.pid), p = d.properties.find(z => z.id === j.pid), l = c?.l || d.listings.find(z => refOf(z) === j.ref)

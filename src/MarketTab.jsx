@@ -32,7 +32,7 @@ const money = n => (n == null ? 'לא זמין' : `₪${Number(n).toLocaleString
 const thumb = u => (u ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=120&h=90&fit=cover&output=webp` : '')
 const STAGE = Object.fromEntries(PIPELINE.map(s => [s.id, s.he || s.label || s.id]))
 const PAIR = code => `node "$HOME\\.claude\\scheduled-tasks\\afik-marketplace-agent\\market-agent.mjs" pair ${code}`
-const TABS = [['ads', 'המודעות שלי'], ['plan', 'לוח זמנים'], ['personal', 'פריטים אישיים'], ['board', 'נתונים'], ['leads', 'לידים'], ['table', 'טבלה מלאה'], ['settings', 'חיבור והגדרות']]
+const TABS = [['now', 'מה עולה ומתי'], ['ads', 'המודעות שלי'], ['plan', 'לוח זמנים'], ['personal', 'פריטים אישיים'], ['board', 'נתונים'], ['leads', 'לידים'], ['table', 'טבלה מלאה'], ['settings', 'חיבור והגדרות']]
 const TYPE = { profile: 'פרופיל אישי', page: 'עמוד עסקי' }
 const pname = p => (p ? [p.street, p.city].filter(Boolean).join(', ') || p.title : '')
 const ageOf = iso => { const d = (Date.now() - Date.parse(iso)) / 864e5; return !(d >= 0) ? 'old' : d <= 7 ? 'w' : d <= 30 ? 'm' : d <= 90 ? 'q' : 'old' }
@@ -77,7 +77,7 @@ export default function MarketTab() {
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState('')
   const [code, setCode] = useState('')
-  const [tab, setTab] = useState('ads')
+  const [tab, setTab] = useState('now')
   const [focus, setFocus] = useState(''), focused = useCallback(() => setFocus(''), [])
   const openAd = l => { setFocus(adRef(l)); setTab('ads'); window.scrollTo(0, 0) }
   const [show, setShow] = useState('open')
@@ -133,7 +133,7 @@ export default function MarketTab() {
         <div className="mk-kpi"><b>{d.leads ? d.leads.total : 'לא זמין'}</b><span>לידים ממרקטפלייס{d.leads?.loose ? `, ${d.leads.loose} בלי מודעה` : ''}</span></div>
       </div>}
 
-      {(tab === 'ads' || tab === 'plan') && !!d.runs.length && <MarketAds view={tab} api={api} d={d} name={name} reload={load} focus={focus} onFocused={focused} onSettings={() => setTab('settings')} onView={t => { setTab(t); window.scrollTo(0, 0) }}/>}
+      {['now', 'ads', 'plan'].includes(tab) && !!d.runs.length && <MarketAds view={tab} api={api} d={d} name={name} reload={load} focus={focus} onFocused={focused} onSettings={() => setTab('settings')} onView={t => { setTab(t); window.scrollTo(0, 0) }}/>}
 
       {tab === 'personal' && <MarketPersonal api={api} d={d} reload={load}/>}
 

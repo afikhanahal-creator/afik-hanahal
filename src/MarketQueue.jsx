@@ -36,7 +36,7 @@ const SORTS = [['order', 'לפי הסדר שבו יתבצעו'], ['asked', 'מה
 export const QUEUE_CSS = `
 .mq-next{display:grid;grid-template-columns:200px minmax(0,1fr) 170px;gap:18px;align-items:center;padding:16px;border-radius:18px;border:1.5px solid rgba(var(--brand-rgb),.45);background:linear-gradient(0deg,rgba(var(--brand-rgb),.05),rgba(var(--brand-rgb),.05)),var(--au-s1)}
 .mq-nph{width:200px;height:150px;border:0;padding:0;border-radius:14px;overflow:hidden;cursor:pointer;background:rgba(var(--ov),.06);display:flex;align-items:center;justify-content:center;color:var(--au-text3)}.mq-nph img{width:100%;height:100%;object-fit:cover}
-.mq-nb{min-width:0;display:flex;flex-direction:column;gap:6px}.mq-nk{font-size:12.5px;font-weight:700;color:var(--au-brand-text);letter-spacing:.02em}.mq-nb h4{margin:0;font-size:19px;font-weight:700}.mq-nb p{margin:0}
+.mq-nb{min-width:0;display:flex;flex-direction:column;gap:6px}.mq-nb h4{margin:0;font-size:19px;font-weight:700}.mq-nb p{margin:0}
 .mq-after{font-size:13px;color:var(--au-text2)}.mq-nw{display:flex;flex-direction:column;gap:3px;align-items:flex-start}.mq-nw b{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}.mq-nw span{font-size:14px;color:var(--au-text2)}.mq-nw small{font-size:12.5px;color:var(--au-text3);margin-bottom:6px}
 @media(max-width:760px){.mq-next{grid-template-columns:110px minmax(0,1fr);gap:10px 12px;padding:12px}.mq-nph{width:110px;height:82px}.mq-nw{grid-column:1/-1;flex-direction:row;align-items:baseline;gap:8px;flex-wrap:wrap}.mq-nw b{font-size:22px}.mq-nb h4{font-size:16px}}
 .mq{display:flex;flex-direction:column;gap:14px}
@@ -159,8 +159,8 @@ export default function MarketQueue({ order, jobs, pilot, cards, d, name, can, b
   return <div className="mq"><style>{QUEUE_CSS}</style>
     {nx && <section className="mq-next" aria-label="הבא בתור">
       <button type="button" className="mq-nph" onClick={() => (nx.upload && can && onEdit && nx.j.status === 'waiting' ? onEdit(nx.j) : nx.c && onOpen(nx.c.id))}>{nx.photos[0] ? <img src={pic(nx.photos[0], 480, 360)} alt=""/> : <BIcon name="image" size={28}/>}</button>
-      <div className="mq-nb"><span className="mq-nk">{nx.x.running ? 'מתבצע עכשיו' : 'הבא בתור'}</span>
-        <h4>{nx.name}</h4>{nx.title && <p className="mq-tt" dir="auto">{nx.title}</p>}
+      <div className="mq-nb">
+        <h4>{nx.x.running ? 'מתבצע עכשיו' : 'הבא בתור'}: {nx.name}</h4>{nx.title && <p className="mq-tt" dir="auto">{nx.title}</p>}
         <div className="mq-tags"><span className="mq-tag brand">{QUEUE_LABELS[nx.kind] || KIND[nx.kind]}</span><span className="mq-tag">{SOURCE_LABELS[nx.source]}</span>{nx.photos.length > 1 && <span className="mq-tag">{nx.photos.length} תמונות</span>}</div>
         {nexts.length > 1 && <p className="mq-after"><b>אחריו:</b> {nexts.slice(1, 4).map(r => `${r.name}${r.at ? ` (${dayWord(dayKey(r.at))} ${clock(r.at)})` : ''}`).join(' · ')}{nexts.length > 4 ? ` ועוד ${nexts.length - 4}` : ''}</p>}</div>
       <div className="mq-nw">{nx.x.running ? <><b>עכשיו</b><span>בדפדפן במשרד</span></> : nx.at ? <><b>{clock(nx.at)}</b><span>{dayWord(dayKey(nx.at))}</span><small>{inHow(nx.at)}</small></> : <><b>ממתין</b><span>למחשב במשרד</span></>}
