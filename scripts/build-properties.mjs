@@ -11,6 +11,8 @@ import { renderLanding, landingImageUrls, lqipUrl, propertyMeta } from '../lib/s
 import { renderHome } from '../lib/home-page.js'
 import { SECTION_ROUTES, applyRouteHead } from '../lib/site-routes.js'
 import { slimList } from '../lib/slim-photos.js'
+import { listingsFor, landListings, listingCards, areaSection, areaSlugFor, placeName, sitemapImages, LISTINGS_MARK, LAND_MARK } from '../lib/area-listings.js'
+import { AREAS } from '../content/areas.mjs'
 import { readFileSync } from 'fs'
 
 if (!process.env.VERCEL && process.env.PROPS_SNAPSHOT !== '1') {
@@ -85,6 +87,7 @@ async function prepareImages(list) {
 const imgStats = await prepareImages(published)
 console.log(`[build-properties] image CDN warmed for ${imgStats.warmed} properties, ${imgStats.lqip} placeholders${imgStats.ms ? ` (${Math.round(imgStats.ms / 1000)}s)` : ''}`)
 
+const areaOf = p => { const a = AREAS.find(x => x.slug === areaSlugFor(p)); return a ? { slug: a.slug, he: placeName(a.slug, 'he', a.he.placeName), en: a.en.placeName } : null }
 let pages = 0
 try {
   const template = readFileSync('dist/index.html', 'utf8')
@@ -92,7 +95,7 @@ try {
     const id = String(p.id)
     if (!/^[\w-]{1,80}$/.test(id)) continue
     mkdirSync(`dist/p/${id}`, { recursive: true })
-    writeFileSync(`dist/p/${id}/index.html`, renderLanding(template, p, { origin: ORIGIN }))
+    writeFileSync(`dist/p/${id}/index.html`, renderLanding(template, p, { origin: ORIGIN, area: areaOf(p) }))
     pages++
   }
 } catch (e) { console.warn(`[build-properties] landing pages skipped: ${e.message}`) }
@@ -118,11 +121,36 @@ try {
   if (!template.includes('id="afik-pre-home"')) writeFileSync('dist/index.html', renderHome(template, published))
   console.log('[build-properties] static first screen written into dist/index.html')
 } catch (e) { console.warn(`[build-properties] static first screen skipped: ${e.message}`) }
+// The live listings of each town, as plain HTML links, into its area page; the plots into the land page (lib/area-listings.js).
+const areaDays = {}
+try {
+  let n = 0
+  for (const a of AREAS) {
+    const list = listingsFor(a.slug, published)
+    if (!list.length) continue
+    for (const lang of ['he', 'en']) {
+      const f = `dist${lang === 'en' ? '/en' : ''}/areas/${a.slug}/index.html`
+      const html = readFileSync(f, 'utf8')
+      if (!html.includes(LISTINGS_MARK)) continue
+      writeFileSync(f, html.replace(LISTINGS_MARK, () => areaSection(list, { place: placeName(a.slug, lang, a[lang].placeName), lang, origin: ORIGIN })))
+      n++
+    }
+    areaDays[a.slug] = Math.max(...list.map(p => Number(p.updatedAt) || Date.parse(p.updatedAt || p.createdAt || '') || 0))
+  }
+  const plots = landListings(published)
+  if (plots.length) for (const lang of ['he', 'en']) {
+    const f = `dist${lang === 'en' ? '/en' : ''}/services/land-for-sale/index.html`
+    writeFileSync(f, readFileSync(f, 'utf8').replace(LAND_MARK, (_, at) => `<div id="land-now"${at}><div class="grid">${listingCards(plots, lang)}</div></div>`))
+  }
+  console.log(`[build-properties] live listings written into ${n} area pages, ${plots.length} plots into the land page`)
+} catch (e) { console.warn(`[build-properties] area listings skipped: ${e.message}`) }
 // Every instant property page (/p/<id>) goes into the sitemap (scripts/build-content.mjs wrote the rest)
 try {
-  const sm = readFileSync('dist/sitemap.xml', 'utf8')
+  let sm = readFileSync('dist/sitemap.xml', 'utf8')
   const day = v => { const t = Date.parse(v || ''); return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10) }
-  const urls = published.filter(p => /^[\w-]{1,80}$/.test(String(p.id))).map(p => `  <url><loc>${ORIGIN}/p/${encodeURIComponent(String(p.id))}</loc><lastmod>${day(p.updatedAt || p.createdAt)}</lastmod><priority>0.8</priority></url>`)
+  const urls = published.filter(p => /^[\w-]{1,80}$/.test(String(p.id))).map(p => `  <url><loc>${ORIGIN}/p/${encodeURIComponent(String(p.id))}</loc><lastmod>${day(p.updatedAt || p.createdAt)}</lastmod><priority>0.8</priority>${sitemapImages(p)}</url>`)
+  // an area page really changed when one of its listings did
+  sm = sm.replace(/<url>(?:(?!<\/url>)[\s\S])*?\/areas\/([a-z-]+)\/(?:(?!<\/url>)[\s\S])*?<\/url>/g, (block, slug) => (areaDays[slug] ? block.replace(/<lastmod>([\d-]+)<\/lastmod>/, (m, d) => { const n = new Date(areaDays[slug]).toISOString().slice(0, 10); return `<lastmod>${n > d ? n : d}</lastmod>` }) : block))
   if (urls.length && !sm.includes(`${ORIGIN}/p/`)) writeFileSync('dist/sitemap.xml', sm.replace('</urlset>', urls.join('\n') + '\n</urlset>'))
   console.log(`[build-properties] sitemap: ${urls.length} property pages added`)
 } catch (e) { console.warn(`[build-properties] sitemap property pages skipped: ${e.message}`) }
