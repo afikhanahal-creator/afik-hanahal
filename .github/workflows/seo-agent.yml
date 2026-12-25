@@ -1,7 +1,7 @@
 # The SEO agent: every day at 05:23 Israel winter time (03:23 UTC) it crawls the live site (robots.txt, sitemap, every page,
 # every internal link), checks it against lib/seo-audit.js, stores the run for the admin's "SEO וחשיפה" screen and sends new /
-# changed addresses to IndexNow. On Sundays (or "weekly" by hand) it also asks the AI-visibility questions and takes a Search
-# Console snapshot. The repository is public: the log prints counts only.
+# changed addresses to IndexNow. It takes a Search Console snapshot every
+# day, and on Sundays (or "weekly" by hand) it also asks the AI-visibility questions. The repository is public: the log prints counts only.
 name: SEO agent
 on:
   schedule:
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'daily (crawl), weekly (crawl + AI visibility + Analytics + Search Console) or ga (the same as weekly, any day)'
+        description: 'daily (crawl), weekly (crawl + AI visibility + Analytics + Search Console) ga (the same as weekly, any day) or gsc (only the Search Console snapshot, seconds)'
         default: 'daily'
 concurrency:
   group: seo-agent
