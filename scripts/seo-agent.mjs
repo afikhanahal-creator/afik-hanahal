@@ -24,7 +24,7 @@ const api = (action, body, timeout = 60000) => fetch(`${ORIGIN}/api/meta/${actio
 // Search Console: a snapshot for the admin's history, every day (free); MODE=gsc does only this. Counts only: the log is public
 async function gscSnapshot() {
   const { status, body: b } = await api('seo-gsc', { snapshot: true })
-  console.log(`Search Console: HTTP ${status}${b.setup ? ` · no data (${b.setup.why}, the office account ${b.setup.account ? 'is' : 'is not'} connected)` : ''}${b.error ? ' · ' + b.error : ''}${b.ok ? ` · ${b.via || ''} · clicks ${b.totals?.clicks} · impressions ${b.totals?.impressions} · position ${b.totals?.position}` : ''}${b.got ? ` · ${Object.entries(b.got).map(([k, v]) => `${k} ${v ?? 'none'}`).join(' · ')}` : ''}`)
+  console.log(`Search Console: HTTP ${status}${b.setup ? ` · no data (${b.setup.why}, the office account ${b.setup.connected ? 'is' : 'is not'} connected${b.setup.serviceApiOff ? ', the service account has the API off too' : ''}; last attempt: ${b.lastTry ? `${b.lastTry.result} ${b.lastTry.at}` : 'none'})` : ''}${b.error ? ' · ' + b.error : ''}${b.ok ? ` · ${b.via || ''} · clicks ${b.totals?.clicks} · impressions ${b.totals?.impressions} · position ${b.totals?.position}` : ''}${b.got ? ` · ${Object.entries(b.got).map(([k, v]) => `${k} ${v ?? 'none'}`).join(' · ')}` : ''}`)
   return !!b.ok
 }
 if (MODE === 'gsc') process.exit(await gscSnapshot() ? 0 : 1)

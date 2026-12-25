@@ -3754,15 +3754,19 @@ async function handleBooking(req, res, action) {
         } catch (e) { return res.status(200).end(oauthPage(false, e.message, 'Google Drive')) }
       }
       if (Gsc.isGscState(q.state)) {   // "SEO וחשיפה" → the office's own Search Console login (lib/gsc-connect.js)
+        const note = Gsc.noteTry   // how it ended, for the live check (a code only)
+        if (q.error) await note(q.error === 'access_denied' ? 'denied' : 'error')
         if (q.error) return res.status(200).end(oauthPage(false, q.error === 'access_denied' ? 'לא אישרתם גישה ל-Search Console. אפשר לנסות שוב ממסך SEO וחשיפה.' : `Google: ${q.error}`, 'Search Console'))
+        if (!Gsc.stateValid(q.state)) await note('old_link')
         if (!Gsc.stateValid(q.state)) return res.status(400).end(oauthPage(false, 'הקישור פג. לחצו שוב "חיבור Search Console" במסך SEO וחשיפה.', 'Search Console'))
         try {
           const { email } = await Gsc.connect(String(q.code || ''))
           const r = await gscReport({ connect: Gsc.access }).catch(e => ({ error: e.message }))   // proven now, not on the next visit
+          await note(r.setup?.why || (r.error ? 'read_error' : 'ok'))
           if (r.setup?.why === 'api_off') return res.status(200).end(oauthPage(false, `החשבון ${email} אושר, אבל ה-Search Console API עוד לא מופעל בפרויקט של Google. לחצו "הפעלת ה-API", אשרו (Enable), וחזרו למסך SEO. אין צורך לחבר שוב.`, 'Search Console', { href: r.setup.link, label: 'הפעלת ה-API ב-Google Cloud' }))
           if (r.setup) return res.status(200).end(oauthPage(false, `החשבון ${email} אושר, אבל אין לו גישה לאתר ב-Search Console. חברו שוב עם החשבון שבו האתר רשום.`, 'Search Console'))
           return res.status(200).end(oauthPage(true, r.error ? `החשבון ${email} מחובר. הבדיקה הראשונה נכשלה: ${r.error}` : `החשבון ${email} מחובר והנתונים נקראו: ${r.totals.clicks} קליקים ו-${r.totals.impressions} חשיפות ב-28 ימים.`, 'Search Console'))
-        } catch (e) { return res.status(200).end(oauthPage(false, e.message, 'Search Console')) }
+        } catch (e) { await note(e.result || 'error'); return res.status(200).end(oauthPage(false, e.message, 'Search Console')) }
       }
       if (q.error) return res.status(200).end(oauthPage(false, q.error === 'access_denied' ? 'לא אישרתם גישה ליומן. אפשר לנסות שוב מהפאנל.' : `Google: ${q.error}`))
       if (!GCal.stateValid(q.state)) return res.status(400).end(oauthPage(false, 'הקישור פג. לחצו שוב "חבר יומן" בפאנל.'))
