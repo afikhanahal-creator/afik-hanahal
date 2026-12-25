@@ -2386,8 +2386,7 @@ running or not, one button to remove and upload again, several at once, scheduli
 image links are signed and expire), running / in review / not running (`adState()`; not seen for 36 hours → the card says from when it is), and per
 ad "הסרה והעלאה מחדש", "חידוש", a link to Facebook; no open ad → "פרסום". `POST market-refresh-now { kind: renew | repost | publish, items, at }`
 (**managers only**, up to 30, now or a date and hour) puts `manual` jobs in the same queue: they go first, don't depend on the schedule's mode or
-pause, and obey the same cap and hour between two. **A repost is safe by order, enforced by the server:** `-acting` → the new ad is published and seen
-→ `-acting { step: 'remove', newAd }` (refused without a verified new ad) → only then the old one is deleted; half of it is "צריך שתבדקו", never a
+pause, and obey the same cap and hour between two. **A repost takes the old ad down first** (2026-12-24 — the office: "remove the old one and upload a new one, then there is no block"; while the old ad runs Facebook holds the new one back as a duplicate): `-acting` → `-acting { step: 'remove' }` (only after the go-ahead) → the old one is deleted → the new one is published in the same run and checked for duplicates; old gone and new not running is `removed` → "צריך שתבדקו", never a
 success. Deleting is never on a repeating schedule. An agent older than version 3 gets renewals only. A verified renewal by hand is also the proof
 that opens the automatic schedule. `stopped` ("עצירת הכול", or a warning of Facebook) stops people's requests too; `paused` only the schedule.
 `forecast()` estimates the visit: every 5 minutes with the doorbell (`AGENT_HOURS` / `AGENT_EVERY`), else `VISITS` = the daily visits of the app's scheduled task; change them together.

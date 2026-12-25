@@ -338,7 +338,7 @@ function Write({ kind, pid: first, refId, sym: was, title: newTitle = '', twins 
       <KeepOrder keep={keep} setKeep={setKeep}/>
       <PriceChoice real={t.price ? money(t.price) : ''} on={sym} set={price}/>
       <p className="mk-mute">אם הכותרת לא כוללת את הרחוב, הוא יתווסף בסופה.</p>
-      {kind === 'repost' && <div className="mk-note red">{ABOUT.repost.warn} הישנה נמחקת רק אחרי שהחדשה נראתה בפייסבוק.</div>}
+      {kind === 'repost' && <div className="mk-note red">{ABOUT.repost.warn} הישנה נמחקת קודם, ומיד אחריה עולה החדשה (כך פייסבוק לא חוסמת אותה ככפולה).</div>}
       {kind === 'repost' && !!twins.length && <Twins twins={twins} sure={sure} setSure={setSure}/>}
       <div className="ma-when" role="group" aria-label="מתי"><button type="button" aria-pressed={!date} onClick={() => setDate(false)}><b>עכשיו</b><span>כשיגיע התור שלה</span></button><button type="button" aria-pressed={date} onClick={() => setDate(true)}><b>בתאריך שאבחר</b><span>ביום ובשעה שתקבעו</span></button></div>
       {date && <WhenPicker day={d} hour={h} onChange={x => { setD(x.day); setH(x.hour) }}/>}

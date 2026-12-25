@@ -77,7 +77,7 @@ function Series({ Dialog, list, whyOf, busy, err, onClose, onGo }) {
       {c.p.image ? <img src={pic(c.p.image, 104, 78)} alt="" loading="lazy"/> : <span className="ph"/>}
       <span><b>{c.name}</b><small>{why ? `לא אפשרי: ${why}` : `${KIND[kind]}${c.up ? ` · עלתה לאחרונה ${ago(c.up.day)}` : ''}${c.twins > 1 ? ` · לנכס יש ${c.twins} מודעות פתוחות, ופייסבוק עלולה לחסום את החדשה ככפולה` : ''}`}</small></span></label>)}</div>
     {!!plan.length && <><b>כך זה ייראה</b><div className="mpl-prev">{plan.map(r => <div key={r.c.id}><b>{dayWord(r.day)} ב-{hour}</b><span>{KIND[r.kind]}: {r.c.name}</span></div>)}</div></>}
-    {what === 'repost' && plan.some(r => r.kind === 'repost') && <div className="mk-note red">בהסרה והעלאה מחדש המודעה הישנה נמחקת אחרי שהחדשה נראתה בפייסבוק. אי אפשר לשחזר אותה.</div>}
+    {what === 'repost' && plan.some(r => r.kind === 'repost') && <div className="mk-note red">בהסרה והעלאה מחדש המודעה הישנה נמחקת קודם, ומיד אחריה עולה החדשה. אי אפשר לשחזר את הישנה.</div>}
     <p className="mk-mute">השעה היא הזמן המוקדם ביותר. הפעולה מתבצעת כשמחשב המשרד דולק ו-Chrome פתוח, עד 3 ביום ובהפרש של שעה לפחות.</p>
     {err && <div className="mk-note red" role="alert">{err}</div>}
     <div className="mk-row"><button className="mk-btn pri" disabled={busy || !plan.length}>{busy ? 'שומר…' : plan.length === 1 ? 'לתזמן מודעה אחת' : `לתזמן ${plan.length} מודעות`}</button><button type="button" className="mk-btn" onClick={onClose}>חזרה</button></div>
