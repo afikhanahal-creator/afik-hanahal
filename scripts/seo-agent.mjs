@@ -75,6 +75,8 @@ const api = (action, body, timeout = 60000) => fetch(`${ORIGIN}/api/meta/${actio
   method: 'POST', headers: { 'content-type': 'application/json', ...(KEY ? { authorization: `Bearer ${KEY}` } : {}) }, body: JSON.stringify(body), signal: AbortSignal.timeout(timeout),
 }).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }), e => ({ status: 0, body: { error: e.message } }))
 
+const towns = pages.filter(p => p.facts?.listings?.length)
+console.log(`live listings: ${towns.length} pages list ${new Set(towns.flatMap(p => p.facts.listings)).size} properties · ${(sitemap.text || '').split('<image:loc>').length - 1} photos in the sitemap`)
 const saved = await api('seo-report', { kind: 'crawl', summary, pages: pages.map(pageRow), issues: result.issues })
 console.log(`stored: HTTP ${saved.status}${saved.body.error ? ' · ' + saved.body.error : ''} · changes ${saved.body.changes ?? '-'} · new issues ${saved.body.newIssues ?? '-'} · fixed ${saved.body.fixed ?? '-'}`)
 

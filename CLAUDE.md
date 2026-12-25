@@ -433,7 +433,7 @@ it into a function): at deploy `scripts/build-properties.mjs` writes each town's
 as plain links with photo and price (`<!--area-listings-->` in `scripts/build-content.mjs`, + `ItemList` JSON-LD; the Sharon and central pages
 take the towns without one), the plots into `/services/land-for-sale/` (`#land-now`, the browser still refreshes it), a link from every
 `/p/<id>` to its town's page (`renderLanding(…, { area })`), up to 10 photos per property in the sitemap (`image:image`), and an area page's
-`lastmod` = its newest listing. No listings = no section.
+`lastmod` = its newest listing. No listings = no section. The SEO agent keeps each page's list (`li` in `pageRow()`): a property that joins or leaves is a change, sent to IndexNow.
 **Search Console in one click (2026-12-25 — the office asked for Google's Search Console MCP, `searchconsole.googleapis.com/mcp`):** that address
 works, but Google said it isn't an official server and will be taken down, so it is not in the repository; everything it reads comes from the
 official API. "SEO וחשיפה" → Google → "חיבור Search Console" (`lib/gsc-connect.js`: the calendar's OAuth client and callback, state `.gsc.`, scope
