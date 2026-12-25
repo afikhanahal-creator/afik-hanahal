@@ -18,6 +18,16 @@ const MODE = process.env.MODE || (new Date().getUTCDay() === 0 ? 'weekly' : 'dai
 const INDEXNOW_KEY = process.env.INDEXNOW_KEY || '25588e4fb4230fc5a6c1a9e793bb63d9'   // public by design: /<key>.txt on the site
 const UA = 'Mozilla/5.0 (compatible; AfikSeoAgent/1.0; +https://www.afikhanahal.co.il/)'
 const t0 = Date.now()
+const api = (action, body, timeout = 60000) => fetch(`${ORIGIN}/api/meta/${action}`, {
+  method: 'POST', headers: { 'content-type': 'application/json', ...(KEY ? { authorization: `Bearer ${KEY}` } : {}) }, body: JSON.stringify(body), signal: AbortSignal.timeout(timeout),
+}).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }), e => ({ status: 0, body: { error: e.message } }))
+// Search Console: a snapshot for the admin's history, every day (free); MODE=gsc does only this. Counts only: the log is public
+async function gscSnapshot() {
+  const { status, body: b } = await api('seo-gsc', { snapshot: true })
+  console.log(`Search Console: HTTP ${status}${b.setup ? ` · no data (${b.setup.why}, the office account ${b.setup.connected ? 'is' : 'is not'} connected${b.setup.serviceApiOff ? ', the service account has the API off too' : ''}; last attempt: ${b.lastTry ? `${b.lastTry.result} ${b.lastTry.at}` : 'none'})` : ''}${b.error ? ' · ' + b.error : ''}${b.ok ? ` · ${b.via || ''} · clicks ${b.totals?.clicks} · impressions ${b.totals?.impressions} · position ${b.totals?.position}` : ''}${b.got ? ` · ${Object.entries(b.got).map(([k, v]) => `${k} ${v ?? 'none'}`).join(' · ')}` : ''}`)
+  return !!b.ok
+}
+if (MODE === 'gsc') process.exit(await gscSnapshot() ? 0 : 1)
 
 async function get(url, { method = 'GET', timeout = 20000 } = {}) {
   const s = Date.now()
@@ -71,9 +81,6 @@ const summary = {
 console.log(`score ${summary.score} · P0 ${result.counts.P0} · P1 ${result.counts.P1} · P2 ${result.counts.P2} · P3 ${result.counts.P3} · broken links ${brokenLinks.length} · avg ${summary.avgMs} ms`)
 
 // 5. store it; the server answers what changed since the last run
-const api = (action, body, timeout = 60000) => fetch(`${ORIGIN}/api/meta/${action}`, {
-  method: 'POST', headers: { 'content-type': 'application/json', ...(KEY ? { authorization: `Bearer ${KEY}` } : {}) }, body: JSON.stringify(body), signal: AbortSignal.timeout(timeout),
-}).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }), e => ({ status: 0, body: { error: e.message } }))
 
 const towns = pages.filter(p => p.facts?.listings?.length)
 console.log(`live listings: ${towns.length} pages list ${new Set(towns.flatMap(p => p.facts.listings)).size} properties · ${(sitemap.text || '').split('<image:loc>').length - 1} photos in the sitemap`)
@@ -105,7 +112,6 @@ if (MODE === 'weekly' || MODE === 'ga') {
   console.log(`AI visibility: ${ids.length} questions · mentioned ${seen} · our site cited ${cited}`)
   const a = await api('seo-ga', { snapshot: true }, 60000)
   console.log(`Analytics: HTTP ${a.status}${a.body.error ? ' · ' + a.body.error : ''}${a.body.ok ? ` · organic sessions ${a.body.organic?.sessions} (before ${a.body.organic?.prevSessions}) · AI-assistant sessions ${a.body.aiTotal?.sessions} · landing pages ${a.body.landing}` : ''}`)
-  const g = await api('seo-gsc', { snapshot: true })
-  console.log(`Search Console: HTTP ${g.status}${g.body.setup ? ' · not connected yet' : ''}${g.body.error ? ' · ' + g.body.error : ''}`)
 }
+await gscSnapshot()
 if (saved.status !== 200) process.exit(1)

@@ -439,7 +439,7 @@ works, but Google said it isn't an official server and will be taken down, so it
 official API. "SEO וחשיפה" → Google → "חיבור Search Console" (`lib/gsc-connect.js`: the calendar's OAuth client and callback, state `.gsc.`, scope
 `webmasters.readonly`, token in `app_settings.google_search_console`; disconnecting only forgets it, since revoking would also cut the calendar and
 Drive) → `gscReport({ connect })` (`lib/gsc.js`): the site's property from the account's own list, else the service account; `setup.why` =
-`no_site` · `expired` · `api_off` (with the link) in words. New: the page behind each query, one query split over several pages, branded or not,
+`no_site` · `expired` · `api_off` (with the link) · `login_error` (a stored login Google refused just now) in words. Nobody logged in = always "חיבור Search Console": the service account's own `api_off` is only `serviceApiOff` (it used to read "החשבון אושר" with "הפעלת ה-API", so the office thought it was connected). How the last login ended is `app_settings.google_search_console_try` (a code, no personal detail). The agent stores a snapshot every day; `MODE=gsc` (the workflow's `mode`) runs only that and logs counts, the state and the last attempt. New: the page behind each query, one query split over several pages, branded or not,
 devices, and Google's AI answers (`scope: GENERATIVE_AI`; failed or identical to the whole site = "לא זמין").
 **"מאחורי הקלעים" (2026-12-25 — the office: "more data, so it is easy to understand what happens behind the scenes"):** `/admin-panel/behind`,
 `src/BehindTab.jsx` ← `GET /api/meta/ops` (`lib/ops-server.js`, counts only, 45 s cache; rules `lib/ops.js`, tested): what needs a person, today /
