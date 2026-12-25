@@ -26,7 +26,7 @@ export default function MenuTower({ turn }: { turn: Turn }) {
     const pump = () => {
       const i = order.shift();
       if (i === undefined || dead) return;
-      const im = new Image(); im.src = asset(`/media/orbit/menu1/${dir}/${String(i).padStart(2, "0")}.avif`);
+      const im = new Image(); im.src = asset(`/media/orbit/menu3/${dir}/${String(i).padStart(2, "0")}.avif`);
       im.decode().then(() => { imgs[i] = im; draw(); }, () => {}).finally(pump);
     };
     pump(); for (let k = 0; k < 4; k++) pump();

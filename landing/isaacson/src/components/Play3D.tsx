@@ -28,13 +28,13 @@ export default function Play3D() {
       scene.add(site.group);
       const envs = [skyEnv(renderer, false), skyEnv(renderer, true)];
       const sun = new THREE.DirectionalLight("#fff0dc", 3);
-      sun.position.set(230, 400, 360); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6;
+      sun.position.set(430, 390, -150); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6;
       Object.assign(sun.shadow.camera, { left: -330, right: 330, top: 330, bottom: -330, near: 1, far: 1200 });
       const hemi = new THREE.HemisphereLight("#e4efec", "#8d8a7f", 0.9);
       scene.add(sun, sun.target, hemi);
       const cam = new THREE.PerspectiveCamera(30, 1, 5, 3000);
       const wide = el.clientWidth > el.clientHeight; // a wide screen starts closer, a tall phone needs the distance to fit the plot
-      if (wide) cam.position.set(330, 300, 420); else cam.position.set(480, 420, 620);
+      if (wide) cam.position.set(300, 250, -430); else cam.position.set(440, 380, -640);
       const ctl = new OrbitControls(cam, renderer.domElement);
       ctl.target.set(-60, 16, 0); ctl.enableDamping = true; ctl.dampingFactor = 0.08; ctl.enablePan = false;
       ctl.minDistance = 150; ctl.maxDistance = 1300; ctl.minPolarAngle = 0.25; ctl.maxPolarAngle = 1.45; ctl.autoRotate = !matchMedia("(prefers-reduced-motion: reduce)").matches; ctl.autoRotateSpeed = 0.6;

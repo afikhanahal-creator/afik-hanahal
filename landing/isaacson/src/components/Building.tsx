@@ -1,4 +1,5 @@
 "use client";
+import WeightTitle from "./WeightTitle";
 import { useEffect, useRef, useState } from "react";
 import { later } from "@/lib/later";
 import gsap from "gsap";
@@ -12,7 +13,7 @@ import { useLang, useT, type Txt } from "@/lib/i18n";
 // Four figures, one at a time: each stands alone on the screen while the model turns, so the reader takes in one fact per view.
 const STEPS: { k: Txt; n: string; u: Txt; p: Txt }[] = [
   { k: ["הקרקע", "The ground"], n: "4", u: ["דונם בצומת", "dunams at the junction"], p: ["מגרש החניה בפינת ז׳בוטינסקי ודרך רמתיים, ליד הקניון והפארק.", "The car park at Jabotinsky and Derech Ramatayim, by the mall and the park."] },
-  { k: ["המגדל", "The tower"], n: "20", u: ["קומות", "floors"], p: ["נפחי זכוכית שמונחים זה על זה, ובין כל שניים קומת מרפסות ירוקה.", "Glass volumes stacked on one another, with a green terrace floor between each two."] },
+  { k: ["המגדל", "The tower"], n: "20", u: ["קומות", "floors"], p: ["נפחי זכוכית על קו חזית אחד, וביניהם קומות מרפסת נסוגות.", "Glass volumes on one facade line, with recessed terrace floors between them."] },
   { k: ["השטח", "The area"], n: "24,000", u: ["מ״ר בנויים", "built sqm"], p: ["לובי וכנף נמוכה בגובה הרחוב, ומעליהם קומות המרכז הרפואי.", "A lobby and a low wing at street level, and above them the floors of the medical center."] },
   { k: ["החניה", "Parking"], n: "350", u: ["מקומות חניה", "parking spaces"], p: ["5 קומות מתחת לבניין. הקרקע שמעליהן מתפנה לכיכר ולעצים.", "5 floors under the building. The ground above them is freed for a plaza and trees."] },
 ];
@@ -68,7 +69,7 @@ export default function Building() {
     <section ref={root} id="building" data-theme-zone="dark" aria-labelledby="building-h" className="relative">
       {/* on a phone the heading is the first view of the model's way: it stands large on the same stage, and gives its place to the first figure */}
       <div className="build-head px-6 md:px-16" data-on={at < 0}>
-        <h2 id="building-h" className="t-h2 mid max-w-[18ch] max-md:max-w-none">{(he ? ["מוקד רפואי אחד", "בכתובת שכולם מכירים"] : ["One medical hub", "at an address", "everyone knows"]).map((x) => <span key={x} className="bh">{x} </span>)}</h2>
+        <WeightTitle id="building-h" className="t-h2 mid max-w-[18ch] max-md:max-w-none" lines={(he ? ["מוקד רפואי אחד", "בכתובת שכולם מכירים"] : ["One medical hub", "at an address", "everyone knows"]).map((text) => ({ text, className: "bh" }))} />
       </div>
       <div className="orbit-run relative h-[285svh] md:h-[280svh] motion-reduce:hidden">
         <div className="orbit-stick">
@@ -99,7 +100,7 @@ export default function Building() {
           {STEPS.map((s) => <div key={s.n}><dt className="t-h2"><span dir="ltr">{s.n}</span></dt><dd className="t-body mt-1">{t(s.u)}</dd></div>)}
         </dl>
       </div>
-      <div className="flex justify-center px-6 pb-16 md:pb-20 md:pt-14"><Play3D /></div>
+      <div className="flex justify-center px-6 pb-12 pt-8 md:pb-20 md:pt-14"><Play3D /></div>
     </section>
   );
 }

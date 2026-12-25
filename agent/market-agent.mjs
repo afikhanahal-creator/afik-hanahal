@@ -7,7 +7,7 @@
 //   node market-agent.mjs check <folder>  the same, but only prints what would be sent
 //   node market-agent.mjs next            the next renewal to do, or why there is none
 //   node market-agent.mjs acting <id>     right before the click: { go } — without go: true nothing is pressed
-//   node market-agent.mjs removing <id> <file.json>   a repost only: the new ad is up ({ title, verified: true }), may the old one come down? { go }
+//   node market-agent.mjs removing <id> <file.json>   a repost only, after acting: may the old ad come down now (before the new one goes up)? { go }
 //   node market-agent.mjs result <id> <file.json>   what happened: { outcome, verified, note, availableOn, before, after }
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { homedir } from 'node:os'

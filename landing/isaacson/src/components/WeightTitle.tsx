@@ -7,11 +7,12 @@ type Line = { text: string; className?: string };
 /**
  * A heading whose letters change weight. It opens thin and thickens letter by letter; then the letters near the mouse or the finger grow heavier,
  * rise a little and take the accent, and fall off softly to their neighbours. On a phone, where nothing hovers, the same wave crosses the words by itself now and then.
+ * The page's name (h1) does it as the page opens; a section's heading (h2) once, when the reader reaches it.
  * After "Variable Weight Hover Text" (systra.tools), made for this page's own font: Narkiss Asaf has two weights and no weight axis, so the thin
  * letter fades into the bold one (globals.css, .wl) and past bold the letter's own outline thickens. No letter changes its width, so nothing is laid out again.
  */
-export default function WeightTitle({ lines, className = "" }: { lines: Line[]; className?: string }) {
-  const root = useRef<HTMLHeadingElement>(null);
+export default function WeightTitle({ lines, className = "", as: Tag = "h2", id }: { lines: Line[] | string; className?: string; as?: "h1" | "h2"; id?: string }) {
+  const root = useRef<HTMLHeadingElement>(null), first = Tag === "h1", rows: Line[] = typeof lines === "string" ? [{ text: lines }] : lines;
   useEffect(() => later(() => {
     const el = root.current!, html = document.documentElement;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -41,17 +42,24 @@ export default function WeightTitle({ lines, className = "" }: { lines: Line[]; 
     for (const k of ["pointerleave", "pointercancel", "pointerup"] as const) el.addEventListener(k, (e) => { if (k !== "pointerup" || e.pointerType !== "mouse") leave(); });
     const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: 0.6 });
     io.observe(el);
-    const first = setTimeout(sweep, 3200), every = setInterval(sweep, 9000);
-    return () => { clearTimeout(first); clearInterval(every); io.disconnect(); cancelAnimationFrame(raf); el.removeEventListener("pointermove", move); el.removeEventListener("pointerdown", move); };
-  }), []);
+    let one = 0, every = 0, come: IntersectionObserver | undefined;
+    if (first) { one = window.setTimeout(sweep, 3200); every = window.setInterval(sweep, 9000); }
+    else if (!quiet()) {
+      // the letters wait thin, and thicken when the heading comes into view; the wave follows once
+      if (el.getBoundingClientRect().top > innerHeight * 0.9) el.dataset.wait = "";
+      come = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; come!.disconnect(); if (el.dataset.wait !== undefined) { delete el.dataset.wait; el.dataset.come = ""; } one = window.setTimeout(sweep, 900 + L.length * 40); }, { rootMargin: "0px 0px -14% 0px", threshold: 0.4 });
+      come.observe(el);
+    }
+    return () => { clearTimeout(one); clearInterval(every); io.disconnect(); come?.disconnect(); delete el.dataset.wait; cancelAnimationFrame(raf); el.removeEventListener("pointermove", move); el.removeEventListener("pointerdown", move); };
+  }), [first]);
   let i = 0;
   return (
-    <h1 ref={root} className={"wt " + className} aria-label={lines.map((l) => l.text).join(" ")}>
-      {lines.map((l, n) => (
+    <Tag ref={root} id={id} data-first={first || undefined} className={"wt " + className} aria-label={rows.map((l) => l.text).join(" ")}>
+      {rows.map((l, n) => (
         <span key={n} aria-hidden className={l.className}>{l.text.split(" ").map((w, k) => (
           <span key={k}><span className="wt-word">{[...w].map((ch, c) => <span key={c} className="wl" data-ch={ch} style={{ "--i": i++ } as React.CSSProperties}><span className="wb">{ch}</span></span>)}</span>{" "}</span>
         ))}</span>
       ))}
-    </h1>
+    </Tag>
   );
 }

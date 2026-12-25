@@ -1,4 +1,6 @@
 // Vercel serverless — proxies AI messages POST to Render backend
+import { recordAiUsage } from '../../lib/ai-usage.js'
+
 const RENDER = process.env.RENDER_URL || 'https://afik-hanahal-server.onrender.com'
 
 export default async function handler(req, res) {
@@ -23,6 +25,7 @@ export default async function handler(req, res) {
       signal: AbortSignal.timeout(30000),
     })
     const data = await r.json().catch(() => ({}))
+    if (r.ok) await recordAiUsage({ feature: 'property-text', usage: data.usage, model: data.model || req.body?.model })
     return res.status(r.status).json(data)
   } catch (e) {
     console.error('[ai/messages vercel] error:', e.message)

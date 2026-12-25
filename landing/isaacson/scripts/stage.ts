@@ -46,11 +46,11 @@ const place = (o: Shot) => {
   const b = new THREE.WebGLRenderTarget(o.w, o.h, { type: THREE.FloatType, depthBuffer: false });
   renderer.setRenderTarget(b); renderer.clear();
   sun.color.set(blue ? "#b4d2c6" : night ? "#bfd3ca" : "#fff0dc"); sun.intensity = blue ? 0.8 : night ? 0.5 : 3.1;
-  sky.color.set(blue ? "#93bfb1" : night ? "#93b3a7" : "#dbe9ea"); amb.color.set(blue ? "#8bb8a8" : night ? "#86a297" : "#eef2ef"); amb.intensity = blue ? 0.32 : night ? 0.2 : 0.3;
+  sky.color.set(blue ? "#93bfb1" : night ? "#93b3a7" : "#dbe9ea"); amb.color.set(blue ? "#8bb8a8" : night ? "#86a297" : "#eef2ef"); amb.intensity = blue ? 0.32 : night ? 0.2 : 0.42;
   for (let i = 0; i < o.n; i++) {
     h = i + 1;
     const sa = halton(h, 2) * 6.283, sr = Math.sqrt(halton(h, 3)) * 0.035;
-    sun.position.set(0.42 + Math.cos(sa) * sr, 0.72 + Math.sin(sa) * sr, 0.66 + Math.cos(sa * 2) * sr).normalize().multiplyScalar(560);
+    sun.position.set(0.86 + Math.cos(sa) * sr, 0.78 + Math.sin(sa) * sr, -0.3 + Math.cos(sa * 2) * sr).normalize().multiplyScalar(560);
     const z = 0.06 + 0.94 * halton(h, 5), p = halton(h, 7) * 6.283, r = Math.sqrt(1 - z * z);
     sky.position.set(r * Math.cos(p), z, r * Math.sin(p)).multiplyScalar(560); sky.intensity = blue ? 0.95 : night ? 0.6 : 1.75;
     cam.setViewOffset(o.w, o.h, halton(h, 2) - 0.5, halton(h, 3) - 0.5, o.w, o.h);
@@ -58,7 +58,7 @@ const place = (o: Shot) => {
     add.uniforms.t.value = a.texture; quad.material = add as any; renderer.autoClear = false; renderer.setRenderTarget(b); renderer.render(qs, qc);
   }
   renderer.setRenderTarget(null); renderer.autoClear = true;
-  out.uniforms.t.value = b.texture; out.uniforms.n.value = o.n; out.uniforms.ex.value = blue ? 1.45 : night ? 1.5 : 1; quad.material = out as any; renderer.render(qs, qc);
+  out.uniforms.t.value = b.texture; out.uniforms.n.value = o.n; out.uniforms.ex.value = blue ? 1.45   : night ? 1.5 : 1.06; quad.material = out as any; renderer.render(qs, qc);
   const blob: Blob = await new Promise((r) => renderer.domElement.toBlob((x) => r(x!), "image/webp", o.q));
   a.dispose(); b.dispose();
   const bytes = new Uint8Array(await blob.arrayBuffer()); let s = ""; for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192));

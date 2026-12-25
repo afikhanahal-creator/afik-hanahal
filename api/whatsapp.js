@@ -2,6 +2,7 @@
 // Handles webhook verification (GET) and incoming messages (POST)
 
 import { createClient } from '@supabase/supabase-js'
+import { recordAiUsage } from '../lib/ai-usage.js'
 
 const WA_META_TOKEN   = process.env.WA_META_TOKEN || ''   // never a token in the code: the repository is public
 const PHONE_NUMBER_ID = process.env.WA_PHONE_NUMBER_ID || '1160230953835065'
@@ -170,6 +171,7 @@ async function getAIResponse(userMessage, from) {
     }
 
     const data = await response.json()
+    await recordAiUsage({ feature: 'wa-reply', auto: true, usage: data.usage, model: data.model })
     return data.content?.[0]?.text || fallbackReply()
   } catch (err) {
     console.error('[AI] Fetch error:', err)

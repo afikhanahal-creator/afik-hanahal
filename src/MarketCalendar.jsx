@@ -12,6 +12,7 @@ import { DndContext, DragOverlay, MouseSensor, useSensor, useSensors, useDraggab
 import { BIcon } from './brandIcons.jsx'
 import { KIND, AGENT_HOURS } from '../lib/market-now.js'
 import { dayWord } from './MarketPilot.jsx'
+import WhenPicker from './MarketWhen.jsx'
 import { starts } from '../lib/market-since.js'
 import { pilotWhat } from '../lib/market-pilot.js'
 
@@ -29,6 +30,33 @@ export const EV = {
 const KINDS = Object.keys(EV)
 
 export const CAL_CSS = `
+.mcal-mode{display:inline-flex;padding:3px;border-radius:11px;background:rgba(var(--ov),.06);gap:2px;margin-inline-end:8px}.mcal-mode button{border:0;border-radius:8px;padding:6px 14px;background:transparent;color:var(--au-text2);font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:0}.mcal-mode button[aria-pressed=true]{background:var(--au-s1);color:var(--au-text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.mcal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.mcal-wd7{display:flex;flex-direction:column;gap:8px;min-height:340px;padding:8px;border:1px solid var(--au-line);border-radius:14px;background:var(--au-s1);transition:var(--tr-fast,background .15s,border-color .15s)}
+.mcal-wd7.past{background:rgba(var(--ov),.025)}.mcal-wd7.today{border-color:rgba(var(--brand-rgb),.55);box-shadow:inset 0 0 0 1px rgba(var(--brand-rgb),.3)}.mcal-wd7.drop{border-color:var(--au-brand);background:rgba(var(--brand-rgb),.07)}
+.mcal-wh{display:flex;align-items:baseline;gap:6px;padding:2px 2px 6px;border-bottom:1px solid var(--au-line)}.mcal-wh span{font-size:12.5px;color:var(--au-text2);font-weight:600}.mcal-wh b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.mcal-wd7.today .mcal-wh b{color:var(--au-brand-text)}.mcal-wh small{margin-inline-start:auto;font-size:11.5px;font-weight:700;background:rgba(var(--ov),.07);border-radius:99px;padding:1px 7px;color:var(--au-text2)}
+.mcal-wempty{margin:auto 0;text-align:center;font-size:12px;color:var(--au-text3)}.mcal-week.dragon .mcal-wd7:not(.past) .mcal-wempty{color:var(--au-brand-text)}
+.mcal-wc{display:flex;flex-direction:column;gap:4px;width:100%;padding:0 0 8px;border:1px solid var(--au-line);border-radius:12px;background:var(--au-bg);font:inherit;text-align:right;color:var(--au-text);cursor:pointer;overflow:hidden;transition:var(--tr-fast,border-color .15s,box-shadow .15s)}
+.mcal-wc.grab{cursor:grab}.mcal-wc.dragging{opacity:.35}.mcal-wc.moving{opacity:.6}.mcal-wc.plan{border-color:rgba(var(--brand-rgb),.35)}.mcal-wc.red{border-color:rgba(180,69,63,.35)}
+@media(hover:hover) and (pointer:fine){.mcal-wc:hover{border-color:rgba(var(--brand-rgb),.55);box-shadow:0 4px 14px rgba(0,0,0,.08)}}
+.mcal-wc img,.mcal-wc .ph{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:rgba(var(--ov),.06)}
+.mcal-wc .wt{display:flex;align-items:center;gap:6px;padding:0 8px}.mcal-wc .wt em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--au-brand-text)}
+.mcal-wc>b{padding:0 8px;font-size:13px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mcal-wc>small{padding:0 8px;font-size:11.5px;color:var(--au-text2);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:1180px){.mcal-week{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){.mcal-week{display:none}.mcal-mode{display:none}}
+
+.mcal-wrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start}
+.mcal-side{position:sticky;top:12px;display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 140px);overflow:auto;padding:12px;border:1px solid var(--au-line);border-radius:16px;background:var(--au-s1)}
+.mcal-side h4{margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}.mcal-side h4 b{font-size:12px;background:var(--au-brand);color:#fff;border-radius:999px;padding:1px 8px}
+.mcal-side>p{margin:0 0 4px;font-size:12.5px;color:var(--au-text2)}.mcal-side h5{margin:8px 0 2px;font-size:12.5px;font-weight:700;color:var(--au-text2)}.mcal-sempty{color:var(--au-text3)!important}
+.mcal-si{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;padding:6px;border:1px solid var(--au-line);border-radius:10px;background:var(--au-bg);font:inherit;text-align:right;cursor:pointer;color:var(--au-text)}
+.mcal-si.grab{cursor:grab}.mcal-si.dragging{opacity:.4}.mcal-si img,.mcal-si .ph{width:48px;height:36px;border-radius:6px;object-fit:cover;background:rgba(var(--ov),.06)}
+.mcal-si .t{min-width:0;display:flex;flex-direction:column}.mcal-si b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mcal-si small{font-size:11.5px;color:var(--au-text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mcal-si time{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+@media(hover:hover) and (pointer:fine){.mcal-si:hover{border-color:rgba(var(--brand-rgb),.4)}}
+.mcal-th{width:16px;height:16px;border-radius:4px;object-fit:cover;flex:none}.mcal-f.only{font-weight:700}
+@media(max-width:1180px){.mcal-wrap{grid-template-columns:minmax(0,1fr)}.mcal-side{position:static;max-height:none}}
+@media(max-width:760px){.mcal-side{display:none}}
+
 .mcal{display:flex;flex-direction:column;gap:14px}
 .mcal-top{display:flex;gap:12px 18px;align-items:center;flex-wrap:wrap;border:1px solid var(--au-line);border-radius:16px;background:var(--au-s1);padding:12px 14px}
 .mcal-mon{display:flex;align-items:center;gap:4px}.mcal-mon h3{font-size:19px;font-weight:700;min-width:150px;text-align:center;letter-spacing:-.01em}
@@ -77,7 +105,7 @@ export const CAL_CSS = `
 .mcal-pacts{display:flex;flex-wrap:wrap;gap:6px;padding-top:6px;border-top:1px solid var(--au-line);margin-top:4px}
 .mcal-pacts button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--au-line2);background:transparent;color:var(--au-text);border-radius:10px;min-height:36px;padding:0 11px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .mcal-pacts button.pri{background:var(--au-brand);border-color:transparent;color:#fff}.mcal-pacts button.danger{color:var(--au-red-text)}.mcal-pacts button:disabled{opacity:.5;cursor:default}
-.mcal-pmove{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px;align-items:end;padding-top:6px}
+.mcal-pmove{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-top:6px}.mcal-peek:has(.mcal-pmove){overflow:auto;width:380px}
 .mcal-pmove label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--au-text2);font-weight:600}
 .mcal-pmove input,.mcal-pmove select{min-height:38px;border:1px solid var(--au-line2);border-radius:9px;background:var(--au-s1);color:var(--au-text);font:inherit;font-size:14px;padding:0 8px;width:100%}
 .mcal-pmove .row{grid-column:1/-1;display:flex;gap:6px}
@@ -106,7 +134,7 @@ function eventsOf({ cards, closed, order, pilot, P, name }) {
   }
   for (const x of order) {
     const j = x.job, p = P(j.pid), c = cards.find(z => z.own?.id === j.id || z.grp?.id === j.id) || cards.find(z => z.p.id === j.pid), at = x.running ? new Date().toISOString() : x.at || j.due
-    if (at) out.push({ day: dayKey(at), at, kind: 'queue', plan: true, c, job: j, title: KIND[j.kind] || 'חידוש', name: name(p) || 'פריט אישי', short: p ? short(p) : 'פריט אישי', img: p?.image, running: x.running })
+    if (at) out.push({ day: dayKey(at), at, kind: 'queue', plan: true, c, job: j, title: KIND[j.kind] || 'חידוש', name: name(p) || 'פריט אישי', short: p ? short(p) : 'פריט אישי', img: j.pack?.photos?.[0] || p?.image, running: x.running, pos: x.pos })
   }
   for (const r of pilot) if (r.day && !r.job && !r.why) { const p = P(r.pid), c = cards.find(z => z.p.id === r.pid && (!r.ref || z.ref === r.ref)); out.push({ day: r.day, kind: 'pilot', plan: true, c, title: pilotWhat[r.kind], name: name(p), short: short(p), img: p?.image }) }
   return out.sort((a, b) => a.day.localeCompare(b.day) || String(a.at || '').localeCompare(String(b.at || '')))
@@ -143,7 +171,6 @@ function Peek({ e, pos, pinned, can, busy, today, twins = 0, onClose, onOpen, on
   // the card is as tall as its content: once drawn it is kept inside the window (above the event when there is no room under it)
   const [fit, setFit] = useState(null)
   useLayoutEffect(() => { const el = ref.current; if (!el || !pos) return; const h = el.offsetHeight, t = pos.top + h > window.innerHeight - 8 ? Math.max(8, (pos.above ?? window.innerHeight) - 8 - h) : pos.top; setFit(t + h > window.innerHeight - 8 ? 8 : t) }, [pos, pinned, moving, err])
-  const hours = [...new Set([...AGENT_HOURS.map(h => `${String(h).padStart(2, '0')}:00`), hour])].sort()
   const when = e.kind === 'queue' ? (e.running ? 'מתבצעת עכשיו' : `${dayWord(e.day)} ב-${clock(e.at)}`) : e.kind === 'pilot' ? `${dayWord(e.day)}, לפי הטייס האוטומטי` : `${dayWord(e.day)}${e.at ? ` ב-${clock(e.at)}` : ''}`
   const title = pack?.title || j?.edit?.title || l?.title || (e.kind === 'queue' ? '' : e.title)
   const text = pack?.text || j?.edit?.text || ''
@@ -173,8 +200,7 @@ function Peek({ e, pos, pinned, can, busy, today, twins = 0, onClose, onOpen, on
         </div>
         {e.kind === 'pilot' && <div className="mcal-hint">את היום הזה בחר הטייס האוטומטי. כדי לקבוע אחר, מתזמנים את המודעה בעצמכם.</div>}
         {moving && <div className="mcal-pmove">
-          <label>יום<input type="date" min={today} max={plusDays(today, 89)} value={day} onChange={x => setDay(x.target.value)}/></label>
-          <label>שעה<select value={hour} onChange={x => setHour(x.target.value)}>{hours.map(h => <option key={h} value={h}>{h}</option>)}</select></label>
+          <WhenPicker compact day={day} hour={hour} onChange={x => { setDay(x.day); setHour(x.hour) }}/>
           <div className="row"><button type="button" className="mk-btn pri" disabled={busy || !day} onClick={save}>{busy ? 'שומר…' : 'שמירת המועד'}</button><button type="button" className="mk-btn" onClick={() => setMoving(false)}>חזרה</button></div>
           <div className="mcal-hint" style={{ gridColumn: '1/-1' }}>זה המועד המוקדם ביותר. הפעולה רצה כשמחשב המשרד דולק ו-Chrome פתוח, עד 3 ביום ובהפרש של שעה.</div>
         </div>}
@@ -187,6 +213,9 @@ function Peek({ e, pos, pinned, can, busy, today, twins = 0, onClose, onOpen, on
 export default function MarketCalendar({ cards, closed, order, pilot = [], P, name, onOpen, onEdit, onCancel, onDate, onDedupe, onMove, can = false, busy = false }) {
   const today = dayKey(Date.now()), [month, setMonth] = useState(today.slice(0, 7)), [open, setOpen] = useState(''), [hide, setHide] = useState([])
   const [drag, setDrag] = useState(null), [moved, setMoved] = useState({}), [msg, setMsg] = useState(null)
+  const [mode, setModeRaw] = useState(() => { try { return localStorage.getItem('afik_mk_cal_mode') || 'week' } catch { return 'week' } }), setMode = v => { setModeRaw(v); try { localStorage.setItem('afik_mk_cal_mode', v) } catch {} }
+  const sunday = k => plusDays(k, -new Date(`${k}T12:00:00Z`).getUTCDay())
+  const [week, setWeek] = useState(() => sunday(dayKey(Date.now())))
   const [peek, setPeek] = useState(null), timer = useRef(0), back = useRef(null)
   const events = useMemo(() => eventsOf({ cards, closed, order, pilot, P, name }).map(e => (e.job && moved[e.job.id] ? { ...e, day: moved[e.job.id].day, moving: true } : e)), [cards, closed, order, pilot, P, name, moved])
   const shown = events.filter(e => !hide.includes(e.kind))
@@ -195,6 +224,9 @@ export default function MarketCalendar({ cards, closed, order, pilot = [], P, na
   const cells = Array.from({ length: Math.ceil((lead + len) / 7) * 7 }, (_, i) => new Date(Date.UTC(y, mo - 1, 1 + i - lead)).toISOString().slice(0, 10))
   const go = d => { const t = new Date(Date.UTC(y, mo - 1 + d, 1)); setMonth(t.toISOString().slice(0, 7)); setOpen(''); setPeek(null) }
   const title = first.toLocaleDateString('he-IL', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const days7 = Array.from({ length: 7 }, (_, i) => plusDays(week, i))
+  const dm = k => new Date(`${k}T12:00:00Z`).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+  const weekTitle = `${Number(days7[0].slice(8))}–${dm(days7[6])} ${days7[6].slice(0, 4)}`
   const inMonth = events.filter(e => e.day.startsWith(month)), count = k => inMonth.filter(e => e.kind === k).length
   const word = e => (e.kind === 'queue' && e.running ? 'מתבצעת עכשיו' : EV[e.kind].he)
   const tip = e => `${word(e)}: ${e.name}${e.at && e.plan ? ` · ${clock(e.at)}` : ''}${e.title ? ` · ${e.title}` : ''}`
@@ -226,24 +258,38 @@ export default function MarketCalendar({ cards, closed, order, pilot = [], P, na
   const dragEnd = ({ active, over }) => { const e = active.data.current.e, k = over?.id; setDrag(null); if (!k || k < today || k === e.day) return; move(e, atFor(k, e.job, today)) }
 
   const chip = e => <Chip key={keyOf(e)} id={keyOf(e)} e={e} can={canMove(e)} cls={`mcal-ev ${EV[e.kind].tone}${e.plan ? ' plan' : ''}${e.moving ? ' moving' : ''}`} label={`${tip(e)}${canMove(e) ? '. אפשר לגרור ליום אחר' : ''}`}
-    onEnter={el => hoverOn(e, el)} onLeave={hoverOff} onPick={el => pin(e, el)}><span className={`mcal-dot ${EV[e.kind].tone}`}/>{e.plan && e.at && <time>{clock(e.at)}</time>}<span>{e.short}</span></Chip>
+    onEnter={el => hoverOn(e, el)} onLeave={hoverOff} onPick={el => pin(e, el)}>{e.plan && e.img ? <img className="mcal-th" src={pic(e.img, 40, 40)} alt=""/> : <span className={`mcal-dot ${EV[e.kind].tone}`}/>}{e.plan && e.at && <time>{clock(e.at)}</time>}<span>{e.short}</span></Chip>
   const phoneDays = Object.keys(byDay).filter(k => k.startsWith(month)).sort()
+  const onlyPlan = KINDS.every(k => ['queue', 'pilot'].includes(k) ? !hide.includes(k) : hide.includes(k))
+  const side = events.filter(e => e.plan && e.day >= today)
   const flip = k => setHide(hide.includes(k) ? hide.filter(x => x !== k) : [...hide, k])
   return <div className="mcal"><style>{CAL_CSS}</style>
     <div className="mcal-top">
       <div className="mcal-mon">
-        <button type="button" className="mcal-nav" onClick={() => go(-1)} aria-label="החודש הקודם"><BIcon name="chevronRight" size={18}/></button>
-        <h3 aria-live="polite">{title}</h3>
-        <button type="button" className="mcal-nav" onClick={() => go(1)} aria-label="החודש הבא"><BIcon name="chevronLeft" size={18}/></button>
-        <button type="button" className="mcal-today" disabled={month === today.slice(0, 7)} onClick={() => { setMonth(today.slice(0, 7)); setOpen('') }}>היום</button>
+        <div className="mcal-mode" role="group" aria-label="תצוגה"><button type="button" aria-pressed={mode === 'week'} onClick={() => setMode('week')}>שבוע</button><button type="button" aria-pressed={mode === 'month'} onClick={() => setMode('month')}>חודש</button></div>
+        <button type="button" className="mcal-nav" onClick={() => (mode === 'week' ? setWeek(plusDays(week, -7)) : go(-1))} aria-label={mode === 'week' ? 'השבוע הקודם' : 'החודש הקודם'}><BIcon name="chevronRight" size={18}/></button>
+        <h3 aria-live="polite">{mode === 'week' ? weekTitle : title}</h3>
+        <button type="button" className="mcal-nav" onClick={() => (mode === 'week' ? setWeek(plusDays(week, 7)) : go(1))} aria-label={mode === 'week' ? 'השבוע הבא' : 'החודש הבא'}><BIcon name="chevronLeft" size={18}/></button>
+        <button type="button" className="mcal-today" disabled={mode === 'week' ? week === sunday(today) : month === today.slice(0, 7)} onClick={() => { setMonth(today.slice(0, 7)); setWeek(sunday(today)); setOpen('') }}>היום</button>
       </div>
-      <div className="mcal-filt" role="group" aria-label="מה להציג">{KINDS.map(k => <button type="button" key={k} className="mcal-f" aria-pressed={!hide.includes(k)} onClick={() => flip(k)} title={hide.includes(k) ? 'להציג' : 'להסתיר'}>
+      <div className="mcal-filt" role="group" aria-label="מה להציג"><button type="button" className="mcal-f only" aria-pressed={onlyPlan} onClick={() => setHide(onlyPlan ? [] : KINDS.filter(k => !['queue', 'pilot'].includes(k)))}><BIcon name="clock" size={13}/>רק מה שמתוזמן</button>{KINDS.map(k => <button type="button" key={k} className="mcal-f" aria-pressed={!hide.includes(k)} onClick={() => flip(k)} title={hide.includes(k) ? 'להציג' : 'להסתיר'}>
         <span className={`mcal-dot ${EV[k].tone}`}/>{EV[k].many}<b>{count(k)}</b></button>)}</div>
     </div>
     {msg && <div className={`mcal-msg mcal-toast${msg.red ? ' red' : ''}`} role="status"><span style={{ flex: 1 }}>{msg.text}</span>
       {msg.undo && <button type="button" disabled={busy} onClick={() => move(msg.undo.e, msg.undo.at)}>ביטול ההזזה</button>}<button type="button" onClick={() => setMsg(null)} aria-label="סגירת ההודעה">✕</button></div>}
     <DndContext sensors={sensors} onDragStart={dragStart} onDragEnd={dragEnd} onDragCancel={() => setDrag(null)} accessibility={{ announcements: { onDragStart: () => 'הבקשה הורמה', onDragOver: ({ over }) => (over ? `מעל ${Number(String(over.id).slice(8))} בחודש` : ''), onDragEnd: ({ over }) => (over ? `הועברה ל-${Number(String(over.id).slice(8))} בחודש` : 'לא הוזזה'), onDragCancel: () => 'לא הוזזה' } }}>
-    <div className={`mcal-grid${drag ? ' dragon' : ''}`} role="grid" aria-label={`לוח שנה, ${title}`}>
+    <div className="mcal-wrap">{mode === 'week' ? <div className={`mcal-week${drag ? ' dragon' : ''}`} role="grid" aria-label={`לוח שבועי, ${weekTitle}`}>
+      {days7.map((k, i) => { const list = (byDay[k] || []), dt = new Date(`${k}T12:00:00Z`)
+        return <Cell key={k} k={k} can={!!drag && k >= today && k !== drag.day} cls={`mcal-wd7${k === today ? ' today' : ''}${k < today ? ' past' : ''}${i === 6 ? ' sat' : ''}`} aria-label={`${dt.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}${list.length ? `, ${list.length} אירועים` : ''}`}>
+          <div className="mcal-wh"><span>{dt.toLocaleDateString('he-IL', { weekday: 'short', timeZone: 'UTC' })}</span><b>{dt.getUTCDate()}</b>{!!list.length && <small>{list.length}</small>}</div>
+          {!list.length && <p className="mcal-wempty">{k < today ? '' : drag ? 'שחררו כאן' : 'אין כלום'}</p>}
+          {list.map(e => <Chip key={keyOf(e)} id={`w:${keyOf(e)}`} e={e} can={canMove(e)} cls={`mcal-wc ${EV[e.kind].tone}${e.plan ? ' plan' : ''}${e.moving ? ' moving' : ''}`} label={`${tip(e)}${canMove(e) ? '. אפשר לגרור ליום אחר' : ''}`} onEnter={el => hoverOn(e, el)} onLeave={hoverOff} onPick={el => pin(e, el)}>
+            {e.img ? <img src={pic(e.img, 240, 150)} alt="" loading="lazy"/> : <span className="ph"/>}
+            <span className="wt"><span className={`mcal-tag ${EV[e.kind].tone}`}>{e.plan && e.at ? clock(e.at) : word(e)}</span>{e.pos && <em>#{e.pos}</em>}</span>
+            <b>{e.name}</b>{e.title && <small dir="auto">{e.title}</small>}
+          </Chip>)}
+        </Cell> })}
+    </div> : <div className={`mcal-grid${drag ? ' dragon' : ''}`} role="grid" aria-label={`לוח שנה, ${title}`}>
       {WEEK.map(w => <div className="mcal-wd" role="columnheader" key={w}>{w}</div>)}
       {cells.map((k, i) => { const list = byDay[k] || [], many = list.length > 4 && open !== k, n = Number(k.slice(8))
         return <Cell key={k} k={k} can={!!drag && k >= today && k !== drag.day} cls={`mcal-day${k.startsWith(month) ? '' : ' out'}${k === today ? ' today' : ''}${k < today ? ' past' : ''}${list.length ? ' has' : ''}${i % 7 === 6 ? ' sat' : ''}`} aria-label={`${n}${k === today ? ', היום' : ''}${list.length ? `, ${list.length} אירועים` : ''}`}>
@@ -251,7 +297,13 @@ export default function MarketCalendar({ cards, closed, order, pilot = [], P, na
           {(many ? list.slice(0, 3) : list).map(chip)}
           {many && <button type="button" className="mcal-more" onClick={() => setOpen(k)}>+ עוד {list.length - 3}</button>}
         </Cell> })}
-    </div>
+    </div>}
+    <aside className="mcal-side" aria-label="ממתינות בתור"><h4>בתור לתזמון <b>{side.length}</b></h4><p>גוררים מכאן ליום בלוח, או לוחצים לפעולות</p>
+      {!side.length && <p className="mcal-sempty">אין שום דבר מתוזמן.</p>}
+      {side.map((e, i) => { const k = `side:${keyOf(e)}`, dk = side[i - 1]?.day !== e.day
+        return <div key={k}>{dk && <h5>{dayWord(e.day)}</h5>}<Chip id={k} e={e} can={canMove(e)} cls={`mcal-si${e.moving ? ' moving' : ''}`} label={`${tip(e)}${canMove(e) ? '. אפשר לגרור ליום אחר' : ''}`} onEnter={el => hoverOn(e, el)} onLeave={hoverOff} onPick={el => pin(e, el)}>
+          {e.img ? <img src={pic(e.img, 96, 72)} alt="" loading="lazy"/> : <span className="ph"/>}<span className="t"><b>{e.name}</b><small>{e.kind === 'pilot' ? 'טייס אוטומטי, עוד לא בתור' : `${e.title}${e.pos ? ` · #${e.pos}` : ''}`}</small></span><time>{e.running ? 'עכשיו' : e.at ? clock(e.at) : ''}</time></Chip></div> })}
+    </aside></div>
     <DragOverlay dropAnimation={null}>{drag && <div className={`mcal-ev mcal-ghost ${EV[drag.kind].tone} plan`}><span className={`mcal-dot ${EV[drag.kind].tone}`}/>{drag.at && <time>{clock(drag.at)}</time>}<span>{drag.short}</span></div>}</DragOverlay>
     </DndContext>
     <div className="mcal-list">{!phoneDays.length && <div className="mcal-empty">אין מה להציג בחודש הזה.</div>}

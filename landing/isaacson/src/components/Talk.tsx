@@ -1,10 +1,11 @@
 "use client";
+import WeightTitle from "./WeightTitle";
 import { useEffect, useRef, useState } from "react";
 import Pic from "./Pic";
 import { asset } from "@/lib/asset";
 import { useLang, useT } from "@/lib/i18n";
 
-const V = 4; // raise when the film is replaced under the same name
+const V = 5; // raise when the film is replaced under the same name
 
 /**
  * Israel Ben-Yehuda on the plot. The film starts by itself once it is on screen, with sound and captions, and stops when it leaves.
@@ -95,12 +96,13 @@ export default function Talk() {
     <section id="ben-yehuda" data-theme-zone="dark" aria-labelledby="by-h" className="px-6 pb-10 pt-14 md:px-16 md:pb-24 md:pt-28">
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-end lg:gap-20">
         <div>
-          <h2 id="by-h" data-reveal className="t-h2 max-w-[16ch]">{t("ישראל בן יהודה, על המגרש ועל העיר", "Israel Ben-Yehuda, on the plot and the city")}</h2>
+          <WeightTitle id="by-h" className="t-h2 max-w-[16ch]" lines={t("ישראל בן יהודה, על המגרש ועל העיר", "Israel Ben-Yehuda, on the plot and the city")} />
           <div className="mt-7 md:mt-10"><div className="talk-slot"><div className="talk-frame" data-big={big} data-lenis-prevent={big || undefined} onClick={(e) => { if (big && e.target === e.currentTarget) setBig(false); }}><div className="talk-box">
             <Pic src="/media/talk-poster.webp" alt="" fill sizes="(min-width:1024px) 58vw, 100vw" />
-            <video ref={v} muted playsInline preload="none" poster={asset("/media/talk-poster-m.webp") + "?v=1"} disablePictureInPicture disableRemotePlayback
+            <video ref={v} muted playsInline preload="none" poster={asset("/media/talk-poster-m.webp") + "?v=2"} disablePictureInPicture disableRemotePlayback
               aria-label={t("סרטון: ישראל בן יהודה במגרש החניה בפינת ז׳בוטינסקי ודרך רמתיים", "Video: Israel Ben-Yehuda at the car park at Jabotinsky and Derech Ramatayim")}
               style={{ visibility: shown ? "visible" : "hidden" }}>
+              <source src={src("talk-a")} type='video/mp4; codecs="av01.0.08M.08"' />
               <source src={src("talk-h")} type='video/mp4; codecs="hvc1.1.6.L120.90"' />
               <source src={src("talk")} type="video/mp4" />
               <track kind="captions" srcLang="he" label="עברית" src={asset("/media/talk-he.vtt") + "?v=" + V} />
