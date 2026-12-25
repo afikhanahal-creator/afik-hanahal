@@ -314,6 +314,11 @@ export default async function handler(req, res) {
   // Meta Lead Ads connection: a dead token (password change, expiry) stopped every Facebook lead from June to October
   // without anyone noticing — one WhatsApp to the office a day while it is broken
   try { out.metaWatch = await metaWatch(req) } catch (e) { out.metaWatch = { error: e.message } }
+  // the heartbeat of the admin's "מאחורי הקלעים" screen (lib/ops-server.js); ok = no step failed
+  try {
+    const failed = Object.entries(out).filter(([, v]) => v && typeof v === 'object' && v.error).map(([k]) => k)
+    await fetch(`${SUPA_URL.replace(/\/$/, '')}/rest/v1/app_settings?on_conflict=key`, { method: 'POST', headers: { ...supaHeaders(), 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ key: 'ops_beat:daily', value: { at: new Date().toISOString(), ok: true, note: failed.length ? `שלבים שנכשלו: ${failed.join(', ')}` : '' } }), signal: AbortSignal.timeout(5000) })
+  } catch {}
   log.forEach(l => console.log('[warm]', l))
   out.log = log.filter(l => !l.startsWith('[fetch]')).concat(log.filter(l => l.startsWith('[fetch]')).slice(0, 80))
   return res.status(200).json(out)

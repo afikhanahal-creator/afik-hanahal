@@ -11,7 +11,7 @@ const TR = {
     active: 'נכסים באוויר', of: n => `מתוך ${n} נכסים`, drafts: 'טיוטות', draftsSub: 'ממתינות לפרסום', leads: 'לידים', week: n => `${n} ב-7 הימים האחרונים`,
     today: 'לידים היום', yday: n => `${n} אתמול`, intake: 'נכסים שנקלטו', intakeSub: 'ממתינים לבדיקה', hot: 'לידים חמים', hotSub: 'לפי ציון AI',
     metaT: 'לידים מפייסבוק (Meta)', metaOk: 'מחובר · לידים נכנסים למערכת', metaToken: 'הטוקן של Meta לא תקף — צריך טוקן חדש', metaSub: 'העמוד לא רשום לקבלת לידים', metaErr: 'לא ניתן לבדוק',
-    status: 'מצב המערכת', stOk: 'פועלים כרגיל', stAllOk: 'כל המערכות פועלות כרגיל', stShow: 'הצגת הכל', stHide: 'הצגת מה שדורש טיפול בלבד', stChecking: n => `בודק ${n}…`, wa: 'WhatsApp (Green API)', ga: 'Google Analytics', auto: 'אוטומציות', site: 'האתר', feed: 'שרת הנכסים (Render)',
+    status: 'מצב המערכת', stOk: 'פועלים כרגיל', opsAll: 'כל מה שקורה מאחורי הקלעים', opsLine: a => `היום: ${a.leads.today ?? '—'} לידים חדשים · ${a.waIn.today ?? '—'} הודעות נכנסות · ${a.autoSent.today ?? '—'} הודעות אוטומטיות`, stAllOk: 'כל המערכות פועלות כרגיל', stShow: 'הצגת הכל', stHide: 'הצגת מה שדורש טיפול בלבד', stChecking: n => `בודק ${n}…`, wa: 'WhatsApp (Green API)', ga: 'Google Analytics', auto: 'אוטומציות', site: 'האתר', feed: 'שרת הנכסים (Render)',
     feedTable: (n, up) => `פעיל · ${n} נכסים מהמסד (Supabase)${up ? '' : ' · Render לא זמין — פרסום ועריכה עובדים'}`,
     feedOk: n => `פעיל · ${n} נכסים`, feedSnap: (n, ago) => `מושעה — האתר מגיש עותק שמור (${n} נכסים, ${ago})`, feedStatic: n => `מושעה — האתר מגיש את רשימת הפריסה האחרונה (${n})`,
     feedNone: 'מושעה ואין עותק שמור — האתר לא מציג נכסים! הפעילו את השרת ב-Render', feedSleep: 'מתעורר… (שרת חינמי)',
@@ -33,7 +33,7 @@ const TR = {
     feedNone: 'Down with no saved copy — the site shows no properties! Resume the server on Render', feedSleep: 'Waking up… (free tier)',
     bw: 'Render bandwidth (5 GB / month)', bwUse: (mb, n) => `${mb} MB sent through the site this month · ${n} requests`, bwHeavy: kb => `the property list weighs ${kb} KB — heavy`, bwInline: n => `${n} photos stored inside the property (base64) — re-upload them`, bwNone: 'No data yet', slimming: 'Moving photos to storage…', slimDone: n => `${n} photos moved to storage automatically — the site is rebuilding`,
     ok: 'Connected', off: 'Not connected', setup: 'Needs setup', on: 'Running', paused: 'Paused', checking: 'Checking…', live: n => `${n} visitors now`, online: 'Online', unread: n => `${n} unread messages`,
-    stOk: 'Working normally', stAllOk: 'Every system is working normally', stShow: 'Show all', stHide: 'Show only what needs attention', stChecking: n => `Checking ${n}…`, pipeline: 'Sales pipeline', pipelineSub: 'Leads by stage', recentLeads: 'Recent leads', recentProps: 'Recent properties', all: 'All leads', manage: 'Manage properties',
+    stOk: 'Working normally', opsAll: 'Everything behind the scenes', opsLine: a => `Today: ${a.leads.today ?? '—'} new leads · ${a.waIn.today ?? '—'} messages in · ${a.autoSent.today ?? '—'} automatic messages`, stAllOk: 'Every system is working normally', stShow: 'Show all', stHide: 'Show only what needs attention', stChecking: n => `Checking ${n}…`, pipeline: 'Sales pipeline', pipelineSub: 'Leads by stage', recentLeads: 'Recent leads', recentProps: 'Recent properties', all: 'All leads', manage: 'Manage properties',
     noLeads: 'No leads yet', noProps: 'No properties yet', published: 'Published', draft: 'Draft', newProp: 'New property', viewSite: 'View site', noName: 'No name',
     ago: { now: 'just now', m: n => `${n} min ago`, h: n => `${n} h ago`, d: n => (n === 1 ? 'yesterday' : `${n} days ago`) },
     src: { contact_form: 'Website form', meta: 'Facebook', whatsapp: 'WhatsApp', manual: 'Manual', phone: 'Phone' },
@@ -56,7 +56,8 @@ const CSS = `
   .ah-2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:start}
   .ah-status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .ah-st-sum{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--au-text2);margin-top:2px;line-height:1.5}.ah-status+.ah-st-sum{margin-top:12px}
-  .ah-st-dot{width:7px;height:7px;border-radius:50%;background:#2F8A5F;flex-shrink:0}
+  .ah-ops{list-style:none;margin:0 0 12px;padding:0}.ah-ops li{display:flex;align-items:center;gap:10px;font-size:13.5px;min-height:32px;color:var(--au-text)}.ah-ops button{background:none;border:0;padding:4px 0;min-height:32px;min-width:0;font:inherit;color:inherit;text-align:start;cursor:pointer}.ah-ops button:hover{text-decoration:underline}.ah-ops-dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--au-amber-text)}.ah-ops-dot.bad{background:var(--au-red-text)}
+.ah-st-dot{width:7px;height:7px;border-radius:50%;background:#2F8A5F;flex-shrink:0}
   .ah-row{transition:background .12s}.ah-row:hover{background:rgba(var(--brand-rgb),.07)}
   .ah-card{transition:border-color .15s,transform .15s}.ah-card:hover{border-color:rgba(var(--brand-rgb),.32)!important}
   .ah-home button{min-height:0}
@@ -137,6 +138,7 @@ export default function AdminHome({ properties = [], leads = [], setTab, autoCfg
   const Arrow = lang === 'en' ? FaArrowRight : FaArrowLeft
   const [stAll, setStAll] = useState(false)   // "מצב המערכת": everything, or only what needs attention
   const [wa, setWa] = useState(null)       // 'authorized' | other state | 'error'
+  const [ops, setOps] = useState(null)     // /api/meta/ops → what the system did today and what needs a person
   const [ga, setGa] = useState(null)       // { configured, activeUsers } | { error }
   const [feed, setFeed] = useState(null)   // /api/properties?health=1 → { serving, render, snapshot, static }
   const [meta, setMeta] = useState(null)   // /api/meta/connect?quick=1 → { ok, meta: { token, pageChecks } }
@@ -144,6 +146,7 @@ export default function AdminHome({ properties = [], leads = [], setTab, autoCfg
   useEffect(() => {
     const H = { Authorization: `Bearer ${token}` }
     fetch('/api/meta/chat-status', { headers: H, signal: AbortSignal.timeout(12000) }).then(r => r.json()).then(d => setWa(d.state || 'error')).catch(() => setWa('error'))
+    fetch('/api/meta/ops', { headers: H, signal: AbortSignal.timeout(25000) }).then(r => r.json()).then(d => setOps(d?.activity ? d : null)).catch(() => {})
     fetch('/api/meta/ga4?realtime=1', { headers: H, signal: AbortSignal.timeout(20000) }).then(r => r.json()).then(setGa).catch(() => setGa({ error: true }))
     fetch('/api/properties?health=1', { signal: AbortSignal.timeout(15000) }).then(r => r.json()).then(setFeed).catch(() => setFeed({ error: true }))
     fetch('/api/meta/connect?quick=1', { headers: H, signal: AbortSignal.timeout(20000) }).then(r => r.json()).then(setMeta).catch(() => setMeta({ error: true }))
@@ -316,12 +319,14 @@ export default function AdminHome({ properties = [], leads = [], setTab, autoCfg
         const shown = stAll ? tiles : bad
         return (
           <Card style={{ padding: 16 }}>
-            <Head title={t.status} action={<LinkBtn onClick={() => setStAll(v => !v)} Arrow={null}>{stAll ? t.stHide : t.stShow}</LinkBtn>}/>
+            <Head title={t.status} sub={ops ? t.opsLine(ops.activity) : undefined} action={<LinkBtn onClick={() => setStAll(v => !v)} Arrow={null}>{stAll ? t.stHide : t.stShow}</LinkBtn>}/>
+            {ops?.attention?.length > 0 && <ul className="ah-ops">{ops.attention.slice(0, 3).map((a, k) => <li key={k}><span aria-hidden="true" className={`ah-ops-dot ${a.level}`}/>{a.tab ? <button type="button" onClick={() => setTab(a.tab)}>{lang === 'en' ? a.en : a.he}</button> : <span>{lang === 'en' ? a.en : a.he}</span>}</li>)}</ul>}
             {shown.length > 0 && <div className="ah-status">{shown}</div>}
             {!stAll && <div className="ah-st-sum" role="status">
               <span aria-hidden="true" className="ah-st-dot"/>
               <span>{bad.length ? `${t.stOk}: ` : `${t.stAllOk} · `}{ok.map(e => e.props.label).join(' · ')}{checking.length ? ` · ${t.stChecking(checking.length)}` : ''}</span>
             </div>}
+            <div style={{ marginTop: 10 }}><LinkBtn onClick={() => setTab('behind')} Arrow={Arrow}>{t.opsAll}</LinkBtn></div>
           </Card>
         )
       })()}

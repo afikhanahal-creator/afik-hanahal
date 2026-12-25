@@ -19,7 +19,7 @@ on:
         description: 'Only this: 1 = the publishing agent end to end in TEST mode (nothing public); j… = carry that agent job on and show it'
         default: ''
       connections:
-        description: 'Only this: 1 = every outside connection (Meta token, permissions, pages, WhatsApp, Google) — levels and counts'
+        description: 'Only this: 1 = every outside connection (Meta token, permissions, pages, WhatsApp, Google) — levels and counts · ops = what the behind-the-scenes screen shows, counts only'
         default: ''
       namecheck:
         description: 'Only this: the sha256 of a name → is it a lead, with a project (counts only, the name never in the log)'
@@ -111,10 +111,10 @@ jobs:
             echo "HTTP ${CODE}"; jq -c '{ok, tplimg}' out.json 2>/dev/null || true
             [ "$CODE" = "200" ]; exit $?
           fi
-          CODE=$(curl -sS --max-time 120 -o out.json -w '%{http_code}' "https://www.afikhanahal.co.il/api/meta/auto-tick?key=${KEY}&catchup=${CATCHUP}&booknames=${BOOKNAMES}&namecheck=${NAMECHECK}&make=${MAKE}&first=${FIRST}&connections=${CONNECTIONS}&assets=${ASSETS}&wacat=${WACAT}&aiusage=${AIUSAGE}$( [[ -n "${AREAFIX}" ]] && echo "&areafix=${AREAFIX%%:*}&balcony=$(echo ${AREAFIX} | cut -d: -f2)&mode=$(echo ${AREAFIX} | cut -d: -f3)$( [[ "$(echo ${AREAFIX} | cut -d: -f4)" == touch ]] && echo '&touch=1' )" )$( [[ "${WACAT}" == media ]] && echo '&officemedia=1' )$( [[ "${LEADCHECK}" == check ]] && echo '&leadcheck=1' )$( [[ "${LEADCHECK}" == run ]] && echo '&contactsync=run' )$( [[ "${LEADCHECK}" == all ]] && echo '&contactsync=run&all=1' )$( [[ "${LEADCHECK}" == force ]] && echo '&contactsync=run&all=1&force=1' )$( [[ "${LEADCHECK}" == wa ]] && echo '&waintel=14' )&$( [[ "${AGENTTEST}" == j* ]] && echo agentjob || echo agenttest )=${AGENTTEST}" || echo 000)
+          CODE=$(curl -sS --max-time 120 -o out.json -w '%{http_code}' "https://www.afikhanahal.co.il/api/meta/auto-tick?key=${KEY}&catchup=${CATCHUP}&booknames=${BOOKNAMES}&namecheck=${NAMECHECK}&make=${MAKE}&first=${FIRST}&connections=${CONNECTIONS}$( [[ "${CONNECTIONS}" == ops ]] && echo '&ops=1' )&assets=${ASSETS}&wacat=${WACAT}&aiusage=${AIUSAGE}$( [[ -n "${AREAFIX}" ]] && echo "&areafix=${AREAFIX%%:*}&balcony=$(echo ${AREAFIX} | cut -d: -f2)&mode=$(echo ${AREAFIX} | cut -d: -f3)$( [[ "$(echo ${AREAFIX} | cut -d: -f4)" == touch ]] && echo '&touch=1' )" )$( [[ "${WACAT}" == media ]] && echo '&officemedia=1' )$( [[ "${LEADCHECK}" == check ]] && echo '&leadcheck=1' )$( [[ "${LEADCHECK}" == run ]] && echo '&contactsync=run' )$( [[ "${LEADCHECK}" == all ]] && echo '&contactsync=run&all=1' )$( [[ "${LEADCHECK}" == force ]] && echo '&contactsync=run&all=1&force=1' )$( [[ "${LEADCHECK}" == wa ]] && echo '&waintel=14' )&$( [[ "${AGENTTEST}" == j* ]] && echo agentjob || echo agenttest )=${AGENTTEST}" || echo 000)
           # The repository is public: print counts only, never lead details
           echo "HTTP ${CODE}"
-          jq -c '{ok, sent, errors, queued, metaNew: .meta.new, metaSynced: .meta.synced, metaError: (.meta.error // null), catchup, booknames, namecheck, connections, agenttest, leadcheck, assets, wacat, officemedia, areafix, aiusage}' out.json 2>/dev/null || true
+          jq -c '{ok, sent, errors, queued, metaNew: .meta.new, metaSynced: .meta.synced, metaError: (.meta.error // null), catchup, booknames, namecheck, connections, agenttest, leadcheck, assets, wacat, officemedia, areafix, aiusage, ops}' out.json 2>/dev/null || true
           [ "$CODE" = "200" ]
         env:
           AUTOMATION_KEY: ${{ secrets.AUTOMATION_KEY }}

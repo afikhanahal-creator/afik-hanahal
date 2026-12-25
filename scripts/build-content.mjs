@@ -7,6 +7,7 @@
 //   dist/<hub>/index.html             hub pages  (services, areas, guides, glossary, faq, tools, company)
 //   dist/sitemap.xml                  every page, with hreflang alternates
 // Run after `vite build` (see package.json). Pure Node, no dependencies.
+import { LISTINGS_MARK } from '../lib/area-listings.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -98,6 +99,7 @@ table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:15px;disp
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:14px 0 8px}
 .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;color:var(--cream);text-decoration:none;transition:border-color .15s,transform .15s}.card:hover{border-color:var(--purple);transform:translateY(-2px)}
 .card b{display:block;font-size:16px;margin-bottom:6px}.card span{font-size:14px;color:var(--muted);line-height:1.55}.card small{display:block;margin-top:10px;font-size:12px;color:var(--purple)}
+.card.listing img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:10px;margin-bottom:12px;background:rgba(255,255,255,.05)}.card.listing small{font-size:14px;font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}.chip{font-size:13px;padding:5px 12px;border-radius:20px;border:1px solid var(--line);color:var(--cream);text-decoration:none;background:rgba(255,255,255,.03)}.chip:hover{border-color:var(--purple)}
 .faq details{border:1px solid var(--line);border-radius:12px;padding:0 18px;margin:8px 0;background:var(--bg2)}.faq summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}.faq summary::after{content:'+';color:var(--purple);font-size:20px}.faq details[open] summary::after{content:'–'}
 .faq summary::-webkit-details-marker{display:none}.faq .a{padding:0 0 16px;color:#d8d4c8}
@@ -327,7 +329,7 @@ ${draft ? `<p class="draftnote" role="note">${lang === 'en' ? 'Draft for approva
 <div class="lead"><b>${esc(u.inShort)}:</b> ${inline(t.summary)}</div>
 ${renderBody(t.sections)}
 ${page.type === 'tool' && page.tool ? page.tool(lang) : ''}
-${faqBlock(t, lang)}
+${page.type === 'area' ? LISTINGS_MARK + '\n' : ''}${faqBlock(t, lang)}
 ${relatedBlock(page, lang)}
 </article>
 ${ctaBlock(page, lang)}
@@ -449,7 +451,7 @@ sitemap.push({ he: P605, en: P605 + 'en/', lastmod: '2026-12-20', priority: '0.9
 const PISAAC = `${ORIGIN}/Isaacson-Medical-Center-Hod-HaSharon/`
 sitemap.push({ he: PISAAC, en: PISAAC + 'en/', lastmod: '2026-12-21', priority: '0.8' })
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${[...spa, ...sitemap].map(e => LANGS.filter(l => e[l]).map(l => `  <url><loc>${e[l]}</loc><lastmod>${e.lastmod}</lastmod><priority>${e.priority}</priority>${e.en ? `<xhtml:link rel="alternate" hreflang="he" href="${e.he}"/><xhtml:link rel="alternate" hreflang="en" href="${e.en}"/><xhtml:link rel="alternate" hreflang="x-default" href="${e.he}"/>` : ''}</url>`).join('\n')).join('\n')}
 </urlset>
 `

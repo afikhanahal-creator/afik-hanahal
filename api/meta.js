@@ -27,6 +27,9 @@ import { mirrorMetaLead, backfillMetaLeads, findMirror } from '../lib/meta-crm.j
 import * as Booking from '../lib/booking-server.js'
 import * as GCal from '../lib/google-calendar.js'
 import * as Drive from '../lib/google-drive.js'
+import { opsReport, beat } from '../lib/ops-server.js'
+import * as Gsc from '../lib/gsc-connect.js'
+import { gscReport } from '../lib/gsc.js'
 import { buildLeadEmailHtml, cleanAnswers } from '../lib/lead-email.js'
 import { metaFormAnswers, shortCampaign } from '../src/lib/leadFields.js'
 import { hebrewFullName } from '../lib/hebrew-names.js'
@@ -2727,6 +2730,7 @@ async function handleAutomations(req, res, action) {
       const r = await syncLeadContacts(sb(), contactDeps(), { all: req.query.all === '1', force: req.query.force === '1', max: 25, budgetMs: 45000 }).catch(e => ({ error: e.message }))
       return res.status(200).json({ ok: !r.error, leadcheck: { run: r } })
     }
+    if (req.query?.ops === '1' && SUPABASE_URL && SUPABASE_KEY) { const o = await opsReport(sb(), { fresh: true }).catch(e => ({ error: e.message })); return res.status(200).json({ ok: !o.error, ops: o.error ? o : { activity: o.activity, jobs: o.jobs.map(j => ({ id: j.id, state: j.state, at: j.at })), ai: o.ai && { today: o.ai.today, budget: o.ai.budget, total: o.ai.total, features: o.ai.features.length }, supabase: o.supabase, seo: o.seo, events: o.events.reduce((a, e) => ({ ...a, [e.kind]: (a[e.kind] || 0) + 1 }), {}), attention: o.attention.map(a => a.en) } }) }   // counts only: the log is public
     if (['check', 'run'].includes(String(req.query?.assets || '')) && SUPABASE_URL && SUPABASE_KEY) return res.status(200).json({ ok: true, assets: await Assets.assetCheck(sb(), { run: req.query.assets === 'run' }).catch(e => ({ error: e.message })) })
     if (req.query?.connections === '1') { await loadMetaToken(true); const f = await connectionFacts().catch(e => ({ error: e.message })); const plan = f.error ? { items: [] } : Conn.connectionPlan(f); return res.status(200).json({ ok: true, connections: { error: f.error, source: f.meta?.source, scopes: f.meta?.scopes, counts: plan.counts, items: plan.items.map(i => (i.group === 'pages' ? { id: 'page', level: i.level, ig: !!i.ig, problem: i.ok ? '' : i.summary } : { id: i.id, level: i.level, summary: i.summary })) } }) }
     if (/^[a-f0-9]{64}$/i.test(String(req.query?.namecheck || '')) && SUPABASE_URL && SUPABASE_KEY) return res.status(200).json({ ok: true, namecheck: await WaIntel.nameCheck(sb(), req.query.namecheck, { make: req.query.make === '1', first: req.query.first || '' }).catch(e => ({ error: e.message })) })
@@ -2759,6 +2763,7 @@ async function handleAutomations(req, res, action) {
       SUPABASE_URL && SUPABASE_KEY ? Agent.tick(sb(), agentDeps(), { budgetMs: 20000 }).catch(() => null) : null,   // the publishing agent's open jobs keep going with the screen closed (lib/publish-agent-server.js)
       SUPABASE_URL && SUPABASE_KEY ? Ads.tick(sb(), adsDeps(), { budgetMs: 18000 }).catch(() => null) : null,   // the ads registry: refresh cycles, sold properties' ads, Meta's numbers (lib/ads-server.js)
     ])
+    if (SUPABASE_URL && SUPABASE_KEY) await beat(sb(), 'tick', { ok: r.ok !== false, note: r.error || (r.sent?.length ? `${r.sent.length} הודעות נשלחו` : '') })
     return res.status(200).json({ ok: r.ok !== false, at: r.at, sent: r.sent?.length || 0, errors: r.errors?.length || 0, queued: r.suggestions?.length || 0, jobs: r.jobs, notes: r.notes, meta, hook: !hook ? 'unknown' : hook.autoFixed ? 'fixed' : hook.webhookOurs && !hook.incomingOff ? 'ok' : 'elsewhere', ...(caught ? { catchup: { minutes: catchupMin, checked: caught.checked, added: caught.added, error: caught.error } } : {}) })
   }
   // Follow-up reminders are not polled: the database's own scheduler (pg_cron, every minute, inside Postgres — no transfer)
@@ -2802,6 +2807,7 @@ async function handleAutomations(req, res, action) {
       // The panel calls this every 5 minutes while open: also pick up any Meta lead the webhook missed
       if (Docs.ready()) Docs.sweepExpired().catch(() => 0).then(() => Docs.remindUnsigned().catch(() => null)).then(() => Docs.driveTick({ max: 2 }).catch(() => null)).catch(() => null)   // documents: reminders + Drive, best-effort
       const [r, meta] = await Promise.all([Auto.run({ source: 'panel' }), syncRecentMetaLeads({ hours: 6 }).catch(e => ({ error: e.message })), Auto.syncBookNames().catch(() => null), Auto.catchUpMessages().catch(() => null).then(() => Promise.all([Auto.scanCallbacks().catch(() => null), Auto.assignProjectsFromChats({ auto: true }).catch(() => null), SUPABASE_URL && SUPABASE_KEY ? WaIntel.tick(sb(), { budgetMs: 25000 }).catch(() => null) : null])), Booking.retryConfirmations({ client: SUPABASE_URL && SUPABASE_KEY ? sb() : null }).catch(() => null), hebrewThenWhatsApp()])
+      if (SUPABASE_URL && SUPABASE_KEY) waitUntil(beat(sb(), 'panel', { ok: r.ok !== false, note: r.error || '' }))
       return res.status(200).json({ ...r, meta })
     }
     if (action === 'auto-send')   return res.status(200).json({ results: await Auto.sendItems(Array.isArray(b.items) ? b.items : [], { by: 'manual' }) })
@@ -3569,7 +3575,7 @@ function oauthPage(ok, text, what = 'היומן', extra = null) {
 <body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#09090F;color:#E8E4D8;font-family:Heebo,Arial,sans-serif">
 <div style="max-width:420px;padding:32px;text-align:center"><div style="font-size:44px">${ok ? '✅' : '⚠️'}</div>
 <h1 style="font-size:22px;margin:12px 0">${ok ? `${what} חובר` : 'החיבור לא הצליח'}</h1><p style="line-height:1.7;color:#B9B5AA">${esc(text)}</p>
-${more}<a href="${what === 'Google Drive' ? '/admin-panel/assets' : '/admin-panel/bookings'}" style="display:inline-block;margin:16px 8px 0;background:#8490D8;color:#09090F;font-weight:700;padding:12px 28px;border-radius:999px;text-decoration:none">חזרה לפאנל</a></div></body></html>`
+${more}<a href="${what === 'Google Drive' ? '/admin-panel/assets' : what === 'Search Console' ? '/admin-panel/seo?view=gsc' : '/admin-panel/bookings'}" style="display:inline-block;margin:16px 8px 0;background:#8490D8;color:#09090F;font-weight:700;padding:12px 28px;border-radius:999px;text-decoration:none">חזרה לפאנל</a></div></body></html>`
 }
 // ── Documents & digital signatures (admin "מסמכים וחתימות", src/DocumentsTab.jsx; the client's page src/SignPage.jsx) ──────
 //  admin:  GET docs-list[?status=&q=&lead=] → { docs, stats, status } · GET docs-get?id= → { doc, events, chain, urls }
@@ -3746,6 +3752,17 @@ async function handleBooking(req, res, action) {
           if (!t.ok && t.kind === 'api-off') return res.status(200).end(oauthPage(false, `החשבון ${email || ''} אושר, אבל ה-Google Drive API עוד לא מופעל בפרויקט של Google. לחצו על "הפעלת ה-API", אשרו (Enable), ואז במערכת: "מדיה וגיבוי בענן" → "בדיקת החיבור". אין צורך לחבר שוב.`, 'Google Drive', { href: t.link, label: 'הפעלת ה-API ב-Google Cloud' }))
           return res.status(200).end(oauthPage(true, `Google Drive של ${email || ''} מחובר${t.ok ? ' ונבדק' : ''}. כל מסמך שנשלח או נחתם, וכל התמונות, הסרטונים והמסמכים של הנכסים, נשמרים מעכשיו גם בתיקייה Afik HaNahal${t.ok ? '' : ` (הבדיקה עצמה נכשלה: ${t.error})`}.`, 'Google Drive', t.ok && t.root ? { href: t.root, label: 'פתיחת התיקייה ב-Drive' } : null))
         } catch (e) { return res.status(200).end(oauthPage(false, e.message, 'Google Drive')) }
+      }
+      if (Gsc.isGscState(q.state)) {   // "SEO וחשיפה" → the office's own Search Console login (lib/gsc-connect.js)
+        if (q.error) return res.status(200).end(oauthPage(false, q.error === 'access_denied' ? 'לא אישרתם גישה ל-Search Console. אפשר לנסות שוב ממסך SEO וחשיפה.' : `Google: ${q.error}`, 'Search Console'))
+        if (!Gsc.stateValid(q.state)) return res.status(400).end(oauthPage(false, 'הקישור פג. לחצו שוב "חיבור Search Console" במסך SEO וחשיפה.', 'Search Console'))
+        try {
+          const { email } = await Gsc.connect(String(q.code || ''))
+          const r = await gscReport({ connect: Gsc.access }).catch(e => ({ error: e.message }))   // proven now, not on the next visit
+          if (r.setup?.why === 'api_off') return res.status(200).end(oauthPage(false, `החשבון ${email} אושר, אבל ה-Search Console API עוד לא מופעל בפרויקט של Google. לחצו "הפעלת ה-API", אשרו (Enable), וחזרו למסך SEO. אין צורך לחבר שוב.`, 'Search Console', { href: r.setup.link, label: 'הפעלת ה-API ב-Google Cloud' }))
+          if (r.setup) return res.status(200).end(oauthPage(false, `החשבון ${email} אושר, אבל אין לו גישה לאתר ב-Search Console. חברו שוב עם החשבון שבו האתר רשום.`, 'Search Console'))
+          return res.status(200).end(oauthPage(true, r.error ? `החשבון ${email} מחובר. הבדיקה הראשונה נכשלה: ${r.error}` : `החשבון ${email} מחובר והנתונים נקראו: ${r.totals.clicks} קליקים ו-${r.totals.impressions} חשיפות ב-28 ימים.`, 'Search Console'))
+        } catch (e) { return res.status(200).end(oauthPage(false, e.message, 'Search Console')) }
       }
       if (q.error) return res.status(200).end(oauthPage(false, q.error === 'access_denied' ? 'לא אישרתם גישה ליומן. אפשר לנסות שוב מהפאנל.' : `Google: ${q.error}`))
       if (!GCal.stateValid(q.state)) return res.status(400).end(oauthPage(false, 'הקישור פג. לחצו שוב "חבר יומן" בפאנל.'))
@@ -4066,6 +4083,13 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, budget: b })
     }
     return res.status(200).json(await AiUsage.usageReport(Math.min(60, Number(req.query?.days) || 14)))
+  }
+  // "מאחורי הקלעים": today's activity, every background job's last run, AI and storage use (lib/ops-server.js, rules lib/ops.js)
+  if (path === 'ops') {
+    if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
+    if (!SUPABASE_URL || !SUPABASE_KEY) return res.status(503).json({ error: 'Supabase לא מוגדר' })
+    res.setHeader('Cache-Control', 'no-store')
+    return res.status(200).json(await opsReport(sb(), { fresh: req.query?.fresh === '1' }))
   }
   if (path.startsWith('wa-intel')) return handleWaIntel(req, res, path)
   if (path.startsWith('seo-')) return handleSeo(req, res, path, { client: sb(), isAdmin: checkAuth, keyOk: Auto.tickKeyValid })

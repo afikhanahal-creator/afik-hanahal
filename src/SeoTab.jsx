@@ -19,6 +19,9 @@ const TXT = {
     history: 'הציון לאורך זמן', top: 'מה לתקן קודם', noIssues: 'לא נמצאו בעיות', drafts: 'עמודים מחכים לאישור', ai: 'נראות ב-AI (בדיקה אחרונה)', mentioned: 'הוזכרנו', cited: 'האתר צוטט', of: 'מתוך',
     issueCount: n => `${n} עמודים`, fix: 'מה עושים', search: 'חיפוש כתובת או כותרת…', status: 'סטטוס', ttl: 'כותרת', desc: 'תיאור', words: 'מילים', ms: 'זמן', schema: 'נתונים מובנים',
     noChanges: 'אין שינויים מהבדיקה הקודמת', first: 'זו הבדיקה הראשונה — השינויים יופיעו מהבדיקה הבאה', newIssues: 'בעיות חדשות', fixed: 'תוקנו',
+    gscWhy: { start: 'בלחיצה אחת מתחברים עם חשבון Google שבו האתר רשום ב-Search Console, ומאשרים קריאה בלבד. אחרי זה יופיעו כאן החיפושים, הקליקים והמיקומים האמיתיים.', no_site: 'החשבון מחובר, אבל האתר לא רשום בו ב-Search Console. התחברו עם החשבון הנכון:', expired: 'Google ביטל את החיבור הקודם. צריך להתחבר שוב:', api_off: 'החשבון אושר, אבל ה-Search Console API לא מופעל בפרויקט של Google. פותחים את הדף, לוחצים Enable, וחוזרים לכאן.' },
+    gscConnect: 'חיבור Search Console', gscEnable: 'הפעלת ה-API', gscAgain: 'בדיקה חוזרת', gscHow: 'אם Google מציג "האפליקציה לא אומתה": Advanced ואז Go to afikhanahal. זו האפליקציה של המשרד עצמו, אותה אחת של היומן ושל Drive.', gscNoOauth: 'חסרים ב-Vercel פרטי ההתחברות של Google (GOOGLE_OAUTH_CLIENT_ID).', gscFrom: 'מחובר דרך', gscService: 'מחובר דרך חשבון השירות', gscOff: 'ניתוק', gscOffAsk: 'לנתק את Search Console? הנתונים יפסיקו להתעדכן.',
+    gAi: 'הופעות בתשובות ה-AI של Google', gAiNone: 'לא זמין: Google עוד לא נתן נתוני AI לאתר הזה.', gWho: 'מי מחפש ובמה', gKeys: { BRANDED: 'חיפשו את השם שלנו', NON_BRANDED: 'חיפשו בלי השם שלנו', DESKTOP: 'מחשב', MOBILE: 'טלפון', TABLET: 'טאבלט' }, gRow: (c, i) => `${c} קליקים · ${i} חשיפות`, na: 'לא זמין', gSplit: 'חיפוש אחד, כמה עמודים שלנו (מתחרים זה בזה)',
     gscSetup: 'Search Console עוד לא מחובר', gscSteps: ['ב-Search Console: הנכס של האתר ← הגדרות ← משתמשים והרשאות ← הוספת משתמש.', 'להוסיף את הכתובת הזו בהרשאה "מוגבלת" (קריאה):', 'לחזור לכאן ולרענן. מאותו רגע הנתונים מתעדכנים כאן, והסוכן שומר תמונת מצב כל שבוע.'], gscNoCred: 'חסרים פרטי חשבון השירות של Google ב-Vercel (אותו חשבון של Analytics).',
     clicks: 'קליקים', impr: 'חשיפות', ctr: 'שיעור הקלקה', pos: 'מיקום ממוצע', vsPrev: 'מול התקופה הקודמת', land: 'חיפושים על מגרשים וקרקעות', nearTop: 'קרובים לעמוד הראשון (מיקום 8–20)', lowCtr: 'הרבה חשיפות, מעט קליקים', query: 'חיפוש', page: 'עמוד', topQ: 'החיפושים המובילים', topP: 'העמודים המובילים',
     aiNote: 'הבדיקה: Claude עם חיפוש באינטרנט עונה על כל שאלה כמו עוזר AI, ואנחנו רושמים אם הזכיר את אפיק הנחל ואם ציטט את האתר. זה מנוע אחד — לא ChatGPT, Perplexity או Gemini — והתמונה בהם יכולה להיות שונה.',
@@ -40,6 +43,9 @@ const TXT = {
     history: 'Score over time', top: 'Fix first', noIssues: 'No issues found', drafts: 'Pages waiting for approval', ai: 'AI visibility (latest)', mentioned: 'Mentioned', cited: 'Site cited', of: 'of',
     issueCount: n => `${n} pages`, fix: 'What to do', search: 'Search an address or title…', status: 'Status', ttl: 'Title', desc: 'Description', words: 'Words', ms: 'Time', schema: 'Structured data',
     noChanges: 'No changes since the previous check', first: 'This is the first check — changes appear from the next one', newIssues: 'New issues', fixed: 'Fixed',
+    gscWhy: { start: 'One click: sign in with the Google account that owns the site in Search Console and approve read-only access. The real queries, clicks and positions then appear here.', no_site: 'The account is connected, but the site is not in its Search Console. Sign in with the right account:', expired: 'Google ended the previous connection. Please connect again:', api_off: 'The account is approved, but the Search Console API is off in the Google project. Open the page, press Enable, and come back.' },
+    gscConnect: 'Connect Search Console', gscEnable: 'Enable the API', gscAgain: 'Check again', gscHow: 'If Google says the app isn\'t verified: Advanced, then Go to afikhanahal. It is the office\'s own app, the one the calendar and Drive use.', gscNoOauth: 'The Google sign-in details are missing in Vercel (GOOGLE_OAUTH_CLIENT_ID).', gscFrom: 'Connected as', gscService: 'Connected through the service account', gscOff: 'Disconnect', gscOffAsk: 'Disconnect Search Console? The data will stop updating.',
+    gAi: 'Shown in Google\'s AI answers', gAiNone: 'Not available: Google has no AI data for this site yet.', gWho: 'Who searches, and how', gKeys: { BRANDED: 'Searched our name', NON_BRANDED: 'Searched without our name', DESKTOP: 'Computer', MOBILE: 'Phone', TABLET: 'Tablet' }, gRow: (c, i) => `${c} clicks · ${i} impressions`, na: 'Not available', gSplit: 'One query, several of our pages (competing with each other)',
     gscSetup: 'Search Console is not connected yet', gscSteps: ['In Search Console: the site\'s property → Settings → Users and permissions → Add user.', 'Add this address with "Restricted" (read) permission:', 'Come back and refresh. From then on the data updates here, and the agent stores a snapshot every week.'], gscNoCred: 'The Google service account details are missing in Vercel (the same account as Analytics).',
     clicks: 'Clicks', impr: 'Impressions', ctr: 'CTR', pos: 'Avg position', vsPrev: 'vs the previous period', land: 'Searches about plots and land', nearTop: 'Close to page one (position 8–20)', lowCtr: 'Many impressions, few clicks', query: 'Query', page: 'Page', topQ: 'Top queries', topP: 'Top pages',
     aiNote: 'The check: Claude with web search answers each question like an AI assistant, and we record whether it named Afik Hanahal and whether it cited the site. It is one engine — not ChatGPT, Perplexity or Gemini — whose answers may differ.',
@@ -92,6 +98,9 @@ const CSS = `
 .seo .issue .fix{font-size:12.5px;color:var(--au-text2)}.seo .issue ul{margin:6px 0 0;padding-inline-start:18px;font-size:12.5px;color:var(--au-text2)}
 .seo .note{font-size:12.5px;color:var(--au-text2);background:rgba(var(--brand-rgb),.06);border:1px solid rgba(var(--brand-rgb),.18);border-radius:10px;padding:10px 12px;line-height:1.55}
 .seo .btn{min-height:0;height:34px;padding:0 14px;border-radius:10px;border:1px solid var(--au-line);background:var(--au-pop);color:var(--au-text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.seo .gsc-from{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:12.5px}
+.seo .gsc-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--au-line);font-size:13.5px}.seo .gsc-line>*{min-width:0;overflow-wrap:anywhere}.seo .gsc-line .num{flex:none;font-variant-numeric:tabular-nums}
+.seo .gsc-line a,.seo .gsc-pg{min-height:0;min-width:0}.seo .gsc-pg{display:block;font-size:12px;color:var(--au-text3);margin-top:2px;overflow-wrap:anywhere}
 .seo .btn.pri{background:var(--au-brand);border-color:var(--au-brand);color:#fff}
 .seo input.q,.seo textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--au-line);background:var(--au-pop);color:var(--au-text);font:inherit;font-size:14px;padding:8px 12px}
 .seo a{color:var(--au-brand-text)}.seo code{font-size:12px;background:rgba(var(--ov),.07);padding:2px 6px;border-radius:6px;direction:ltr;unicode-bidi:isolate;display:inline-block;max-width:100%;overflow-wrap:anywhere;vertical-align:bottom}
@@ -149,8 +158,10 @@ function GaTable({ t, title, rows, k, link }) {
 export default function SeoTab({ lang = 'he', leads = [] }) {
   const t = TXT[lang === 'en' ? 'en' : 'he']
   const en = lang === 'en'
-  const [view, setView] = useState(() => { try { return sessionStorage.getItem('afik_seo_view') || 'overview' } catch { return 'overview' } })
+  const [view, setView] = useState(() => { if (/[?&]view=gsc/.test(window.location.search)) return 'gsc'; try { return sessionStorage.getItem('afik_seo_view') || 'overview' } catch { return 'overview' } })
   const [data, setData] = useState(null), [err, setErr] = useState('')
+  const gscPost = what => api(`seo-gsc-${what}`, { method: 'POST', body: '{}' })
+  const [gscBusy, setGscBusy] = useState(false)
   const [gsc, setGsc] = useState(null), [drafts, setDrafts] = useState(null), [gaLive, setGaLive] = useState(null)
   const [q, setQ] = useState(''), [copied, setCopied] = useState(false), [editQ, setEditQ] = useState(null)
   useEffect(() => { try { sessionStorage.setItem('afik_seo_view', view) } catch {} }, [view])
@@ -283,14 +294,27 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
       {view === 'gsc' && <div className="card">
         {!gsc ? <div className="muted">{t.loading}</div> : gsc.setup ? <>
           <h3>{t.gscSetup}</h3>
-          {gsc.setup.why === 'no_credentials' ? <div className="note">{t.gscNoCred}</div> : <ol style={{ paddingInlineStart: 20, lineHeight: 1.7 }}>
-            <li>{t.gscSteps[0]}</li><li>{t.gscSteps[1]} <code>{gsc.setup.email}</code></li><li>{t.gscSteps[2]}</li></ol>}
+          <p className="muted" style={{ margin: '0 0 12px', lineHeight: 1.7 }}>{t.gscWhy[gsc.setup.why] || t.gscWhy.start}{gsc.setup.account ? <> <bdi dir="ltr">{gsc.setup.account}</bdi></> : null}</p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {gsc.setup.why === 'api_off' && <a className="btn pri" href={gsc.setup.link} target="_blank" rel="noopener noreferrer">{t.gscEnable}</a>}
+            <button type="button" className={`btn ${gsc.setup.why === 'api_off' ? '' : 'pri'}`} disabled={gscBusy || gsc.setup.oauthReady === false} onClick={() => { setGscBusy(true); gscPost('connect').then(d => { window.location.href = d.url }, e => { setErr(e.message); setGscBusy(false) }) }}>{gscBusy ? t.loading : t.gscConnect}</button>
+            {gsc.setup.why === 'api_off' && <button type="button" className="btn" onClick={() => setGsc(null)}>{t.gscAgain}</button>}
+          </div>
+          <p className="muted" style={{ margin: '12px 0 0', fontSize: 12.5, lineHeight: 1.7 }}>{gsc.setup.oauthReady === false ? t.gscNoOauth : t.gscHow}</p>
         </> : gsc.error ? <div className="note" role="alert">{gsc.error}</div> : <>
+          <div className="gsc-from"><span className="muted">{gsc.via === 'account' ? <>{t.gscFrom} <bdi dir="ltr">{gsc.account}</bdi></> : t.gscService} · <bdi dir="ltr">{gsc.range?.startDate} – {gsc.range?.endDate}</bdi></span>
+            {gsc.via === 'account' && <button type="button" className="btn" onClick={() => { if (window.confirm(t.gscOffAsk)) gscPost('disconnect').then(() => setGsc(null), e => setErr(e.message)) }}>{t.gscOff}</button>}</div>
           <div className="kpis" style={{ marginBottom: 14 }}>
             {[['clicks', t.clicks], ['impressions', t.impr], ['ctr', t.ctr], ['position', t.pos]].map(([k, l]) => <div key={k} className="kpi"><span>{l}</span><b>{k === 'ctr' ? `${gsc.totals[k]}%` : fmt(gsc.totals[k])}</b><small>{t.vsPrev}: {k === 'ctr' ? `${gsc.prevTotals[k]}%` : fmt(gsc.prevTotals[k])}</small></div>)}
           </div>
+          <div className="grid" style={{ marginBottom: 16 }}>
+            <div><h3>{t.gAi}</h3>{gsc.ai ? <><div className="kpis"><div className="kpi"><span>{t.clicks}</span><b>{fmt(gsc.ai.clicks)}</b></div><div className="kpi"><span>{t.impr}</span><b>{fmt(gsc.ai.impressions)}</b></div></div>
+              {(gsc.ai.pages || []).slice(0, 6).map(r => <div key={r.key} className="gsc-line"><a className="ltr" href={r.key} target="_blank" rel="noopener noreferrer">{rel(r.key)}</a><span className="num">{fmt(r.impressions)} {t.impr}</span></div>)}</> : <div className="muted">{t.gAiNone}</div>}</div>
+            <div><h3>{t.gWho}</h3>{gsc.brand || gsc.devices ? [...(gsc.brand || []), ...(gsc.devices || [])].map(r => <div key={r.key} className="gsc-line"><span>{t.gKeys[r.key.toUpperCase()] || r.key}</span><span className="num">{t.gRow(fmt(r.clicks), fmt(r.impressions))}</span></div>) : <div className="muted">{t.na}</div>}</div>
+          </div>
+          {(gsc.split || []).length ? <div style={{ marginBottom: 16 }}><h3>{t.gSplit}</h3>{gsc.split.slice(0, 8).map(x => <div key={x.key} className="gsc-line"><b>{x.key}</b><span className="ltr">{x.pages.slice(0, 3).map(p => rel(p.page)).join(' · ')}</span></div>)}</div> : null}
           {[['land', t.land], ['nearTop', t.nearTop], ['lowCtr', t.lowCtr], ['queries', t.topQ]].map(([k, l]) => (gsc[k] || []).length ? <div key={k} style={{ marginBottom: 16 }}><h3>{l}</h3><div className="tw"><table><thead><tr><th>{t.query}</th><th>{t.clicks}</th><th>{t.impr}</th><th>{t.ctr}</th><th>{t.pos}</th></tr></thead><tbody>
-            {gsc[k].slice(0, 25).map(r => <tr key={r.key}><td>{r.key}</td><td className="num">{fmt(r.clicks)}</td><td className="num">{fmt(r.impressions)}</td><td className="num">{r.ctr}%</td><td className="num">{r.position}{r.prevPosition != null ? <span className="muted"> ({r.prevPosition})</span> : null}</td></tr>)}
+            {gsc[k].slice(0, 25).map(r => <tr key={r.key}><td>{r.key}{r.page ? <a className="ltr gsc-pg" href={r.page} target="_blank" rel="noopener noreferrer">{rel(r.page)}</a> : null}</td><td className="num">{fmt(r.clicks)}</td><td className="num">{fmt(r.impressions)}</td><td className="num">{r.ctr}%</td><td className="num">{r.position}{r.prevPosition != null ? <span className="muted"> ({r.prevPosition})</span> : null}</td></tr>)}
           </tbody></table></div></div> : null)}
           {(gsc.pages || []).length ? <><h3>{t.topP}</h3><div className="tw"><table><thead><tr><th>{t.page}</th><th>{t.clicks}</th><th>{t.impr}</th><th>{t.pos}</th></tr></thead><tbody>
             {gsc.pages.slice(0, 25).map(r => <tr key={r.key}><td><a className="ltr" href={r.key} target="_blank" rel="noopener noreferrer">{rel(r.key)}</a></td><td className="num">{fmt(r.clicks)}</td><td className="num">{fmt(r.impressions)}</td><td className="num">{r.position}</td></tr>)}
