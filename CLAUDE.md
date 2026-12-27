@@ -2548,7 +2548,7 @@ never shows; the ad's own tracking link, `?lang=en` in English). The window: the
 `app_settings.market_replies` (`GET / POST market-replies { ops }`, `applyReplyOps()`: built-in overrides, own `r_…` ids, ≤ 40). **"כותרת חדשה"**: the title with
 a live check (`titleCheck()`: ≤ 100 characters, says "למכירה" / "להשכרה" and not the other, no number the record lacks, no cliché), a Marketplace-style
 preview, "רעיונות מהפרטים של הנכס" (`titleIdeas()`: up to 8 from the facts only, each with why it may draw clicks), "עוד רעיונות עם AI" (`POST market-titles { pid,
-ref }` → Claude `claude-opus-5-5`, effort low, feature `market-titles`, a person's click: the facts, the current title and its clicks, our titles by clicks a day;
+ref }` → Claude `claude-sonnet-5-5`, effort low, feature `market-titles`, a person's click: the facts, the current title and its clicks, our titles by clicks a day;
 `cleanTitles()` drops a title with an invented number or one too long) and "כותרות שעבדו אצלנו" (`workedTitles()`: Facebook's 14-day clicks over the days the ad
 is up, ≥ 3 days). The chosen title: **"העלאה מחדש עם הכותרת הזו"** opens the existing repost window (`Write` takes `title`) with the cloud draft's text and photos
 — the agent's own repost, nothing new on the office's computer — or "העתקה" and Facebook's own Edit (keeps the ad's clicks, no new place at the top). The card's
@@ -2695,7 +2695,8 @@ answered every customer with Claude by itself and an unauthenticated POST made i
 and its Meta token was removed from the code (it stays in the public repository's history — revoke it in Meta if it still works). Never
 add a Claude call without `feature`, and mark anything that runs without a person's click `auto: true`. **The automatic reads run on Haiku 5.5** (the office chose it, 2026-12-08; $0.10 / $0.50 per million tokens, ~40× less than
 Opus): WhatsApp Lead Intelligence (`MODEL` in `lib/wa-intel-server.js`), the callback-time reading (`aiTimeAnalysis()`) and name proofing
-(`properHebrewName()`); everything a person clicks stays on Opus 5.5. Haiku has no server-side refusal fallback, so `claudeJson()` sends
+(`properHebrewName()`). **The chat summary, the lead analysis and the Marketplace titles run on Sonnet 5.5** ($2 / $10, half of Opus 5.5), and the old
+Meta bot (`api/whatsapp.js`, off unless `WA_BOT_ENABLED=true`) on Haiku 5.5 (the office chose it, 2026-12-27); the rest of what a person clicks stays on Opus 5.5. Haiku has no server-side refusal fallback, so `claudeJson()` sends
 `fallbacks` / its beta only to the other models. Live check: the Lead tick input `aiusage=haiku` (one tiny call on Haiku, the way the
 automatic reads send it).
 
@@ -3227,7 +3228,7 @@ line and the button. QA: the scratchpad's `cf/qa-chatfill.cjs` (`WIDE=1` hides t
 summary).
 **Lead card → "שיחת וואטסאפ"** (`src/LeadChatTab.jsx`): the whole WhatsApp conversation with the lead, read-only (`chat-history`,
 200 messages, normalized by the pure `lib/chat-format.js` `normalizeChat()` — voice notes / media shown as markers), and an
-**AI summary** = `POST /api/meta/chat-summary { lead }` (`lib/chat-summary.js`, tested; Claude `claude-opus-5-5`, structured
+**AI summary** = `POST /api/meta/chat-summary { lead }` (`lib/chat-summary.js`, tested; Claude `claude-sonnet-5-5`, structured
 output, `fallbacks: 'default'`): summary, what the lead wants, topics, what was agreed, open questions, next step, suggested stage
 (one click → `onUpdateStatus`), follow-up in N days (one click → `followUp`), temperature, who wrote last ("הליד מחכה לתשובה",
 also a "!" on the tab). Stored as `crm_data.chatSummary` (with `msgCount`, so the tab says how many messages arrived since);
