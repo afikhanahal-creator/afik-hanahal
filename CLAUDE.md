@@ -2602,6 +2602,8 @@ never the last one (it used to stop with "add a new photo"). **The price lock:**
 ₪1 survives a republish (`wasSymbolic()`). **Queue:** the pilot's uploads of tomorrow enter today, so a person can edit them; they count on their due day. `settle()` closes the pilot's own
 unclear uploads after a later whole sync. **The brake:** `heldBack()`: Facebook held 2 of the ads that went up since the pilot was set → renewals only, and the screen says so. New words
 are for readers, never a way past the duplicate check: a held ad waits for a person.
+**Found on the live queue the same day:** land without rooms or a street is tied to its ad by city + dunams / m² (`matcher()`: an active Hadera ad was "not assigned", so a second one was queued); a town
+field that holds the neighbourhood's name counts as a missing town (`missing()`: "אור ים" isn't on Facebook's list and the upload failed there); the sign-in note has the steps and the command (`ConnectSteps`).
 **Skills (2026-12-27):** `amichaiai/marketplace-skill` (MIT, commit fb61526, 13 skills: `mp-*`, `negotiator`) is in `.claude/skills/`, for **personal items only**. It suggests price drops
 and negotiates, so it is never used on a property: `afik-marketplace` holds the office's rules, and the price is changed only by a manager on the screen.
 

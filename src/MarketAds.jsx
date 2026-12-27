@@ -156,6 +156,16 @@ const ABOUT = {
   publish: { title: 'פרסום במרקטפלייס', go: 'לפרסם', steps: ['הסוכן מפרסם מודעה עם התמונות והפרטים מהמערכת.', 'הוא בודק בפייסבוק שהיא עלתה.'], warn: '' },
 }
 
+const LOGIN_CMD = `$c = Get-ChildItem "$env:APPDATA\\Claude\\claude-code" -Recurse -Filter claude.exe | Sort-Object LastWriteTime -Descending | Select-Object -First 1; & $c.FullName auth login`
+/** the one-time sign-in on the office's computer; the app and the browser being signed in isn't enough, the queue runs Claude's command line */
+function ConnectSteps() {
+  const [done, setDone] = useState('')
+  const copy = async () => { try { await navigator.clipboard.writeText(LOGIN_CMD); setDone('הועתק') } catch { setDone('ההעתקה נחסמה. סמנו את הפקודה והעתיקו') } }
+  return <details style={{ marginTop: 6 }}><summary style={{ cursor: 'pointer', fontWeight: 600, minHeight: 32 }}>איך מתחברים</summary>
+    <ol style={{ margin: '4px 0 8px', paddingInlineStart: 20, lineHeight: 1.7 }}><li>במחשב המשרד פותחים PowerShell.</li><li>מדביקים את הפקודה, לוחצים Enter ומאשרים בדפדפן שנפתח.</li><li>תוך 5 דקות ההודעה הזו נעלמת. התחברות לאפליקציה או ל-Chrome לא מספיקה.</li></ol>
+    <code dir="ltr" style={{ display: 'block', overflowX: 'auto', whiteSpace: 'pre', fontSize: 12.5, padding: '8px 10px', border: '1px solid var(--au-line)', borderRadius: 8, textAlign: 'left' }}>{LOGIN_CMD}</code>
+    <div className="mk-row" style={{ marginTop: 8 }}><button type="button" className="mk-btn sm" onClick={copy}>העתקת הפקודה</button><span aria-live="polite">{done}</span></div></details>
+}
 /** one request, or many: now or on a date. Again and again is the autopilot's work (MarketPilot.jsx) */
 function Ask({ kind, items: all, rf, api, busy, err, start = 'now', onClose, onGo }) {
   const a = ABOUT[kind], [at, setAt] = useState(start), [d, setD] = useState(dayKey(Date.now() + 864e5)), [h, setH] = useState(hh(AGENT_HOURS[1])), [out, setOut] = useState([]), [sure, setSure] = useState(false), del = kind === 'remove', priced = ['publish', 'repost'].includes(kind), [sym, setSym] = useState(priced && all.every(x => x.sym || !x.price)), idOf = x => `${x.pid}${x.ref}`, items = all.filter(x => !out.includes(idOf(x))).map(x => (priced && !sym ? { ...x, why: x.whyReal } : x))
@@ -502,7 +512,7 @@ export default function MarketAds({ api, d, name, reload, view = 'ads', onSettin
   ].filter(t => t.c).map(t => ({ ...t, v: t.v(t.c) }))
   const notes = <>
     {s.stopped && <div className="mk-note red" role="alert"><b>הכול עצור.</b> {s.stopReason}. שום פעולה לא מתבצעת. {can && <button className="mk-btn sm" disabled={busy} onClick={() => run('market-refresh-settings', { stopped: false }, { ok: 'ממשיכים לעבוד.' })}>להמשיך לעבוד</button>}</div>}
-    {!s.stopped && d.agent.paired && rf.runner === 'login' && <div className="mk-note"><b>פעולות יתבצעו רק בכניסות הקבועות, בערך ב-09:00, 13:00 ו-17:00.</b> כדי שיתבצעו תוך דקות צריך להתחבר פעם אחת ל-Claude במחשב המשרד.</div>}
+    {!s.stopped && d.agent.paired && rf.runner === 'login' && <div className="mk-note"><b>פעולות יתבצעו רק בכניסות הקבועות, בערך ב-09:00, 13:00 ו-17:00.</b> כדי שיתבצעו תוך דקות צריך להתחבר פעם אחת ל-Claude במחשב המשרד.<ConnectSteps/></div>}
     {!s.stopped && held && <div className="mk-note" role="alert"><b>פרסום ומחיקה סגורים כרגע.</b> {held}. זה נפתח לבד אחרי סנכרון מלא.</div>}
     {err && <div className="mk-note red" role="alert">{err}</div>}
     <div aria-live="polite">{said && <div className="ma-job green"><BIcon name="check" size={16}/><span>{said}</span></div>}</div></>
