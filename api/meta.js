@@ -62,6 +62,8 @@ import * as Guard from '../lib/publish-guard.js'
 import * as Market from '../lib/market-sync-server.js'
 import * as Renew from '../lib/market-refresh-server.js'
 import { withPrice } from '../lib/market-price.js'
+import { turnWords } from '../lib/market-words.js'
+import { adFacts, titleIdeas } from '../lib/market-replies.js'
 import * as Ads from '../lib/ads-server.js'
 import * as Catalog from '../lib/wa-catalog-server.js'
 import { samePost } from '../lib/publish-agent.js'
@@ -1419,7 +1421,7 @@ function adsDeps() {
 // GET market-refresh · POST market-refresh-action { op: plan | job } · POST market-refresh-settings (managers) — renewing ads (lib/market-refresh-server.js).
 // market-agent-sync · market-agent-next / -acting / -result (a renewal) — the office's own computer, with a token that opens nothing else (agent/README.md).
 /** the ad as the cloud writes it: the office's own Marketplace draft (kept when it still matches the record), photos ordered for Marketplace */
-async function marketWrite(pid) {
+async function marketWrite(pid, { said = null, symbolic = false } = {}) {
   const wrong = d => { const k = d?.checks || {}; return [...(k.deal?.wrong || []), ...(k.numbers || [])].map(String) }
   let st = await Mkt.state(sb(), pid)
   if (st.error) return st
@@ -1427,7 +1429,13 @@ async function marketWrite(pid) {
   const doc = st.docs.fb_market, own = st.property.images || []
   // the order a person set for Marketplace (market-photos / the Marketing Center's photo picker) wins; else by the photo categories
   const chosen = (doc.media || []).filter(u => own.includes(u))
-  return { title: doc.content.title, text: doc.content.description, photos: chosen.length ? chosen.slice(0, 10) : MktRules.suggestPhotos(own, st.photoTags, 'fb_market'), warn: wrong(doc) }
+  let ad = { title: doc.content.title, text: doc.content.description }
+  // the property was advertised before: the same facts and price in other words; without Claude, another title and order of the same text
+  if (said?.titles.length) {
+    const next = await Mkt.freshAd(sb(), pid, { said }).catch(e => ({ error: e.message }))
+    ad = next.error ? turnWords(ad, titleIdeas(adFacts(st.property), { symbolic: symbolic || st.price?.mode === 'hide' }).map(x => x.title), said, said.count) : next
+  }
+  return { ...ad, photos: chosen.length ? chosen.slice(0, 10) : MktRules.suggestPhotos(own, st.photoTags, 'fb_market'), warn: wrong(doc) }
 }
 /** one price for a property: the record, Render's copy, the intake row it came from, and the site's snapshot and static pages */
 async function marketPrice(pid, price) {
