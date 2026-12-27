@@ -11,7 +11,9 @@ import { renderLanding, landingImageUrls, lqipUrl, propertyMeta } from '../lib/s
 import { renderHome } from '../lib/home-page.js'
 import { SECTION_ROUTES, applyRouteHead } from '../lib/site-routes.js'
 import { slimList } from '../lib/slim-photos.js'
-import { listingsFor, landListings, listingCards, areaSection, areaSlugFor, placeName, sitemapImages, LISTINGS_MARK, LAND_MARK } from '../lib/area-listings.js'
+import { listingsFor, landListings, listingCards, areaSection, areaSlugFor, placeName, sitemapImages, glossaryListings, LISTINGS_MARK, LAND_MARK, GLOSSARY_MARK } from '../lib/area-listings.js'
+import { GLOSSARY } from '../content/glossary.mjs'
+import { listingsSection } from '../lib/glossary-page.js'
 import { dayOf, newest, raiseLastmod, MOVED } from '../lib/sitemap-dates.js'
 import { AREAS } from '../content/areas.mjs'
 import { readFileSync } from 'fs'
@@ -122,6 +124,18 @@ try {
   if (!template.includes('id="afik-pre-home"')) writeFileSync('dist/index.html', renderHome(template, published))
   console.log('[build-properties] static first screen written into dist/index.html')
 } catch (e) { console.warn(`[build-properties] static first screen skipped: ${e.message}`) }
+// Our own properties inside the glossary: three on the hub, and the ones that fit on a term's page (a penthouse on "penthouse")
+try {
+  let n = 0
+  for (const lang of ['he', 'en']) for (const slug of ['', ...GLOSSARY.map(t => t.slug)]) {
+    const f = `dist${lang === 'en' ? '/en' : ''}/glossary/${slug ? slug + '/' : ''}index.html`, html = readFileSync(f, 'utf8'), kind = html.match(GLOSSARY_MARK)?.[1]
+    if (!kind) continue
+    const cards = listingCards(glossaryListings(published, kind), lang)
+    writeFileSync(f, html.replace(GLOSSARY_MARK, () => listingsSection(cards, { lang })))
+    if (cards) n++
+  }
+  console.log(`[build-properties] our properties in ${n} glossary pages`)
+} catch (e) { console.warn(`[build-properties] glossary listings skipped: ${e.message}`) }
 // The live listings of each town, as plain HTML links, into its area page; the plots into the land page (lib/area-listings.js).
 const areaDays = {}
 try {
