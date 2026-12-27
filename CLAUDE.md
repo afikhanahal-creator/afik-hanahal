@@ -441,6 +441,16 @@ official API. "SEO וחשיפה" → Google → "חיבור Search Console" (`li
 Drive) → `gscReport({ connect })` (`lib/gsc.js`): the site's property from the account's own list, else the service account; `setup.why` =
 `no_site` · `expired` · `api_off` (with the link) · `login_error` (a stored login Google refused just now) in words. Nobody logged in = always "חיבור Search Console": the service account's own `api_off` is only `serviceApiOff` (it used to read "החשבון אושר" with "הפעלת ה-API", so the office thought it was connected). How the last login ended is `app_settings.google_search_console_try` (a code, no personal detail). The agent stores a snapshot every day; `MODE=gsc` (the workflow's `mode`) runs only that and logs counts, the state and the last attempt. New: the page behind each query, one query split over several pages, branded or not,
 devices, and Google's AI answers (`scope: GENERATIVE_AI`; failed or identical to the whole site = "לא זמין").
+**Indexing, page by page (2026-12-27 — the office: "index every page of the site and add the pages that aren't indexed"):** Google has no API that
+adds an ordinary page to its index (the Indexing API is for job ads / live streams), so: `lib/index-status.js` (tested) asks Search Console's URL
+Inspection API about every address of the last crawl (`runIndexCheck()`: new ones first, not indexed again after 2 days, indexed after 14; 40 s a pass,
+2,000 a day) and hands Google the sitemap weekly (`sitemaps.submit` — why the login's scope is `webmasters`, not read-only); state
+`app_settings.seo_index`; `GET / POST seo-index`. The screen's "אינדוקס" tab (`src/SeoIndex.jsx`, `?view=index`): counts (unchecked is never "not
+indexed"), "לבקש מגוגל היום" = the 10 most valuable addresses (`worth()`) with a link to that address in Search Console (works before the connection;
+remembered as asked for 14 days), every page with its state. The agent runs it daily; `mode` = `index` also sends the whole sitemap to IndexNow.
+**"מפת האתר" `/sitemap/` · `/en/sitemap/`** (`scripts/build-content.mjs`, the properties added by `build-properties.mjs`) links to every page and is
+linked from every footer; the content pages' footer also links the process / reviews / contact sections (they had one inbound link).
+**Drafts waiting for approval:** `/areas/netanya/` and `/guides/documents-to-sell-property/` (`content/drafts.mjs`).
 **"מאחורי הקלעים" (2026-12-25 — the office: "more data, so it is easy to understand what happens behind the scenes"):** `/admin-panel/behind`,
 `src/BehindTab.jsx` ← `GET /api/meta/ops` (`lib/ops-server.js`, counts only, 45 s cache; rules `lib/ops.js`, tested): what needs a person, today /
 yesterday / 7 days, every background job's last run (`JOBS`, each with its own late limit), AI cost against the caps by day and by feature,

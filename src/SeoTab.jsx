@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { adminToken } from './adminAuth.js'
 import { RULES } from '../lib/seo-audit.js'
+import SeoIndex from './SeoIndex.jsx'
 import { KEYWORDS, LINKS, OUTREACH_DRAFT } from './lib/seoPlan.js'
 import { leadSourceStats, CHANNEL_HE } from './lib/seoLeads.js'
 
@@ -14,13 +15,13 @@ const WORKFLOW = 'https://github.com/afikhanahal-creator/afik-hanahal/actions/wo
 const TXT = {
   he: {
     title: 'SEO וחשיפה', sub: 'החשיפה של האתר בגוגל ובמנועי AI — מה נבדק, מה נמצא ומה הלאה',
-    tabs: { overview: 'סקירה', issues: 'בעיות', pages: 'עמודים', changes: 'שינויים', gsc: 'Google', ai: 'נראות ב-AI', kw: 'מילות מפתח', content: 'תוכן לאישור', links: 'קישורים', leads: 'פניות מהאתר' },
+    tabs: { overview: 'סקירה', issues: 'בעיות', pages: 'עמודים', index: 'אינדוקס', changes: 'שינויים', gsc: 'Google', ai: 'נראות ב-AI', kw: 'מילות מפתח', content: 'תוכן לאישור', links: 'קישורים', leads: 'פניות מהאתר' },
     lastRun: 'בדיקה אחרונה', never: 'הסוכן עוד לא רץ', runNow: 'הרצה עכשיו ב-GitHub', score: 'ציון האתר', pages: 'עמודים שנבדקו', broken: 'קישורים שבורים', avg: 'זמן תגובה ממוצע',
     history: 'הציון לאורך זמן', top: 'מה לתקן קודם', noIssues: 'לא נמצאו בעיות', drafts: 'עמודים מחכים לאישור', ai: 'נראות ב-AI (בדיקה אחרונה)', mentioned: 'הוזכרנו', cited: 'האתר צוטט', of: 'מתוך',
     issueCount: n => `${n} עמודים`, fix: 'מה עושים', search: 'חיפוש כתובת או כותרת…', status: 'סטטוס', ttl: 'כותרת', desc: 'תיאור', words: 'מילים', ms: 'זמן', schema: 'נתונים מובנים',
     noChanges: 'אין שינויים מהבדיקה הקודמת', first: 'זו הבדיקה הראשונה — השינויים יופיעו מהבדיקה הבאה', newIssues: 'בעיות חדשות', fixed: 'תוקנו',
     kinds: { new_page: 'עמוד חדש', gone: 'עמוד ירד', status: 'סטטוס', title: 'כותרת', description: 'תיאור', canonical: 'קנוני', robots: 'הרשאות סריקה', h1: 'כותרת ראשית', listings: 'נכסים בעמוד' },
-    gscWhy: { start: 'בלחיצה אחת מתחברים עם חשבון Google שבו האתר רשום ב-Search Console, ומאשרים קריאה בלבד. אחרי זה יופיעו כאן החיפושים, הקליקים והמיקומים האמיתיים.', no_site: 'החשבון מחובר, אבל האתר לא רשום בו ב-Search Console. התחברו עם החשבון הנכון:', expired: 'Google ביטל את החיבור הקודם. צריך להתחבר שוב:', api_off: 'החשבון אושר, אבל ה-Search Console API לא מופעל בפרויקט של Google. פותחים את הדף, לוחצים Enable, וחוזרים לכאן.', login_error: 'יש חיבור שמור, אבל Google לא אישר אותו כרגע. בדקו שוב בעוד דקה, ואם זה חוזר התחברו מחדש.' },
+    gscWhy: { start: 'בלחיצה אחת מתחברים עם חשבון Google שבו האתר רשום ב-Search Console, ומאשרים. אחרי זה יופיעו כאן החיפושים, הקליקים והמיקומים האמיתיים.', no_site: 'החשבון מחובר, אבל האתר לא רשום בו ב-Search Console. התחברו עם החשבון הנכון:', expired: 'Google ביטל את החיבור הקודם. צריך להתחבר שוב:', api_off: 'החשבון אושר, אבל ה-Search Console API לא מופעל בפרויקט של Google. פותחים את הדף, לוחצים Enable, וחוזרים לכאן.', login_error: 'יש חיבור שמור, אבל Google לא אישר אותו כרגע. בדקו שוב בעוד דקה, ואם זה חוזר התחברו מחדש.' },
     gscConnect: 'חיבור Search Console', gscEnable: 'הפעלת ה-API', gscAgain: 'בדיקה חוזרת', gscHow: 'אם Google מציג "האפליקציה לא אומתה": Advanced ואז Go to afikhanahal. זו האפליקציה של המשרד עצמו, אותה אחת של היומן ושל Drive.', gscNoOauth: 'חסרים ב-Vercel פרטי ההתחברות של Google (GOOGLE_OAUTH_CLIENT_ID).', gscFrom: 'מחובר דרך', gscService: 'מחובר דרך חשבון השירות', gscOff: 'ניתוק', gscOffAsk: 'לנתק את Search Console? הנתונים יפסיקו להתעדכן.',
     gAi: 'הופעות בתשובות ה-AI של Google', gAiNone: 'לא זמין: Google עוד לא נתן נתוני AI לאתר הזה.', gWho: 'מי מחפש ובמה', gKeys: { BRANDED: 'חיפשו את השם שלנו', NON_BRANDED: 'חיפשו בלי השם שלנו', DESKTOP: 'מחשב', MOBILE: 'טלפון', TABLET: 'טאבלט' }, gRow: (c, i) => `${c} קליקים · ${i} חשיפות`, na: 'לא זמין', gSplit: 'חיפוש אחד, כמה עמודים שלנו (מתחרים זה בזה)',
     gscSetup: 'Search Console עוד לא מחובר', gscSteps: ['ב-Search Console: הנכס של האתר ← הגדרות ← משתמשים והרשאות ← הוספת משתמש.', 'להוסיף את הכתובת הזו בהרשאה "מוגבלת" (קריאה):', 'לחזור לכאן ולרענן. מאותו רגע הנתונים מתעדכנים כאן, והסוכן שומר תמונת מצב כל יום.'], gscNoCred: 'חסרים פרטי חשבון השירות של Google ב-Vercel (אותו חשבון של Analytics).',
@@ -39,13 +40,13 @@ const TXT = {
   },
   en: {
     title: 'SEO & visibility', sub: 'How visible the site is on Google and AI engines — what was checked, what was found, what is next',
-    tabs: { overview: 'Overview', issues: 'Issues', pages: 'Pages', changes: 'Changes', gsc: 'Google', ai: 'AI visibility', kw: 'Keywords', content: 'For approval', links: 'Links', leads: 'Site inquiries' },
+    tabs: { overview: 'Overview', issues: 'Issues', pages: 'Pages', index: 'Indexing', changes: 'Changes', gsc: 'Google', ai: 'AI visibility', kw: 'Keywords', content: 'For approval', links: 'Links', leads: 'Site inquiries' },
     lastRun: 'Last check', never: 'The agent has not run yet', runNow: 'Run now on GitHub', score: 'Site score', pages: 'Pages checked', broken: 'Broken links', avg: 'Average response',
     history: 'Score over time', top: 'Fix first', noIssues: 'No issues found', drafts: 'Pages waiting for approval', ai: 'AI visibility (latest)', mentioned: 'Mentioned', cited: 'Site cited', of: 'of',
     issueCount: n => `${n} pages`, fix: 'What to do', search: 'Search an address or title…', status: 'Status', ttl: 'Title', desc: 'Description', words: 'Words', ms: 'Time', schema: 'Structured data',
     noChanges: 'No changes since the previous check', first: 'This is the first check — changes appear from the next one', newIssues: 'New issues', fixed: 'Fixed',
     kinds: { new_page: 'New page', gone: 'Page gone', status: 'Status', title: 'Title', description: 'Description', canonical: 'Canonical', robots: 'Robots', h1: 'Main heading', listings: 'Listed properties' },
-    gscWhy: { start: 'One click: sign in with the Google account that owns the site in Search Console and approve read-only access. The real queries, clicks and positions then appear here.', no_site: 'The account is connected, but the site is not in its Search Console. Sign in with the right account:', expired: 'Google ended the previous connection. Please connect again:', api_off: 'The account is approved, but the Search Console API is off in the Google project. Open the page, press Enable, and come back.', login_error: 'A sign-in is stored, but Google did not accept it just now. Check again in a minute; if it repeats, connect again.' },
+    gscWhy: { start: 'One click: sign in with the Google account that owns the site in Search Console and approve. The real queries, clicks and positions then appear here.', no_site: 'The account is connected, but the site is not in its Search Console. Sign in with the right account:', expired: 'Google ended the previous connection. Please connect again:', api_off: 'The account is approved, but the Search Console API is off in the Google project. Open the page, press Enable, and come back.', login_error: 'A sign-in is stored, but Google did not accept it just now. Check again in a minute; if it repeats, connect again.' },
     gscConnect: 'Connect Search Console', gscEnable: 'Enable the API', gscAgain: 'Check again', gscHow: 'If Google says the app isn\'t verified: Advanced, then Go to afikhanahal. It is the office\'s own app, the one the calendar and Drive use.', gscNoOauth: 'The Google sign-in details are missing in Vercel (GOOGLE_OAUTH_CLIENT_ID).', gscFrom: 'Connected as', gscService: 'Connected through the service account', gscOff: 'Disconnect', gscOffAsk: 'Disconnect Search Console? The data will stop updating.',
     gAi: 'Shown in Google\'s AI answers', gAiNone: 'Not available: Google has no AI data for this site yet.', gWho: 'Who searches, and how', gKeys: { BRANDED: 'Searched our name', NON_BRANDED: 'Searched without our name', DESKTOP: 'Computer', MOBILE: 'Phone', TABLET: 'Tablet' }, gRow: (c, i) => `${c} clicks · ${i} impressions`, na: 'Not available', gSplit: 'One query, several of our pages (competing with each other)',
     gscSetup: 'Search Console is not connected yet', gscSteps: ['In Search Console: the site\'s property → Settings → Users and permissions → Add user.', 'Add this address with "Restricted" (read) permission:', 'Come back and refresh. From then on the data updates here, and the agent stores a snapshot every day.'], gscNoCred: 'The Google service account details are missing in Vercel (the same account as Analytics).',
@@ -160,7 +161,7 @@ function GaTable({ t, title, rows, k, link }) {
 export default function SeoTab({ lang = 'he', leads = [] }) {
   const t = TXT[lang === 'en' ? 'en' : 'he']
   const en = lang === 'en'
-  const [view, setView] = useState(() => { if (/[?&]view=gsc/.test(window.location.search)) return 'gsc'; try { return sessionStorage.getItem('afik_seo_view') || 'overview' } catch { return 'overview' } })
+  const [view, setView] = useState(() => { const v = /[?&]view=(gsc|index)\b/.exec(window.location.search); if (v) return v[1]; try { return sessionStorage.getItem('afik_seo_view') || 'overview' } catch { return 'overview' } })
   const [data, setData] = useState(null), [err, setErr] = useState('')
   const gscPost = what => api(`seo-gsc-${what}`, { method: 'POST', body: '{}' })
   const [gscBusy, setGscBusy] = useState(false)
@@ -192,7 +193,7 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
   const gscQ = useMemo(() => new Map((gsc?.queries || []).map(r => [r.key, r])), [gsc])
   const pages = useMemo(() => (latest?.pages || []).filter(p => !q || (p.u + ' ' + p.t).toLowerCase().includes(q.toLowerCase())), [latest, q])
 
-  const tabs = [['overview'], ['issues', issues.length], ['pages', (latest?.pages || []).length], ['changes', latest?.changes?.changes?.length], ['gsc'], ['ai'], ['kw'], ['content', drafts?.length], ['links'], ['leads']]
+  const tabs = [['overview'], ['issues', issues.length], ['pages', (latest?.pages || []).length], ['index'], ['changes', latest?.changes?.changes?.length], ['gsc'], ['ai'], ['kw'], ['content', drafts?.length], ['links'], ['leads']]
   const rule = c => RULES[c] || { he: c, fix: '', en: c, fixEn: '' }
   const aiDone = aiLatest.filter(x => x.run)
 
@@ -265,6 +266,8 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
             <td style={{ fontSize: 11.5 }} className="muted">{(p.sc || []).slice(0, 4).join(', ')}</td>
           </tr>)}</tbody></table></div>
       </div>}
+
+      {view === 'index' && <SeoIndex lang={lang} api={api} onConnect={() => setView('gsc')}/>}
 
       {data && view === 'changes' && <div className="card">
         {latest?.changes?.first ? <div className="muted">{t.first}</div> : !(latest?.changes?.changes || []).length && !(latest?.changes?.newIssues || []).length ? <div className="muted">{t.noChanges}</div> : <>
