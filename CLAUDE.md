@@ -282,6 +282,9 @@ it "Plot 605, Havatzelet HaSharon" (`PROJECTS` in `lib/english-values.js`). Live
 (the page's leads per source / day, in the project, in WhatsApp with it, Meta campaigns naming the plot) and `run` (names the project,
 puts every page lead in it, writes their WhatsApp contacts — `force`, the office asked for it — ≤ 25 a call; repeat until `contactsTodo` is
 0). A new landing page = one more `SOURCE_PROJECTS` entry.
+**The project's name is "חבצלת השרון - מגרש 605" (2026-12-27 — the office asked for it; "חבצלת השרון גוש 605" is an alias):** the same project, renamed, never a
+second one: new leads, old campaigns and messages under any of its names join it. `srcproject=run` is what renames — the project, every lead already in it
+(`renamePatch()`), its templates, their pictures and its welcome (`renameInTemplates()`), and the phone's contacts; the automatic passes never do.
 **A WhatsApp message about the project is a lead in it (2026-12-21 — the office: "a new lead wrote to us about Havatzelet HaSharon; recognise
 by yourself that it is a lead interested in the project, save it in WhatsApp and add it as a new lead"):** the page's WhatsApp button sends
 "שלום, הגעתי דרך הפרוייקט של חבצלת השרון מגרש 605…". `specForText()` (`lib/source-project.js`, each spec's `phrases`: "חבצלת השרון", "מגרש /

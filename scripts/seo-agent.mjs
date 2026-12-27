@@ -43,6 +43,7 @@ if (MODE === 'gsc' && process.env.SEAL) {   // the queries, readable only with t
   const { status, body: b } = await api('seo-gsc', { snapshot: true, seal: process.env.SEAL })
   console.log(`Sealed report: HTTP ${status}${b.error ? ' · ' + b.error : ''}`)
   for (const x of (b.sealed || '').match(/.{1,4000}/g) || []) console.log(`SEALED ${x}`)
+  await new Promise(r => process.stdout.write('', r))   // a pipe is written later: exit() alone cut the report at 64 KB
   process.exit(b.sealed ? 0 : 1)
 }
 if (MODE === 'gsc') process.exit(await gscSnapshot() ? 0 : 1)
