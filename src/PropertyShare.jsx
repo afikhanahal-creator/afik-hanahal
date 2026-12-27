@@ -120,7 +120,7 @@ export function buildTexts(p, url, lang) {
 export default function PropertyShare({ prop, onClose, lang = 'he' }) {
   const t = TR[lang] || TR.he
   const dir = lang === 'en' ? 'ltr' : 'rtl'
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://afikhanahal.co.il'
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://www.afikhanahal.co.il'
   const base = `${origin}/p/${encodeURIComponent(prop.id)}`
   const meta = useMemo(() => propertyMeta(prop, { origin, lang: 'he' }), [prop, origin])
   const live = prop.published !== false

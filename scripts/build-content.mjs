@@ -450,6 +450,22 @@ ${group(u.hubs[HUBS.service].title, of('service', SERVICES))}${group(u.hubs[HUBS
   sitemap.push({ ...urls, lastmod: NEWEST, priority: '0.4' })
 }
 
+// dist/404.html: Vercel answers it with status 404 for every address that is neither a file nor one of the app's own (the rewrites in
+// vercel.json list those; a catch-all to index.html used to answer any typo with the homepage and status 200). One file for the whole site,
+// so the English page travels inside it and takes over under /en/. No canonical, hreflang or structured data: it is not a page to index.
+{
+  const T = { he: { h1: 'העמוד לא נמצא', d: 'הכתובת הזו לא קיימת באתר. ייתכן שהקישור ישן או שנפלה בו טעות.', home: 'לעמוד הבית', props: 'נכסים', all: 'לכל המדריכים', map: 'מפת האתר' }, en: { h1: 'Page not found', d: 'There is no page at this address. The link may be old, or mistyped.', home: 'Home page', props: 'Properties', all: 'All guides', map: 'All pages' } }
+  const doc = lang => {
+    const t = T[lang], e = lang === 'en' ? '/en' : ''
+    const link = (href, name, cls = 'btn-o') => `<a class="btn ${cls}" href="${href}">${esc(name)}</a>`
+    const body = `<article><h1>${esc(t.h1)}</h1><p>${esc(t.d)}</p><div class="ctarow">${link(homePath(lang), t.home, 'btn-p')}${link(`${e}/properties/`, t.props)}${link(pagePath('guide', '', lang), t.all)}${link(`${e}/sitemap/`, t.map)}</div></article>`
+    return shell({ lang, page: { type: 'hub', slug: '404', cta: 'consult', [lang]: { h1: t.h1 } }, url: '', altUrl: abs(homePath(lang === 'en' ? 'he' : 'en')), crumbs: [{ name: UI[lang].breadcrumbHome, href: homePath(lang) }, { name: t.h1, href: '' }], body, title: `${t.h1} | ${SITE.brand[lang]}`, description: t.d, robots: 'noindex, follow', schema: {} })
+      .replace(/<link rel="(canonical|alternate)"[^>]*>/g, '').replace(/<meta property="og:url"[^>]*>/g, '').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/, '').replace(/<div class="sticky-cta">[\s\S]*?<\/div>\n/, '')
+  }
+  const en = doc('en').match(/<body>([\s\S]*)<script>[\s\S]*<\/body>/)[1]
+  fs.writeFileSync(path.join(DIST, '404.html'), doc('he').replace('</body>', `<template id="en404">${en}</template><script>if(/^\\/en(\\/|$)/.test(location.pathname)){var h=document.documentElement;h.lang='en';h.dir='ltr';document.title=${JSON.stringify(`${T.en.h1} | ${SITE.brand.en}`)};document.body.innerHTML=document.getElementById('en404').innerHTML}</script></body>`))
+}
+
 // Sitemap (content pages + SPA routes) with hreflang alternates
 // Every homepage section has an address of its own (lib/site-routes.js): a real file per address and language, with its own head
 // (title, description, canonical, hreflang, breadcrumb) and first screen; the sections that duplicate a hub (/our-services/ →
