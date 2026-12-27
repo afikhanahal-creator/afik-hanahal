@@ -246,6 +246,21 @@ block. `related.*` slugs are validated: the build **fails on a broken internal l
 are generated from the same data — do not hand-edit them. Purchase-tax brackets live in both `content/tools.mjs`
 and `src/RealEstateCalc.jsx`; update both every January.
 
+**The glossary is a magazine (2026-12-27 — the office: "make this page look like a new real-estate magazine, not something dated; it brings a lot of
+traffic; everything in colours that suit Afik Hanahal"):** `/glossary/` and its 32 term pages (+ English) have a face of their own; every other content page is unchanged.
+Addresses, titles, descriptions, definitions, FAQ, links and JSON-LD are exactly what they were (compared page by page), so the ranking baseline above still holds.
+`content/glossary.mjs` = the terms · `content/glossary-magazine.mjs` = the six chapters (the order of a deal), one plain line and the words people type per term, two comparison
+tables (plan / rights / permit, the three taxes), short names, all strings · `lib/glossary-art.js` = the drawings: an axonometric engine, a plate per term
+(`dist/img/glossary/<slug>.svg`) and the town on the cover, whose nine signs are real links · `lib/glossary-page.js` = HTML, CSS (`.mag`), search, chapter bar ·
+`buildGlossary()` in `scripts/build-content.mjs`. **A new term needs** its entry in `glossary.mjs`, a chapter, `TERMS` (he + en) and a plate, or the build fails (`magazineErrors()`).
+Colours are the brand's only: periwinkle `#c5ccf6`, indigo `#3f4eb0` / `#2b3585`, ink `#1c2050`, sand and bronze; no rainbow. Headings: Noto Serif Hebrew light (self-hosted,
+`public/fonts`, OFL), text: Rubik. `typo()` turns an abbreviation's quote into ״ and leaves quotations alone. Our own properties come in at deploy (`glossaryListings()`:
+three on the hub; a penthouse on "פנטהאוז", houses, plots on the land terms; nothing fits = no section). A search with no result offers WhatsApp with the word; GA gets
+`glossary_search` with the number of results, never the words. Most readers land on a term, so every term page
+has the search too (its index is fetched on first use: `/glossary/index-{he,en}.json`), a contents list (folded on a phone) and the language switch on a phone; the chapter is
+a step of the breadcrumbs, never a label above the title. The header carries the office's original logo whole (2026-12-27, the picture the office sent): `public/img/logo-afik-hanachal.svg`, black, 92 px (72 on a phone), never the AH tile. Share pictures: `node scripts/glossary-cover.cjs`. QA: the scratchpad's `glos/qa.cjs` (interaction, 5 widths) and
+`glos/audit.cjs` (axe + layout shift: 0 and 0).
+
 ## Project page: plot 605 (`landing/605`)
 
 `/605-Havatzelet-HaSharon-Netanya/` (+ `en/`) is a Next.js static export with its source in `landing/605` and the built files committed in

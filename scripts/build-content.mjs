@@ -17,6 +17,9 @@ import { SERVICES } from '../content/services.mjs'
 import { AREAS } from '../content/areas.mjs'
 import { GUIDES } from '../content/guides.mjs'
 import { GLOSSARY } from '../content/glossary.mjs'
+import { COPY as MAG_COPY, magazineErrors, chapterOf } from '../content/glossary-magazine.mjs'
+import { PLATES, plate } from '../lib/glossary-art.js'
+import { hubBody, termBody, row, splitTitle, searchIndex, indexUrl, MAG_CSS, MAG_FACES, MAG_PRELOAD, MAG_HEAD_JS, magJs } from '../lib/glossary-page.js'
 import { COMPANY } from '../content/company.mjs'
 import { TOOLS } from '../content/tools.mjs'
 import { DRAFTS } from '../content/drafts.mjs'
@@ -80,7 +83,7 @@ const CSS = `
 :root{--bg:#09090F;--bg2:#0F0F1A;--card:#13132A;--cream:#E8E4D8;--muted:#A9A599;--dim:#8C8996;--purple:#8490D8;--green:#82F67F;--line:rgba(132,144,216,.18)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--cream);font-family:Rubik,Heebo,Arial,sans-serif;line-height:1.7;font-size:17px;-webkit-font-smoothing:antialiased}
 a{color:var(--purple)}a:hover{color:#a9b3ee}img{max-width:100%;height:auto}
-.skip{position:absolute;top:-40px;left:0;background:var(--purple);color:#09090F;font-weight:700;padding:8px 12px;z-index:100}.skip:focus{top:0}.skip:hover,.skip:visited{color:#09090F}
+.skip{position:absolute;top:-80px;left:0;background:var(--purple);color:#09090F;font-weight:700;padding:8px 12px;z-index:100}.skip:focus{top:0}.skip:hover,.skip:visited{color:#09090F}
 header.top{position:sticky;top:0;z-index:50;background:rgba(9,9,15,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
@@ -264,7 +267,9 @@ function trustBlock(lang) {
 <p style="margin:12px 0 0;font-size:14px;color:var(--muted)"><a href="${pagePath('company', '', lang)}">${esc(u.nav.company)} →</a></p></aside>`
 }
 
-function shell({ lang, page, url, altUrl, crumbs, body, title, description, ogType = 'website', noindex = false, robots = '', schema }) {
+const crumbNav = crumbs => `<nav class="crumbs" aria-label="breadcrumb">${crumbs.map((c, i) => i < crumbs.length - 1 ? `<a href="${c.href}">${esc(c.name)}</a><span>›</span>` : `<span aria-current="page">${esc(c.name)}</span>`).join('')}</nav>`
+// mag = a page of the glossary magazine (lib/glossary-page.js): its own type, light brand palette and full-width sections
+function shell({ lang, page, url, altUrl, crumbs, body, title, description, ogType = 'website', noindex = false, robots = '', schema, mag = null }) {
   const u = UI[lang], dir = rtl(lang) ? 'rtl' : 'ltr'
   const NAV_TYPE = { services: 'service', areas: 'area', guides: 'guide', glossary: 'glossary', tools: 'tool', faq: 'faq', company: 'company' }
   const nav = Object.keys(NAV_TYPE).map(k => `<a href="${pagePath(NAV_TYPE[k], '', lang)}"${page.type === NAV_TYPE[k] ? ' aria-current="page"' : ''}>${esc(u.nav[k])}</a>`).join('')
@@ -281,26 +286,26 @@ ${robots ? `<meta name="robots" content="${robots}">` : noindex ? '<meta name="r
 <meta property="og:type" content="${ogType}"><meta property="og:title" content="${attr(title)}"><meta property="og:description" content="${attr(description)}"><meta property="og:url" content="${url}"><meta property="og:site_name" content="${attr(SITE.brand[lang])}"><meta property="og:locale" content="${lang === 'en' ? 'en_US' : 'he_IL'}"><meta property="og:image" content="${abs(page.image || SITE.ogImage)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${attr(title)}"><meta name="twitter:description" content="${attr(description)}"><meta name="twitter:image" content="${abs(page.image || SITE.ogImage)}">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="96x96" href="/img/favicon-96.png"><link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-<link rel="preload" href="/fonts/rubik-hebrew.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin><style>${RUBIK_FACES}html{opacity:0;transition:opacity .15s ease}</style><noscript><style>html{opacity:1}</style></noscript><script>${REVEAL_JS}</script>
-<style>${CSS}</style>
+<link rel="preload" href="/fonts/rubik-hebrew.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin><style>${RUBIK_FACES}html{opacity:0;transition:opacity .15s ease}</style><noscript><style>html{opacity:1}</style></noscript><script>${mag ? REVEAL_JS.replace("['400','700','800'].map(function(w){return document.fonts.load(w+' 16px Rubik','אבג Abc')})", "['400 16px Rubik','600 16px Rubik','300 16px Noto Serif Hebrew'].map(function(w){return document.fonts.load(w,'אבג Abc')})") : REVEAL_JS}</script>
+<style>${CSS}</style>${mag ? `\n${MAG_PRELOAD}<style>${MAG_FACES}${MAG_CSS}</style><script>${MAG_HEAD_JS}</script>` : ''}
 <script type="application/ld+json">${JSON.stringify(schema)}</script>
 ${ANALYTICS}
 </head>
-<body>
+<body${mag ? ` class="mag"${mag.top ? ` style="--top:${mag.top}"` : ''}` : ''}>
 <a class="skip" href="#main">${esc(u.skip)}</a>
-<header class="top"><div class="wrap topbar"><a class="brand" href="${homePath(lang)}"><img src="/img/icon-192.png" alt="" width="34" height="34">${esc(SITE.brand[lang])}</a><nav class="main" aria-label="${esc(u.nav.services)}">${nav}</nav><div class="topcta"><a class="btn btn-o small" href="${altUrl}" hreflang="${otherLang}" lang="${otherLang}">${otherLang === 'en' ? 'EN' : 'עב'}</a><a class="btn btn-wa small" href="${SITE.whatsapp}" target="_blank" rel="noopener">${esc(u.ctaWa)}</a></div></div></header>
-<main id="main"><div class="wrap">
-<nav class="crumbs" aria-label="breadcrumb">${crumbs.map((c, i) => i < crumbs.length - 1 ? `<a href="${c.href}">${esc(c.name)}</a><span>›</span>` : `<span aria-current="page">${esc(c.name)}</span>`).join('')}</nav>
+<header class="top"><div class="wrap topbar"><a class="brand" href="${homePath(lang)}">${mag ? `<img src="/img/logo-afik-hanachal.svg" alt="${attr(SITE.brand[lang])}" width="96" height="92">` : `<img src="/img/icon-192.png" alt="" width="34" height="34">${esc(SITE.brand[lang])}`}</a><nav class="main" aria-label="${esc(u.nav.services)}">${nav}</nav><div class="topcta"><a class="btn btn-o small" href="${altUrl}" hreflang="${otherLang}" lang="${otherLang}">${otherLang === 'en' ? 'EN' : 'עב'}</a><a class="btn btn-wa small" href="${SITE.whatsapp}" target="_blank" rel="noopener">${esc(u.ctaWa)}</a></div></div></header>
+<main id="main">${mag ? body : `<div class="wrap">
+${crumbNav(crumbs)}
 ${body}
-</div></main>
-<div class="sticky-cta"><a class="btn btn-wa" href="${SITE.whatsapp}" target="_blank" rel="noopener">${esc(u.ctaWa)}</a><a class="btn btn-p" href="#contact" data-cta="sticky">${esc(CTA[page.cta || 'consult'][lang].b)}</a></div>
+</div>`}</main>
+<div class="sticky-cta"${mag ? ` role="region" aria-label="${attr(u.nav.contact)}"` : ''}><a class="btn btn-wa" href="${SITE.whatsapp}" target="_blank" rel="noopener">${esc(u.ctaWa)}</a><a class="btn btn-p" href="#contact" data-cta="sticky">${esc(CTA[page.cta || 'consult'][lang].b)}</a></div>
 <footer class="site"><div class="wrap"><div class="fgrid">
 <div><h3>${esc(SITE.brand[lang])}</h3><div>${esc(lang === 'en' ? SITE.legalNameEn : SITE.legalName)}</div><div>${esc(u.footer.company)} ${SITE.regNumber}</div><div style="margin-top:8px">${esc(u.footer.address)}: ${esc(lang === 'en' ? SITE.address.streetEn + ', ' + SITE.address.city.en : SITE.address.street + ', ' + SITE.address.extra + ', ' + SITE.address.city.he)}</div><div>${esc(u.footer.hours)}: ${esc(SITE.hours[lang])}</div><div style="margin-top:8px"><a href="tel:${SITE.phoneIntl}">${SITE.phone}</a><a href="mailto:${SITE.email}">${SITE.email}</a></div></div>
 <div><h3>${esc(u.nav.services)}</h3>${SERVICES.map(p => `<a href="${pagePath('service', p.slug, lang)}">${esc(p[lang].cardTitle || p[lang].h1)}</a>`).join('')}</div>
 <div><h3>${esc(u.nav.areas)}</h3>${AREAS.map(p => `<a href="${pagePath('area', p.slug, lang)}">${esc(p[lang].cardTitle || p[lang].h1)}</a>`).join('')}</div>
 <div><h3>${esc(u.nav.guides)}</h3><a href="${pagePath('guide', '', lang)}">${esc(u.allGuides)}</a><a href="${pagePath('glossary', '', lang)}">${esc(u.nav.glossary)}</a><a href="${pagePath('faq', '', lang)}">${esc(u.nav.faq)}</a><a href="${pagePath('tool', '', lang)}">${esc(u.nav.tools)}</a><a href="${pagePath('company', '', lang)}">${esc(u.nav.company)}</a><a href="${sectionPath('properties', lang)}">${esc(u.nav.properties)}</a><a href="/605-Havatzelet-HaSharon-Netanya/${lang === 'en' ? 'en/' : ''}">${lang === 'en' ? 'Project: Plot 605, Havatzelet HaSharon' : 'פרויקט: מגרש 605, חבצלת השרון'}</a><a href="/Isaacson-Medical-Center-Hod-HaSharon/${lang === 'en' ? 'en/' : ''}">${lang === 'en' ? 'Isaacson Medical Center, Hod HaSharon' : 'מרכז רפואי איזקסון, הוד השרון'}</a><a href="${sectionPath('process', lang)}">${lang === 'en' ? 'How we work' : 'איך אנחנו עובדים'}</a><a href="${sectionPath('testimonials', lang)}">${lang === 'en' ? 'Client reviews' : 'לקוחות מספרים'}</a><a href="${sectionPath('contact', lang)}">${lang === 'en' ? 'Contact us' : 'צרו קשר'}</a><a href="${lang === 'en' ? '/en' : ''}/sitemap/">${lang === 'en' ? 'All pages' : 'מפת האתר'}</a><a href="/accessibility">${esc(u.footer.accessibility)}</a></div>
 </div><p class="disc">${esc(u.disclaimer)}</p><p class="disc">© ${new Date().getFullYear()} ${esc(SITE.brand[lang])} · ${esc(u.footer.rights)}</p></div></footer>
-<script>${JS(lang, page)}</script>
+<script>${JS(lang, page)}</script>${mag ? `<script>${magJs(lang).replace('WA_NUMBER', SITE.whatsapp.replace(/\D/g, ''))}</script>` : ''}
 </body></html>`
 }
 
@@ -367,19 +372,57 @@ function buildHub(type, items, extra = {}) {
     const crumbs = [{ name: u.breadcrumbHome, href: homePath(lang) }, { name: h.title, href: pagePath(type, '', lang) }]
     const page = { type: 'hub', slug: key, cta: extra.cta || 'consult', [lang]: { h1: h.title, description: h.desc, summary: h.desc, faq: extra.faq?.[lang] } }
     let list = ''
-    if (type === 'glossary') {
-      list = `<div class="grid">${items.map(p => `<a class="card" href="${pagePath('glossary', p.slug, lang)}"><b>${esc(p[lang].h1)}</b><span>${esc(p[lang].description)}</span></a>`).join('')}</div>`
-    } else if (type === 'faq') {
+    if (type === 'faq') {
       list = extra.groups[lang].map(g => `<h2>${esc(g.title)}</h2><section class="faq">${g.items.map(f => `<details><summary>${esc(f.q)}</summary><div class="a">${inline(f.a)} <a href="${f.href}" aria-label="${esc(u.readMore)}: ${esc(f.page || '')}">${esc(u.readMore)} →</a></div></details>`).join('')}</section>`).join('')
     } else {
       list = `<div class="grid">${items.map(p => card({ ...p, type }, lang)).join('')}</div>`
     }
     const body = `<article><h1>${esc(h.title)}</h1><div class="lead">${esc(h.desc)}</div>${extra.intro ? renderBody(extra.intro[lang]) : ''}${list}${extra.after ? renderBody(extra.after[lang]) : ''}${faqBlock(page[lang], lang)}</article>${ctaBlock(page, lang)}${trustBlock(lang)}`
     const schema = graphFor({ ...page, type: type === 'faq' ? 'faq' : 'hub' }, lang, urls[lang], crumbs)
-    if (type === 'glossary') schema['@graph'].push({ '@type': 'DefinedTermSet', '@id': urls[lang] + '#set', name: h.title, url: urls[lang] })
     write(pagePath(type, '', lang).replace(/\/$/, ''), shell({ lang, page, url: urls[lang], altUrl: urls[lang === 'he' ? 'en' : 'he'], crumbs, body, title: `${h.title} | ${SITE.brand[lang]}`, description: h.desc, schema }))
   }
   sitemap.push({ ...urls, lastmod: type === 'faq' ? NEWEST : pageDay(newest(items.map(p => p.updated))), priority: '0.8' })
+}
+
+// The glossary is a magazine of its own (/glossary/ and its terms): same addresses, titles, descriptions, texts and structured data as any
+// content page, another face. Drawings: dist/img/glossary/<slug>.svg.
+function buildGlossary() {
+  const errs = magazineErrors(GLOSSARY, PLATES)
+  if (errs.length) { console.error('[content] glossary magazine:\n  ' + errs.join('\n  ')); process.exit(1) }
+  fs.mkdirSync(path.join(DIST, 'img', 'glossary'), { recursive: true })
+  const hub = { he: pagePath('glossary', '', 'he'), en: pagePath('glossary', '', 'en') }
+  const items = GLOSSARY.map(p => ({ ...p, type: 'glossary', hub, url: { he: pagePath('glossary', p.slug, 'he'), en: pagePath('glossary', p.slug, 'en') } }))
+  for (const p of items) fs.writeFileSync(path.join(DIST, 'img', 'glossary', p.slug + '.svg'), plate(p.slug, chapterOf(p.slug).art || chapterOf(p.slug).color))
+  const ask = (page, lang) => {
+    const u = UI[lang]
+    return `<div class="ask"><div class="w">${ctaBlock(page, lang).replace('📅 ', '')}<aside class="who2" aria-label="${attr(u.trustTitle)}"><ul>${u.trustPoints.map(x => `<li>${esc(x)}</li>`).join('')}<li><a href="${pagePath('company', '', lang)}">${esc(u.nav.company)}</a></li></ul><img src="/img/booking-portrait-2.webp" alt="${attr(MAG_COPY[lang].portrait)}" width="900" height="874" loading="lazy" decoding="async"></aside></div></div>`
+  }
+  const link = (type, lang) => s => { const p = ref(type, s), t = p[lang]; return row(pagePath(type, s, lang), t.cardTitle || t.h1, t.description) }
+  const newestDay = newest(items.map(p => p.updated))
+  fs.mkdirSync(path.join(DIST, 'glossary'), { recursive: true })
+  for (const lang of LANGS) fs.writeFileSync(path.join(DIST, indexUrl(lang)), JSON.stringify(searchIndex(items, lang)))
+  for (const lang of LANGS) {
+    const u = UI[lang], other = lang === 'he' ? 'en' : 'he', h = u.hubs.glossary
+    { // the hub
+      const crumbs = [{ name: u.breadcrumbHome, href: homePath(lang) }, { name: h.title, href: hub[lang] }]
+      const page = { type: 'hub', slug: 'glossary', cta: 'consult', image: `/img/glossary-cover-${lang}.jpg`, [lang]: { h1: h.title, description: h.desc, summary: h.desc } }
+      const schema = graphFor(page, lang, abs(hub[lang]), crumbs)
+      schema['@graph'].push({ '@type': 'DefinedTermSet', '@id': abs(hub[lang]) + '#set', name: h.title, url: abs(hub[lang]) })
+      const body = hubBody({ lang, items, crumbs: crumbNav(crumbs), h1: h.title, desc: h.desc, updated: monthName(newestDay, lang), ask: ask(page, lang), guides: MAG_COPY[lang].guides.map(link('guide', lang)).join('') })
+      write(hub[lang].replace(/\/$/, ''), shell({ lang, page, url: abs(hub[lang]), altUrl: abs(hub[other]), crumbs, body, title: `${h.title} | ${SITE.brand[lang]}`, description: h.desc, schema, mag: {} }))
+    }
+    for (const p of items) {
+      const t = p[lang], r = p.related || {}
+      const crumbs = [{ name: u.breadcrumbHome, href: homePath(lang) }, { name: h.title, href: hub[lang] }, { name: t.h1, href: p.url[lang] }]
+      const groups = [['guides', 'guide', u.relatedGuides], ['tools', 'tool', u.nav.tools], ['services', 'service', u.relatedServices], ['areas', 'area', u.relatedAreas]]
+        .filter(([k]) => (r[k] || []).length).map(([k, type, title]) => ({ title, rows: r[k].map(link(type, lang)).join('') }))
+      const body = termBody({ lang, page: p, items, crumbs: crumbNav([crumbs[0], crumbs[1], { name: chapterOf(p.slug)[lang].nav, href: `${hub[lang]}#${chapterOf(p.slug).id}` }, { name: splitTitle(t.h1)[0] }]), updated: monthName(p.updated, lang), updatedLabel: u.updated, renderSection: s => renderBody([s]), idOf: slugify, faq: faqBlock(t, lang), faqTitle: u.faq, relatedTitle: u.relatedTerms, groups, ask: ask(p, lang) })
+      const page = { ...p, h1: t.h1 }
+      write(p.url[lang].replace(/\/$/, ''), shell({ lang, page, url: abs(p.url[lang]), altUrl: abs(p.url[other]), crumbs, body, title: snippetOf(p, lang)?.title || t.metaTitle || `${t.h1} | ${SITE.brand[lang]}`, description: snippetOf(p, lang)?.desc || t.description, schema: graphFor(p, lang, abs(p.url[lang]), crumbs), mag: { top: chapterOf(p.slug).color } }))
+    }
+  }
+  for (const p of items) sitemap.push({ he: abs(p.url.he), en: abs(p.url.en), lastmod: pageDay(p.updated), priority: '0.7' })
+  sitemap.push({ he: abs(hub.he), en: abs(hub.en), lastmod: pageDay(newestDay), priority: '0.8' })
 }
 
 // ── Run ──────────────────────────────────────────────────────────────────────
@@ -412,7 +455,7 @@ if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error('dist/index.h
 for (const p of SERVICES) buildPage({ ...p, type: 'service' })
 for (const p of AREAS) buildPage({ ...p, type: 'area' })
 for (const p of GUIDES) buildPage({ ...p, type: 'guide' })
-for (const p of GLOSSARY) buildPage({ ...p, type: 'glossary' })
+buildGlossary()
 for (const p of TOOLS) buildPage({ ...p, type: 'tool' })
 // drafts: /drafts/<hub>/<slug>/, noindex + nofollow, outside the sitemap / hubs / llms.txt; dist/drafts/index.json lists them
 // for the admin's "SEO וחשיפה" screen (it reads the live file — the content is public anyway, only not indexed)
@@ -428,7 +471,6 @@ fs.writeFileSync(path.join(DIST, 'drafts', 'index.json'), JSON.stringify({ at: T
 buildHub('service', SERVICES, { cta: 'consult' })
 buildHub('area', AREAS, { cta: 'land' })
 buildHub('guide', GUIDES, { cta: 'consult' })
-buildHub('glossary', GLOSSARY, { cta: 'consult' })
 buildHub('tool', TOOLS, { cta: 'buy' })
 // FAQ hub: every question from every page, grouped by hub, each linking back to its source page
 {
