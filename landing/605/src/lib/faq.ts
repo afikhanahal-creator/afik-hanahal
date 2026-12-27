@@ -27,8 +27,8 @@ export const FAQ: { q: Txt; a: Txt }[] = [
   {
     q: ["כמה דירות פנויות למכירה עכשיו?", "How many apartments are available now?"],
     a: [
-      `${UNITS.length} דירות 5 חדרים, בבניינים 3 ו-4. בעמוד אפשר לבחור דירה במודל התלת־ממד ולראות את הקומה, הכיוון והשטח שלה.`,
-      `${UNITS.length} five-room apartments, in buildings 3 and 4. On this page you can pick an apartment in the 3D model and see its floor, direction and area.`,
+      `${UNITS.length} דירות 5 חדרים, בבניינים 3 ו-4, לפי רשימה מ-14.12.2026. בעמוד אפשר לבחור דירה במודל התלת־ממד ולראות את הקומה והכיוון שלה. את הזמינות המעודכנת נמסור בשיחה.`,
+      `${UNITS.length} five-room apartments, in buildings 3 and 4, according to a list from 14 December 2026. On this page you can pick an apartment in the 3D model and see its floor and direction. We will confirm current availability on a call.`,
     ],
   },
   ...(c3 && c5 ? [{
