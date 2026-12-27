@@ -196,7 +196,7 @@ function graphFor(page, lang, url, crumbs) {
   if (page.type === 'service') nodes.push({ '@type': 'Service', '@id': url + '#service', name: t.h1, description: t.description, serviceType: t.serviceType || t.h1, provider: { '@id': `${ORIGIN}/#org` }, areaServed: (lang === 'en' ? SITE.areaServed.en : SITE.areaServed.he).map(n => ({ '@type': 'Place', name: n })), url })
   if (page.type === 'area') nodes.push({ '@type': 'Place', '@id': url + '#place', name: t.placeName || t.h1, address: { '@type': 'PostalAddress', addressLocality: t.placeName, addressCountry: 'IL' }, url })
   if (page.type === 'glossary') nodes.push({ '@type': 'DefinedTerm', '@id': url + '#term', name: t.h1, description: t.summaryText || t.description, inDefinedTermSet: abs(pagePath('glossary', '', lang)), url })
-  if (t.faq && t.faq.length) nodes.push({ '@type': 'FAQPage', '@id': url + '#faq', mainEntity: t.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) })
+  if (t.faq && t.faq.length) nodes.push({ '@type': 'FAQPage', '@id': url + '#faq', mainEntity: t.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*/g, '') } })) })
   return { '@context': 'https://schema.org', '@graph': nodes }
 }
 

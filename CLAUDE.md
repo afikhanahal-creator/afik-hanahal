@@ -458,6 +458,12 @@ linked from every footer; the content pages' footer also links the process / rev
 never been handed to Google. **Sitemap dates are true or Google ignores them** (`lib/sitemap-dates.js`, tested): never `TODAY`; a content page = its `updated`,
 not before `MOVED` (2026-11-18, the move to www); section pages = `SECTIONS` (bump it when `content/home.json` really changes); a property = its own
 time (`dayOf()` reads milliseconds: `Date.parse` on them is NaN, which stamped every property "today"). `mode=index` lists every missing address in its log.
+**The searches near page one (2026-12-27 — the office: "improve the 19 searches close to the first page"):** 14 pages got a clearer title, a direct answer to the
+exact search (tables, steps, FAQ, both languages) and `updated`: glossary (`t.more` = extra sections, a term's own `updated`), three guides, Ra'anana and Ramat
+HaSharon. Checked that day: TAMA 38 expired for good on 18.5.2026, replacement plans approved in Ra'anana, Kfar Saba and others — update `tama-38`, `urban-renewal`
+and `raanana` together. Baseline positions (28 days to 25.12): פנטהאוז 10.1 · tabu 12.8 · דמי תיווך 15.6 · בלעדיות 9.5 · דירות ברעננה 8.4 · בתים למכירה ברמת השרון 9.4
+· sell property in israel 15.0 · tama 38 11.5. Compare after about a month; don't rewrite these titles again before that. **Reading the queries here:** the log
+is public, so `mode=gsc` + `seal=<RSA public key>` prints them sealed (`lib/seal.js`).
 **Published 2026-12-27 with the office's approval:** `/areas/netanya/` (`AREA_TOWNS.netanya`: a Netanya listing now appears there and its property page links to it) and
 `/guides/documents-to-sell-property/`; `DRAFTS` is empty.
 **"מאחורי הקלעים" (2026-12-25 — the office: "more data, so it is easy to understand what happens behind the scenes"):** `/admin-panel/behind`,

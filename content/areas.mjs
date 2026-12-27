@@ -84,14 +84,16 @@ export const AREAS = [
     },
   },
   {
-    slug: 'raanana', cta: 'sell', updated: U,
+    slug: 'raanana', cta: 'sell', updated: '2026-12-27',
     related: { services: ['sell-your-property', 'rent-your-property', 'project-marketing'], areas: ['herzliya', 'kfar-saba', 'sharon-region'], guides: ['how-to-sell-property', 'property-valuation', 'documents-to-sell-property'], glossary: ['detached-house', 'penthouse', 'exclusivity', 'appraiser'] },
     he: {
       h1: 'נדל"ן ברעננה — מכירה, השכרה ושיווק נכסים', cardTitle: 'רעננה', placeName: 'רעננה',
-      metaTitle: 'נדל"ן ברעננה: מכירת דירות ובתים, השכרה ושיווק נכסים | אפיק הנחל',
+      metaTitle: 'דירות ברעננה: מכירה, השכרה ומה כדאי לבדוק | אפיק הנחל',
       description: 'שיווק ומכירת דירות, בתים פרטיים ונכסים להשכרה ברעננה. מה מאפיין את שוק הנדל"ן ברעננה — משכונות הווילות ועד נווה זמר ולב הפארק — ומה חשוב למוכר ולמשכיר.',
       summary: 'רעננה היא עיר איכות חיים בשרון עם ביקוש גבוה ויציב, ציבור רוכשים מגוון (כולל קהילה גדולה של עולים מארצות דוברות אנגלית), שכונות וילות ותיקות ושכונות חדשות בצפון העיר. אפיק הנחל משווקת ומוכרת דירות ובתים ברעננה ומלווה בעלי נכסים להשכרה.',
       sections: [
+        { h2: 'דירות ברעננה: איזה סוג מתאים לכם', table: { head: ['סוג הנכס', 'איפה נמצאים בעיקר', 'מה חשוב לבדוק'], rows: [['דירה בבנייה חדשה', 'שכונות הצפון, נווה זמר ולב הפארק', 'בדק ואחריות, ועד בית, מה עוד ייבנה סביב'], ['דירה בבניין ותיק', 'מרכז העיר', 'מצב הבניין, ממ"ד, ומה התוכנית להתחדשות'], ['דירת גן או פנטהאוז', 'בעיקר בבניינים חדשים', 'הצמדת הגינה או הגג בטאבו'], ['בית פרטי', 'השכונות הוותיקות', 'היתרים, תוספות וזכויות בנייה שנותרו']] } },
+        { h2: 'דירה בבניין ישן ברעננה', paras: ['תמ"א 38 הסתיימה במאי 2026, ורעננה היא מהערים שבהן אושרה תוכנית חליפית. לפני שקונים או מוכרים דירה בבניין ישן בודקים בעירייה מה התוכנית מאפשרת לבניין הזה, כי זה משפיע על המחיר. [מה מחליף את תמ"א 38](/glossary/tama-38/).'] },
         { h2: 'מה מאפיין את הנדל"ן ברעננה', paras: ['רעננה ידועה בפארק העירוני הגדול, בחינוך ובאיכות החיים, ומושכת משפחות ומשפרי דיור מכל המרכז, וכן קהילה גדולה של עולים מצפון אמריקה, בריטניה וצרפת — עובדה שמשפיעה על סוגי הנכסים המבוקשים (בתים, דירות גן, פנטהאוזים) ועל דרכי השיווק. בצפון העיר נבנו בעשור האחרון שכונות חדשות (נווה זמר ולב הפארק), ובמרכז ובדרום נמצאות שכונות הווילות והבנייה הוותיקה.', 'היצע הקרקע הפנויה ברעננה קטן, ולכן הערך במרכז העיר נובע בעיקר מזכויות בנייה, מהתחדשות עירונית ומהביקוש הגבוה לבתים פרטיים.'] },
         { h2: 'סוגי נכסים', bullets: ['בתים פרטיים ווילות בשכונות הוותיקות.', 'דירות גן ופנטהאוזים בבנייה חדשה.', 'דירות 3–5 חדרים בבנייה רוויה.', 'נכסים להשכרה — ביקוש גבוה מרילוקיישן ומעולים.'] },
         { h2: 'מה חשוב לדעת למוכר ולמשכיר ברעננה', bullets: ['קהל הרוכשים דובר האנגלית דורש חומרי שיווק ושירות גם באנגלית.', 'בתים פרטיים — חשוב לבדוק היתרים, תוספות וזכויות בנייה נותרות; זה מרכיב מרכזי בשווי.', 'בהשכרה — ביקוש חזק לנכסים מרוהטים ולטווחים קצרים-בינוניים (רילוקיישן).', 'תמחור לפי עסקאות בשכונה הספציפית — ברעננה יש פערים משמעותיים בין שכונות.'] },
@@ -100,15 +102,16 @@ export const AREAS = [
       faq: [
         { q: 'איך מוכרים בית פרטי ברעננה במחיר הנכון?', a: 'בודקים היתרים וזכויות בנייה נותרות (מרכיב מרכזי בשווי), משווים לעסקאות אחרונות בשכונה, מכינים את הבית לצילום, ומשווקים גם לקהל דובר האנגלית. אפיק הנחל מלווה את כל התהליך עד החוזה.' },
         { q: 'האם כדאי להשכיר דירה ברעננה מרוהטת?', a: 'לרוב כן — הביקוש מרילוקיישן ומעולים לדירות מרוהטות גבוה, וניתן לקבל שכר דירה גבוה יותר. חשוב חוזה מסודר וערבויות מתאימות.' },
-        { q: 'האם אפיק הנחל משווקת נכסים ברעננה גם לקונים מחו"ל?', a: 'כן. חלק מהרוכשים ברעננה הם עולים ומשקיעים מחו"ל, ואנחנו מותאמים לכך בשיווק ובליווי, כולל תיאום עם עורכי דין ומייצגים בארץ.' },
-      ],
+        { q: 'האם אפיק הנחל משווקת נכסים ברעננה גם לקונים מחו"ל?', a: 'כן. חלק מהרוכשים ברעננה הם עולים ומשקיעים מחו"ל, ואנחנו מותאמים לכך בשיווק ובליווי, כולל תיאום עם עורכי דין ומייצגים בארץ.' }, { q: 'איך מוצאים דירה למכירה ברעננה?', a: 'מתחילים מהנכסים שאנחנו משווקים עכשיו, שמופיעים בעמוד הזה כשיש כאלה. אם לא מצאתם, כתבו לנו תקציב, מספר חדרים ושכונה ונחזור אליכם כשיש נכס מתאים.' }],
     },
     en: {
       h1: 'Real estate in Ra\'anana — selling, renting and property marketing', cardTitle: 'Ra\'anana', placeName: "Ra'anana",
-      metaTitle: 'Real Estate in Ra\'anana: Selling Apartments & Houses, Rentals and Marketing | Afik Hanahal',
+      metaTitle: 'Apartments in Ra\'anana: Buying, Renting and What to Check | Afik Hanahal',
       description: 'Marketing and selling apartments, houses and rental property in Ra\'anana. What characterises the Ra\'anana market — from the villa neighbourhoods to Neve Zemer and Lev HaPark — and what sellers and landlords should know.',
       summary: 'Ra\'anana is a quality-of-life city in the Sharon with high, steady demand, a diverse buyer public (including a large community of English-speaking immigrants), veteran villa neighbourhoods and new neighbourhoods in the north. Afik Hanahal markets and sells apartments and houses in Ra\'anana and supports owners of rental property.',
       sections: [
+        { h2: 'Apartments in Ra\'anana: which type suits you', table: { head: ['Property type', 'Mostly found in', 'What to check'], rows: [['Apartment in a new building', 'The northern neighbourhoods, Neve Zemer and Lev HaPark', 'Warranty period, building committee, what else will be built nearby'], ['Apartment in an older building', 'The city centre', 'Condition, safe room and the renewal plan'], ['Garden apartment or penthouse', 'Mainly new buildings', 'That the garden or roof is attached in the Tabu'], ['Detached house', 'The older neighbourhoods', 'Permits, additions and remaining building rights']] } },
+        { h2: 'An apartment in an older Ra\'anana building', paras: ['TAMA 38 ended in May 2026, and Ra\'anana is one of the cities with an approved replacement plan. Before buying or selling in an older building, ask the municipality what the plan allows for that building, because it affects the price. [What replaced TAMA 38](/en/glossary/tama-38/).'] },
         { h2: 'What characterises real estate in Ra\'anana', paras: ['Ra\'anana is known for its large city park, education and quality of life, attracting families and upgraders from across the centre, plus a large community of immigrants from North America, the UK and France — which shapes the property types in demand (houses, garden apartments, penthouses) and how they are marketed. New neighbourhoods (Neve Zemer, Lev HaPark) were built in the north over the last decade; the centre and south hold the villa neighbourhoods and older construction.', 'Vacant land supply in Ra\'anana is small, so value in the centre comes mainly from building rights, urban renewal and strong demand for detached homes.'] },
         { h2: 'Property types', bullets: ['Detached houses and villas in the older neighbourhoods.', 'Garden apartments and penthouses in new construction.', '3–5 room apartments in high-density buildings.', 'Rentals — strong demand from relocation and immigrants.'] },
         { h2: 'What sellers and landlords in Ra\'anana should know', bullets: ['The English-speaking buyer public needs marketing materials and service in English.', 'Houses — check permits, additions and remaining building rights; a central value component.', 'Rentals — strong demand for furnished, short-to-medium term (relocation).', 'Price by deals in the specific neighbourhood — gaps between neighbourhoods are significant.'] },
@@ -117,8 +120,7 @@ export const AREAS = [
       faq: [
         { q: 'How do I sell a house in Ra\'anana at the right price?', a: 'Check permits and remaining building rights (a central value component), compare recent neighbourhood deals, prepare the house for photography, and market to the English-speaking public too. Afik Hanahal supports the whole process to contract.' },
         { q: 'Should I rent my Ra\'anana apartment furnished?', a: 'Usually yes — relocation and immigrant demand for furnished apartments is high, and rent is higher. A proper lease and suitable guarantees are essential.' },
-        { q: 'Does Afik Hanahal market Ra\'anana property to overseas buyers?', a: 'Yes. Part of Ra\'anana\'s buyers are immigrants and overseas investors, and our marketing and support are adapted, including coordination with lawyers and representatives in Israel.' },
-      ],
+        { q: 'Does Afik Hanahal market Ra\'anana property to overseas buyers?', a: 'Yes. Part of Ra\'anana\'s buyers are immigrants and overseas investors, and our marketing and support are adapted, including coordination with lawyers and representatives in Israel.' }, { q: 'How do I find an apartment for sale in Ra\'anana?', a: 'Start with the properties we are marketing now, listed on this page when there are any. If none fits, send us your budget, number of rooms and neighbourhood, and we will come back to you when something suitable comes up.' }],
     },
   },
   {
@@ -201,14 +203,16 @@ export const AREAS = [
     },
   },
   {
-    slug: 'ramat-hasharon', cta: 'sell', updated: U,
+    slug: 'ramat-hasharon', cta: 'sell', updated: '2026-12-27',
     related: { services: ['sell-your-property', 'project-marketing', 'land-brokerage', 'project-management-supervision'], areas: ['herzliya', 'hod-hasharon', 'sharon-region'], guides: ['property-valuation', 'how-to-sell-property', 'construction-supervision', 'documents-to-sell-property'], glossary: ['detached-house', 'building-rights', 'boutique-project', 'betterment-levy', 'urban-renewal'] },
     he: {
       h1: 'נדל"ן ברמת השרון — בתים פרטיים, מגרשים ופרויקטי בוטיק', cardTitle: 'רמת השרון', placeName: 'רמת השרון',
-      metaTitle: 'נדל"ן ברמת השרון: מכירת בתים פרטיים, מגרשים ופרויקטים | אפיק הנחל',
+      metaTitle: 'בתים למכירה ברמת השרון: מגרשים, מחיר ומה בודקים | אפיק הנחל',
       description: 'שיווק ומכירת בתים פרטיים, מגרשים ודירות ברמת השרון, ליווי בעלי מגרשים בבנייה ובהשבחה ושיווק פרויקטי בוטיק. מה מאפיין את שוק הנדל"ן ברמת השרון ומה חשוב לדעת למוכר.',
       summary: 'רמת השרון היא מהערים היקרות בישראל: עיר קטנה יחסית בין תל אביב להרצליה, עם שכונות של בתים פרטיים על מגרשים גדולים, ביקוש יציב וקרקע מעטה. אפיק הנחל משווקת בתים ומגרשים ברמת השרון, מלווה בעלי מגרשים ששוקלים לבנות, לפצל או להשביח, ומשווקת פרויקטי בוטיק בעיר.',
       sections: [
+        { h2: 'קונים בית ברמת השרון: מה בודקים', steps: ['**המגרש לפני הבית:** גודל, צורה וזכויות הבנייה שנותרו. ברוב הבתים הוותיקים זה עיקר השווי.', '**היתר מול המצב בפועל:** תוספות, מרתף, בריכה וסגירות. חריגה עוברת לקונה.', '**בעלות מלאה או חלקית:** בדו-משפחתי בודקים איך חלוקת המגרש רשומה.', '**היטל השבחה:** מי משלם אם אושרה תוכנית חדשה, ומה כתוב על זה בחוזה.', '**מה ייבנה ליד:** תוכניות במגרשים הסמוכים ובשולי השכונה.'] },
+        { h2: 'בית מוכן, בית לשיפוץ או מגרש', table: { head: ['', 'יתרון', 'חיסרון'], rows: [['בית חדש או משופץ', 'נכנסים לגור מיד', 'משלמים על הבנייה של מישהו אחר'], ['בית לשיפוץ', 'מחיר כניסה נמוך יותר', 'עלות השיפוץ מתבררת תוך כדי'], ['בית להריסה או מגרש', 'בונים בדיוק מה שרוצים', 'היתר ובנייה לוקחים שנים']] } },
         { h2: 'מה מאפיין את הנדל"ן ברמת השרון', paras: ['רמת השרון גובלת בתל אביב מדרום ובהרצליה מצפון, ורוב שטחה הבנוי הוא שכונות ותיקות של בתים פרטיים ודו-משפחתיים על מגרשים של חצי דונם ויותר. בשנים האחרונות העיר עוברת ציפוף מתון: בתים ישנים נהרסים ומוחלפים בבתים חדשים, בדו-משפחתיים או בפרויקטי בוטיק, ובשולי העיר מתוכננות שכונות חדשות.', 'המשמעות למוכרים ולבעלי מגרשים: חלק גדול משווי הנכס הוא שווי הקרקע וזכויות הבנייה, לא הבית הקיים. לכן תמחור נכון ברמת השרון מתחיל בבדיקת התב"ע והזכויות, ולא בהשוואת "מחיר למ"ר בנוי".'] },
         { h2: 'סוגי נכסים', bullets: ['בתים פרטיים ווילות בשכונות הוותיקות.', 'מגרשים לבנייה עצמית ולבנייה של דו-משפחתי.', 'דירות גן ופנטהאוזים בפרויקטי בוטיק.', 'דירות בבנייה רוויה במרכז העיר ובשכונות החדשות.'] },
         { h2: 'מה חשוב לדעת למוכר ברמת השרון', bullets: ['**קרקע מול מבנה** — בבית ישן על מגרש גדול, שווי ההריסה עשוי להיות גבוה משווי הבית; קהל היעד הוא יזמים ומשפחות שבונות, לא רק "קונים של בית".', '**יתרת זכויות ותוכניות חדשות** — תוספת זכויות מגדילה שווי אך גם עלולה לגרור היטל השבחה במכירה.', '**חריגות בנייה** — תוספות ללא היתר שכיחות בבתים ותיקים ומסבכות עסקה; בודקים מראש.', '**בנייה במקום מכירה** — לבעלי מגרש עם זכויות לשתי יחידות שווה לבחון בניית דו-משפחתי ומכירת יחידה, בליווי ניהול ופיקוח.'] },
@@ -217,15 +221,16 @@ export const AREAS = [
       faq: [
         { q: 'יש לי בית ישן ברמת השרון — למכור כמו שהוא או להרוס ולבנות?', a: 'תלוי בזכויות, בתקציב ובזמן. אם המגרש מאפשר שתי יחידות, בנייה ומכירה של יחידה אחת יכולה להשאיר אתכם עם בית חדש בעלות נמוכה, אבל זה פרויקט של שנתיים ומעלה עם סיכון ביצוע. נבדוק יחד את שני התרחישים במספרים.' },
         { q: 'מה שווה מגרש ברמת השרון?', a: 'השווי נגזר מזכויות הבנייה, מספר היחידות המותר, גודל המגרש ומיקומו בשכונה. שני מגרשים באותו רחוב יכולים להיות שווים סכומים שונים מאוד. בדיקת תב"ע ושומה הן הצעד הראשון.' },
-        { q: 'האם יש קרקעות פנויות ברמת השרון?', a: 'מעט מאוד. רוב "המגרשים" בעיר הם בתים ישנים שנמכרים לצורך הריסה ובנייה. קרקעות בשולי העיר כלולות בתוכניות חדשות, ובודקים אותן לפי מצבן התכנוני.' },
-      ],
+        { q: 'האם יש קרקעות פנויות ברמת השרון?', a: 'מעט מאוד. רוב "המגרשים" בעיר הם בתים ישנים שנמכרים לצורך הריסה ובנייה. קרקעות בשולי העיר כלולות בתוכניות חדשות, ובודקים אותן לפי מצבן התכנוני.' }, { q: 'איך מוצאים בתים למכירה ברמת השרון?', a: 'ההיצע קטן, וחלק מהבתים נמכרים בלי פרסום. הנכסים שאנחנו משווקים מופיעים בעמוד הזה כשיש כאלה. אם לא מצאתם, כתבו לנו מה אתם מחפשים ונחזור אליכם כשיש התאמה.' }],
     },
     en: {
       h1: 'Real estate in Ramat Hasharon — detached houses, plots and boutique projects', cardTitle: 'Ramat Hasharon', placeName: 'Ramat Hasharon',
-      metaTitle: 'Real Estate in Ramat Hasharon: Selling Houses, Plots and Projects | Afik Hanahal',
+      metaTitle: 'Houses for Sale in Ramat Hasharon: Plots, Value & Checks | Afik Hanahal',
       description: 'Marketing and selling detached houses, plots and apartments in Ramat Hasharon, supporting plot owners in building and upgrading, and marketing boutique projects. What characterises the Ramat Hasharon market and what sellers should know.',
       summary: 'Ramat Hasharon is one of Israel\'s most expensive cities: a relatively small city between Tel Aviv and Herzliya, with neighbourhoods of detached houses on large plots, steady demand and little land. Afik Hanahal markets houses and plots in Ramat Hasharon, supports plot owners considering building, splitting or upgrading, and markets boutique projects in the city.',
       sections: [
+        { h2: 'Buying a house in Ramat Hasharon: what to check', steps: ['**The plot before the house:** size, shape and remaining building rights. In most older houses this is the bulk of the value.', '**Permit against reality:** extensions, basement, pool and enclosures. A deviation passes to the buyer.', '**Full or partial ownership:** in a semi-detached house, check how the division of the plot is registered.', '**Betterment levy:** who pays if a new plan was approved, and what the contract says about it.', '**What will be built nearby:** plans on adjoining plots and at the edge of the neighbourhood.'] },
+        { h2: 'Ready house, renovation project or plot', table: { head: ['', 'Advantage', 'Drawback'], rows: [['New or renovated house', 'You move in right away', 'You pay for someone else\'s construction'], ['House to renovate', 'Lower entry price', 'The real cost emerges as you go'], ['House to demolish, or a plot', 'You build exactly what you want', 'Permit and construction take years']] } },
         { h2: 'What characterises real estate in Ramat Hasharon', paras: ['Ramat Hasharon borders Tel Aviv to the south and Herzliya to the north, and most of its built-up area is veteran neighbourhoods of detached and semi-detached houses on plots of half a dunam and more. In recent years the city is densifying gently: old houses are demolished and replaced by new houses, semi-detached pairs or boutique projects, and new neighbourhoods are planned at the edges.', 'What this means for sellers and plot owners: a large part of a property\'s value is land value and building rights, not the existing house. Correct pricing in Ramat Hasharon therefore starts with checking the plan and rights, not with comparing "price per built m²".'] },
         { h2: 'Property types', bullets: ['Detached houses and villas in the veteran neighbourhoods.', 'Plots for self-build and for semi-detached pairs.', 'Garden apartments and penthouses in boutique projects.', 'Apartments in high-density buildings in the city centre and new neighbourhoods.'] },
         { h2: 'What sellers in Ramat Hasharon should know', bullets: ['**Land vs. structure** — for an old house on a large plot, demolition value may exceed the house\'s value; the audience is developers and families building, not only "house buyers".', '**Unused rights and new plans** — added rights raise value but may also trigger a betterment levy on sale.', '**Building deviations** — unpermitted additions are common in older houses and complicate a deal; check in advance.', '**Building instead of selling** — plot owners with rights for two units should consider building a semi-detached pair and selling one, with management and supervision.'] },
@@ -234,8 +239,7 @@ export const AREAS = [
       faq: [
         { q: 'I have an old house in Ramat Hasharon — sell as is, or demolish and build?', a: 'It depends on rights, budget and time. If the plot allows two units, building and selling one can leave you with a new house at low cost, but it is a two-year-plus project with execution risk. We will run both scenarios with you in numbers.' },
         { q: 'What is a plot in Ramat Hasharon worth?', a: 'Value derives from building rights, the permitted number of units, plot size and location within the neighbourhood. Two plots on the same street can be worth very different sums. A plan check and valuation are the first step.' },
-        { q: 'Is there vacant land in Ramat Hasharon?', a: 'Very little. Most "plots" in the city are old houses sold for demolition and rebuilding. Land at the city edges is covered by new plans and is assessed by its planning status.' },
-      ],
+        { q: 'Is there vacant land in Ramat Hasharon?', a: 'Very little. Most "plots" in the city are old houses sold for demolition and rebuilding. Land at the city edges is covered by new plans and is assessed by its planning status.' }, { q: 'How do I find houses for sale in Ramat Hasharon?', a: 'Supply is small and some houses sell without being advertised. Properties we are marketing appear on this page when there are any. If none fits, tell us what you are looking for and we will come back to you when there is a match.' }],
     },
   },
   {

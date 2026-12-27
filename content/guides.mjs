@@ -152,11 +152,11 @@ export const GUIDES = [
     },
   },
   {
-    slug: 'developer-vs-contractor', cta: 'project', updated: U,
+    slug: 'developer-vs-contractor', cta: 'project', updated: '2026-12-27',
     related: { services: ['real-estate-development', 'project-management-supervision'], areas: ['sharon-region'], guides: ['what-is-real-estate-development', 'construction-supervision'], glossary: ['developer', 'contractor', 'supervisor', 'combination-deal'] },
     he: {
       h1: 'יזם מול קבלן — מה ההבדל ומי אחראי על מה',
-      metaTitle: 'מה ההבדל בין יזם לקבלן? אחריות, סיכון ורווח | אפיק הנחל',
+      metaTitle: 'יזם או קבלן: מה ההבדל ומי אחראי על מה | אפיק הנחל',
       description: 'יזם, קבלן, קבלן מבצע, קבלן משנה ומפקח — מי עושה מה בפרויקט בנייה, מי נושא בסיכון, מי אחראי כלפי הרוכש, ומה זה אומר לבעל קרקע שנכנס לעסקה.',
       summary: 'היזם הוא בעל הפרויקט: הוא רוכש או מארגן את הקרקע, מקדם תכנון ומימון, ומוכר את התוצר — ונושא בסיכון הכולל. הקבלן מבצע את הבנייה עבור היזם לפי חוזה, תמורה ולוח זמנים מוסכמים, ואחראי על איכות הביצוע. מפקח הבנייה מייצג את היזם (או את בעל הקרקע) מול הקבלן. אותה חברה יכולה להיות גם יזם וגם קבלן — אבל התפקידים, האחריות והסיכון נשארים שונים.',
       sections: [
@@ -166,6 +166,8 @@ export const GUIDES = [
         ] } },
         { h2: 'תפקידים נוספים בפרויקט', bullets: ['**קבלן מבצע / קבלן ראשי** — אחראי על כלל הביצוע ומעסיק קבלני משנה.', '**קבלני משנה** — חשמל, אינסטלציה, אלומיניום, גמר.', '**מפקח בנייה** — מייצג את היזם או בעל הקרקע: בודק שהביצוע תואם לתוכניות, למפרט ולתקנים, ומאשר חשבונות. [מה עושה מפקח בנייה](/guides/construction-supervision/).', '**מנהל פרויקט** — מתאם את כל הגורמים: תכנון, רישוי, קבלן, יועצים, לוחות זמנים ותקציב.', '**אדריכל ויועצים** — מתכננים; המהנדס אחראי על הקונסטרוקציה.'] },
         { h2: 'מה זה אומר לבעל קרקע', paras: ['כשבעל קרקע נכנס לעסקת קומבינציה או לשותפות, הוא בעצם נהיה שותף של היזם — לא של הקבלן. השאלות החשובות: מי היזם ומה ניסיונו, איך מובטחת הקרקע (ערבויות, הערת אזהרה), מי מפקח על הביצוע מטעם בעל הקרקע, ומה קורה אם היזם נתקע. [אנחנו מייצגים בעלי קרקע](/services/real-estate-development/) בדיוק בנקודה הזו.'] },
+        { h2: 'יזם, קבלן ראשי, קבלן ביצוע וקבלן משנה: מי מול מי', table: { head: ['', 'עובד מול', 'אחראי על'], rows: [['יזם', 'הרוכשים, הבנק והעירייה', 'הפרויקט כולו: קרקע, תכנון, מימון ומכירה'], ['קבלן ראשי', 'היזם', 'כל הבנייה, כולל קבלני המשנה'], ['קבלן משנה', 'הקבלן הראשי', 'תחום אחד: חשמל, אינסטלציה, אלומיניום'], ['מפקח', 'היזם או בעל הקרקע', 'שהביצוע תואם לתוכניות ולמפרט']] } },
+        { h2: 'כשחברה אחת היא גם היזם וגם הקבלן', paras: ['זה נפוץ, וזה לא בהכרח חיסרון: יש כתובת אחת. מה שחסר הוא מי שבודק את הקבלן. לכן מבקשים מפקח שאינו עובד של החברה, ובודקים שהערבויות ניתנות על ידי הגוף שמוכר לכם.'] },
       ],
       faq: [
         { q: 'מה ההבדל בין יזם לקבלן?', a: 'היזם הוא בעל הפרויקט שנושא בסיכון ומרוויח מהמכירה; הקבלן מבצע את הבנייה עבור היזם תמורת תשלום חוזי. היזם אחראי כלפי הרוכשים לפי חוק המכר; הקבלן אחראי כלפי היזם על איכות הביצוע.' },
@@ -175,19 +177,20 @@ export const GUIDES = [
     },
     en: {
       h1: 'Developer vs. contractor — what is the difference and who is responsible for what',
-      metaTitle: 'What Is the Difference Between a Developer and a Contractor? Responsibility, Risk & Profit | Afik Hanahal',
+      metaTitle: 'Developer vs. Contractor: Who Does What and Who Is Liable | Afik Hanahal',
       description: 'Developer, contractor, main contractor, subcontractors and supervisor — who does what in a construction project, who carries the risk, who is liable to the buyer, and what it means for a landowner entering a deal.',
       summary: 'The developer owns the project: acquires or organises the land, promotes planning and financing, and sells the product — carrying the overall risk. The contractor builds for the developer under an agreed contract, price and schedule, and is responsible for construction quality. The construction supervisor represents the developer (or the landowner) opposite the contractor. One company can be both developer and contractor — but the roles, responsibility and risk remain different.',
       sections: [
         { h2: 'Comparison', table: { head: ['', 'Developer', 'Contractor'], rows: [['Role', 'Project owner and risk manager', 'Builds under contract'], ['Income', 'Gap between cost and sale value', 'Contract price for the work'], ['Main risk', 'Market, planning, financing, sales', 'Construction cost, schedule, quality'], ['Liability to the buyer', 'Seller of the apartment — liable under the Sale (Apartments) Law', 'Liable to the developer; defects period per contract'], ['Licensing', 'No contractor licence required', 'Registered in the Contractors Register by scale and class'], ['Who chooses whom', 'The developer chooses a contractor', 'The contractor bids / wins a tender']] } },
         { h2: 'Other roles in a project', bullets: ['**Main contractor** — responsible for all construction, employing subcontractors.', '**Subcontractors** — electrical, plumbing, aluminium, finishes.', '**Construction supervisor** — represents the developer or landowner: checks that construction matches the plans, specification and standards, and approves payments. [What a construction supervisor does](/en/guides/construction-supervision/).', '**Project manager** — coordinates everyone: planning, permits, contractor, consultants, schedule and budget.', '**Architect and consultants** — design; the engineer is responsible for structure.'] },
         { h2: 'What it means for a landowner', paras: ['When a landowner enters a combination deal or partnership, they effectively become the developer\'s partner — not the contractor\'s. The key questions: who is the developer and what is their track record, how is the land secured (guarantees, caveat), who supervises construction on the owner\'s behalf, and what happens if the developer stalls. [We represent landowners](/en/services/real-estate-development/) at exactly this point.'] },
+        { h2: 'Developer, general contractor and subcontractor: who answers to whom', table: { head: ['', 'Works with', 'Responsible for'], rows: [['Developer', 'Buyers, the bank and the city', 'The whole project: land, planning, financing and sales'], ['General (main) contractor', 'The developer', 'All construction, including the subcontractors'], ['Subcontractor', 'The general contractor', 'One trade: electricity, plumbing, aluminium'], ['Construction supervisor', 'The developer or the landowner', 'That the work matches the plans and the specification']] } },
+        { h2: 'When one company is both developer and contractor', paras: ['This is common and not necessarily a drawback: there is one address. What is missing is someone who checks the contractor. Ask for a supervisor who is not the company\'s employee, and make sure the guarantees come from the body that sells to you.'] },
       ],
       faq: [
         { q: 'What is the difference between a developer and a contractor?', a: 'The developer owns the project, carries the risk and profits from sales; the contractor builds for the developer for a contract price. The developer is liable to buyers under the Sale Law; the contractor is liable to the developer for construction quality.' },
         { q: 'Must a developer be a registered contractor?', a: 'No. A developer needs no contractor licence, but the construction itself must be carried out by a contractor registered in the Contractors Register in the class matching the project\'s scale.' },
-        { q: 'Who is responsible for construction defects — developer or contractor?', a: 'Toward the apartment buyer — the developer/seller, under the Sale (Apartments) Law and its defect and warranty periods. The developer can in turn claim against the contractor under their contract.' },
-      ],
+        { q: 'Who is responsible for construction defects — developer or contractor?', a: 'Toward the apartment buyer — the developer/seller, under the Sale (Apartments) Law and its defect and warranty periods. The developer can in turn claim against the contractor under their contract.' }, { q: 'Is a developer the same as a general contractor?', a: 'No. A developer owns the project and hires the general contractor, who builds it for an agreed price. One company can hold both roles, but the duties and the risk stay different.' }, { q: 'Who hires the contractor, the developer or the buyer?', a: 'In a project, the developer. A buyer has a contract with the developer only. If you build a private house on your own plot, you are effectively the developer and you hire the contractor yourself.' }],
     },
   },
   {
@@ -229,14 +232,15 @@ export const GUIDES = [
     },
   },
   {
-    slug: 'how-to-sell-property', cta: 'sell', updated: U,
+    slug: 'how-to-sell-property', cta: 'sell', updated: '2026-12-27',
     related: { services: ['sell-your-property', 'rent-your-property'], areas: ['hod-hasharon', 'kfar-saba', 'raanana', 'herzliya'], guides: ['property-valuation', 'how-to-sell-land', 'betterment-levy-guide', 'documents-to-sell-property'], glossary: ['capital-gains-tax', 'exclusivity', 'memorandum-of-understanding', 'caveat', 'appraiser'] },
     he: {
       h1: 'איך מוכרים נכס — המדריך המלא למכירת דירה או בית',
-      metaTitle: 'איך מוכרים דירה או בית? שלבים, הכנה, תמחור ומיסוי | אפיק הנחל',
+      metaTitle: 'הדרך למכירת נכס: 6 שלבים, מסמכים ומסים | אפיק הנחל',
       description: 'מדריך מעשי למכירת נכס בישראל: מה בודקים לפני הפרסום, איך מתמחרים נכון, איך מכינים את הנכס, איך משווקים, מה קורה במשא ומתן, מה זה זיכרון דברים, ומה עם מס שבח.',
       summary: 'מכירת נכס מוצלחת עוברת שישה שלבים: **בדיקה** (רישום, היתר, מיסוי), **תמחור** לפי עסקאות אמיתיות, **הכנה** של הנכס והחומרים, **שיווק** ממוקד וסינון רוכשים, **משא ומתן** וזיכרון דברים, ו**חוזה** עם עורך דין עד העברת הזכויות. הטעות הנפוצה ביותר היא תמחור גבוה מדי — נכס ש"עומד" נמכר בסוף בפחות.',
       sections: [
+        { h2: 'הדרך למכירת נכס במבט אחד', table: { head: ['שלב', 'מה עושים', 'מי מעורב'], rows: [['1. בדיקות', 'נסח, היתר, משכנתה ומס', 'עורך דין'], ['2. תמחור', 'השוואה לעסקאות שנסגרו', 'מתווך או שמאי'], ['3. הכנה', 'תיקונים, צילום ו[מסמכים](/guides/documents-to-sell-property/)', 'אתם והמתווך'], ['4. שיווק', 'פרסום, סינון וסיורים', 'מתווך'], ['5. משא ומתן', 'מחיר, תשלומים ומועד פינוי', 'מתווך ועורך דין'], ['6. חוזה והעברה', 'חתימה, מסים ורישום הקונה', 'עורך דין']] } },
         { h2: 'שלב 1 — בדיקות לפני הפרסום', bullets: ['**רישום** — נסח טאבו או אישור זכויות; הערות אזהרה, משכנתא (ומה נדרש לסילוקה).', '**היתר** — האם המצב בפועל תואם להיתר? תוספות ללא היתר מורידות מחיר ומסבכות חוזה.', '**מיסוי** — האם יש פטור ממס שבח (דירה יחידה בתנאים) או חבות? זה משפיע על הנטו ועל המחיר שאפשר לקבל.', '**ועד בית ותשלומים** — חובות, שיפוצים מתוכננים, תמ"א 38 בדרך?'] },
         { h2: 'שלב 2 — תמחור', paras: ['המחיר נקבע לפי עסקאות שנסגרו בפועל בבניין ובשכונה (לא לפי מחירי מודעות), בהתאמה למצב הנכס, לקומה, לכיוון, לחניה ולמרפסת. מחיר "לניסיון" גבוה מדי גורם לנכס לעמוד, ורוכשים לומדים להתעלם ממנו. [איך יודעים כמה הנכס שווה](/guides/property-valuation/).'] },
         { h2: 'שלב 3 — הכנה', bullets: ['תיקונים קטנים, צביעה, ניקיון, סידור — כמעט תמיד משתלמים.', 'שיפוץ גדול לפני מכירה — לרוב לא מחזיר את עצמו.', 'צילום מקצועי באור טוב; תשריט; רשימת יתרונות.', 'מסמכים מוכנים מראש חוסכים שבועות.'] },
@@ -248,15 +252,16 @@ export const GUIDES = [
         { q: 'איך משווקים דירה למכירה?', a: 'בודקים רישום, היתר ומיסוי; מתמחרים לפי עסקאות אמיתיות; מכינים את הנכס ומצלמים מקצועית; מפרסמים בערוצים הנכונים ופונים למאגר רוכשים; מסננים ומציגים לרוכשים רלוונטיים; ומנהלים משא ומתן עד הסכם מכר עם עורך דין.' },
         { q: 'מה צריך לבדוק לפני שמוכרים נכס?', a: 'נסח טאבו והערות, התאמה להיתר, חבות או פטור ממס שבח, משכנתא ותנאי סילוקה, ומצב ועד הבית. בדיקות אלה מונעות הפתעות במשא ומתן ובחוזה.' },
         { q: 'כמה זמן לוקח למכור דירה?', a: 'נכס מתומחר נכון בשרון נמכר לרוב תוך שבועות עד חודשים ספורים. ההשפעה הגדולה ביותר על משך המכירה היא המחיר ההתחלתי.' },
-        { q: 'האם צריך מתווך כדי למכור דירה?', a: 'לא חובה, אבל מתווך מקצועי מביא תמחור מבוסס נתונים, מאגר רוכשים, סינון, ניהול משא ומתן וניסיון בחוזים — ובדרך כלל מגיע למחיר טוב יותר ובזמן קצר יותר. חשוב לחתום הסכם תיווך בכתב.' },
-      ],
+        { q: 'האם צריך מתווך כדי למכור דירה?', a: 'לא חובה, אבל מתווך מקצועי מביא תמחור מבוסס נתונים, מאגר רוכשים, סינון, ניהול משא ומתן וניסיון בחוזים — ובדרך כלל מגיע למחיר טוב יותר ובזמן קצר יותר. חשוב לחתום הסכם תיווך בכתב.' }, { q: 'באיזה סדר נכון להתחיל מכירה של נכס?', a: 'קודם בדיקת הרישום, ההיתר והמס, ורק אחר כך תמחור ופרסום. מי שמפרסם לפני הבדיקות מגלה בעיות כשכבר יש קונה, ואז הן עולות יותר.' }],
     },
     en: {
-      h1: 'How to sell a property — the complete guide to selling an apartment or house',
-      metaTitle: 'How to Sell an Apartment or House? Stages, Preparation, Pricing & Tax | Afik Hanahal',
+      h1: 'How to sell property in Israel: the complete guide',
+      metaTitle: 'Selling Property in Israel: 6 Steps, Documents and Taxes | Afik Hanahal',
       description: 'A practical guide to selling property in Israel: what to check before listing, how to price correctly, how to prepare the property, how to market, negotiation, the memorandum of understanding, and capital gains tax.',
       summary: 'A successful sale passes six stages: **checks** (registration, permit, tax), **pricing** by real deals, **preparing** the property and materials, targeted **marketing** and buyer screening, **negotiation** and memorandum, and the **contract** with a lawyer through transfer of title. The most common mistake is overpricing — a property that "sits" ends up selling for less.',
       sections: [
+        { h2: 'Selling property in Israel at a glance', table: { head: ['Step', 'What happens', 'Who is involved'], rows: [['1. Checks', 'Tabu extract, permit, mortgage and tax', 'Lawyer'], ['2. Pricing', 'Comparison with closed deals', 'Broker or appraiser'], ['3. Preparation', 'Repairs, photography and [documents](/en/guides/documents-to-sell-property/)', 'You and the broker'], ['4. Marketing', 'Advertising, screening and viewings', 'Broker'], ['5. Negotiation', 'Price, payments and vacancy date', 'Broker and lawyer'], ['6. Contract and transfer', 'Signing, taxes and registering the buyer', 'Lawyer']] } },
+        { h2: 'Selling from abroad', bullets: ['**Power of attorney:** your Israeli lawyer can sign for you with a power of attorney signed at an Israeli consulate, or before a notary with an apostille.', '**Tax:** the capital gains exemption for a single home has extra conditions for foreign residents. Check it before setting a price, not after signing.', '**Money:** the bank will ask for the tax clearances and the contract before transferring the proceeds abroad.', '**The property itself:** someone local should hold the keys, run the viewings and send you feedback after each one.'] },
         { h2: 'Stage 1 — checks before listing', bullets: ['**Registration** — Tabu extract or rights confirmation; caveats, mortgage (and what its discharge requires).', '**Permit** — does the actual state match the permit? Unpermitted additions lower the price and complicate the contract.', '**Tax** — is there a capital gains exemption (single home, under conditions) or a liability? It affects the net and the price you can accept.', '**Building committee and payments** — debts, planned works, TAMA 38 coming?'] },
         { h2: 'Stage 2 — pricing', paras: ['Price by deals actually closed in the building and neighbourhood (not listing prices), adjusted for condition, floor, orientation, parking and balcony. A "trial" price set too high makes the property sit, and buyers learn to ignore it. [How to know what your property is worth](/en/guides/property-valuation/).'] },
         { h2: 'Stage 3 — preparation', bullets: ['Small repairs, paint, cleaning, staging — almost always pay off.', 'A major renovation before selling — usually does not.', 'Professional photos in good light; floor plan; list of advantages.', 'Documents ready in advance save weeks.'] },
@@ -268,16 +273,15 @@ export const GUIDES = [
         { q: 'How do you market an apartment for sale?', a: 'Check registration, permit and tax; price by real deals; prepare the property and photograph it professionally; advertise in the right channels and reach a buyer base; screen and show to relevant buyers; and negotiate to a sale agreement with a lawyer.' },
         { q: 'What should I check before selling a property?', a: 'Tabu extract and notes, permit compliance, capital gains liability or exemption, mortgage and discharge terms, and the building committee\'s status. These checks prevent surprises in negotiation and contract.' },
         { q: 'How long does it take to sell an apartment?', a: 'A correctly priced property in the Sharon usually sells within weeks to a few months. The biggest influence on time to sell is the initial price.' },
-        { q: 'Do I need a broker to sell an apartment?', a: 'Not mandatory, but a professional broker brings data-based pricing, a buyer base, screening, negotiation and contract experience — and usually reaches a better price in less time. Sign a written brokerage agreement.' },
-      ],
+        { q: 'Do I need a broker to sell an apartment?', a: 'Not mandatory, but a professional broker brings data-based pricing, a buyer base, screening, negotiation and contract experience — and usually reaches a better price in less time. Sign a written brokerage agreement.' }, { q: 'Can a foreigner or non-resident sell property in Israel?', a: 'Yes. The process is the same as for a resident. The differences are in the power of attorney, in the capital gains exemption and in transferring the money abroad, so involve an Israeli lawyer from the start.' }, { q: 'What taxes do I pay when selling property in Israel?', a: 'Capital gains tax (mas shevach) unless an exemption applies, and a betterment levy to the local committee if a plan raised the property\'s value. The buyer pays purchase tax. [Estimate your net proceeds](/en/tools/seller-net-proceeds-calculator/).' }],
     },
   },
   {
-    slug: 'property-valuation', cta: 'sell', updated: U,
+    slug: 'property-valuation', cta: 'sell', updated: '2026-12-27',
     related: { services: ['sell-your-property', 'land-brokerage'], areas: ['hod-hasharon', 'raanana'], guides: ['how-to-sell-property', 'land-due-diligence-checklist', 'documents-to-sell-property'], glossary: ['appraiser', 'building-rights', 'yield', 'capital-gains-tax'] },
     he: {
       h1: 'איך יודעים כמה הנכס שלי שווה — שיטות הערכת שווי',
-      metaTitle: 'כמה הנכס שלי שווה? איך מעריכים שווי דירה, בית או קרקע | אפיק הנחל',
+      metaTitle: 'כמה הנכס שווה, ואיך קוראים דוח שמאי? | אפיק הנחל',
       description: 'איך מעריכים שווי נכס: שיטת ההשוואה לעסקאות דומות, מה מעלה ומה מוריד מחיר, איפה בודקים עסקאות אמיתיות, מתי צריך שמאי, ולמה קרקע מוערכת אחרת לגמרי מדירה.',
       summary: 'שווי נכס למגורים נקבע בעיקר בשיטת ההשוואה: עסקאות שנסגרו בפועל בנכסים דומים בסביבה, בהתאמה למאפייני הנכס — שטח, קומה, מצב, חניה, מרפסת, כיוון ותוספות. קרקע מוערכת אחרת: לפי הייעוד, זכויות הבנייה והתכנון העתידי. הערכה מסודרת משווה לעסקאות ולא למודעות, ובעסקאות משמעותיות נעזרים בשמאי מקרקעין.',
       sections: [
@@ -286,16 +290,17 @@ export const GUIDES = [
         { h2: 'איפה בודקים עסקאות אמיתיות', paras: ['מאגר עסקאות הנדל"ן של רשות המסים מציג את מחירי העסקאות שדווחו בפועל, לפי כתובת ותקופה. זה המקור, ולא מחירי המודעות בפורטלים, שמשקפים ציפיות ולא תוצאות. חשוב להשוות לעסקאות מהחודשים האחרונים ולנכסים דומים באמת.'] },
         { h2: 'למה קרקע היא סיפור אחר', paras: ['בקרקע אין "שטח דירה" להשוות אליו. הערך נקבע לפי מה מותר לבנות (תב"ע, זכויות), מה צפוי (תוכניות מתאר), מבנה הבעלות, ומיסוי והיטלים בדרך למימוש. שתי חלקות סמוכות יכולות להיות שוות פי עשרה זו מזו. [מה בודקים לפני רכישת קרקע](/guides/land-due-diligence-checklist/).'] },
         { h2: 'מתי צריך שמאי מקרקעין', bullets: ['עסקאות גדולות או מורכבות, ובעיקר קרקע.', 'מחלוקת בין יורשים או שותפים.', 'משכנתא (הבנק דורש שמאות).', 'היטל השבחה, מס שבח והליכים משפטיים.'] },
+        { h2: 'איך קוראים דוח שמאי', paras: ['שומת מקרקעין נראית מסובכת, אבל המבנה חוזר על עצמו. כדאי לקרוא אותה בסדר הזה:'], table: { head: ['החלק בדוח', 'מה מחפשים בו'], rows: [['מטרת השומה והמועד הקובע', 'לשם מה נערכה (משכנתה, מכירה, היטל) ולאיזה תאריך השווי נכון'], ['זיהוי הנכס', 'גוש, חלקה, תת-חלקה וכתובת. שיהיו זהים לנסח הטאבו'], ['תיאור הנכס והסביבה', 'שטח, קומה, מצב, הצמדות. שגיאה בשטח משנה את כל התוצאה'], ['המצב המשפטי', 'בעלות, משכנתאות, הערות ושותפים'], ['המצב התכנוני', 'התוכניות שחלות, ההיתרים וחריגות בנייה'], ['עקרונות וגורמים', 'מה העלה ומה הוריד את השווי לדעת השמאי'], ['נתוני השוואה וחישוב', 'אילו עסקאות נבחרו ואיך הותאמו לנכס'], ['השווי', 'סכום אחד, ואם הוא כולל מע"מ']] } },
+        { h2: 'מה לבדוק אם השווי נראה לא נכון', bullets: ['השטח בדוח מול ההיתר והטאבו.', 'העסקאות להשוואה: האם הן קרובות במקום, בזמן ובמצב הנכס.', 'האם נלקחו בחשבון חניה, מחסן, מרפסת או זכויות בנייה.', 'שומה לבנק נערכת לצורך הלוואה, ולכן לרוב שמרנית. היא לא בהכרח המחיר שתקבלו במכירה.'] },
       ],
       faq: [
         { q: 'איך יודעים כמה הבית שלי שווה?', a: 'משווים לעסקאות שנסגרו בפועל בבתים דומים בשכונה (מאגר רשות המסים), ומתאימים לפי שטח הבית והמגרש, מצב, זכויות בנייה נותרות, היתרים ותוספות. בבתים פרטיים זכויות הבנייה הנותרות הן מרכיב מרכזי בשווי.' },
         { q: 'האם הערכת שווי של מתווך שווה לשמאות?', a: 'לא. מתווך נותן הערכת שוק לצורך תמחור ושיווק; שמאי מקרקעין מוסמך נותן חוות דעת מקצועית מחייבת לצרכים משפטיים, מימון ומיסוי. לרוב המכירות הערכת שוק מספיקה; לעסקאות מורכבות — שמאי.' },
-        { q: 'מה ההבדל בין מחיר מבוקש למחיר עסקה?', a: 'מחיר מבוקש הוא הציפייה של המוכר במודעה; מחיר עסקה הוא מה ששולם בפועל ודווח לרשות המסים. הפער ביניהם יכול להיות משמעותי, ולכן מתמחרים לפי עסקאות.' },
-      ],
+        { q: 'מה ההבדל בין מחיר מבוקש למחיר עסקה?', a: 'מחיר מבוקש הוא הציפייה של המוכר במודעה; מחיר עסקה הוא מה ששולם בפועל ודווח לרשות המסים. הפער ביניהם יכול להיות משמעותי, ולכן מתמחרים לפי עסקאות.' }, { q: 'כמה זמן תקפה שומת מקרקעין?', a: 'השווי נכון למועד הקובע שכתוב בדוח. ככל שעובר זמן או שהשוק משתנה הוא פחות רלוונטי, וכל גוף (בנק, רשות) קובע מתי הוא דורש שומה חדשה.' }],
     },
     en: {
       h1: 'How to know what your property is worth — valuation methods',
-      metaTitle: 'What Is My Property Worth? Valuing an Apartment, House or Land | Afik Hanahal',
+      metaTitle: 'Property Valuation in Israel: How to Read an Appraisal Report | Afik Hanahal',
       description: 'How property value is assessed: the comparison method, what raises and lowers price, where to check real deals, when you need an appraiser, and why land is valued completely differently from an apartment.',
       summary: 'Residential value is set mainly by comparison: deals actually closed on similar properties nearby, adjusted for the property\'s features — size, floor, condition, parking, balcony, orientation and additions. Land is valued differently: by designation, building rights and future planning. A proper valuation compares to deals, not listings, and significant transactions use a licensed appraiser.',
       sections: [
@@ -304,12 +309,13 @@ export const GUIDES = [
         { h2: 'Where to check real deals', paras: ['The Tax Authority\'s real estate transactions database shows actually reported deal prices by address and period. That is the source — not portal listing prices, which reflect expectations, not results. Compare to deals from recent months and truly similar properties.'] },
         { h2: 'Why land is a different story', paras: ['Land has no "apartment area" to compare. Value follows what may be built (zoning plan, rights), what is expected (master plans), ownership structure, and taxes and levies on the way to realisation. Two adjacent parcels can differ tenfold. [What to check before buying land](/en/guides/land-due-diligence-checklist/).'] },
         { h2: 'When you need a licensed appraiser', bullets: ['Large or complex deals, especially land.', 'Disputes between heirs or partners.', 'Mortgage (the bank requires an appraisal).', 'Betterment levy, capital gains and legal proceedings.'] },
+        { h2: 'How to read an Israeli property appraisal report', paras: ['An Israeli appraisal (shuma) looks complicated, but the structure repeats itself. Read it in this order:'], table: { head: ['Section', 'What to look for'], rows: [['Purpose and effective date', 'Why it was prepared (mortgage, sale, levy) and the date the value is true for'], ['Identification', 'Block, parcel, sub-parcel and address. They should match the Tabu extract'], ['Property and surroundings', 'Area, floor, condition, attached parking or storage. An error in the area changes the whole result'], ['Legal status', 'Ownership, mortgages, notes and co-owners'], ['Planning status', 'Plans in force, permits and unpermitted additions'], ['Considerations', 'What raised and lowered the value in the appraiser\'s view'], ['Comparables and calculation', 'Which deals were chosen and how they were adjusted'], ['Value', 'One figure, and whether it includes VAT']] } },
+        { h2: 'If the value looks wrong', bullets: ['Compare the area in the report with the permit and the Tabu.', 'Check that the comparable deals are close in place, time and condition.', 'See whether parking, storage, a balcony or building rights were counted.', 'A bank appraisal is made for a loan and is usually conservative. It is not necessarily the price you will get in a sale.'] },
       ],
       faq: [
         { q: 'How do I know what my house is worth?', a: 'Compare to deals actually closed on similar houses in the neighbourhood (Tax Authority database), adjusting for house and plot size, condition, remaining building rights, permits and additions. For houses, remaining building rights are a central value component.' },
         { q: 'Is a broker\'s valuation the same as an appraisal?', a: 'No. A broker gives a market estimate for pricing and marketing; a licensed appraiser gives a binding professional opinion for legal, financing and tax purposes. For most sales a market estimate is enough; for complex deals — an appraiser.' },
-        { q: 'What is the difference between asking price and deal price?', a: 'The asking price is the seller\'s expectation in the listing; the deal price is what was actually paid and reported to the Tax Authority. The gap can be significant, which is why pricing follows deals.' },
-      ],
+        { q: 'What is the difference between asking price and deal price?', a: 'The asking price is the seller\'s expectation in the listing; the deal price is what was actually paid and reported to the Tax Authority. The gap can be significant, which is why pricing follows deals.' }, { q: 'Who prepares a property appraisal in Israel?', a: 'A licensed real estate appraiser (shamai mekarke\'in), registered with the Council of Real Estate Appraisers. For a mortgage the bank usually works from its own list.' }, { q: 'How long is an Israeli appraisal valid?', a: 'The value is true for the effective date in the report. As time passes or the market moves it becomes less relevant, and each body (bank, authority) decides when it wants a new one.' }],
     },
   },
   {
