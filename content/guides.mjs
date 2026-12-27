@@ -1157,7 +1157,7 @@ export const GUIDES = [
           'המשמעות לקונים: בשכונה יבנו כמה יזמים במקביל, כל אחד במגרש שלו ובלוח זמנים משלו. לכן כדאי להשוות פרויקטים לפי המגרש, שלב הבנייה, הערבויות והמחיר הכולל, לא רק לפי השם של השכונה.',
         ] },
         { h2: 'מגרש 605 בשכונה', paras: [
-          '[מגרש 605](/605-Havatzelet-HaSharon-Netanya/) נמצא בקצה הצפון־מערבי של השכונה, ליד הפארק המתוכנן. מתוכננים בו **132 יחידות דיור בחמישה בניינים**: דירות 3, 4 ו-5 חדרים, דירות גן ופנטהאוזים. בעמוד הפרויקט יש אומדן עלויות לכל סוג דירה, תוכניות קומה ובחירת דירה במודל תלת־ממד.',
+          '[מגרש 605](/605-Havatzelet-HaSharon-Netanya/) נמצא בקצה הצפון־מערבי של השכונה, ליד הפארק המתוכנן. מתוכננים בו **132 יחידות דיור בחמישה בניינים של 9 קומות**: דירות 3, 4 ו-5 חדרים, דירות גן ופנטהאוזים. בעמוד הפרויקט יש אומדן עלויות לכל סוג דירה, תוכניות קומה ובחירת דירה במודל תלת־ממד.',
         ] },
         { h2: 'מה לבדוק לפני שקונים דירה חדשה בשכונה', bullets: [
           '**מצב התכנון והרישוי** של המגרש: האם יש היתר בנייה, ומה כתוב בתוכנית על הבניין עצמו.',
@@ -1199,7 +1199,7 @@ export const GUIDES = [
           'For buyers this means several developers build side by side, each on its own plot and timetable. Compare projects by plot, construction stage, guarantees and total price, not just by the neighbourhood\'s name.',
         ] },
         { h2: 'Plot 605 in the neighbourhood', paras: [
-          '[Plot 605](/605-Havatzelet-HaSharon-Netanya/en/) is at the north-western edge of the neighbourhood, next to the planned park. It is planned for **132 homes in five buildings**: 3, 4 and 5 room apartments, garden apartments and penthouses. The project page shows a cost estimate per apartment type, floor plans and a 3D apartment picker.',
+          '[Plot 605](/605-Havatzelet-HaSharon-Netanya/en/) is at the north-western edge of the neighbourhood, next to the planned park. It is planned for **132 homes in five 9-floor buildings**: 3, 4 and 5 room apartments, garden apartments and penthouses. The project page shows a cost estimate per apartment type, floor plans and a 3D apartment picker.',
         ] },
         { h2: 'What to check before buying a new home here', bullets: [
           '**Planning and permit status** of the plot: is there a building permit, and what the plan says about the building itself.',

@@ -4,6 +4,7 @@ import type { Lang, Txt } from "./i18n";
 /** All figures below come from the project presentation and the availability table. */
 export const FACTS: { n: string; t: Txt }[] = [
   { n: "5", t: ["בניינים", "buildings"] },
+  { n: "9", t: ["קומות", "floors"] },
   { n: "132", t: ["יחידות דיור", "homes"] },
 ];
 
