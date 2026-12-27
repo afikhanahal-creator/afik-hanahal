@@ -1467,6 +1467,8 @@ async function handleMarket(req, res, action) {
       const token = String(req.headers?.authorization || '').replace(/^Bearer\s+/i, '')
       if (!(await Market.agentOk(sb(), token))) return res.status(401).json({ error: 'המחשב לא מחובר ל-CRM. חברו אותו מחדש במסך "מרקטפלייס"' })
       const r = ['ready', 'next', 'acting', 'result', 'groups'].includes(what) ? await Renew.agent(sb(), deps, what, b) : await Market.agent(sb(), deps, what, b)
+      // the doorbell rings every 5 minutes: the words of the next upload are written before its turn (nothing to write = one small read). It used to wait for GitHub's tick, hours apart
+      if (what === 'ready') waitUntil(Renew.prepare(sb(), deps, null, { max: 1 }).catch(() => null))
       return res.status(r.error ? 400 : 200).json(r)
     }
     if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
@@ -1476,7 +1478,7 @@ async function handleMarket(req, res, action) {
     if (action === 'market-replies') return res.status(200).json(await Market.replies(sb(), req.method === 'POST' ? b : null))
     if (action === 'market-titles' && req.method === 'POST') { const r = await Market.titles(sb(), deps, b); return res.status(r.error ? (r.code === 'budget' ? 429 : 409) : 200).json(r) }
     if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
-    if (['market-refresh-settings', 'market-refresh-action', 'market-refresh-now'].includes(action)) { const by = gate(req).who?.name || 'admin', r = await ({ 'market-refresh-action': Renew.act, 'market-refresh-now': Renew.ask }[action] || Renew.settings)(sb(), deps, b, { by }); if (action === 'market-refresh-now' && r.made?.length) waitUntil(Renew.prepare(sb(), deps, r.made).catch(() => null)); return res.status(r.error ? 409 : 200).json(r) }
+    if (['market-refresh-settings', 'market-refresh-action', 'market-refresh-now'].includes(action)) { const by = gate(req).who?.name || 'admin', r = await ({ 'market-refresh-action': Renew.act, 'market-refresh-now': Renew.ask }[action] || Renew.settings)(sb(), deps, b, { by }); if (action === 'market-refresh-now' && r.made?.length) waitUntil(Renew.prepare(sb(), deps, r.made).catch(() => null)); else if (action === 'market-refresh-settings' && r.ok) waitUntil(Renew.prepare(sb(), deps).catch(() => null)); return res.status(r.error ? 409 : 200).json(r) }
     if (action === 'market-price') { const r = await Renew.setPrice(sb(), deps, b, { by: gate(req).who?.name || 'admin' }); if (r.ok) waitUntil(Renew.prepare(sb(), deps).catch(() => null)); return res.status(r.error ? 409 : 200).json(r) }
     if (action === 'market-job-edit') { const r = await Renew.editJob(sb(), deps, b, { by: gate(req).who?.name || 'admin' }); return res.status(r.error ? 409 : 200).json(r) }
     if (action === 'market-photos') { const r = await Renew.setPhotos(sb(), deps, b); return res.status(r.error ? 409 : 200).json(r) }
