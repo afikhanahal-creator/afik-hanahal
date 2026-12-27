@@ -54,6 +54,8 @@ import { ADMIN_FEEL_CSS, hookTouchActive } from './adminFeel.js'
 import { AdminBottomNav, MoreSheet, OfflineBar, MOBILE_NAV_CSS, BOTTOM_IDS } from './AdminMobileNav.jsx'
 import { bi, BIcon, Glyph, IconText, stripLead, BrandEmpty, BRAND_ICON_CSS } from './brandIcons.jsx'
 import { mergeBrief } from '../lib/lead-intel.js'
+import { onSite } from '../lib/prop-view.js'
+import { withPriceHistory } from '../lib/price-history.js'
 import CommandPalette, { useCommandHotkey } from './CommandPalette.jsx'
 import { onWaLive } from './lib/waLive.js'
 import { watchBuild, reloadOnce } from './lib/appVersion.js'
@@ -2460,10 +2462,16 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
   // Retries up to 3 extra times (1 s → 2 s → 4 s) to survive Render cold-starts.
   // Every save is also written to the properties table through Vercel (mirrorProperty): that is the copy the
   // site reads, and while Render is down it is the save itself (Render picks it up when it is back).
+  // a lowered price remembers what it was ("ירד ב־…" on the site, lib/price-history.js; the table does the same for every other way of saving)
+  const withDrop = prop => {
+    const p = withPriceHistory(properties.find(x => String(x.id) === String(prop.id)), prop)
+    if (p.priceWas !== prop.priceWas) setProperties(prev => prev.map(x => (String(x.id) === String(p.id) ? { ...x, priceWas: p.priceWas, priceDropAt: p.priceDropAt } : x)))
+    return p
+  }
   const saveProp = async (rawProp) => {
     setPropSyncing(true)
     setPropSyncError('')
-    const prop = await externalizeInlinePhotos(rawProp, adminToken())   // never store a photo inline (src/inlinePhotos.js)
+    const prop = await externalizeInlinePhotos(withDrop(rawProp), adminToken())   // never store a photo inline (src/inlinePhotos.js)
     const base = API_BASE || ''
     const mirrored = mirrorProperty(prop, adminToken())
     let lastErr = null, renderOk = false, memoryOnly = false
@@ -2524,7 +2532,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
   // Silent background save for reorder and auto-save (no spinner, 3 retries)
   const savePropSilent = async (rawProp) => {
     const base = API_BASE || ''
-    const prop = await externalizeInlinePhotos(rawProp, adminToken())
+    const prop = await externalizeInlinePhotos(withDrop(rawProp), adminToken())
     const mirrored = mirrorProperty(prop, adminToken())   // the durable copy (properties table) — the site reads this one
     for (let attempt = 0; attempt < 3; attempt++) {
       if (attempt > 0) await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt - 1)))
@@ -3071,6 +3079,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
   )
 
   const publishedList = orderedProps.filter(p => p.published !== false)
+  const siteList = orderedProps.filter(onSite)   // what a visitor sees: published, without the sold and rented ones
   const draftList     = orderedProps.filter(p => p.published === false)
   const baseList = listTab==='published' ? publishedList : draftList
   const filteredList = listCat==='all' ? baseList : baseList.filter(p => p.category===listCat)
@@ -3089,7 +3098,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
     { id:'overview', Icon:bi('home'),        label:'סקירה כללית' },
     { id:'meta',     Icon:bi('funnel'),   label:'Lead Center', badge: metaNewLeads || undefined },
     { id:'waleads',  Icon:bi('spark'),    label:'לידים מוואטסאפ' },
-    { id:'live',     Icon:bi('live'), label:'באוויר',      badge: publishedList.length, live:true },
+    { id:'live',     Icon:bi('live'), label:'באוויר',      badge: siteList.length, live:true },
     { id:'props',    Icon:bi('building'),    label:'ניהול נכסים' },
     { id:'ads',      Icon:bi('megaphone'),   label:'מודעות ופרסום' },
     { id:'market',   Icon:bi('tag'),         label:'מרקטפלייס' },
@@ -3379,7 +3388,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
               style={{ padding:'10px 16px', border:'none', background: tab==='props' && listTab==='published' ? 'rgba(47,138,95,.2)' : 'transparent', color: tab==='props' && listTab==='published' ? '#2F8A5F' : 'rgba(var(--ink),.65)', fontFamily:'inherit', cursor:'pointer', fontWeight:700, fontSize:14, borderRadius:9, transition:'var(--tr-fast, all .15s)', display:'flex', alignItems:'center', gap:6 }}>
               <span style={{ width:6, height:6, borderRadius:'50%', background:'#2F8A5F', boxShadow:'0 0 6px rgba(47,138,95,.8)', animation:'pulse 2s infinite', display:'inline-block' }}/>
               באוויר
-              <span style={{ background:'rgba(47,138,95,.2)', color:'#2F8A5F', borderRadius:20, padding:'2px 7px', fontSize:11, fontWeight:900, lineHeight:1.6 }}>{publishedList.length}</span>
+              <span style={{ background:'rgba(47,138,95,.2)', color:'#2F8A5F', borderRadius:20, padding:'2px 7px', fontSize:11, fontWeight:900, lineHeight:1.6 }}>{siteList.length}</span>
             </button>
             {tabBtn('leads', 'לידים', leads.length)}
             {tabBtn('sellers', 'נכסים שנקלטו', intakeStats?.new || undefined)}
@@ -3422,7 +3431,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
         {tab==='props' && (
           <>
             {/* Gallery-first: the header, then the properties at once; the quick form opens in a side window (PropertyGallery.jsx) */}
-            <PropertiesHeader total={properties.length} live={publishedList.length} hidden={draftList.length}
+            <PropertiesHeader total={properties.length} live={siteList.length} done={publishedList.length - siteList.length} hidden={draftList.length}
               view={propView} setView={v => { setPropView(v); try { sessionStorage.setItem('afik_props_mode', v) } catch {} }}
               syncing={propSyncing}
               onNew={() => {
@@ -3630,7 +3639,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                 </div>
               </div>
               <div style={{ display:'flex', gap:20, marginBottom:14, paddingTop:4 }}>
-                {chk('exclusive','בלעדיות')} {chk('priceNegotiable','מחיר גמיש')}
+                {chk('exclusive','בלעדיות')} {chk('priceNegotiable','מחיר גמיש')} {chk('hidePriceDrop','לא להציג באתר שהמחיר ירד')} {['נמכר','הושכר'].includes(form.status) && chk('showSold', `להציג באתר עם תווית ״${form.status}״`)}
               </div>
 
               </FormSection>
@@ -3706,7 +3715,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
             {/* The properties: a gallery (a click opens the property for editing), or the site-order list (drag to reorder) */}
             <div ref={propListRef}>
               {propView === 'gallery' ? (
-                <PropertyGallery list={orderedProps} publishedList={publishedList} categories={CATEGORIES} statuses={PM_STATUS}
+                <PropertyGallery list={orderedProps} siteList={siteList} categories={CATEGORIES} statuses={PM_STATUS}
                   thumbImg={thumbImg} imgFallback={imgFallback} lang={lang}
                   onEdit={editProp} onQuickEdit={startEdit}
                   publish={publish} unpublish={unpublish} setStatus={setStatus} dup={dup} del={del} onTop={topProp}
