@@ -450,6 +450,11 @@ indexed"), "לבקש מגוגל היום" = the 10 most valuable addresses (`wor
 remembered as asked for 14 days), every page with its state. The agent runs it daily; `mode` = `index` also sends the whole sitemap to IndexNow.
 **"מפת האתר" `/sitemap/` · `/en/sitemap/`** (`scripts/build-content.mjs`, the properties added by `build-properties.mjs`) links to every page and is
 linked from every footer; the content pages' footer also links the process / reviews / contact sections (they had one inbound link).
+**The first real answer from Google (2026-12-27, the office's Search Console connected):** 198 addresses — 97 indexed, 56 unknown, 20 found and not crawled,
+25 held under the bare domain (`moved` — `isMoved()`; the apex answers 308 and the canonicals are www, only the recrawl is missing). The sitemap had
+never been handed to Google. **Sitemap dates are true or Google ignores them** (`lib/sitemap-dates.js`, tested): never `TODAY`; a content page = its `updated`,
+not before `MOVED` (2026-11-18, the move to www); section pages = `SECTIONS` (bump it when `content/home.json` really changes); a property = its own
+time (`dayOf()` reads milliseconds: `Date.parse` on them is NaN, which stamped every property "today"). `mode=index` lists every missing address in its log.
 **Published 2026-12-27 with the office's approval:** `/areas/netanya/` (`AREA_TOWNS.netanya`: a Netanya listing now appears there and its property page links to it) and
 `/guides/documents-to-sell-property/`; `DRAFTS` is empty.
 **"מאחורי הקלעים" (2026-12-25 — the office: "more data, so it is easy to understand what happens behind the scenes"):** `/admin-panel/behind`,

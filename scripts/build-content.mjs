@@ -21,6 +21,7 @@ import { TOOLS } from '../content/tools.mjs'
 import { DRAFTS } from '../content/drafts.mjs'
 import { validateHome } from '../lib/home-content.js'
 import { SECTION_ROUTES, sectionPath, sitemapEntries, applyRouteHead } from '../lib/site-routes.js'
+import { newest, pageDay, SECTIONS } from '../lib/sitemap-dates.js'
 import { renderHome } from '../lib/home-page.js'
 // Rubik from our own server, the same rules as index.html (2026-12-06: no flash of the fallback font)
 // shown once Rubik (Hebrew + Latin) is in, never later than 700 ms — the same rule as index.html
@@ -312,6 +313,7 @@ function landListingsScript(lang) {
 // ── Page builders ────────────────────────────────────────────────────────────
 const written = []
 function write(relPath, html) { const f = path.join(DIST, relPath, 'index.html'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); written.push(relPath) }
+const NEWEST = pageDay(newest([SERVICES, AREAS, GUIDES, GLOSSARY, TOOLS].flat().map(p => p.updated)))
 const sitemap = []  // { he: url, en: url, lastmod }
 
 function buildPage(page, { draft = false } = {}) {
@@ -340,7 +342,7 @@ ${trustBlock(lang)}`
     write(pre + pagePath(page.type, page.slug, lang).replace(/\/$/, ''), html)
   }
   if (draft) return
-  sitemap.push({ ...urls, lastmod: page.updated || TODAY, priority: page.type === 'service' ? '0.9' : page.type === 'area' ? '0.8' : '0.7' })
+  sitemap.push({ ...urls, lastmod: pageDay(page.updated), priority: page.type === 'service' ? '0.9' : page.type === 'area' ? '0.8' : '0.7' })
 }
 
 function buildHub(type, items, extra = {}) {
@@ -363,7 +365,7 @@ function buildHub(type, items, extra = {}) {
     if (type === 'glossary') schema['@graph'].push({ '@type': 'DefinedTermSet', '@id': urls[lang] + '#set', name: h.title, url: urls[lang] })
     write(pagePath(type, '', lang).replace(/\/$/, ''), shell({ lang, page, url: urls[lang], altUrl: urls[lang === 'he' ? 'en' : 'he'], crumbs, body, title: `${h.title} | ${SITE.brand[lang]}`, description: h.desc, schema }))
   }
-  sitemap.push({ ...urls, lastmod: TODAY, priority: '0.8' })
+  sitemap.push({ ...urls, lastmod: type === 'faq' ? NEWEST : pageDay(newest(items.map(p => p.updated))), priority: '0.8' })
 }
 
 // ── Run ──────────────────────────────────────────────────────────────────────
@@ -390,7 +392,7 @@ if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error('dist/index.h
     const schema = graphFor(page, lang, urls[lang], crumbs); schema['@graph'][2]['@type'] = 'AboutPage'
     write(pagePath('company', '', lang).replace(/\/$/, ''), shell({ lang, page, url: urls[lang], altUrl: urls[lang === 'he' ? 'en' : 'he'], crumbs, body, title: t.metaTitle, description: t.description, schema }))
   }
-  sitemap.push({ ...urls, lastmod: COMPANY.updated, priority: '0.9' })
+  sitemap.push({ ...urls, lastmod: pageDay(COMPANY.updated), priority: '0.9' })
 }
 for (const p of SERVICES) buildPage({ ...p, type: 'service' })
 for (const p of AREAS) buildPage({ ...p, type: 'area' })
@@ -445,7 +447,7 @@ ${group(u.hubs[HUBS.service].title, of('service', SERVICES))}${group(u.hubs[HUBS
     const crumbs = [{ name: u.breadcrumbHome, href: homePath(lang) }, { name: t.h1, href: lang === 'en' ? '/en/sitemap/' : '/sitemap/' }]
     write(`${lang === 'en' ? '/en' : ''}/sitemap`, shell({ lang, page, url: urls[lang], altUrl: urls[lang === 'he' ? 'en' : 'he'], crumbs, body: body + ctaBlock(page, lang), title: `${t.h1} | ${SITE.brand[lang]}`, description: t.d, schema: graphFor(page, lang, urls[lang], crumbs) }))
   }
-  sitemap.push({ ...urls, lastmod: TODAY, priority: '0.4' })
+  sitemap.push({ ...urls, lastmod: NEWEST, priority: '0.4' })
 }
 
 // Sitemap (content pages + SPA routes) with hreflang alternates
@@ -465,7 +467,7 @@ for (const r of SECTION_ROUTES) for (const lang of LANGS) {
 }
 console.log(`[content] ${sectionPages} section pages (${SECTION_ROUTES.length} sections × ${LANGS.length} languages, the Hebrew home is index.html)`)
 // (/accessibility is left out: it is the SPA shell with the homepage's canonical — the SEO agent flagged it; it needs no ranking)
-const spa = [...sitemapEntries(TODAY, ORIGIN)]
+const spa = [...sitemapEntries(SECTIONS, ORIGIN)]
 // Project pages: ready-made static exports in public/ (source in landing/)
 const P605 = `${ORIGIN}/605-Havatzelet-HaSharon-Netanya/`
 sitemap.push({ he: P605, en: P605 + 'en/', lastmod: '2026-12-20', priority: '0.9' })

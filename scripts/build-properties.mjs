@@ -12,6 +12,7 @@ import { renderHome } from '../lib/home-page.js'
 import { SECTION_ROUTES, applyRouteHead } from '../lib/site-routes.js'
 import { slimList } from '../lib/slim-photos.js'
 import { listingsFor, landListings, listingCards, areaSection, areaSlugFor, placeName, sitemapImages, LISTINGS_MARK, LAND_MARK } from '../lib/area-listings.js'
+import { dayOf, newest, raiseLastmod, MOVED } from '../lib/sitemap-dates.js'
 import { AREAS } from '../content/areas.mjs'
 import { readFileSync } from 'fs'
 
@@ -156,10 +157,13 @@ try {
 // Every instant property page (/p/<id>) goes into the sitemap (scripts/build-content.mjs wrote the rest)
 try {
   let sm = readFileSync('dist/sitemap.xml', 'utf8')
-  const day = v => { const t = Date.parse(v || ''); return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10) }
-  const urls = published.filter(p => /^[\w-]{1,80}$/.test(String(p.id))).map(p => `  <url><loc>${ORIGIN}/p/${encodeURIComponent(String(p.id))}</loc><lastmod>${day(p.updatedAt || p.createdAt)}</lastmod><priority>0.8</priority>${sitemapImages(p)}</url>`)
+  const day = p => dayOf(p.updatedAt, p.createdAt, p.id) || MOVED
+  const urls = published.filter(p => /^[\w-]{1,80}$/.test(String(p.id))).map(p => `  <url><loc>${ORIGIN}/p/${encodeURIComponent(String(p.id))}</loc><lastmod>${day(p)}</lastmod><priority>0.8</priority>${sitemapImages(p)}</url>`)
   // an area page really changed when one of its listings did
   sm = sm.replace(/<url>(?:(?!<\/url>)[\s\S])*?\/areas\/([a-z-]+)\/(?:(?!<\/url>)[\s\S])*?<\/url>/g, (block, slug) => (areaDays[slug] ? block.replace(/<lastmod>([\d-]+)<\/lastmod>/, (m, d) => { const n = new Date(areaDays[slug]).toISOString().slice(0, 10); return `<lastmod>${n > d ? n : d}</lastmod>` }) : block))
+  // the pages that show every property: the homes, the properties section, the all-pages map
+  const everyProperty = new Set(['/', '/en/', '/properties/', '/en/properties/', '/sitemap/', '/en/sitemap/'].map(p => ORIGIN + p))
+  sm = raiseLastmod(sm, newest(published.map(day)), loc => everyProperty.has(loc))
   if (urls.length && !sm.includes(`${ORIGIN}/p/`)) writeFileSync('dist/sitemap.xml', sm.replace('</urlset>', urls.join('\n') + '\n</urlset>'))
   console.log(`[build-properties] sitemap: ${urls.length} property pages added`)
 } catch (e) { console.warn(`[build-properties] sitemap property pages skipped: ${e.message}`) }
