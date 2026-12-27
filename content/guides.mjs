@@ -230,7 +230,7 @@ export const GUIDES = [
   },
   {
     slug: 'how-to-sell-property', cta: 'sell', updated: U,
-    related: { services: ['sell-your-property', 'rent-your-property'], areas: ['hod-hasharon', 'kfar-saba', 'raanana', 'herzliya'], guides: ['property-valuation', 'how-to-sell-land', 'betterment-levy-guide'], glossary: ['capital-gains-tax', 'exclusivity', 'memorandum-of-understanding', 'caveat', 'appraiser'] },
+    related: { services: ['sell-your-property', 'rent-your-property'], areas: ['hod-hasharon', 'kfar-saba', 'raanana', 'herzliya'], guides: ['property-valuation', 'how-to-sell-land', 'betterment-levy-guide', 'documents-to-sell-property'], glossary: ['capital-gains-tax', 'exclusivity', 'memorandum-of-understanding', 'caveat', 'appraiser'] },
     he: {
       h1: 'איך מוכרים נכס — המדריך המלא למכירת דירה או בית',
       metaTitle: 'איך מוכרים דירה או בית? שלבים, הכנה, תמחור ומיסוי | אפיק הנחל',
@@ -274,7 +274,7 @@ export const GUIDES = [
   },
   {
     slug: 'property-valuation', cta: 'sell', updated: U,
-    related: { services: ['sell-your-property', 'land-brokerage'], areas: ['hod-hasharon', 'raanana'], guides: ['how-to-sell-property', 'land-due-diligence-checklist'], glossary: ['appraiser', 'building-rights', 'yield', 'capital-gains-tax'] },
+    related: { services: ['sell-your-property', 'land-brokerage'], areas: ['hod-hasharon', 'raanana'], guides: ['how-to-sell-property', 'land-due-diligence-checklist', 'documents-to-sell-property'], glossary: ['appraiser', 'building-rights', 'yield', 'capital-gains-tax'] },
     he: {
       h1: 'איך יודעים כמה הנכס שלי שווה — שיטות הערכת שווי',
       metaTitle: 'כמה הנכס שלי שווה? איך מעריכים שווי דירה, בית או קרקע | אפיק הנחל',
@@ -535,7 +535,7 @@ export const GUIDES = [
   },
   {
     slug: 'rmi-tenders-and-private-land', cta: 'buy', updated: '2026-12-05',
-    related: { services: ['land-for-sale', 'land-brokerage'], guides: ['land-due-diligence-checklist', 'how-to-check-building-rights'], glossary: ['private-land', 'tabu', 'purchase-tax', 'building-permit'] },
+    related: { areas: ['netanya'], services: ['land-for-sale', 'land-brokerage'], guides: ['land-due-diligence-checklist', 'how-to-check-building-rights'], glossary: ['private-land', 'tabu', 'purchase-tax', 'building-permit'] },
     he: {
       h1: 'מכרזי רמ"י, "בנה ביתך" או קרקע פרטית — איך קונים מגרש בישראל',
       metaTitle: 'מכרזי רמ"י, בנה ביתך או קרקע פרטית: איך קונים מגרש | אפיק הנחל',
@@ -901,7 +901,7 @@ export const GUIDES = [
   },
   {
     slug: 'betterment-levy-guide', cta: 'sell', updated: '2026-12-06',
-    related: { services: ['sell-your-property', 'land-brokerage'], guides: ['how-to-sell-land', 'rezoning-process', 'plot-price-components'], glossary: ['betterment-levy', 'capital-gains-tax', 'local-committee', 'appraiser'], tools: ['seller-net-proceeds-calculator'] },
+    related: { services: ['sell-your-property', 'land-brokerage'], guides: ['how-to-sell-land', 'rezoning-process', 'plot-price-components', 'documents-to-sell-property'], glossary: ['betterment-levy', 'capital-gains-tax', 'local-committee', 'appraiser'], tools: ['seller-net-proceeds-calculator'] },
     he: {
       h1: 'היטל השבחה: מתי משלמים, כמה, ואיך מערערים על השומה',
       metaTitle: 'היטל השבחה: מתי משלמים, כמה ואיך מערערים | אפיק הנחל',
@@ -1127,7 +1127,7 @@ export const GUIDES = [
   },
   {
     slug: 'havatzelet-north-netanya-tamal-1071', cta: 'buy', updated: '2026-12-20', image: '/605-Havatzelet-HaSharon-Netanya/media/og.jpg',
-    related: { services: ['land-investment'], areas: ['sharon-region', 'central-israel'], guides: ['rmi-tenders-and-private-land', 'developer-vs-contractor', 'plot-price-components'], tools: ['purchase-tax-calculator'] },
+    related: { services: ['land-investment'], areas: ['netanya', 'sharon-region', 'central-israel'], guides: ['rmi-tenders-and-private-land', 'developer-vs-contractor', 'plot-price-components'], tools: ['purchase-tax-calculator'] },
     he: {
       h1: 'מתחם חבצלת (תמ״ל 1071): השכונה החדשה בצפון נתניה',
       cardTitle: 'השכונה החדשה בצפון נתניה (תמ״ל 1071)',
@@ -1210,6 +1210,96 @@ export const GUIDES = [
         { q: 'How many homes will be built in the Havatzelet neighbourhood?', a: 'Press reports say about 2,800 homes plus about 500 sheltered-housing units. Plan documents give other figures too, so check the current number in Mavat.' },
         { q: 'Is the neighbourhood in Netanya or in Emek Hefer?', a: 'According to the plan\'s regulations, it covers land within Netanya and within the Emek Hefer Regional Council.' },
         { q: 'How do I get details about Plot 605?', a: 'The project page lists the apartment types, cost estimates and floor plans. You can also call us on 055-981-1814 or write on WhatsApp.' },
+      ],
+    },
+  },
+  {
+    slug: 'documents-to-sell-property', cta: 'sell', updated: '2026-12-27',
+    related: { services: ['sell-your-property'], areas: ['hod-hasharon', 'kfar-saba', 'raanana'], guides: ['how-to-sell-property', 'betterment-levy-guide', 'tabu-vs-ila-leasehold', 'property-valuation'], glossary: ['tabu', 'capital-gains-tax', 'betterment-levy', 'caveat'], tools: ['seller-net-proceeds-calculator'] },
+    he: {
+      h1: 'אילו מסמכים צריך כדי למכור דירה או בית', cardTitle: 'מסמכים למכירת דירה',
+      metaTitle: 'מסמכים למכירת דירה או בית: הרשימה המלאה | אפיק הנחל',
+      description: 'רשימת המסמכים למכירת דירה או בית: מה מכינים לפני הפרסום, מה לפני החוזה, ומה נדרש כדי להעביר את הנכס על שם הקונה, ומאיפה משיגים כל מסמך.',
+      summary: 'לפני שמפרסמים צריך שלושה דברים: **מסמך שמוכיח מי הבעלים** (נסח טאבו או אישור זכויות), **היתר הבנייה והתוכנית**, ו**מצב המשכנתא**. את אישורי המיסים והעירייה מוציאים אחרי החתימה. מי שמכין את המסמכים מראש חוסך עיכובים בדיוק כשיש קונה.',
+      sections: [
+        { h2: 'לפני שמפרסמים', table: { head: ['מסמך', 'למה צריך אותו', 'מאיפה משיגים'], rows: [
+          ['נסח טאבו עדכני', 'מראה מי הבעלים, ואם יש משכנתא, עיקול או הערת אזהרה', 'הזמנה באינטרנט ממשרד המשפטים, בתשלום'],
+          ['אישור זכויות', 'במקום נסח, כשהדירה לא רשומה בטאבו', 'רשות מקרקעי ישראל או החברה המשכנת'],
+          ['היתר בנייה ותוכנית', 'להשוות בין מה שאושר למה שבנוי בפועל', 'תיק הבניין בוועדה המקומית'],
+          ['יתרת משכנתא לסילוק', 'לדעת כמה יורד מהתמורה', 'הבנק'],
+          ['חוזה הרכישה שלכם', 'עוזר לחישוב מס שבח ולתיאור הנכס', 'אצלכם או אצל עורך הדין מהרכישה'],
+          ['חשבונות ארנונה וועד בית', 'קונים שואלים, ומספר מדויק בונה אמון', 'העירייה וועד הבית'],
+        ] }, paras: ['את הנסח [מזמינים באתר הממשלתי](https://www.gov.il/he/service/land_registration_extract), וכל אחד יכול להזמין נסח על כל נכס. בדקו שהשם, החלקה והשטח מתאימים, ושאין הערה ישנה שכבר אפשר למחוק.'] },
+        { h2: 'לפני החתימה על החוזה', bullets: [
+          '**תעודות זהות של כל הבעלים.** אם הדירה רשומה על שניים, שניהם חותמים.',
+          '**ייפוי כוח** אם אחד הבעלים לא יכול להגיע. עורך הדין מכין את הנוסח.',
+          '**צו ירושה או צו קיום צוואה**, אם הנכס עבר בירושה ועוד לא נרשם על שם היורשים.',
+          '**רשימת מה שנשאר בדירה**: מזגנים, מטבח, ארונות. כותבים אותה בחוזה.',
+          '**פירוט של ליקויים ידועים**: רטיבות, תוספת בלי היתר, מחלוקת עם שכן. גילוי מראש עדיף על ויכוח אחרי החתימה.',
+        ] },
+        { h2: 'אחרי החתימה: מה נדרש כדי להעביר את הבעלות', bullets: [
+          '**דיווח לרשות המסים** בתוך 30 יום מיום העסקה, בדרך כלל דרך עורך הדין. ([טופס 7000](https://www.gov.il/he/service/real-estate-tax-7000))',
+          '**אישור מס שבח**, אחרי תשלום המס או אישור הפטור.',
+          '**אישור עירייה לטאבו**, שמעיד שאין חובות לעירייה על הנכס. ([דוגמה: עיריית תל אביב](https://www.tel-aviv.gov.il/Residents/Assets/Pages/TransferringRights.aspx))',
+          '**היטל השבחה**, אם אושרה תוכנית שהעלתה את ערך הנכס. [מתי משלמים וכמה](/guides/betterment-levy-guide/).',
+          '**מכתב מהבנק** על סילוק המשכנתא ומחיקתה מהרישום.',
+          '**שטר מכר** חתום, ומסירת החזקה בפרוטוקול עם קריאת מונים.',
+        ] },
+        { h2: 'שלושה עיכובים נפוצים, ואיך נמנעים מהם', bullets: [
+          '**הדירה לא רשומה בטאבו.** מבררים מראש מי מנהל את הרישום וכמה זמן לוקח אישור זכויות. [ההבדל בין טאבו לרמ״י](/guides/tabu-vs-ila-leasehold/).',
+          '**מרפסת או חדר בלי היתר.** בודקים את תיק הבניין לפני הפרסום ולא אחרי שהקונה מצא.',
+          '**חוב ישן לעירייה.** מבקשים פירוט חובות מוקדם, כי בלי האישור אי אפשר להעביר את הבעלות.',
+        ] },
+        { h2: 'איך אנחנו עוזרים', paras: ['כשאנחנו משווקים נכס, אנחנו עוברים אתכם על הרשימה הזו לפני הפרסום, כדי שלא תגיעו לחתימה עם מסמך חסר. [איך אנחנו מוכרים נכס](/services/sell-your-property/). המידע כאן כללי ולא מחליף ייעוץ של עורך דין לעסקה שלכם.'] },
+      ],
+      faq: [
+        { q: 'אילו מסמכים צריך כדי למכור דירה?', a: 'לפני הפרסום: נסח טאבו או אישור זכויות, היתר בנייה ותוכנית, ויתרת משכנתא. לחתימה: תעודות זהות של כל הבעלים וייפוי כוח אם צריך. להעברת הבעלות: אישור מס שבח, אישור עירייה לטאבו ומכתב סילוק משכנתא.' },
+        { q: 'אפשר למכור דירה שלא רשומה בטאבו?', a: 'כן. במקום נסח טאבו מציגים אישור זכויות מרשות מקרקעי ישראל או מהחברה המשכנת. התהליך יכול להיות ארוך יותר, ולכן כדאי לבקש את האישור עוד לפני שמפרסמים.' },
+        { q: 'תוך כמה זמן מדווחים לרשות המסים על המכירה?', a: 'בתוך 30 יום מיום העסקה. בדרך כלל עורך הדין מגיש את הדיווח.' },
+        { q: 'מי משלם את היטל ההשבחה, המוכר או הקונה?', a: 'לפי החוק, מי שהיה הבעלים (או החוכר לדורות) כשאושרה התוכנית. בחוזה אפשר להסכים אחרת, ולכן חשוב לכתוב את זה במפורש.' },
+      ],
+    },
+    en: {
+      h1: 'What documents do you need to sell a home in Israel', cardTitle: 'Documents for selling a home',
+      metaTitle: 'Documents Needed to Sell a Home in Israel | Afik Hanahal',
+      description: 'The documents for selling an apartment or house in Israel: what to prepare before listing, before the contract and for the transfer, and where to get each one.',
+      summary: 'Before you list you need three things: **proof of ownership** (a Tabu extract or a rights confirmation), **the building permit and plan**, and **the mortgage balance**. Tax and municipal confirmations are obtained after signing. Preparing the papers early avoids delays exactly when you have a buyer.',
+      sections: [
+        { h2: 'Before you list', table: { head: ['Document', 'Why you need it', 'Where to get it'], rows: [
+          ['A current Tabu extract', 'Shows the owner and any mortgage, attachment or caveat', 'Ordered online from the Ministry of Justice, for a fee'],
+          ['Rights confirmation', 'Instead of an extract, when the home is not registered in the Tabu', 'The Israel Land Authority or the housing company'],
+          ['Building permit and plan', 'To compare what was approved with what was built', 'The building file at the local planning committee'],
+          ['Mortgage payoff balance', 'To know how much comes off the proceeds', 'The bank'],
+          ['Your own purchase contract', 'Helps with capital gains tax and the description of the property', 'Your files, or the lawyer who handled your purchase'],
+          ['Municipal tax and building committee bills', 'Buyers ask, and an exact figure builds trust', 'The municipality and the building committee'],
+        ] }, paras: ['The extract is [ordered on the government website](https://www.gov.il/he/service/land_registration_extract), and anyone may order one for any property. Check that the name, parcel and area are right, and that no old note is still there that could be removed.'] },
+        { h2: 'Before you sign the contract', bullets: [
+          '**ID of every owner.** If two people are registered, both sign.',
+          '**Power of attorney** if an owner cannot attend. The lawyer drafts it.',
+          '**An inheritance or probate order**, if the property was inherited and is not yet registered to the heirs.',
+          '**A list of what stays**: air conditioners, kitchen, wardrobes. It goes into the contract.',
+          '**Known defects in writing**: damp, an addition without a permit, a dispute with a neighbour. Telling the buyer first is better than an argument after signing.',
+        ] },
+        { h2: 'After signing: what the transfer of ownership needs', bullets: [
+          '**Reporting to the Tax Authority** within 30 days of the deal, usually through the lawyer. ([Form 7000, Hebrew](https://www.gov.il/he/service/real-estate-tax-7000))',
+          '**Capital gains tax confirmation**, after payment or an exemption.',
+          '**A municipal confirmation for the Tabu**, showing no debts to the municipality on the property. ([Example: Tel Aviv, Hebrew](https://www.tel-aviv.gov.il/Residents/Assets/Pages/TransferringRights.aspx))',
+          '**Betterment levy**, if a plan that raised the property\'s value was approved. [When it is due and how much](/en/guides/betterment-levy-guide/).',
+          '**A bank letter** on paying off the mortgage and removing it from the register.',
+          '**A signed deed of sale**, and a handover record with meter readings.',
+        ] },
+        { h2: 'Three common delays, and how to avoid them', bullets: [
+          '**The home is not registered in the Tabu.** Find out early who keeps the records and how long a rights confirmation takes. [Tabu versus Israel Land Authority](/en/guides/tabu-vs-ila-leasehold/).',
+          '**A balcony or room without a permit.** Check the building file before listing, not after the buyer finds it.',
+          '**An old municipal debt.** Ask for a statement early: without the confirmation, ownership cannot be transferred.',
+        ] },
+        { h2: 'How we help', paras: ['When we market a property we go through this list with you before it is listed, so that you never reach signing with a document missing. [How we sell a property](/en/services/sell-your-property/). This is general information and does not replace a lawyer\'s advice on your own deal.'] },
+      ],
+      faq: [
+        { q: 'What documents do I need to sell an apartment in Israel?', a: 'Before listing: a Tabu extract or rights confirmation, the building permit and plan, and the mortgage balance. For signing: ID of every owner and a power of attorney if needed. For the transfer: capital gains tax confirmation, a municipal confirmation for the Tabu and a mortgage payoff letter.' },
+        { q: 'Can I sell a home that is not registered in the Tabu?', a: 'Yes. Instead of a Tabu extract you present a rights confirmation from the Israel Land Authority or the housing company. It can take longer, so ask for it before you list.' },
+        { q: 'How soon must the sale be reported to the Tax Authority?', a: 'Within 30 days of the deal. The lawyer usually files the report.' },
+        { q: 'Who pays the betterment levy, the seller or the buyer?', a: 'By law, whoever owned the property (or held the long lease) when the plan was approved. The contract may agree otherwise, so write it down explicitly.' },
       ],
     },
   },

@@ -4,7 +4,7 @@ const U = '2026-09-16'
 export const AREAS = [
   {
     slug: 'hod-hasharon', cta: 'land', updated: U, image: '/img/og-home.jpg',
-    related: { services: ['land-for-sale', 'land-brokerage', 'real-estate-development', 'sell-your-property'], areas: ['kfar-saba', 'raanana', 'sharon-region'], guides: ['how-to-check-building-rights', 'land-due-diligence-checklist', 'rezoning-process', 'how-to-sell-land'], glossary: ['taba', 'private-land', 'detached-house', 'urban-renewal'] },
+    related: { services: ['land-for-sale', 'land-brokerage', 'real-estate-development', 'sell-your-property'], areas: ['kfar-saba', 'raanana', 'sharon-region'], guides: ['how-to-check-building-rights', 'land-due-diligence-checklist', 'rezoning-process', 'how-to-sell-land', 'documents-to-sell-property'], glossary: ['taba', 'private-land', 'detached-house', 'urban-renewal'] },
     he: {
       h1: 'נדל"ן וקרקעות בהוד השרון — יזמות, שיווק ותיווך', cardTitle: 'הוד השרון', placeName: 'הוד השרון',
       metaTitle: 'נדל"ן בהוד השרון: קרקעות, מגרשים, יזמות ושיווק נכסים | אפיק הנחל',
@@ -47,7 +47,7 @@ export const AREAS = [
   },
   {
     slug: 'kfar-saba', cta: 'sell', updated: U,
-    related: { services: ['sell-your-property', 'land-brokerage', 'land-investment'], areas: ['hod-hasharon', 'raanana', 'sharon-region'], guides: ['how-to-sell-property', 'property-valuation'], glossary: ['urban-renewal', 'tama-38', 'pinui-binui', 'building-rights'] },
+    related: { services: ['sell-your-property', 'land-brokerage', 'land-investment'], areas: ['hod-hasharon', 'raanana', 'sharon-region'], guides: ['how-to-sell-property', 'property-valuation', 'documents-to-sell-property'], glossary: ['urban-renewal', 'tama-38', 'pinui-binui', 'building-rights'] },
     he: {
       h1: 'נדל"ן בכפר סבא — מכירת נכסים, קרקעות והתחדשות עירונית', cardTitle: 'כפר סבא', placeName: 'כפר סבא',
       metaTitle: 'נדל"ן בכפר סבא: מכירת דירות ובתים, קרקעות ומגרשים | אפיק הנחל',
@@ -85,7 +85,7 @@ export const AREAS = [
   },
   {
     slug: 'raanana', cta: 'sell', updated: U,
-    related: { services: ['sell-your-property', 'rent-your-property', 'project-marketing'], areas: ['herzliya', 'kfar-saba', 'sharon-region'], guides: ['how-to-sell-property', 'property-valuation'], glossary: ['detached-house', 'penthouse', 'exclusivity', 'appraiser'] },
+    related: { services: ['sell-your-property', 'rent-your-property', 'project-marketing'], areas: ['herzliya', 'kfar-saba', 'sharon-region'], guides: ['how-to-sell-property', 'property-valuation', 'documents-to-sell-property'], glossary: ['detached-house', 'penthouse', 'exclusivity', 'appraiser'] },
     he: {
       h1: 'נדל"ן ברעננה — מכירה, השכרה ושיווק נכסים', cardTitle: 'רעננה', placeName: 'רעננה',
       metaTitle: 'נדל"ן ברעננה: מכירת דירות ובתים, השכרה ושיווק נכסים | אפיק הנחל',
@@ -123,7 +123,7 @@ export const AREAS = [
   },
   {
     slug: 'herzliya', cta: 'sell', updated: U,
-    related: { services: ['sell-your-property', 'project-marketing', 'land-brokerage'], areas: ['raanana', 'sharon-region'], guides: ['how-to-sell-property', 'property-valuation'], glossary: ['penthouse', 'detached-house', 'appraiser', 'purchase-tax'] },
+    related: { services: ['sell-your-property', 'project-marketing', 'land-brokerage'], areas: ['raanana', 'sharon-region', 'netanya'], guides: ['how-to-sell-property', 'property-valuation', 'documents-to-sell-property'], glossary: ['penthouse', 'detached-house', 'appraiser', 'purchase-tax'] },
     he: {
       h1: 'נדל"ן בהרצליה — בתי יוקרה, דירות ונכסים למכירה', cardTitle: 'הרצליה', placeName: 'הרצליה',
       metaTitle: 'נדל"ן בהרצליה: מכירת בתי יוקרה, דירות ונכסים | אפיק הנחל',
@@ -159,7 +159,7 @@ export const AREAS = [
   },
   {
     slug: 'sharon-region', cta: 'land', updated: U,
-    related: { services: ['land-for-sale', 'land-brokerage', 'real-estate-development', 'land-investment'], areas: ['hod-hasharon', 'kfar-saba', 'raanana', 'herzliya'], guides: ['agricultural-vs-residential-land', 'land-due-diligence-checklist', 'agricultural-land-investment', 'rezoning-process', 'what-is-real-estate-development', 'buying-a-nahala', 'undivided-land-musha', 'havatzelet-north-netanya-tamal-1071'], glossary: ['private-land', 'agricultural-land', 'taba', 'district-committee', 'vatmal'] },
+    related: { services: ['land-for-sale', 'land-brokerage', 'real-estate-development', 'land-investment'], areas: ['hod-hasharon', 'kfar-saba', 'raanana', 'herzliya', 'netanya'], guides: ['agricultural-vs-residential-land', 'land-due-diligence-checklist', 'agricultural-land-investment', 'rezoning-process', 'what-is-real-estate-development', 'buying-a-nahala', 'undivided-land-musha', 'havatzelet-north-netanya-tamal-1071'], glossary: ['private-land', 'agricultural-land', 'taba', 'district-committee', 'vatmal'] },
     he: {
       h1: 'נדל"ן וקרקעות בשרון — המדריך של אפיק הנחל לאזור', cardTitle: 'אזור השרון', placeName: 'השרון',
       metaTitle: 'נדל"ן וקרקעות בשרון: הוד השרון, כפר סבא, רעננה, הרצליה ורמת השרון | אפיק הנחל',
@@ -202,7 +202,7 @@ export const AREAS = [
   },
   {
     slug: 'ramat-hasharon', cta: 'sell', updated: U,
-    related: { services: ['sell-your-property', 'project-marketing', 'land-brokerage', 'project-management-supervision'], areas: ['herzliya', 'hod-hasharon', 'sharon-region'], guides: ['property-valuation', 'how-to-sell-property', 'construction-supervision'], glossary: ['detached-house', 'building-rights', 'boutique-project', 'betterment-levy', 'urban-renewal'] },
+    related: { services: ['sell-your-property', 'project-marketing', 'land-brokerage', 'project-management-supervision'], areas: ['herzliya', 'hod-hasharon', 'sharon-region'], guides: ['property-valuation', 'how-to-sell-property', 'construction-supervision', 'documents-to-sell-property'], glossary: ['detached-house', 'building-rights', 'boutique-project', 'betterment-levy', 'urban-renewal'] },
     he: {
       h1: 'נדל"ן ברמת השרון — בתים פרטיים, מגרשים ופרויקטי בוטיק', cardTitle: 'רמת השרון', placeName: 'רמת השרון',
       metaTitle: 'נדל"ן ברמת השרון: מכירת בתים פרטיים, מגרשים ופרויקטים | אפיק הנחל',
@@ -240,7 +240,7 @@ export const AREAS = [
   },
   {
     slug: 'central-israel', cta: 'land', updated: U,
-    related: { services: ['land-for-sale', 'land-brokerage', 'land-investment', 'real-estate-development', 'project-management-supervision'], areas: ['sharon-region', 'hod-hasharon', 'kfar-saba', 'raanana', 'herzliya', 'ramat-hasharon'], guides: ['rmi-tenders-and-private-land', 'land-due-diligence-checklist', 'rezoning-process', 'agricultural-land-investment', 'what-is-real-estate-development', 'havatzelet-north-netanya-tamal-1071'], glossary: ['private-land', 'agricultural-land', 'vatmal', 'district-committee', 'taba'] },
+    related: { services: ['land-for-sale', 'land-brokerage', 'land-investment', 'real-estate-development', 'project-management-supervision'], areas: ['sharon-region', 'hod-hasharon', 'kfar-saba', 'raanana', 'herzliya', 'ramat-hasharon', 'netanya'], guides: ['rmi-tenders-and-private-land', 'land-due-diligence-checklist', 'rezoning-process', 'agricultural-land-investment', 'what-is-real-estate-development', 'havatzelet-north-netanya-tamal-1071'], glossary: ['private-land', 'agricultural-land', 'vatmal', 'district-committee', 'taba'] },
     he: {
       h1: 'קרקעות ונדל"ן במרכז הארץ — איתור, שיווק ויזמות', cardTitle: 'מרכז הארץ', placeName: 'מחוז המרכז',
       metaTitle: 'קרקעות, מגרשים ונדל"ן במרכז הארץ: איתור, שיווק ויזמות | אפיק הנחל',
@@ -269,6 +269,86 @@ export const AREAS = [
       faq: [
         { q: 'Where should I look for land in Central Israel?', a: 'At the built-up boundaries of cities with approved comprehensive outline plans and Vatmal plans in progress. But "should" depends on price: land in an excellent location at a price assuming certain rezoning is not necessarily a good deal. Check documents, not stories.' },
         { q: 'Do you operate outside the Sharon?', a: 'Yes. Our focus is the Sharon and the Central District, and we also support deals and projects in other areas case by case.' },
+      ],
+    },
+  },
+  {
+    slug: 'netanya', cta: 'buy', updated: '2026-12-27', image: '/605-Havatzelet-HaSharon-Netanya/media/og.jpg',
+    related: { services: ['project-marketing', 'sell-your-property', 'land-investment'], areas: ['sharon-region', 'herzliya', 'central-israel'], guides: ['havatzelet-north-netanya-tamal-1071', 'rmi-tenders-and-private-land', 'how-to-sell-property'], glossary: ['vatmal', 'purchase-tax', 'penthouse'] },
+    he: {
+      h1: 'נדל"ן בנתניה: דירות חדשות, מכירת נכסים וקרקעות', cardTitle: 'נתניה', placeName: 'נתניה',
+      metaTitle: 'נדל"ן בנתניה: דירות חדשות ומכירת נכסים | אפיק הנחל',
+      description: 'מה כדאי לדעת לפני שקונים או מוכרים נכס בנתניה: אזורי העיר, השכונה החדשה בצפון, תחבורה ומה בודקים בדירה חדשה או יד שנייה.',
+      summary: 'נתניה היא העיר הגדולה בשרון, על חוף הים, עם כ-230 אלף תושבים. יש בה בנייה ותיקה במרכז, שכונות חדשות בדרום ושכונה חדשה שמתוכננת בצפון, **מתחם חבצלת**. אפיק הנחל משווקת שם את [מגרש 605](/605-Havatzelet-HaSharon-Netanya/), ומלווה מוכרים, קונים ובעלי קרקע בעיר ובסביבתה.',
+      sections: [
+        { h2: 'איך העיר בנויה', bullets: [
+          '**מרכז העיר** — בנייה ותיקה ליד החוף ורחובות המסחר. כאן כדאי לבדוק את מצב הבניין, ואם יש תוכנית להתחדשות עירונית.',
+          '**הדרום והמזרח** — שכונות חדשות יותר, ובהן קריית השרון, ששוכנת בין כביש 2 לכביש 4. ([ynet](https://www.ynet.co.il/articles/0,7340,L-4740755,00.html))',
+          '**הצפון** — מתחם חבצלת (תמ״ל 1071), שכונה חדשה בתכנון ובבנייה בין נתניה לחבצלת השרון. ריכזנו את כל מה שידוע עליה [במדריך נפרד](/guides/havatzelet-north-netanya-tamal-1071/).',
+        ] },
+        { h2: 'תחבורה', paras: [
+          'את העיר משרתות שלוש תחנות רכבת: **נתניה**, ליד מחלף נתניה שבו כביש 2 פוגש את כביש 57, **נתניה ספיר** באזור התעשייה הדרומי, ו**בית יהושע** מדרום לעיר. ([ויקיפדיה](https://en.wikipedia.org/wiki/Netanya_railway_station)) המרחק מתחנה משתנה מאוד בין שכונה לשכונה, ולכן כדאי לבדוק את הדרך מהכתובת עצמה ובשעה שבה נוסעים בפועל.',
+        ] },
+        { h2: 'לפני שקונים דירה בנתניה', bullets: [
+          '**דירה חדשה** — מה שלב ההיתר, מי היזם והקבלן, אילו בטוחות מקבלים על כל תשלום ומה כלול במחיר.',
+          '**דירה יד שנייה** — נסח טאבו או אישור זכויות, התאמה להיתר, מצב הבניין, ומה מתוכנן במגרשים שמסביב.',
+          '**קרבה לים** — לבדוק את הבניין מבחוץ: באזור החוף הבטון, המעקות והמערכות נשחקים מהר יותר.',
+          '**נוף** — לבדוק בתוכניות מה מותר לבנות מול החלון, לא רק מה בנוי היום.',
+          '**מס רכישה** — [המחשבון שלנו](/tools/purchase-tax-calculator/) נותן אומדן לפי מצב הקונה.',
+        ] },
+        { h2: 'לפני שמוכרים נכס בנתניה', bullets: [
+          'משווים לעסקאות שנסגרו באותה שכונה, ורצוי באותו רחוב: ההבדלים בין אזורי העיר גדולים.',
+          'מציינים במודעה מה מיוחד בדירה הזו: כיוון, קומה, חניה, ממ״ד ומרפסת, עם השטחים המדויקים.',
+          'בודקים מראש מס שבח, היטל השבחה ומשכנתא. [איך מוכרים נכס, שלב אחר שלב](/guides/how-to-sell-property/).',
+        ] },
+        { h2: 'מה אנחנו עושים בנתניה', bullets: [
+          'שיווק [מגרש 605 במתחם חבצלת](/605-Havatzelet-HaSharon-Netanya/): 132 דירות בחמישה בניינים בצפון העיר.',
+          'תיווך ושיווק דירות, בתים ונכסים למכירה ולהשכרה.',
+          'ליווי בעלי קרקע ומשקיעים בעיר ובעמק חפר.',
+        ] },
+      ],
+      faq: [
+        { q: 'איפה בונים דירות חדשות בנתניה?', a: 'בין השאר במתחם חבצלת בצפון העיר (תמ״ל 1071), שבו כמה יזמים מתכננים ובונים במקביל. גם בשכונות אחרות יש בנייה חדשה ופרויקטים של התחדשות עירונית. את מצב ההיתר של כל בניין בודקים מול הוועדה המקומית לתכנון ובנייה.' },
+        { q: 'מה ההבדל בין צפון נתניה לדרום העיר?', a: 'בצפון מתוכננת שכונה חדשה לגמרי, כך שחלק מהשירותים ומהכבישים ייבנו יחד עם הבתים. בדרום יש שכונות שכבר מאוכלסות, קרוב לאזורי התעסוקה ולתחנת נתניה ספיר. מי שצריך לעבור בקרוב יעדיף לרוב שכונה קיימת.' },
+        { q: 'האם מס הרכישה בנתניה שונה מערים אחרות?', a: 'לא. מדרגות מס הרכישה הן ארציות ותלויות במצב הקונה (דירה יחידה, דירה נוספת, עולה חדש או תושב חוץ) ולא בעיר.' },
+      ],
+    },
+    en: {
+      h1: 'Real estate in Netanya: new apartments, selling property and land', cardTitle: 'Netanya', placeName: 'Netanya',
+      metaTitle: 'Netanya Real Estate: New Apartments & Selling | Afik Hanahal',
+      description: 'What to know before you buy or sell in Netanya: the parts of the city, the new northern neighbourhood, transport, and what to check in a new or resale home.',
+      summary: 'Netanya is the largest city in the Sharon region, on the Mediterranean coast, with about 230,000 residents. It has older buildings in the centre, newer neighbourhoods in the south, and a new neighbourhood planned in the north, the **Havatzelet compound**. Afik Hanahal markets [Plot 605](/605-Havatzelet-HaSharon-Netanya/en/) there and works with sellers, buyers and landowners in and around the city.',
+      sections: [
+        { h2: 'How the city is laid out', bullets: [
+          '**The centre** — older buildings near the beach and the shopping streets. Check the state of the building and whether an urban renewal plan exists.',
+          '**South and east** — newer neighbourhoods, among them Kiryat HaSharon, which sits between Highway 2 and Route 4. ([ynet, Hebrew](https://www.ynet.co.il/articles/0,7340,L-4740755,00.html))',
+          '**The north** — the Havatzelet compound (TAMAL 1071), a new neighbourhood being planned and built between Netanya and Havatzelet HaSharon. Everything known about it is in [a separate guide](/en/guides/havatzelet-north-netanya-tamal-1071/).',
+        ] },
+        { h2: 'Getting around', paras: [
+          'Three railway stations serve the city: **Netanya**, near the interchange where Highway 2 meets Route 57, **Netanya Sapir** in the southern industrial zone, and **Beit Yehoshua** south of the city. ([Wikipedia](https://en.wikipedia.org/wiki/Netanya_railway_station)) The distance to a station varies a lot between neighbourhoods, so check the trip from the exact address, at the hour you will really travel.',
+        ] },
+        { h2: 'Before you buy in Netanya', bullets: [
+          '**A new apartment** — the permit stage, who the developer and contractor are, what security you receive for each payment, and what the price includes.',
+          '**A resale apartment** — the Tabu extract or rights confirmation, whether it matches its permit, the state of the building, and what is planned on the plots around it.',
+          '**Close to the sea** — look at the building from outside: concrete, railings and systems wear faster near the coast.',
+          '**A view** — check in the plans what may be built in front of the window, not only what stands there today.',
+          '**Purchase tax** — [our calculator](/en/tools/purchase-tax-calculator/) gives an estimate for your situation.',
+        ] },
+        { h2: 'Before you sell in Netanya', bullets: [
+          'Compare with deals closed in the same neighbourhood, ideally the same street: the parts of the city differ widely.',
+          'Say in the listing what is special about this home: orientation, floor, parking, safe room and balcony, with exact areas.',
+          'Check capital gains tax, betterment levy and the mortgage in advance. [How to sell a property, step by step](/en/guides/how-to-sell-property/).',
+        ] },
+        { h2: 'What we do in Netanya', bullets: [
+          'Marketing [Plot 605 in the Havatzelet compound](/605-Havatzelet-HaSharon-Netanya/en/): 132 apartments in five buildings in the north of the city.',
+          'Brokerage and marketing of apartments, houses and other property, for sale and for rent.',
+          'Working with landowners and investors in the city and in Emek Hefer.',
+        ] },
+      ],
+      faq: [
+        { q: 'Where are new apartments being built in Netanya?', a: 'Among other places, in the Havatzelet compound in the north of the city (TAMAL 1071), where several developers plan and build side by side. Other neighbourhoods also have new construction and urban renewal projects. The permit status of a building is checked with the local planning committee.' },
+        { q: 'What is the difference between the north and the south of the city?', a: 'The north is getting an entirely new neighbourhood, so some of its services and roads will be built together with the homes. The south has neighbourhoods that are already lived in, close to the business areas and Netanya Sapir station. Anyone who needs to move soon will usually prefer an existing neighbourhood.' },
+        { q: 'Is purchase tax different in Netanya?', a: 'No. The brackets are national and depend on the buyer (only home, additional home, new immigrant or non-resident), not on the city.' },
       ],
     },
   },
