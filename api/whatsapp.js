@@ -157,8 +157,9 @@ async function getAIResponse(userMessage, from) {
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 512,
+        model: 'claude-haiku-5-5',
+        max_tokens: 700,                   // its tokenizer counts ~30% more tokens for the same text than Haiku 4.5
+        thinking: { type: 'disabled' },    // on by default since 5.5: it would eat max_tokens and come before the text
         system: SYSTEM_PROMPT,
         messages: [{ role: 'user', content: userMessage }],
       }),
@@ -172,7 +173,7 @@ async function getAIResponse(userMessage, from) {
 
     const data = await response.json()
     await recordAiUsage({ feature: 'wa-reply', auto: true, usage: data.usage, model: data.model })
-    return data.content?.[0]?.text || fallbackReply()
+    return data.content?.find(b => b.type === 'text')?.text || fallbackReply()
   } catch (err) {
     console.error('[AI] Fetch error:', err)
     return fallbackReply()
