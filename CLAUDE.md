@@ -545,6 +545,10 @@ callback rule). A template the office edited in the database (a project's own we
 token (`KURKOOS_FINANCE_HOOK_TOKEN`, the one the finance WhatsApp forward already uses) and calls `welcomeExternalLead(…, {
 source: 'kurkoos', text })` with the wording of `lib/kurkoos-welcome.js` ("…באתר של קבוצת קורקוס לגבי <נושא>. מתי נוח לכם
 שנדבר, היום או מחר?"), so the same switch, the same "nobody wrote to them" rule and `automation_log` as `kurkoos:<id>` apply.
+**The other way** (2026-12-27, `lib/kurkoos-bridge.js`, tested): whoever writes from a WhatsApp button of the Kurkoos site becomes a
+lead on that site's board, with the buttons they tap (`onKurkoosLead` → `POST /api/wa-lead` there); no other chat leaves. The Kurkoos
+admin asks for Google reviews through this line: `kurkoos-send` (one text, stored like every message, never to a lead who opted out)
+and `kurkoos-replies` (who answered and who wrote "הסר", without the words). Its queue, pace and hours are in kurkoos-group `server/reviews.js`.
 **Meta Lead Ads leads** (`meta_leads`, admin "Lead Center") get the same welcome: the webhook (`/api/meta/webhook`, page
 event `leadgen`) and every sync call `welcomeMetaLead` → `Auto.welcomeExternalLead` (tested in `lib/automations-welcome.test.mjs`):
 the welcome template and on/off switch, sent from the office WhatsApp through Green API, logged in `automation_log` as

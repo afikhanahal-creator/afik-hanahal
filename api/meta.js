@@ -55,6 +55,7 @@ import * as Login from '../lib/admin-login.js'
 import * as Roles from '../lib/admin-roles.js'
 import * as Mkt from '../lib/marketing-server.js'
 import * as WaIntel from '../lib/wa-intel-server.js'
+import * as KurkoosBridge from '../lib/kurkoos-bridge.js'
 import * as Conn from '../lib/connections.js'
 import * as Agent from '../lib/publish-agent-server.js'
 import * as Guard from '../lib/publish-guard.js'
@@ -183,6 +184,8 @@ async function handleGreenHook(req, res) {
       Auto.onIncomingMessage(ev.row).catch(e => console.error('[green-hook] callback', e.message)),
       // the Kurkoos site's WhatsApp button: one short "how can we help" reply (lib/automations.js onKurkoosSiteOpener)
       Auto.onKurkoosSiteOpener(ev.row).catch(e => console.error('[green-hook] kurkoos opener', e.message)),
+      // the same inquiry goes to the leads board of the Kurkoos site, with what they tap (lib/kurkoos-bridge.js)
+      KurkoosBridge.onKurkoosLead(ev.row, ev.button).then(r => { if (r.error) console.error('[green-hook] kurkoos lead', r.error) }).catch(e => console.error('[green-hook] kurkoos lead', e.message)),
       // …and a tap on one of that reply's buttons gets the next question, or the thank-you
       ...(ev.button ? [Auto.onKurkoosButton(ev.row, ev.button).catch(e => console.error('[green-hook] kurkoos button', e.message))] : []),
       // WhatsApp Lead Intelligence: who wrote, which project, a Hebrew name, a lead (lib/wa-intel-server.js) — nothing is sent to them
@@ -3843,12 +3846,40 @@ function slimGreenMsg(m) {
 // here, not by the caller, and says the lead came from Kurkoos Group. It ends with the time question, so a reply that
 // names a time becomes a callback task (askedForTime). Auth: the token the two sites already share for the finance
 // WhatsApp forward (KURKOOS_FINANCE_HOOK_TOKEN here = FINANCE_WHATSAPP_WEBHOOK_TOKEN there), never in the address.
+function kurkoosAuth(req) {
+  const want = Buffer.from(String(process.env.KURKOOS_FINANCE_HOOK_TOKEN || '').trim())
+  const got = Buffer.from(String(req.headers['authorization'] || '').replace(/^Bearer\s+/i, '').trim())
+  return want.length > 0 && got.length === want.length && crypto.timingSafeEqual(got, want)
+}
+// The Google review requests of the Kurkoos admin (kurkoos-group server/reviews.js keeps the queue, the pace and the hours):
+// kurkoos-send { phone, text } sends one, kurkoos-replies { since: { phone: iso } } tells who answered (lib/kurkoos-bridge.js)
+async function handleKurkoosReviews(req, res, path) {
+  res.setHeader('Cache-Control', 'no-store')
+  if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
+  if (!kurkoosAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
+  const b = req.body || {}
+  if (path === 'kurkoos-replies') {
+    const since = Object.fromEntries(Object.entries(b.since || {}).filter(([p, t]) => /^\d{10,15}$/.test(p) && Number.isFinite(Date.parse(t))).slice(0, 300))
+    const phones = Object.keys(since)
+    if (!phones.length) return res.status(200).json({ ok: true, replies: {} })
+    const from = new Date(Math.min(...Object.values(since).map(t => Date.parse(t)))).toISOString()
+    const { data, error } = await sb().from('wa_messages').select('phone,body,ts').in('phone', phones).eq('direction', 'in').gte('ts', from).order('ts', { ascending: false }).limit(1000)
+    if (error) return res.status(502).json({ ok: false, error: 'read failed' })
+    return res.status(200).json({ ok: true, replies: KurkoosBridge.repliesOf(data, since) })
+  }
+  if (b.check) return res.status(200).json({ ok: Auto.greenConfigured() })
+  const phone = String(b.phone || '').replace(/\D/g, '')
+  if (!/^\d{10,15}$/.test(phone) || phone === '972559811814' || !KurkoosBridge.mayText(b.text)) return res.status(400).json({ ok: false, error: 'bad request' })
+  const lead = await Auto.findLeadByPhone(phone).catch(() => null)
+  if (lead?.crm_data?.auto?.optOut) return res.status(200).json({ ok: false, optout: true })
+  const r = await Auto.sendText(phone, String(b.text), { linkPreview: false })
+  // maybe: no answer from Green in time, so the message may be out. The caller never sends it again
+  return res.status(200).json(r?.ok ? { ok: true } : { ok: false, quota: !!r?.quota, maybe: KurkoosBridge.unclear(r?.error), error: String(r?.error || 'send failed').slice(0, 160) })
+}
 async function handleKurkoosLead(req, res) {
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
-  const want = String(process.env.KURKOOS_FINANCE_HOOK_TOKEN || '').trim()
-  const got = String(req.headers['authorization'] || '').replace(/^Bearer\s+/i, '').trim()
-  if (!want || got.length !== want.length || !crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want))) return res.status(401).json({ error: 'Unauthorized' })
+  if (!kurkoosAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
   const b = req.body || {}
   const phone = normalizePhone(String(b.phone || ''))
   if (!/^972\d{8,9}$/.test(phone)) return res.status(400).json({ ok: false, error: 'bad phone' })
@@ -4119,6 +4150,7 @@ export default async function handler(req, res) {
   if (path === 'connect')        return handleConnect(req, res)
   if (path === 'lead-welcome')   return handleLeadWelcome(req, res)
   if (path === 'kurkoos-lead')   return handleKurkoosLead(req, res)
+  if (path === 'kurkoos-send' || path === 'kurkoos-replies') return handleKurkoosReviews(req, res, path)
   if (path === 'admin-login' || path === 'admin-login-link' || path === 'admin-session' || path === 'admin-password' || path === 'admin-users' || path === 'admin-users-save') return handleAdminLogin(req, res, path)
   if (path === 'lead-to-crm' || path === 'crm-sync') return handleMetaCRM(req, res, path)
 
