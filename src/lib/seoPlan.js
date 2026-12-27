@@ -31,6 +31,7 @@ export const KEYWORDS = [
   { kw: 'קרקע בטאבו או קרקע מינהל', cluster: 'תכנון', intent: 'מידע', url: '/guides/tabu-vs-ila-leasehold/', status: 'live', pr: 'P2', conv: 'בינוני' },
   { kw: 'קרקע להשקעה בהוד השרון / מתחם 1202', cluster: 'אזורי', intent: 'מסחרי-מקומי', url: '/guides/hod-hasharon-1202-land/', status: 'live', pr: 'P1', conv: 'גבוה', note: 'סטטוס תכנוני מתוארך — לעדכן אחרי כל החלטה בוועדה', noteEn: 'Dated planning status — update after every committee decision' },
   { kw: 'קרקע להשקעה בכפר סבא / בן יהודה צפון / תמ"ל 3014', cluster: 'אזורי', intent: 'מסחרי-מקומי', url: '/guides/kfar-saba-ben-yehuda-north-land/', status: 'live', pr: 'P1', conv: 'גבוה', note: 'סטטוס תכנוני מתוארך — לעדכן אחרי כל דיון בוותמ"ל', noteEn: 'Dated planning status — update after every Vatmal hearing' },
+  { kw: 'קרקע ברעננה / מערב רעננה / דיפו רעננה', cluster: 'אזורי', intent: 'מסחרי-מקומי', url: '/guides/raanana-west-land/', status: 'live', pr: 'P1', conv: 'גבוה', note: 'סטטוס תכנוני מתוארך — לעדכן כשרע/מק/2020 מאושרת', noteEn: 'Dated planning status — update when RA/MK/2020 is approved' },
   { kw: 'מגרשים למכירה בכפר סבא / ברעננה / ברמת השרון', cluster: 'אזורי', intent: 'מסחרי-מקומי', url: '', status: 'gap', pr: 'P2', conv: 'גבוה', note: 'רק אם יש היצע אמיתי בעיר', noteEn: 'Only with real supply in the city' },
   // English
   { kw: 'land for sale Israel / buy plot Israel', cluster: 'English', intent: 'commercial', url: '/en/services/land-for-sale/', status: 'live', pr: 'P2', conv: 'בינוני' },

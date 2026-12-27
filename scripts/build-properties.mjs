@@ -96,7 +96,7 @@ try {
     const id = String(p.id)
     if (!/^[\w-]{1,80}$/.test(id)) continue
     mkdirSync(`dist/p/${id}`, { recursive: true })
-    writeFileSync(`dist/p/${id}/index.html`, renderLanding(template, p, { origin: ORIGIN, area: areaOf(p) }))
+    writeFileSync(`dist/p/${id}/index.html`, renderLanding(template, p, { origin: ORIGIN, area: areaOf(p), related: published }))
     pages++
   }
 } catch (e) { console.warn(`[build-properties] landing pages skipped: ${e.message}`) }
