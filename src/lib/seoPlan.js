@@ -35,6 +35,8 @@ export const KEYWORDS = [
   { kw: 'buying land in Israel as a foreigner', cluster: 'English', intent: 'informational', url: '/en/guides/buying-land-in-israel-as-a-foreigner/', status: 'live', pr: 'P2', conv: 'בינוני' },
   { kw: 'combination deal Israel landowner', cluster: 'English', intent: 'commercial', url: '/en/guides/combination-deal-for-landowners/', status: 'live', pr: 'P3', conv: 'בינוני' },
   { kw: 'betterment levy Israel', cluster: 'English', intent: 'informational', url: '/en/guides/betterment-levy-guide/', status: 'live', pr: 'P3', conv: 'נמוך' },
+  { kw: 'נדל"ן בנתניה / דירות חדשות בנתניה', cluster: 'אזורי', intent: 'מסחרי-מקומי', url: '/areas/netanya/', status: 'live', pr: 'P1', conv: 'גבוה' },
+  { kw: 'אילו מסמכים צריך כדי למכור דירה', cluster: 'מוכרים', intent: 'מידע', url: '/guides/documents-to-sell-property/', status: 'live', pr: 'P2', conv: 'גבוה' },
   // brand
   { kw: 'אפיק הנחל', cluster: 'מותג', intent: 'מותג', url: '/', status: 'live', pr: 'P1', conv: 'גבוה' },
 ]

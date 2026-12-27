@@ -126,7 +126,7 @@ export const SERVICES = [
   },
   {
     slug: 'sell-your-property', cta: 'sell', updated: U,
-    related: { services: ['rent-your-property', 'land-brokerage', 'project-marketing'], areas: ['hod-hasharon', 'kfar-saba', 'raanana', 'herzliya'], guides: ['how-to-sell-property', 'property-valuation', 'betterment-levy-guide'], glossary: ['exclusivity', 'capital-gains-tax', 'memorandum-of-understanding', 'appraiser', 'caveat'] },
+    related: { services: ['rent-your-property', 'land-brokerage', 'project-marketing'], areas: ['hod-hasharon', 'kfar-saba', 'raanana', 'herzliya', 'netanya'], guides: ['how-to-sell-property', 'property-valuation', 'betterment-levy-guide', 'documents-to-sell-property'], glossary: ['exclusivity', 'capital-gains-tax', 'memorandum-of-understanding', 'appraiser', 'caveat'] },
     he: {
       h1: 'מכירת נכס בשרון — שיווק דירות, בתים ומגרשים', cardTitle: 'מכירת נכס / שיווק למכירה', serviceType: 'שיווק נכסים למכירה',
       metaTitle: 'רוצים למכור נכס בהוד השרון, כפר סבא או רעננה? שיווק ומכירה | אפיק הנחל',
@@ -244,7 +244,7 @@ export const SERVICES = [
   },
   {
     slug: 'project-marketing', cta: 'project', updated: U,
-    related: { services: ['real-estate-development', 'sell-your-property'], areas: ['hod-hasharon', 'sharon-region'], guides: ['what-is-real-estate-development', 'how-to-sell-property'], glossary: ['developer', 'boutique-project', 'purchase-group', 'detached-house'] },
+    related: { services: ['real-estate-development', 'sell-your-property'], areas: ['hod-hasharon', 'sharon-region', 'netanya'], guides: ['what-is-real-estate-development', 'how-to-sell-property'], glossary: ['developer', 'boutique-project', 'purchase-group', 'detached-house'] },
     he: {
       h1: 'שיווק פרויקטים ובתי יוקרה בשרון', cardTitle: 'שיווק פרויקטים ובתי יוקרה', serviceType: 'שיווק פרויקטים',
       metaTitle: 'שיווק פרויקטים חדשים ובתי יוקרה בשרון | אפיק הנחל',

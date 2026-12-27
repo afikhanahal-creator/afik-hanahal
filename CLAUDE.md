@@ -450,7 +450,8 @@ indexed"), "לבקש מגוגל היום" = the 10 most valuable addresses (`wor
 remembered as asked for 14 days), every page with its state. The agent runs it daily; `mode` = `index` also sends the whole sitemap to IndexNow.
 **"מפת האתר" `/sitemap/` · `/en/sitemap/`** (`scripts/build-content.mjs`, the properties added by `build-properties.mjs`) links to every page and is
 linked from every footer; the content pages' footer also links the process / reviews / contact sections (they had one inbound link).
-**Drafts waiting for approval:** `/areas/netanya/` and `/guides/documents-to-sell-property/` (`content/drafts.mjs`).
+**Published 2026-12-27 with the office's approval:** `/areas/netanya/` (`AREA_TOWNS.netanya`: a Netanya listing now appears there and its property page links to it) and
+`/guides/documents-to-sell-property/`; `DRAFTS` is empty.
 **"מאחורי הקלעים" (2026-12-25 — the office: "more data, so it is easy to understand what happens behind the scenes"):** `/admin-panel/behind`,
 `src/BehindTab.jsx` ← `GET /api/meta/ops` (`lib/ops-server.js`, counts only, 45 s cache; rules `lib/ops.js`, tested): what needs a person, today /
 yesterday / 7 days, every background job's last run (`JOBS`, each with its own late limit), AI cost against the caps by day and by feature,
