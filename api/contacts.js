@@ -171,7 +171,7 @@ const CORS = {
 // ── Supabase helpers ──────────────────────────────────────────────────────────
 
 // A lead from a project's own landing page (lib/source-project.js — the 605 page, a booking made from it) is saved in that
-// project from its first second, its name with the project ("דנה כהן · חבצלת השרון גוש 605"), like a WhatsApp lead whose project is
+// project from its first second, its name with the project ("דנה כהן · חבצלת השרון - מגרש 605"), like a WhatsApp lead whose project is
 // known. The project is made the first time it is needed. A failed read changes nothing (never a list written over blind).
 async function placeInProject(row) {
   if (!specFor(row) || !SUPA_URL || !SUPA_KEY) return { row, inName: true, placed: false }

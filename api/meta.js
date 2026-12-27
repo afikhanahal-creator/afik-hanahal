@@ -36,7 +36,7 @@ import { hebrewFullName } from '../lib/hebrew-names.js'
 import { properHebrewName } from '../lib/name-proof.js'
 import { hebrewizeRecentNames } from '../lib/hebrew-lead-names.js'
 import { syncLeadContacts, leadCheck } from '../lib/lead-contact-sync.js'
-import { assignSourceProjects, specForText } from '../lib/source-project.js'
+import { assignSourceProjects, specForText, projectForSpec, renameInTemplates, SOURCE_PROJECTS } from '../lib/source-project.js'
 import { parseGreenHook, rowToGreen, mergeHistory, historyToRow } from '../lib/green-hook.js'
 import { forwardGreenHook } from '../lib/green-forward.js'
 import { avatarExpiry, avatarFresh, avatarPhone, socialAvatarFresh, socialKey, avatarKey, profileLinkOf } from '../lib/wa-avatar.js'
@@ -2656,7 +2656,7 @@ async function handleAutomations(req, res, action) {
     // ?leadcheck=1 — the live check: every lead of the last 14 days (Hebrew name? in the phone's WhatsApp under that name?) and every
     // number that wrote to the office line (is it in the system?) — counts only. ?contactsync=run[&all=1] — write the names now.
     // ?srcproject=check|run — the 605 landing page's leads (lib/source-project.js): how many there are, the newest one's day, how many
-    // are in the project "חבצלת השרון גוש 605" and saved in the office phone's WhatsApp with it, and the Meta campaign names that
+    // are in the project "חבצלת השרון - מגרש 605" and saved in the office phone's WhatsApp with it, and the Meta campaign names that
     // mention the plot. `run` makes / names the project, puts every such lead in it (name + project) and writes the phone's
     // contacts (≤ 25 a call — repeat until `contactsTodo` is 0). Counts and campaign names only: the workflow's log is public.
     // ?srcproject=wa|warun — the numbers that wrote to the office line about a SOURCE_PROJECTS project in the last 10 days
@@ -2695,6 +2695,15 @@ async function handleAutomations(req, res, action) {
       const a = await sourceProjects({ all: true, dry: !run, rename: run }).catch(e => ({ error: e.message }))
       const { data: rows } = await sb().from('contacts').select('source,created_at,crm_data').or('source.eq.page_project_605,crm_data->origin->>ref.eq.page_project_605,crm_data->origin->>page.ilike./605-Havatzelet%').limit(2000)
       const L = rows || []
+      // a renamed project takes its templates along (their group, pictures per project, its own welcome)
+      let templates = null
+      try {
+        const { data: st } = await sb().from('app_settings').select('value').eq('key', 'lead_projects').maybeSingle()
+        const p = projectForSpec(SOURCE_PROJECTS[0], st?.value || []), { cfg } = await Auto.loadConfig({ fresh: true })
+        const t = p ? renameInTemplates(cfg, p) : { changed: 0 }
+        if (run && t.changed) await Auto.saveConfig(t.cfg)
+        templates = { project: p?.name || '', moved: t.changed, inProject: p ? Object.values(t.cfg.templates || {}).filter(x => x?.project === p.name).length : 0 }
+      } catch (e) { templates = { error: e.message } }
       const days = {}
       for (const r of L) { const d = String(r.created_at || '').slice(0, 10); days[d] = (days[d] || 0) + 1 }
       const { data: camps } = await sb().from('meta_leads').select('campaign_name').or('campaign_name.ilike.%605%,campaign_name.ilike.%חבצלת%').limit(500)
@@ -2703,15 +2712,15 @@ async function handleAutomations(req, res, action) {
       // the office asked for these names in WhatsApp: a number the phone holds under another name gets the lead's name + project too
       // (a fuller name of the same person keeps its words; the old one stays on the lead as waContact.prevBook)
       const { data: own } = await sb().from('contacts').select('id').or('source.eq.page_project_605,crm_data->origin->>ref.eq.page_project_605,crm_data->origin->>page.ilike./605-Havatzelet%').limit(1000)
-      const ids = (own || []).map(r => r.id)
+      const ids = [...new Set([...(own || []).map(r => r.id), ...(a?.ids || [])])]
       const sync = run && ids.length ? await syncLeadContacts(sb(), contactDeps(), { ids, force: true, max: 25, budgetMs: 40000 }).catch(e => ({ error: e.message })) : null
       const plan = ids.length ? await syncLeadContacts(sb(), contactDeps(), { ids, force: true, dry: true }).catch(e => ({ error: e.message })) : null
       const { ids: _leadIds, ...counts } = a || {}
       return res.status(200).json({ ok: !a?.error, srcproject: {
         pass: counts, pageLeads: L.length, bySource: L.reduce((o, r) => ((o[r.source || '—'] = (o[r.source || '—'] || 0) + 1), o), {}), byDay: days,
-        inProject: L.filter(r => r.crm_data?.projectName === 'חבצלת השרון גוש 605').length,
+        inProject: L.filter(r => r.crm_data?.projectName === SOURCE_PROJECTS[0].name).length,
         inWhatsApp: L.filter(r => r.crm_data?.waContact?.ok && String(r.crm_data.waContact.name || '').includes('605')).length,
-        campaigns, contacts: sync && { written: sync.written, failed: sync.failed, done: sync.done, keep: sync.keep, skip: sync.skip, error: sync.error },
+        templates, campaigns, contacts: sync && { written: sync.written, failed: sync.failed, done: sync.done, keep: sync.keep, skip: sync.skip, error: sync.error },
         contactsTodo: plan?.todo, keep: plan?.keep,
       } })
     }
