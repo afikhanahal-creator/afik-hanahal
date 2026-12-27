@@ -36,6 +36,7 @@ async function indexCheck() {
     if (!b.ok || !b.left || !b.checked || b.stop) break
   }
   console.log(b.ok ? `Index: checked ${checked} · left ${b.left}${b.stop ? ` (stopped: ${b.stop})` : ''} · ${Object.entries(b.counts || {}).map(([k, v]) => `${k} ${v}`).join(' · ')} · sitemap handed to Google: ${b.sitemap}` : `Index: not checked (${b.setup?.why || b.error || 'no answer'})`)
+  if (MODE === 'index') for (const l of b.missing || []) console.log(`Missing: ${l}`)   // public addresses only
   return !!b.ok
 }
 if (MODE === 'gsc') process.exit(await gscSnapshot() ? 0 : 1)
