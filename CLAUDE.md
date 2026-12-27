@@ -253,14 +253,17 @@ Addresses, titles, descriptions, definitions, FAQ, links and JSON-LD are exactly
 tables (plan / rights / permit, the three taxes), short names, all strings · `lib/glossary-art.js` = the drawings: an axonometric engine, a plate per term
 (`dist/img/glossary/<slug>.svg`) and the town on the cover, whose nine signs are real links · `lib/glossary-page.js` = HTML, CSS (`.mag`), search, chapter bar ·
 `buildGlossary()` in `scripts/build-content.mjs`. **A new term needs** its entry in `glossary.mjs`, a chapter, `TERMS` (he + en) and a plate, or the build fails (`magazineErrors()`).
-Colours are the brand's only: periwinkle `#c5ccf6`, indigo `#3f4eb0` / `#2b3585`, ink `#1c2050`, sand and bronze; no rainbow. Headings: Noto Serif Hebrew light (self-hosted,
-`public/fonts`, OFL), text: Rubik. `typo()` turns an abbreviation's quote into ״ and leaves quotations alone. Our own properties come in at deploy (`glossaryListings()`:
+Colours are the brand's only: periwinkle `#c5ccf6`, indigo `#3f4eb0` / `#2b3585`, ink `#1c2050`, sand and bronze; no rainbow. Type: one family, Heebo (self-hosted variable, OFL; the office's choice, 2026-12-27): 700 headlines, 600 names, 500 labels, 400 text, 350 the quote (`--wd` / `--wt` / `--wq`). `typo()` turns an abbreviation's quote into ״ and leaves quotations alone. Our own properties come in at deploy (`glossaryListings()`:
 three on the hub; a penthouse on "פנטהאוז", houses, plots on the land terms; nothing fits = no section). A search with no result offers WhatsApp with the word; GA gets
 `glossary_search` with the number of results, never the words. Most readers land on a term, so every term page
 has the search too (its index is fetched on first use: `/glossary/index-{he,en}.json`), a contents list (folded on a phone) and the language switch on a phone; the chapter is
 a step of the breadcrumbs, never a label above the title. The header carries the office's original logo whole (2026-12-27, the picture the office sent): `public/img/logo-afik-hanachal.svg`, black, 92 px (72 on a phone), never the AH tile. Share pictures: `node scripts/glossary-cover.cjs`. QA: the scratchpad's `glos/qa.cjs` (interaction, 5 widths) and
 `glos/audit.cjs` (axe + layout shift: 0 and 0).
-
+**Only the glossary has the new design (2026-12-27 — the office: "put the site back as it was!! I only wanted this one page changed"):** #478 (all content pages) and #479 (homepage, property pages,
+listings) were taken down the same day; every page outside `/glossary/` is what it was before #477, compared file by file. **A design request about one page changes that page only; a wider change needs the
+office to name the pages.** The glossary keeps what was asked on it: its page (header, phone menu, one-screen lead form, footer, script) is `lib/glossary-shell.js`, its CSS `lib/glossary-style.js` (green `#82f67f` is the break
+in the rhythm: the quote band, arrow tiles, letters, labels, the next term, `Z.pop` inside the drawings; under ink text only), the WhatsApp and accessibility buttons on the right edge `lib/side-buttons.js`, whose menu is `src/A11yMenu.jsx` through the Vite entry
+`src/a11y-embed.jsx` (`dist/assets/a11y-*.js`). `src/AccessibilityWidget.jsx` stays the rest of the site's. Don't load any of these elsewhere. The withdrawn design is in #478 / #479 if the office ever asks.
 ## Project page: plot 605 (`landing/605`)
 
 `/605-Havatzelet-HaSharon-Netanya/` (+ `en/`) is a Next.js static export with its source in `landing/605` and the built files committed in

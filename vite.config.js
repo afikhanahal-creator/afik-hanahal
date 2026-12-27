@@ -120,6 +120,9 @@ export default defineConfig({
   build: {
     target: 'es2017',
     rollupOptions: {
+      // a11y = the accessibility menu of the glossary pages (lib/side-buttons.js), an entry of its own
+      input: { index: 'index.html', a11y: 'src/a11y-embed.jsx' },
+      preserveEntrySignatures: 'exports-only',
       output: {
         manualChunks(id) {
           if (!id.includes('node_modules')) return
