@@ -17,9 +17,12 @@ import { SERVICES } from '../content/services.mjs'
 import { AREAS } from '../content/areas.mjs'
 import { GUIDES } from '../content/guides.mjs'
 import { GLOSSARY } from '../content/glossary.mjs'
-import { COPY as MAG_COPY, magazineErrors, chapterOf } from '../content/glossary-magazine.mjs'
-import { PLATES, plate } from '../lib/glossary-art.js'
-import { hubBody, termBody, row, splitTitle, searchIndex, indexUrl, MAG_CSS, MAG_FACES, MAG_PRELOAD, MAG_HEAD_JS, magJs } from '../lib/glossary-page.js'
+import { COPY as MAG_COPY, TERMS, magazineErrors, chapterOf } from '../content/glossary-magazine.mjs'
+import { PLATES, EXTRA, plate } from '../lib/glossary-art.js'
+import { pageErrors, COPY as PAGE_COPY } from '../content/site-pages.mjs'
+import { articleBody, guidesHub, listHub, questionsHub, questionsJs, allPages, notFound, renderSection, faqBlock, listName, colorOf, titleParts } from '../lib/site-pages.js'
+import { FACES, PRELOAD, REVEAL_JS, BASE, GLOSSARY as GLOSSARY_CSS, PAGES as PAGES_CSS } from '../lib/page-style.js'
+import { hubBody, termBody, row, splitTitle, searchIndex, indexUrl, MAG_HEAD_JS, magJs, ARROW } from '../lib/glossary-page.js'
 import { COMPANY } from '../content/company.mjs'
 import { TOOLS } from '../content/tools.mjs'
 import { DRAFTS } from '../content/drafts.mjs'
@@ -27,11 +30,6 @@ import { validateHome } from '../lib/home-content.js'
 import { SECTION_ROUTES, sectionPath, sitemapEntries, applyRouteHead } from '../lib/site-routes.js'
 import { newest, pageDay, SECTIONS } from '../lib/sitemap-dates.js'
 import { renderHome } from '../lib/home-page.js'
-// Rubik from our own server, the same rules as index.html (2026-12-06: no flash of the fallback font)
-// shown once Rubik (Hebrew + Latin) is in, never later than 700 ms — the same rule as index.html
-const REVEAL_JS = "(function(){var d=0;function r(){if(d)return;d=1;document.documentElement.style.opacity='1'}setTimeout(r,700);try{document.fonts.load?Promise.all(['400','700','800'].map(function(w){return document.fonts.load(w+' 16px Rubik','אבג Abc')})).then(r,r):r()}catch(e){r()}})();"
-const RUBIK_FACES = `@font-face{font-family:Rubik;font-style:normal;font-weight:300 900;font-display:swap;src:url(/fonts/rubik-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:Rubik;font-style:normal;font-weight:300 900;font-display:swap;src:url(/fonts/rubik-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Rubik;font-style:normal;font-weight:300 900;font-display:swap;src:url(/fonts/rubik-hebrew.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}`
-
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DIST = path.join(ROOT, 'dist')
 
@@ -78,57 +76,10 @@ for (const d of DRAFTS) if (byKey.has(`${d.type}:${d.slug}`)) throw new Error(`d
 let DRAFT_MODE = false
 function ref(type, slug) { const p = byKey.get(`${type}:${slug}`) || (DRAFT_MODE && draftKey.get(`${type}:${slug}`)); if (!p) throw new Error(`broken related link ${type}:${slug}`); return p }
 
-// ── Inline CSS (dark brand theme, mobile-first, both directions) ─────────────
-const CSS = `
-:root{--bg:#09090F;--bg2:#0F0F1A;--card:#13132A;--cream:#E8E4D8;--muted:#A9A599;--dim:#8C8996;--purple:#8490D8;--green:#82F67F;--line:rgba(132,144,216,.18)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--cream);font-family:Rubik,Heebo,Arial,sans-serif;line-height:1.7;font-size:17px;-webkit-font-smoothing:antialiased}
-a{color:var(--purple)}a:hover{color:#a9b3ee}img{max-width:100%;height:auto}
-.skip{position:absolute;top:-80px;left:0;background:var(--purple);color:#09090F;font-weight:700;padding:8px 12px;z-index:100}.skip:focus{top:0}.skip:hover,.skip:visited{color:#09090F}
-header.top{position:sticky;top:0;z-index:50;background:rgba(9,9,15,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--cream);text-decoration:none;font-weight:800;font-size:18px}.brand img{width:34px;height:34px;border-radius:9px}
-nav.main{display:flex;gap:4px;flex-wrap:wrap}nav.main a{color:var(--muted);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:8px}nav.main a:hover,nav.main a[aria-current]{color:var(--cream);background:rgba(132,144,216,.12)}
-.topcta{display:flex;gap:8px}.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:12px;font-weight:700;text-decoration:none;font-size:15px;border:1px solid transparent;cursor:pointer;font-family:inherit;transition:transform .15s}
-.btn:hover{transform:translateY(-1px)}.btn-p{background:var(--purple);color:#09090F}.btn-g{background:var(--green);color:#0a1a0a}.btn-o{background:transparent;border-color:var(--line);color:var(--cream)}
-.btn-wa{background:#25D366;color:#062a12}.small{font-size:13px;padding:7px 12px}
-@media(max-width:820px){nav.main{display:none}.topcta .btn-o{display:none}}
-main{padding:36px 0 40px}.crumbs{font-size:13px;color:var(--dim);margin-bottom:18px}.crumbs a{color:var(--muted);text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:6px 0}.crumbs span{margin:0 6px}
-h1{font-size:clamp(28px,4.4vw,44px);line-height:1.2;margin:0 0 14px;font-weight:900;letter-spacing:-.01em}
-.draftnote{background:#3a2a0a;border:1px solid #f5c26b;color:#f5c26b;border-radius:10px;padding:8px 14px;font-weight:700;font-size:15px}
-.lead{font-size:19px;color:var(--cream);background:linear-gradient(135deg,rgba(132,144,216,.14),rgba(130,246,127,.06));border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin:18px 0 26px}
-.lead b{color:var(--green)}.meta{font-size:13px;color:var(--dim);margin-bottom:10px;display:flex;gap:14px;flex-wrap:wrap}
-article h2{font-size:26px;margin:38px 0 12px;font-weight:800;color:var(--cream)}article h3{font-size:20px;margin:26px 0 8px;font-weight:700;color:#d9d5f5}
-article p{margin:0 0 14px;color:#d8d4c8}article ul,article ol{padding-inline-start:22px;margin:0 0 16px;color:#d8d4c8}article li{margin:6px 0}
-table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:15px;display:block;overflow-x:auto}th,td{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--purple);font-weight:700;background:rgba(132,144,216,.06)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:14px 0 8px}
-.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;color:var(--cream);text-decoration:none;transition:border-color .15s,transform .15s}.card:hover{border-color:var(--purple);transform:translateY(-2px)}
-.card b{display:block;font-size:16px;margin-bottom:6px}.card span{font-size:14px;color:var(--muted);line-height:1.55}.card small{display:block;margin-top:10px;font-size:12px;color:var(--purple)}
-.card.listing img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:10px;margin-bottom:12px;background:rgba(255,255,255,.05)}.card.listing small{font-size:14px;font-weight:700}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}.chip{font-size:13px;padding:5px 12px;border-radius:20px;border:1px solid var(--line);color:var(--cream);text-decoration:none;background:rgba(255,255,255,.03)}.chip:hover{border-color:var(--purple)}
-.faq details{border:1px solid var(--line);border-radius:12px;padding:0 18px;margin:8px 0;background:var(--bg2)}.faq summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}.faq summary::after{content:'+';color:var(--purple);font-size:20px}.faq details[open] summary::after{content:'–'}
-.faq summary::-webkit-details-marker{display:none}.faq .a{padding:0 0 16px;color:#d8d4c8}
-section.cta{margin:44px 0 10px;background:linear-gradient(135deg,#171633,#0f1f19);border:1px solid var(--line);border-radius:20px;padding:26px 24px}
-section.cta h2{margin:0 0 6px;font-size:24px}section.cta p{color:var(--muted);margin:0 0 18px}.ctarow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.form{margin-top:8px}.form .step{display:none}.form .step.on{display:block}.form label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
-.form input,.form select,.form textarea{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--cream);font:inherit;font-size:16px}
-.form input:focus,.form select:focus,.form textarea:focus{outline:2px solid var(--purple);outline-offset:1px}
-.intents{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.intents button{padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--cream);font:inherit;font-weight:700;cursor:pointer}
-.intents button[aria-pressed=true]{border-color:var(--green);background:rgba(130,246,127,.12)}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.row2{grid-template-columns:1fr}}
-.form .nav{display:flex;gap:10px;margin-top:16px;align-items:center}.form .ok{color:var(--green);font-weight:700}.form .err{color:#ff8a8a}.form .priv{font-size:12px;color:var(--dim);margin-top:10px}
-.progress{height:4px;background:rgba(255,255,255,.08);border-radius:4px;margin:6px 0 14px;overflow:hidden}.progress i{display:block;height:100%;background:var(--green);width:33%;transition:width .3s}
-.trust{margin:40px 0;border:1px solid var(--line);border-radius:16px;padding:20px 22px;background:var(--bg2)}.trust h2{margin:0 0 10px;font-size:20px}.trust ul{margin:0;padding-inline-start:20px;color:#d8d4c8}
-.trust .who{display:flex;gap:14px;align-items:center;margin-top:14px}.trust .who img{width:56px;height:56px;border-radius:50%;object-fit:cover}.trust .who b{display:block}.trust .who span{font-size:13px;color:var(--muted)}
-.allpages{list-style:none;padding:0;margin:0 0 26px;columns:2 280px;column-gap:28px}.allpages li{break-inside:avoid;margin:0}.allpages a{display:block;padding:7px 0}footer.site{border-top:1px solid var(--line);margin-top:40px;padding:34px 0 40px;font-size:14px;color:var(--muted)}.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:22px}footer.site h3{color:var(--cream);font-size:15px;margin:0 0 8px}footer.site a{color:var(--muted);text-decoration:none;display:block;padding:3px 0}footer.site a:hover{color:var(--cream)}
-.disc{font-size:12px;color:var(--dim);margin-top:22px;line-height:1.6}.updated{font-size:12px;color:var(--dim)}
-.sticky-cta{display:none}@media(max-width:820px){.sticky-cta{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:60;gap:8px;padding:10px 12px;background:rgba(9,9,15,.94);border-top:1px solid var(--line)}.sticky-cta .btn{flex:1;justify-content:center;padding:12px}main{padding-bottom:90px}}
-.tool{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0}.tool .field{margin:10px 0}.tool label{display:block;font-size:13px;color:var(--muted);margin:0 0 4px}.tool input[type=text]{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--cream);font:inherit;font-size:16px}.tool input:focus{outline:2px solid var(--purple);outline-offset:1px}.tool fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 14px}.tool legend{font-size:13px;color:var(--muted);padding:0 6px}.tool .radio{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--cream);margin:6px 0}.tool .radio input{width:auto;accent-color:var(--purple)}.tool .btn{background:var(--purple);color:#09090F;margin-top:8px}.tool-result{margin-top:16px}.tool-result .big{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}.tool-result .big span{font-size:13px;color:var(--muted)}.tool-result .big b{font-size:34px;font-weight:900;color:var(--green);font-family:monospace}.tool-result .big small{color:var(--muted)}.tool table{width:100%;border-collapse:collapse;font-size:14px}.tool caption{text-align:start;color:var(--muted);font-size:13px;padding:6px 0}.tool th,.tool td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start}.tool .note{font-size:12px;color:var(--dim);margin-top:12px}.tool .out{font-size:34px;font-weight:900;color:var(--green);font-family:monospace}.tool .sub{color:var(--muted);font-size:14px}
-`.trim()
-
-// ── Shared JS: tracking + multi-step lead form (no framework) ────────────────
+// ── Shared JS: tracking + the lead form (no framework) ────────────────
 const JS = (lang, page) => `
 (function(){
-  var L=${JSON.stringify(UI[lang].form)}, PAGE=${JSON.stringify({ type: page.type, slug: page.slug, title: page.h1, lang })};
+  var L=${JSON.stringify(UI[lang].form)}, PAGE=${JSON.stringify({ type: page.type, slug: page.slug, title: page.h1 || page[lang]?.h1, lang })};
   function ev(n,p){try{if(window.gtag)gtag('event',n,Object.assign({page_type:PAGE.type,page_slug:PAGE.slug},p||{}))}catch(e){}}
   function origin(){try{var u=new URL(location.href),utm={};['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','gclid'].forEach(function(k){if(u.searchParams.get(k))utm[k]=u.searchParams.get(k).slice(0,120)});var ref=document.referrer&&document.referrer.indexOf(u.hostname)<0?document.referrer.slice(0,200):'';return{page:(u.pathname+u.hash).slice(0,160),referrer:ref,utm:utm,device:/Mobi|Android/i.test(navigator.userAgent)?'mobile':'desktop'}}catch(e){return{}}}
   document.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';
@@ -137,22 +88,28 @@ const JS = (lang, page) => `
     else if(h.indexOf('mailto:')===0)ev('email_click');
     else if(h.indexOf('/book')===0)ev('booking_click');
     else if(a.dataset.cta)ev('cta_click',{cta:a.dataset.cta})});
+  document.addEventListener('click',function(e){var m=document.querySelector('.mnu[open]');if(m&&(!m.contains(e.target)||e.target.closest('nav a')))m.open=false});document.addEventListener('keydown',function(e){var m=document.querySelector('.mnu[open]');if(m&&e.key==='Escape'){m.open=false;m.querySelector('summary').focus()}});
   var f=document.getElementById('lead');if(!f)return;
-  var steps=f.querySelectorAll('.step'),cur=0,intent=f.dataset.intent||'consult',bar=f.querySelector('.progress i');
-  function show(i){cur=i;steps.forEach(function(s,j){s.classList.toggle('on',j===i)});bar.style.width=((i+1)/steps.length*100)+'%';if(i>0)ev('lead_form_step',{step:i+1})}
-  f.querySelectorAll('.intents button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===intent);b.addEventListener('click',function(){intent=b.dataset.v;f.querySelectorAll('.intents button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});show(1)})});
-  f.querySelectorAll('[data-next]').forEach(function(b){b.addEventListener('click',function(){show(cur+1)})});
-  f.querySelectorAll('[data-back]').forEach(function(b){b.addEventListener('click',function(){show(cur-1)})});
-  f.addEventListener('submit',function(e){e.preventDefault();var d=Object.fromEntries(new FormData(f).entries());
-    if(!d.name||!d.phone){f.querySelector('.msg').textContent=L.error;return}
+  var began=0,$=function(id){return document.getElementById(id)};
+  // the same event names as before in Analytics: step 2 = someone started on the name / phone
+  f.addEventListener('focusin',function(e){if(!began&&e.target.name&&e.target.name!=='intent'){began=1;ev('lead_form_step',{step:2})}});
+  function bad(el,m){el.setAttribute('aria-invalid',m?'true':'false');$(el.id+'-e').textContent=m||'';return !!m}
+  function name(){return bad(f.name_,f.name_.value.trim().length>1?'':L.nameErr)}
+  function phone(){var n=f.phone.value.replace(/\\D/g,'').length;return bad(f.phone,n>=9&&n<=15?'':L.phoneErr)}
+  f.name_=$('f-name');[[f.name_,name],[f.phone,phone]].forEach(function(x){x[0].addEventListener('input',function(){if(x[0].getAttribute('aria-invalid')==='true')x[1]()})});
+  f.addEventListener('submit',function(e){e.preventDefault();var msg=f.querySelector('.msg');msg.textContent='';
+    var a=name(),b=phone();if(a||b){(a?f.name_:f.phone).focus();return}
+    var d=Object.fromEntries(new FormData(f).entries()),intent=d.intent||f.dataset.intent||'consult';
     var parts=[L.intents[intent]||intent];['city','type','size','when','notes'].forEach(function(k){if(d[k])parts.push(L[k]+': '+d[k])});
-    var body={name:d.name,phone:d.phone,email:d.email||'',msg:parts.join(' · '),propTitle:PAGE.title,source:'page_'+PAGE.type+'_'+intent,lang:PAGE.lang,origin:origin()};
-    var btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.textContent=L.sending;
+    var body={name:d.name.trim(),phone:d.phone,email:d.email||'',msg:parts.join(' · '),propTitle:PAGE.title,source:'page_'+PAGE.type+'_'+intent,lang:PAGE.lang,origin:origin()};
+    var btn=f.querySelector('button[type=submit]'),was=btn.innerHTML;btn.disabled=true;btn.textContent=L.sending;
     fetch('/api/contacts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw 0;
-      f.innerHTML='<p class="ok">'+L.done+'</p><p>'+L.doneSub+' <a href="tel:${SITE.phoneIntl}">${SITE.phone}</a></p>';
+      f.className='ok';f.setAttribute('role','status');f.innerHTML='<svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true"><path d="M3 24a21 21 0 1 0 42 0 21 21 0 1 0-42 0M14 25l7 7 14-16" fill="none" stroke="#3f4eb0" stroke-width="2.4"/></svg><h3 tabindex="-1"></h3><p></p>';
+      f.querySelector('h3').textContent=L.done;f.querySelector('p').innerHTML=L.doneSub+' <a href="tel:${SITE.phoneIntl}" dir="ltr">${SITE.phone}</a>';f.querySelector('h3').focus();
       ev('contact_form',{intent:intent,propTitle:PAGE.title});ev('generate_lead',{intent:intent});if(window.fbq)fbq('track','Lead',{content_name:PAGE.title})
-    }).catch(function(){btn.disabled=false;btn.textContent=L.send;f.querySelector('.msg').textContent=L.error})});
-  show(0);
+    }).catch(function(){btn.disabled=false;btn.innerHTML=was;msg.textContent=L.error})});
+  // the bar at the foot of a phone's screen steps aside while the form itself is on screen
+  var bar=document.querySelector('.sticky-cta');if(bar&&'IntersectionObserver' in window)new IntersectionObserver(function(x){bar.classList.toggle('off',x[0].isIntersecting)}).observe(f.closest('.ask'));
 })();`
 
 // ── Analytics snippets (same IDs as index.html; pixel deferred to idle) ──────
@@ -206,70 +163,48 @@ function graphFor(page, lang, url, crumbs) {
 
 // ── Rendering helpers ────────────────────────────────────────────────────────
 const rtl = lang => lang !== 'en'
-function renderBody(sections) {
-  return (sections || []).map(s => {
-    let out = s.h2 ? `<h2 id="${attr(slugify(s.h2))}">${esc(s.h2)}</h2>` : ''
-    if (s.h3) out += `<h3>${esc(s.h3)}</h3>`
-    for (const p of s.paras || []) out += `<p>${inline(p)}</p>`
-    if (s.bullets) out += `<ul>${s.bullets.map(b => `<li>${inline(b)}</li>`).join('')}</ul>`
-    if (s.steps) out += `<ol>${s.steps.map(b => `<li>${inline(b)}</li>`).join('')}</ol>`
-    if (s.table) out += `<table><thead><tr>${s.table.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${s.table.rows.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
-    if (s.html) out += s.html
-    for (const sub of s.subs || []) out += renderBody([sub])
-    return out
-  }).join('\n')
-}
 // tiny inline markup: **bold**, [text](href)
 const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
 const slugify = s => String(s).toLowerCase().replace(/["'״׳?]/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 60)
 
-function card(p, lang) { const t = p[lang]; return `<a class="card" href="${pagePath(p.type, p.slug, lang)}"><b>${esc(t.cardTitle || t.h1)}</b><span>${esc(t.description)}</span><small>${esc(UI[lang].readMore)} →</small></a>` }
-
-function relatedBlock(page, lang) {
-  const r = page.related || {}; const u = UI[lang]; let out = ''
-  const groups = [['services', 'service', u.relatedServices], ['areas', 'area', u.relatedAreas], ['guides', 'guide', u.relatedGuides], ['tools', 'tool', u.nav.tools]]
-  for (const [key, type, title] of groups) {
-    const items = (r[key] || []).map(s => ref(type, s))
-    if (items.length) out += `<h2>${esc(title)}</h2><div class="grid">${items.map(p => card(p, lang)).join('')}</div>`
-  }
-  const terms = (r.glossary || []).map(s => ref('glossary', s))
-  if (terms.length) out += `<h2>${esc(u.relatedTerms)}</h2><div class="chips">${terms.map(p => `<a class="chip" href="${pagePath('glossary', p.slug, lang)}">${esc(p[lang].h1)}</a>`).join('')}</div>`
-  return out
+// What a page links to: the groups of rows under it, and the glossary terms with their drawings
+const relatedOf = (page, lang) => {
+  const r = page.related || {}, u = UI[lang]
+  return [['services', 'service', u.relatedServices], ['areas', 'area', u.relatedAreas], ['guides', 'guide', u.relatedGuides], ['tools', 'tool', u.nav.tools]]
+    .filter(([k]) => (r[k] || []).length).map(([k, type, title]) => ({ title, items: r[k].map(s => { const p = ref(type, s); return { href: pagePath(type, s, lang), name: listName(p)(lang), desc: p[lang].description } }) }))
 }
+const termsOf = (page, lang) => (page.related?.glossary || []).map(s => { const p = ref('glossary', s), [a, b] = splitTitle(p[lang].h1); return { href: pagePath('glossary', s, lang), slug: s, name: a, sub: b, one: TERMS[s][lang].one } })
 
-function faqBlock(t, lang) {
-  if (!t.faq || !t.faq.length) return ''
-  return `<section class="faq" aria-labelledby="faq-h"><h2 id="faq-h">${esc(UI[lang].faq)}</h2>${t.faq.map(f => `<details><summary>${esc(f.q)}</summary><div class="a">${inline(f.a)}</div></details>`).join('')}</section>`
-}
-
+// The lead form: what they want, name and phone; everything about the property is optional and folded. One button, and one quiet line for
+// whoever would rather call. Posts to /api/contacts (source page_<type>_<intent>), the same fields as always.
 function ctaBlock(page, lang) {
-  const c = CTA[page.cta || 'consult'][lang], u = UI[lang], F = u.form
-  const types = F.types.map(x => `<option>${esc(x)}</option>`).join('')
-  const whens = F.whens.map(x => `<option>${esc(x)}</option>`).join('')
-  return `<section class="cta" id="contact" aria-labelledby="cta-h"><h2 id="cta-h">${esc(c.h)}</h2><p>${esc(c.p)}</p>
-<form id="lead" class="form" data-intent="${attr(page.cta || 'consult')}" novalidate>
-<div class="progress"><i></i></div>
-<div class="step on"><label>${esc(F.step1)}</label><div class="intents">${Object.entries(F.intents).map(([k, v]) => `<button type="button" data-v="${k}">${esc(v)}</button>`).join('')}</div></div>
-<div class="step"><label>${esc(F.step2)}</label><div class="row2"><div><label for="f-city">${esc(F.city)}</label><input id="f-city" name="city" autocomplete="address-level2"></div><div><label for="f-type">${esc(F.type)}</label><select id="f-type" name="type"><option value="">—</option>${types}</select></div></div>
-<div class="row2"><div><label for="f-size">${esc(F.size)}</label><input id="f-size" name="size" inputmode="numeric"></div><div><label for="f-when">${esc(F.when)}</label><select id="f-when" name="when"><option value="">—</option>${whens}</select></div></div>
-<div class="nav"><button type="button" class="btn btn-o small" data-back>${esc(F.back)}</button><button type="button" class="btn btn-p" data-next>${esc(F.next)}</button></div></div>
-<div class="step"><label>${esc(F.step3)}</label><div class="row2"><div><label for="f-name">${esc(F.name)}</label><input id="f-name" name="name" required autocomplete="name"></div><div><label for="f-phone">${esc(F.phone)}</label><input id="f-phone" name="phone" type="tel" required autocomplete="tel" dir="ltr"></div></div>
-<label for="f-email">${esc(F.email)}</label><input id="f-email" name="email" type="email" autocomplete="email" dir="ltr"><label for="f-notes">${esc(F.notes)}</label><textarea id="f-notes" name="notes" rows="2"></textarea>
-<div class="nav"><button type="button" class="btn btn-o small" data-back>${esc(F.back)}</button><button type="submit" class="btn btn-g">${esc(F.send)}</button><span class="msg err" role="status"></span></div><p class="priv">${esc(F.privacy)}</p></div>
+  const c = CTA[page.cta || 'consult'][lang], u = UI[lang], F = u.form, on = page.cta || 'consult'
+  const opts = list => `<option value="">${esc(F.pick)}</option>${list.map(x => `<option>${esc(x)}</option>`).join('')}`
+  const f = (id, label, field, err = false) => `<div class="f"><label for="f-${id}">${label}</label>${field}${err ? `<p class="fe" id="f-${id}-e"></p>` : ''}</div>`
+  return `<section class="cta" aria-labelledby="cta-h"><h2 id="cta-h">${esc(c.h)}</h2><p>${esc(c.p)}</p>
+<form id="lead" class="form" data-intent="${attr(on)}" novalidate>
+<fieldset><legend>${esc(F.step1)}</legend><div class="its">${Object.entries(F.intents).map(([k, v]) => `<label><input type="radio" name="intent" value="${k}"${k === on ? ' checked' : ''}><span>${esc(v)}</span></label>`).join('')}</div></fieldset>
+<div class="row2">${f('name', esc(F.name), '<input id="f-name" name="name" required autocomplete="name" aria-describedby="f-name-e">', true)}${f('phone', esc(F.phone), `<input id="f-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" dir="ltr" placeholder="${attr(F.phoneEx)}" aria-describedby="f-phone-e">`, true)}</div>
+<details class="more"><summary>${esc(F.about)} <i>(${esc(F.optional)})</i></summary><div>
+<div class="row2">${f('city', esc(F.city), `<input id="f-city" name="city" autocomplete="address-level2" placeholder="${attr(F.cityEx)}">`)}${f('type', esc(F.type), `<select id="f-type" name="type">${opts(F.types)}</select>`)}${f('size', esc(F.sizeShort), `<input id="f-size" name="size" placeholder="${attr(F.sizeEx)}">`)}${f('when', esc(F.when), `<select id="f-when" name="when">${opts(F.whens)}</select>`)}</div>
+${f('email', esc(F.emailShort), '<input id="f-email" name="email" type="email" autocomplete="email" dir="ltr">')}${f('notes', esc(F.notes), '<textarea id="f-notes" name="notes" rows="2"></textarea>')}</div></details>
+<div class="snd"><button type="submit" class="btn btn-s">${esc(F.send)}</button><p class="priv">${esc(F.privacy)}</p></div><p class="msg" role="alert"></p>
 </form>
-<div class="ctarow"><a class="btn btn-p" href="/book?ref=${encodeURIComponent(`page_${page.type}_${page.slug || 'hub'}`)}${lang === 'en' ? '&amp;lang=en' : ''}">📅 ${esc(u.ctaBook)}</a><a class="btn btn-wa" href="${SITE.whatsapp}" target="_blank" rel="noopener">${esc(u.ctaWa)}</a><a class="btn btn-o" href="tel:${SITE.phoneIntl}">${esc(u.ctaCall)} ${SITE.phone}</a><a class="btn btn-o" href="mailto:${SITE.email}">${esc(u.ctaEmail)}</a></div></section>`
+<p class="dct"><span>${esc(F.direct)}</span><a href="tel:${SITE.phoneIntl}"><bdi dir="ltr">${SITE.phone}</bdi></a><a href="${SITE.whatsapp}" target="_blank" rel="noopener">${esc(u.ctaWa)}</a><a href="/book?ref=${encodeURIComponent(`page_${page.type}_${page.slug || 'hub'}`)}${lang === 'en' ? '&amp;lang=en' : ''}">${esc(u.ctaBook)}</a><a href="mailto:${SITE.email}">${esc(u.ctaEmail)}</a></p></section>`
+}
+/** the foot of every page: the form, the person who answers it, and why us (the company's own page has both already) */
+function askBlock(page, lang) {
+  const u = UI[lang], who = SITE.founder[lang], solo = page.type === 'company'
+  return `<div class="ask${solo ? ' solo' : ''}" id="contact"><div class="ask-g">${ctaBlock(page, lang)}${solo ? '' : `<div class="who"><img src="/img/ceo.webp" alt="${attr(who)}" width="900" height="900" loading="lazy" decoding="async"><p><b>${esc(who)}</b>${esc(SITE.founder.role[lang])}, ${esc(SITE.brand[lang])}</p></div>`}</div></div>${solo ? '' : `
+<aside class="tr" aria-labelledby="trust-h"><div class="w"><h2 id="trust-h">${esc(u.trustTitle)}</h2><ul>${u.trustPoints.map(p => `<li>${esc(p)}</li>`).join('')}</ul><a class="go" href="${pagePath('company', '', lang)}">${esc(u.nav.company)} ${ARROW}</a></div></aside>`}`
 }
 
-function trustBlock(lang) {
-  const u = UI[lang]
-  return `<aside class="trust" aria-labelledby="trust-h"><h2 id="trust-h">${esc(u.trustTitle)}</h2><ul>${u.trustPoints.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
-<div class="who"><img src="/img/ceo.webp" alt="${attr(lang === 'en' ? SITE.founder.en : SITE.founder.he)}" width="56" height="56" loading="lazy"><div><b>${esc(lang === 'en' ? SITE.founder.en : SITE.founder.he)}</b><span>${esc(lang === 'en' ? SITE.founder.role.en : SITE.founder.role.he)} · ${esc(SITE.brand[lang])}</span></div></div>
-<p style="margin:12px 0 0;font-size:14px;color:var(--muted)"><a href="${pagePath('company', '', lang)}">${esc(u.nav.company)} →</a></p></aside>`
-}
-
-const crumbNav = crumbs => `<nav class="crumbs" aria-label="breadcrumb">${crumbs.map((c, i) => i < crumbs.length - 1 ? `<a href="${c.href}">${esc(c.name)}</a><span>›</span>` : `<span aria-current="page">${esc(c.name)}</span>`).join('')}</nav>`
-// mag = a page of the glossary magazine (lib/glossary-page.js): its own type, light brand palette and full-width sections
-function shell({ lang, page, url, altUrl, crumbs, body, title, description, ogType = 'website', noindex = false, robots = '', schema, mag = null }) {
+const WA_NUM = SITE.whatsapp.replace(/\D/g, '')
+/** the table of contents follows the reader */
+const TOC_JS = "(function(){var L=[].slice.call(document.querySelectorAll('.toc a'));if(!L.length)return;var t=0,c=null,S=L.map(function(a){return document.getElementById(decodeURIComponent(a.hash.slice(1)))});function r(){t=0;var b=null;S.forEach(function(s,i){if(s&&s.getBoundingClientRect().top<=innerHeight*.34)b=L[i]});if(b===c)return;if(c)c.removeAttribute('aria-current');c=b;if(b)b.setAttribute('aria-current','true')}addEventListener('scroll',function(){if(!t){t=1;requestAnimationFrame(r)}},{passive:true});r()})();"
+const crumbNav = crumbs => `<nav class="crumbs" aria-label="breadcrumb">${crumbs.map((c, i) => i < crumbs.length - 1 ? `<a href="${c.href}">${esc(c.name)}</a><span>›</span>` : `<span aria-current="page">${esc(titleParts(c.name)[0])}</span>`).join('')}</nav>`
+// mag = a page of the glossary (its own styles and script, lib/glossary-page.js) · top = the colour behind the header · js = the page's own script
+function shell({ lang, page, url, altUrl, crumbs, body, title, description, ogType = 'website', noindex = false, robots = '', schema, mag = null, top = '', js = '' }) {
   const u = UI[lang], dir = rtl(lang) ? 'rtl' : 'ltr'
   const NAV_TYPE = { services: 'service', areas: 'area', guides: 'guide', glossary: 'glossary', tools: 'tool', faq: 'faq', company: 'company' }
   const nav = Object.keys(NAV_TYPE).map(k => `<a href="${pagePath(NAV_TYPE[k], '', lang)}"${page.type === NAV_TYPE[k] ? ' aria-current="page"' : ''}>${esc(u.nav[k])}</a>`).join('')
@@ -286,34 +221,31 @@ ${robots ? `<meta name="robots" content="${robots}">` : noindex ? '<meta name="r
 <meta property="og:type" content="${ogType}"><meta property="og:title" content="${attr(title)}"><meta property="og:description" content="${attr(description)}"><meta property="og:url" content="${url}"><meta property="og:site_name" content="${attr(SITE.brand[lang])}"><meta property="og:locale" content="${lang === 'en' ? 'en_US' : 'he_IL'}"><meta property="og:image" content="${abs(page.image || SITE.ogImage)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${attr(title)}"><meta name="twitter:description" content="${attr(description)}"><meta name="twitter:image" content="${abs(page.image || SITE.ogImage)}">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="96x96" href="/img/favicon-96.png"><link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-<link rel="preload" href="/fonts/rubik-hebrew.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin><style>${RUBIK_FACES}html{opacity:0;transition:opacity .15s ease}</style><noscript><style>html{opacity:1}</style></noscript><script>${mag ? REVEAL_JS.replace("['400','700','800'].map(function(w){return document.fonts.load(w+' 16px Rubik','אבג Abc')})", "['400 16px Rubik','600 16px Rubik','300 16px Noto Serif Hebrew'].map(function(w){return document.fonts.load(w,'אבג Abc')})") : REVEAL_JS}</script>
-<style>${CSS}</style>${mag ? `\n${MAG_PRELOAD}<style>${MAG_FACES}${MAG_CSS}</style><script>${MAG_HEAD_JS}</script>` : ''}
+${PRELOAD}<style>${FACES}html{opacity:0;transition:opacity .15s ease}</style><noscript><style>html{opacity:1}</style></noscript><script>${REVEAL_JS}${mag ? MAG_HEAD_JS : ''}</script>
+<style>${BASE}${mag ? GLOSSARY_CSS : PAGES_CSS}</style>
 <script type="application/ld+json">${JSON.stringify(schema)}</script>
 ${ANALYTICS}
 </head>
-<body${mag ? ` class="mag"${mag.top ? ` style="--top:${mag.top}"` : ''}` : ''}>
+<body class="mag"${top ? ` style="--top:${top}"` : ''}>
 <a class="skip" href="#main">${esc(u.skip)}</a>
-<header class="top"><div class="wrap topbar"><a class="brand" href="${homePath(lang)}">${mag ? `<img src="/img/logo-afik-hanachal.svg" alt="${attr(SITE.brand[lang])}" width="96" height="92">` : `<img src="/img/icon-192.png" alt="" width="34" height="34">${esc(SITE.brand[lang])}`}</a><nav class="main" aria-label="${esc(u.nav.services)}">${nav}</nav><div class="topcta"><a class="btn btn-o small" href="${altUrl}" hreflang="${otherLang}" lang="${otherLang}">${otherLang === 'en' ? 'EN' : 'עב'}</a><a class="btn btn-wa small" href="${SITE.whatsapp}" target="_blank" rel="noopener">${esc(u.ctaWa)}</a></div></div></header>
-<main id="main">${mag ? body : `<div class="wrap">
-${crumbNav(crumbs)}
-${body}
-</div>`}</main>
-<div class="sticky-cta"${mag ? ` role="region" aria-label="${attr(u.nav.contact)}"` : ''}><a class="btn btn-wa" href="${SITE.whatsapp}" target="_blank" rel="noopener">${esc(u.ctaWa)}</a><a class="btn btn-p" href="#contact" data-cta="sticky">${esc(CTA[page.cta || 'consult'][lang].b)}</a></div>
-<footer class="site"><div class="wrap"><div class="fgrid">
-<div><h3>${esc(SITE.brand[lang])}</h3><div>${esc(lang === 'en' ? SITE.legalNameEn : SITE.legalName)}</div><div>${esc(u.footer.company)} ${SITE.regNumber}</div><div style="margin-top:8px">${esc(u.footer.address)}: ${esc(lang === 'en' ? SITE.address.streetEn + ', ' + SITE.address.city.en : SITE.address.street + ', ' + SITE.address.extra + ', ' + SITE.address.city.he)}</div><div>${esc(u.footer.hours)}: ${esc(SITE.hours[lang])}</div><div style="margin-top:8px"><a href="tel:${SITE.phoneIntl}">${SITE.phone}</a><a href="mailto:${SITE.email}">${SITE.email}</a></div></div>
+<header class="top"><div class="w topbar"><a class="brand" href="${homePath(lang)}"><img src="/img/logo-afik-hanachal.svg" alt="${attr(SITE.brand[lang])}" width="96" height="92"></a><nav class="main" aria-label="${esc(u.nav.services)}">${nav}</nav><div class="topcta"><a class="btn small" href="${altUrl}" hreflang="${otherLang}" lang="${otherLang}" aria-label="${otherLang === 'en' ? 'English' : 'עברית'}">${otherLang === 'en' ? 'EN' : 'עב'}</a><a class="btn btn-wa small" href="${SITE.whatsapp}" target="_blank" rel="noopener">${esc(u.ctaWa)}</a><details class="mnu"><summary class="btn small"><i></i>${esc(PAGE_COPY[lang].menu)}</summary><nav aria-label="${esc(PAGE_COPY[lang].menu)}"><a href="${homePath(lang)}">${esc(u.nav.home)}</a>${nav}</nav></details></div></div></header>
+<main id="main">${body}</main>
+<div class="sticky-cta" role="region" aria-label="${attr(u.nav.contact)}"><a class="btn btn-wa" href="${SITE.whatsapp}" target="_blank" rel="noopener">${esc(u.ctaWa)}</a><a class="btn btn-p" href="#contact" data-cta="sticky">${esc(CTA[page.cta || 'consult'][lang].b)}</a></div>
+<footer class="site"><div class="w"><div class="fgrid">
+<div><img src="/img/logo-afik-hanachal.svg" alt="" width="100" height="96" loading="lazy"><a class="tel" href="tel:${SITE.phoneIntl}">${SITE.phone}</a><a href="mailto:${SITE.email}">${SITE.email}</a><div style="margin-top:14px">${esc(lang === 'en' ? SITE.legalNameEn : SITE.legalName)}</div><div>${esc(u.footer.company)} ${SITE.regNumber}</div><div>${esc(u.footer.address)}: ${esc(lang === 'en' ? SITE.address.streetEn + ', ' + SITE.address.city.en : SITE.address.street + ', ' + SITE.address.extra + ', ' + SITE.address.city.he)}</div><div>${esc(u.footer.hours)}: ${esc(SITE.hours[lang])}</div></div>
 <div><h3>${esc(u.nav.services)}</h3>${SERVICES.map(p => `<a href="${pagePath('service', p.slug, lang)}">${esc(p[lang].cardTitle || p[lang].h1)}</a>`).join('')}</div>
 <div><h3>${esc(u.nav.areas)}</h3>${AREAS.map(p => `<a href="${pagePath('area', p.slug, lang)}">${esc(p[lang].cardTitle || p[lang].h1)}</a>`).join('')}</div>
 <div><h3>${esc(u.nav.guides)}</h3><a href="${pagePath('guide', '', lang)}">${esc(u.allGuides)}</a><a href="${pagePath('glossary', '', lang)}">${esc(u.nav.glossary)}</a><a href="${pagePath('faq', '', lang)}">${esc(u.nav.faq)}</a><a href="${pagePath('tool', '', lang)}">${esc(u.nav.tools)}</a><a href="${pagePath('company', '', lang)}">${esc(u.nav.company)}</a><a href="${sectionPath('properties', lang)}">${esc(u.nav.properties)}</a><a href="/605-Havatzelet-HaSharon-Netanya/${lang === 'en' ? 'en/' : ''}">${lang === 'en' ? 'Project: Plot 605, Havatzelet HaSharon' : 'פרויקט: מגרש 605, חבצלת השרון'}</a><a href="/Isaacson-Medical-Center-Hod-HaSharon/${lang === 'en' ? 'en/' : ''}">${lang === 'en' ? 'Isaacson Medical Center, Hod HaSharon' : 'מרכז רפואי איזקסון, הוד השרון'}</a><a href="${sectionPath('process', lang)}">${lang === 'en' ? 'How we work' : 'איך אנחנו עובדים'}</a><a href="${sectionPath('testimonials', lang)}">${lang === 'en' ? 'Client reviews' : 'לקוחות מספרים'}</a><a href="${sectionPath('contact', lang)}">${lang === 'en' ? 'Contact us' : 'צרו קשר'}</a><a href="${lang === 'en' ? '/en' : ''}/sitemap/">${lang === 'en' ? 'All pages' : 'מפת האתר'}</a><a href="/accessibility">${esc(u.footer.accessibility)}</a></div>
 </div><p class="disc">${esc(u.disclaimer)}</p><p class="disc">© ${new Date().getFullYear()} ${esc(SITE.brand[lang])} · ${esc(u.footer.rights)}</p></div></footer>
-<script>${JS(lang, page)}</script>${mag ? `<script>${magJs(lang).replace('WA_NUMBER', SITE.whatsapp.replace(/\D/g, ''))}</script>` : ''}
+<script>${JS(lang, page)}</script>${mag ? `<script>${magJs(lang).replace('WA_NUMBER', WA_NUM)}</script>` : `<script>${TOC_JS}${js}</script>`}
 </body></html>`
 }
 
 // The plots page shows the land we market now, from the deploy's /properties.json (written after this script by
-// build-properties.mjs, refreshed on every property change) — drawn in the browser; the link to the listings stays for crawlers.
+// build-properties.mjs, refreshed on every property change) — drawn in the browser when the deploy has not already written them in; the link to the listings stays for crawlers.
 function landListingsScript(lang) {
   const t = lang === 'en' ? { none: 'No plots are listed right now. Leave your details and we will tell you when one comes up.', open: 'Details' } : { none: 'כרגע אין מגרש פנוי בשיווק. השאירו פרטים ונעדכן כשיגיע מגרש שמתאים לכם.', open: 'לפרטים' }
-  return `<script>(function(){var el=document.getElementById('land-now');if(!el)return;fetch('/properties.json').then(function(r){return r.ok?r.json():[]}).then(function(d){var list=(Array.isArray(d)?d:d.properties||[]).filter(function(p){return p&&p.category==='land'&&!/נמכר|הושכר|sold/i.test(p.status||'')});var h='';if(!list.length){h='<p>'+${JSON.stringify(t.none)}+'</p>'}else{h='<div class="grid">'+list.slice(0,12).map(function(p){var e=function(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};return '<a class="card" href="'+'/p/'+e(p.id)+'${lang === 'en' ? '?lang=en' : ''}"><b>'+e(p.title)+'</b><span>'+e(p.location||'')+(p.price?' · '+e(p.price):'')+'</span><small>'+${JSON.stringify(t.open)}+' →</small></a>'}).join('')+'</div>'}el.insertAdjacentHTML('afterbegin',h)}).catch(function(){})})();</script>`
+  return `<script>(function(){var el=document.getElementById('land-now');if(!el||el.querySelector('.grid'))return;fetch('/properties.json').then(function(r){return r.ok?r.json():[]}).then(function(d){var list=(Array.isArray(d)?d:d.properties||[]).filter(function(p){return p&&p.category==='land'&&!/נמכר|הושכר|sold/i.test(p.status||'')});var h='';if(!list.length){h='<p>'+${JSON.stringify(t.none)}+'</p>'}else{h='<div class="grid">'+list.slice(0,12).map(function(p){var e=function(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};return '<a class="card" href="'+'/p/'+e(p.id)+'${lang === 'en' ? '?lang=en' : ''}"><b>'+e(p.title)+'</b><span>'+e(p.location||'')+(p.price?' · '+e(p.price):'')+'</span><small>'+${JSON.stringify(t.open)}+'</small></a>'}).join('')+'</div>'}el.insertAdjacentHTML('afterbegin',h)}).catch(function(){})})();</script>`
 }
 
 // ── Page builders ────────────────────────────────────────────────────────────
@@ -335,6 +267,11 @@ function snippetErrors(pages) {
   return errs
 }
 
+const areaHref = lang => s => pagePath('area', s, lang)
+const opts = { inline, idOf: slugify }
+const articlePage = (page, lang, crumbs, more) => articleBody({ lang, page, crumbs, ...opts, faqTitle: UI[lang].faq, related: relatedOf(page, lang), terms: termsOf(page, lang), termsTitle: UI[lang].relatedTerms, areaHref: areaHref(lang), ask: askBlock(page, lang), ...more })
+const withUrl = (type, items) => items.map(p => ({ ...p, type, url: { he: pagePath(type, p.slug, 'he'), en: pagePath(type, p.slug, 'en') } }))
+
 function buildPage(page, { draft = false } = {}) {
   const pre = draft ? '/drafts' : ''
   const urls = { he: abs(pre + pagePath(page.type, page.slug, 'he')), en: abs(pre + pagePath(page.type, page.slug, 'en')) }
@@ -343,19 +280,12 @@ function buildPage(page, { draft = false } = {}) {
     const hubName = u.hubs[HUBS[page.type]]?.title || u.nav[HUBS[page.type]]
     const crumbs = [{ name: u.breadcrumbHome, href: homePath(lang) }, { name: hubName, href: pagePath(page.type, '', lang) }, { name: t.h1, href: pagePath(page.type, page.slug, lang) }]
     const updated = page.updated || TODAY
-    const body = `<article>
-<div class="meta"><span class="updated">${esc(u.updated)}: ${esc(monthName(updated, lang))}</span>${page.type === 'guide' ? `<span>${esc(lang === 'en' ? 'By' : 'מאת')} ${esc(SITE.brand[lang])}</span>` : ''}</div>
-${draft ? `<p class="draftnote" role="note">${lang === 'en' ? 'Draft for approval — not published, not indexed.' : 'טיוטה לאישור — לא מפורסם ולא נסרק בגוגל.'}</p>` : ''}
-<h1>${esc(t.h1)}</h1>
-<div class="lead"><b>${esc(u.inShort)}:</b> ${inline(t.summary)}</div>
-${renderBody(t.sections)}
-${page.type === 'tool' && page.tool ? page.tool(lang) : ''}
-${page.type === 'area' ? LISTINGS_MARK + '\n' : ''}${faqBlock(t, lang)}
-${relatedBlock(page, lang)}
-</article>
-${ctaBlock(page, lang)}
-${trustBlock(lang)}`
-    let html = shell({ lang, page: { ...page, h1: t.h1 }, url: urls[lang], altUrl: urls[lang === 'he' ? 'en' : 'he'], crumbs, body: body + (page.listings ? landListingsScript(lang) : ''), title: snippetOf(page, lang)?.title || t.metaTitle || `${t.h1} | ${SITE.brand[lang]}`, description: snippetOf(page, lang)?.desc || t.description, ogType: page.type === 'guide' ? 'article' : 'website', schema: graphFor(page, lang, urls[lang], crumbs), robots: draft ? 'noindex, nofollow' : '' })
+    const body = articlePage({ ...page, h1: t.h1 }, lang, crumbNav(crumbs), {
+      meta: [`${u.updated}: ${monthName(updated, lang)}`, ...(page.type === 'guide' ? [`${lang === 'en' ? 'By' : 'מאת'} ${SITE.brand[lang]}`] : [])],
+      note: draft ? `<p class="draftnote" role="note">${lang === 'en' ? 'Draft for approval: not published, not indexed.' : 'טיוטה לאישור: לא מפורסם ולא נסרק בגוגל.'}</p>` : '',
+      tool: page.type === 'tool' && page.tool ? page.tool(lang) : '', listings: page.type === 'area' ? LISTINGS_MARK : '',
+    })
+    let html = shell({ lang, page: { ...page, h1: t.h1 }, url: urls[lang], altUrl: urls[lang === 'he' ? 'en' : 'he'], crumbs, body: body + (page.listings ? landListingsScript(lang) : ''), title: snippetOf(page, lang)?.title || t.metaTitle || `${t.h1} | ${SITE.brand[lang]}`, description: snippetOf(page, lang)?.desc || t.description, ogType: page.type === 'guide' ? 'article' : 'website', schema: graphFor(page, lang, urls[lang], crumbs), robots: draft ? 'noindex, nofollow' : '', top: colorOf(page.type, page.slug) })
     // in a draft, every link to another draft's final address opens that draft's preview
     if (draft) for (const d of DRAFTS) for (const l of LANGS) { const f = pagePath(d.type, d.slug, l); html = html.split(`href="${f}"`).join(`href="/drafts${f}"`) }
     write(pre + pagePath(page.type, page.slug, lang).replace(/\/$/, ''), html)
@@ -364,6 +294,7 @@ ${trustBlock(lang)}`
   sitemap.push({ ...urls, lastmod: pageDay(page.updated), priority: page.type === 'service' ? '0.9' : page.type === 'area' ? '0.8' : '0.7' })
 }
 
+const HUB_TOP = { guide: '#c5ccf6', service: '#e6d5b3', area: '#dfe4fb', tool: '#eef0fd', faq: '#cfd6fa' }
 function buildHub(type, items, extra = {}) {
   const key = HUBS[type]
   const urls = { he: abs(pagePath(type, '', 'he')), en: abs(pagePath(type, '', 'en')) }
@@ -371,15 +302,12 @@ function buildHub(type, items, extra = {}) {
     const u = UI[lang]; const h = u.hubs[key]
     const crumbs = [{ name: u.breadcrumbHome, href: homePath(lang) }, { name: h.title, href: pagePath(type, '', lang) }]
     const page = { type: 'hub', slug: key, cta: extra.cta || 'consult', [lang]: { h1: h.title, description: h.desc, summary: h.desc, faq: extra.faq?.[lang] } }
-    let list = ''
-    if (type === 'faq') {
-      list = extra.groups[lang].map(g => `<h2>${esc(g.title)}</h2><section class="faq">${g.items.map(f => `<details><summary>${esc(f.q)}</summary><div class="a">${inline(f.a)} <a href="${f.href}" aria-label="${esc(u.readMore)}: ${esc(f.page || '')}">${esc(u.readMore)} →</a></div></details>`).join('')}</section>`).join('')
-    } else {
-      list = `<div class="grid">${items.map(p => card({ ...p, type }, lang)).join('')}</div>`
-    }
-    const body = `<article><h1>${esc(h.title)}</h1><div class="lead">${esc(h.desc)}</div>${extra.intro ? renderBody(extra.intro[lang]) : ''}${list}${extra.after ? renderBody(extra.after[lang]) : ''}${faqBlock(page[lang], lang)}</article>${ctaBlock(page, lang)}${trustBlock(lang)}`
+    const base = { lang, crumbs: crumbNav(crumbs), h1: h.title, desc: h.desc, ask: askBlock(page, lang) }
+    const body = type === 'faq' ? questionsHub({ ...base, groups: extra.groups[lang], inline })
+      : type === 'guide' ? guidesHub({ ...base, items: withUrl(type, items) })
+      : listHub({ ...base, type, items: withUrl(type, items), areaHref: areaHref(lang) })
     const schema = graphFor({ ...page, type: type === 'faq' ? 'faq' : 'hub' }, lang, urls[lang], crumbs)
-    write(pagePath(type, '', lang).replace(/\/$/, ''), shell({ lang, page, url: urls[lang], altUrl: urls[lang === 'he' ? 'en' : 'he'], crumbs, body, title: `${h.title} | ${SITE.brand[lang]}`, description: h.desc, schema }))
+    write(pagePath(type, '', lang).replace(/\/$/, ''), shell({ lang, page, url: urls[lang], altUrl: urls[lang === 'he' ? 'en' : 'he'], crumbs, body, title: `${h.title} | ${SITE.brand[lang]}`, description: h.desc, schema, top: HUB_TOP[type], js: type === 'faq' ? questionsJs(lang, WA_NUM) : '' }))
   }
   sitemap.push({ ...urls, lastmod: type === 'faq' ? NEWEST : pageDay(newest(items.map(p => p.updated))), priority: '0.8' })
 }
@@ -393,11 +321,9 @@ function buildGlossary() {
   const hub = { he: pagePath('glossary', '', 'he'), en: pagePath('glossary', '', 'en') }
   const items = GLOSSARY.map(p => ({ ...p, type: 'glossary', hub, url: { he: pagePath('glossary', p.slug, 'he'), en: pagePath('glossary', p.slug, 'en') } }))
   for (const p of items) fs.writeFileSync(path.join(DIST, 'img', 'glossary', p.slug + '.svg'), plate(p.slug, chapterOf(p.slug).art || chapterOf(p.slug).color))
-  const ask = (page, lang) => {
-    const u = UI[lang]
-    return `<div class="ask"><div class="w">${ctaBlock(page, lang).replace('📅 ', '')}<aside class="who2" aria-label="${attr(u.trustTitle)}"><ul>${u.trustPoints.map(x => `<li>${esc(x)}</li>`).join('')}<li><a href="${pagePath('company', '', lang)}">${esc(u.nav.company)}</a></li></ul><img src="/img/booking-portrait-2.webp" alt="${attr(MAG_COPY[lang].portrait)}" width="900" height="874" loading="lazy" decoding="async"></aside></div></div>`
-  }
-  const link = (type, lang) => s => { const p = ref(type, s), t = p[lang]; return row(pagePath(type, s, lang), t.cardTitle || t.h1, t.description) }
+  for (const s of Object.keys(EXTRA)) fs.writeFileSync(path.join(DIST, 'img', 'glossary', s + '.svg'), plate(s, '#e6c78c'))   // the guides' own drawings
+  const ask = (page, lang) => askBlock(page, lang)
+  const link = (type, lang) => s => { const p = ref(type, s); return row(pagePath(type, s, lang), listName(p)(lang), p[lang].description) }
   const newestDay = newest(items.map(p => p.updated))
   fs.mkdirSync(path.join(DIST, 'glossary'), { recursive: true })
   for (const lang of LANGS) fs.writeFileSync(path.join(DIST, indexUrl(lang)), JSON.stringify(searchIndex(items, lang)))
@@ -416,9 +342,9 @@ function buildGlossary() {
       const crumbs = [{ name: u.breadcrumbHome, href: homePath(lang) }, { name: h.title, href: hub[lang] }, { name: t.h1, href: p.url[lang] }]
       const groups = [['guides', 'guide', u.relatedGuides], ['tools', 'tool', u.nav.tools], ['services', 'service', u.relatedServices], ['areas', 'area', u.relatedAreas]]
         .filter(([k]) => (r[k] || []).length).map(([k, type, title]) => ({ title, rows: r[k].map(link(type, lang)).join('') }))
-      const body = termBody({ lang, page: p, items, crumbs: crumbNav([crumbs[0], crumbs[1], { name: chapterOf(p.slug)[lang].nav, href: `${hub[lang]}#${chapterOf(p.slug).id}` }, { name: splitTitle(t.h1)[0] }]), updated: monthName(p.updated, lang), updatedLabel: u.updated, renderSection: s => renderBody([s]), idOf: slugify, faq: faqBlock(t, lang), faqTitle: u.faq, relatedTitle: u.relatedTerms, groups, ask: ask(p, lang) })
+      const body = termBody({ lang, page: p, items, crumbs: crumbNav([crumbs[0], crumbs[1], { name: chapterOf(p.slug)[lang].nav, href: `${hub[lang]}#${chapterOf(p.slug).id}` }, { name: splitTitle(t.h1)[0] }]), updated: monthName(p.updated, lang), updatedLabel: u.updated, renderSection: s => renderSection(s, opts), idOf: slugify, faq: faqBlock(t.faq, u.faq, opts), faqTitle: u.faq, relatedTitle: u.relatedTerms, groups, ask: ask(p, lang) })
       const page = { ...p, h1: t.h1 }
-      write(p.url[lang].replace(/\/$/, ''), shell({ lang, page, url: abs(p.url[lang]), altUrl: abs(p.url[other]), crumbs, body, title: snippetOf(p, lang)?.title || t.metaTitle || `${t.h1} | ${SITE.brand[lang]}`, description: snippetOf(p, lang)?.desc || t.description, schema: graphFor(p, lang, abs(p.url[lang]), crumbs), mag: { top: chapterOf(p.slug).color } }))
+      write(p.url[lang].replace(/\/$/, ''), shell({ lang, page, url: abs(p.url[lang]), altUrl: abs(p.url[other]), crumbs, body, title: snippetOf(p, lang)?.title || t.metaTitle || `${t.h1} | ${SITE.brand[lang]}`, description: snippetOf(p, lang)?.desc || t.description, schema: graphFor(p, lang, abs(p.url[lang]), crumbs), mag: {}, top: chapterOf(p.slug).color }))
     }
   }
   for (const p of items) sitemap.push({ he: abs(p.url.he), en: abs(p.url.en), lastmod: pageDay(p.updated), priority: '0.7' })
@@ -427,6 +353,7 @@ function buildGlossary() {
 
 // ── Run ──────────────────────────────────────────────────────────────────────
 if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error('dist/index.html missing — run `vite build` first'); process.exit(1) }
+{ const errs = pageErrors({ guides: GUIDES, services: SERVICES, tools: TOOLS, plates: { ...PLATES, ...EXTRA } }); if (errs.length) { console.error('[content] page layout:\n  ' + errs.join('\n  ')); process.exit(1) } }
 { const errs = snippetErrors(ALL); if (errs.length) { console.error('[content] search snippets:\n  ' + errs.join('\n  ')); process.exit(1) } }
 
 // The homepage content (content/home.json, edited from the admin) must be complete and bilingual — never deploy a broken one
@@ -446,9 +373,9 @@ if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error('dist/index.h
     const t = COMPANY[lang]; const u = UI[lang]
     const crumbs = [{ name: u.breadcrumbHome, href: homePath(lang) }, { name: t.h1, href: pagePath('company', '', lang) }]
     const page = { type: 'company', slug: '', cta: 'consult', updated: COMPANY.updated, [lang]: t }
-    const body = `<article><div class="meta"><span class="updated">${esc(u.updated)}: ${esc(monthName(COMPANY.updated, lang))}</span></div><h1>${esc(t.h1)}</h1><div class="lead"><b>${esc(u.inShort)}:</b> ${inline(t.summary)}</div>${renderBody(t.sections)}${faqBlock(t, lang)}${relatedBlock({ related: COMPANY.related }, lang)}</article>${ctaBlock(page, lang)}`
+    const body = articlePage({ ...page, related: COMPANY.related, founder: { name: SITE.founder[lang], role: `${SITE.founder.role[lang]}, ${SITE.brand[lang]}` } }, lang, crumbNav(crumbs), { meta: [`${u.updated}: ${monthName(COMPANY.updated, lang)}`] })
     const schema = graphFor(page, lang, urls[lang], crumbs); schema['@graph'][2]['@type'] = 'AboutPage'
-    write(pagePath('company', '', lang).replace(/\/$/, ''), shell({ lang, page, url: urls[lang], altUrl: urls[lang === 'he' ? 'en' : 'he'], crumbs, body, title: t.metaTitle, description: t.description, schema }))
+    write(pagePath('company', '', lang).replace(/\/$/, ''), shell({ lang, page, url: urls[lang], altUrl: urls[lang === 'he' ? 'en' : 'he'], crumbs, body, title: t.metaTitle, description: t.description, schema, top: colorOf('company') }))
   }
   sitemap.push({ ...urls, lastmod: pageDay(COMPANY.updated), priority: '0.9' })
 }
@@ -478,9 +405,8 @@ buildHub('tool', TOOLS, { cta: 'buy' })
   for (const lang of LANGS) {
     groups[lang] = []
     for (const [type, items] of [['service', SERVICES], ['area', AREAS], ['guide', GUIDES], ['glossary', GLOSSARY]]) {
-      const its = []
-      for (const p of items) for (const f of p[lang].faq || []) its.push({ ...f, href: pagePath(type, p.slug, lang), page: p[lang].h1 })
-      if (its.length) groups[lang].push({ title: UI[lang].hubs[HUBS[type]].title, items: its })
+      const pages = items.filter(p => (p[lang].faq || []).length).map(p => ({ name: listName(p)(lang), href: pagePath(type, p.slug, lang), items: p[lang].faq }))
+      if (pages.length) groups[lang].push({ id: HUBS[type], title: UI[lang].hubs[HUBS[type]].title, pages })
     }
   }
   buildHub('faq', [], { groups, cta: 'consult' })
@@ -493,16 +419,15 @@ buildHub('tool', TOOLS, { cta: 'buy' })
   const urls = { he: abs('/sitemap/'), en: abs('/en/sitemap/') }
   for (const lang of LANGS) {
     const u = UI[lang], t = T[lang], e = lang === 'en' ? 'en/' : ''
-    const group = (title, links, more = '') => `<section><h2>${esc(title)}</h2><ul class="allpages">${links.map(([href, name]) => `<li><a href="${href}">${esc(name)}</a></li>`).join('')}${more}</ul></section>`
-    const of = (type, items) => [[pagePath(type, '', lang), u.hubs[HUBS[type]].title], ...items.map(p => [pagePath(type, p.slug, lang), p[lang].cardTitle || p[lang].h1])]
-    const body = `<article><h1>${esc(t.h1)}</h1><div class="lead">${esc(t.d)}</div>
-${group(t.site, [...SECTION_ROUTES.filter(r => !r.canonical).map(r => [r.path[lang], r.title[lang].split(' | ')[0]]), [pagePath('company', '', lang), COMPANY[lang].h1], [pagePath('faq', '', lang), u.hubs[HUBS.faq].title]])}
-${group(t.projects, [[`/605-Havatzelet-HaSharon-Netanya/${e}`, lang === 'en' ? 'Plot 605, Havatzelet HaSharon, Netanya' : 'מגרש 605, חבצלת השרון, נתניה'], [`/Isaacson-Medical-Center-Hod-HaSharon/${e}`, lang === 'en' ? 'Isaacson Medical Center, Hod HaSharon' : 'מרכז רפואי איזקסון, הוד השרון']])}
-<!--allpages-properties-->
-${group(u.hubs[HUBS.service].title, of('service', SERVICES))}${group(u.hubs[HUBS.area].title, of('area', AREAS))}${group(u.hubs[HUBS.guide].title, of('guide', GUIDES))}${group(u.hubs[HUBS.tool].title, of('tool', TOOLS))}${group(u.hubs[HUBS.glossary].title, of('glossary', GLOSSARY))}</article>`
+    const of = (type, items) => ({ title: u.hubs[HUBS[type]].title, links: [[pagePath(type, '', lang), u.hubs[HUBS[type]].title], ...items.map(p => [pagePath(type, p.slug, lang), listName(p)(lang)])] })
+    const mark = '<!--allpages-properties-->'
+    const groups = [
+      { title: t.site, links: [...SECTION_ROUTES.filter(r => !r.canonical).map(r => [r.path[lang], r.title[lang].split(' | ')[0]]), [pagePath('company', '', lang), COMPANY[lang].h1], [pagePath('faq', '', lang), u.hubs[HUBS.faq].title]] },
+      { title: t.projects, links: [[`/605-Havatzelet-HaSharon-Netanya/${e}`, lang === 'en' ? 'Plot 605, Havatzelet HaSharon, Netanya' : 'מגרש 605, חבצלת השרון, נתניה'], [`/Isaacson-Medical-Center-Hod-HaSharon/${e}`, lang === 'en' ? 'Isaacson Medical Center, Hod HaSharon' : 'מרכז רפואי איזקסון, הוד השרון']] },
+      mark, of('service', SERVICES), of('area', AREAS), of('guide', GUIDES), of('tool', TOOLS), of('glossary', GLOSSARY)]
     const page = { type: 'hub', slug: 'sitemap', cta: 'consult', [lang]: { h1: t.h1, description: t.d, summary: t.d } }
     const crumbs = [{ name: u.breadcrumbHome, href: homePath(lang) }, { name: t.h1, href: lang === 'en' ? '/en/sitemap/' : '/sitemap/' }]
-    write(`${lang === 'en' ? '/en' : ''}/sitemap`, shell({ lang, page, url: urls[lang], altUrl: urls[lang === 'he' ? 'en' : 'he'], crumbs, body: body + ctaBlock(page, lang), title: `${t.h1} | ${SITE.brand[lang]}`, description: t.d, schema: graphFor(page, lang, urls[lang], crumbs) }))
+    write(`${lang === 'en' ? '/en' : ''}/sitemap`, shell({ lang, page, url: urls[lang], altUrl: urls[lang === 'he' ? 'en' : 'he'], crumbs, body: allPages({ crumbs: crumbNav(crumbs), h1: t.h1, desc: t.d, groups, mark, ask: askBlock(page, lang) }), top: '#e6d5b3', title: `${t.h1} | ${SITE.brand[lang]}`, description: t.d, schema: graphFor(page, lang, urls[lang], crumbs) }))
   }
   sitemap.push({ ...urls, lastmod: NEWEST, priority: '0.4' })
 }
@@ -514,12 +439,12 @@ ${group(u.hubs[HUBS.service].title, of('service', SERVICES))}${group(u.hubs[HUBS
   const T = { he: { h1: 'העמוד לא נמצא', d: 'הכתובת הזו לא קיימת באתר. ייתכן שהקישור ישן או שנפלה בו טעות.', home: 'לעמוד הבית', props: 'נכסים', all: 'לכל המדריכים', map: 'מפת האתר' }, en: { h1: 'Page not found', d: 'There is no page at this address. The link may be old, or mistyped.', home: 'Home page', props: 'Properties', all: 'All guides', map: 'All pages' } }
   const doc = lang => {
     const t = T[lang], e = lang === 'en' ? '/en' : ''
-    const link = (href, name, cls = 'btn-o') => `<a class="btn ${cls}" href="${href}">${esc(name)}</a>`
-    const body = `<article><h1>${esc(t.h1)}</h1><p>${esc(t.d)}</p><div class="ctarow">${link(homePath(lang), t.home, 'btn-p')}${link(`${e}/properties/`, t.props)}${link(pagePath('guide', '', lang), t.all)}${link(`${e}/sitemap/`, t.map)}</div></article>`
-    return shell({ lang, page: { type: 'hub', slug: '404', cta: 'consult', [lang]: { h1: t.h1 } }, url: '', altUrl: abs(homePath(lang === 'en' ? 'he' : 'en')), crumbs: [{ name: UI[lang].breadcrumbHome, href: homePath(lang) }, { name: t.h1, href: '' }], body, title: `${t.h1} | ${SITE.brand[lang]}`, description: t.d, robots: 'noindex, follow', schema: {} })
-      .replace(/<link rel="(canonical|alternate)"[^>]*>/g, '').replace(/<meta property="og:url"[^>]*>/g, '').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/, '').replace(/<div class="sticky-cta">[\s\S]*?<\/div>\n/, '')
+    const crumbs = [{ name: UI[lang].breadcrumbHome, href: homePath(lang) }, { name: t.h1, href: '' }]
+    const body = notFound({ crumbs: crumbNav(crumbs), h1: t.h1, desc: t.d, links: [[homePath(lang), t.home], [`${e}/properties/`, t.props], [pagePath('guide', '', lang), t.all], [`${e}/sitemap/`, t.map]] })
+    return shell({ lang, page: { type: 'hub', slug: '404', cta: 'consult', [lang]: { h1: t.h1 } }, url: '', altUrl: abs(homePath(lang === 'en' ? 'he' : 'en')), crumbs, body, title: `${t.h1} | ${SITE.brand[lang]}`, description: t.d, robots: 'noindex, follow', schema: {} })
+      .replace(/<link rel="(canonical|alternate)"[^>]*>/g, '').replace(/<meta property="og:url"[^>]*>/g, '').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/, '').replace(/<div class="sticky-cta"[\s\S]*?<\/div>\n/, '')
   }
-  const en = doc('en').match(/<body>([\s\S]*)<script>[\s\S]*<\/body>/)[1]
+  const en = doc('en').match(/<body[^>]*>([\s\S]*?)<script>/)[1]
   fs.writeFileSync(path.join(DIST, '404.html'), doc('he').replace('</body>', `<template id="en404">${en}</template><script>if(/^\\/en(\\/|$)/.test(location.pathname)){var h=document.documentElement;h.lang='en';h.dir='ltr';document.title=${JSON.stringify(`${T.en.h1} | ${SITE.brand.en}`)};document.body.innerHTML=document.getElementById('en404').innerHTML}</script></body>`))
 }
 
