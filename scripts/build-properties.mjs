@@ -144,6 +144,15 @@ try {
   }
   console.log(`[build-properties] live listings written into ${n} area pages, ${plots.length} plots into the land page`)
 } catch (e) { console.warn(`[build-properties] area listings skipped: ${e.message}`) }
+// … and every property into "מפת האתר" (/sitemap/, /en/sitemap/)
+try {
+  const live = published.filter(p => /^[\w-]{1,80}$/.test(String(p.id)) && String(p.title || '').trim())
+  if (live.length) for (const lang of ['he', 'en']) {
+    const f = `dist${lang === 'en' ? '/en' : ''}/sitemap/index.html`, esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    const li = live.map(p => `<li><a href="/p/${encodeURIComponent(String(p.id))}${lang === 'en' ? '?lang=en' : ''}">${esc(propertyMeta(p, { origin: ORIGIN, lang }).title)}</a></li>`).join('')
+    writeFileSync(f, readFileSync(f, 'utf8').replace('<!--allpages-properties-->', () => `<section><h2>${lang === 'en' ? 'Properties' : 'נכסים'}</h2><ul class="allpages">${li}</ul></section>`))
+  }
+} catch (e) { console.warn(`[build-properties] the all-pages list skipped: ${e.message}`) }
 // Every instant property page (/p/<id>) goes into the sitemap (scripts/build-content.mjs wrote the rest)
 try {
   let sm = readFileSync('dist/sitemap.xml', 'utf8')

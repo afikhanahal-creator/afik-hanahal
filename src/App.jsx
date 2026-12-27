@@ -6623,6 +6623,12 @@ export default function App() {
                   onMouseLeave={e => e.currentTarget.style.color='rgba(232,228,216,.6)'}>
                   {lang === 'en' ? 'Project: Plot 605, Havatzelet HaSharon' : 'פרויקט: מגרש 605, חבצלת השרון'}
                 </a>
+                {/* The page that lists every page (scripts/build-content.mjs), a full page load */}
+                <a href={hubHref(lang, 'sitemap')} style={{ color:'rgba(232,228,216,.6)', fontSize:15, textDecoration:'none', textAlign: lang==='en' ? 'left' : 'right', transition:'color .2s' }}
+                  onMouseEnter={e => e.currentTarget.style.color=C.purple}
+                  onMouseLeave={e => e.currentTarget.style.color='rgba(232,228,216,.6)'}>
+                  {lang === 'en' ? 'All pages' : 'מפת האתר'}
+                </a>
               </div>
             </div>
 

@@ -27,6 +27,17 @@ async function gscSnapshot() {
   console.log(`Search Console: HTTP ${status}${b.setup ? ` · no data (${b.setup.why}, the office account ${b.setup.connected ? 'is' : 'is not'} connected${b.setup.serviceApiOff ? ', the service account has the API off too' : ''}; last attempt: ${b.lastTry ? `${b.lastTry.result} ${b.lastTry.at}` : 'none'})` : ''}${b.error ? ' · ' + b.error : ''}${b.ok ? ` · ${b.via || ''} · clicks ${b.totals?.clicks} · impressions ${b.totals?.impressions} · position ${b.totals?.position}` : ''}${b.got ? ` · ${Object.entries(b.got).map(([k, v]) => `${k} ${v ?? 'none'}`).join(' · ')}` : ''}`)
   return !!b.ok
 }
+/** Google's own answer about every address (lib/index-status.js): new ones, then those not in the index; 40 s a call */
+async function indexCheck() {
+  let b = {}, checked = 0
+  for (let k = 0; k < 8; k++) {
+    const r = await api('seo-index', { run: true }, 58000); b = r.body
+    checked += b.checked || 0
+    if (!b.ok || !b.left || !b.checked || b.stop) break
+  }
+  console.log(b.ok ? `Index: checked ${checked} · left ${b.left}${b.stop ? ` (stopped: ${b.stop})` : ''} · ${Object.entries(b.counts || {}).map(([k, v]) => `${k} ${v}`).join(' · ')} · sitemap handed to Google: ${b.sitemap}` : `Index: not checked (${b.setup?.why || b.error || 'no answer'})`)
+  return !!b.ok
+}
 if (MODE === 'gsc') process.exit(await gscSnapshot() ? 0 : 1)
 
 async function get(url, { method = 'GET', timeout = 20000 } = {}) {
@@ -88,7 +99,8 @@ const saved = await api('seo-report', { kind: 'crawl', summary, pages: pages.map
 console.log(`stored: HTTP ${saved.status}${saved.body.error ? ' · ' + saved.body.error : ''} · changes ${saved.body.changes ?? '-'} · new issues ${saved.body.newIssues ?? '-'} · fixed ${saved.body.fixed ?? '-'}`)
 
 // 6. IndexNow: the addresses that are new or changed (the first run sends the whole sitemap once)
-const toPing = (saved.body.indexNow || []).filter(u => u.startsWith(PROD)).slice(0, 1000)
+const toPing = (MODE === 'index' ? listed : saved.body.indexNow || [])   // MODE=index: the whole site once, by hand
+  .filter(u => u.startsWith(PROD)).slice(0, 1000)
 if (toPing.length && ORIGIN === PROD) {
   const r = await fetch('https://api.indexnow.org/indexnow', {
     method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' },
@@ -114,4 +126,5 @@ if (MODE === 'weekly' || MODE === 'ga') {
   console.log(`Analytics: HTTP ${a.status}${a.body.error ? ' · ' + a.body.error : ''}${a.body.ok ? ` · organic sessions ${a.body.organic?.sessions} (before ${a.body.organic?.prevSessions}) · AI-assistant sessions ${a.body.aiTotal?.sessions} · landing pages ${a.body.landing}` : ''}`)
 }
 await gscSnapshot()
+await indexCheck()
 if (saved.status !== 200) process.exit(1)

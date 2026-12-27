@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'daily (crawl), weekly (crawl + AI visibility + Analytics + Search Console) ga (the same as weekly, any day) or gsc (only the Search Console snapshot, seconds)'
+        description: 'daily (crawl), weekly (crawl + AI visibility + Analytics + Search Console) ga (the same as weekly, any day) gsc (only the Search Console snapshot, seconds) or index (crawl, the whole sitemap to IndexNow, the index check)'
         default: 'daily'
 concurrency:
   group: seo-agent
