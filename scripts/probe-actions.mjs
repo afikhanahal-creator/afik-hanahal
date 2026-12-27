@@ -575,3 +575,30 @@ if (ACTIONS.includes('glossary')) {
   show('guide raanana-west-land', { robots: g.match(/<meta name="robots"[^>]*>/)?.[0], canonical: g.match(/<link rel="canonical"[^>]*>/)?.[0] })
   await browser.close()
 }
+
+// homes — the properties section and a property's page as a visitor gets them: cards, rows, town map, a filter, the GovMap / Google maps, nothing sold in the list
+if (ACTIONS.includes('homes')) {
+  const { chromium } = await import('playwright'); const browser = await chromium.launch()
+  const all = await (await fetch(SITE + '/api/properties')).json(), list = Array.isArray(all) ? all : all.properties || []
+  const gone = list.filter(p => /נמכר|הושכר|sold|rented/i.test(`${p.status} ${p.dealStatus || ''}`)), live = list.filter(p => !gone.includes(p))
+  const withPlot = live.find(p => p.gush && p.helka), withMap = live.find(p => p.mapsUrl)
+  show('homes list', { published: list.length, soldOrRented: gone.map(p => p.title), withParcel: live.filter(p => p.gush).length, withGoogleMap: live.filter(p => p.mapsUrl).length })
+  const open = async (w, path) => { const page = await browser.newPage({ viewport: { width: w, height: w < 700 ? 844 : 900 }, isMobile: w < 700, hasTouch: w < 700 }), bad = []
+    await page.addInitScript(() => { try { localStorage.setItem('afik_no_track', '1'); localStorage.setItem('afik_cookie_consent', 'x') } catch {} })
+    page.on('pageerror', e => bad.push(String(e.message).slice(0, 140))); page.on('response', r => { if (r.status() >= 400 && r.url().startsWith(SITE)) bad.push(r.status() + ' ' + new URL(r.url()).pathname) })
+    const r = await page.goto(SITE + path, { waitUntil: 'load', timeout: 45000 }); return { page, bad, http: r.status() } }
+  const cards = page => page.evaluate(() => { const g = [...document.querySelectorAll('#properties .ls-grid .pc')]; return { cards: g.length, sideways: document.documentElement.scrollWidth - innerWidth, names: g.map(c => c.querySelector('h3')?.textContent), noPrice: g.filter(c => !c.querySelector('.pc-r strong')?.textContent).length, broken: [...document.querySelectorAll('#properties .pc img')].filter(i => i.complete && !i.naturalWidth).length } })
+  await Promise.all([
+    ...[1440, 390].map(async w => { const { page, bad, http } = await open(w, '/properties/'); await page.waitForSelector('#properties .ls-grid .pc', { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(2500)
+      const o = { http, ...await cards(page) }; await page.locator('#properties').screenshot({ path: `probe-out/homes-${w}.png` }).catch(() => {})
+      for (const v of ['רשימה', 'מפה', 'כרטיסים']) { await page.locator(`.ls-vw button[aria-label="${v}"]`).click({ timeout: 5000 }).catch(e => bad.push(v + ' ' + e.message.slice(0, 60))); await page.waitForTimeout(500); o[v] = (await cards(page)).cards; if (v === 'מפה') await page.locator('#properties').screenshot({ path: `probe-out/homes-map-${w}.png` }).catch(() => {}) }
+      const t = page.locator('.ls-tabs button').nth(1); if (await t.count()) { await t.click(); await page.waitForTimeout(400); o.secondKind = [(await t.textContent()).trim(), (await cards(page)).cards] }
+      show(`homes section ${w}`, { ...o, bad: bad.slice(0, 6) }) }),
+    ...[[1440, withPlot, 'parcel'], [390, withPlot, 'parcel'], [1440, withMap, 'google']].filter(x => x[1]).map(async ([w, p, k]) => { const { page, bad, http } = await open(w, `/p/${p.id}`); await page.waitForSelector('.pw', { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(1200)
+      const m = page.locator(k === 'google' ? '.pw-map iframe' : '.pw-gh').first(); await m.scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(12000)
+      show(`homes page ${w} ${k}`, { http, address: page.url().replace(SITE, ''), ...await page.evaluate(() => { const q = s => document.querySelector(s); return { heading: q('.pw h1 span')?.textContent, price: q('.pw-pr')?.textContent, rows: document.querySelectorAll('.pw-f > *').length, preGone: !q('#afik-pre'), sideways: q('.pw') ? q('.pw').scrollWidth - q('.pw').clientWidth : null, govmap: [...document.querySelectorAll('.pw [role=status]')].map(e => e.textContent.trim().slice(0, 90)).filter(Boolean), govmapDrawn: document.querySelectorAll('.pw canvas, .pw iframe[src*=govmap]').length, google: q('.pw-map iframe')?.src.slice(0, 80), title: document.title, canonical: q('link[rel=canonical]')?.href } }), bad: bad.slice(0, 6) })
+      await page.screenshot({ path: `probe-out/homes-page-${k}-${w}.png` }).catch(() => {}) }),
+    ...gone.slice(0, 1).map(async p => { const { page, http, bad } = await open(1440, `/p/${p.id}`); await page.waitForTimeout(3500); show('homes sold page', { http, says: await page.evaluate(() => (document.querySelector('.pw')?.innerText.match(/[^\n]*(לא פנוי|נמכר|הושכר)[^\n]*/g) || []).slice(0, 3)), bad: bad.slice(0, 4) }); await page.screenshot({ path: 'probe-out/homes-sold.png' }).catch(() => {}) }),
+  ])
+  await browser.close()
+}
