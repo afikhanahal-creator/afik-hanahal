@@ -83,15 +83,17 @@ export const FootBar = memo(function FootBar({ onContact }) {
 
 export function ContactDialog({ prop, onClose }) {
   const { lang, tx } = useT(), t = TR[lang] || TR.he, ref = useDialog(onClose), down = useRef(false)
-  const [title] = useState(() => (prop ? tx('נחזור אליכם עם הפרטים', 'We will get back to you') : t.talkToUs))
+  const alert = prop?.alert ? prop : null, of = alert ? null : prop
+  const [title] = useState(() => (alert ? tx('נעדכן אתכם כשנכנס נכס מתאים', 'We will tell you when a match comes in') : prop ? tx('נחזור אליכם עם הפרטים', 'We will get back to you') : t.talkToUs))
   return (
     <div className="dlg" onPointerDown={e => { down.current = e.target === e.currentTarget }} onClick={e => { if (e.target === e.currentTarget && down.current) onClose() }}>
       <div className="dlg-b" role="dialog" aria-modal="true" aria-labelledby="dlg-h" ref={ref} tabIndex={-1}>
         <button type="button" className="xb" onClick={onClose} aria-label={tx('סגירה', 'Close')}><X/></button>
         <h2 id="dlg-h">{title}</h2>
-        {prop && <div className="of"><b>{prop.title}</b><span>{[placeText(prop, lang), ...factLine(prop, lang, 2), priceText(prop, lang)].filter(Boolean).join(' · ')}</span></div>}
-        <LeadForm id="d" prop={prop} first/>
-        <p className="dct"><span>{tx('מעדיפים לדבר עכשיו?', 'Prefer to talk now?')}</span><a href={tel} onClick={() => trackEvent('phone_click', { src: 'contact_modal' })}><bdi dir="ltr">{OFFICE.phone}</bdi></a><Wa src="contact_modal">{tx('וואטסאפ', 'WhatsApp')}</Wa><Book src={prop ? `contact_form_prop-${prop.id}` : 'contact_form'}/></p>
+        {alert?.text && <div className="of"><b>{tx('מה שחיפשתם', 'What you searched for')}</b><span>{alert.text}</span></div>}
+        {of && <div className="of"><b>{prop.title}</b><span>{[placeText(prop, lang), ...factLine(prop, lang, 2), priceText(prop, lang)].filter(Boolean).join(' · ')}</span></div>}
+        <LeadForm id="d" prop={of} about={alert ? `${tx('לעדכן אותי על נכסים חדשים', 'Tell me about new listings')}${alert.text ? `: ${alert.text}` : ''}` : ''} first/>
+        <p className="dct"><span>{tx('מעדיפים לדבר עכשיו?', 'Prefer to talk now?')}</span><a href={tel} onClick={() => trackEvent('phone_click', { src: 'contact_modal' })}><bdi dir="ltr">{OFFICE.phone}</bdi></a><Wa src="contact_modal">{tx('וואטסאפ', 'WhatsApp')}</Wa><Book src={of ? `contact_form_prop-${prop.id}` : 'contact_form'}/></p>
       </div>
     </div>
   )

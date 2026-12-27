@@ -51,7 +51,7 @@ const F = {
     done: 'Got it! We will be in touch shortly.', ex: '050-000-0000', intents: { buy: 'Buy a property', sell: 'Sell a property', land: 'I own land', invest: 'Invest', rent: 'Rent out a property', consult: 'Something else' } },
 }
 /** The lead form: name and phone; the rest is optional. id = a prefix for the fields (the form can be on the page and in a window at once). */
-export function LeadForm({ id = 'c', prop = null, src = 'contact_form', first = false }) {
+export function LeadForm({ id = 'c', prop = null, about: asked = '', src = 'contact_form', first = false }) {
   const { lang, tx } = useT(), t = F[lang] || F.he
   const [f, setF] = useState({ name: '', phone: '', email: '', msg: '', want: '' })
   const [err, setErr] = useState({}), [st, setSt] = useState(''), doneRef = useRef(null)
@@ -66,7 +66,7 @@ export function LeadForm({ id = 'c', prop = null, src = 'contact_form', first = 
     const k = ['name', 'phone', 'email'].find(x => bad[x])
     if (k) { document.getElementById(`${id}-${k}`)?.focus(); return }
     setSt('busy')
-    const about = prop ? `${tx('אני מעוניין בנכס', 'I am interested in the property')}: ${[prop.title, prop.location].filter(Boolean).join(', ')}` : (t.intents[f.want] || '')
+    const about = prop ? `${tx('אני מעוניין בנכס', 'I am interested in the property')}: ${[prop.title, prop.location].filter(Boolean).join(', ')}` : asked || t.intents[f.want] || ''
     const ok = await sendLead({ name: f.name.trim(), phone: f.phone, email: f.email.trim(), msg: [about, f.msg.trim()].filter(Boolean).join(' · '), propTitle: prop?.title || '', propLocation: prop?.location || '', source: prop ? 'property_form' : src, lang })
     if (ok) { trackEvent('contact_form', { propTitle: prop?.title || '', hasEmail: !!f.email, email: f.email, phone: f.phone, name: f.name }); setSt('done') } else setSt('fail')
   }
@@ -78,7 +78,7 @@ export function LeadForm({ id = 'c', prop = null, src = 'contact_form', first = 
   const inp = (k, more) => <input id={`${id}-${k}`} name={k} value={f[k]} onChange={set(k)} aria-invalid={!!err[k]} aria-describedby={`${id}-${k}-e`} {...more}/>
   return (
     <form className="form" noValidate onSubmit={submit}>
-      {!prop && <fieldset><legend>{t.want}</legend><div className="its">{Object.entries(t.intents).map(([k, v]) => <label key={k}><input type="radio" name={`${id}-want`} value={k} checked={f.want === k} onChange={set('want')}/><span>{v}</span></label>)}</div></fieldset>}
+      {!prop && !asked && <fieldset><legend>{t.want}</legend><div className="its">{Object.entries(t.intents).map(([k, v]) => <label key={k}><input type="radio" name={`${id}-want`} value={k} checked={f.want === k} onChange={set('want')}/><span>{v}</span></label>)}</div></fieldset>}
       <div className="row2">{field('name', t.name, inp('name', { autoComplete: 'name', required: true, 'data-first': first || undefined }))}{field('phone', t.phone, inp('phone', { type: 'tel', inputMode: 'tel', dir: 'ltr', autoComplete: 'tel', required: true, placeholder: t.ex }))}</div>
       <details className="more"><summary>{t.more} <i>({t.opt})</i></summary><div>{field('email', t.email, inp('email', { type: 'email', dir: 'ltr', autoComplete: 'email' }))}{field('msg', t.msg, <textarea id={`${id}-msg`} rows={2} value={f.msg} onChange={set('msg')}/>)}</div></details>
       <div className="snd"><button type="submit" className="btn btn-s" disabled={st === 'busy'}>{st === 'busy' ? t.sending : t.send}</button><p className="priv">{t.priv}</p></div>

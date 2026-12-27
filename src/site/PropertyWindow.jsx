@@ -1,14 +1,13 @@
 // A property, opened over the site: gallery, facts, description, plans, calculator, maps, similar properties; the price and the ways to reach
 // the office stay beside it. The page at /p/<id> (lib/share-page.js) is the same design without JavaScript.
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { TR, OFFICE, ALL_AMENITIES, GovMapWidget, SectionBoundary, useFavs, toggleFav, cloudImg, imgFallback, propertyUrl, toMapsEmbed, getVideoThumbnail, optimizeVideoUrl, sqmPrice, sendLead, trackEvent, LIGHT_C } from '../App.jsx'
+import { TR, HOME, OFFICE, GovMapWidget, SectionBoundary, useFavs, toggleFav, cloudImg, imgFallback, propertyUrl, toMapsEmbed, getVideoThumbnail, optimizeVideoUrl, sqmPrice, sendLead, trackEvent, LIGHT_C } from '../App.jsx'
 import { sqmBasisText } from '../../lib/price-sqm.js'
-import { typeLabel, isRental, isDone, priceNum, priceText, placeText, iso, flags, photosOf } from '../../lib/prop-view.js'
+import { typeLabel, isRental, isDone, onSite, priceNum, priceText, priceDrop, placeText, addressText, headline, specRows, amenitiesOf, builtSqm, monthly, monthlyOf, MORTGAGE, listingNo, updatedText, flags, photosOf } from '../../lib/prop-view.js'
 import { Ar, X, Heart, useDialog, useT, waHref } from './kit.jsx'
 import { Book } from './Shell.jsx'
 import { Card } from './Properties.jsx'
 
-const AMEN_EN = { elevator: 'Elevator', accessible: 'Wheelchair access', tornadoAC: 'Tornado A/C', airCon: 'Air conditioning', balcony: 'Balcony', storage: 'Storage room', parking: 'Parking', pool: 'Pool', garden: 'Garden', safeRoom: 'Safe room', furnished: 'Furnished', renovated: 'Renovated', solarBoiler: 'Solar water heater', bars: 'Window bars', kosher: 'Kosher kitchen', unit: 'Separate unit', doorman: 'Doorman', boiler: 'Electric boiler', cameras: 'Security cameras', alarm: 'Alarm', conferenceRoom: 'Meeting room', kitchenette: 'Kitchenette', openSpace: 'Open space', loadingDock: 'Loading dock', wifi: 'Fast internet', commRoom: 'Server room', mamak: 'Floor safe room' }
 const num = v => Number(String(v ?? '').replace(/[^\d.]/g, '')) || 0
 const absUrl = u => { const v = String(u || '').trim(); return !v ? '' : /^(https?:)?\/\//i.test(v) ? v : /^[\w-]+(\.[\w-]+)+/.test(v) ? `https://${v}` : '' }
 const youtube = u => (/youtube\.com|youtu\.be/.test(u) ? u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([^&\n?#]+)/)?.[1] || '' : '')
@@ -42,8 +41,8 @@ function Viewer({ media, start, title, loop, onClose }) {
 }
 
 function Mortgage({ price }) {
-  const { tx } = useT(), [own, setOwn] = useState(() => Math.round(price * 0.25 / 10000) * 10000), [years, setYears] = useState(25)
-  const rate = 5.07, r = rate / 1200, m = years * 12, loan = Math.max(0, price - own), pay = Math.round(loan * r * (1 + r) ** m / ((1 + r) ** m - 1)), f = v => Math.round(v).toLocaleString('en-US')
+  const { tx } = useT(), [own, setOwn] = useState(() => Math.round(price * MORTGAGE.own / 10000) * 10000), [years, setYears] = useState(MORTGAGE.years)
+  const rate = MORTGAGE.rate, loan = Math.max(0, price - own), pay = monthlyOf(loan, years), f = v => Math.round(v).toLocaleString('en-US')
   return (
     <div className="pw-mo"><div className="pw-mo-r">
       <label>{tx('הון עצמי', 'Your own money')} <b>{f(own)} ₪</b><input type="range" min={Math.round(price * 0.1)} max={Math.round(price * 0.8)} step="10000" value={own} onChange={e => setOwn(+e.target.value)}/></label>
@@ -85,28 +84,24 @@ export function PropertyWindow({ prop, properties = [], onClose, onContact, onSe
   const shown = photos.length > 4 && videos.length ? [...media.slice(0, 4), media[photos.length]] : media.slice(0, 5)
   const phone = typeof window !== 'undefined' && window.matchMedia?.('(max-width:900px)').matches
   const tiles = phone ? media : shown
-  const rent = isRental(prop), sqm = sqmPrice(prop, { anyCategory: true }).value, price = priceNum(prop), done = isDone(prop)
-  const m2 = v => (en ? `${v} m²` : `${v} מ״ר`), shekel = v => (en ? `₪${num(v).toLocaleString('en-US')}` : `${num(v).toLocaleString('en-US')} ₪`)
-  const key = [[tx('חדרים', 'Rooms'), num(prop.rooms) && prop.rooms], [tx('מ״ר', 'm²'), num(prop.size) && prop.size], [tx('מ״ר מרפסת', 'm² balcony'), num(prop.balconySqm)], [tx('מ״ר מגרש', 'm² plot'), num(prop.plotSqm)], [tx('דונם', 'Dunams'), num(prop.dunams)], [tx('קומה', 'Floor'), prop.floor && `${prop.floor}${prop.totalFloors ? ` / ${prop.totalFloors}` : ''}`]].filter(x => x[1]).slice(0, 5)
-  const facts = [
-    [tx('סוג העסקה', 'Deal'), rent ? tx('השכרה', 'For rent') : tx('מכירה', 'For sale')], [tx('סוג הנכס', 'Type'), typeLabel(prop.type, lang)], [tx('מצב הנכס', 'Condition'), prop.condition], [tx('שטח בנוי', 'Built area'), num(prop.buildSqm || prop.size) && m2(prop.buildSqm || prop.size)],
-    [tx('גינה', 'Garden'), num(prop.gardenSqm) && m2(prop.gardenSqm)], [tx('גג', 'Roof'), num(prop.roofSqm) && m2(prop.roofSqm)], [tx('קומות בבניין', 'Floors in the building'), prop.totalFloors], [tx('חניות', 'Parking spaces'), prop.parkingCount],
-    [rent ? tx('שכירות למ״ר לחודש', 'Rent per m² a month') : tx('מחיר למ״ר', 'Price per m²'), sqm && shekel(sqm), sqm && num(prop.balconySqm) ? sqmBasisText(prop, lang) : ''], [tx('תאריך כניסה', 'Entry'), prop.entryDate], [tx('שנת בנייה', 'Built in'), prop.buildYear], [tx('כיוון', 'Facing'), prop.direction],
-    [tx('ייעוד', 'Zoning'), prop.zoning], [tx('זכויות בנייה', 'Building rights'), prop.buildingRights], [tx('ארנונה לחודש', 'Municipal tax a month'), num(prop.propertyTax) && shekel(prop.propertyTax)], [tx('ועד בית לחודש', 'Building fee a month'), num(prop.houseCommittee) && shekel(prop.houseCommittee)],
-  ].filter(x => x[1])
-  const amen = prop.category === 'land' ? [] : ALL_AMENITIES.filter(a => prop[a.key])
+  const rent = isRental(prop), sqm = sqmPrice(prop, { anyCategory: true }).value, price = priceNum(prop), done = isDone(prop), drop = priceDrop(prop), pay = monthly(prop), calc = useRef(null)
+  const shekel = v => (en ? `₪${num(v).toLocaleString('en-US')}` : `${num(v).toLocaleString('en-US')} ₪`)
+  const key = [[tx('חדרים', 'Rooms'), num(prop.rooms) && prop.rooms], [tx('קומה', 'Floor'), prop.category !== 'land' && prop.floor && `${prop.floor}${prop.totalFloors ? ` / ${prop.totalFloors}` : ''}`], [tx('מ״ר', 'm²'), (prop.category === 'land' ? num(prop.size) : builtSqm(prop)).toLocaleString('en-US').replace(/^0$/, '')], [tx('מ״ר מרפסת', 'm² balcony'), num(prop.balconySqm)], [tx('מ״ר מגרש', 'm² plot'), num(prop.plotSqm)], [tx('דונם', 'Dunams'), num(prop.dunams)]].filter(x => x[1]).slice(0, 5)
+  const per = sqm && !drop ? [rent ? tx('שכירות למ״ר לחודש', 'Rent per m² a month') : tx('מחיר למ״ר', 'Price per m²'), shekel(sqm), num(prop.balconySqm) ? sqmBasisText(prop, lang) : ''] : null
+  const facts = [...specRows(prop, lang), ...(per ? [per] : [])]
+  const amen = amenitiesOf(prop, lang), name = headline(prop, lang), full = String(prop.title || '').trim(), upd = updatedText(prop, lang)
   const maps = absUrl(prop.mapsUrl), embed = toMapsEmbed(maps), landing = absUrl(prop.landingPageUrl)
-  const place = [placeText(prop, lang), !prop.hideAddress && iso(prop.street, lang)].filter(Boolean).join(', '), url = propertyUrl(prop), text = `${prop.title}, ${placeText(prop, lang)}`
+  const place = addressText(prop, lang), url = propertyUrl(prop), text = `${prop.title}, ${placeText(prop, lang)}`
   const copy = () => navigator.clipboard?.writeText(`${text}\n${url}`).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2200) }).catch(() => {})
   const share = ch => { trackEvent('share_property', { id: prop.id, title: prop.title, ...(ch ? { channel: ch } : {}) }); if (navigator.share && !ch) navigator.share({ title: prop.title, text, url }).catch(() => {}); else copy() }
-  const others = properties.filter(p => p.published !== false && !isDone(p) && String(p.id) !== String(prop.id))
-  const similar = [...others.filter(p => p.category === prop.category), ...others.filter(p => p.category !== prop.category)].slice(0, 3)
+  const others = properties.filter(p => onSite(p) && !isDone(p) && String(p.id) !== String(prop.id))
+  const similar = [...others.filter(p => p.category === prop.category), ...others.filter(p => p.category !== prop.category)].slice(0, 4)
   const wa = waHref(tx(`שלום, אשמח לפרטים על ${text}\n${url}`, `Hello, I would like details about ${text}\n${url}`)), waOn = () => trackEvent('whatsapp_click', { src: 'property', id: prop.id })
   const say = tx('השאירו פרטים', 'Leave your details')
   return <>
     <div className="pw" role="dialog" aria-modal="true" aria-labelledby="pw-h" ref={ref} tabIndex={-1}>
       <div className="pw-top"><div className="w">
-        <button type="button" className="go" onClick={onClose}><Ar/>{tx('חזרה לנכסים', 'Back to the listings')}</button><b aria-hidden="true">{prop.title}</b>
+        <button type="button" className="go" onClick={onClose}><Ar/>{tx('חזרה לנכסים', 'Back to the listings')}</button><b aria-hidden="true">{name}</b>
         <button type="button" className="ib" aria-pressed={fav} aria-label={fav ? t.favRemove : t.favAdd} onClick={() => toggleFav(prop.id)}><Heart on={fav}/></button>
         <button type="button" className="ib" aria-label={tx('סגירה', 'Close')} onClick={onClose}><X/></button>
       </div></div>
@@ -117,13 +112,13 @@ export function PropertyWindow({ prop, properties = [], onClose, onContact, onSe
       <div className="w pw-m">
         <div>
           <p className="pw-kd">{flags(prop, lang).map(f => <b key={f}>{f}</b>)}<span>{prop.type ? `${typeLabel(prop.type, lang)}, ` : ""}{rent ? tx('להשכרה', 'for rent') : tx('למכירה', 'for sale')}</span></p>
-          <h1 id="pw-h">{prop.title}</h1><p className="pw-pl">{place}</p>
+          <h1 id="pw-h"><span>{name}</span>{full && full !== name && <small dir="auto">{full}</small>}</h1><p className="pw-pl">{place}</p>
           {key.length > 0 && <dl className="pw-k">{key.map(([l, v]) => <div key={l}><dt>{l}</dt><dd><bdi>{v}</bdi></dd></div>)}</dl>}
           {prop.description && <section className="pw-s"><h2>{tx('על הנכס', 'About the property')}</h2><div className="pw-d" dir="auto">{prop.description}</div></section>}
-          <section className="pw-s"><h2>{tx('הפרטים', 'The details')}</h2><dl className="pw-f">{facts.map(([l, v, note]) => <div key={l}><dt>{l}</dt><dd>{v}{note && <small>{note}</small>}</dd></div>)}</dl></section>
-          {amen.length > 0 && <section className="pw-s"><h2>{tx('מה יש כאן', 'What it has')}</h2><ul className="pw-a">{amen.map(a => <li key={a.key}>{en ? AMEN_EN[a.key] || a.label : a.label}</li>)}</ul></section>}
+          <section className="pw-s"><h2>{tx('פרטים נוספים', 'More details')}</h2><dl className="pw-f">{facts.map(([l, v, note]) => <div key={l}><dt>{l}</dt><dd>{v}{note && <small>{note}</small>}</dd></div>)}</dl></section>
+          {amen.length > 0 && <section className="pw-s"><h2>{tx('מה יש בנכס', 'What it has')}</h2><ul className="pw-a">{amen.map(a => <li key={a.key}>{a.label}</li>)}</ul></section>}
           {(prop.pdfs?.length > 0 || landing) && <section className="pw-s"><h2>{tx('תוכניות ומסמכים', 'Plans and documents')}</h2><div className="pw-x">{landing && <a href={landing} target="_blank" rel="noopener noreferrer"><b>{tx('עמוד הפרויקט', 'The project page')}</b><Ar/></a>}{(prop.pdfs || []).map((p, i) => <Pdf key={i} pdf={p} prop={prop} i={i}/>)}</div></section>}
-          {price > 0 && !rent && !done && prop.category !== 'land' && <section className="pw-s"><h2>{tx('כמה זה לחודש במשכנתה?', 'What would the mortgage cost a month?')}</h2><Mortgage price={price}/></section>}
+          {price > 0 && !rent && !done && prop.category !== 'land' && <section className="pw-s" ref={calc}><h2>{tx('כמה זה לחודש במשכנתה?', 'What would the mortgage cost a month?')}</h2><Mortgage price={price}/></section>}
           {(embed || maps || prop.gush) && <section className="pw-s"><h2>{tx('איפה זה', 'Where it is')}</h2>
             {embed && <div className="pw-map"><iframe src={embed} title={tx('מיקום הנכס', 'Property location')} loading="lazy" allowFullScreen referrerPolicy="no-referrer-when-downgrade"/></div>}
             {maps && <p className="pw-ml"><a className="go" href={maps} target="_blank" rel="noopener noreferrer">{tx('פתיחה במפות Google', 'Open in Google Maps')}</a></p>}
@@ -131,12 +126,16 @@ export function PropertyWindow({ prop, properties = [], onClose, onContact, onSe
           </section>}
         </div>
         <aside className="pw-side" aria-label={tx('מחיר ויצירת קשר', 'Price and contact')}>
-          {prop.logo && <img className="pw-lg" src={cloudImg(prop.logo, 600)} alt={tx('לוגו הפרויקט', 'Project logo')} onError={imgFallback}/>}
+          <div className="pw-p1">{prop.logo && <img className="pw-lg" src={cloudImg(prop.logo, 600)} alt={tx('לוגו הפרויקט', 'Project logo')} onError={imgFallback}/>}
           <div className="pw-pr">{priceText(prop, lang)}</div>
+          {drop && <p className="pw-dr"><s>{shekel(drop.was)}</s><em>{tx(`ירד ב־${shekel(drop.by)}`, `Down ${shekel(drop.by)}`)}</em></p>}
+          {pay > 0 && <p className="pw-mp"><button type="button" onClick={() => calc.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{tx(`החזר חודשי משוער: ${shekel(pay)}`, `Estimated monthly payment: ${shekel(pay)}`)}</button></p>}
           {prop.priceNegotiable && !done && <p>{tx('המחיר נתון למשא ומתן', 'The price is negotiable')}</p>}
           {done && <p>{tx('הנכס כבר לא פנוי. נשמח להציע לכם נכסים דומים.', 'This property is no longer available. We will gladly offer similar ones.')}</p>}
+          </div><div className="pw-p2"><div className="pw-ag"><img src={HOME.ceo.photo || '/img/ceo.webp'} alt="" width="64" height="64" loading="lazy"/><b>{HOME.ceo.name[lang] || HOME.ceo.name.he}</b><span>{tx('אפיק הנחל, תיווך ושיווק נדל״ן', 'Afik Hanahal Real Estate')}</span></div>
           <button type="button" className="btn btn-g hm" onClick={() => onContact(prop)}>{say}</button><a className="btn hm" href={wa} target="_blank" rel="noopener noreferrer" onClick={waOn}>{tx('לשאול בוואטסאפ', 'Ask on WhatsApp')}</a><a className="btn hm" href="tel:+972559811814" onClick={() => trackEvent('phone_click', { src: 'property', id: prop.id })}><bdi dir="ltr">{OFFICE.phone}</bdi></a>
           <div className="pw-sh"><Book src={`prop-${prop.id}`}/><button type="button" onClick={() => share()}>{t.shareProp}</button><button type="button" onClick={() => share('copy')} aria-live="polite">{copied ? t.linkCopied : t.copyLink}</button></div>
+          <p className="pw-no">{tx('מספר מודעה', 'Listing no.')} <bdi>{listingNo(prop)}</bdi>{upd && <span>{upd}</span>}</p></div>
         </aside>
       </div>
       {similar.length > 0 && <div className="pw-sim"><div className="w"><h2>{tx('עוד נכסים שכדאי לראות', 'More properties to see')}</h2><div className="h-grid">{similar.map(p => <Card key={p.id} prop={p} onOpen={onSelect}/>)}</div></div></div>}

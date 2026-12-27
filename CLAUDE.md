@@ -288,6 +288,16 @@ flush with the right edge (a margin from 1500 px); on a phone WhatsApp is in the
 public site is light only: its dark switch is gone, and so is the one in the content editor's preview. QA: the scratchpad's `home2/` (`fit.cjs` nine widths, `axe.cjs`, `bits.cjs` flows,
 `layer.cjs` the HTML layer against the app, `more.cjs` windows and the untouched screens).
 
+**Listings the way Yad2 shows them (2026-12-27 — the office: "exactly like Yad2, more homes on a screen, sold ones away, on the site and in the admin"):** Yad2 itself is
+blocked in the cloud; built from the office's screenshots. **What a listing says = `cardOf()` in `lib/prop-view.js`** (tested), used by the app's `Card`
+(`src/site/Properties.jsx`) and `staticCard()` (`lib/site-static.js`): the street is the name, then type, neighbourhood, town ("1200" → "מתחם 1200"), then rooms · floor · m², the price, and
+"ירד ב־…" or the price per m². Same file: `specRows()` (the full specification, the window and `/p/<id>`; built area without the balcony, passed entry dates = "מיידית"), `AMENITIES`, `monthly()`,
+`listingNo()` (the id's last 6 digits; the admin's search finds it), `listingGaps()`. **Sold / rented leave the site** (`onSite()`: the list, counts, the first screen) unless the office ticks `showSold`; the
+property's own `/p/<id>` stays, saying so. **A price drop** (`lib/price-history.js`): the table remembers the last price on every save (`upsert` reads the stored row first): a real drop between two published
+prices, 60 days, never over 40% (a typo); `hidePriceDrop` keeps it to ourselves. **The list:** cards (4 a row) · rows (a phone's default, ~5 a screen) · a map by town (`ListingsMap`, `areaMap(…, { counts })`:
+our records have no coordinates, so towns only; a new town needs `TOWNS` in `lib/area-map.js`), projects strip (two or more), filters with "סינון נוסף" (kept in `sessionStorage`), and "עדכנו אותי" = the lead form with the
+search in words. **Admin gallery:** cards / rows, "חסרים פרטים" and "נמכרו" filters, what each listing lacks, the site switch follows `onSite`. QA: the scratchpad's `home2/flt.cjs`, `fit2.cjs`, `wide.cjs` (a phone page that grew sideways), `props/shot2.cjs` (`SAMPLE=1`, `LOOK=rows`).
+
 ## Project page: plot 605 (`landing/605`)
 
 `/605-Havatzelet-HaSharon-Netanya/` (+ `en/`) is a Next.js static export with its source in `landing/605` and the built files committed in

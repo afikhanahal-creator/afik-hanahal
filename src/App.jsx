@@ -1814,7 +1814,7 @@ export default function App() {
         <Header navClick={navClickStable} setLang={setLang} openMenu={openMenu}/>
         <main id="main-content" tabIndex={-1}>
           <Hero prop={lead} stats={stats} navClick={navClickStable} openCalc={openCalc} onContact={openContactStable} onOpen={openPropertyStable}/>
-          <Properties list={properties} unavailable={listUnavailable} onOpen={openPropertyStable}/>
+          <Properties list={properties} unavailable={listUnavailable} onOpen={openPropertyStable} onContact={openContactStable}/>
           <LandHub/>
           <Services onContact={openContactStable}/>
           <Process/>
