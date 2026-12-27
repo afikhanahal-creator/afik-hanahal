@@ -94,9 +94,9 @@ export const COPY = {
     az: 'מא׳ עד ת׳', azP: 'כל המונחים, עם ההגדרה המלאה.', letters: 'קפיצה לאות',
     quoteFrom: 'מתוך', quote: { slug: 'land-thawing', text: 'כשאומרים שהקרקע מופשרת, השאלה הנכונה היא: איזו תוכנית, באיזה שלב, ומי אישר אותה.' },
     listH: 'מהמילון לשטח', listP: 'נכסים שאנחנו משווקים עכשיו.', listAll: 'לכל הנכסים',
-    p605: { k: 'הפרויקט שלנו', h: 'מגרש 605, חבצלת השרון', p: 'דירות חדשות בצפון נתניה, במתחם שתוכנן במסלול הוותמ"ל. כל מה שקראתם כאן על תכנון והיתרים, בפרויקט אחד.', a: 'לעמוד הפרויקט', alt: 'הדמיה של פרויקט מגרש 605 בחבצלת השרון, בשעת ערב', credit: 'הדמיה' },
+    p605: { h: 'מגרש 605, חבצלת השרון', p: 'הפרויקט שלנו בצפון נתניה: דירות חדשות במתחם שתוכנן במסלול הוותמ"ל. כל מה שקראתם כאן על תכנון והיתרים, בפרויקט אחד.', a: 'לעמוד הפרויקט', alt: 'הדמיה של פרויקט מגרש 605 בחבצלת השרון, בשעת ערב', credit: 'הדמיה' },
     guidesH: 'רוצים להעמיק?', guides: ['how-to-sell-property', 'land-due-diligence-checklist', 'property-valuation'],
-    toc: 'בעמוד הזה', inChapter: 'עוד בפרק', next: 'המונח הבא', prev: 'המונח הקודם', back: 'לכל המונחים', portrait: 'ישראל בן-יהודה, מייסד אפיק הנחל', here: t => `נכסים אצלנו: ${t}`,
+    toc: 'בעמוד הזה', other: 'מחפשים מונח אחר?', next: 'המונח הבא', prev: 'המונח הקודם', back: 'לכל המונחים', portrait: 'ישראל בן-יהודה, מייסד אפיק הנחל', here: t => `נכסים אצלנו: ${t}`,
   },
   en: {
     search: 'Which term are you looking for?', searchHint: 'For example: Tabu extract, purchase tax, penthouse', none: 'We do not have that term yet.', noneAsk: 'Ask us on WhatsApp', noneText: 'Hello, I was looking in your glossary for an explanation of: ', results: n => (n === 1 ? '1 term' : `${n} terms`), clear: 'Clear the search',
@@ -104,9 +104,9 @@ export const COPY = {
     az: 'A to Z', azP: 'Every term, with its full definition.', letters: 'Jump to a letter',
     quoteFrom: 'From', quote: { slug: 'land-thawing', text: 'When someone says the land is “thawed”, the right question is: which plan, at what stage, and who approved it.' },
     listH: 'From the glossary to the ground', listP: 'Properties we are marketing now.', listAll: 'All properties',
-    p605: { k: 'Our project', h: 'Plot 605, Havatzelet HaSharon', p: 'New apartments in north Netanya, in a compound planned on the Vatmal track. Everything you read here about planning and permits, in one project.', a: 'See the project', alt: 'Rendering of the Plot 605 project in Havatzelet HaSharon at dusk', credit: 'Rendering' },
+    p605: { h: 'Plot 605, Havatzelet HaSharon', p: 'Our project in north Netanya: new apartments in a compound planned on the Vatmal track. Everything you read here about planning and permits, in one project.', a: 'See the project', alt: 'Rendering of the Plot 605 project in Havatzelet HaSharon at dusk', credit: 'Rendering' },
     guidesH: 'Want to go deeper?', guides: ['how-to-sell-property', 'land-due-diligence-checklist', 'property-valuation'],
-    toc: 'On this page', inChapter: 'More in', next: 'Next term', prev: 'Previous term', back: 'All terms', portrait: 'Israel Ben-Yehuda, founder of Afik Hanahal', here: t => `On our books: ${t}`,
+    toc: 'On this page', other: 'Looking for another term?', next: 'Next term', prev: 'Previous term', back: 'All terms', portrait: 'Israel Ben-Yehuda, founder of Afik Hanahal', here: t => `On our books: ${t}`,
   },
 }
 

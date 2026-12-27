@@ -19,7 +19,7 @@ import { GUIDES } from '../content/guides.mjs'
 import { GLOSSARY } from '../content/glossary.mjs'
 import { COPY as MAG_COPY, magazineErrors, chapterOf } from '../content/glossary-magazine.mjs'
 import { PLATES, plate } from '../lib/glossary-art.js'
-import { hubBody, termBody, row, splitTitle, MAG_CSS, MAG_FACES, MAG_PRELOAD, MAG_HEAD_JS, magJs } from '../lib/glossary-page.js'
+import { hubBody, termBody, row, splitTitle, searchIndex, indexUrl, MAG_CSS, MAG_FACES, MAG_PRELOAD, MAG_HEAD_JS, magJs } from '../lib/glossary-page.js'
 import { COMPANY } from '../content/company.mjs'
 import { TOOLS } from '../content/tools.mjs'
 import { DRAFTS } from '../content/drafts.mjs'
@@ -298,7 +298,7 @@ ${ANALYTICS}
 ${crumbNav(crumbs)}
 ${body}
 </div>`}</main>
-<div class="sticky-cta"><a class="btn btn-wa" href="${SITE.whatsapp}" target="_blank" rel="noopener">${esc(u.ctaWa)}</a><a class="btn btn-p" href="#contact" data-cta="sticky">${esc(CTA[page.cta || 'consult'][lang].b)}</a></div>
+<div class="sticky-cta"${mag ? ` role="region" aria-label="${attr(u.nav.contact)}"` : ''}><a class="btn btn-wa" href="${SITE.whatsapp}" target="_blank" rel="noopener">${esc(u.ctaWa)}</a><a class="btn btn-p" href="#contact" data-cta="sticky">${esc(CTA[page.cta || 'consult'][lang].b)}</a></div>
 <footer class="site"><div class="wrap"><div class="fgrid">
 <div><h3>${esc(SITE.brand[lang])}</h3><div>${esc(lang === 'en' ? SITE.legalNameEn : SITE.legalName)}</div><div>${esc(u.footer.company)} ${SITE.regNumber}</div><div style="margin-top:8px">${esc(u.footer.address)}: ${esc(lang === 'en' ? SITE.address.streetEn + ', ' + SITE.address.city.en : SITE.address.street + ', ' + SITE.address.extra + ', ' + SITE.address.city.he)}</div><div>${esc(u.footer.hours)}: ${esc(SITE.hours[lang])}</div><div style="margin-top:8px"><a href="tel:${SITE.phoneIntl}">${SITE.phone}</a><a href="mailto:${SITE.email}">${SITE.email}</a></div></div>
 <div><h3>${esc(u.nav.services)}</h3>${SERVICES.map(p => `<a href="${pagePath('service', p.slug, lang)}">${esc(p[lang].cardTitle || p[lang].h1)}</a>`).join('')}</div>
@@ -399,6 +399,8 @@ function buildGlossary() {
   }
   const link = (type, lang) => s => { const p = ref(type, s), t = p[lang]; return row(pagePath(type, s, lang), t.cardTitle || t.h1, t.description) }
   const newestDay = newest(items.map(p => p.updated))
+  fs.mkdirSync(path.join(DIST, 'glossary'), { recursive: true })
+  for (const lang of LANGS) fs.writeFileSync(path.join(DIST, indexUrl(lang)), JSON.stringify(searchIndex(items, lang)))
   for (const lang of LANGS) {
     const u = UI[lang], other = lang === 'he' ? 'en' : 'he', h = u.hubs.glossary
     { // the hub
@@ -414,7 +416,7 @@ function buildGlossary() {
       const crumbs = [{ name: u.breadcrumbHome, href: homePath(lang) }, { name: h.title, href: hub[lang] }, { name: t.h1, href: p.url[lang] }]
       const groups = [['guides', 'guide', u.relatedGuides], ['tools', 'tool', u.nav.tools], ['services', 'service', u.relatedServices], ['areas', 'area', u.relatedAreas]]
         .filter(([k]) => (r[k] || []).length).map(([k, type, title]) => ({ title, rows: r[k].map(link(type, lang)).join('') }))
-      const body = termBody({ lang, page: p, items, crumbs: crumbNav(crumbs.map((c, i) => i === 2 ? { ...c, name: splitTitle(c.name)[0] } : c)), updated: monthName(p.updated, lang), updatedLabel: u.updated, renderSection: s => renderBody([s]), idOf: slugify, faq: faqBlock(t, lang), faqTitle: u.faq, groups, ask: ask(p, lang) })
+      const body = termBody({ lang, page: p, items, crumbs: crumbNav([crumbs[0], crumbs[1], { name: chapterOf(p.slug)[lang].nav, href: `${hub[lang]}#${chapterOf(p.slug).id}` }, { name: splitTitle(t.h1)[0] }]), updated: monthName(p.updated, lang), updatedLabel: u.updated, renderSection: s => renderBody([s]), idOf: slugify, faq: faqBlock(t, lang), faqTitle: u.faq, relatedTitle: u.relatedTerms, groups, ask: ask(p, lang) })
       const page = { ...p, h1: t.h1 }
       write(p.url[lang].replace(/\/$/, ''), shell({ lang, page, url: abs(p.url[lang]), altUrl: abs(p.url[other]), crumbs, body, title: snippetOf(p, lang)?.title || t.metaTitle || `${t.h1} | ${SITE.brand[lang]}`, description: snippetOf(p, lang)?.desc || t.description, schema: graphFor(p, lang, abs(p.url[lang]), crumbs), mag: { top: chapterOf(p.slug).color } }))
     }

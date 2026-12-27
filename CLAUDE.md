@@ -256,7 +256,10 @@ tables (plan / rights / permit, the three taxes), short names, all strings · `l
 Colours are the brand's only: periwinkle `#c5ccf6`, indigo `#3f4eb0` / `#2b3585`, ink `#1c2050`, sand and bronze; no rainbow. Headings: Noto Serif Hebrew light (self-hosted,
 `public/fonts`, OFL), text: Rubik. `typo()` turns an abbreviation's quote into ״ and leaves quotations alone. Our own properties come in at deploy (`glossaryListings()`:
 three on the hub; a penthouse on "פנטהאוז", houses, plots on the land terms; nothing fits = no section). A search with no result offers WhatsApp with the word; GA gets
-`glossary_search` with the number of results, never the words. Share pictures: `node scripts/glossary-cover.cjs`. QA: the scratchpad's `glos/qa.cjs`.
+`glossary_search` with the number of results, never the words. Most readers land on a term, so every term page
+has the search too (its index is fetched on first use: `/glossary/index-{he,en}.json`), a contents list (folded on a phone) and the language switch on a phone; the chapter is
+a step of the breadcrumbs, never a label above the title. Share pictures: `node scripts/glossary-cover.cjs`. QA: the scratchpad's `glos/qa.cjs` (interaction, 5 widths) and
+`glos/audit.cjs` (axe + layout shift: 0 and 0).
 
 ## Project page: plot 605 (`landing/605`)
 
