@@ -11,6 +11,7 @@ import { LISTINGS_MARK } from '../lib/area-listings.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { SEARCH_SNIPPETS, SNIPPET_LIMITS } from '../content/search-snippets.mjs'
 import { SITE, UI, CTA } from '../content/site.mjs'
 import { SERVICES } from '../content/services.mjs'
 import { AREAS } from '../content/areas.mjs'
@@ -186,7 +187,7 @@ function graphFor(page, lang, url, crumbs) {
   const nodes = [orgNode(lang), siteNode(lang)]
   const webPage = {
     '@type': page.type === 'guide' ? 'Article' : page.type === 'faq' || page.type === 'hub' ? 'CollectionPage' : 'WebPage',
-    '@id': url + '#page', url, name: t.metaTitle || t.h1, headline: t.h1, description: t.description, inLanguage: lang === 'en' ? 'en' : 'he',
+    '@id': url + '#page', url, name: snippetOf(page, lang)?.title || t.metaTitle || t.h1, headline: t.h1, description: snippetOf(page, lang)?.desc || t.description, inLanguage: lang === 'en' ? 'en' : 'he',
     isPartOf: { '@id': `${ORIGIN}/#website` }, about: { '@id': `${ORIGIN}/#org` }, dateModified: page.updated || TODAY, datePublished: page.published || page.updated || TODAY,
     primaryImageOfPage: abs(page.image || SITE.ogImage),
   }
@@ -316,6 +317,19 @@ function write(relPath, html) { const f = path.join(DIST, relPath, 'index.html')
 const NEWEST = pageDay(newest([SERVICES, AREAS, GUIDES, GLOSSARY, TOOLS].flat().map(p => p.updated)))
 const sitemap = []  // { he: url, en: url, lastmod }
 
+// Search-result snippets (content/search-snippets.mjs) for pages already on Google's first page: only what Google shows changes
+const snippetOf = (page, lang) => SEARCH_SNIPPETS[`${page.type}/${page.slug}/${lang}`] || null
+function snippetErrors(pages) {
+  const known = new Set(pages.flatMap(p => LANGS.map(l => `${p.type}/${p.slug}/${l}`)))
+  const errs = []
+  for (const [k, v] of Object.entries(SEARCH_SNIPPETS)) {
+    if (!known.has(k)) errs.push(`${k}: no such page`)
+    if (v.title && v.title.length > SNIPPET_LIMITS.title) errs.push(`${k}: title over ${SNIPPET_LIMITS.title} characters (${v.title.length})`)
+    if (!v.desc || v.desc.length < SNIPPET_LIMITS.descMin || v.desc.length > SNIPPET_LIMITS.descMax) errs.push(`${k}: description must be ${SNIPPET_LIMITS.descMin}-${SNIPPET_LIMITS.descMax} characters (${(v.desc || '').length})`)
+  }
+  return errs
+}
+
 function buildPage(page, { draft = false } = {}) {
   const pre = draft ? '/drafts' : ''
   const urls = { he: abs(pre + pagePath(page.type, page.slug, 'he')), en: abs(pre + pagePath(page.type, page.slug, 'en')) }
@@ -336,7 +350,7 @@ ${relatedBlock(page, lang)}
 </article>
 ${ctaBlock(page, lang)}
 ${trustBlock(lang)}`
-    let html = shell({ lang, page: { ...page, h1: t.h1 }, url: urls[lang], altUrl: urls[lang === 'he' ? 'en' : 'he'], crumbs, body: body + (page.listings ? landListingsScript(lang) : ''), title: t.metaTitle || `${t.h1} | ${SITE.brand[lang]}`, description: t.description, ogType: page.type === 'guide' ? 'article' : 'website', schema: graphFor(page, lang, urls[lang], crumbs), robots: draft ? 'noindex, nofollow' : '' })
+    let html = shell({ lang, page: { ...page, h1: t.h1 }, url: urls[lang], altUrl: urls[lang === 'he' ? 'en' : 'he'], crumbs, body: body + (page.listings ? landListingsScript(lang) : ''), title: snippetOf(page, lang)?.title || t.metaTitle || `${t.h1} | ${SITE.brand[lang]}`, description: snippetOf(page, lang)?.desc || t.description, ogType: page.type === 'guide' ? 'article' : 'website', schema: graphFor(page, lang, urls[lang], crumbs), robots: draft ? 'noindex, nofollow' : '' })
     // in a draft, every link to another draft's final address opens that draft's preview
     if (draft) for (const d of DRAFTS) for (const l of LANGS) { const f = pagePath(d.type, d.slug, l); html = html.split(`href="${f}"`).join(`href="/drafts${f}"`) }
     write(pre + pagePath(page.type, page.slug, lang).replace(/\/$/, ''), html)
@@ -370,6 +384,7 @@ function buildHub(type, items, extra = {}) {
 
 // ── Run ──────────────────────────────────────────────────────────────────────
 if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error('dist/index.html missing — run `vite build` first'); process.exit(1) }
+{ const errs = snippetErrors(ALL); if (errs.length) { console.error('[content] search snippets:\n  ' + errs.join('\n  ')); process.exit(1) } }
 
 // The homepage content (content/home.json, edited from the admin) must be complete and bilingual — never deploy a broken one
 {
