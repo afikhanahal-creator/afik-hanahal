@@ -95,7 +95,7 @@
       "destination": "/api/$1"
     },
     {
-      "source": "/((?!api/|assets/).*)",
+      "source": "/((?:admin-panel|dashboard)(?:/.*)?|(?:privacy|accessibility|newproperty|sell|seller-form|book|booking|meet)/?|newproperty/[A-Za-z0-9]{16,64}/?|(?:s|sign)/[A-Za-z0-9_-]{8,64}/?)",
       "destination": "/index.html"
     }
   ],

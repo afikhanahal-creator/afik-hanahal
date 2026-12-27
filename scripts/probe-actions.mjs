@@ -455,6 +455,17 @@ if (ACTIONS.includes('seo')) {
   const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])
   const hosts = {}; for (const l of locs) { try { const h = new URL(l).host; hosts[h] = (hosts[h] || 0) + 1 } catch {} }
   show('sitemap', { urls: locs.length, hosts, sample: locs.slice(0, 40) })
+  // a real 404 for what doesn't exist, 200 for the app's own addresses and for pages with and without the last slash
+  const NOT = ['/no-such-page-xyz/', '/guides/no-such-guide/', '/en/guides/no-such-guide/', '/properties/x/', '/wp-login.php', '/admin-panelx']
+  const YES = ['/', '/en/', '/process', '/process/', '/guides', '/guides/', '/guides/kfar-saba-ben-yehuda-north-land', '/guides/kfar-saba-ben-yehuda-north-land/', '/guides/hod-hasharon-1202-land/', '/en/guides/hod-hasharon-1202-land/',
+    '/admin-panel', '/admin-panel/leads', '/privacy', '/accessibility', '/book', '/book/', '/newproperty', '/newproperty/abcdefghijklmnop1234', '/sell', '/s/abcdefgh23', '/sign/abcdefghij_-12', '/properties/?p=1', '/605-Havatzelet-HaSharon-Netanya/', '/sitemap.xml', '/robots.txt']
+  const st = await Promise.all([...NOT, ...YES].map(async p => {
+    const r = await fetch(SITE + p, { redirect: 'manual', signal: AbortSignal.timeout(20000) }).catch(e => ({ status: e.message }))
+    const h = r.text ? await r.text().catch(() => '') : ''
+    return [p, r.status, (h.match(/<link rel="canonical" href="([^"]+)"/i) || [])[1] || '']
+  }))
+  const wrong = st.filter(([p, s]) => s !== (NOT.includes(p) ? 404 : 200))
+  show('status codes', { ok: !wrong.length, checked: st.length, wrong, all: st })
   let routes = []
   try { routes = (await import('../lib/site-routes.js')).SECTION_ROUTES || [] } catch { /* before the routes exist */ }
   for (const r of routes) for (const lang of ['he', 'en']) {

@@ -4953,7 +4953,7 @@ function MetaWABotCard({ C, isDark }) {
   const PHONE_NUMBER_ID = '1160230953835065'
   // the token is not in the code any more (it reached every visitor's browser); the test uses the one pasted above, if any
   const WA_TOKEN = (typeof localStorage !== 'undefined' && localStorage.getItem('afik_meta_graph_token')) || ''
-  const WEBHOOK_URL = 'https://afikhanahal.co.il/api/whatsapp'
+  const WEBHOOK_URL = 'https://www.afikhanahal.co.il/api/whatsapp'
 
   function save() {
     localStorage.setItem(META_WA_KEY, JSON.stringify(cfg))
