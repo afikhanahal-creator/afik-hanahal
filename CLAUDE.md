@@ -258,7 +258,7 @@ Colours are the brand's only: periwinkle `#c5ccf6`, indigo `#3f4eb0` / `#2b3585`
 three on the hub; a penthouse on "פנטהאוז", houses, plots on the land terms; nothing fits = no section). A search with no result offers WhatsApp with the word; GA gets
 `glossary_search` with the number of results, never the words. Most readers land on a term, so every term page
 has the search too (its index is fetched on first use: `/glossary/index-{he,en}.json`), a contents list (folded on a phone) and the language switch on a phone; the chapter is
-a step of the breadcrumbs, never a label above the title. Share pictures: `node scripts/glossary-cover.cjs`. QA: the scratchpad's `glos/qa.cjs` (interaction, 5 widths) and
+a step of the breadcrumbs, never a label above the title. The header carries the office's original logo whole (2026-12-27, the picture the office sent): `public/img/logo-afik-hanachal.svg`, black, 92 px (72 on a phone), never the AH tile. Share pictures: `node scripts/glossary-cover.cjs`. QA: the scratchpad's `glos/qa.cjs` (interaction, 5 widths) and
 `glos/audit.cjs` (axe + layout shift: 0 and 0).
 
 ## Project page: plot 605 (`landing/605`)

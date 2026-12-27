@@ -293,7 +293,7 @@ ${ANALYTICS}
 </head>
 <body${mag ? ` class="mag"${mag.top ? ` style="--top:${mag.top}"` : ''}` : ''}>
 <a class="skip" href="#main">${esc(u.skip)}</a>
-<header class="top"><div class="wrap topbar"><a class="brand" href="${homePath(lang)}"><img src="/img/icon-192.png" alt="" width="34" height="34">${esc(SITE.brand[lang])}</a><nav class="main" aria-label="${esc(u.nav.services)}">${nav}</nav><div class="topcta"><a class="btn btn-o small" href="${altUrl}" hreflang="${otherLang}" lang="${otherLang}">${otherLang === 'en' ? 'EN' : 'עב'}</a><a class="btn btn-wa small" href="${SITE.whatsapp}" target="_blank" rel="noopener">${esc(u.ctaWa)}</a></div></div></header>
+<header class="top"><div class="wrap topbar"><a class="brand" href="${homePath(lang)}">${mag ? `<img src="/img/logo-afik-hanachal.svg" alt="${attr(SITE.brand[lang])}" width="96" height="92">` : `<img src="/img/icon-192.png" alt="" width="34" height="34">${esc(SITE.brand[lang])}`}</a><nav class="main" aria-label="${esc(u.nav.services)}">${nav}</nav><div class="topcta"><a class="btn btn-o small" href="${altUrl}" hreflang="${otherLang}" lang="${otherLang}">${otherLang === 'en' ? 'EN' : 'עב'}</a><a class="btn btn-wa small" href="${SITE.whatsapp}" target="_blank" rel="noopener">${esc(u.ctaWa)}</a></div></div></header>
 <main id="main">${mag ? body : `<div class="wrap">
 ${crumbNav(crumbs)}
 ${body}
