@@ -37,6 +37,12 @@ export const KEYWORDS = [
   { kw: 'betterment levy Israel', cluster: 'English', intent: 'informational', url: '/en/guides/betterment-levy-guide/', status: 'live', pr: 'P3', conv: 'נמוך' },
   { kw: 'נדל"ן בנתניה / דירות חדשות בנתניה', cluster: 'אזורי', intent: 'מסחרי-מקומי', url: '/areas/netanya/', status: 'live', pr: 'P1', conv: 'גבוה' },
   { kw: 'אילו מסמכים צריך כדי למכור דירה', cluster: 'מוכרים', intent: 'מידע', url: '/guides/documents-to-sell-property/', status: 'live', pr: 'P2', conv: 'גבוה' },
+  { kw: 'דירות ברעננה', cluster: 'אזורי', intent: 'מסחרי-מקומי', url: '/areas/raanana/', status: 'live', pr: 'P1', conv: 'גבוה' },
+  { kw: 'בתים למכירה ברמת השרון', cluster: 'אזורי', intent: 'מסחרי-מקומי', url: '/areas/ramat-hasharon/', status: 'live', pr: 'P1', conv: 'גבוה' },
+  { kw: 'הדרך למכירת נכס', cluster: 'מוכרים', intent: 'מידע', url: '/guides/how-to-sell-property/', status: 'live', pr: 'P1', conv: 'גבוה' },
+  { kw: 'דמי תיווך', cluster: 'מוכרים', intent: 'מידע', url: '/glossary/brokerage-fee/', status: 'live', pr: 'P2', conv: 'בינוני' },
+  { kw: 'איתור כתובת לפי גוש חלקה', cluster: 'תכנון', intent: 'מידע', url: '/glossary/gush-helka/', status: 'live', pr: 'P3', conv: 'נמוך' },
+  { kw: 'selling property in Israel', cluster: 'English', intent: 'commercial', url: '/en/guides/how-to-sell-property/', status: 'live', pr: 'P1', conv: 'גבוה' },
   // brand
   { kw: 'אפיק הנחל', cluster: 'מותג', intent: 'מותג', url: '/', status: 'live', pr: 'P1', conv: 'גבוה' },
 ]
