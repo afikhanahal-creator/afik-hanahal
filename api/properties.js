@@ -27,7 +27,7 @@ const IMG_PATH_RE = /^[\w\-./%()~!,+ \u0590-\u05FF]{3,400}$/
 const slimTransform = list => slimList(list, { supaUrl: SUPA_URL, supaKey: SUPA_KEY }).then(r => r.list)
 const feed = createFeed({ renderUrl: RENDER, supaUrl: SUPA_URL, supaKey: SUPA_KEY, transformList: slimTransform })
 // Last resort for the feed: the list published with the last deploy (scripts/build-properties.mjs)
-const staticListUrl = req => `${String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim()}://${String(req.headers['x-forwarded-host'] || req.headers.host || 'afikhanahal.co.il').split(',')[0].trim()}/properties.json`
+const staticListUrl = req => `${String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim()}://${String(req.headers['x-forwarded-host'] || req.headers.host || 'www.afikhanahal.co.il').split(',')[0].trim()}/properties.json`
 async function serveImage(req, res, rawPath) {
   const path = String(rawPath || '').replace(/^\/+/, '')
   if (!SUPA_URL || !IMG_PATH_RE.test(path) || path.includes('..')) return res.status(400).send('bad path')
@@ -64,7 +64,7 @@ async function siteTemplate(origin) {
 // ── /p/<id> → property share link (rich preview for social crawlers, instant redirect for people) ──
 async function serveShare(req, res) {
   const id = String(req.query.share || '').trim().slice(0, 80)
-  const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'afikhanahal.co.il').split(',')[0].trim()
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'www.afikhanahal.co.il').split(',')[0].trim()
   const origin = `${String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim()}://${host}`
   const lang = req.query.lang === 'en' ? 'en' : 'he'
   if (!id) { res.setHeader('Cache-Control', 'no-store'); return res.redirect(302, '/#properties') }
