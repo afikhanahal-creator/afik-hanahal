@@ -39,6 +39,12 @@ async function indexCheck() {
   if (MODE === 'index') for (const l of b.missing || []) console.log(`Missing: ${l}`)   // public addresses only
   return !!b.ok
 }
+if (MODE === 'gsc' && process.env.SEAL) {   // the queries, readable only with the reader's private key (lib/seal.js)
+  const { status, body: b } = await api('seo-gsc', { snapshot: true, seal: process.env.SEAL })
+  console.log(`Sealed report: HTTP ${status}${b.error ? ' · ' + b.error : ''}`)
+  for (const x of (b.sealed || '').match(/.{1,4000}/g) || []) console.log(`SEALED ${x}`)
+  process.exit(b.sealed ? 0 : 1)
+}
 if (MODE === 'gsc') process.exit(await gscSnapshot() ? 0 : 1)
 
 async function get(url, { method = 'GET', timeout = 20000 } = {}) {
