@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react'
 import fs from 'node:fs'
 import { fetchAllSources, outletKey, outletCap, titleKey, cleanTitle, deduplicateImages, isArticleImage, RSS_HEADERS } from './lib/news/sources.js'
 import { scoreRealEstate } from './lib/news/classify.js'
+import { FACES, PRELOAD_FILES } from './lib/page-style.js'
 
 const UA = RSS_HEADERS['User-Agent']
 
@@ -114,12 +115,18 @@ function ogProxyPlugin() {
   }
 }
 
+// index.html gets the public site's typefaces from the one place that names them (lib/page-style.js)
+const siteFonts = () => ({ name: 'site-fonts', transformIndexHtml: { order: 'pre', handler: html => html.replace('__SITE_FACES__', FACES).replace('__SITE_FONTS__', JSON.stringify(PRELOAD_FILES)) } })
+
 export default defineConfig({
-  plugins: [react(), newsDevPlugin(), ogProxyPlugin()],
+  plugins: [react(), siteFonts(), newsDevPlugin(), ogProxyPlugin()],
 
   build: {
     target: 'es2017',
     rollupOptions: {
+      // a11y = the accessibility menu for the static content pages (lib/side-buttons.js), an entry of its own
+      input: { index: 'index.html', a11y: 'src/a11y-embed.jsx' },
+      preserveEntrySignatures: 'exports-only',
       output: {
         manualChunks(id) {
           if (!id.includes('node_modules')) return

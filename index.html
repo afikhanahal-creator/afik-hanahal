@@ -4,10 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- ── Critical CSS: dark background + FOUT guard + admin-wide scrolling ── -->
+    <!-- ── Critical CSS: the page's background (white; the admin, booking and signing addresses paint their own) + FOUT guard + admin-wide scrolling ── -->
     <style>
       html { opacity: 0; transition: opacity .2s ease; scroll-behavior: smooth }
-      body { background: #09090F; margin: 0; -webkit-overflow-scrolling: touch }
+      body { background: #fff; margin: 0; -webkit-overflow-scrolling: touch }
+      html.afik-own body { background: #09090F }
 
       /* Pulsing red badge on the LEAD CENTER button when new leads arrived */
       @keyframes meta-lead-badge-pulse {
@@ -185,8 +186,14 @@
          a first visit painted the fallback font and then swapped. Now: the variable font's Hebrew + Latin files (public/fonts/,
          SIL OFL, one file covers every weight, 9 + 35 KB) are preloaded with the HTML, the @font-face rules are inline, and the
          reveal below waits for them. ── -->
-    <link rel="preload" href="/fonts/rubik-hebrew.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Two sets of typefaces, both ours: the public site (Plex + Narkiss Asaf, faces from lib/page-style.js at build time) and the office's own
+         screens (Rubik: admin, booking, signing, the sellers' form). The address decides which one is fetched ahead. -->
+    <script>
+    (function(){var own=/^\/(admin|admin-panel|dashboard|newproperty|sell|seller-form|book|booking|meet|s|sign|accessibility)(\/|$)/.test(location.pathname);
+      window.__afikOwn=own;if(own)document.documentElement.classList.add('afik-own');
+      (own?['/fonts/rubik-hebrew.woff2','/fonts/rubik-latin.woff2']:__SITE_FONTS__).forEach(function(h){var l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff2';l.crossOrigin='';l.href=h;document.head.appendChild(l)})})();
+    </script>
+    <style>__SITE_FACES__</style>
     <style>
 @font-face{font-family:Rubik;font-style:normal;font-weight:300 900;font-display:swap;src:url(/fonts/rubik-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Rubik;font-style:normal;font-weight:300 900;font-display:swap;src:url(/fonts/rubik-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -233,7 +240,7 @@
       setTimeout(function(){if(!mounted())window.__afikBootFail()},app?15000:25000);
     })();
     </script>
-    <!-- ── Reveal page once Rubik is ready (max 700 ms fallback) ── -->
+    <!-- ── Reveal page once its typeface is ready (max 700 ms fallback) ── -->
     <script>
     (function(){
       var done=false;
@@ -249,10 +256,10 @@
           window.__bk.cfg.catch(function(){});window.__bk.slots.catch(function(){});}}catch(e){}
       }
       function reveal(){if(done)return;done=true;document.documentElement.style.opacity='1';}
-      // Show the page once Rubik is in (Hebrew and Latin, the weights the first screen uses) — never later than 700 ms.
+      // Show the page once its typeface is in (Hebrew and Latin, the weights the first screen uses) — never later than 700 ms.
       // document.fonts.ready alone resolved at once (no text was laid out yet), so the page used to appear in the fallback font.
       setTimeout(reveal,700);
-      try{if(document.fonts&&document.fonts.load){Promise.all(['400','700','800'].map(function(w){return document.fonts.load(w+' 16px Rubik','אבג Abc')})).then(reveal,reveal);}else{reveal();}}catch(e){reveal();}
+      try{if(document.fonts&&document.fonts.load){Promise.all((window.__afikOwn?['400 16px Rubik','700 16px Rubik','800 16px Rubik']:['400 16px Plex','500 16px Plex','600 16px Plex','400 40px Asaf']).map(function(f){return document.fonts.load(f,'אבג Abc')})).then(reveal,reveal);}else{reveal();}}catch(e){reveal();}
     })();
     </script>
 
