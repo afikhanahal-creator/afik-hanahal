@@ -544,3 +544,28 @@ if (ACTIONS.includes('spotify')) {
     await b.close()
   } catch (e) { show('spotify in the browser', { error: e.message }) }
 }
+
+// the content pages as a visitor gets them (glossary, guides, services, areas, questions): the design, the logo, the drawings, the form, the search, our listings
+if (ACTIONS.includes('glossary')) {
+  const { chromium } = await import('playwright'); const browser = await chromium.launch()
+  await Promise.all([['desktop hub', '/glossary/', 1440], ['phone hub', '/glossary/', 390], ['phone term', '/glossary/penthouse/', 390], ['desktop en', '/en/glossary/tabu/', 1440], ['desktop guides', '/guides/', 1440], ['phone guide', '/guides/how-to-sell-property/', 390], ['desktop service', '/services/land-for-sale/', 1440], ['phone area', '/areas/hod-hasharon/', 390], ['desktop questions', '/faq/', 1440]].map(async ([label, path, width]) => {
+    const page = await browser.newPage({ viewport: { width, height: 900 } }); const bad = []
+    await page.addInitScript(() => { try { localStorage.setItem('afik_no_track', '1') } catch {} })
+    page.on('response', r => { if (r.status() >= 400) bad.push(r.status() + ' ' + new URL(r.url()).pathname) })
+    page.on('pageerror', e => bad.push(String(e.message).slice(0, 120)))
+    const res = await page.goto(SITE + path, { waitUntil: 'load', timeout: 45000 })
+    await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { scrollTo(0, y); await new Promise(r => setTimeout(r, 40)) } scrollTo(0, 0); await document.fonts.ready })
+    await page.waitForTimeout(800)
+    const box = page.locator('input[type=search]').first(); if (await box.count()) { await box.click(); await box.pressSequentially(path.startsWith('/en') ? 'permit' : 'עמלה', { delay: 40 }); await page.waitForTimeout(900) }
+    show(`glossary ${label}`, { http: res.status(), ...await page.evaluate(() => {
+      const logo = document.querySelector('.brand img'), imgs = [...document.images]
+      return { magazine: document.body.classList.contains('mag'), logo: logo?.getAttribute('src'), logoDrawn: logo?.naturalWidth > 0, images: imgs.length, broken: imgs.filter(i => i.complete && !i.naturalWidth).map(i => i.getAttribute('src')).slice(0, 5),
+        typeface: document.fonts.check('400 40px Plex', 'א'), form: !!document.querySelector('#lead [name=intent]:checked') && !!document.getElementById('f-phone'), map: document.querySelectorAll('.cov .map .tl').length, listings: new Set([...document.querySelectorAll('a[href^="/p/"]')].map(a => a.getAttribute('href'))).size, results: [...document.querySelectorAll('[role=option]')].filter(o => o.offsetParent).length,
+        sideways: document.documentElement.scrollWidth - innerWidth, robots: document.querySelector('meta[name=robots]')?.content, canonical: document.querySelector('link[rel=canonical]')?.href }
+    }), bad: bad.slice(0, 6) })
+    await page.screenshot({ path: `probe-out/glossary-${label.replace(' ', '-')}.png` }).catch(() => {})
+  }))
+  const g = await (await fetch(SITE + '/guides/raanana-west-land/')).text()
+  show('guide raanana-west-land', { robots: g.match(/<meta name="robots"[^>]*>/)?.[0], canonical: g.match(/<link rel="canonical"[^>]*>/)?.[0] })
+  await browser.close()
+}
