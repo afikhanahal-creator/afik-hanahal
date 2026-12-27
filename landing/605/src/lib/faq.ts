@@ -20,8 +20,8 @@ export const FAQ: { q: Txt; a: Txt }[] = [
   {
     q: ["אילו דירות יש בפרויקט?", "What apartments does the project have?"],
     a: [
-      `132 יחידות דיור בחמישה בניינים של 9 קומות: ${kinds[0]}.`,
-      `132 homes in five 9-floor buildings: ${kinds[1]}.`,
+      `132 יחידות דיור בחמישה בניינים: ${kinds[0]}.`,
+      `132 homes in five buildings: ${kinds[1]}.`,
     ],
   },
   {

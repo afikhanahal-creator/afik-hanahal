@@ -4,7 +4,6 @@ import type { Lang, Txt } from "./i18n";
 /** All figures below come from the project presentation and the availability table. */
 export const FACTS: { n: string; t: Txt }[] = [
   { n: "5", t: ["בניינים", "buildings"] },
-  { n: "9", t: ["קומות", "floors"] },
   { n: "132", t: ["יחידות דיור", "homes"] },
 ];
 
@@ -26,8 +25,8 @@ export const TYPES: AptType[] = [
 export const PLANS: { src: string; w: number; h: number; name: Txt; rows: [Txt, Txt][] }[] = [
   { src: "/media/plan-ground.webp", w: 973, h: 784, name: ["קומת קרקע", "Ground floor"], rows: [
     [["בניין", "Building"], ["4", "4"]],
-    [["דירות גן", "Garden apartments"], ["2, כל אחת 141 מ״ר", "2, each 141 sqm"]],
-    [["גינות", "Gardens"], ["108, 146 ו־12 מ״ר", "108, 146 and 12 sqm"]],
+    [["דירת גן 1", "Garden apartment 1"], ["141 מ״ר + גינות 108 ו־12 מ״ר", "141 sqm + gardens of 108 and 12 sqm"]],
+    [["דירת גן 2", "Garden apartment 2"], ["141 מ״ר + גינה 146 מ״ר", "141 sqm + 146 sqm garden"]],
     [["מועדון דיירים", "Residents' club"], ["41 מ״ר", "41 sqm"]],
   ] },
   { src: "/media/plan-typical.webp", w: 694, h: 702, name: ["קומה טיפוסית", "Typical floor"], rows: [
@@ -38,13 +37,14 @@ export const PLANS: { src: string; w: number; h: number; name: Txt; rows: [Txt, 
   ] },
   { src: "/media/plan-6.webp", w: 663, h: 615, name: ["קומה שישית", "Sixth floor"], rows: [
     [["בניין", "Building"], ["1", "1"]],
-    [["דירות בקומה", "Apartments per floor"], ["3, כל אחת 144 מ״ר", "3, each 144 sqm"]],
-    [["מרפסות", "Balconies"], ["24, 25, 28 ו־93 מ״ר", "24, 25, 28 and 93 sqm"]],
+    [["דירה 23", "Apartment 23"], ["144 מ״ר + מרפסת 24 מ״ר", "144 sqm + 24 sqm balcony"]],
+    [["דירה 24", "Apartment 24"], ["144 מ״ר + מרפסות 93 ו־25 מ״ר", "144 sqm + balconies of 93 and 25 sqm"]],
+    [["דירה 25", "Apartment 25"], ["144 מ״ר + מרפסת 28 מ״ר", "144 sqm + 28 sqm balcony"]],
   ] },
-  { src: "/media/plan-7.webp", w: 813, h: 822, name: ["קומה שביעית", "Seventh floor"], rows: [
-    [["בניין", "Building"], ["2", "2"]],
-    [["דירות בקומה", "Apartments per floor"], ["2, כל אחת 161 מ״ר", "2, each 161 sqm"]],
-    [["מרפסות גג", "Roof terraces"], ["53, 52 ו־12 מ״ר", "53, 52 and 12 sqm"]],
+  { src: "/media/plan-7-b4.webp", w: 813, h: 817, name: ["קומה שביעית", "Seventh floor"], rows: [
+    [["בניין", "Building"], ["4", "4"]],
+    [["דירה 26", "Apartment 26"], ["161 מ״ר + מרפסות 43 ו־23 מ״ר", "161 sqm + terraces of 43 and 23 sqm"]],
+    [["דירה 27", "Apartment 27"], ["161 מ״ר + מרפסות 69 ו־20 מ״ר", "161 sqm + terraces of 69 and 20 sqm"]],
   ] },
 ];
 
@@ -70,10 +70,10 @@ export const UNITS: Unit[] = (
 
 export const DIR_NAME: Record<Dir, Txt> = { SE: ["דרום־מזרח", "South-east"], SW: ["דרום־מערב", "South-west"], NE: ["צפון־מזרח", "North-east"], NW: ["צפון־מערב", "North-west"] };
 
-/** Floors 2-5 follow the typical plan; the 6th-floor plan shows 144 sqm apartments, so the 5-room estimate is not applied there. */
+/** Floors 2-5 follow the typical plan. The only 6th-floor plan we have is of building 1, so in buildings 3 and 4 that floor has no area, balcony or price here. */
 export const unitInfo = (u: Unit): { sqm: Txt; note: Txt; balcony: Txt; price: number | null } =>
   u.floor >= 6
-    ? { sqm: ["144 מ״ר", "144 sqm"], note: ["השטח לפי תוכנית קומה שישית.", "Area according to the sixth-floor plan."], balcony: ["לפי התוכנית", "See the plan"], price: null }
+    ? { sqm: ["לפי פנייה", "On request"], note: ["השטח והעלות של הדירות בקומה 6 יימסרו בשיחה.", "The area and cost of the 6th-floor apartments are given on a call."], balcony: ["לפי פנייה", "On request"], price: null }
     : { sqm: ["138 מ״ר", "138 sqm"], note: ["השטח לפי קומה טיפוסית.", "Area according to the typical floor plan."], balcony: ["20 מ״ר", "20 sqm"], price: 3980337 };
 
 export const PARTNERS: { org: Txt; logo: string; w: number; h: number; bg: string; inset?: string }[] = [
