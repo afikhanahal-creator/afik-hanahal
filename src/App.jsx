@@ -1,7 +1,7 @@
 import { adminToken, adminLogout, checkSession, adminUser } from './adminAuth.js'
 import { gaEvent } from './lib/gaEvent.js'
 import { mergeServerProps } from './lib/propMerge.js'
-import { useState, useEffect, useLayoutEffect, useRef, useCallback, createContext, useContext, useMemo, lazy, Suspense, Component, memo } from 'react'
+import { useState, useEffect, useRef, useCallback, createContext, useContext, useMemo, lazy, Suspense, Component, memo } from 'react'
 import { useAdminTheme, ADMIN_DARK_C, ADMIN_LIGHT_C } from './adminTheme.js'
 import { isRealEstateArticle } from '../lib/news/classify.js'
 import { MenuToggleIcon } from './MenuToggleIcon.jsx'
@@ -45,14 +45,16 @@ class SectionBoundary extends Component {
   render() { return this.state.failed ? (this.props.fallback ?? null) : this.props.children }
 }
 const PropertyWizard    = lazyWithRetry(() => import('./PropertyWizard.jsx'))
-import { FaChevronLeft, FaChevronRight, FaEnvelope, FaFacebookF, FaInstagram, FaBed, FaRulerCombined, FaCar, FaSwimmingPool, FaBuilding, FaBoxOpen, FaTree, FaSnowflake, FaShieldAlt, FaCouch, FaTools, FaMapMarkerAlt, FaExternalLinkAlt, FaPhone, FaCompass, FaLeaf, FaCalendarAlt, FaTimes, FaWhatsapp, FaSun, FaFileAlt, FaHome, FaMoneyBill, FaSearch, FaBalanceScale, FaHandshake, FaTrophy, FaHardHat, FaLock, FaKey, FaGlobe, FaSeedling, FaBolt, FaRocket, FaStar, FaChartLine, FaEye, FaPlay, FaWheelchair, FaFire, FaCalculator, FaShareAlt, FaHeart, FaStore, FaCamera, FaWifi, FaIndustry, FaExpand, FaUser, FaUsers, FaDesktop, FaMobileAlt, FaTabletAlt, FaCommentAlt, FaRobot, FaInbox, FaExclamationTriangle, FaChartBar, FaThumbsUp, FaImage, FaPencilAlt, FaCrown, FaMousePointer, FaDollarSign, FaVideo, FaLink, FaCheck, FaCheckCircle, FaUtensils, FaDoorOpen, FaUserShield, FaTrash } from 'react-icons/fa'
+import { FaChevronLeft, FaChevronRight, FaEnvelope, FaFacebookF, FaInstagram, FaRulerCombined, FaCar, FaSwimmingPool, FaBuilding, FaBoxOpen, FaTree, FaSnowflake, FaShieldAlt, FaCouch, FaTools, FaMapMarkerAlt, FaPhone, FaCompass, FaLeaf, FaCalendarAlt, FaWhatsapp, FaSun, FaFileAlt, FaHome, FaMoneyBill, FaSearch, FaBalanceScale, FaHandshake, FaTrophy, FaHardHat, FaLock, FaKey, FaGlobe, FaSeedling, FaBolt, FaRocket, FaStar, FaChartLine, FaEye, FaWheelchair, FaFire, FaCalculator, FaStore, FaCamera, FaWifi, FaIndustry, FaUser, FaUsers, FaDesktop, FaMobileAlt, FaTabletAlt, FaCommentAlt, FaRobot, FaInbox, FaExclamationTriangle, FaChartBar, FaThumbsUp, FaImage, FaPencilAlt, FaCrown, FaMousePointer, FaDollarSign, FaVideo, FaCheck, FaCheckCircle, FaUtensils, FaDoorOpen, FaUserShield, FaTrash } from 'react-icons/fa'
 import { photoUrl } from '../lib/img-url.js'
 import HOME from '../content/home.json'
 import { homeLegacy } from '../lib/home-content.js'
 import { routeForPath, sectionPath, switchLangPath, routeMeta, propertyHead } from '../lib/site-routes.js'
 import { notifyPropertiesChanged, pushSnapshot, mirrorProperty } from './siteRebuild.js'
 import { externalizeInlinePhotos } from './inlinePhotos.js'
-import { pricePerSqm as sqmPrice, sqmBasisText } from '../lib/price-sqm.js'
+import { onSite } from '../lib/prop-view.js'
+import { Properties } from './listings/Properties.jsx'
+import { PropertyWindow } from './listings/PropertyWindow.jsx'
 
 // ─── SERVER CONFIG ────────────────────────────────────────────────────────────
 // Set VITE_API_URL in Vercel env vars to point at your Render server.
@@ -351,8 +353,6 @@ const makeGlobal = (C, isDark) => `
   @keyframes counterGlow { 0%,100%{text-shadow:${isDark ? `0 0 24px ${C.green}77,0 0 48px ${C.green}33` : 'none'}} 50%{text-shadow:${isDark ? `0 0 36px ${C.green}CC,0 0 72px ${C.green}66` : 'none'}} }
   @keyframes ambientPulse{ 0%,100%{opacity:1} 50%{opacity:.75} }
   @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
-  .prop-carousel::-webkit-scrollbar { display:none }
-  .prop-carousel { scrollbar-width:none; -ms-overflow-style:none }
   .svc-carousel::-webkit-scrollbar { display:none }
   .svc-carousel { scrollbar-width:none; -ms-overflow-style:none }
   .svc-marquee:hover > div { animation-play-state:paused !important }
@@ -655,13 +655,11 @@ const makeGlobal = (C, isDark) => `
     .testi-img-col   { order:2 !important; width:100% !important; height:clamp(180px,30vh,300px) !important; background:#06040f !important; border-top:1px solid rgba(132,144,216,.15) !important; }
     .testi-img-col img { object-fit:contain !important; object-position:center center !important; }
     .testi-dots { display:none !important; }
-    .placeholder-grid { grid-template-columns:1fr !important; }
     .prop-form-grid   { grid-template-columns:1fr !important; }
     .prop-chk-grid    { grid-template-columns:repeat(2,1fr) !important; }
     .prop-img-grid    { grid-template-columns:repeat(auto-fill,minmax(90px,1fr)) !important; }
   }
   @media(max-width:720px) {
-    .placeholder-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
   }
 
   /* ── Social neon buttons ── */
@@ -688,7 +686,6 @@ const makeGlobal = (C, isDark) => `
   .ceo-photo-col { position:sticky; top:88px; }
   @media(max-width:860px) { .ceo-photo-col { position:static; max-width:300px; margin:0 auto; width:100%; } }
 
-  @keyframes gallery-fade { from { opacity:0 } to { opacity:1 } }
   @keyframes field-border-glow {
     0%,100% { box-shadow: 0 0 0 2px rgba(132,144,216,.22), 0 0 8px rgba(132,144,216,.08) }
     50%      { box-shadow: 0 0 0 3px rgba(130,246,127,.28), 0 0 16px rgba(130,246,127,.12) }
@@ -698,12 +695,6 @@ const makeGlobal = (C, isDark) => `
     outline: none !important;
     animation: field-border-glow 2.4s ease infinite !important;
   }
-  .prop-gallery-main { position:relative; width:100%; height:clamp(300px,58vw,580px); background:#000; overflow:hidden; }
-  .prop-gallery-thumb-strip { display:flex; gap:7px; padding:10px 16px; background:#07070F; overflow-x:auto; border-bottom:1px solid rgba(132,144,216,.07); scrollbar-width:thin; scrollbar-color:rgba(132,144,216,.25) transparent; }
-  .prop-thumb-btn { position:relative; flex-shrink:0; width:90px !important; height:62px !important; min-width:90px !important; min-height:62px !important; padding:0 !important; border-radius:8px; overflow:hidden; cursor:pointer; background:#111128; transition:border-color .2s, opacity .2s, transform .15s; }
-  .prop-thumb-btn:hover { opacity:1 !important; transform:scale(1.05); }
-  .prop-thumb-btn img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
-  .prop-thumb-btn .thumb-fallback { position:absolute; inset:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:4px; background:#111128; color:rgba(132,144,216,.5); font-size:20px; }
   /* ── Testimonials: slide-in on change + word reveal (CSS; transform/opacity only) ── */
   .testi-in { animation-name:testiIn; animation-timing-function:cubic-bezier(.4,0,.2,1); animation-fill-mode:both; }
   @keyframes testiIn { from { opacity:0; transform:translateX(var(--testi-x, 40px)) } to { opacity:1; transform:none } }
@@ -727,38 +718,6 @@ const makeGlobal = (C, isDark) => `
              text-transform:uppercase; color:var(--sb-c); line-height:1.2; white-space:nowrap; }
   @keyframes sbSpin { from { transform:translate(-50%,-50%) rotate(0deg) } to { transform:translate(-50%,-50%) rotate(360deg) } }
   @media (prefers-reduced-motion: reduce) { .sb-glow { animation:none; } }
-  .prop-card { content-visibility:auto; contain-intrinsic-size:auto 300px auto 460px; background:var(--c-card); border:1px solid rgba(132,144,216,.1); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; cursor:pointer; transition:transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s, border-color .25s; }
-  @media (hover: hover) { .prop-card:hover { transform:translateY(-6px); box-shadow:0 28px 64px rgba(0,0,0,.32), 0 0 0 1px rgba(132,144,216,.22); border-color:rgba(132,144,216,.3); } }
-  .prop-card-img { position:relative; padding-bottom:67%; background:linear-gradient(135deg,rgba(132,144,216,.1),rgba(9,9,15,.5)); flex-shrink:0; overflow:hidden; }
-  .prop-card-body { padding:16px 18px 18px; display:flex; flex-direction:column; flex:1; }
-  .prop-card-price { font-size:21px; font-weight:900; line-height:1.1; }
-  .prop-card-cta { padding:8px 13px; border-radius:8px; font-size:12px; font-weight:700; display:flex; align-items:center; gap:5px; white-space:nowrap; transition:all .2s; border:1px solid; cursor:pointer; font-family:inherit; }
-  .mortgage-inline-grid { display:grid; grid-template-columns:1fr 1fr; direction:rtl; }
-  @media(max-width:640px) {
-    .mortgage-inline-grid { grid-template-columns:1fr !important; }
-    .mortgage-result-col  { border-left:none !important; border-bottom:1px solid rgba(255,255,255,.08) !important; padding:16px 16px 14px !important; }
-    .mortgage-controls-col { padding:16px 16px 18px !important; gap:14px !important; }
-    .mortgage-monthly-num  { font-size:30px !important; }
-    .mortgage-cta-btn      { padding:11px !important; font-size:13px !important; margin-top:12px !important; }
-  }
-  @media(max-width:480px) {
-    .mortgage-monthly-num  { font-size:26px !important; }
-    .mortgage-cta-btn      { padding:10px !important; font-size:12px !important; }
-  }
-  .prop-detail-body { display:grid; grid-template-columns:1fr 320px; align-items:start; direction:rtl; }
-  @media(max-width:900px) { .prop-detail-body { grid-template-columns:1fr; } }
-  .prop-detail-sidebar { border-right:1px solid rgba(132,144,216,.08); position:sticky; top:52px; max-height:calc(100dvh - 52px); overflow-y:auto; }
-  @media(max-width:900px) { .prop-detail-sidebar { order:-1; border-right:none; border-bottom:1px solid rgba(132,144,216,.08); position:static; padding-top:20px !important; padding-bottom:20px !important; } }
-  .prop-extra-table { border:1px solid rgba(255,255,255,.1); border-radius:12px; overflow:hidden; direction:rtl; }
-  .prop-extra-row { display:flex; justify-content:space-between; align-items:center; padding:15px 22px; font-size:14px; border-bottom:1px solid rgba(255,255,255,.06); direction:rtl; }
-  .prop-extra-row:last-child { border-bottom:none; }
-  .prop-extra-row:nth-child(odd)  { background:rgba(255,255,255,.04); }
-  .prop-extra-row:nth-child(even) { background:rgba(255,255,255,.02); }
-  .prop-amenity-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; direction:rtl; }
-  .prop-amenity-item { display:flex; align-items:center; gap:10px; padding:12px 16px; border-radius:9px; font-size:14px; font-weight:600; }
-  .prop-amenity-on  { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.18); color:#E8E4D8; }
-  .prop-amenity-off { display:none; }
-
   /* ── Mobile-first enhancements (≤600px) ── */
   @media(max-width:600px) {
     /* Prevent horizontal overflow */
@@ -772,10 +731,8 @@ const makeGlobal = (C, isDark) => `
     .hero-title { font-size:clamp(28px,9vw,44px) !important; letter-spacing:-.01em; margin-bottom:16px; }
 
     /* Property cards — full width */
-    .placeholder-grid { grid-template-columns:1fr !important; }
 
     /* Fix: 2-col placeholder at 720px was overriding 1-col at 768px on narrow phones */
-    .placeholder-grid { grid-template-columns:1fr !important; }
 
     /* Testimonial improvements on mobile */
     .testi-txt-col { padding:12px 14px 8px !important; gap:5px !important; }
@@ -794,19 +751,15 @@ const makeGlobal = (C, isDark) => `
     section { padding-left:16px !important; padding-right:16px !important; }
 
     /* PropertyModal header title truncation */
-    .prop-modal-title { max-width:44% !important; font-size:11px !important; }
 
     /* Amenity grid: 2 cols on phone */
-    .prop-amenity-grid { grid-template-columns:repeat(2,1fr) !important; }
 
     /* property detail table rows */
-    .prop-extra-row { padding:12px 14px !important; font-size:13px !important; }
 
     /* Filter buttons bar: allow scroll */
     .filter-btn { padding:8px 14px; font-size:12px; }
 
     /* Gallery thumb strip scroll */
-    .prop-gallery-thumb-strip { gap:4px; padding:8px 10px; }
 
     /* Hero CTA group: stack vertically */
     .hero-cta-group { flex-direction:column; align-items:stretch; gap:12px; }
@@ -843,7 +796,6 @@ const makeGlobal = (C, isDark) => `
     /* FAQ question text */
     .faq-q-text { font-size:16px !important; }
     /* Property card title */
-    .prop-card-title { font-size:19px !important; }
     /* Footer text */
     footer p, footer div, footer button { font-size:15px; }
     /* Story paragraphs */
@@ -883,7 +835,6 @@ const makeGlobal = (C, isDark) => `
     .ceo-photo-col { position: static !important; max-width: 240px !important; margin: 0 auto !important; }
     #properties { padding: 36px 14px !important; }
     #properties [style*="auto-fill"][style*="320px"] { grid-template-columns: 1fr !important; }
-    .placeholder-grid { grid-template-columns: 1fr !important; }
     #properties button[style*="padding:14px 28px"] { padding: 11px 14px !important; font-size: 12px !important; }
     .footer-grid { grid-template-columns: 1fr !important; gap: 0 !important; }
     .testi-txt-col p[style*="fontSize:17"] { font-size: 12px !important; line-height: 1.45 !important; }
@@ -924,10 +875,6 @@ const makeGlobal = (C, isDark) => `
     footer .footer-nav-links button { text-align: center !important; }
     .story-btns a[href^="tel"] { justify-content: center !important; width: 100% !important; }
     #process a[href^="tel"] { justify-content: center !important; }
-    .prop-detail-body { grid-template-columns: 1fr !important; }
-    .prop-detail-sidebar { position: static !important; max-height: none !important; border-right: none !important; border-bottom: 1px solid rgba(132,144,216,.1) !important; }
-    .prop-gallery-main { height: clamp(210px, 52vw, 320px) !important; }
-    .prop-amenity-grid { grid-template-columns: repeat(2, 1fr) !important; }
     .svc-bento { grid-template-columns: 1fr !important; }
     .svc-bento > * { grid-column: span 1 !important; }
     .testi-card-wrap { flex-direction: column !important; min-height: 0 !important; }
@@ -961,8 +908,8 @@ const makeGlobal = (C, isDark) => `
     .ceo-grid { grid-template-columns: 1fr !important; }
     .footer-grid { grid-template-columns: repeat(2, 1fr) !important; }
   }
-  .nav-panel-links, .prop-gallery-thumb-strip { -webkit-overflow-scrolling: touch !important; scrollbar-width: none !important; }
-  .nav-panel-links::-webkit-scrollbar, .prop-gallery-thumb-strip::-webkit-scrollbar { display: none !important; }
+  .nav-panel-links { -webkit-overflow-scrolling: touch !important; scrollbar-width: none !important; }
+  .nav-panel-links::-webkit-scrollbar { display: none !important; }
   @media(hover:none) {
     .glass-card:hover, .primary-btn:hover, .outline-btn:hover, .svc-card:hover, .social-btn:hover, .wa-float:hover { transform: none !important; }
   }
@@ -2477,7 +2424,9 @@ function BookBand({ src }) {
   )
 }
 
-function ContactModal({ prop, onClose }) {
+// prop = a property, or { alert, text } = "tell me when a match comes in" with what the visitor was filtering by
+function ContactModal({ prop: about, onClose }) {
+  const alert = about?.alert ? about : null, prop = alert ? null : about
   const { C, lang } = useTheme()
   const t = TR[lang] || TR.he
   const labels = {
@@ -2485,7 +2434,7 @@ function ContactModal({ prop, onClose }) {
     en: { name:'Full Name', phone:'Phone', email:'Email', msg:'Message', fullName:'John Smith', phoneEx:'+1-555-XXXX', emailEx:'example@mail.com', contactTitle: 'Property Details & Contact', contactHeading: 'Contact Us', messageSent: 'Message Sent!', willContact: 'We\'ll get back to you soon', close: 'Close', sendMsg: 'Send Message', needName: 'Please enter your name', needContact: 'Please enter a valid phone number (or email) so we can get back to you', sendFailed: 'Sending failed. Please try again or give us a call' }
   }
   const lbl = labels[lang] || labels.he
-  const [form, setForm] = useState({ name:'', phone:'', email:'', msg:prop?`${lang==='he'?'אני מעוניין בנכס':'I\'m interested in property'}: ${prop.title} – ${prop.location}`:'' })
+  const [form, setForm] = useState({ name:'', phone:'', email:'', msg: alert ? [lang === 'en' ? 'Tell me about new properties' : 'לעדכן אותי על נכסים חדשים', alert.text].filter(Boolean).join(': ') : prop?`${lang==='he'?'אני מעוניין בנכס':'I\'m interested in property'}: ${prop.title} – ${prop.location}`:'' })
   const [sent, setSent] = useState(false)
   const [sending, setSending] = useState(false)
   const [formError, setFormError] = useState('')
@@ -2499,7 +2448,7 @@ function ContactModal({ prop, onClose }) {
       onTouchStart={swipe.onTouchStart} onTouchMove={swipe.onTouchMove} onTouchEnd={swipe.onTouchEnd}>
       <div role="dialog" aria-modal="true" aria-labelledby="contact-modal-title" style={{ background:C.card, border:`1px solid ${C.purple}33`, borderRadius:24, padding:'28px 36px', maxWidth:480, width:'100%', maxHeight:'88vh', overflowY:'auto', direction: lang==='he' ? 'rtl' : 'ltr', boxShadow:`0 32px 80px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.1)` }}>
         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:18 }}>
-          <h2 id="contact-modal-title" style={{ fontSize:22, fontWeight:800, color:C.cream }}>{prop ? lbl.contactTitle : lbl.contactHeading}</h2>
+          <h2 id="contact-modal-title" style={{ fontSize:22, fontWeight:800, color:C.cream }}>{alert ? (lang === 'en' ? 'Tell me about new properties' : 'עדכון על נכסים חדשים') : prop ? lbl.contactTitle : lbl.contactHeading}</h2>
           <button onClick={onClose} aria-label={lbl.close} style={{ background:'none', border:'none', color:C.cream+'A6', cursor:'pointer', fontSize:26, lineHeight:1, minWidth:40, minHeight:40 }}>×</button>
         </div>
         {prop && (
@@ -3834,148 +3783,6 @@ function FAQSectionImpl() {
 }
 
 // ─── PROPERTY MODAL ───────────────────────────────────────────────────────────
-// ─── YAD2-STYLE MORTGAGE CALCULATOR ──────────────────────────────────────────
-const YAD2_ORANGE = '#FF6332'
-
-function MortgageInline({ price, C, onContact, prop }) {
-  const { lang } = useTheme()
-  const pNum = Number(String(price || 0).replace(/[^\d]/g, ''))
-  const minEquity = Math.round(pNum * 0.1)
-  const maxEquity = Math.round(pNum * 0.8)
-  const defEquity = Math.round(pNum * 0.25)
-  const [equity, setEquity] = useState(defEquity)
-  const [years,  setYears]  = useState(25)
-  const rate  = 5.07
-  const loan  = Math.max(0, pNum - equity)
-  const r     = rate / 100 / 12
-  const n     = years * 12
-  const monthly = loan > 0 && r > 0 ? Math.round(loan * r * Math.pow(1+r,n) / (Math.pow(1+r,n)-1)) : 0
-  const fmtN  = v => Math.round(v).toLocaleString('he-IL')
-
-  if (!pNum) return null
-  return (
-    <div style={{ borderRadius:16, overflow:'hidden', border:'1px solid rgba(255,255,255,.1)', direction:'rtl' }}>
-      {/* Top label bar */}
-      <div style={{ background:'rgba(255,255,255,.05)', borderBottom:'1px solid rgba(255,255,255,.08)', padding:'12px 22px', display:'flex', alignItems:'center', justifyContent:'space-between' }}>
-        <span style={{ fontSize:13, fontWeight:700, color:C.cream }}>מחשבון משכנתא</span>
-        <span style={{ fontSize:11, color:`${C.cream}A6`, background:'rgba(255,255,255,.06)', borderRadius:20, padding:'3px 10px' }}>הערכה בלבד</span>
-      </div>
-
-      {/* Two-column → single-column on mobile */}
-      <div className="mortgage-inline-grid">
-
-        {/* Result card */}
-        <div className="mortgage-result-col" style={{ padding:'24px 22px', background:'rgba(255,255,255,.03)', borderLeft:'1px solid rgba(255,255,255,.08)', display:'flex', flexDirection:'column', justifyContent:'space-between' }}>
-          <div>
-            <div style={{ fontSize:11, color:`${C.cream}99`, letterSpacing:'.06em', textTransform:'uppercase', marginBottom:6 }}>החזר חודשי משוער</div>
-            <div className="mortgage-monthly-num" style={{ fontSize:38, fontWeight:900, color:'#fff', lineHeight:1, marginBottom:6 }}>
-              ₪{fmtN(monthly)}
-            </div>
-            <div style={{ width:28, height:3, background:YAD2_ORANGE, borderRadius:2, marginBottom:14 }}/>
-            <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
-              <div style={{ display:'flex', justifyContent:'space-between', fontSize:13, color:`${C.cream}AA` }}>
-                <span>סכ״ה הלוואה</span><span style={{ fontWeight:700, color:C.cream }}>₪{fmtN(loan)}</span>
-              </div>
-              <div style={{ display:'flex', justifyContent:'space-between', fontSize:13, color:`${C.cream}AA` }}>
-                <span>ריבית ממוצעת</span><span style={{ fontWeight:700, color:C.cream }}>{rate}%</span>
-              </div>
-              <div style={{ display:'flex', justifyContent:'space-between', fontSize:13, color:`${C.cream}AA` }}>
-                <span>תקופת הלוואה</span><span style={{ fontWeight:700, color:C.cream }}>{years} שנה</span>
-              </div>
-            </div>
-          </div>
-          <button onClick={() => onContact(prop)}
-            className="mortgage-cta-btn"
-            style={{ marginTop:20, width:'100%', padding:'13px', background:YAD2_ORANGE, border:'none', borderRadius:10, color:'#1A0E08', fontSize:14, fontWeight:800, cursor:'pointer', fontFamily:'inherit', display:'flex', alignItems:'center', justifyContent:'center', gap:8, transition:'opacity .15s' }}
-            onMouseEnter={e=>e.currentTarget.style.opacity='.88'}
-            onMouseLeave={e=>e.currentTarget.style.opacity='1'}>
-            <FaPhone size={13}/> לשיחה עם נציג שלנו
-          </button>
-        </div>
-
-        {/* Controls */}
-        <div className="mortgage-controls-col" style={{ padding:'24px 22px', display:'flex', flexDirection:'column', gap:20 }}>
-          <div>
-            <div style={{ fontSize:14, fontWeight:800, color:C.cream, marginBottom:2 }}>הדרך לבית שלכם מתחילה כאן</div>
-            <div style={{ fontSize:11, color:`${C.cream}A6` }}>מחשב מיידי — ללא התחייבות</div>
-          </div>
-
-          {/* Equity slider */}
-          <div>
-            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:10 }}>
-              <span style={{ fontSize:13, color:`${C.cream}A6`, fontWeight:600 }}>כמה הון עצמי יש לך?</span>
-              <span style={{ fontSize:15, fontWeight:900, color:C.cream, background:'rgba(255,255,255,.07)', borderRadius:8, padding:'2px 10px' }}>₪{fmtN(equity)}</span>
-            </div>
-            <input type="range" aria-label={lang === 'en' ? 'Your equity' : 'כמה הון עצמי יש לכם'} min={minEquity} max={maxEquity} step={10000} value={equity} onChange={e=>setEquity(+e.target.value)}
-              style={{ width:'100%', accentColor:YAD2_ORANGE, cursor:'pointer', height:6, borderRadius:4 }}/>
-            <div style={{ display:'flex', justifyContent:'space-between', fontSize:10, color:`${C.cream}A6`, marginTop:5 }}>
-              <span>₪{fmtN(minEquity)}</span><span>₪{fmtN(maxEquity)}</span>
-            </div>
-          </div>
-
-          {/* Years slider */}
-          <div>
-            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:10 }}>
-              <span style={{ fontSize:13, color:`${C.cream}A6`, fontWeight:600 }}>לכמה שנים המשכנתה?</span>
-              <span style={{ fontSize:15, fontWeight:900, color:C.cream, background:'rgba(255,255,255,.07)', borderRadius:8, padding:'2px 10px' }}>{years} שנה</span>
-            </div>
-            <input type="range" aria-label={lang === 'en' ? 'Mortgage term in years' : 'לכמה שנים המשכנתה'} min={5} max={30} value={years} onChange={e=>setYears(+e.target.value)}
-              style={{ width:'100%', accentColor:YAD2_ORANGE, cursor:'pointer', height:6, borderRadius:4 }}/>
-            <div style={{ display:'flex', justifyContent:'space-between', fontSize:10, color:`${C.cream}A6`, marginTop:5 }}>
-              <span>5 שנים</span><span>30 שנים</span>
-            </div>
-          </div>
-
-          <div style={{ fontSize:11, color:`${C.cream}A6`, lineHeight:1.7 }}>
-            החישובים מבוססים על ריבית קבועה {rate}%. הנתונים הם הערכה בלבד ואינם מהווים ייעוץ פיננסי.
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function MortgageMini({ price, C }) {
-  const { lang } = useTheme()
-  const pNum = Number(String(price || 0).replace(/[^\d]/g, ''))
-  const [equityPct, setEquityPct] = useState(30)
-  const [years, setYears] = useState(25)
-  const equityAmt = Math.round(pNum * equityPct / 100)
-  const loan = Math.max(0, pNum - equityAmt)
-  const r = 0.045 / 12
-  const n = years * 12
-  const monthly = loan > 0 && r > 0 ? Math.round(loan * r * Math.pow(1+r,n) / (Math.pow(1+r,n)-1)) : 0
-
-  if (!pNum) return null
-  return (
-    <div style={{ background:'rgba(255,255,255,.04)', border:'1px solid rgba(132,144,216,.18)', borderRadius:14, padding:'18px 16px' }}>
-      <div style={{ fontSize:13, fontWeight:800, color:C.cream, marginBottom:14, display:'flex', alignItems:'center', gap:7 }}>
-        <FaCalculator size={13} style={{ color:C.purple }}/> מחשבון משכנתא מהיר
-      </div>
-      <div style={{ marginBottom:10 }}>
-        <div style={{ display:'flex', justifyContent:'space-between', fontSize:12, color:`${C.cream}99`, marginBottom:5 }}>
-          <span>הון עצמי</span><span style={{ fontWeight:700, color:C.cream }}>{equityPct}% · ₪{equityAmt.toLocaleString('he-IL')}</span>
-        </div>
-        <input type="range" aria-label={lang === 'en' ? 'Equity percentage' : 'הון עצמי באחוזים'} min={10} max={80} value={equityPct} onChange={e => setEquityPct(+e.target.value)}
-          style={{ width:'100%', accentColor:C.purple, cursor:'pointer' }}/>
-      </div>
-      <div style={{ marginBottom:14 }}>
-        <div style={{ display:'flex', justifyContent:'space-between', fontSize:12, color:`${C.cream}99`, marginBottom:5 }}>
-          <span>תקופת הלוואה</span><span style={{ fontWeight:700, color:C.cream }}>{years} שנה</span>
-        </div>
-        <input type="range" aria-label={lang === 'en' ? 'Loan term in years' : 'תקופת הלוואה בשנים'} min={10} max={30} value={years} onChange={e => setYears(+e.target.value)}
-          style={{ width:'100%', accentColor:C.purple, cursor:'pointer' }}/>
-      </div>
-      <div style={{ background:`${C.purple}14`, border:`1px solid ${C.purple}30`, borderRadius:10, padding:'14px 16px', textAlign:'center', marginBottom:10 }}>
-        <div style={{ fontSize:11, color:`${C.cream}99`, marginBottom:4 }}>החזר חודשי משוער</div>
-        <div style={{ fontSize:26, fontWeight:900, color:C.cream, lineHeight:1.1 }}>₪{monthly.toLocaleString('he-IL')}</div>
-        <div style={{ fontSize:10, color:`${C.cream}A6`, marginTop:4 }}>ריבית הנחה: 4.5% · הערכה בלבד</div>
-      </div>
-      <div style={{ fontSize:11, color:`${C.cream}A6`, textAlign:'center' }}>ה"ה: ₪{equityAmt.toLocaleString('he-IL')} · הלוואה: ₪{loan.toLocaleString('he-IL')}</div>
-    </div>
-  )
-}
-
 function PdfLeadGate({ pdf, prop, C }) {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
@@ -4173,9 +3980,6 @@ function useFavs() {
 // Shareable link for a property: /p/<id> — a rich preview (photo, price, details) for Facebook / WhatsApp / LinkedIn,
 // and an instant redirect to /?p=<id>#properties for people (see lib/share-page.js)
 const propertyUrl = p => `${window.location.origin}/p/${encodeURIComponent(p.id)}`
-const isNewProp = p => { const t = Date.parse(p?.createdAt || '') || (typeof p?.createdAt === 'number' ? p.createdAt : 0); return t && Date.now() - t < 14 * 86400000 }
-// the balcony counts at half (lib/price-sqm.js — the office's rule, 2026-12-06)
-const pricePerSqm = p => p?.category ? sqmPrice(p).value : 0
 // Site order = admin drag order. Properties the office has NOT placed yet (no sortOrder — every
 // newly added property) come FIRST, newest first, so a new listing is always visible at the top
 // until it is dragged into place. Then the ordered ones by sortOrder.
@@ -4208,975 +4012,6 @@ function optimizeVideoUrl(url) {
   return url
 }
 
-// The property window is drawn dark in both site themes (its gallery, header and panels are dark by design), so its
-// text always takes the dark palette — under the light theme it used to get dark ink on a dark panel (contrast 1:1)
-function PropertyModal(props) {
-  const ctx = useTheme()
-  const value = useMemo(() => ({ ...ctx, C: DARK_C, isDark: true }), [ctx])
-  return <ThemeCtx.Provider value={value}><PropertyModalInner {...props}/></ThemeCtx.Provider>
-}
-function PropertyModalInner({ prop, onClose, onContact, govmapToken, properties = [], onSelect }) {
-  const { C, isDark, lang } = useTheme()
-  const [confirmLeave, setConfirmLeave] = useState(false)  // "stay or go back" choice
-  const [imgIdx, setImgIdx] = useState(0)
-  const favsSet = useFavs()
-  const saved = favsSet.has(String(prop.id))
-  const setSaved = () => toggleFav(prop.id)
-  const [shared, setShared] = useState(false)
-  const [lightbox, setLightbox] = useState(false)
-  const [videoPlaying, setVideoPlaying] = useState(false)
-  // The gallery index whose video the visitor asked to play. A video is never downloaded before that:
-  // the frame and its thumbnail show a still photo (videos come straight from Supabase Storage, and every
-  // byte counts against its monthly bandwidth quota — a 43 MB file per visitor used it up in October 2026)
-  const [playIdx, setPlayIdx] = useState(-1)
-  const [isPlaying, setIsPlaying] = useState(false)
-  const slideshowRef = useRef(null)
-  const videoRef = useRef(null)
-  const modalScrollRef = useRef(null)
-
-  // useLayoutEffect fires synchronously after DOM mutations but BEFORE the
-  // browser paints — the user never sees the new property at the old position.
-  // behavior:'instant' overrides scroll-behavior:smooth on the container so
-  // the jump is frame-perfect even when CSS smooth-scroll is enabled.
-  useLayoutEffect(() => {
-    const el = modalScrollRef.current
-    if (!el) return
-    el.scrollTo({ top: 0, behavior: 'instant' })
-  }, [prop.id])
-  // Backdrop-close guard: only close when the press AND release both land on the
-  // backdrop (a deliberate tap) — never after a scroll/drag that ends there.
-  const backdropDown = useRef(false)
-  // Gallery touch swipe — navigate photos without closing modal
-  const galleryTouch = useRef({ x: 0, y: 0 })
-
-  useEffect(() => { setVideoPlaying(false) }, [imgIdx])
-
-  // Callback ref: fires immediately when <video> mounts (key-prop remount on URL change).
-  // Sets muted imperatively (React drops the muted DOM attribute — known React bug).
-  const setVideoRef = useCallback(node => {
-    videoRef.current = node
-    if (!node) return
-    node.muted = true
-    node.volume = 0
-    const tryPlay = () => node.play().catch(() => {})
-    if (node.readyState >= 2) {
-      tryPlay()
-    } else {
-      node.addEventListener('loadeddata', tryPlay, { once: true })
-      node.addEventListener('canplay',    tryPlay, { once: true })
-    }
-  }, [])
-
-  const shareUrl = propertyUrl(prop)
-  const shareTxt = `${prop.title} — ${[prop.location, prop.neighborhood].filter(Boolean).join(', ')}`
-  const copyLink = () => navigator.clipboard?.writeText(shareTxt + '\n' + shareUrl).then(() => { setShared(true); setTimeout(() => setShared(false), 2000) }).catch(() => {})
-  const handleShare = () => {
-    trackEvent('share_property', { id: prop.id, title: prop.title })
-    if (navigator.share) navigator.share({ title: prop.title, text: shareTxt, url: shareUrl }).catch(() => {})
-    else copyLink()
-  }
-  const shareWa = () => { trackEvent('share_property', { id: prop.id, title: prop.title, channel: 'whatsapp' }); window.open(`https://wa.me/?text=${encodeURIComponent(shareTxt + '\n' + shareUrl)}`, '_blank', 'noopener') }
-  const cat = CATEGORIES.find(c => c.id === prop.category) || CATEGORIES[1]
-  const sc = { 'זמין':C.green, 'בבדיקה':'#F7C948', 'נמכר':'#E05252', 'הושכר':'#F97316' }[prop.status] || C.green
-
-  // Links typed without a scheme ("google.com/maps/…") would open as a page of this site
-  const absUrl = u => { const v = String(u || '').trim(); return !v ? '' : /^(https?:)?\/\//i.test(v) ? v : /^[\w-]+(\.[\w-]+)+/.test(v) ? `https://${v}` : '' }
-  const mapsHref = absUrl(prop.mapsUrl)
-  const landingHref = absUrl(prop.landingPageUrl)
-  const imgs = (prop.images || []).filter(u => u && typeof u === 'string' && u.length > 4).map(u => cloudImg(u))
-  // Build unified video list — skip blob: URLs (temporary local refs that die on reload)
-  const isValidVideoUrl = u => u && typeof u === 'string' && u.length > 4 && !u.startsWith('blob:')
-  const allVideos = [
-    ...(prop.videos || []).filter(v => isValidVideoUrl(v?.url)),
-    ...(isValidVideoUrl(prop.videoUrl) && !(prop.videos || []).some(v => v.url === prop.videoUrl)
-      ? [{ url: prop.videoUrl, thumbnail: null }] : []),
-  ]
-  const hasVideo = allVideos.length > 0
-  const totalMedia = imgs.length + allVideos.length
-  const videoIdx = imgIdx >= imgs.length ? imgIdx - imgs.length : -1
-  const isVideoFrame = videoIdx >= 0
-  const currentVideo = isVideoFrame ? (allVideos[videoIdx] || null) : null
-  const videoType = currentVideo
-    ? (/cloudinary\.com/.test(currentVideo.url) ? 'cloudinary'
-      : /youtube\.com|youtu\.be/.test(currentVideo.url) ? 'youtube' : null)
-    : null
-  const youtubeId = videoType === 'youtube'
-    ? (currentVideo.url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([^&\n?#]+)/)?.[1] || null)
-    : null
-
-  const isRental = prop.txType === 'rent' || prop.status === 'הושכר' || prop.status === 'להשכרה'
-  const fmt = p => {
-    if (!(Number(String(p ?? '').replace(/[^\d]/g, '')) >= 100)) return lang === 'en' ? 'Price on request' : 'מחיר בפנייה'   // ₪0 / ₪1 = a placeholder, not a price
-    const n = Number(String(p).replace(/[^\d]/g,''))
-    const base = n >= 1000000 ? `${(n/1000000).toFixed(2).replace(/\.?0+$/,'')} מיל׳ ₪`
-                : n >= 1000   ? `${Math.round(n/1000).toLocaleString('he-IL')} אלף ₪`
-                : `₪${p}`
-    return isRental ? `${base} / לחודש` : base
-  }
-
-  useEffect(() => {
-    const h = e => {
-      // Ignore keys originating inside the GovMap widget (root carries data-no-swipe)
-      // or any input/select — pressing Escape to close a GovMap popup, or panning the
-      // map with the keyboard, must NOT close the property modal or flip the gallery.
-      if (e.target?.closest?.('[data-no-swipe], input, textarea, select')) return
-      if (e.key === 'Escape') { if (lightbox) setLightbox(false); else onClose() }
-      if (totalMedia > 1 && e.key === 'ArrowRight') { setIsPlaying(false); setImgIdx(i => (i - 1 + totalMedia) % totalMedia) }
-      if (totalMedia > 1 && e.key === 'ArrowLeft')  { setIsPlaying(false); setImgIdx(i => (i + 1) % totalMedia) }
-    }
-    document.addEventListener('keydown', h)
-    document.body.style.overflow = 'hidden'
-    return () => { document.removeEventListener('keydown', h); document.body.style.overflow = '' }
-  }, [onClose, totalMedia, lightbox])
-
-  // Slideshow — cycles through image frames only (videos play themselves)
-  useEffect(() => {
-    clearInterval(slideshowRef.current)
-    if (!isPlaying || imgs.length <= 1) return
-    slideshowRef.current = setInterval(() => {
-      setImgIdx(i => {
-        const next = (i + 1) % imgs.length
-        return next
-      })
-    }, 4000)
-    return () => clearInterval(slideshowRef.current)
-  }, [isPlaying, imgs.length])
-
-  const keySpecs = [
-    prop.rooms      && { Icon:FaBed,          label:'חדרים',     v:prop.rooms },
-    prop.size       && { Icon:FaRulerCombined, label:'מ"ר',       v:prop.size },
-    Number(prop.balconySqm) > 0 && { Icon:FaSun, label: lang === 'en' ? 'm² balcony' : 'מ"ר מרפסת', v:prop.balconySqm },
-    Number(prop.plotSqm) > 0    && { Icon:FaLeaf, label: lang === 'en' ? 'm² plot' : 'מ"ר מגרש', v:prop.plotSqm },
-    prop.dunams     && { Icon:FaLeaf,          label:'דונמים',    v:prop.dunams },
-    prop.floor      && { Icon:FaBuilding,      label:'קומה',      v:`${prop.floor}${prop.totalFloors?' / '+prop.totalFloors:''}` },
-    (!prop.floor && prop.totalFloors) && { Icon:FaBuilding, label:'קומות', v:prop.totalFloors },
-    prop.buildYear  && { Icon:FaCalendarAlt,   label:'שנת בנייה', v:prop.buildYear },
-    prop.direction  && { Icon:FaCompass,       label:'כיוון',     v:prop.direction },
-  ].filter(Boolean)
-
-  // the balcony counts at half (lib/price-sqm.js); the basis is said under the number
-  const priceSqm = sqmPrice(prop, { anyCategory: true }).value || null
-  const sqmEn = lang === 'en'
-
-  const extraSpecs = [
-    { label:'סוג העסקה',     v: isRental ? 'השכרה' : 'מכירה' },
-    prop.condition      && { label:'מצב הנכס',       v:prop.condition },
-    (prop.buildSqm || prop.size) && { label:'מ"ר בנוי',  v:`${prop.buildSqm || prop.size} מ"ר` },
-    Number(prop.balconySqm) > 0 && { label: sqmEn ? 'Balcony' : 'מרפסת', v: sqmEn ? `${prop.balconySqm} m²` : `${prop.balconySqm} מ"ר` },
-    Number(prop.gardenSqm) > 0  && { label: sqmEn ? 'Garden' : 'גינה',   v: sqmEn ? `${prop.gardenSqm} m²` : `${prop.gardenSqm} מ"ר` },
-    Number(prop.roofSqm) > 0    && { label: sqmEn ? 'Roof' : 'גג',       v: sqmEn ? `${prop.roofSqm} m²` : `${prop.roofSqm} מ"ר` },
-    Number(prop.plotSqm) > 0    && { label: sqmEn ? 'Plot' : 'שטח המגרש', v: sqmEn ? `${prop.plotSqm} m²` : `${prop.plotSqm} מ"ר` },
-    prop.totalFloors    && { label:'קומות בבניין',   v:prop.totalFloors },
-    prop.parkingCount   && { label:'חניות',           v:prop.parkingCount },
-    priceSqm            && { label: isRental ? 'שכירות למ"ר לחודש' : 'מחיר למ"ר', v:`₪${priceSqm.toLocaleString('he-IL')}`, note: Number(prop.balconySqm) > 0 ? sqmBasisText(prop, lang) : '' },
-    prop.entryDate      && { label:'תאריך כניסה',    v:prop.entryDate },
-    prop.zoning         && { label:'ייעוד',           v:prop.zoning },
-    prop.buildingRights && { label:'זכויות בנייה',   v:prop.buildingRights },
-    prop.propertyTax    && { label:'ארנונה',          v:`₪${prop.propertyTax}/חודש` },
-    prop.houseCommittee && { label:'ועד בית',         v:`₪${prop.houseCommittee}/חודש` },
-  ].filter(Boolean)
-
-  return (
-    // Swipe-to-close was REMOVED here — on mobile it misfired while interacting with
-    // the GovMap map / scrolling and bounced the user back to the home screen.
-    <div ref={modalScrollRef} role="dialog" aria-modal="true" aria-label={prop.title || (lang === 'en' ? 'Property' : 'נכס')} style={{ position:'fixed', inset:0, background:'rgba(0,0,0,.88)', backdropFilter:'blur(14px)', WebkitBackdropFilter:'blur(14px)', zIndex:900, overflowY:'auto', WebkitOverflowScrolling:'touch', scrollBehavior:'smooth' }}
-      onMouseDown={e => { backdropDown.current = e.target === e.currentTarget }}
-      onClick={e => { if (e.target === e.currentTarget && backdropDown.current) setConfirmLeave(true) }}>
-
-      {/* ══ "Stay or go back" choice — instead of bouncing the user off the property ══ */}
-      {confirmLeave && (
-        <div onClick={e => { e.stopPropagation(); setConfirmLeave(false) }}
-          style={{ position:'fixed', inset:0, zIndex:1500, background:'rgba(0,0,0,.6)', display:'flex', alignItems:'center', justifyContent:'center', padding:20, direction:'rtl' }}>
-          <div onClick={e => e.stopPropagation()}
-            style={{ background:'#14141f', border:`1px solid ${C.purple}44`, borderRadius:18, padding:'26px 24px', maxWidth:360, width:'100%', boxShadow:'0 24px 70px rgba(0,0,0,.6)', textAlign:'center' }}>
-            <div style={{ fontSize:18, fontWeight:800, color:C.cream, marginBottom:8 }}>לחזור לרשימת הנכסים?</div>
-            <div style={{ fontSize:13.5, color:`${C.cream}A6`, marginBottom:22, lineHeight:1.6 }}>אתה בעמוד הנכס. רוצה להישאר כאן או לחזור לרשימה?</div>
-            <div style={{ display:'flex', gap:10 }}>
-              <button type="button" onClick={() => setConfirmLeave(false)}
-                style={{ flex:1, padding:'13px 0', borderRadius:11, border:'none', background:C.purple, color:C.bg, fontSize:14.5, fontWeight:800, cursor:'pointer', fontFamily:'inherit' }}>
-                להישאר בנכס
-              </button>
-              <button type="button" onClick={() => { setConfirmLeave(false); onClose() }}
-                style={{ flex:1, padding:'13px 0', borderRadius:11, border:`1px solid ${C.cream}28`, background:'transparent', color:`${C.cream}AA`, fontSize:14.5, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>
-                חזור לרשימה
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <div style={{ background:'#0B0B14', maxWidth:1100, margin:'0 auto', minHeight:'100dvh', direction:'rtl', position:'relative' }}>
-
-        {/* ══ STICKY HEADER BAR ══ */}
-        <div style={{ position:'sticky', top:0, zIndex:20, background:'rgba(11,11,20,.97)', backdropFilter:'blur(12px)', WebkitBackdropFilter:'blur(12px)', borderBottom:'1px solid rgba(132,144,216,.12)', display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0 18px', height:52, direction:'rtl' }}>
-          {/* Back / breadcrumb */}
-          <button onClick={onClose}
-            style={{ display:'flex', alignItems:'center', gap:7, background:'none', border:'none', color:`${C.cream}A6`, cursor:'pointer', fontSize:13, fontFamily:'inherit', padding:'6px 4px', direction:'ltr' }}
-            onMouseEnter={e=>e.currentTarget.style.color=C.cream}
-            onMouseLeave={e=>e.currentTarget.style.color=`${C.cream}88`}>
-            <FaChevronLeft size={11}/>
-            <span>חזרה לרשימה</span>
-          </button>
-          {/* Property name */}
-          <span style={{ fontSize:13, fontWeight:700, color:`${C.cream}BB`, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', maxWidth:'55%', textAlign:'center' }}>{prop.title}</span>
-          {/* Close X */}
-          <button onClick={onClose} aria-label={lang === 'en' ? 'Close' : 'סגירה'}
-            style={{ width:36, height:36, borderRadius:'50%', background:'rgba(255,255,255,.06)', border:`1px solid rgba(132,144,216,.2)`, color:`${C.cream}AA`, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'all .2s', flexShrink:0 }}
-            onMouseEnter={e=>{e.currentTarget.style.background=C.purple; e.currentTarget.style.color='#fff'}}
-            onMouseLeave={e=>{e.currentTarget.style.background='rgba(255,255,255,.06)'; e.currentTarget.style.color=`${C.cream}AA`}}>
-            <FaTimes size={13}/>
-          </button>
-        </div>
-
-        {/* ══ FULL-WIDTH GALLERY ══ */}
-        <div className="prop-gallery-main"
-          onTouchStart={e => { e.stopPropagation(); galleryTouch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY } }}
-          onTouchMove={e => e.stopPropagation()}
-          onTouchEnd={e => {
-            e.stopPropagation()
-            if (!totalMedia || totalMedia <= 1) return
-            const dx = e.changedTouches[0].clientX - galleryTouch.current.x
-            const dy = e.changedTouches[0].clientY - galleryTouch.current.y
-            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-              setImgIdx(i => dx > 0 ? (i - 1 + totalMedia) % totalMedia : (i + 1) % totalMedia)
-            }
-          }}>
-          {isVideoFrame && currentVideo ? (
-            playIdx !== imgIdx ? (
-              <button type="button" onClick={() => { setIsPlaying(false); setPlayIdx(imgIdx) }}
-                aria-label={lang === 'en' ? 'Play the video' : 'הפעלת הסרטון'}
-                style={{ position:'relative', width:'100%', height:'100%', border:'none', padding:0, cursor:'pointer', background:'#000', display:'block' }}>
-                {(getVideoThumbnail(currentVideo.url, currentVideo.thumbnail) || imgs[0]) && (
-                  <img src={getVideoThumbnail(currentVideo.url, currentVideo.thumbnail) || imgs[0]} alt="" decoding="async" onError={imgFallback}
-                    style={{ width:'100%', height:'100%', objectFit:'contain', display:'block', opacity:.55 }}/>
-                )}
-                <span style={{ position:'absolute', inset:0, display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:12, color:'#fff' }}>
-                  <span style={{ width:76, height:76, borderRadius:'50%', background:'rgba(0,0,0,.6)', border:'2px solid rgba(255,255,255,.85)', display:'flex', alignItems:'center', justifyContent:'center' }}>
-                    <FaPlay size={26} style={{ marginRight:'-4px' }}/>
-                  </span>
-                  <span style={{ fontSize:15, fontWeight:700, textShadow:'0 1px 6px rgba(0,0,0,.8)' }}>{lang === 'en' ? 'Play the video' : 'הפעלת הסרטון'}</span>
-                </span>
-              </button>
-            ) : videoType === 'cloudinary' || (currentVideo.url && !currentVideo.url.includes('youtube') && !currentVideo.url.includes('youtu.be')) ? (
-              <>
-                <video
-                  ref={setVideoRef}
-                  key={currentVideo.url}
-                  src={optimizeVideoUrl(currentVideo.url)}
-                  poster={getVideoThumbnail(currentVideo.url, currentVideo.thumbnail) || undefined}
-                  style={{ width:'100%', height:'100%', objectFit:'contain', position:'relative', zIndex:1, background:'#000' }}
-                  playsInline
-                  autoPlay
-                  loop={!!prop.videoAutoplay}
-                  controls
-                  preload="auto"
-                  onLoadedMetadata={e => { if (!getVideoThumbnail(currentVideo.url, currentVideo.thumbnail)) e.target.currentTime = 0.5 }}
-                  onPlay={() => setVideoPlaying(true)}
-                  onPause={() => setVideoPlaying(false)}
-                />
-              </>
-            ) : (
-              <iframe
-                key={currentVideo.url}
-                src={`https://www.youtube.com/embed/${youtubeId}?autoplay=1&mute=1${prop.videoAutoplay ? '&loop=1&playlist='+youtubeId : ''}`}
-                title="video"
-                style={{ width:'100%', height:'100%', border:'none' }}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
-            )
-          ) : imgs.length ? (
-            <img src={imgs[Math.min(imgIdx, imgs.length - 1)]} alt={prop.title}
-              key={imgIdx}
-              decoding="async"
-              onClick={() => setLightbox(true)}
-              onError={imgFallback}
-              style={{ width:'100%', height:'100%', objectFit:'contain', objectPosition:'center', display:'block', animation:'gallery-fade .22s ease', cursor:'zoom-in', background:'#000' }}/>
-          ) : (
-            <div style={{ width:'100%', height:'100%', display:'flex', alignItems:'center', justifyContent:'center', flexDirection:'column', gap:12 }}>
-              <FaBuilding size={64} style={{ color:`${C.purple}30` }}/>
-              <span style={{ fontSize:11, color:`${C.cream}A6`, letterSpacing:'.1em' }}>אין תמונות</span>
-            </div>
-          )}
-          {/* Arrows */}
-          {totalMedia > 1 && (<>
-            <button onClick={() => { setIsPlaying(false); setImgIdx(i => (i - 1 + totalMedia) % totalMedia) }}
-              aria-label={lang === 'en' ? 'Previous photo' : 'התמונה הקודמת'}
-              style={{ position:'absolute', top:'50%', right:16, transform:'translateY(-50%)', background:'rgba(0,0,0,.6)', backdropFilter:'blur(6px)', WebkitBackdropFilter:'blur(6px)', border:`1px solid rgba(255,255,255,.15)`, borderRadius:'50%', width:46, height:46, color:'#fff', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'background .18s, transform .18s cubic-bezier(.16,1,.3,1)', zIndex:3 }}
-              onMouseEnter={e=>{ e.currentTarget.style.background=C.purple; e.currentTarget.style.transform='translateY(-50%) scale(1.12)' }}
-              onMouseLeave={e=>{ e.currentTarget.style.background='rgba(0,0,0,.6)'; e.currentTarget.style.transform='translateY(-50%)' }}
-              onMouseDown={e=>e.currentTarget.style.transform='translateY(-50%) scale(0.93)'}
-              onMouseUp={e=>e.currentTarget.style.transform='translateY(-50%) scale(1.12)'}>
-              <FaChevronRight size={16}/>
-            </button>
-            <button onClick={() => { setIsPlaying(false); setImgIdx(i => (i + 1) % totalMedia) }}
-              aria-label={lang === 'en' ? 'Next photo' : 'התמונה הבאה'}
-              style={{ position:'absolute', top:'50%', left:16, transform:'translateY(-50%)', background:'rgba(0,0,0,.6)', backdropFilter:'blur(6px)', WebkitBackdropFilter:'blur(6px)', border:`1px solid rgba(255,255,255,.15)`, borderRadius:'50%', width:46, height:46, color:'#fff', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'background .18s, transform .18s cubic-bezier(.16,1,.3,1)', zIndex:3 }}
-              onMouseEnter={e=>{ e.currentTarget.style.background=C.purple; e.currentTarget.style.transform='translateY(-50%) scale(1.12)' }}
-              onMouseLeave={e=>{ e.currentTarget.style.background='rgba(0,0,0,.6)'; e.currentTarget.style.transform='translateY(-50%)' }}
-              onMouseDown={e=>e.currentTarget.style.transform='translateY(-50%) scale(0.93)'}
-              onMouseUp={e=>e.currentTarget.style.transform='translateY(-50%) scale(1.12)'}>
-              <FaChevronLeft size={16}/>
-            </button>
-            {/* Counter + Play/Pause — hidden on video frame */}
-            {!isVideoFrame && (
-              <div style={{ position:'absolute', bottom:14, left:16, display:'flex', alignItems:'center', gap:8, zIndex:3 }}>
-                {/* Play / Pause button — only when there are multiple images */}
-                {imgs.length > 1 && (
-                  <button onClick={() => setIsPlaying(p => !p)}
-                    style={{ width:34, height:34, borderRadius:'50%', background: isPlaying ? C.purple : 'rgba(0,0,0,.72)', backdropFilter:'blur(6px)', WebkitBackdropFilter:'blur(6px)', border:`1.5px solid ${isPlaying ? C.purple : 'rgba(255,255,255,.25)'}`, color:'#fff', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'all .2s', flexShrink:0 }}
-                    title={isPlaying ? 'עצור סליידשואו' : 'הפעל סליידשואו'}>
-                    {isPlaying
-                      ? <span style={{ display:'flex', gap:3 }}><span style={{ width:3, height:13, background:'#fff', borderRadius:2 }}/><span style={{ width:3, height:13, background:'#fff', borderRadius:2 }}/></span>
-                      : <FaPlay size={11} style={{ marginRight:'-1px' }}/>}
-                  </button>
-                )}
-                <div style={{ background:'rgba(0,0,0,.65)', backdropFilter:'blur(4px)', WebkitBackdropFilter:'blur(4px)', borderRadius:6, padding:'5px 12px', fontSize:13, color:'rgba(255,255,255,.92)', direction:'ltr', fontWeight:600 }}>
-                  {imgIdx + 1} / {totalMedia}
-                </div>
-              </div>
-            )}
-            {/* Photo count badge — hidden on video frame so it doesn't overlap native controls */}
-            {imgs.length > 0 && !isVideoFrame && (
-              <button onClick={() => setLightbox(true)}
-                style={{ position:'absolute', bottom:14, right:16, background:'rgba(0,0,0,.72)', backdropFilter:'blur(8px)', WebkitBackdropFilter:'blur(8px)', border:`1px solid rgba(255,255,255,.18)`, borderRadius:8, padding:'7px 14px', fontSize:13, color:'rgba(255,255,255,.92)', cursor:'pointer', fontFamily:'inherit', zIndex:3, display:'flex', alignItems:'center', gap:7, fontWeight:600 }}
-                onMouseEnter={e=>e.currentTarget.style.background='rgba(0,0,0,.9)'}
-                onMouseLeave={e=>e.currentTarget.style.background='rgba(0,0,0,.72)'}>
-                <FaExpand size={12}/> {imgs.length > 1 ? `הצגת ${imgs.length} תמונות` : 'הצגה מלאה'}
-              </button>
-            )}
-          </>)}
-          {/* SOLD / RENTED stamp overlay */}
-          {(prop.status === 'נמכר' || prop.status === 'הושכר') && !isVideoFrame && (
-            <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', zIndex:5, pointerEvents:'none' }}>
-              <img src={prop.status === 'נמכר' ? '/img/sold.webp' : '/img/rented.webp'} alt={prop.status} loading="lazy" decoding="async"
-                style={{ width:'38%', maxWidth:320, opacity:0.88, transform:'rotate(-10deg)', filter:'drop-shadow(0 8px 32px rgba(0,0,0,.8))' }}/>
-            </div>
-          )}
-        </div>
-
-        {/* ── Share / Save bar — below gallery, never overlaps video ── */}
-        <div style={{ display:'flex', gap:8, padding:'10px 16px', background:'rgba(0,0,0,.55)', borderBottom:'1px solid rgba(132,144,216,.1)', direction:'rtl' }}>
-          <button onClick={handleShare}
-            style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 18px', background:'rgba(255,255,255,.09)', border:'1px solid rgba(255,255,255,.18)', borderRadius:22, color:'rgba(255,255,255,.88)', cursor:'pointer', fontFamily:'inherit', fontSize:13, fontWeight:600, transition:'background .2s' }}
-            onMouseEnter={e=>e.currentTarget.style.background='rgba(255,255,255,.18)'}
-            onMouseLeave={e=>e.currentTarget.style.background='rgba(255,255,255,.09)'}>
-            <FaShareAlt size={13}/> {shared ? (TR[lang]?.linkCopied || 'הועתק!') : (TR[lang]?.shareProp || 'שיתוף')}
-          </button>
-          <button onClick={shareWa} title={TR[lang]?.shareWa} aria-label={TR[lang]?.shareWa}
-            style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 14px', background:'rgba(37,211,102,.12)', border:'1px solid rgba(37,211,102,.35)', borderRadius:22, color:'#25D366', cursor:'pointer', fontFamily:'inherit', fontSize:13, fontWeight:600 }}>
-            <FaWhatsapp size={14}/>
-          </button>
-          <button onClick={copyLink} title={TR[lang]?.copyLink} aria-label={TR[lang]?.copyLink}
-            style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 14px', background:'rgba(255,255,255,.09)', border:'1px solid rgba(255,255,255,.18)', borderRadius:22, color:'rgba(255,255,255,.88)', cursor:'pointer', fontFamily:'inherit', fontSize:13 }}>
-            <FaLink size={12}/>
-          </button>
-          <button onClick={() => setSaved(s => !s)}
-            style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 18px', background: saved ? 'rgba(255,100,100,.18)' : 'rgba(255,255,255,.09)', border:`1px solid ${saved ? 'rgba(255,100,100,.4)' : 'rgba(255,255,255,.18)'}`, borderRadius:22, color: saved ? '#FF8888' : 'rgba(255,255,255,.88)', cursor:'pointer', fontFamily:'inherit', fontSize:13, fontWeight:600, transition:'all .2s' }}
-            onMouseEnter={e=>{ if (!saved) e.currentTarget.style.background='rgba(255,255,255,.18)' }}
-            onMouseLeave={e=>{ if (!saved) e.currentTarget.style.background='rgba(255,255,255,.09)' }}>
-            <FaHeart size={13}/> {saved ? (TR[lang]?.favRemove || 'שמור') : (TR[lang]?.favAdd || 'שמירה')}
-          </button>
-        </div>
-
-        {/* ══ THUMBNAIL STRIP ══ */}
-        {totalMedia > 1 && (
-          <div className="prop-gallery-thumb-strip">
-            {imgs.map((src, i) => (
-              <button key={i} onClick={() => { setIsPlaying(false); setImgIdx(i) }}
-                aria-label={lang === 'en' ? `Photo ${i + 1}` : `תמונה ${i + 1}`} aria-current={imgIdx === i || undefined}
-                className="prop-thumb-btn"
-                style={{ border: imgIdx===i ? `2.5px solid ${C.purple}` : '2.5px solid transparent', opacity: imgIdx===i ? 1 : 0.55 }}>
-                <img src={src} alt="" decoding="async" onError={imgFallback}/>
-                <div className="thumb-fallback" style={{ display:'none' }}><FaBuilding size={18}/></div>
-              </button>
-            ))}
-            {allVideos.map((v, vi) => {
-              const vIdx = imgs.length + vi
-              const thumb = getVideoThumbnail(v.url, v.thumbnail)
-              return (
-                <button key={vIdx} onClick={() => { setIsPlaying(false); setImgIdx(vIdx); setPlayIdx(vIdx) }}
-                  aria-label={lang === 'en' ? 'Play the video' : 'הפעלת הסרטון'}
-                  className="prop-thumb-btn"
-                  style={{ border: imgIdx===vIdx ? `2.5px solid ${C.purple}` : '2.5px solid transparent', opacity: imgIdx===vIdx ? 1 : 0.55 }}>
-                  {thumb || imgs[0] ? (
-                    <img src={thumb || imgs[0]} alt="" decoding="async" onError={imgFallback} style={{ width:'100%', height:'100%', objectFit:'cover', opacity: thumb ? 1 : .6 }}/>
-                  ) : (
-                    <div style={{ width:'100%', height:'100%', background:'#000' }}/>
-                  )}
-                  <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', background:'rgba(0,0,0,.22)' }}>
-                    <div style={{ width:22, height:22, borderRadius:'50%', background:'rgba(0,0,0,.55)', display:'flex', alignItems:'center', justifyContent:'center', border:'1.5px solid rgba(255,255,255,.7)' }}>
-                      <FaPlay size={8} style={{ color:'#fff', marginRight:'-1px' }}/>
-                    </div>
-                  </div>
-                </button>
-              )
-            })}
-          </div>
-        )}
-
-        {/* Project logo strip — left-aligned */}
-        {prop.logo && (
-          <div style={{ display:'flex', alignItems:'center', justifyContent:'flex-start', padding:'16px 28px 12px', background:'rgba(0,0,0,.45)', borderBottom:'1px solid rgba(132,144,216,.12)', direction:'ltr' }}>
-            <img src={cloudImg(prop.logo, 600)} alt="לוגו פרויקט" onError={imgFallback}
-              style={{ height: prop.logoSize || 100, maxWidth:'60%', objectFit:'contain', filter:'brightness(1.2) drop-shadow(0 2px 12px rgba(0,0,0,.6))', opacity:1 }}/>
-          </div>
-        )}
-
-        {/* ══ CONTENT AREA ══ */}
-        <div className="prop-detail-body">
-
-          {/* ── Main column (right in RTL) ── */}
-          <div style={{ padding:'32px 36px 60px', display:'flex', flexDirection:'column', gap:28, direction:'rtl' }}>
-
-            {/* Badges */}
-            <div style={{ display:'flex', gap:7, flexWrap:'wrap', alignItems:'center' }}>
-              <span style={{ background:C.purple, color: isDark ? '#09090F' : '#fff', borderRadius:20, padding:'6px 16px', fontSize:13, fontWeight:700 }}>{cat.label}</span>
-              {prop.type && <span style={{ background:'rgba(255,255,255,.08)', color:`${C.cream}AA`, borderRadius:20, padding:'6px 14px', fontSize:13 }}>{prop.type}</span>}
-              <span style={{ background:`${sc}18`, color:sc, border:`1px solid ${sc}40`, borderRadius:20, padding:'6px 14px', fontSize:13, fontWeight:700 }}>{prop.status}</span>
-              {prop.exclusive && <span style={{ background:'rgba(255,255,255,.1)', color:'#fff', border:'1px solid rgba(255,255,255,.25)', borderRadius:20, padding:'6px 14px', fontSize:13, fontWeight:700 }}>✦ בלעדי</span>}
-            </div>
-
-            {/* Title + location */}
-            <div>
-              <h2 style={{ fontSize:'clamp(28px,3.5vw,42px)', fontWeight:900, color:C.cream, lineHeight:1.18, marginBottom:12 }}>{prop.title}</h2>
-              {(prop.location || prop.neighborhood || prop.street) && (
-                <div style={{ display:'flex', alignItems:'center', gap:8, color:`${C.cream}99`, fontSize:16, marginBottom: mapsHref ? 14 : 0 }}>
-                  <FaMapMarkerAlt size={14} style={{ color:C.purple, flexShrink:0 }}/>
-                  {[prop.location, prop.neighborhood, prop.street].filter(Boolean).join(' · ')}
-                </div>
-              )}
-              {/* Inline mini map — shown only when a valid embeddable URL exists */}
-              {mapsHref && (() => {
-                const embedSrc = toMapsEmbed(mapsHref)
-                if (!embedSrc) return null
-                return (
-                  <div style={{ borderRadius:12, overflow:'hidden', border:'1px solid rgba(132,144,216,.22)', marginTop:4 }}>
-                    <iframe src={embedSrc} width="100%" height="200" style={{ border:'none', display:'block' }} allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade" title="מיקום הנכס"/>
-                    <a href={mapsHref} target="_blank" rel="noopener noreferrer"
-                      style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 14px', background:'rgba(255,255,255,.04)', color:`${C.cream}99`, fontSize:12, textDecoration:'none', fontWeight:600 }}>
-                      <FaExternalLinkAlt size={9}/> פתח ב-Google Maps
-                    </a>
-                  </div>
-                )
-              })()}
-            </div>
-
-            {/* Key specs chips */}
-            {keySpecs.length > 0 && (
-              <div style={{ display:'flex', gap:10, flexWrap:'wrap' }}>
-                {keySpecs.map((s, i) => (
-                  <div key={i} style={{ display:'flex', alignItems:'center', gap:10, background:'rgba(255,255,255,.06)', border:'1px solid rgba(255,255,255,.12)', borderRadius:12, padding:'13px 20px' }}>
-                    <s.Icon size={16} style={{ color:'#fff', opacity:.7 }}/>
-                    <div>
-                      <div style={{ fontSize:18, fontWeight:900, color:C.cream, lineHeight:1.1 }}>{s.v}</div>
-                      <div style={{ fontSize:11, color:`${C.cream}99`, marginTop:1 }}>{s.label}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Description */}
-            {prop.description && (
-              <div>
-                <h3 style={{ fontSize:17, fontWeight:800, color:C.cream, letterSpacing:'.02em', marginBottom:14 }}>תיאור הנכס</h3>
-                <p style={{ fontSize:16, color:`${C.cream}CC`, lineHeight:2, margin:0 }}>{prop.description}</p>
-              </div>
-            )}
-
-            {/* Extra specs table — "פרטים נוספים" Yad2-style */}
-            {extraSpecs.length > 0 && (
-              <div>
-                <h3 style={{ fontSize:17, fontWeight:800, color:C.cream, letterSpacing:'.02em', marginBottom:14 }}>פרטים נוספים</h3>
-                <div className="prop-extra-table">
-                  <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', direction:'rtl' }}>
-                    {extraSpecs.map((s, i) => (
-                      <div key={i} className="prop-extra-row" style={{ borderLeft: i % 2 === 0 ? '1px solid rgba(255,255,255,.07)' : 'none' }}>
-                        <span style={{ color:`${C.cream}99`, fontSize:14, fontWeight:400 }}>{s.label}</span>
-                        <span style={{ color:C.cream, fontWeight:700, fontSize:15, textAlign:'left', maxWidth:'62%' }}>{s.v}{s.note && <span style={{ display:'block', fontSize:11.5, fontWeight:500, color:`${C.cream}80`, marginTop:2 }}>{s.note}</span>}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Amenities — only show CHECKED items */}
-            {prop.category !== 'land' && ALL_AMENITIES.some(a => !!prop[a.key]) && (
-              <div>
-                <h3 style={{ fontSize:17, fontWeight:800, color:C.cream, letterSpacing:'.02em', marginBottom:14 }}>מה יש בנכס</h3>
-                <div className="prop-amenity-grid">
-                  {ALL_AMENITIES.filter(a => !!prop[a.key]).map((a, i) => (
-                    <div key={i} className="prop-amenity-item prop-amenity-on">
-                      <a.Icon size={15} style={{ color:'#fff', flexShrink:0 }}/>
-                      <span>{a.label}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Yad2-style mortgage calculator — shown for properties with a price */}
-            {prop.price && prop.category !== 'land' && (
-              <MortgageInline price={prop.price} C={C} onContact={onContact} prop={prop}/>
-            )}
-
-            {/* External links */}
-            {(landingHref || mapsHref) && (
-              <div style={{ display:'flex', gap:9, flexWrap:'wrap' }}>
-                {landingHref && (
-                  <a href={landingHref} target="_blank" rel="noopener noreferrer"
-                    style={{ flex:'1 1 140px', display:'flex', alignItems:'center', justifyContent:'center', gap:7, padding:'13px', background:`${C.purple}16`, border:`1px solid ${C.purple}40`, borderRadius:9, color:C.purple, textDecoration:'none', fontSize:13, fontWeight:700, transition:'background .2s', cursor:'pointer' }}
-                    onMouseEnter={e=>e.currentTarget.style.background=`${C.purple}28`}
-                    onMouseLeave={e=>e.currentTarget.style.background=`${C.purple}16`}>
-                    <FaExternalLinkAlt size={12}/> דף נחיתה
-                  </a>
-                )}
-                {mapsHref && (
-                  <a href={mapsHref} target="_blank" rel="noopener noreferrer"
-                    style={{ flex:'1 1 140px', display:'flex', alignItems:'center', justifyContent:'center', gap:7, padding:'13px', background:`${C.green}0E`, border:`1px solid ${C.green}33`, borderRadius:9, color:C.green, textDecoration:'none', fontSize:13, fontWeight:700, transition:'background .2s', cursor:'pointer' }}
-                    onMouseEnter={e=>e.currentTarget.style.background=`${C.green}1E`}
-                    onMouseLeave={e=>e.currentTarget.style.background=`${C.green}0E`}>
-                    <FaMapMarkerAlt size={12}/> צפה במפה
-                  </a>
-                )}
-              </div>
-            )}
-
-            {/* PDFs / Plans — lead-gated download */}
-            {prop.pdfs?.length > 0 && (
-              <div>
-                <h3 style={{ fontSize:17, fontWeight:800, color:C.cream, letterSpacing:'.02em', marginBottom:14, display:'flex', alignItems:'center', gap:9 }}>
-                  <FaFileAlt size={15} style={{ color:C.purple }}/> מסמכים ותוכניות
-                </h3>
-                <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
-                  {prop.pdfs.map((pdf, i) => (
-                    <PdfLeadGate key={i} pdf={pdf} prop={prop} C={C}/>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* ── Sidebar (left in RTL) ── */}
-          <div className="prop-detail-sidebar" style={{ padding:'28px 22px 36px', display:'flex', flexDirection:'column', gap:12, direction:'rtl' }}>
-
-            {/* Price box */}
-            <div style={{ background:'rgba(255,255,255,.05)', border:'1px solid rgba(255,255,255,.12)', borderRadius:14, padding:'22px 20px' }}>
-              <div style={{ fontSize:11, color:`${C.cream}A6`, letterSpacing:'.1em', textTransform:'uppercase', marginBottom:8 }}>מחיר הנכס</div>
-              <div style={{ fontSize:32, fontWeight:900, color:'#fff', lineHeight:1.1 }}>{fmt(prop.price)}</div>
-              {prop.priceNegotiable && (
-                <div style={{ display:'flex', alignItems:'center', gap:6, fontSize:13, color:'rgba(255,255,255,.7)', fontWeight:600, marginTop:8 }}>
-                  <FaHandshake size={13}/> מחיר גמיש — פתוח לדיון
-                </div>
-              )}
-            </div>
-
-            {/* CTA buttons */}
-            <button onClick={() => onContact(prop)}
-              style={{ width:'100%', padding:'17px', fontSize:15, borderRadius:12, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:9, background:C.purple, border:'none', color:C.bg, fontFamily:'inherit', fontWeight:800, boxShadow:`0 8px 28px ${C.purple}44`, transition:'all .22s' }}
-              onMouseEnter={e=>{ e.currentTarget.style.opacity='.88'; e.currentTarget.style.transform='translateY(-2px)' }}
-              onMouseLeave={e=>{ e.currentTarget.style.opacity='1'; e.currentTarget.style.transform='' }}>
-              <FaPhone size={14}/> שיחה עם הנציג שלנו
-            </button>
-            <a href={'https://wa.me/' + OFFICE.whatsapp} target="_blank" rel="noopener noreferrer"
-              style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:8, padding:'15px', background:'rgba(37,211,102,.1)', border:'1px solid rgba(37,211,102,.3)', borderRadius:10, color:'#25D366', textDecoration:'none', fontSize:14, fontWeight:700, transition:'background .2s' }}
-              onMouseEnter={e=>e.currentTarget.style.background='rgba(37,211,102,.2)'}
-              onMouseLeave={e=>e.currentTarget.style.background='rgba(37,211,102,.1)'}>
-              <FaWhatsapp size={17}/> שלח WhatsApp
-            </a>
-            <BookLink src={`prop-${prop.id}`}
-              style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:8, padding:'14px', background:`${C.purple}1F`, border:`1px solid ${C.purple}55`, borderRadius:10, color:C.cream, textDecoration:'none', fontSize:14.5, fontWeight:700 }}/>
-            <a href={'tel:' + OFFICE.tel}
-              style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:8, padding:'14px', background:'rgba(255,255,255,.05)', border:'1px solid rgba(255,255,255,.12)', borderRadius:10, color:`${C.cream}BB`, textDecoration:'none', fontSize:14, fontWeight:500, transition:'background .2s' }}
-              onMouseEnter={e=>e.currentTarget.style.background='rgba(255,255,255,.1)'}
-              onMouseLeave={e=>e.currentTarget.style.background='rgba(255,255,255,.05)'}>
-              <FaPhone size={13}/> {OFFICE.phone}
-            </a>
-
-            {/* Map embed */}
-            {mapsHref && (() => {
-              const embedSrc = toMapsEmbed(mapsHref)
-              return embedSrc ? (
-                <div style={{ borderRadius:12, overflow:'hidden', border:'1px solid rgba(132,144,216,.18)' }}>
-                  <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'10px 14px', background:'rgba(255,255,255,.05)', borderBottom:'1px solid rgba(255,255,255,.07)' }}>
-                    <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-                      <FaMapMarkerAlt size={14} style={{ color:C.purple }}/>
-                      <span style={{ fontSize:13, fontWeight:600, color:'rgba(232,228,216,.85)' }}>{[prop.location, prop.neighborhood].filter(Boolean).join(', ')}</span>
-                    </div>
-                    <a href={mapsHref} target="_blank" rel="noopener noreferrer"
-                      style={{ fontSize:11, color:C.purple, textDecoration:'none', fontWeight:600, display:'flex', alignItems:'center', gap:4 }}>
-                      <FaExternalLinkAlt size={9}/> פתח במפות
-                    </a>
-                  </div>
-                  <iframe src={embedSrc} width="100%" height="220" style={{ border:'none', display:'block' }} allowFullScreen loading="lazy" referrerPolicy="no-referrer-when-downgrade" title="מיקום הנכס"/>
-                </div>
-              ) : (
-                <a href={mapsHref} target="_blank" rel="noopener noreferrer"
-                  style={{ display:'flex', alignItems:'center', gap:12, padding:'16px 18px', background:'rgba(255,255,255,.04)', border:`1px solid ${C.purple}30`, borderRadius:12, textDecoration:'none', transition:'all .2s', cursor:'pointer' }}
-                  onMouseEnter={e=>{ e.currentTarget.style.background='rgba(132,144,216,.1)'; e.currentTarget.style.borderColor=C.purple }}
-                  onMouseLeave={e=>{ e.currentTarget.style.background='rgba(255,255,255,.04)'; e.currentTarget.style.borderColor=`${C.purple}30` }}>
-                  <div style={{ width:44, height:44, borderRadius:12, background:`${C.purple}18`, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
-                    <FaMapMarkerAlt size={20} style={{ color:C.purple }}/>
-                  </div>
-                  <div style={{ flex:1 }}>
-                    <div style={{ color:C.cream, fontWeight:700, fontSize:14, marginBottom:3 }}>פתח במפות Google</div>
-                    <div style={{ fontSize:12, color:`${C.cream}99` }}>{[prop.location, prop.neighborhood].filter(Boolean).join(', ') || 'לחץ לצפייה במיקום'}</div>
-                  </div>
-                  <FaExternalLinkAlt size={12} style={{ color:`${C.cream}44`, flexShrink:0 }}/>
-                </a>
-              )
-            })()}
-          </div>
-        </div>
-
-        {/* ══ SIMILAR PROPERTIES FROM OFFICE — Yad2 style ══ */}
-        {(() => {
-          const similar = properties.filter(p => p.published !== false && p.id !== prop.id).slice(0, 6)
-          if (!similar.length) return null
-          const fmtP = p => {
-            if (!(Number(String(p ?? '').replace(/[^\d]/g, '')) >= 100)) return lang === 'en' ? 'Price on request' : 'מחיר בפנייה'   // ₪0 / ₪1 = a placeholder, not a price
-            const n = Number(String(p).replace(/[^\d]/g,''))
-            if (n >= 1000000) return `${(n/1000000).toFixed(2).replace(/\.?0+$/,'')} מיל׳ ₪`
-            if (n >= 1000) return `${Math.round(n/1000).toLocaleString('he-IL')} אלף ₪`
-            return `₪${p}`
-          }
-          return (
-            <div style={{ borderTop:'1px solid rgba(255,255,255,.08)', padding:'36px 32px 52px', direction:'rtl' }}>
-              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:24 }}>
-                <h3 style={{ fontSize:20, fontWeight:800, color:C.cream, margin:0 }}>נכסים נוספים מהמשרד</h3>
-                <span style={{ fontSize:13, color:C.purple, cursor:'pointer', fontWeight:600, display:'flex', alignItems:'center', gap:5 }}
-                  onClick={onClose}>לאתר המשרד <FaChevronLeft size={10}/></span>
-              </div>
-              <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(240px,1fr))', gap:20 }}>
-                {similar.map(sp => {
-                  const spCat = CATEGORIES.find(c => c.id === sp.category) || CATEGORIES[1]
-                  const sc2 = { 'זמין':'#4ade80', 'בבדיקה':'#F7C948', 'נמכר':'#E05252', 'הושכר':'#F97316' }[sp.status] || '#4ade80'
-                  return (
-                    <div key={sp.id} onClick={() => onSelect(sp)}
-                      style={{ background:'rgba(255,255,255,.04)', border:'1px solid rgba(255,255,255,.09)', borderRadius:14, overflow:'hidden', cursor:'pointer', transition:'all .22s', position:'relative' }}
-                      onMouseEnter={e=>{ e.currentTarget.style.borderColor='rgba(255,255,255,.22)'; e.currentTarget.style.transform='translateY(-5px)'; e.currentTarget.style.boxShadow='0 20px 48px rgba(0,0,0,.35)' }}
-                      onMouseLeave={e=>{ e.currentTarget.style.borderColor='rgba(255,255,255,.09)'; e.currentTarget.style.transform=''; e.currentTarget.style.boxShadow='' }}>
-                      {/* Image */}
-                      <div style={{ height:160, background:'rgba(255,255,255,.03)', position:'relative', overflow:'hidden' }}>
-                        {sp.images?.[0]
-                          ? <img src={thumbImg(sp.images[0])} alt={sp.title} loading="lazy" decoding="async" onError={imgFallback} style={{ width:'100%', height:'100%', objectFit:'cover', display:'block', transition:'transform .4s' }}/>
-                          : <div style={{ width:'100%', height:'100%', display:'flex', alignItems:'center', justifyContent:'center' }}><spCat.Icon size={36} style={{ color:'rgba(255,255,255,.15)' }}/></div>
-                        }
-                        {/* Heart save button */}
-                        <button onClick={e=>{e.stopPropagation(); toggleFav(sp.id)}}
-                          aria-label={lang === 'en' ? 'Save to favourites' : 'שמירה למועדפים'} aria-pressed={favsSet.has(String(sp.id))}
-                          style={{ position:'absolute', top:10, left:10, width:32, height:32, borderRadius:'50%', background:'rgba(0,0,0,.5)', border:'1px solid rgba(255,255,255,.2)', color: favsSet.has(String(sp.id)) ? '#F87171' : 'rgba(255,255,255,.7)', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', backdropFilter:'blur(8px)', WebkitBackdropFilter:'blur(8px)' }}>
-                          <FaHeart size={11}/>
-                        </button>
-                        {/* Status badge */}
-                        <span style={{ position:'absolute', top:10, right:10, background:'rgba(0,0,0,.75)', color:sc2, fontSize:10, fontWeight:700, padding:'3px 9px', borderRadius:20, backdropFilter:'blur(6px)', WebkitBackdropFilter:'blur(6px)' }}>{sp.status}</span>
-                        {sp.exclusive && <span style={{ position:'absolute', bottom:10, right:10, background:'rgba(0,0,0,.75)', color:'#fff', fontSize:10, fontWeight:700, padding:'3px 9px', borderRadius:20, backdropFilter:'blur(6px)', WebkitBackdropFilter:'blur(6px)' }}>✦ בלעדי</span>}
-                      </div>
-                      {/* Body */}
-                      <div style={{ padding:'14px 16px' }}>
-                        <div style={{ fontSize:16, fontWeight:800, color:'#fff', marginBottom:5, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{fmtP(sp.price)}</div>
-                        <div style={{ fontSize:13, fontWeight:600, color:`rgba(255,255,255,.88)`, marginBottom:5, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{sp.title || '—'}</div>
-                        <div style={{ fontSize:12, color:'rgba(255,255,255,.5)', marginBottom:8, display:'flex', alignItems:'center', gap:5 }}>
-                          <FaMapMarkerAlt size={10} style={{ color:C.purple, flexShrink:0 }}/>{[sp.location, sp.neighborhood].filter(Boolean).join(' · ') || '—'}
-                        </div>
-                        {/* Specs row */}
-                        <div style={{ display:'flex', gap:10, fontSize:11, color:'rgba(255,255,255,.55)', borderTop:'1px solid rgba(255,255,255,.07)', paddingTop:8, flexWrap:'wrap' }}>
-                          {sp.rooms    && <span>{sp.rooms} חד׳</span>}
-                          {sp.floor    && <span>קומה {sp.floor}</span>}
-                          {sp.size     && <span>{sp.size} מ"ר</span>}
-                          {sp.dunams   && <span>{sp.dunams} דונם</span>}
-                          <span style={{ marginRight:'auto', color:C.purple, fontWeight:600, fontSize:12 }}>{spCat.label}</span>
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-          )
-        })()}
-
-        {/* ══ GOVMAP — full-width, below all property details ══ */}
-        {govmapToken && (
-          <div style={{ borderTop:'1px solid rgba(255,255,255,.08)', padding:'36px 32px 52px', direction:'rtl' }}>
-            <h3 style={{ fontSize:20, fontWeight:800, color:C.cream, margin:'0 0 18px', display:'flex', alignItems:'center', gap:10 }}>
-              <FaMapMarkerAlt size={16} style={{ color:C.purple }}/> מפת GovMap
-              {(prop.gush || prop.helka) ? (
-                <span style={{ fontSize:13, fontWeight:600, color:`${C.cream}99`, background:`${C.purple}15`, borderRadius:6, padding:'3px 12px' }}>
-                  גוש {prop.gush}{prop.helka ? ` · חלקה ${prop.helka}` : ''}{prop.subHelka ? ` · תת ${prop.subHelka}` : ''}
-                </span>
-              ) : (
-                <span style={{ fontSize:12, fontWeight:500, color:`${C.cream}A6`, background:`${C.purple}08`, borderRadius:6, padding:'3px 12px' }}>הכנס גוש/חלקה לניווט לחלקה</span>
-              )}
-            </h3>
-            <SectionBoundary fallback={<div style={{ padding:'28px 16px', textAlign:'center', color:`${C.cream}99`, fontSize:14, border:`1px dashed ${C.purple}33`, borderRadius:12 }}>{TR[lang]?.mapUnavailable || TR.he.mapUnavailable}</div>}>
-            <Suspense fallback={<div style={{ height: 360, display:'flex', alignItems:'center', justifyContent:'center', color:`${C.cream}A6`, fontSize:13 }}>טוען מפה…</div>}>
-              <GovMapWidget
-                gush={prop.gush}
-                helka={prop.helka}
-                subHelka={prop.subHelka}
-                token={govmapToken}
-                C={C}
-                isDark={isDark}
-              />
-            </Suspense>
-            </SectionBoundary>
-          </div>
-        )}
-      </div>
-
-      {/* ══ LIGHTBOX OVERLAY ══ */}
-      {lightbox && imgs.length > 0 && (() => {
-        const lbIdx = Math.min(imgIdx, imgs.length - 1)
-        let tsX = null
-        const onTouchStart = e => { tsX = e.touches[0].clientX }
-        const onTouchEnd = e => {
-          if (tsX === null) return
-          const dx = e.changedTouches[0].clientX - tsX
-          if (Math.abs(dx) > 40) setImgIdx(i => dx > 0 ? (i - 1 + imgs.length) % imgs.length : (i + 1) % imgs.length)
-          tsX = null
-        }
-        return (
-          <div
-            onClick={e => { if (e.target === e.currentTarget) setLightbox(false) }}
-            onTouchStart={onTouchStart}
-            onTouchEnd={onTouchEnd}
-            style={{ position:'fixed', inset:0, zIndex:9999, background:'rgba(0,0,0,.96)', display:'flex', alignItems:'center', justifyContent:'center' }}>
-            {/* Close button */}
-            <button onClick={() => setLightbox(false)}
-              style={{ position:'absolute', top:16, right:16, width:44, height:44, borderRadius:'50%', background:'rgba(255,255,255,.12)', border:'1px solid rgba(255,255,255,.25)', color:'#fff', fontSize:20, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', zIndex:10, transition:'background .2s' }}
-              onMouseEnter={e=>e.currentTarget.style.background='rgba(255,255,255,.28)'}
-              onMouseLeave={e=>e.currentTarget.style.background='rgba(255,255,255,.12)'}>
-              <FaTimes size={16}/>
-            </button>
-            {/* Image counter */}
-            <div style={{ position:'absolute', top:20, left:'50%', transform:'translateX(-50%)', background:'rgba(0,0,0,.65)', borderRadius:20, padding:'5px 16px', fontSize:13, color:'rgba(255,255,255,.85)', fontWeight:600, zIndex:10, direction:'ltr' }}>
-              {lbIdx + 1} / {imgs.length}
-            </div>
-            {/* Main image */}
-            <img src={imgs[lbIdx]} alt={prop.title} decoding="async" onError={imgFallback}
-              style={{ maxWidth:'92vw', maxHeight:'88vh', objectFit:'contain', display:'block', borderRadius:6, userSelect:'none', pointerEvents:'none' }}/>
-            {/* Prev arrow (right side = prev in RTL numbering, but visually RTL means right = back) */}
-            {imgs.length > 1 && (<>
-              <button onClick={() => setImgIdx(i => (i - 1 + imgs.length) % imgs.length)}
-                style={{ position:'absolute', top:'50%', right:20, transform:'translateY(-50%)', width:52, height:52, borderRadius:'50%', background:'rgba(255,255,255,.12)', border:'1px solid rgba(255,255,255,.22)', color:'#fff', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', zIndex:10, transition:'background .2s' }}
-                onMouseEnter={e=>e.currentTarget.style.background='rgba(255,255,255,.28)'}
-                onMouseLeave={e=>e.currentTarget.style.background='rgba(255,255,255,.12)'}>
-                <FaChevronRight size={18}/>
-              </button>
-              <button onClick={() => setImgIdx(i => (i + 1) % imgs.length)}
-                style={{ position:'absolute', top:'50%', left:20, transform:'translateY(-50%)', width:52, height:52, borderRadius:'50%', background:'rgba(255,255,255,.12)', border:'1px solid rgba(255,255,255,.22)', color:'#fff', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', zIndex:10, transition:'background .2s' }}
-                onMouseEnter={e=>e.currentTarget.style.background='rgba(255,255,255,.28)'}
-                onMouseLeave={e=>e.currentTarget.style.background='rgba(255,255,255,.12)'}>
-                <FaChevronLeft size={18}/>
-              </button>
-            </>)}
-            {/* Thumbnail dots */}
-            {imgs.length > 1 && imgs.length <= 12 && (
-              <div style={{ position:'absolute', bottom:22, left:'50%', transform:'translateX(-50%)', display:'flex', gap:6, zIndex:10 }}>
-                {imgs.map((_,i) => (
-                  <button key={i} onClick={() => setImgIdx(i)}
-                    style={{ width:i===lbIdx?22:7, height:7, borderRadius:4, background:i===lbIdx?'white':'rgba(255,255,255,.35)', border:'none', cursor:'pointer', padding:0, transition:'all .22s' }}/>
-                ))}
-              </div>
-            )}
-          </div>
-        )
-      })()}
-    </div>
-  )
-}
-
-// ─── PROPERTY CARD ────────────────────────────────────────────────────────────
-// memo: the page re-renders on things like the active nav item — this section only when its own props change
-const PropertyCard = memo(PropertyCardImpl)
-function PropertyCardImpl({ prop, onContact, onSelect }) {
-  const { C, isDark, lang } = useTheme()
-  const tt = TR[lang] || TR.he
-  const favs = useFavs()
-  const isFav = favs.has(String(prop.id))
-  const ppsqm = pricePerSqm(prop)
-  const [imgIdx, setImgIdx] = useState(0)
-  const [hovered, setHovered] = useState(false)
-  const [failedImgs, setFailedImgs] = useState(new Set())
-  const isTouchDevice = useRef(typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0)).current
-  // Cards use thumbnail-size images (600px wide) — 60-80% bandwidth saving
-  const validImages = (prop.images || []).filter(u => u && typeof u === 'string' && u.length > 4).map(thumbImg)
-  const cat = CATEGORIES.find(c => c.id === prop.category) || CATEGORIES[1]
-  const sc = { 'זמין':C.green, 'בבדיקה':'#F7C948', 'נמכר':'#E05252', 'הושכר':'#F97316' }[prop.status] || C.green
-
-  const cardIsRental = prop.txType === 'rent' || prop.status === 'הושכר' || prop.status === 'להשכרה'
-  const fmt = p => {
-    if (!(Number(String(p ?? '').replace(/[^\d]/g, '')) >= 100)) return lang === 'en' ? 'Price on request' : 'מחיר בפנייה'   // ₪0 / ₪1 = a placeholder, not a price
-    const n = Number(String(p).replace(/[^\d]/g,''))
-    const base = n >= 1000000 ? `${(n/1000000).toFixed(2).replace(/\.?0+$/,'')} מיל׳ ₪`
-                : n >= 1000   ? `${Math.round(n/1000).toLocaleString('he-IL')} אלף ₪`
-                : `₪${p}`
-    return cardIsRental ? `${base} / לחודש` : base
-  }
-
-  const specs = [
-    prop.rooms      && { Icon:FaBed,          v:`${prop.rooms} חד׳` },
-    prop.size       && { Icon:FaRulerCombined, v:`${prop.size} מ"ר` },
-    prop.dunams     && { Icon:FaLeaf,          v:`${prop.dunams} דונם` },
-    prop.floor      && { Icon:FaBuilding,      v:`קומה ${prop.floor}` },
-    prop.zoning     && { Icon:FaFileAlt,       v:prop.zoning },
-    prop.parking    && { Icon:FaCar,           v:'חניה' },
-    prop.balcony    && { Icon:FaSun,           v: Number(prop.balconySqm) > 0 ? (lang === 'en' ? `${prop.balconySqm} m² balcony` : `מרפסת ${prop.balconySqm} מ"ר`) : (lang === 'en' ? 'Balcony' : 'מרפסת') },
-    prop.pool       && { Icon:FaSwimmingPool,  v:'בריכה' },
-    prop.garden     && { Icon:FaTree,          v:'גינה' },
-    prop.safeRoom   && { Icon:FaShieldAlt,     v:'ממ"ד' },
-    prop.airCon     && { Icon:FaSnowflake,     v:'מיזוג' },
-  ].filter(Boolean).slice(0,6)
-
-  const PlaceholderIcon = cat.id==='land' ? FaLeaf : cat.id==='projects' ? FaBuilding : FaHome
-
-  const touchY = useRef(0)
-  const touchX = useRef(0)
-  const touchMoved = useRef(false)
-  const lastTouch = useRef(0)
-  const touchFromArrow = useRef(false)
-
-  return (
-    <div
-      // Ignore the click that some mobile browsers synthesize after a touch — the
-      // touch handler already decided (so a scroll never opens a property).
-      onClick={() => { if (Date.now() - lastTouch.current < 700) return; onSelect(prop) }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onTouchStart={e => { touchX.current = e.touches[0].clientX; touchY.current = e.touches[0].clientY; touchMoved.current = false }}
-      onTouchMove={e => {
-        // Mark as a scroll/swipe the moment the finger travels > 10px in ANY
-        // direction, so scrolling between properties never counts as a tap.
-        if (Math.abs(e.touches[0].clientX - touchX.current) > 10 || Math.abs(e.touches[0].clientY - touchY.current) > 10) touchMoved.current = true
-      }}
-      onTouchEnd={e => {
-        lastTouch.current = Date.now()
-        if (touchFromArrow.current) { touchFromArrow.current = false; return }
-        // Open ONLY on a genuine tap (no scroll/swipe in any axis). The old check
-        // looked at vertical movement only, so a horizontal swipe opened a property.
-        if (!touchMoved.current) { e.preventDefault(); onSelect(prop) }
-      }}
-      className="prop-card"
-      style={{ touchAction:'manipulation' }}>
-
-      {/* ── Image area ── */}
-      <div className="prop-card-img">
-        {validImages.length > 0 && !failedImgs.has(imgIdx % validImages.length) ? (
-          <>
-            <img src={validImages[imgIdx % validImages.length]} alt={prop.title}
-              loading="lazy" decoding="async"
-              style={{ position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'cover', display:'block', transition:'transform .55s cubic-bezier(0.16,1,0.3,1)', transform:hovered?'scale(1.05)':'scale(1)' }}
-              onError={e => {
-                const el = e.currentTarget
-                const orig = unproxyImg(el.src)
-                if (orig !== el.src && !el.dataset.fellBack) { el.dataset.fellBack = '1'; el.src = orig; return }
-                setFailedImgs(prev => new Set([...prev, imgIdx % validImages.length]))
-              }}
-            />
-            {/* gradient scrim at bottom for readability */}
-            <div style={{ position:'absolute', bottom:0, left:0, right:0, height:'55%', background:'linear-gradient(to top,rgba(0,0,0,.55),transparent)', pointerEvents:'none', zIndex:1 }}/>
-            {validImages.length > 1 && (<>
-              <button
-                onClick={e => { e.stopPropagation(); setImgIdx(i => (i-1+validImages.length)%validImages.length) }}
-                onTouchStart={e => { e.stopPropagation(); touchFromArrow.current = true }}
-                onTouchEnd={e => { e.stopPropagation(); setImgIdx(i => (i-1+validImages.length)%validImages.length) }}
-                style={{ position:'absolute', top:'50%', right:8, transform:'translateY(-50%)', background:'rgba(0,0,0,0.65)', border:'1px solid rgba(255,255,255,.18)', borderRadius:'50%', width:44, height:44, color:'#fff', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'all .2s', zIndex:3, opacity: hovered || isTouchDevice ? 1 : 0 }}
-                onMouseEnter={e=>e.currentTarget.style.background=C.purple} onMouseLeave={e=>e.currentTarget.style.background='rgba(0,0,0,.55)'}>
-                <FaChevronRight size={12}/>
-              </button>
-              <button
-                onClick={e => { e.stopPropagation(); setImgIdx(i => (i+1)%validImages.length) }}
-                onTouchStart={e => { e.stopPropagation(); touchFromArrow.current = true }}
-                onTouchEnd={e => { e.stopPropagation(); setImgIdx(i => (i+1)%validImages.length) }}
-                style={{ position:'absolute', top:'50%', left:8, transform:'translateY(-50%)', background:'rgba(0,0,0,0.65)', border:'1px solid rgba(255,255,255,.18)', borderRadius:'50%', width:44, height:44, color:'#fff', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'all .2s', zIndex:3, opacity: hovered || isTouchDevice ? 1 : 0 }}
-                onMouseEnter={e=>e.currentTarget.style.background=C.purple} onMouseLeave={e=>e.currentTarget.style.background='rgba(0,0,0,.55)'}>
-                <FaChevronLeft size={12}/>
-              </button>
-              {/* photo count — bottom right */}
-              <div style={{ position:'absolute', bottom:10, right:10, background:'rgba(0,0,0,0.75)', borderRadius:5, padding:'3px 8px', fontSize:10, color:'rgba(255,255,255,.88)', display:'flex', alignItems:'center', gap:4, fontWeight:600, zIndex:4 }}>
-                <FaCamera size={8}/> {validImages.length}
-              </div>
-            </>)}
-          </>
-        ) : (
-          <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', flexDirection:'column', gap:10, background:`linear-gradient(135deg,${C.purple}14,${C.bg}66)` }}>
-            <PlaceholderIcon size={40} style={{ color:`${C.purple}55` }}/>
-            <span style={{ fontSize:9, color:`${C.cream}A6`, letterSpacing:'.1em', textTransform:'uppercase', fontWeight:700 }}>אין תמונה</span>
-          </div>
-        )}
-        {/* SOLD / RENTED stamp */}
-        {(prop.status === 'נמכר' || prop.status === 'הושכר') && (
-          <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', zIndex:4, pointerEvents:'none', background:'rgba(0,0,0,.15)' }}>
-            <img src={prop.status === 'נמכר' ? '/img/sold.webp' : '/img/rented.webp'} alt={prop.status} loading="lazy" decoding="async"
-              style={{ width:'72%', maxWidth:220, opacity:.9, transform:'rotate(-10deg)', filter:'drop-shadow(0 4px 18px rgba(0,0,0,.7))' }}/>
-          </div>
-        )}
-        {/* Favourite heart — top left */}
-        <button
-          aria-label={isFav ? tt.favRemove : tt.favAdd} aria-pressed={isFav} title={isFav ? tt.favRemove : tt.favAdd}
-          onClick={e => { e.stopPropagation(); toggleFav(prop.id) }}
-          onTouchStart={e => { e.stopPropagation(); touchFromArrow.current = true }}
-          onTouchEnd={e => { e.stopPropagation(); e.preventDefault(); toggleFav(prop.id) }}
-          style={{ position:'absolute', top:10, left:10, zIndex:6, width:36, height:36, minWidth:0, minHeight:0, borderRadius:'50%', border:`1px solid ${isFav ? 'rgba(255,90,110,.6)' : 'rgba(255,255,255,.2)'}`, background: isFav ? 'rgba(255,90,110,.22)' : 'rgba(9,9,15,.6)', backdropFilter:'blur(8px)', WebkitBackdropFilter:'blur(8px)', color: isFav ? '#FF5A6E' : 'rgba(255,255,255,.85)', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer', transition:'all .2s', transform: isFav ? 'scale(1.06)' : 'scale(1)' }}>
-          <FaHeart size={14}/>
-        </button>
-        {/* Top-right badges */}
-        <div style={{ position:'absolute', top:10, right:10, display:'flex', flexDirection:'column', gap:4, zIndex:5 }}>
-          {isNewProp(prop) && <span style={{ background:C.green, color:C.bg, borderRadius:6, padding:'4px 10px', fontSize:9, fontWeight:900, letterSpacing:'.08em', textTransform:'uppercase', boxShadow:`0 0 14px ${C.green}66` }}>{tt.newBadge}</span>}
-          <span style={{ background:'rgba(9,9,15,0.92)', color:sc, border:`1px solid ${sc}35`, borderRadius:6, padding:'4px 10px', fontSize:9, fontWeight:800, letterSpacing:'.06em', textTransform:'uppercase' }}>{prop.status}</span>
-          {prop.exclusive && <span style={{ background:'rgba(9,9,15,0.92)', color:C.green, border:`1px solid ${C.green}35`, borderRadius:6, padding:'4px 10px', fontSize:9, fontWeight:800 }}>✦ בלעדי</span>}
-        </div>
-        {/* Category badge — bottom left over scrim */}
-        <div style={{ position:'absolute', bottom:12, left:10, display:'flex', gap:5, zIndex:3 }}>
-          <span style={{ background:C.purple, color: isDark ? '#09090F' : '#fff', borderRadius:5, padding:'4px 10px', fontSize:10, fontWeight:700, letterSpacing:'.03em' }}>{cat.label}</span>
-          {prop.type && <span style={{ background:'rgba(0,0,0,0.72)', color:'rgba(255,255,255,.88)', borderRadius:5, padding:'4px 10px', fontSize:10, fontWeight:600 }}>{prop.type}</span>}
-        </div>
-      </div>
-
-      {/* ── Body ── */}
-      <div className="prop-card-body">
-
-        {/* Title */}
-        <h3 style={{ fontSize:17, fontWeight:800, color:C.cream, lineHeight:1.3, marginBottom:5, display:'-webkit-box', WebkitLineClamp:2, WebkitBoxOrient:'vertical', overflow:'hidden' }}>{prop.title || '—'}</h3>
-
-        {/* Location */}
-        <div style={{ display:'flex', alignItems:'center', gap:5, fontSize:12, color:`${C.cream}99`, marginBottom:10 }}>
-          <FaMapMarkerAlt size={9} style={{ color:C.purple, flexShrink:0 }}/>
-          {[prop.location, prop.neighborhood].filter(Boolean).join(' · ') || '—'}
-        </div>
-
-        {/* Key specs as compact chips */}
-        {specs.length > 0 && (
-          <div style={{ display:'flex', flexWrap:'wrap', gap:'3px 8px', marginBottom:12, paddingTop:8, borderTop:`1px solid rgba(132,144,216,.08)` }}>
-            {specs.slice(0,4).map((s,i) => (
-              <span key={i} style={{ display:'flex', alignItems:'center', gap:4, fontSize:11, color:`${C.cream}99`, background:'rgba(132,144,216,.06)', borderRadius:4, padding:'3px 8px' }}>
-                <s.Icon size={8} style={{ color:C.purple, flexShrink:0 }}/> {s.v}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* Price row + CTA */}
-        <div style={{ marginTop:'auto', paddingTop:12, borderTop:`1px solid rgba(132,144,216,.08)`, display:'flex', alignItems:'center', justifyContent:'space-between', gap:8 }}>
-          <div>
-            <div className="prop-card-price" style={{ color:C.cream }}>{fmt(prop.price)}</div>
-            {prop.priceNegotiable && <div style={{ fontSize:9, color:C.green, fontWeight:700, marginTop:2, letterSpacing:'.04em' }}>✓ מחיר גמיש</div>}
-            {!!ppsqm && !prop.priceNegotiable && <div title={sqmBasisText(prop, lang)} style={{ fontSize:10, color:`${C.cream}99`, marginTop:2, fontWeight:600 }}>₪{ppsqm.toLocaleString('he-IL')} {tt.perSqm}{cardIsRental ? (lang === 'en' ? ' / month' : ' לחודש') : ''}</div>}
-          </div>
-          <button
-            onClick={e => { e.stopPropagation(); onSelect(prop) }}
-            className="prop-card-cta"
-            style={{ background: hovered ? C.purple : `${C.purple}16`, borderColor: hovered ? C.purple : `${C.purple}44`, color: hovered ? '#fff' : C.purple }}>
-            לפרטים <FaChevronLeft size={9}/>
-          </button>
-        </div>
-      </div>
-    </div>
-  )
-}
 
 // ─── CURTAIN THEME TOGGLE ─────────────────────────────────────────────────────
 function MoonIcon() {
@@ -5244,7 +4079,7 @@ function CurtainThemeToggle() {
         onMouseLeave={() => { setHovered(false); setPressed(false) }}
         onMouseDown={() => setPressed(true)}
         onMouseUp={() => setPressed(false)}
-        aria-label={isDark ? 'עבור למצב בהיר' : 'עבור למצב כהה'}
+        className="lt-btn" aria-label={isDark ? 'עבור למצב בהיר' : 'עבור למצב כהה'}
         title={isDark ? 'מצב בהיר' : 'מצב כהה'}
         style={{
           position:'fixed', bottom:22, left:22,
@@ -5335,21 +4170,8 @@ export default function App() {
   const adminTheme = useAdminTheme()
 
   const [isMobile,     setIsMobile]     = useState(() => window.innerWidth < 768)
-  const carouselRef = useRef(null)
-  const [carouselIdx,  setCarouselIdx]  = useState(0)
 
   const [properties,   setProperties]   = useState([])
-  const [filterCat,    setFilterCat]    = useState('all')
-  const [filterType,   setFilterType]   = useState('')
-  const [filterCity,   setFilterCity]   = useState('')
-  const [filterMaxPrice, setFilterMaxPrice] = useState(0)
-  const [filterRooms,  setFilterRooms]  = useState(0)
-  const [filterFavs,   setFilterFavs]   = useState(false)
-  const [propSort,     setPropSort]     = useState('recommended')
-  const favIds = useFavs()
-  const [propPage,     setPropPage]     = useState(0)   // batches revealed in the property list (999 = all)
-  const [mobileList,   setMobileList]   = useState(false) // mobile: swipe carousel (false) or vertical list (true)
-  const [filterRegion, setFilterRegion] = useState('')
   const [selectedProp, setSelectedProp] = useState(null)
   const [showAdmin,    setShowAdmin]    = useState(false)
   const [showWizard,   setShowWizard]   = useState(false)
@@ -5762,24 +4584,6 @@ export default function App() {
     if (rt) applyRouteMeta(rt.id, rt.lang)
   }, [selectedProp, lang])
 
-  const priceNum = p => Number(String(p?.price || '').replace(/[^\d]/g, '')) || 0
-  const filteredBase = sortByOrder(properties).filter(p =>
-    p.published !== false &&
-    (filterCat === 'all' || p.category === filterCat) &&
-    (!filterType   || p.type   === filterType) &&
-    (!filterCity   || (p.location || '').trim() === filterCity) &&
-    (!filterMaxPrice || (priceNum(p) > 0 && priceNum(p) <= filterMaxPrice)) &&
-    (!filterRooms  || Number(p.rooms) >= filterRooms) &&
-    (!filterFavs   || favIds.has(String(p.id)))
-  )
-  const filtered = propSort === 'newest' ? [...filteredBase].sort((a, b) => (Date.parse(b.createdAt || '') || 0) - (Date.parse(a.createdAt || '') || 0))
-    : propSort === 'priceAsc'  ? [...filteredBase].sort((a, b) => (priceNum(a) || Infinity) - (priceNum(b) || Infinity))
-    : propSort === 'priceDesc' ? [...filteredBase].sort((a, b) => priceNum(b) - priceNum(a))
-    : filteredBase
-  // City chips come from the live portfolio (top 8 cities by count)
-  const cityOptions = Object.entries(properties.filter(p => p.published !== false && p.location).reduce((m, p) => { const k = p.location.trim(); m[k] = (m[k] || 0) + 1; return m }, {})).sort((a, b) => b[1] - a[1]).slice(0, 8)
-  const hasSmartFilters = !!(filterCity || filterMaxPrice || filterRooms || filterFavs || propSort !== 'recommended')
-  const clearSmartFilters = () => { setFilterCity(''); setFilterMaxPrice(0); setFilterRooms(0); setFilterFavs(false); setPropSort('recommended'); setPropPage(0) }
   const scrollTo    = id => {
     const el = document.getElementById(id)
     if (el) {
@@ -6249,7 +5053,8 @@ export default function App() {
       <ServicesSection onContact={openContactStable}/>
 
       {/* ── PROPERTIES ──────────────────────────────── */}
-      <section id="properties" style={{ padding:'48px 24px', scrollMarginTop:80, position:'relative', zIndex:1 }}>
+      {/* under an open property page the list isn't painted, so its late arrival never counts as a jump */}
+      <section id="properties" style={{ padding:'48px 24px', scrollMarginTop:80, position:'relative', zIndex:1, visibility: selectedProp ? 'hidden' : undefined }}>
         {/* ambient blobs */}
         <div style={{ position:'absolute', top:'10%', left:'-5%', width:500, height:500, background:`radial-gradient(circle,${C.purple}0D,transparent 70%)`, pointerEvents:'none' }}/>
         <div style={{ position:'absolute', bottom:'10%', right:'-5%', width:440, height:440, background:`radial-gradient(circle,${C.green}0A,transparent 70%)`, pointerEvents:'none' }}/>
@@ -6267,241 +5072,13 @@ export default function App() {
               <div style={{ display:'inline-flex', alignItems:'center', gap:8, marginTop:16, background:`${C.purple}14`, border:`1px solid ${C.purple}30`, borderRadius:20, padding:'6px 16px' }}>
                 <span style={{ width:7, height:7, borderRadius:'50%', background:C.green, display:'inline-block', boxShadow:`0 0 8px ${C.green}` }}/>
                 <span style={{ fontSize:13, color:`${C.cream}BB`, fontWeight:600 }}>
-                  {fmtT(TR[lang]?.availableCount, { n: properties.filter(p=>p.published).length })}
+                  {fmtT(TR[lang]?.availableCount, { n: properties.filter(onSite).length })}
                 </span>
               </div>
             )}
           </div>
 
-          {/* Category tabs */}
-          <div style={{ display:'flex', gap:0, marginBottom:36, borderBottom:`1px solid rgba(132,144,216,.18)`, overflowX:'auto', WebkitOverflowScrolling:'touch', scrollbarWidth:'none', msOverflowStyle:'none', justifyContent: isMobile ? 'flex-start' : 'center' }}>
-            {[{ id:'all', label:TR[lang]?.allProperties, Icon:null }, ...(CATEGORIES_DATA[lang] || CATEGORIES_DATA.he)].map(cat => {
-              const count = cat.id === 'all' ? properties.length : properties.filter(p => p.category === cat.id).length
-              const active = filterCat === cat.id
-              return (
-                <button key={cat.id} onClick={() => { setFilterCat(cat.id); setFilterType(''); setPropPage(0); setCarouselIdx(0) }}
-                  style={{ padding: isMobile ? '12px 16px' : '14px 28px', border:'none', borderBottom:`2px solid ${active ? C.purple : 'transparent'}`, background:'transparent', color:active ? C.purple : `${C.cream}A6`, fontFamily:'inherit', cursor:'pointer', fontSize: isMobile ? 12 : 13, fontWeight:active?700:500, whiteSpace:'nowrap', transition:'all .2s', display:'flex', alignItems:'center', gap:5, flexShrink:0 }}>
-                  {cat.Icon ? <cat.Icon size={12}/> : <span style={{ fontSize:12, opacity:.6 }}>≡</span>} {cat.label}
-                  {count > 0 && <span style={{ background:active?`${C.purple}28`:'rgba(255,255,255,.07)', color:active?C.purple:`${C.cream}99`, borderRadius:10, padding:'2px 7px', fontSize:10, fontWeight:700, minWidth:18, textAlign:'center' }}>{count}</span>}
-                </button>
-              )
-            })}
-          </div>
-
-          {/* Filters row: type (per category) · city · max price · rooms · favourites · sort */}
-          {properties.length > 0 && (() => {
-            const t = TR[lang] || TR.he
-            const chip = (on, extra = {}) => ({ padding:'7px 13px', borderRadius:20, border:`1.5px solid ${on ? C.purple : 'rgba(132,144,216,.28)'}`, background: on ? `${C.purple}22` : 'transparent', color: on ? C.purple : `${C.cream}A6`, fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'inherit', whiteSpace:'nowrap', minWidth:0, minHeight:0, transition:'all .15s', display:'inline-flex', alignItems:'center', gap:6, ...extra })
-            const sel = (on) => ({ padding:'8px 32px 8px 14px', background:C.card, border:`1.5px solid ${on ? C.purple : 'rgba(132,144,216,.3)'}`, borderRadius:20, color: on ? C.purple : `${C.cream}A6`, fontSize:12, fontFamily:'inherit', fontWeight:700, cursor:'pointer', outline:'none', appearance:'none', WebkitAppearance:'none', minHeight:0 })
-            const lbl = { fontSize:11, color:`${C.cream}A6`, fontWeight:700, letterSpacing:'.06em', textTransform:'uppercase', flexShrink:0 }
-            const catTypes = filterCat !== 'all' ? ((CATEGORIES_DATA[lang] || CATEGORIES_DATA.he).find(c => c.id === filterCat)?.types || []) : []
-            const showRooms = ['all', 'apartments', 'rentals', 'projects'].includes(filterCat)
-            const PRICES = [2000000, 3000000, 4000000, 5000000, 7000000, 10000000, 15000000]
-            const wrap = { position:'relative', display:'inline-flex', alignItems:'center' }
-            const caret = <FaChevronLeft size={9} style={{ position:'absolute', right:12, top:'50%', transform:'translateY(-50%) rotate(-90deg)', color:`${C.cream}99`, pointerEvents:'none' }}/>
-            return (
-              <div className="prop-filters" style={{ display:'flex', flexDirection:'column', gap:12, marginBottom:28, alignItems:'center' }}>
-                {/* City chips */}
-                {cityOptions.length > 1 && (
-                  <div className="prop-filter-row" style={{ display:'flex', gap:6, alignItems:'center', flexWrap:'wrap', justifyContent:'center', maxWidth:'100%' }}>
-                    <span style={lbl}>{t.cityLabel}</span>
-                    <button style={chip(!filterCity)} onClick={() => { setFilterCity(''); setPropPage(0) }}>{t.allCities}</button>
-                    {cityOptions.map(([city, n]) => (
-                      <button key={city} style={chip(filterCity === city)} onClick={() => { setFilterCity(filterCity === city ? '' : city); setPropPage(0) }}>
-                        {cityLabel(city, lang)} <span style={{ fontSize:10, opacity:.7 }}>{n}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {/* Type · max price · rooms · favourites · sort */}
-                <div className="prop-filter-row" style={{ display:'flex', gap:8, alignItems:'center', flexWrap:'wrap', justifyContent:'center' }}>
-                  {catTypes.length > 0 && (
-                    <span style={wrap}>
-                      <select value={filterType} onChange={e => { setFilterType(e.target.value); setPropPage(0) }} style={sel(!!filterType)} aria-label={t.typeFilter}>
-                        <option value="">{t.allTypes}</option>
-                        {catTypes.map(x => <option key={x} value={x}>{x}</option>)}
-                      </select>{caret}
-                    </span>
-                  )}
-                  <span style={wrap}>
-                    <select value={filterMaxPrice} onChange={e => { setFilterMaxPrice(Number(e.target.value)); setPropPage(0) }} style={sel(!!filterMaxPrice)} aria-label={t.maxPriceLabel}>
-                      <option value={0}>{t.maxPriceLabel}: {t.anyPrice}</option>
-                      {PRICES.map(v => <option key={v} value={v}>{t.maxPriceLabel}: {v >= 1000000 ? `${v / 1000000}M ₪` : v.toLocaleString()}</option>)}
-                    </select>{caret}
-                  </span>
-                  {showRooms && (
-                    <span style={{ display:'inline-flex', alignItems:'center', gap:4 }}>
-                      <span style={lbl}>{t.roomsLabel}</span>
-                      {[0, 3, 4, 5].map(r => <button key={r} style={chip(filterRooms === r, { padding:'7px 11px' })} onClick={() => { setFilterRooms(r); setPropPage(0) }}>{r ? `${r}+` : t.roomsAny}</button>)}
-                    </span>
-                  )}
-                  <button style={chip(filterFavs, { color: filterFavs ? '#FF5A6E' : undefined, borderColor: filterFavs ? 'rgba(255,90,110,.6)' : undefined, background: filterFavs ? 'rgba(255,90,110,.14)' : undefined })} onClick={() => { setFilterFavs(v => !v); setPropPage(0) }} aria-pressed={filterFavs}>
-                    <FaHeart size={11} style={{ color: favIds.size ? '#FF5A6E' : undefined }}/> {t.favorites}{favIds.size ? ` (${favIds.size})` : ''}
-                  </button>
-                  <span style={wrap}>
-                    <select value={propSort} onChange={e => { setPropSort(e.target.value); setPropPage(0) }} style={sel(propSort !== 'recommended')} aria-label={t.sortLabel}>
-                      <option value="recommended">{t.sortLabel}: {t.sortRecommended}</option>
-                      <option value="newest">{t.sortLabel}: {t.sortNewest}</option>
-                      <option value="priceAsc">{t.sortLabel}: {t.sortPriceAsc}</option>
-                      <option value="priceDesc">{t.sortLabel}: {t.sortPriceDesc}</option>
-                    </select>{caret}
-                  </span>
-                  {hasSmartFilters && <button style={chip(false, { color:`${C.cream}99`, borderStyle:'dashed' })} onClick={clearSmartFilters}>✕ {t.clearFilters}</button>}
-                </div>
-              </div>
-            )
-          })()}
-
-          {/* Grid / Carousel / Empty state */}
-          {properties.length === 0 ? (
-            <div className="placeholder-grid" style={{ display:'grid', gridTemplateColumns:'repeat(3,minmax(0,340px))', gap:24, marginBottom:48, justifyContent:'center' }}>
-              {/* Decorative placeholder cards — hover for impressive effect */}
-              {(CATEGORIES_DATA[lang] || CATEGORIES_DATA.he).map((cat, ci) => (
-                <div key={cat.id}
-                  style={{ background:C.card, border:`1px solid rgba(132,144,216,.10)`, borderRadius:12, overflow:'hidden', opacity: 0.55 + ci*0.12, transition:'all .38s cubic-bezier(.16,1,.3,1)', cursor:'pointer' }}
-                  onMouseEnter={e => {
-                    e.currentTarget.style.opacity='1'
-                    e.currentTarget.style.transform='translateY(-8px)'
-                    e.currentTarget.style.borderColor=`rgba(132,144,216,.45)`
-                    e.currentTarget.style.boxShadow=`0 28px 60px rgba(0,0,0,.35), 0 0 50px ${C.purple}22`
-                  }}
-                  onMouseLeave={e => {
-                    e.currentTarget.style.opacity=String(0.55 + ci*0.12)
-                    e.currentTarget.style.transform=''
-                    e.currentTarget.style.borderColor='rgba(132,144,216,.10)'
-                    e.currentTarget.style.boxShadow=''
-                  }}
-                  onClick={() => openContact()}>
-                  <div style={{ height:200, background:`linear-gradient(135deg, ${C.purple}12 0%, ${C.green}0C 100%)`, display:'flex', alignItems:'center', justifyContent:'center', flexDirection:'column', gap:12, borderBottom:`1px solid rgba(132,144,216,.08)`, position:'relative', overflow:'hidden' }}>
-                    <div style={{ position:'absolute', inset:0, background:`radial-gradient(circle at 50% 60%, ${C.purple}18, transparent 70%)`, pointerEvents:'none' }}/>
-                    <cat.Icon size={48} style={{ color:C.purple, opacity:.4, position:'relative', zIndex:1 }}/>
-                    <span style={{ fontSize:11, color:`${C.cream}A6`, letterSpacing:'.12em', textTransform:'uppercase', fontWeight:700, position:'relative', zIndex:1 }}>{cat.label}</span>
-                  </div>
-                  <div style={{ padding:'18px 20px' }}>
-                    <div style={{ height:14, background:'rgba(255,255,255,.06)', borderRadius:3, marginBottom:10, width:'70%' }}/>
-                    <div style={{ height:10, background:'rgba(255,255,255,.04)', borderRadius:3, marginBottom:6, width:'50%' }}/>
-                    <div style={{ height:10, background:'rgba(255,255,255,.03)', borderRadius:3, width:'60%' }}/>
-                    <div style={{ display:'flex', gap:6, marginTop:16 }}>
-                      {[40,55,35].map((w,i) => <div key={i} style={{ height:22, borderRadius:3, background:'rgba(255,255,255,.04)', width:`${w}%` }}/>)}
-                    </div>
-                    <div style={{ marginTop:16, paddingTop:14, borderTop:'1px solid rgba(132,144,216,.07)', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-                      <div style={{ height:18, background:'rgba(255,255,255,.06)', borderRadius:3, width:'40%' }}/>
-                      <div style={{ height:32, background:`${C.purple}20`, borderRadius:4, width:'28%', display:'flex', alignItems:'center', justifyContent:'center' }}>
-                        <FaPhone size={10} style={{ color:C.purple, opacity:.6 }}/>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <>
-              {filtered.length > 0 ? (
-(() => {
-                  /* ── Property list: "load more" grid (desktop + mobile list view) or mobile swipe carousel ──
-                     propPage now means "batches revealed": shown = PER_PAGE × (propPage + 1); 999 = everything.
-                     Filter changes already reset propPage to 0. */
-                  const t = TR[lang] || TR.he
-                  const PER_PAGE = isMobile ? 6 : 9
-                  const shown = Math.min(filtered.length, PER_PAGE * (propPage + 1))
-                  const allShown = shown >= filtered.length
-                  const remaining = filtered.length - shown
-                  const jumpTop = () => document.getElementById('properties')?.scrollIntoView({ behavior:'smooth', block:'start' })
-                  const primaryBtn = { display:'inline-flex', alignItems:'center', justifyContent:'center', gap:10, padding:'15px 30px', borderRadius:14, border:'none', background:`linear-gradient(135deg,${C.purple},${C.purple}CC)`, color:'#fff', fontWeight:800, fontSize:15, cursor:'pointer', fontFamily:'inherit', boxShadow:`0 12px 32px ${C.purple}44`, transition:'transform .2s, box-shadow .2s', width: isMobile ? '100%' : 'auto' }
-                  const ghostBtn = { display:'inline-flex', alignItems:'center', justifyContent:'center', gap:8, padding:'13px 22px', borderRadius:14, border:`1.5px solid ${C.purple}66`, background:`${C.purple}14`, color:C.purple, fontWeight:700, fontSize:14, cursor:'pointer', fontFamily:'inherit', transition:'all .2s', width: isMobile ? '100%' : 'auto' }
-                  const countBadge = { background:'rgba(255,255,255,.2)', borderRadius:10, padding:'2px 9px', fontSize:12, fontWeight:800, letterSpacing:'.02em' }
-                  const lift = e => { e.currentTarget.style.transform='translateY(-2px)'; e.currentTarget.style.boxShadow=`0 16px 40px ${C.purple}55` }
-                  const drop = e => { e.currentTarget.style.transform=''; e.currentTarget.style.boxShadow=`0 12px 32px ${C.purple}44` }
-                  const ghostIn = e => { e.currentTarget.style.background=C.purple; e.currentTarget.style.color='#fff' }
-                  const ghostOut = e => { e.currentTarget.style.background=`${C.purple}14`; e.currentTarget.style.color=C.purple }
-
-                  const grid = (
-                    <>
-                      {/* Results bar — always tells the visitor how much there is */}
-                      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, flexWrap:'wrap', marginBottom:16 }}>
-                        <span style={{ fontSize:13, fontWeight:600, color:`${C.cream}A6` }}>{fmtT(t.showingOf, { shown, total: filtered.length })}</span>
-                        {isMobile
-                          ? <button onClick={() => { setMobileList(false); jumpTop() }} style={{ ...ghostBtn, width:'auto', padding:'8px 14px', fontSize:12 }}>{t.carouselViewProps}</button>
-                          : (!allShown && <button onClick={() => setPropPage(999)} style={{ ...ghostBtn, padding:'8px 14px', fontSize:12 }} onMouseEnter={ghostIn} onMouseLeave={ghostOut}>{fmtT(t.showAllProps, { total: filtered.length })}</button>)}
-                      </div>
-                      <div style={{ display:'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill,minmax(300px,1fr))', gap: isMobile ? 18 : 22, marginBottom:28 }}>
-                        {filtered.slice(0, shown).map(p => <PropertyCard key={p.id} prop={p} onContact={openContactStable} onSelect={openPropertyStable}/>)}
-                      </div>
-                      {filtered.length > PER_PAGE && (
-                        <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:16, marginBottom:48 }}>
-                          <div aria-hidden="true" style={{ width:240, maxWidth:'70%', height:4, borderRadius:2, background:`${C.purple}22`, overflow:'hidden' }}>
-                            <div style={{ width:`${Math.round(shown / filtered.length * 100)}%`, height:'100%', background:`linear-gradient(90deg,${C.purple},${C.green})`, transition:'width .35s' }}/>
-                          </div>
-                          {!allShown ? (
-                            <div style={{ display:'flex', gap:12, flexWrap:'wrap', justifyContent:'center', width: isMobile ? '100%' : 'auto' }}>
-                              <button onClick={() => setPropPage(p => p + 1)} style={primaryBtn} onMouseEnter={lift} onMouseLeave={drop}>
-                                {t.loadMoreProps} <span style={countBadge}>+{Math.min(PER_PAGE, remaining)}</span>
-                              </button>
-                              <button onClick={() => setPropPage(999)} style={ghostBtn} onMouseEnter={ghostIn} onMouseLeave={ghostOut}>{fmtT(t.showAllProps, { total: filtered.length })}</button>
-                            </div>
-                          ) : (
-                            <div style={{ display:'flex', alignItems:'center', gap:12, flexWrap:'wrap', justifyContent:'center', fontSize:13, color:`${C.cream}99` }}>
-                              <span>{fmtT(t.allPropsShown, { total: filtered.length })}</span>
-                              <button onClick={() => { setPropPage(0); jumpTop() }} style={{ ...ghostBtn, width:'auto', padding:'8px 14px', fontSize:12 }} onMouseEnter={ghostIn} onMouseLeave={ghostOut}>{t.collapseProps}</button>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </>
-                  )
-                  if (!isMobile || mobileList) return grid
-
-                  /* ── Mobile swipe carousel (next card peeks in from the edge) ── */
-                  const goTo = newIdx => {
-                    setCarouselIdx(newIdx)
-                    if (carouselRef.current) { const cardW = carouselRef.current.scrollWidth / filtered.length; carouselRef.current.scrollTo({ left: newIdx * cardW, behavior:'smooth' }) }
-                  }
-                  const arrow = { width:40, height:40, borderRadius:'50%', border:`1.5px solid ${C.purple}66`, background:`${C.purple}14`, color:C.purple, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'all .2s', flexShrink:0 }
-                  return (
-                    <>
-                      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:12, paddingInline:4, gap:10 }}>
-                        {/* ‹ LEFT arrow → next card in RTL (idx+1) */}
-                        <button aria-label={t.nextProp} onClick={() => goTo((carouselIdx + 1) % filtered.length)} style={arrow}><FaChevronLeft size={12}/></button>
-                        <span style={{ fontSize:13, color:`${C.cream}A6`, fontWeight:700, letterSpacing:'.04em' }}>
-                          <span style={{ color:C.purple }}>{carouselIdx + 1}</span> / {filtered.length} · <span style={{ fontWeight:500, color:`${C.cream}99` }}>{t.swipeHint}</span>
-                        </span>
-                        {/* › RIGHT arrow → previous card in RTL (idx-1) */}
-                        <button aria-label={t.prevProp} onClick={() => goTo((carouselIdx - 1 + filtered.length) % filtered.length)} style={arrow}><FaChevronRight size={12}/></button>
-                      </div>
-                      <div className="prop-carousel" ref={carouselRef}
-                        style={{ display:'flex', gap:14, overflowX:'auto', scrollSnapType:'x mandatory', WebkitOverflowScrolling:'touch', paddingBottom:16, paddingInlineStart:4, paddingInlineEnd:16, marginInlineStart:-4 }}
-                        onScroll={e => { const el = e.currentTarget; const cardW = el.scrollWidth / filtered.length; setCarouselIdx(Math.round(el.scrollLeft / cardW)) }}>
-                        {filtered.map(p => (
-                          <div key={p.id} style={{ flex:'0 0 82vw', maxWidth:360, scrollSnapAlign:'start' }}>
-                            <PropertyCard prop={p} onContact={openContactStable} onSelect={openPropertyStable}/>
-                          </div>
-                        ))}
-                      </div>
-                      {/* Progress dots (capped) + the clear way to see everything */}
-                      <div style={{ display:'flex', justifyContent:'center', gap:5, marginBottom:16 }}>
-                        {Array.from({ length: Math.min(filtered.length, 12) }, (_, i) => (
-                          <span key={i} style={{ width: i === Math.min(carouselIdx, 11) ? 22 : 6, height:6, borderRadius:3, background: i === Math.min(carouselIdx, 11) ? C.purple : `${C.purple}33`, transition:'all .25s' }}/>
-                        ))}
-                      </div>
-                      <button onClick={() => { setPropPage(0); setMobileList(true) }} style={{ ...primaryBtn, marginBottom:40 }}>
-                        {fmtT(t.listViewProps, { total: filtered.length })} <FaChevronLeft size={12}/>
-                      </button>
-                    </>
-                  )
-                })()
-              ) : (
-                <div style={{ textAlign:'center', padding:'60px 24px', color:`${C.cream}A6`, fontSize:15 }}>
-                  {filterFavs && !favIds.size ? TR[lang]?.noFavs : listUnavailable && !properties.length ? (
-                    <>
-                      <div style={{ color:`${C.cream}B3`, fontWeight:600 }}>{(TR[lang] || TR.he).propsUnavailable}</div>
-                      <button onClick={() => window.location.reload()} style={{ display:'inline-flex', alignItems:'center', gap:8, margin:'16px auto 0', padding:'11px 22px', borderRadius:12, border:`1px solid ${C.purple}66`, background:`${C.purple}1A`, color:C.cream, fontWeight:700, fontSize:14, cursor:'pointer', fontFamily:'inherit' }}>{(TR[lang] || TR.he).propsRetry}</button>
-                    </>
-                  ) : TR[lang]?.noProperties}
-                </div>
-              )}
-            </>
-          )}
-
+          <Properties list={properties} unavailable={listUnavailable} onOpen={openPropertyStable} onContact={openContactStable}/>
           <BookBand src="properties_end"/>
         </div>
       </section>
@@ -6804,7 +5381,7 @@ export default function App() {
           <div style={{ fontSize:16, fontWeight:600 }}>{TR[lang]?.sharedLoading || TR.he.sharedLoading}</div>
         </div>
       )}
-      {selectedProp && <PropertyModal key={selectedProp.id} prop={selectedProp} properties={properties} onClose={() => { setSelectedProp(null); setPropInUrl(null) }} onContact={p => { openContact(p) }} onSelect={p => { setSelectedProp(p); setPropInUrl(p) }} govmapToken={govmapToken}/>}
+      {selectedProp && <PropertyWindow key={selectedProp.id} prop={selectedProp} properties={properties} onClose={() => { setSelectedProp(null); setPropInUrl(null) }} onContact={p => { openContact(p) }} onSelect={p => { setSelectedProp(p); setPropInUrl(p) }} govmapToken={govmapToken}/>}
       {wizardEl}
       {showAdmin && adminAuth && (
         <ThemeCtx.Provider value={adminThemeValue}>
@@ -6841,4 +5418,5 @@ export default function App() {
 }
 
 // Shared with the lazily-loaded admin dashboard (src/AdminPanel.jsx)
-export { fetchAdminProperties, TEAM_KEY, LeadsBoard, GreenAPIChat, MetaLeadsTab, SupermetricsTab, PropertyWizard, API_BASE, CONTACTS_API, condFetchJson, DARK_C, useTheme, TEAM, G, Logo, LEADS_STORE, LEADS_DELETED, LEADS_TRASH, ANALYTICS_KEY, META_LEAD_PAGES_KEY, WA_DEFAULT_TEMPLATE, _cloudSettings, CATEGORIES, EMPTY_PROP, CONDITION_OPTIONS, ENTRY_OPTIONS, ADMIN_DRAFT_KEY, toMapsEmbed, imgFallback, thumbImg, sortByOrder }
+export { fetchAdminProperties, TEAM_KEY, LeadsBoard, GreenAPIChat, MetaLeadsTab, SupermetricsTab, PropertyWizard, API_BASE, CONTACTS_API, condFetchJson, DARK_C, useTheme, TEAM, G, Logo, LEADS_STORE, LEADS_DELETED, LEADS_TRASH, ANALYTICS_KEY, META_LEAD_PAGES_KEY, WA_DEFAULT_TEMPLATE, _cloudSettings, CATEGORIES, EMPTY_PROP, CONDITION_OPTIONS, ENTRY_OPTIONS, ADMIN_DRAFT_KEY, toMapsEmbed, imgFallback, thumbImg, sortByOrder,
+  TR, HOME, OFFICE, GovMapWidget, SectionBoundary, BookLink, PdfLeadGate, ALL_AMENITIES, useFavs, toggleFav, cloudImg, propertyUrl, getVideoThumbnail, optimizeVideoUrl, trackEvent }

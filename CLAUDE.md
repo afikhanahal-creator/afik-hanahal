@@ -3544,6 +3544,22 @@ page (the same bare rule had been squeezing the admin's bottom bar to 62px witho
 area now, as its own CSS says). QA: the scratchpad's `menu/qa-menu.cjs` (iPhone 13, a 360px Android, a 768px tablet, desktop: the
 menu is as tall as the screen, the links show, a link and ✕ close it).
 
+## The listings, as good as Yad2's, in the site's own design (2026-12-27)
+
+The office: "improve the properties area and the pages so they are no less good than Yad2", after the redesign of the whole site was withdrawn: **the look stays the
+site's** (night blue, periwinkle, green, Rubik, and its light theme); only the properties section, the property page and the admin gallery changed. Yad2 itself is blocked in the cloud.
+**Rules** (pure, tested): `lib/prop-view.js` (headline = the street, place line, order, `onSite()`, spec table, amenities, monthly payment, listing number, `missingFacts()`),
+`lib/price-history.js` (a lowered price is kept by `lib/property-store.js` on save; "ירד ב־…" for 60 days, `hidePriceDrop` turns it off), `lib/listings-map.js` (a drawn map of the
+coast: how many listings per town, never an exact place). **Sold / rented leave the list by themselves** unless `showSold`; their `/p/<id>` stays and says so.
+**One stylesheet for the app and the HTML drawn before it:** `lib/listings-style.js`, every rule under `.ls` through `lib/scope-css.js` (`.day` = light theme). Classes: `ls-*` section,
+`pc` card, `pw-*` property page, `vw` photo viewer, `sh` phone filter sheet. App: `src/listings/` (`Properties.jsx`, `PropertyWindow.jsx`, `ListingsMap.jsx`, `kit.jsx`); it replaced `PropertyCard` and
+`PropertyModal` of `App.jsx`. Static: `lib/listings-static.js` (homepage, `/properties/`) and `renderLanding()` in `lib/share-page.js` (`/p/<id>`). **Change a card in both places.**
+**The section:** projects strip · kinds with counts · town, type, price, rooms and "סינון נוסף" · removable chips · sort · cards / rows / map · "עדכנו אותי" when something fits
+(a lead with what they searched for; the office answers by hand, nothing is sent by itself). A phone shows short rows and a filter sheet. **The page:** photos, a bar that names the property,
+key numbers, text, every fact in rows, amenities, map, mortgage, a price card with WhatsApp and call, similar listings. While it is open the list behind has `visibility: hidden`
+(its late arrival counted as a layout shift). **Admin:** cards or rows, "חסר: …" per property with a "חסרים פרטים" filter, "נמכרו", the live switch says what the site really shows.
+QA: the scratchpad's `lst/` (`flt.cjs` every filter and the page, `var.cjs` widths / light / English / static layers, `axe.cjs`; `DIST=` = another build).
+
 ## Real-estate calculator (`src/RealEstateCalc.jsx`) — the ₪ field and the layout
 
 (2026-11-22 — the office: "improve the calculator on mobile and desktop; there is an unclear bug with the property-price field".)

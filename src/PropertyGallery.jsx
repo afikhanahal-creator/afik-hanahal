@@ -6,6 +6,8 @@
 import { BIcon, Glyph, IconText } from './brandIcons.jsx'
 import { useEffect, useMemo, useRef, useState, lazy, Suspense, createContext, useContext } from 'react'
 
+import { isDone, listingGaps, listingNo, onSite, priceDrop } from '../lib/prop-view.js'
+
 const PropertyShare = lazy(() => import('./PropertyShare.jsx'))
 const SS_KEY = 'afik_props_view_v1'
 const readView = () => { try { return JSON.parse(sessionStorage.getItem(SS_KEY) || '{}') } catch { return {} } }
@@ -39,7 +41,15 @@ export const PG_CSS = `
 .pg-seg button{height:28px;padding:0 11px;border-radius:7px;border:none;background:transparent;color:var(--au-text2);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
 .pg-seg button[aria-pressed="true"]{background:var(--au-seg-active,var(--au-s2));color:var(--au-text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .pg-sel{height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--au-s3-line);background:var(--au-s2);color:var(--au-text);font:inherit;font-size:13px;cursor:pointer}
-.pg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--pg-gap)}
+.pg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(226px,1fr));gap:14px}
+.pg-note{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;font-size:12px;line-height:1.5;color:var(--au-text2)}.pg-note button{min-height:24px;padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--au-brand-text);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:start}.pg-note.gap button{color:var(--au-amber-text);font-weight:500}.pg-note.drop{color:var(--au-green-text)}
+@media (min-width:641px){.pg-grid.rows{grid-template-columns:minmax(0,1fr);gap:8px}
+  .pg-grid.rows .pg-card{display:grid;grid-template-columns:132px minmax(0,1fr) auto;align-items:stretch;transform:none}.pg-grid.rows .pg-img{aspect-ratio:auto;min-height:92px;border-radius:0 13px 13px 0}html[dir=ltr] .pg-grid.rows .pg-img{border-radius:13px 0 0 13px}
+  .pg-grid.rows .pg-badges .pg-pill:not(:first-child),.pg-grid.rows .pg-count{display:none}.pg-grid.rows .pg-badges{top:6px;inset-inline:6px}.pg-grid.rows .pg-chk{bottom:6px;inset-inline-start:6px}
+  .pg-grid.rows .pg-body{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.1fr);gap:1px 18px;align-content:center;padding:8px 14px}.pg-grid.rows .pg-cat,.pg-grid.rows .pg-name,.pg-grid.rows .pg-loc{grid-column:1}.pg-grid.rows .pg-name{min-height:0;-webkit-line-clamp:1}
+  .pg-grid.rows .pg-specs{grid-column:2;grid-row:1/2}.pg-grid.rows .pg-price{grid-column:2;grid-row:2/4;margin:0;padding:0;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0}.pg-grid.rows .pg-notes{grid-column:3;grid-row:1/4;align-self:center}
+  .pg-grid.rows .pg-foot{border-top:0;border-inline-start:1px solid var(--au-divider);flex-wrap:nowrap;padding:8px 12px}.pg-grid.rows .pg-sp{display:none}.pg-grid.rows .pg-row2{width:auto;display:flex}.pg-grid.rows .pg-row2 .l,.pg-grid.rows .pg-tog .t{display:none}}
+@media (min-width:641px) and (max-width:1100px){.pg-grid.rows .pg-body{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.pg-grid.rows .pg-notes{grid-column:1/-1;grid-row:4}.pg-grid.rows .pg-share,.pg-grid.rows .pg-edit{display:none}.pg-grid.rows .pg-specs{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}}
 .pg-card{position:relative;display:flex;flex-direction:column;background:var(--au-card-solid,var(--au-s2));border:1px solid var(--au-s2-line);border-radius:14px;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s;outline:none}
 @media (hover:hover) and (pointer:fine){.pg-card:hover{border-color:rgba(var(--brand-rgb),.5);box-shadow:0 10px 28px rgba(0,0,0,.14);transform:translateY(-2px)}}
 .pg-card:focus-visible{border-color:var(--au-brand);box-shadow:0 0 0 3px rgba(var(--brand-rgb),.25)}
@@ -106,7 +116,7 @@ export const PG_CSS = `
   .pg-filters{display:flex;gap:8px;flex:1 1 100%;min-width:0;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap;
     -webkit-mask-image:linear-gradient(to left,#000 88%,transparent);mask-image:linear-gradient(to left,#000 88%,transparent)}
   html[dir=ltr] .pg-filters{-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}
-  .pg-filters::-webkit-scrollbar{display:none}.pg-filters>*{flex:none}.pg-filters .pg-sel{width:auto;max-width:200px}}
+  .pg-look{display:none}.pg-filters::-webkit-scrollbar{display:none}.pg-filters>*{flex:none}.pg-filters .pg-sel{width:auto;max-width:200px}}
 `
 let cssIn = false
 function useCss() { useEffect(() => { if (cssIn) return; cssIn = true; const el = document.createElement('style'); el.id = 'pg-css'; el.textContent = PG_CSS; document.head.appendChild(el) }, []) }
@@ -117,7 +127,7 @@ const priceText = p => { const n = Number(String(p.price || '').replace(/[^\d]/g
 const when = t => { const d = new Date(t); return Number.isFinite(d.getTime()) ? d.toLocaleDateString('he-IL', { day: 'numeric', month: 'short' }) : '' }
 
 /** The page header: title, counts, the one primary action and the rest in a menu */
-export function PropertiesHeader({ total, live, hidden, onNew, onQuickNew, onSyncAll, onRefresh, onBackup, onTrash, syncing, view, setView }) {
+export function PropertiesHeader({ total, live, done = 0, hidden, onNew, onQuickNew, onSyncAll, onRefresh, onBackup, onTrash, syncing, view, setView }) {
   useCss()
   const [more, setMore] = useState(false)
   const ref = useRef(null)
@@ -134,6 +144,7 @@ export function PropertiesHeader({ total, live, hidden, onNew, onQuickNew, onSyn
         <h2 className="pg-title">נכסים</h2>
         <div className="pg-sub">
           <span><span className="pg-dot" style={{ background: '#2F8A5F' }}/><b>{live}</b> באוויר</span>
+          {done > 0 && <span title="נמכרו או הושכרו, ולכן לא מוצגים באתר"><span className="pg-dot" style={{ background: '#B4453F' }}/><b>{done}</b> נמכרו / הושכרו</span>}
           <span><span className="pg-dot" style={{ background: '#C08A2E' }}/><b>{hidden}</b> מוסתרים וטיוטות</span>
           <span>סה״כ <b>{total}</b></span>
         </div>
@@ -162,19 +173,20 @@ export function PropertiesHeader({ total, live, hidden, onNew, onQuickNew, onSyn
 }
 
 /** The gallery itself (toolbar, bulk bar, cards) */
-export default function PropertyGallery({ list, publishedList, categories, statuses, thumbImg, imgFallback, lang = 'he',
+export default function PropertyGallery({ list, siteList, categories, statuses, thumbImg, imgFallback, lang = 'he',
   onEdit, onQuickEdit, publish, unpublish, setStatus, dup, del, onTop, refreshOne, bulkPatch, bulkDelete, onNew, onMarketing }) {
   useCss()
   const init = readView()
   const [q, setQ] = useState(init.q || '')
-  const [vis, setVis] = useState(init.vis || 'all')        // all · live · hidden
+  const [vis, setVis] = useState(init.vis || 'all')        // all · live (on the site) · hidden · done (sold / rented) · gaps
+  const [look, setLook] = useState(init.look || 'cards')    // cards · rows
   const [cat, setCat] = useState(init.cat || 'all')
   const [st, setSt] = useState(init.st || 'all')            // all · בשיווק · נמכר · הושכר
   const [sort, setSort] = useState(init.sort || 'order')    // order (as on the site) · updated · title · price
   const [selected, setSelected] = useState(() => new Set())
   const [menuId, setMenuId] = useState(null)
   const [shareProp, setShareProp] = useState(null)
-  useEffect(() => { try { sessionStorage.setItem(SS_KEY, JSON.stringify({ q, vis, cat, st, sort })) } catch {} }, [q, vis, cat, st, sort])
+  useEffect(() => { try { sessionStorage.setItem(SS_KEY, JSON.stringify({ q, vis, cat, st, sort, look })) } catch {} }, [q, vis, cat, st, sort, look])
   useEffect(() => {
     if (menuId === null) return
     const close = e => { if (!e.target.closest?.('[data-pg-menu]')) setMenuId(null) }
@@ -183,18 +195,19 @@ export default function PropertyGallery({ list, publishedList, categories, statu
     return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc) }
   }, [menuId])
 
-  const posOf = useMemo(() => { const m = new Map(); publishedList.forEach((p, i) => m.set(String(p.id), i + 1)); return m }, [publishedList])
+  const posOf = useMemo(() => { const m = new Map(); siteList.forEach((p, i) => m.set(String(p.id), i + 1)); return m }, [siteList])
+  const gapsOf = useMemo(() => new Map(list.map(p => [String(p.id), isDone(p) ? [] : listingGaps(p)])), [list])
   const statusOf = p => (['נמכר', 'הושכר'].includes(p.status) ? p.status : 'בשיווק')
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase()
-    let r = list.filter(p => (vis === 'all' || (vis === 'live' ? p.published !== false : p.published === false))
+    let r = list.filter(p => (vis === 'all' || (vis === 'live' ? onSite(p) : vis === 'done' ? isDone(p) : vis === 'gaps' ? p.published !== false && gapsOf.get(String(p.id))?.length > 0 : p.published === false))
       && (cat === 'all' || p.category === cat) && (st === 'all' || statusOf(p) === st)
-      && (!needle || [p.title, p.location, p.neighborhood, p.street, p.type, p.gush, p.helka, p.id].filter(Boolean).some(v => String(v).toLowerCase().includes(needle))))
+      && (!needle || [p.title, p.location, p.neighborhood, p.street, p.type, p.gush, p.helka, p.id, listingNo(p)].filter(Boolean).some(v => String(v).toLowerCase().includes(needle))))
     if (sort === 'updated') r = [...r].sort((a, b) => (Number(b.updatedAt) || Number(b.id) || 0) - (Number(a.updatedAt) || Number(a.id) || 0))
     else if (sort === 'title') r = [...r].sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'he'))
     else if (sort === 'price') r = [...r].sort((a, b) => (Number(String(b.price || '').replace(/[^\d]/g, '')) || 0) - (Number(String(a.price || '').replace(/[^\d]/g, '')) || 0))
     return r
-  }, [list, q, vis, cat, st, sort])
+  }, [list, q, vis, cat, st, sort, gapsOf])
   const ids = rows.map(p => String(p.id))
   const selIds = [...selected].filter(id => ids.includes(id))
   const toggle = id => setSelected(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n })
@@ -208,7 +221,7 @@ export default function PropertyGallery({ list, publishedList, categories, statu
         <label className="pg-search"><Search/><input value={q} onChange={e => setQ(e.target.value)} placeholder="חיפוש לפי שם, עיר, רחוב, סוג, גוש…" aria-label="חיפוש נכסים"/></label>
         <div className="pg-filters">
         <div className="pg-seg" role="group" aria-label="מצב באתר">
-          {[['all', 'הכל'], ['live', 'באוויר'], ['hidden', 'מוסתרים']].map(([id, l]) => <button key={id} type="button" aria-pressed={vis === id} onClick={() => setVis(id)}>{l}</button>)}
+          {[['all', 'הכל'], ['live', 'באוויר'], ['gaps', 'חסרים פרטים'], ['done', 'נמכרו'], ['hidden', 'מוסתרים']].map(([id, l]) => <button key={id} type="button" aria-pressed={vis === id} onClick={() => setVis(id)}>{l}</button>)}
         </div>
         <select className="pg-sel" value={cat} onChange={e => setCat(e.target.value)} aria-label="קטגוריה">
           <option value="all">כל הקטגוריות</option>
@@ -224,6 +237,9 @@ export default function PropertyGallery({ list, publishedList, categories, statu
           <option value="title">לפי שם (א–ת)</option>
           <option value="price">לפי מחיר (גבוה לנמוך)</option>
         </select>
+        <div className="pg-seg pg-look" role="group" aria-label="צורת התצוגה">
+          {[['cards', 'כרטיסים'], ['rows', 'שורות']].map(([id, l]) => <button key={id} type="button" aria-pressed={look === id} onClick={() => setLook(id)}>{l}</button>)}
+        </div>
         </div>
         <span style={{ fontSize: 12.5, color: 'var(--au-text3)', marginInlineStart: 'auto' }}>{rows.length} נכסים{filtered && <> · <button type="button" onClick={clearFilters} style={{ background: 'none', border: 'none', color: 'var(--au-brand-text)', font: 'inherit', cursor: 'pointer', padding: 0, fontWeight: 600 }}>ניקוי סינון</button></>}</span>
       </div>
@@ -250,10 +266,10 @@ export default function PropertyGallery({ list, publishedList, categories, statu
         </div>
       )}
 
-      <div className="pg-grid">
+      <div className={`pg-grid${look === 'rows' ? ' rows' : ''}`}>
         {rows.map(p => {
           const id = String(p.id)
-          const live = p.published !== false
+          const live = p.published !== false, shown = onSite(p), done = isDone(p), gaps = gapsOf.get(id) || [], drop = priceDrop({ ...p, hidePriceDrop: false })
           const c = categories.find(x => x.id === p.category)
           const status = statusOf(p)
           const sObj = statuses.find(s => s.id === status)
@@ -270,10 +286,10 @@ export default function PropertyGallery({ list, publishedList, categories, statu
                   ? <img src={thumbImg(p.images[0])} onError={imgFallback} alt="" loading="lazy" decoding="async"/>
                   : <div className="pg-noimg"><BIcon name={({ land: 'land', rentals: 'home', commercial: 'building' })[p.category] || 'building'} size={30} sw={1.3}/><span>אין תמונה</span></div>}
                 <div className="pg-badges">
-                  <span className="pg-pill"><span className="d" style={{ background: live ? '#2F8A5F' : '#C08A2E' }}/>{live ? 'באוויר' : 'מוסתר'}</span>
+                  <span className="pg-pill"><span className="d" style={{ background: shown ? '#2F8A5F' : done && live ? '#B4453F' : '#C08A2E' }}/>{shown ? 'באוויר' : done && live ? 'לא באתר' : 'מוסתר'}</span>
                   {status !== 'בשיווק' && <span className="pg-pill" style={{ background: sObj?.color || '#B4453F' }}>{status}</span>}
                   {p.exclusive && <span className="pg-pill">✦ בלעדי</span>}
-                  {live && pos && <span className="pg-pill pg-pos" title="המיקום בעמוד הנכסים באתר">#{pos}</span>}
+                  {pos && <span className="pg-pill pg-pos" title="המיקום בעמוד הנכסים באתר">#{pos}</span>}
                 </div>
                 {(p.images?.length || 0) > 1 && <span className="pg-pill pg-count" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><BIcon name="camera" size={12}/>{p.images.length}</span>}
                 <button type="button" data-pg-stop className="pg-chk" aria-pressed={isSel} aria-label={isSel ? 'ביטול בחירה' : 'בחירת הנכס'} onClick={() => toggle(id)}>{isSel ? '✓' : ''}</button>
@@ -284,10 +300,15 @@ export default function PropertyGallery({ list, publishedList, categories, statu
                 <span className="pg-loc">{[p.location, p.neighborhood, p.street].filter(Boolean).join(' · ') || '—'}</span>
                 {specs.length > 0 && <span className="pg-specs">{specs.map(s => <span key={s}>{s}</span>)}</span>}
                 <div className="pg-price">{price ? <b>{price}</b> : <b className="none">מחיר בפנייה</b>}{p.updatedAt && <small>עודכן {when(p.updatedAt)}</small>}</div>
+                <div className="pg-notes" data-pg-stop>
+                  {done && live && <div className="pg-note">{p.showSold ? `מוצג באתר עם תווית ״${status}״.` : `${status}, ולכן לא מוצג באתר.`} <button type="button" onClick={() => bulkPatch([id], { showSold: !p.showSold })}>{p.showSold ? 'להוריד מהאתר' : 'להציג בכל זאת'}</button></div>}
+                  {drop && <div className="pg-note drop">{`המחיר ירד ב־₪${drop.by.toLocaleString('he-IL')}${p.hidePriceDrop ? ', לא מוצג באתר' : ''}.`} <button type="button" onClick={() => bulkPatch([id], { hidePriceDrop: !p.hidePriceDrop })}>{p.hidePriceDrop ? 'להציג' : 'לא להציג'}</button></div>}
+                  {gaps.length > 0 && <div className="pg-note gap"><button type="button" onClick={() => onEdit(p)} title={`חסר במודעה: ${gaps.map(g => g.he).join(', ')}`}>{`חסר: ${gaps.slice(0, 3).map(g => g.he).join(', ')}${gaps.length > 3 ? ` ועוד ${gaps.length - 3}` : ''}`}</button></div>}
+                </div>
               </div>
               <div className="pg-foot" data-pg-stop>
-                <button type="button" className={`pg-tog${live ? ' on' : ''}`} onClick={() => (live ? unpublish(p.id) : publish(p.id))} title={live ? 'הסתרה מהאתר' : 'פרסום באתר'} aria-pressed={live}>
-                  <span className="sw" aria-hidden="true"/><span className="t">{live ? 'באוויר' : 'מוסתר'}</span>
+                <button type="button" className={`pg-tog${shown ? ' on' : ''}`} onClick={() => (done ? bulkPatch([id], shown ? { showSold: false } : { published: true, showSold: true }) : live ? unpublish(p.id) : publish(p.id))} title={shown ? 'הסתרה מהאתר' : 'הצגה באתר'} aria-pressed={shown}>
+                  <span className="sw" aria-hidden="true"/><span className="t">{shown ? 'באוויר' : done && live ? 'לא באתר' : 'מוסתר'}</span>
                 </button>
                 <span className="pg-sp"/>
                 <button type="button" className="pg-ico pg-share" title="שיתוף וקידום" aria-label="שיתוף וקידום" onClick={() => setShareProp(p)}>↗</button>
