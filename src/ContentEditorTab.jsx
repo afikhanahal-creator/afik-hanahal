@@ -9,7 +9,7 @@ import { validateHome, fieldLimit, listBounds, diffHome, HOME_ICONS } from '../l
 import { CONTENT_AREAS, newItem } from './contentEditorSchema.js'
 import { T, AUTO_CSS, Button, IconButton, Toggle, useToasts, ConfirmProvider, useConfirm } from './automationsUI.jsx'
 import { FaBalanceScale, FaMoneyBill, FaTrophy, FaHardHat, FaGripVertical, FaMobileAlt } from 'react-icons/fa'
-import { FaSearch, FaHandshake, FaFileAlt, FaChartLine, FaEye, FaKey, FaChevronDown, FaArrowUp, FaArrowDown, FaClone, FaTrash, FaPlus, FaPen, FaDesktop, FaExclamationTriangle, FaRedo, FaCloudUploadAlt, FaCheckCircle, FaUndo } from './brandIconAdapters.jsx'
+import { FaSearch, FaHandshake, FaFileAlt, FaChartLine, FaEye, FaKey, FaChevronDown, FaArrowUp, FaArrowDown, FaClone, FaTrash, FaPlus, FaPen, FaDesktop, FaExclamationTriangle, FaMoon, FaSun, FaRedo, FaCloudUploadAlt, FaCheckCircle, FaUndo } from './brandIconAdapters.jsx'
 
 const ICONS = { FaSearch, FaBalanceScale, FaMoneyBill, FaHandshake, FaFileAlt, FaTrophy, FaChartLine, FaEye, FaHardHat, FaKey }
 const ACCENTS = { purple: '#7C87D6', green: '#74C69A' }
@@ -44,7 +44,7 @@ const TR = {
     discardOk: 'כן, לבטל', cancel: 'לא', discarded: 'הטיוטה בוטלה',
     issues: n => `${n} ${n === 1 ? 'דבר' : 'דברים'} לתקן לפני פרסום`, noIssues: 'הכול תקין לפרסום', goto: 'עבור לשדה',
     stale: 'הגרסה שבאתר עודכנה מאז שהתחלת את הטיוטה הזו.', keepDraft: 'להמשיך מהטיוטה', freshStart: 'להתחיל מהגרסה שבאתר',
-    edit: 'עריכה', preview: 'תצוגה', phone: 'טלפון', desktop: 'מחשב', reload: 'רענן תצוגה',
+    edit: 'עריכה', preview: 'תצוגה', phone: 'טלפון', desktop: 'מחשב', dark: 'כהה', light: 'בהיר', reload: 'רענן תצוגה',
     loadingPreview: 'טוען את דף הבית…', changed: n => (n === 1 ? 'שינוי 1' : `${n} שינויים`), errs: n => (n === 1 ? 'תיקון 1' : `${n} תיקונים`),
     add: what => `הוסף ${what}`, up: 'הזז למעלה', down: 'הזז למטה', dup: 'שכפל', del: 'מחק', drag: 'גרור לשינוי הסדר',
     delQ: what => `למחוק את ה${what}?`, delBody: 'אפשר לבטל מיד אחרי המחיקה.', delOk: 'מחק', deleted: what => `ה${what} נמחק`, undo: 'בטל',
@@ -61,7 +61,7 @@ const TR = {
     discardOk: 'Yes, discard', cancel: 'No', discarded: 'Draft discarded',
     issues: n => `${n} ${n === 1 ? 'thing' : 'things'} to fix before publishing`, noIssues: 'Ready to publish', goto: 'Go to field',
     stale: 'The live version changed since you started this draft.', keepDraft: 'Keep my draft', freshStart: 'Start from the live version',
-    edit: 'Edit', preview: 'Preview', phone: 'Phone', desktop: 'Desktop', reload: 'Reload preview',
+    edit: 'Edit', preview: 'Preview', phone: 'Phone', desktop: 'Desktop', dark: 'Dark', light: 'Light', reload: 'Reload preview',
     loadingPreview: 'Loading the homepage…', changed: n => `${n} changed`, errs: n => `${n} to fix`,
     add: what => `Add ${what.toLowerCase()}`, up: 'Move up', down: 'Move down', dup: 'Duplicate', del: 'Delete', drag: 'Drag to reorder',
     delQ: what => `Delete this ${what.toLowerCase()}?`, delBody: 'You can undo right after deleting.', delOk: 'Delete', deleted: what => `${what} deleted`, undo: 'Undo',
@@ -365,6 +365,7 @@ function Editor({ lang }) {
   const [showPv, setShowPv] = useState(false)
   const [device, setDevice] = useState(() => { try { return localStorage.getItem('afik_cms_device') || 'desktop' } catch { return 'desktop' } })
   const [pvLang, setPvLang] = useState('he')
+  const [pvDark, setPvDark] = useState(true)
   const [frameKey, setFrameKey] = useState(0)
   const [ready, setReady] = useState(false)
   const rootRef = useRef(null), stageRef = useRef(null), frameRef = useRef(null)
@@ -409,13 +410,13 @@ function Editor({ lang }) {
 
   // ── the preview frame ──
   const latest = useRef({})
-  latest.current = { draft, pvLang }
+  latest.current = { draft, pvLang, pvDark }
   const post = useCallback(msg => { try { frameRef.current?.contentWindow?.postMessage(msg, ORIGIN) } catch {} }, [])
   useEffect(() => {
     const on = e => {
       if (e.origin !== ORIGIN || e.source !== frameRef.current?.contentWindow || e.data?.type !== 'cms-ready') return
-      const { draft: d, pvLang: l } = latest.current
-      post({ type: 'cms-view', lang: l })
+      const { draft: d, pvLang: l, pvDark: k } = latest.current
+      post({ type: 'cms-view', lang: l, dark: k })
       post({ type: 'cms-draft', home: d })
       setReady(true)
     }
@@ -423,7 +424,7 @@ function Editor({ lang }) {
     return () => window.removeEventListener('message', on)
   }, [post])
   useEffect(() => { if (!ready) return; const id = setTimeout(() => post({ type: 'cms-draft', home: draft }), 120); return () => clearTimeout(id) }, [draft, ready, post])
-  useEffect(() => { if (ready) post({ type: 'cms-view', lang: pvLang }) }, [pvLang, ready, post])
+  useEffect(() => { if (ready) post({ type: 'cms-view', lang: pvLang, dark: pvDark }) }, [pvLang, pvDark, ready, post])
   const reload = () => { setReady(false); setFrameKey(k => k + 1) }
   useEffect(() => { setReady(false) }, [device, narrow])   // a new frame mounts; it says when it's ready
 
@@ -559,6 +560,10 @@ function Editor({ lang }) {
           <div className="ce-seg" role="group">
             <button type="button" aria-pressed={pvLang === 'he'} onClick={() => setPvLang('he')}>עברית</button>
             <button type="button" aria-pressed={pvLang === 'en'} onClick={() => setPvLang('en')}>English</button>
+          </div>
+          <div className="ce-seg" role="group">
+            <button type="button" aria-pressed={pvDark} onClick={() => setPvDark(true)}><FaMoon size={10}/>{t.dark}</button>
+            <button type="button" aria-pressed={!pvDark} onClick={() => setPvDark(false)}><FaSun size={11}/>{t.light}</button>
           </div>
           <IconButton icon={<FaRedo size={11}/>} label={t.reload} onClick={reload}/>
         </div>

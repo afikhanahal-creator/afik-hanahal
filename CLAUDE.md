@@ -251,52 +251,15 @@ traffic; everything in colours that suit Afik Hanahal"):** `/glossary/` and its 
 Addresses, titles, descriptions, definitions, FAQ, links and JSON-LD are exactly what they were (compared page by page), so the ranking baseline above still holds.
 `content/glossary.mjs` = the terms · `content/glossary-magazine.mjs` = the six chapters (the order of a deal), one plain line and the words people type per term, two comparison
 tables (plan / rights / permit, the three taxes), short names, all strings · `lib/glossary-art.js` = the drawings: an axonometric engine, a plate per term
-(`dist/img/glossary/<slug>.svg`) and the town on the cover, whose nine signs are real links · `lib/glossary-page.js` = HTML, search, chapter bar (its CSS: `GLOSSARY` in `lib/page-style.js`) ·
+(`dist/img/glossary/<slug>.svg`) and the town on the cover, whose nine signs are real links · `lib/glossary-page.js` = HTML, CSS (`.mag`), search, chapter bar ·
 `buildGlossary()` in `scripts/build-content.mjs`. **A new term needs** its entry in `glossary.mjs`, a chapter, `TERMS` (he + en) and a plate, or the build fails (`magazineErrors()`).
-Colours are the brand's only: periwinkle `#c5ccf6`, indigo `#3f4eb0` / `#2b3585`, ink `#1c2050`, sand and bronze; no rainbow. Type: IBM Plex Sans Hebrew (since 2026-12-27; the light serif it opened with
-didn't sit with the AH logo). `typo()` turns an abbreviation's quote into ״ and leaves quotations alone. Our own properties come in at deploy (`glossaryListings()`:
+Colours are the brand's only: periwinkle `#c5ccf6`, indigo `#3f4eb0` / `#2b3585`, ink `#1c2050`, sand and bronze; no rainbow. Headings: Noto Serif Hebrew light (self-hosted,
+`public/fonts`, OFL), text: Rubik. `typo()` turns an abbreviation's quote into ״ and leaves quotations alone. Our own properties come in at deploy (`glossaryListings()`:
 three on the hub; a penthouse on "פנטהאוז", houses, plots on the land terms; nothing fits = no section). A search with no result offers WhatsApp with the word; GA gets
 `glossary_search` with the number of results, never the words. Most readers land on a term, so every term page
 has the search too (its index is fetched on first use: `/glossary/index-{he,en}.json`), a contents list (folded on a phone) and the language switch on a phone; the chapter is
 a step of the breadcrumbs, never a label above the title. The header carries the office's original logo whole (2026-12-27, the picture the office sent): `public/img/logo-afik-hanachal.svg`, black, 92 px (72 on a phone), never the AH tile. Share pictures: `node scripts/glossary-cover.cjs`. QA: the scratchpad's `glos/qa.cjs` (interaction, 5 widths) and
 `glos/audit.cjs` (axe + layout shift: 0 and 0).
-
-**Every other content page has the same look (2026-12-27 — the office: "many fixes, it really looks AI; lots of hover states; fix the form; the headline font must fit the page;
-go over all the pages"):** the 102 pages outside the glossary (services, areas, guides, tools, company, FAQ, `/sitemap/`, 404) left the dark template. `lib/page-style.js` = the only
-CSS: `BASE` (every page), `GLOSSARY`, `PAGES`; colours, type and motion rules are its top comment. `lib/site-pages.js` = the bodies, `content/site-pages.mjs` = which guides sit together
-(`GUIDE_GROUPS`), the picture of each page (`ART`: a drawing, or the map on a town) and the layout's strings: **a new guide needs a group and a picture there, or the build fails**
-(`pageErrors()`). `lib/area-map.js` = the sketch map (coast and towns at their real coordinates, names as links). **Typeface: IBM Plex Sans Hebrew**, 400 for large lines (the stroke of
-the AH logo), self-hosted; content pages no longer load Rubik (the app does). Texts, titles, descriptions, canonicals, JSON-LD and links are what they were (compared page by page).
-What the layout does with the text: a title splits at its dash / colon (`titleParts()`, nothing lost), a list of "**term** — explanation" becomes two columns, "שלב 2 — …" shows its
-number, a long dash prints as an en dash. **The form** (`ctaBlock()`): one screen, not three steps: what they want, name, phone; the property's details are folded; errors under each field;
-one button, then a quiet line with phone / WhatsApp / booking / mail. Same `/api/contacts` fields, `source` and events (`lead_form_step` = someone started on name / phone). Phones have
-a menu now (there was none). Hovers that move are for a mouse only. The homepage and a property's page have it too (below); booking, signing, the seller form and the admin keep their own. Live check: probe action `glossary` (nine pages).
-QA: the scratchpad's `all/form.cjs` (form, menu, hovers), `all/tools.cjs`, `all/widths.cjs` (every page at six widths), `all/seo.py` (against a build of main), `glos/audit2.cjs` (axe).
-
-**The homepage and the property pages in the same light design (2026-12-27 — the office: "prepare it in the light design"; "add the accessibility and WhatsApp
-buttons on the right; use Afik Hanahal's glowing green in more places, for contrast; we aren't sure about the headline font"):** `src/App.jsx` keeps the data, the
-addresses and the flows; what a visitor sees is `src/site/*` (`Shell` header / menu / footer / foot bar / contact window · `Sections` · `Properties` · `PropertyWindow` ·
-`Archive` · `kit` = `useDialog()`, `LeadForm`, `useT()`). **One stylesheet:** `SITE_CSS` (`lib/app-style.js`) = `BASE` of `lib/page-style.js` + the homepage (`h-*`), a
-property card (`pc`), a property's page (`pw-*`), all under `.sx` (`lib/scope-css.js`), so nothing reaches the admin; older windows (calculator, privacy, cookies) sit in
-`.afm`. The old global CSS is `src/GlobalCss.jsx`, loaded only with the admin, the login and the wizard. How a property reads (price, place, facts, labels) = `lib/prop-view.js`.
-**Before the app arrives** the same markup is in the HTML: `lib/site-static.js` (header, card, `#sx-css`: the app adds no second copy) → `lib/home-page.js` (home and
-section addresses) and `renderLanding()` in `lib/share-page.js` (`/p/<id>`); change a section's markup in both places. **Headlines** are one variable, `--head` (Narkiss Asaf
-400, `public/fonts/narkiss-asaf-400.woff2`; the office supplied the files, the web licence is theirs); another typeface = its face + that word. **Green `#82f67f`** (the rule is on top of
-`lib/page-style.js`): the main action and whatever is pointed at or chosen, always under ink text, never as text on white. **Side buttons:** `lib/side-buttons.js`,
-flush with the right edge (a margin from 1500 px); on a phone WhatsApp is in the foot bar. On static pages the accessibility menu is `src/a11y-embed.jsx`, a Vite entry of its own
-(`dist/assets/a11y-*.js`), downloaded on the first press. `index.html` picks the typefaces by address (`html.afik-own` = the screens that keep Rubik and a dark background). The
-public site is light only: its dark switch is gone, and so is the one in the content editor's preview. QA: the scratchpad's `home2/` (`fit.cjs` nine widths, `axe.cjs`, `bits.cjs` flows,
-`layer.cjs` the HTML layer against the app, `more.cjs` windows and the untouched screens).
-
-**Listings the way Yad2 shows them (2026-12-27 — the office: "exactly like Yad2, more homes on a screen, sold ones away, on the site and in the admin"):** Yad2 itself is
-blocked in the cloud; built from the office's screenshots. **What a listing says = `cardOf()` in `lib/prop-view.js`** (tested), used by the app's `Card`
-(`src/site/Properties.jsx`) and `staticCard()` (`lib/site-static.js`): the street is the name, then type, neighbourhood, town ("1200" → "מתחם 1200"), then rooms · floor · m², the price, and
-"ירד ב־…" or the price per m². Same file: `specRows()` (the full specification, the window and `/p/<id>`; built area without the balcony, passed entry dates = "מיידית"), `AMENITIES`, `monthly()`,
-`listingNo()` (the id's last 6 digits; the admin's search finds it), `listingGaps()`. **Sold / rented leave the site** (`onSite()`: the list, counts, the first screen) unless the office ticks `showSold`; the
-property's own `/p/<id>` stays, saying so. **A price drop** (`lib/price-history.js`): the table remembers the last price on every save (`upsert` reads the stored row first): a real drop between two published
-prices, 60 days, never over 40% (a typo); `hidePriceDrop` keeps it to ourselves. **The list:** cards (4 a row) · rows (a phone's default, ~5 a screen) · a map by town (`ListingsMap`, `areaMap(…, { counts })`:
-our records have no coordinates, so towns only; a new town needs `TOWNS` in `lib/area-map.js`), projects strip (two or more), filters with "סינון נוסף" (kept in `sessionStorage`), and "עדכנו אותי" = the lead form with the
-search in words. **Admin gallery:** cards / rows, "חסרים פרטים" and "נמכרו" filters, what each listing lacks, the site switch follows `onSite`. QA: the scratchpad's `home2/flt.cjs`, `fit2.cjs`, `wide.cjs` (a phone page that grew sideways), `props/shot2.cjs` (`SAMPLE=1`, `LOOK=rows`).
 
 ## Project page: plot 605 (`landing/605`)
 
@@ -3365,7 +3328,6 @@ GA4 and the property list download wait until the site is up (`window.__afikLand
 GovMap SDK loads only when the map is within ~800px of the viewport, and the city photos on the homepage only when their
 cards are near.
 
-(The look described from here on was replaced on 2026-12-27: `lib/site-static.js`, see "The homepage and the property pages in the same light design".)
 **Homepage static first screen:** `scripts/build-properties.mjs` also writes the hero and the property grid into
 `dist/index.html` as a plain-HTML layer (`#afik-pre-home`, `lib/home-page.js` `renderHome()`, tested), so a first-time
 visitor sees the real first screen with the HTML (~0.4 s) instead of after the bundle (1.1–2.1 s). Both languages are in

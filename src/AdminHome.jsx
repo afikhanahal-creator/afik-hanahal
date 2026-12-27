@@ -1,5 +1,4 @@
 // Admin home ("סקירה כללית"): greeting, business KPIs, live system status, pipeline and recent activity.
-import { onSite } from '../lib/prop-view.js'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { BIcon, BrandTile, bi } from './brandIcons.jsx'
 const FaArrowLeft = bi('arrowLeft'), FaArrowRight = bi('arrowRight')
@@ -213,7 +212,7 @@ export default function AdminHome({ properties = [], leads = [], setTab, autoCfg
     const byStage = Object.fromEntries(STAGES.map(s => [s.id, 0]))
     leads.forEach(l => { const s = l.leadStatus || 'new'; byStage[s] = (byStage[s] || 0) + 1 })
     return {
-      live: properties.filter(onSite).length,
+      live: properties.filter(p => p.published !== false).length,
       drafts: properties.filter(p => p.published === false).length,
       today: leads.filter(l => leadTs(l) >= d0).length,
       yday: leads.filter(l => leadTs(l) >= d1 && leadTs(l) < d0).length,
