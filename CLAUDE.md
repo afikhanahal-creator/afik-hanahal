@@ -3558,7 +3558,8 @@ coast: how many listings per town, never an exact place). **Sold / rented leave 
 (a lead with what they searched for; the office answers by hand, nothing is sent by itself). A phone shows short rows and a filter sheet. **The page:** photos, a bar that names the property,
 key numbers, text, every fact in rows, amenities, map, mortgage, a price card with WhatsApp and call, similar listings. While it is open the list behind has `visibility: hidden`
 (its late arrival counted as a layout shift). **Admin:** cards or rows, "חסר: …" per property with a "חסרים פרטים" filter, "נמכרו", the live switch says what the site really shows.
-QA: the scratchpad's `lst/` (`flt.cjs` every filter and the page, `var.cjs` widths / light / English / static layers, `axe.cjs`; `DIST=` = another build).
+QA: the scratchpad's `lst/` (`flt.cjs` every filter and the page, `var.cjs` widths / light / English / static layers, `axe.cjs`; `DIST=` = another build). Live since #484 (approved from screenshots); live check: the site probe's `homes` action
+(cards, the three views, a parcel and a Google map, the sold page).
 
 ## Real-estate calculator (`src/RealEstateCalc.jsx`) — the ₪ field and the layout
 
