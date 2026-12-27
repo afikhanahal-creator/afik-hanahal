@@ -112,7 +112,7 @@ try {
     const p = r.path[lang]
     if (p === '/' || !(r.id === 'home' || r.id === 'properties')) continue
     mkdirSync(`dist${p}`, { recursive: true })
-    writeFileSync(`dist${p}index.html`, renderHome(applyRouteHead(base, r, lang, ORIGIN), published, { route: { id: r.id, lang, path: p, title: r.title[lang], desc: r.desc[lang] } }))
+    writeFileSync(`dist${p}index.html`, renderHome(applyRouteHead(base, r, lang, ORIGIN), published, { route: { id: r.id, lang, path: p, title: r.title[lang], desc: r.desc[lang], alt: { [lang]: r.path[lang === 'en' ? 'he' : 'en'] } } }))
     n++
   }
   console.log(`[build-properties] ${n} section pages re-rendered with the property grid`)

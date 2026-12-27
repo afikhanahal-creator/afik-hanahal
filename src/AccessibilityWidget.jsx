@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { SIDE_CSS, A11Y_PATH } from '../lib/side-buttons.js'
 
 // ── Big cursor SVG (base64) ────────────────────────────────────────────────────
 const _CSV = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><path d="M10 4l26 16-14 3-3 19z" fill="#000" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>`
@@ -9,12 +10,12 @@ const A11Y_CSS = `
 /* ═══ Skip link ════════════════════════════════════════════════════════════ */
 .a11y-skip {
   position:fixed; top:-100px; right:50%; transform:translateX(50%);
-  background:var(--c-bg,#0A0A0A); color:var(--c-cream,#fff);
+  background:#1C2050; color:#fff;
   padding:14px 28px; font-weight:700; font-size:16px;
   text-decoration:none; z-index:999999;
   border-radius:0 0 12px 12px; transition:top .15s;
   direction:rtl; font-family:inherit; white-space:nowrap;
-  border-bottom:2px solid var(--c-purple,#8490D8);
+  border-bottom:2px solid #3F4EB0;
 }
 .a11y-skip:focus { top:0 !important; outline:3px solid #FFD700; outline-offset:2px; }
 
@@ -37,17 +38,17 @@ const A11Y_CSS = `
   text-decoration: underline !important;
   text-decoration-thickness: 2.5px !important;
   text-underline-offset: 4px !important;
-  text-decoration-color: var(--c-purple,#8490D8) !important;
-  outline: 1px dashed color-mix(in srgb,var(--c-purple,#8490D8) 30%,transparent);
+  text-decoration-color: #3F4EB0 !important;
+  outline: 1px dashed color-mix(in srgb,#3F4EB0 30%,transparent);
   outline-offset: 2px;
 }
 
 /* ═══ Highlight headings ════════════════════════════════════════════════════ */
 .a11y-hdg h1, .a11y-hdg h2, .a11y-hdg h3,
 .a11y-hdg h4, .a11y-hdg h5, .a11y-hdg h6 {
-  outline: 2px solid var(--c-purple,#8490D8) !important;
+  outline: 2px solid #3F4EB0 !important;
   outline-offset: 3px !important;
-  background: color-mix(in srgb,var(--c-purple,#8490D8) 8%,transparent) !important;
+  background: color-mix(in srgb,#3F4EB0 8%,transparent) !important;
   border-radius: 4px !important;
 }
 
@@ -78,9 +79,9 @@ const A11Y_CSS = `
 /* ═══ Focus highlight ═══════════════════════════════════════════════════════ */
 .a11y-foc *:focus,
 .a11y-foc *:focus-visible {
-  outline: 3px solid var(--c-purple,#8490D8) !important;
+  outline: 3px solid #3F4EB0 !important;
   outline-offset: 3px !important;
-  box-shadow: 0 0 0 6px color-mix(in srgb,var(--c-purple,#8490D8) 22%,transparent) !important;
+  box-shadow: 0 0 0 6px color-mix(in srgb,#3F4EB0 22%,transparent) !important;
 }
 
 /* ═══ Big cursor ════════════════════════════════════════════════════════════ */
@@ -89,9 +90,9 @@ const A11Y_CSS = `
 /* ═══ Reading mask ══════════════════════════════════════════════════════════ */
 #a11y-rmask {
   position: fixed; left: 0; right: 0; height: 60px;
-  background: color-mix(in srgb,var(--c-purple,#8490D8) 7%,transparent);
-  border-top: 2px solid color-mix(in srgb,var(--c-purple,#8490D8) 45%,transparent);
-  border-bottom: 2px solid color-mix(in srgb,var(--c-purple,#8490D8) 45%,transparent);
+  background: color-mix(in srgb,#3F4EB0 7%,transparent);
+  border-top: 2px solid color-mix(in srgb,#3F4EB0 45%,transparent);
+  border-bottom: 2px solid color-mix(in srgb,#3F4EB0 45%,transparent);
   pointer-events: none; z-index: 999990;
   transform: translateY(-50%);
   display: none;
@@ -99,32 +100,7 @@ const A11Y_CSS = `
 .a11y-msk #a11y-rmask { display: block; }
 
 /* ═══ Trigger button ════════════════════════════════════════════════════════ */
-#a11y-btn {
-  position: fixed;
-  bottom: 88px; right: 22px;
-  width: 50px; height: 50px;
-  border-radius: 50%;
-  background: var(--c-purple,#8490D8);
-  border: 2.5px solid color-mix(in srgb,var(--c-purple,#8490D8) 60%,#fff);
-  box-shadow: 0 4px 18px color-mix(in srgb,var(--c-purple,#8490D8) 50%,transparent), 0 2px 6px rgba(0,0,0,.35);
-  display: flex; align-items: center; justify-content: center;
-  cursor: pointer; z-index: 999993;
-  color: #fff;
-  opacity: 1;
-  transition: transform .25s cubic-bezier(.2,.8,.4,1), box-shadow .22s, background .22s, border-color .22s;
-}
-#a11y-btn:hover {
-  background: color-mix(in srgb,var(--c-purple,#8490D8) 80%,#fff);
-  border-color: #fff;
-  transform: scale(1.1) translateY(-2px);
-  box-shadow: 0 6px 24px color-mix(in srgb,var(--c-purple,#8490D8) 60%,transparent), 0 3px 10px rgba(0,0,0,.4);
-}
-#a11y-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-#a11y-btn:active { transform: scale(.92); }
-@media(max-width:768px) {
-  #a11y-btn { bottom: 80px; right: 16px; width: 46px; height: 46px; }
-}
-
+${SIDE_CSS}
 /* Counter-invert: keep widget readable when page is inverted */
 .a11y-inv #a11y-panel { filter: invert(1) hue-rotate(180deg); }
 .a11y-inv #a11y-btn   { filter: invert(1) hue-rotate(180deg); }
@@ -144,13 +120,13 @@ const A11Y_CSS = `
   position: fixed;
   top: 0; right: 0; bottom: 0;
   width: min(360px, 94vw);
-  background: var(--c-bg,#09090F);
-  color: var(--c-cream,#E8E4D8);
+  background: #FFFFFF;
+  color: #1C2050;
   z-index: 999995;
-  direction: rtl;
+  font-family: Plex, Rubik, Arial, sans-serif;
   display: flex; flex-direction: column;
   box-shadow: -4px 0 48px rgba(0,0,0,.45);
-  border-left: 1px solid color-mix(in srgb,var(--c-purple,#8490D8) 22%,transparent);
+  border-left: 1px solid color-mix(in srgb,#3F4EB0 22%,transparent);
   animation: a11ySlideIn .3s cubic-bezier(.16,1,.3,1);
   overflow: hidden;
 }
@@ -161,53 +137,52 @@ const A11Y_CSS = `
 
 /* Panel header */
 #a11y-hdr {
-  background: var(--c-card,#0E0E1C);
-  color: var(--c-cream,#E8E4D8);
+  background: #FFFFFF;
+  color: #1C2050;
   padding: 18px 20px;
   display: flex; align-items: center; gap: 13px; flex-shrink: 0;
-  border-bottom: 1.5px solid color-mix(in srgb,var(--c-purple,#8490D8) 32%,transparent);
+  border-bottom: 1.5px solid color-mix(in srgb,#3F4EB0 32%,transparent);
 }
 #a11y-hdr-close {
-  background: color-mix(in srgb,var(--c-cream,#E8E4D8) 8%,transparent);
-  border: 1px solid color-mix(in srgb,var(--c-cream,#E8E4D8) 14%,transparent);
-  border-radius: 9px; width: 36px; height: 36px;
-  color: var(--c-cream,#E8E4D8);
+  background: color-mix(in srgb,#1C2050 8%,transparent);
+  border: 1px solid color-mix(in srgb,#1C2050 14%,transparent);
+  border-radius: 3px; width: 36px; height: 36px;
+  color: #1C2050;
   cursor: pointer; display: flex; align-items: center; justify-content: center;
   font-size: 18px; line-height: 1; flex-shrink: 0; transition: background .15s;
 }
-#a11y-hdr-close:hover { background: color-mix(in srgb,var(--c-cream,#E8E4D8) 18%,transparent); }
-#a11y-hdr-close:focus-visible { outline: 3px solid var(--c-purple,#8490D8); outline-offset: 2px; }
+#a11y-hdr-close:hover { background: color-mix(in srgb,#1C2050 18%,transparent); }
+#a11y-hdr-close:focus-visible { outline: 3px solid #3F4EB0; outline-offset: 2px; }
 
 /* Panel body */
 #a11y-body {
   flex: 1; overflow-y: auto;
   padding: 12px 12px 24px;
   display: flex; flex-direction: column; gap: 5px;
-  background: var(--c-bg,#09090F);
+  background: #FFFFFF;
   -webkit-overflow-scrolling: touch;
 }
 #a11y-body::-webkit-scrollbar { width: 4px; }
 #a11y-body::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb,var(--c-purple,#8490D8) 40%,transparent);
+  background: color-mix(in srgb,#3F4EB0 40%,transparent);
   border-radius: 2px;
 }
 
 /* Panel footer */
 #a11y-ftr {
   padding: 12px 16px;
-  border-top: 1px solid color-mix(in srgb,var(--c-purple,#8490D8) 18%,transparent);
+  border-top: 1px solid color-mix(in srgb,#3F4EB0 18%,transparent);
   font-size: 12px;
-  color: color-mix(in srgb,var(--c-cream,#E8E4D8) 55%,transparent);
+  color: #50546F;
   text-align: center; flex-shrink: 0;
-  background: var(--c-card,#0E0E1C);
+  background: #FFFFFF;
   line-height: 1.6;
 }
 
 /* Section label */
 .a11y-sec {
-  font-size: 10px; font-weight: 800; letter-spacing: .09em;
-  text-transform: uppercase;
-  color: var(--c-purple,#8490D8);
+  font-size: 14px; font-weight: 600;
+  color: #1C2050;
   padding: 10px 4px 4px;
 }
 
@@ -215,57 +190,57 @@ const A11Y_CSS = `
 .a11y-it {
   display: flex; align-items: center; gap: 10px;
   width: 100%; padding: 11px 12px;
-  background: var(--c-card,#0E0E1C);
-  border: 1.5px solid color-mix(in srgb,var(--c-purple,#8490D8) 10%,transparent);
-  border-radius: 11px; cursor: pointer; font-size: 13.5px;
-  font-weight: 600; color: var(--c-cream,#E8E4D8); text-align: right;
-  font-family: inherit; direction: rtl;
+  background: #FFFFFF;
+  border: 1.5px solid color-mix(in srgb,#1C2050 26%,transparent);
+  border-radius: 3px; cursor: pointer; font-size: 15px;
+  font-weight: 500; color: #1C2050; text-align: start;
+  font-family: inherit;
   transition: background .13s, border-color .13s, transform .08s;
 }
 .a11y-it:hover {
-  background: color-mix(in srgb,var(--c-purple,#8490D8) 10%,var(--c-card,#0E0E1C));
-  border-color: color-mix(in srgb,var(--c-purple,#8490D8) 38%,transparent);
+  background: color-mix(in srgb,#3F4EB0 10%,#FFFFFF);
+  border-color: color-mix(in srgb,#3F4EB0 38%,transparent);
 }
-.a11y-it:focus-visible { outline: 3px solid var(--c-purple,#8490D8); outline-offset: 2px; }
+.a11y-it:focus-visible { outline: 3px solid #3F4EB0; outline-offset: 2px; }
 .a11y-it:active { transform: scale(.97); }
 .a11y-it.on {
-  background: color-mix(in srgb,var(--c-purple,#8490D8) 14%,var(--c-card,#0E0E1C));
-  border-color: var(--c-purple,#8490D8);
-  color: var(--c-purple,#8490D8);
+  background: #82F67F;
+  border-color: #1C2050;
+  color: #1C2050;
 }
 
 /* Item icon */
 .a11y-ico {
-  width: 36px; height: 36px; border-radius: 9px;
-  background: color-mix(in srgb,var(--c-purple,#8490D8) 12%,transparent);
-  color: var(--c-purple,#8490D8);
+  width: 36px; height: 36px; border-radius: 3px;
+  background: color-mix(in srgb,#3F4EB0 12%,transparent);
+  color: #3F4EB0;
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0; transition: background .13s;
 }
 .a11y-it.on .a11y-ico {
-  background: var(--c-purple,#8490D8);
-  color: var(--c-bg,#09090F);
+  background: #3F4EB0;
+  color: #FFFFFF;
 }
 
 /* Item check */
 .a11y-chk {
-  margin-right: auto; width: 20px; height: 20px;
-  border-radius: 6px;
-  border: 2px solid color-mix(in srgb,var(--c-cream,#E8E4D8) 25%,transparent);
+  margin-inline-start: auto; width: 20px; height: 20px;
+  border-radius: 3px;
+  border: 2px solid color-mix(in srgb,#1C2050 25%,transparent);
   background: transparent;
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0; font-size: 11px; font-weight: 900; color: transparent;
   transition: all .13s;
 }
 .a11y-it.on .a11y-chk {
-  background: var(--c-purple,#8490D8);
-  border-color: var(--c-purple,#8490D8);
-  color: var(--c-bg,#09090F);
+  background: #3F4EB0;
+  border-color: #3F4EB0;
+  color: #FFFFFF;
 }
 
 /* Row layout */
 .a11y-row { display: flex; gap: 5px; }
-.a11y-row .a11y-it { flex: 1; flex-direction: column; gap: 6px; padding: 10px 6px; font-size: 11.5px; text-align: center; justify-content: center; }
+.a11y-row .a11y-it { flex: 1; flex-direction: column; gap: 6px; padding: 10px 6px; font-size: 13.5px; text-align: center; justify-content: center; }
 .a11y-row .a11y-ico { margin: 0 auto; }
 .a11y-row .a11y-chk { display: none; }
 
@@ -273,50 +248,50 @@ const A11Y_CSS = `
 .a11y-sizes { display: flex; gap: 5px; }
 .a11y-sz {
   flex: 1; padding: 9px 4px;
-  background: var(--c-card,#0E0E1C);
-  border: 1.5px solid color-mix(in srgb,var(--c-purple,#8490D8) 10%,transparent);
-  border-radius: 9px;
+  background: #FFFFFF;
+  border: 1.5px solid color-mix(in srgb,#1C2050 26%,transparent);
+  border-radius: 3px;
   cursor: pointer; font-family: inherit; font-weight: 700;
-  color: var(--c-cream,#E8E4D8);
+  color: #1C2050;
   transition: all .13s; text-align: center;
 }
 .a11y-sz:hover {
-  background: color-mix(in srgb,var(--c-purple,#8490D8) 10%,var(--c-card,#0E0E1C));
-  border-color: color-mix(in srgb,var(--c-purple,#8490D8) 38%,transparent);
+  background: color-mix(in srgb,#3F4EB0 10%,#FFFFFF);
+  border-color: color-mix(in srgb,#3F4EB0 38%,transparent);
 }
 .a11y-sz.on {
-  background: color-mix(in srgb,var(--c-purple,#8490D8) 14%,var(--c-card,#0E0E1C));
-  border-color: var(--c-purple,#8490D8);
-  color: var(--c-purple,#8490D8);
+  background: #82F67F;
+  border-color: #1C2050;
+  color: #1C2050;
 }
-.a11y-sz:focus-visible { outline: 3px solid var(--c-purple,#8490D8); }
+.a11y-sz:focus-visible { outline: 3px solid #3F4EB0; }
 
 /* Reset button */
 .a11y-rst {
   width: 100%; padding: 11px; margin-top: 6px;
   background: transparent;
-  border: 1.5px solid color-mix(in srgb,var(--c-cream,#E8E4D8) 20%,transparent);
-  border-radius: 10px; cursor: pointer; font-family: inherit;
+  border: 1.5px solid color-mix(in srgb,#1C2050 20%,transparent);
+  border-radius: 3px; cursor: pointer; font-family: inherit;
   font-size: 13px; font-weight: 600;
-  color: color-mix(in srgb,var(--c-cream,#E8E4D8) 50%,transparent);
+  color: #50546F;
   transition: all .15s;
 }
 .a11y-rst:hover {
   background: color-mix(in srgb,#cc3333 10%,transparent);
   border-color: #cc3333; color: #cc3333;
 }
-.a11y-rst:focus-visible { outline: 3px solid var(--c-purple,#8490D8); }
+.a11y-rst:focus-visible { outline: 3px solid #3F4EB0; }
 
 /* Footer link */
 .a11y-ftr-link {
   background: none; border: none;
-  color: var(--c-purple,#8490D8);
+  color: #3F4EB0;
   text-decoration: underline; cursor: pointer;
   font-size: 12px; font-family: inherit; padding: 0;
   transition: opacity .15s;
 }
 .a11y-ftr-link:hover { opacity: .72; }
-.a11y-ftr-link:focus-visible { outline: 2px solid var(--c-purple,#8490D8); outline-offset: 2px; border-radius: 2px; }
+.a11y-ftr-link:focus-visible { outline: 2px solid #3F4EB0; outline-offset: 2px; border-radius: 2px; }
 
 /* ═══ Declaration modal ═════════════════════════════════════════════════════ */
 #a11y-decl-wrap {
@@ -326,49 +301,49 @@ const A11Y_CSS = `
   padding: 20px; animation: a11yFadeIn .2s ease;
 }
 #a11y-decl {
-  background: var(--c-bg,#09090F);
-  color: var(--c-cream,#E8E4D8);
-  border: 1px solid color-mix(in srgb,var(--c-purple,#8490D8) 25%,transparent);
-  border-radius: 18px; max-width: 620px;
+  background: #FFFFFF;
+  color: #1C2050;
+  border: 1px solid color-mix(in srgb,#3F4EB0 25%,transparent);
+  border-radius: 3px; max-width: 620px;
   width: 100%; max-height: 88vh; overflow-y: auto;
-  direction: rtl; padding: 36px 32px;
+  direction: rtl; font-family: Plex, Rubik, Arial, sans-serif; padding: 36px 32px;
   box-shadow: 0 28px 90px rgba(0,0,0,.6);
 }
-#a11y-decl h2 { font-size:22px; font-weight:800; color:var(--c-cream,#E8E4D8); margin:0 0 20px; }
-#a11y-decl h3 { font-size:15px; font-weight:700; color:var(--c-purple,#8490D8); margin:20px 0 8px; }
-#a11y-decl p  { font-size:14px; color:var(--c-cream,#E8E4D8); opacity:.85; line-height:1.85; margin:0 0 10px; }
+#a11y-decl h2 { font-size:22px; font-weight:800; color:#1C2050; margin:0 0 20px; }
+#a11y-decl h3 { font-size:15px; font-weight:700; color:#3F4EB0; margin:20px 0 8px; }
+#a11y-decl p  { font-size:14px; color:#1C2050; opacity:.85; line-height:1.85; margin:0 0 10px; }
 #a11y-decl ul { padding-right:20px; margin:0; }
-#a11y-decl li { font-size:14px; color:var(--c-cream,#E8E4D8); opacity:.85; line-height:1.8; margin-bottom:4px; }
-#a11y-decl a  { color:var(--c-purple,#8490D8); }
+#a11y-decl li { font-size:14px; color:#1C2050; opacity:.85; line-height:1.8; margin-bottom:4px; }
+#a11y-decl a  { color:#3F4EB0; }
 
 /* Declaration inner elements */
 #a11y-decl-close-x {
-  background: color-mix(in srgb,var(--c-cream,#E8E4D8) 9%,transparent);
-  border: 1px solid color-mix(in srgb,var(--c-cream,#E8E4D8) 15%,transparent);
-  border-radius: 9px; width: 38px; height: 38px;
+  background: color-mix(in srgb,#1C2050 9%,transparent);
+  border: 1px solid color-mix(in srgb,#1C2050 15%,transparent);
+  border-radius: 3px; width: 38px; height: 38px;
   cursor: pointer; font-size: 20px;
   display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0; color: var(--c-cream,#E8E4D8);
+  flex-shrink: 0; color: #1C2050;
   transition: background .15s;
 }
-#a11y-decl-close-x:hover { background: color-mix(in srgb,var(--c-cream,#E8E4D8) 18%,transparent); }
-#a11y-decl-close-x:focus-visible { outline: 3px solid var(--c-purple,#8490D8); outline-offset: 2px; }
+#a11y-decl-close-x:hover { background: color-mix(in srgb,#1C2050 18%,transparent); }
+#a11y-decl-close-x:focus-visible { outline: 3px solid #3F4EB0; outline-offset: 2px; }
 #a11y-decl-info-box {
   margin-top: 24px; padding: 14px 16px;
-  background: color-mix(in srgb,var(--c-purple,#8490D8) 10%,var(--c-card,#0E0E1C));
-  border-radius: 10px; font-size: 13px; line-height: 1.7;
-  border: 1px solid color-mix(in srgb,var(--c-purple,#8490D8) 28%,transparent);
-  color: var(--c-cream,#E8E4D8);
+  background: color-mix(in srgb,#3F4EB0 10%,#FFFFFF);
+  border-radius: 3px; font-size: 13px; line-height: 1.7;
+  border: 1px solid color-mix(in srgb,#3F4EB0 28%,transparent);
+  color: #1C2050;
 }
 #a11y-decl-close-btn {
   width: 100%; margin-top: 22px; padding: 13px;
-  background: var(--c-purple,#8490D8); color: var(--c-bg,#09090F);
-  border: none; border-radius: 10px; cursor: pointer;
+  background: #3F4EB0; color: #FFFFFF;
+  border: none; border-radius: 3px; cursor: pointer;
   font-family: inherit; font-size: 14px; font-weight: 700;
   transition: opacity .15s;
 }
 #a11y-decl-close-btn:hover { opacity: .86; }
-#a11y-decl-close-btn:focus-visible { outline: 3px solid var(--c-purple,#8490D8); outline-offset: 3px; }
+#a11y-decl-close-btn:focus-visible { outline: 3px solid #3F4EB0; outline-offset: 3px; }
 
 /* ═══ Print reset ════════════════════════════════════════════════════════════ */
 @media print {
@@ -442,16 +417,20 @@ function A11yIcon({ size = 28, style }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor"
       aria-hidden="true" focusable="false" style={style}>
-      {/* Head */}
-      <circle cx="11.5" cy="3.5" r="2"/>
-      {/* Torso & arm */}
-      <path d="M14.5 8H9L7.5 15H10l-.5 1.5H7L6 20h2l.5-2h2.5l.5 2H14l-1-7h2.5l-1-5z"/>
-      {/* Wheel */}
-      <circle cx="9" cy="20" r="2.5" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-      <circle cx="14.5" cy="19.5" r="1.5" fill="none" stroke="currentColor" strokeWidth="1.3"/>
+      <path d={A11Y_PATH}/>
     </svg>
   )
 }
+
+// the menu's words in English (the page's own language decides)
+const EN = {
+  'תפריט נגישות': 'Accessibility', 'גודל טקסט': 'Text size', 'רגיל': 'Normal', 'ניגודיות וצבע': 'Contrast and colour', 'ניגודיות גבוהה': 'High contrast', 'ניגודיות הפוכה': 'Inverted colours', 'שחור-לבן': 'Black and white',
+  'עזרי קריאה': 'Reading', 'פונט קריא (Arial)': 'Readable font (Arial)', 'ריווח מוגדל': 'More spacing', 'הדגש קישורים': 'Highlight links', 'פס קריאה': 'Reading line', 'הדגש כותרות': 'Highlight headings',
+  'ניווט ואינטראקציה': 'Getting around', 'הדגש פוקוס מקלדת': 'Show keyboard focus', 'סמן עכבר גדול': 'Large pointer', 'תנועה ואנימציות': 'Motion', 'עצור אנימציות': 'Stop animations', 'קריאת טקסט': 'Read aloud', 'קרא בקול': 'Read the page', 'עצור קריאה': 'Stop reading',
+  'אפס את כל ההגדרות': 'Reset everything', 'סגור תפריט נגישות': 'Close the accessibility menu', 'WCAG 2.1 AA · תקן ישראלי 5568': 'WCAG 2.1 AA · Israeli Standard 5568', 'הצהרת נגישות מלאה': 'Accessibility statement (Hebrew)', 'האתר עושה מאמצים לעמוד בדרישות הנגישות בהתאם לתקן הישראלי 5568.': 'We work to meet Israeli Standard 5568 on accessibility.',
+}
+const isEn = () => typeof document !== 'undefined' && document.documentElement.lang === 'en'
+const tr = he => (isEn() && EN[he]) || he
 
 function Item({ label, icon, active, onClick, desc }) {
   return (
@@ -459,9 +438,9 @@ function Item({ label, icon, active, onClick, desc }) {
       className={`a11y-it${active ? ' on' : ''}`}
       onClick={onClick}
       aria-pressed={active}
-      aria-label={desc || label}>
+      aria-label={(!isEn() && desc) || tr(label)}>
       <span className="a11y-ico" aria-hidden="true" style={{ fontSize: 18 }}>{icon}</span>
-      <span>{label}</span>
+      <span>{tr(label)}</span>
       <span className="a11y-chk" aria-hidden="true">{active ? '✓' : ''}</span>
     </button>
   )
@@ -473,10 +452,10 @@ function RowItem({ label, icon, active, onClick, desc }) {
       className={`a11y-it${active ? ' on' : ''}`}
       onClick={onClick}
       aria-pressed={active}
-      aria-label={desc || label}
-      style={{ flexDirection:'column', gap:6, padding:'10px 6px', fontSize:11.5, textAlign:'center', justifyContent:'center', flex:1 }}>
+      aria-label={(!isEn() && desc) || tr(label)}
+      style={{ flexDirection:'column', gap:6, padding:'10px 6px', fontSize:13.5, textAlign:'center', justifyContent:'center', flex:1 }}>
       <span className="a11y-ico" aria-hidden="true" style={{ fontSize:18, margin:'0 auto' }}>{icon}</span>
-      <span>{label}</span>
+      <span>{tr(label)}</span>
     </button>
   )
 }
@@ -553,8 +532,8 @@ function Declaration({ onClose }) {
 }
 
 // ── Main Widget ───────────────────────────────────────────────────────────────
-export default function AccessibilityWidget() {
-  const [open,     setOpen]     = useState(false)
+export default function AccessibilityWidget({ startOpen = false }) {
+  const [open,     setOpen]     = useState(startOpen)
   const [prefs,    setPrefs]    = useState(loadPrefs)
   const [showDecl, setShowDecl] = useState(false)
   const [liveMsg,  setLiveMsg]  = useState('')
@@ -689,13 +668,13 @@ export default function AccessibilityWidget() {
         id="a11y-btn"
         ref={triggerRef}
         onClick={() => setOpen(o => !o)}
-        aria-label="פתח תפריט נגישות"
+        aria-label={tr('תפריט נגישות')}
         aria-expanded={open}
         aria-controls={open ? 'a11y-panel' : undefined}
         aria-haspopup="dialog"
         aria-keyshortcuts="Alt+A"
-        title="תפריט נגישות – לחץ לפתיחה (Alt+A)">
-        <A11yIcon size={26}/>
+        title={tr('תפריט נגישות')}>
+        <A11yIcon size={28}/>
       </button>
 
       {/* ── Panel ───────────────────────────────────────────────────────── */}
@@ -714,17 +693,17 @@ export default function AccessibilityWidget() {
             <div id="a11y-hdr">
               <A11yIcon size={30}/>
               <div style={{ flex:1 }}>
-                <div id="a11y-panel-title" style={{ fontWeight:800, fontSize:16.5, lineHeight:1.25 }}>תפריט נגישות</div>
-                <div id="a11y-panel-desc" style={{ fontSize:11, opacity:.6, marginTop:3, lineHeight:1.4 }}>WCAG 2.1 AA · תקן ישראלי 5568</div>
+                <div id="a11y-panel-title" style={{ fontWeight:800, fontSize:16.5, lineHeight:1.25 }}>{tr('תפריט נגישות')}</div>
+                <div id="a11y-panel-desc" style={{ fontSize:13, marginTop:3, lineHeight:1.4 }}>{tr('WCAG 2.1 AA · תקן ישראלי 5568')}</div>
               </div>
-              <button id="a11y-hdr-close" ref={closeRef} onClick={onClose} aria-label="סגור תפריט נגישות">✕</button>
+              <button id="a11y-hdr-close" ref={closeRef} onClick={onClose} aria-label={tr('סגור תפריט נגישות')}>✕</button>
             </div>
 
             {/* Body */}
             <div id="a11y-body" role="group" aria-label="אפשרויות נגישות">
 
               {/* ── Text size ─────────────────────────────────────── */}
-              <div className="a11y-sec">גודל טקסט</div>
+              <div className="a11y-sec">{tr('גודל טקסט')}</div>
               <div className="a11y-sizes" role="group" aria-label="בחר גודל טקסט">
                 {[
                   { v:0, lbl:'רגיל',   size:'13px' },
@@ -737,15 +716,15 @@ export default function AccessibilityWidget() {
                     className={`a11y-sz${prefs.textSize === v ? ' on' : ''}`}
                     onClick={() => set('textSize', v)}
                     aria-pressed={prefs.textSize === v}
-                    aria-label={`גודל טקסט ${lbl}`}
+                    aria-label={`${tr('גודל טקסט')} ${tr(lbl)}`}
                     style={{ fontSize: size }}>
-                    {lbl}
+                    {tr(lbl)}
                   </button>
                 ))}
               </div>
 
               {/* ── Contrast ──────────────────────────────────────── */}
-              <div className="a11y-sec">ניגודיות וצבע</div>
+              <div className="a11y-sec">{tr('ניגודיות וצבע')}</div>
               <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:5 }}>
                 <RowItem icon="◑" label="ניגודיות גבוהה" active={prefs.contrast==='high'}   onClick={() => setContrast('high')}   desc="הפעל ניגודיות גבוהה"/>
                 <RowItem icon="◐" label="ניגודיות הפוכה" active={prefs.contrast==='invert'} onClick={() => setContrast('invert')} desc="היפוך צבעי האתר"/>
@@ -753,7 +732,7 @@ export default function AccessibilityWidget() {
               </div>
 
               {/* ── Reading aids ───────────────────────────────────── */}
-              <div className="a11y-sec">עזרי קריאה</div>
+              <div className="a11y-sec">{tr('עזרי קריאה')}</div>
               <Item icon="T" label="פונט קריא (Arial)" active={prefs.font}    onClick={() => toggle('font')}    desc="החלף לפונט נגיש"/>
               <Item icon="⇕" label="ריווח מוגדל"       active={prefs.spacing} onClick={() => toggle('spacing')} desc="הגדל ריווח בין שורות ואותיות"/>
               <Item icon="🔗" label="הדגש קישורים"     active={prefs.links}   onClick={() => toggle('links')}   desc="הדגש את כל הקישורים"/>
@@ -761,18 +740,18 @@ export default function AccessibilityWidget() {
               <Item icon="#" label="הדגש כותרות"        active={prefs.headings}    onClick={() => toggle('headings')}    desc="הדגש כותרות H1–H6 לניווט קל"/>
 
               {/* ── Navigation & interaction ───────────────────────── */}
-              <div className="a11y-sec">ניווט ואינטראקציה</div>
+              <div className="a11y-sec">{tr('ניווט ואינטראקציה')}</div>
               <Item icon="⌨" label="הדגש פוקוס מקלדת" active={prefs.focus}     onClick={() => toggle('focus')}     desc="הדגש אלמנטים בפוקוס מקלדת"/>
               <Item icon="🖱" label="סמן עכבר גדול"    active={prefs.bigCursor} onClick={() => toggle('bigCursor')} desc="הגדל את סמן העכבר"/>
 
               {/* ── Motion ────────────────────────────────────────── */}
-              <div className="a11y-sec">תנועה ואנימציות</div>
+              <div className="a11y-sec">{tr('תנועה ואנימציות')}</div>
               <Item icon="⏸" label="עצור אנימציות" active={prefs.noAnim} onClick={() => toggle('noAnim')} desc="השבת אנימציות ומעברים"/>
 
               {/* ── TTS ───────────────────────────────────────────── */}
               {typeof window !== 'undefined' && window.speechSynthesis && (
                 <>
-                  <div className="a11y-sec">קריאת טקסט</div>
+                  <div className="a11y-sec">{tr('קריאת טקסט')}</div>
                   <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:5 }}>
                     <RowItem icon="🔊" label="קרא בקול" onClick={speak}     desc="קרא את תוכן הדף"/>
                     <RowItem icon="🔇" label="עצור קריאה" onClick={stopSpeak} desc="עצור קריאה"/>
@@ -781,18 +760,18 @@ export default function AccessibilityWidget() {
               )}
 
               {/* ── Reset ─────────────────────────────────────────── */}
-              <button className="a11y-rst" onClick={reset} aria-label="אפס את כל הגדרות הנגישות">
-                ↺ &nbsp;אפס את כל ההגדרות
+              <button className="a11y-rst" onClick={reset}>
+                {tr('אפס את כל ההגדרות')}
               </button>
             </div>
 
             {/* Footer */}
             <div id="a11y-ftr">
               <p style={{ margin:'0 0 6px' }}>
-                האתר עושה מאמצים לעמוד בדרישות הנגישות בהתאם לתקן הישראלי 5568.
+                {tr('האתר עושה מאמצים לעמוד בדרישות הנגישות בהתאם לתקן הישראלי 5568.')}
               </p>
-              <button className="a11y-ftr-link" onClick={() => setShowDecl(true)} aria-label="פתח הצהרת נגישות מלאה">
-                הצהרת נגישות מלאה ←
+              <button className="a11y-ftr-link" onClick={() => setShowDecl(true)}>
+                {tr('הצהרת נגישות מלאה')}
               </button>
             </div>
           </div>

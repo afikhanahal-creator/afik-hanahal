@@ -36,7 +36,7 @@ function markers(html = '') {
   const og = (html.match(/<meta property="og:title" content="([^"]*)"/) || [])[1]
   const preload = (html.match(/<link rel="preload"[^>]*as="image"[^>]*>/) || [])[0]
   const layer = html.slice(html.indexOf('<div id="afik-pre"'))
-  const img = layer.startsWith('<div') ? (layer.match(/<img[^>]*>/) || [])[0] : null
+  const img = layer.startsWith('<div') ? (layer.match(/<img class="ap-img"[^>]*>/) || layer.match(/<img[^>]*>/) || [])[0] : null
   return {
     landing: html.includes('id="afik-pre"'), homeLayer: html.includes('id="afik-pre-home"'),
     photoFirst: html.includes('afik/module'), shared: html.includes('__afikShared'), lqip: html.includes('__lqip') || /data:image\/jpeg;base64,/.test(html),
@@ -163,7 +163,7 @@ async function visit(url, label, profile, { title, expectLayer = 'afik-pre' } = 
   const T = JSON.stringify(title || ''), L = JSON.stringify(expectLayer)
   const text = await pg.waitForFunction(`(${visibleSrc})(${T})`, null, { timeout: 25000, polling: 50 }).then(() => Date.now() - t0, () => null)
   const layerSeen = await pg.evaluate(id => !!document.getElementById(id), expectLayer)
-  const photo = pg.waitForFunction(`(()=>{const i=document.querySelector('#'+${L}+' img')||document.querySelector('#root img');return !!(i&&i.complete&&i.naturalWidth>0)})()`, null, { timeout: 25000, polling: 50 }).then(() => Date.now() - t0, () => null)
+  const photo = pg.waitForFunction(`(()=>{const i=document.querySelector('#'+${L}+' .ap-img')||document.querySelector('#'+${L}+' .h-feat>img')||document.querySelector('#root img');return !!(i&&i.complete&&i.naturalWidth>0)})()`, null, { timeout: 25000, polling: 50 }).then(() => Date.now() - t0, () => null)
   const takeoverMs = await pg.waitForFunction(`!document.getElementById(${L}) && (${visibleSrc})(${T})`, null, { timeout: 25000, polling: 100 }).then(() => Date.now() - t0, () => null)
   const photoMs = await photo
   await pg.waitForTimeout(Math.max(0, 10500 - (Date.now() - t0)))

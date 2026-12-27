@@ -46,6 +46,12 @@ if (ACTIONS.includes('propcheck')) {
     } catch (e) { console.log(label, 'error', e.message) }
   }
 }
+// listings — the published list as every visitor gets it: which fields each property really has (the facts the site can show)
+if (ACTIONS.includes('listings')) {
+  const list = await fetch(`${SITE}/api/properties?t=${Date.now()}`, { signal: AbortSignal.timeout(20000) }).then(r => r.json()).catch(() => [])
+  const long = new Set(['description', 'images', 'videos', 'pdfs', 'logo', 'mapsUrl', 'landingPageUrl', 'videoUrl'])
+  for (const p of Array.isArray(list) ? list : []) console.log('listing', JSON.stringify(Object.fromEntries(Object.entries(p).filter(([k, v]) => v !== '' && v != null && v !== false && !(Array.isArray(v) && !v.length) && !/contact|phone|owner|email|intake/i.test(k)).map(([k, v]) => [k, long.has(k) ? (Array.isArray(v) ? v.length : String(v).length) : v]))))
+}
 if (ACTIONS.includes('slim')) {
   for (let i = 1; i <= 8; i++) {
     const r = await fetch(`${SITE}/api/properties?slim=1`, { method: 'POST', headers: H, signal: AbortSignal.timeout(40000) })

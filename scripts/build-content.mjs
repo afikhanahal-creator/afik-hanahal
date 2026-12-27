@@ -22,6 +22,7 @@ import { PLATES, EXTRA, plate } from '../lib/glossary-art.js'
 import { pageErrors, COPY as PAGE_COPY } from '../content/site-pages.mjs'
 import { articleBody, guidesHub, listHub, questionsHub, questionsJs, allPages, notFound, renderSection, faqBlock, listName, colorOf, titleParts } from '../lib/site-pages.js'
 import { FACES, PRELOAD, REVEAL_JS, BASE, GLOSSARY as GLOSSARY_CSS, PAGES as PAGES_CSS } from '../lib/page-style.js'
+import { SIDE_CSS, sideButtons } from '../lib/side-buttons.js'
 import { hubBody, termBody, row, splitTitle, searchIndex, indexUrl, MAG_HEAD_JS, magJs, ARROW } from '../lib/glossary-page.js'
 import { COMPANY } from '../content/company.mjs'
 import { TOOLS } from '../content/tools.mjs'
@@ -199,6 +200,9 @@ function askBlock(page, lang) {
 <aside class="tr" aria-labelledby="trust-h"><div class="w"><h2 id="trust-h">${esc(u.trustTitle)}</h2><ul>${u.trustPoints.map(p => `<li>${esc(p)}</li>`).join('')}</ul><a class="go" href="${pagePath('company', '', lang)}">${esc(u.nav.company)} ${ARROW}</a></div></aside>`}`
 }
 
+// the accessibility menu, built by Vite as a file of its own (src/a11y-embed.jsx), downloaded on the first press
+const A11Y_JS = (f => (f ? `/assets/${f}` : ''))((fs.existsSync(path.join(DIST, 'assets')) ? fs.readdirSync(path.join(DIST, 'assets')) : []).find(f => /^a11y-[\w-]+\.js$/.test(f)))
+if (!A11Y_JS) console.warn('dist/assets/a11y-*.js is missing: the accessibility button of the static pages opens /accessibility')
 const WA_NUM = SITE.whatsapp.replace(/\D/g, '')
 /** the table of contents follows the reader */
 const TOC_JS = "(function(){var L=[].slice.call(document.querySelectorAll('.toc a'));if(!L.length)return;var t=0,c=null,S=L.map(function(a){return document.getElementById(decodeURIComponent(a.hash.slice(1)))});function r(){t=0;var b=null;S.forEach(function(s,i){if(s&&s.getBoundingClientRect().top<=innerHeight*.34)b=L[i]});if(b===c)return;if(c)c.removeAttribute('aria-current');c=b;if(b)b.setAttribute('aria-current','true')}addEventListener('scroll',function(){if(!t){t=1;requestAnimationFrame(r)}},{passive:true});r()})();"
@@ -222,7 +226,7 @@ ${robots ? `<meta name="robots" content="${robots}">` : noindex ? '<meta name="r
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${attr(title)}"><meta name="twitter:description" content="${attr(description)}"><meta name="twitter:image" content="${abs(page.image || SITE.ogImage)}">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="96x96" href="/img/favicon-96.png"><link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 ${PRELOAD}<style>${FACES}html{opacity:0;transition:opacity .15s ease}</style><noscript><style>html{opacity:1}</style></noscript><script>${REVEAL_JS}${mag ? MAG_HEAD_JS : ''}</script>
-<style>${BASE}${mag ? GLOSSARY_CSS : PAGES_CSS}</style>
+<style>${BASE}${SIDE_CSS}${mag ? GLOSSARY_CSS : PAGES_CSS}</style>
 <script type="application/ld+json">${JSON.stringify(schema)}</script>
 ${ANALYTICS}
 </head>
@@ -231,6 +235,7 @@ ${ANALYTICS}
 <header class="top"><div class="w topbar"><a class="brand" href="${homePath(lang)}"><img src="/img/logo-afik-hanachal.svg" alt="${attr(SITE.brand[lang])}" width="96" height="92"></a><nav class="main" aria-label="${esc(u.nav.services)}">${nav}</nav><div class="topcta"><a class="btn small" href="${altUrl}" hreflang="${otherLang}" lang="${otherLang}" aria-label="${otherLang === 'en' ? 'English' : 'עברית'}">${otherLang === 'en' ? 'EN' : 'עב'}</a><a class="btn btn-wa small" href="${SITE.whatsapp}" target="_blank" rel="noopener">${esc(u.ctaWa)}</a><details class="mnu"><summary class="btn small"><i></i>${esc(PAGE_COPY[lang].menu)}</summary><nav aria-label="${esc(PAGE_COPY[lang].menu)}"><a href="${homePath(lang)}">${esc(u.nav.home)}</a>${nav}</nav></details></div></div></header>
 <main id="main">${body}</main>
 <div class="sticky-cta" role="region" aria-label="${attr(u.nav.contact)}"><a class="btn btn-wa" href="${SITE.whatsapp}" target="_blank" rel="noopener">${esc(u.ctaWa)}</a><a class="btn btn-p" href="#contact" data-cta="sticky">${esc(CTA[page.cta || 'consult'][lang].b)}</a></div>
+${sideButtons({ lang, wa: SITE.whatsapp, module: A11Y_JS })}
 <footer class="site"><div class="w"><div class="fgrid">
 <div><img src="/img/logo-afik-hanachal.svg" alt="" width="100" height="96" loading="lazy"><a class="tel" href="tel:${SITE.phoneIntl}">${SITE.phone}</a><a href="mailto:${SITE.email}">${SITE.email}</a><div style="margin-top:14px">${esc(lang === 'en' ? SITE.legalNameEn : SITE.legalName)}</div><div>${esc(u.footer.company)} ${SITE.regNumber}</div><div>${esc(u.footer.address)}: ${esc(lang === 'en' ? SITE.address.streetEn + ', ' + SITE.address.city.en : SITE.address.street + ', ' + SITE.address.extra + ', ' + SITE.address.city.he)}</div><div>${esc(u.footer.hours)}: ${esc(SITE.hours[lang])}</div></div>
 <div><h3>${esc(u.nav.services)}</h3>${SERVICES.map(p => `<a href="${pagePath('service', p.slug, lang)}">${esc(p[lang].cardTitle || p[lang].h1)}</a>`).join('')}</div>
@@ -460,7 +465,7 @@ for (const r of SECTION_ROUTES) for (const lang of LANGS) {
   // the Hebrew home keeps its own hand-written head (index.html — the landing pages /p/<id> are rendered from it too); it only
   // gains its English pair /en/ in hreflang
   if (p === '/') { fs.writeFileSync(path.join(DIST, 'index.html'), TEMPLATE.replace(/(<link rel="alternate" hreflang="he"[^>]*>)/i, `$1\n    <link rel="alternate" hreflang="en" href="${ORIGIN}/en/" />`)); continue }
-  const html = renderHome(applyRouteHead(TEMPLATE, r, lang, ORIGIN), [], { route: { id: r.id, lang, path: p, title: r.title[lang], desc: r.desc[lang] } })
+  const html = renderHome(applyRouteHead(TEMPLATE, r, lang, ORIGIN), [], { route: { id: r.id, lang, path: p, title: r.title[lang], desc: r.desc[lang], alt: { [lang]: r.path[lang === 'en' ? 'he' : 'en'] } } })
   const f = path.join(DIST, p, 'index.html'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); sectionPages++
 }
 console.log(`[content] ${sectionPages} section pages (${SECTION_ROUTES.length} sections × ${LANGS.length} languages, the Hebrew home is index.html)`)
