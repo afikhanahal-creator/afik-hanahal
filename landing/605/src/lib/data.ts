@@ -19,7 +19,7 @@ export const TYPES: AptType[] = [
   { id: "g4", name: ["דירת גן 4 חדרים", "4-room garden apartment"], sizes: [size(115, 100)] },
   { id: "g5", name: ["דירת גן 5 חדרים", "5-room garden apartment"], sizes: [size(141, 120, ["גינה", "garden"])], cost: { land: 3480000, build: 2000000, total: 5480000, market: 6840000, stages: [1461316, 543846, 1474838] } },
   { id: "mini", name: ["מיני פנטהאוז 5 חדרים", "5-room mini penthouse"], sizes: [size(144, 25)], cost: { land: 3539000, build: 1850000, total: 5389000, market: 6657000, stages: [1100000, 939000, 1500000] } },
-  { id: "pent", name: ["פנטהאוז 5 חדרים", "5-room penthouse"], sizes: [size(162, 64)], cost: { land: 4053000, build: 2412500, total: 6465500, market: 9264000, stages: [1697869, 634487, 1720644] } },
+  { id: "pent", name: ["פנטהאוז 5 חדרים", "5-room penthouse"], sizes: [size(161, 66, ["מרפסות", "terraces"])], cost: { land: 4053000, build: 2412500, total: 6465500, market: 9264000, stages: [1697869, 634487, 1720644] } },
 ];
 
 /** What each architectural plan in the presentation shows. */
