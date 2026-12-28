@@ -3548,7 +3548,7 @@ menu is as tall as the screen, the links show, a link and ✕ close it).
 
 The office: "improve the properties area and the pages so they are no less good than Yad2", after the redesign of the whole site was withdrawn: **the look stays the
 site's** (night blue, periwinkle, green, Rubik, and its light theme); only the properties section, the property page and the admin gallery changed. Yad2 itself is blocked in the cloud.
-**Rules** (pure, tested): `lib/prop-view.js` (headline = the street, place line, order, `onSite()`, spec table, amenities, monthly payment, listing number, `missingFacts()`),
+**Rules** (pure, tested): `lib/prop-view.js` (headline = the street, place line, order, `onSite()`, spec table, amenities, monthly payment, listing number, `listingGaps()`),
 `lib/price-history.js` (a lowered price is kept by `lib/property-store.js` on save; "ירד ב־…" for 60 days, `hidePriceDrop` turns it off), `lib/listings-map.js` (a drawn map of the
 coast: how many listings per town, never an exact place). **Sold / rented leave the list by themselves** unless `showSold`; their `/p/<id>` stays and says so.
 **One stylesheet for the app and the HTML drawn before it:** `lib/listings-style.js`, every rule under `.ls` through `lib/scope-css.js` (`.day` = light theme). Classes: `ls-*` section,
