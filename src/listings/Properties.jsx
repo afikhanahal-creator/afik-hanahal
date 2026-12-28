@@ -1,8 +1,8 @@
 // "הנכסים שלנו", built the way people already read listings in Israel (2026-12-27, the office: "no less good than Yad2"), in the site's own
 // look: projects first, categories, one bar of filters, how many were found and how to sort them, and the same listings as cards, as rows
-// or on a map. A phone starts with rows and filters in a sheet. A card is a real link to the property's page (/p/<id>); a plain click opens
+// or on a map. A phone starts with large cards that swipe sideways (Swipe; the office, 2026-12-28: "not in a column"), filters and sorting in a sheet. A card is a real link to the property's page (/p/<id>); a plain click opens
 // the property over the site. What a card says is lib/prop-view.js cardOf(); lib/listings-static.js draws the same card in the HTML.
-import { Suspense, lazy, memo, useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, memo, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { TR, sortByOrder, useFavs, toggleFav, thumbImg, imgFallback } from '../App.jsx'
 import { CATS, AMENITIES, builtSqm, cardOf, cityLabel, typeLabel, isDone, isNew, onSite, photosOf, priceNum, projectStrip } from '../../lib/prop-view.js'
@@ -37,12 +37,29 @@ export const Card = memo(function Card({ prop, onOpen, eager }) {
         <p className="l">{c.sub}</p>
         <p className="x">{c.facts.map(f => <span key={f}>{f}</span>)}</p>
         {c.tags.length > 0 && <p className="q">{c.tags.map(f => <span key={f}>{f}</span>)}</p>}
-        <div className="pc-r"><strong>{c.price}</strong>{c.drop && <em>{c.drop}</em>}{c.sqm && <span>{c.sqm}</span>}</div>
+        <div className="pc-r"><strong>{c.price}</strong>{c.drop && <em>{c.drop}</em>}{c.sqm && <span>{c.sqm}</span>}<i className="pc-g" aria-hidden="true">{tx('לפרטים', 'Details')}</i></div>
       </div>
       <button type="button" className="pc-b pc-h" aria-pressed={fav} aria-label={`${fav ? t.favRemove : t.favAdd}: ${name}`} onClick={() => toggleFav(prop.id)}><Heart on={fav}/></button>
     </article>
   )
 })
+
+/** a phone's listings: one large card, the next one peeking in; arrows and how far along underneath */
+export function Swipe({ total, all, children }) {
+  const { tx } = useT(), ref = useRef(null), [i, setI] = useState(0)
+  const step = el => (el.children[1] ? Math.abs(el.children[1].offsetLeft - el.children[0].offsetLeft) : el.clientWidth) || 1
+  const read = () => { const el = ref.current, x = Math.abs(el.scrollLeft); setI(x >= el.scrollWidth - el.clientWidth - 4 ? total - 1 : Math.min(total - 1, Math.round(x / step(el)))) }
+  const go = d => { const el = ref.current, k = Math.max(0, Math.min(total - 1, i + d)); el.scrollTo({ left: (getComputedStyle(el).direction === 'rtl' ? -1 : 1) * k * step(el), behavior: window.matchMedia?.('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }) }
+  return <>
+    <div className="ls-grid" data-v="cards" ref={ref} onScroll={read}>{children}</div>
+    {total > 1 && <div className="ls-pg">
+      <button type="button" className="ib" aria-label={tx('הנכס הקודם', 'Previous property')} disabled={!i} onClick={() => go(-1)}><Ar/></button>
+      <div><p>{tx(<><b>{i + 1}</b> מתוך {total}</>, <><b>{i + 1}</b> of {total}</>)}</p><span aria-hidden="true"><i style={{ width: `${100 / total}%`, transform: `translateX(${(document.documentElement.dir === 'ltr' ? 1 : -1) * i * 100}%)` }}/></span></div>
+      <button type="button" className="ib nx" aria-label={tx('הנכס הבא', 'Next property')} disabled={i >= total - 1} onClick={() => go(1)}><Ar/></button>
+    </div>}
+    {all && total > 2 && <button type="button" className="btn ls-all" onClick={all}>{tx(`כל ${total} הנכסים ברשימה`, `All ${total} properties in a list`)}</button>}
+  </>
+}
 
 function Strip({ list, onOpen }) {
   const { lang, en, tx } = useT(), a = projectStrip(list)
@@ -65,10 +82,10 @@ function Sheet({ title, onClose, foot, children }) {
 export const Properties = memo(function Properties({ list, unavailable, onOpen, onContact }) {
   const { lang, tx } = useT(), t = TR[lang] || TR.he, favs = useFavs()
   const [f, setF] = useState(() => ({ cat: '', sort: '', ...NONE, ...keep.get('sessionStorage', 'afik_listings_f', {}) })), [n, setN] = useState(PAGE), [more, setMore] = useState(false)
-  const [phone, setPhone] = useState(() => !!window.matchMedia?.('(max-width:820px)').matches), [view, setV] = useState(() => keep.get('localStorage', 'afik_listings_view', '') || (phone ? 'list' : 'cards'))
+  const [phone, setPhone] = useState(() => !!window.matchMedia?.('(max-width:820px)').matches), [view, setV] = useState(() => keep.get('localStorage', 'afik_listings_view2', '') || 'cards')
   useEffect(() => { const m = window.matchMedia?.('(max-width:820px)'), h = () => { setPhone(m.matches); setMore(false) }; m?.addEventListener?.('change', h); return () => m?.removeEventListener?.('change', h) }, [])
   useEffect(() => { keep.set('sessionStorage', 'afik_listings_f', f) }, [f])
-  const setView = v => { setV(v); keep.set('localStorage', 'afik_listings_view', v) }
+  const setView = v => { setV(v); keep.set('localStorage', 'afik_listings_view2', v) }
   const set = k => v => { setF(x => ({ ...x, [k]: v, ...(k === 'cat' ? { type: '' } : {}) })); setN(PAGE) }
   const live = useMemo(() => sortByOrder(list).filter(onSite), [list])
   const inCat = f.cat ? live.filter(p => p.category === f.cat) : live
@@ -105,36 +122,38 @@ export const Properties = memo(function Properties({ list, unavailable, onOpen, 
     to: () => homes && <Sel show id="rto" label={tx('חדרים עד', 'Rooms up to')} value={f.roomsTo} set={set('roomsTo')} all={tx('הכל', 'Any')} items={[3, 4, 5, 6, 7].map(v => [String(v), tx(`${v} חדרים`, `${v} rooms`)])}/>,
     size: wide => <Sel show wide={wide} id="size" label={tx('שטח מ־', 'Size from')} value={f.size} set={set('size')} all={tx('הכל', 'Any')} items={[80, 100, 130, 160, 200, 300].map(v => [String(v), tx(`${v} מ״ר`, `${v} m²`)])}/>,
     has: () => feats.length > 0 && <fieldset className="ls-has"><legend>{tx('חייב להיות', 'Must have')}</legend>{feats.map(([k, l]) => <label key={k}><input type="checkbox" checked={f.has.includes(k)} onChange={() => set('has')(f.has.includes(k) ? f.has.filter(x => x !== k) : [...f.has, k])}/><span>{l}</span></label>)}</fieldset>,
-    sort: () => <Sel id="sort" label={t.sortLabel} value={f.sort} set={set('sort')} all={tx('מיון: הנבחרים שלנו', 'Sort: our picks')} items={[['new', t.sortNewest], ['up', t.sortPriceAsc], ['down', t.sortPriceDesc], ['big', tx('שטח: מהגדול לקטן', 'Size: largest first')]]}/>,
+    sort: show => <Sel show={show} wide={show} id="sort" label={t.sortLabel} value={f.sort} set={set('sort')} all={tx('מיון: הנבחרים שלנו', 'Sort: our picks')} items={[['new', t.sortNewest], ['up', t.sortPriceAsc], ['down', t.sortPriceDesc], ['big', tx('שטח: מהגדול לקטן', 'Size: largest first')]]}/>,
     fav: () => <button type="button" className="chip ls-fav" aria-pressed={f.fav} onClick={() => set('fav')(!f.fav)}><Heart on={f.fav}/>{t.favorites}{favs.size > 0 && <b>{favs.size}</b>}</button>,
   }
-  const cards = shown.slice(0, n).map((p, i) => <Card key={p.id} prop={p} onOpen={onOpen} eager={i < 4}/>)
+  const swipe = phone && view !== 'list'   // a phone swipes through everything that was found
+  const vw = <div className="ls-vw" role="group" aria-label={tx('איך להציג', 'Show as')}>{[['cards', tx('כרטיסים', 'Cards')], ['list', tx('רשימה', 'List')], ['map', tx('מפה', 'Map')]].map(([k, l]) => <button key={k} type="button" aria-pressed={view === k} aria-label={l} title={l} onClick={() => setView(k)}><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d={VIEW[k]} fill="none" stroke="currentColor" strokeWidth="1.6"/></svg><span>{l}</span></button>)}</div>
+  const cards = (swipe ? shown : shown.slice(0, n)).map((p, i) => <Card key={p.id} prop={p} onOpen={onOpen} eager={i < 4}/>)
   return (
     <Ls>
       {live.length > 0 && <>
-        <Strip list={live} onOpen={onOpen}/>
+        {!phone && <Strip list={live} onOpen={onOpen}/>}
         <div className="ls-tabs" role="group" aria-label={tx('סוג נכס', 'Property type')}>{[['', t.allProperties, live.length], ...Object.entries(CATS).map(([k, v]) => [k, v[lang] || v.he, live.filter(p => p.category === k).length]).filter(x => x[2])].map(([k, l, c]) => <button key={k} type="button" aria-pressed={f.cat === k} onClick={() => set('cat')(k)}>{l}<i>{c}</i></button>)}</div>
         {phone
-          ? <div className="ls-bar"><button type="button" className="chip ls-flt" aria-haspopup="dialog" aria-expanded={more} onClick={() => setMore(true)}><Tune/>{tx('סינון', 'Filters')}{on.length > 0 && <b>{on.length}</b>}</button>{S.sort()}</div>
+          ? <div className="ls-bar"><p className={swipe ? 'sr' : 'ls-cnt'} role="status">{nText(shown.length)}</p><button type="button" className="chip ls-flt" aria-haspopup="dialog" aria-expanded={more} aria-label={tx('סינון ומיון', 'Filter and sort')} onClick={() => setMore(true)}><Tune/>{swipe ? tx('סינון ומיון', 'Filter and sort') : tx('סינון', 'Filters')}{on.length > 0 && <b>{on.length}</b>}</button>{vw}</div>
           : <><div className="ls-fil">{S.city()}{S.type()}{S.max()}{S.rooms()}<button type="button" className="chip ls-flt" aria-expanded={more} aria-controls="pf-more" onClick={() => setMore(x => !x)}><Tune/>{tx('סינון נוסף', 'More filters')}{inMore > 0 && <b>{inMore}</b>}</button>{S.fav()}</div>
             {more && <div className="ls-mor" id="pf-more">{S.min()}{S.to()}{S.size()}{S.has()}</div>}</>}
-        {phone && more && <Sheet title={tx('סינון נכסים', 'Filter properties')} onClose={() => setMore(false)} foot={<><button type="button" className="btn" onClick={clear}>{tx('ניקוי', 'Clear')}</button><button type="button" className="btn btn-p" onClick={() => setMore(false)}>{tx(`הצגת ${nText(shown.length)}`, `Show ${nText(shown.length)}`)}</button></>}>
-          {S.city(true)}{S.type(true)}{S.min()}{S.max(true)}{S.rooms(true)}{S.to()}{S.size(true)}{S.has()}<div className="w2">{S.fav()}</div></Sheet>}
-        <div className="ls-tol">
+        {phone && more && <Sheet title={tx('סינון ומיון', 'Filter and sort')} onClose={() => setMore(false)} foot={<><button type="button" className="btn" onClick={clear}>{tx('ניקוי', 'Clear')}</button><button type="button" className="btn btn-p" onClick={() => setMore(false)}>{tx(`הצגת ${nText(shown.length)}`, `Show ${nText(shown.length)}`)}</button></>}>
+          {S.sort(true)}{S.city(true)}{S.type(true)}{S.min()}{S.max(true)}{S.rooms(true)}{S.to()}{S.size(true)}{S.has()}<div className="w2">{S.fav()}</div></Sheet>}
+        {!phone && <div className="ls-tol">
           <p className="ls-cnt" role="status">{nText(shown.length)}</p>
-          {!phone && S.sort()}
-          <div className="ls-vw" role="group" aria-label={tx('איך להציג', 'Show as')}>{[['cards', tx('כרטיסים', 'Cards')], ['list', tx('רשימה', 'List')], ['map', tx('מפה', 'Map')]].map(([k, l]) => <button key={k} type="button" aria-pressed={view === k} aria-label={l} title={l} onClick={() => setView(k)}><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d={VIEW[k]} fill="none" stroke="currentColor" strokeWidth="1.6"/></svg><span>{l}</span></button>)}</div>
-        </div>
+          {S.sort()}
+          {vw}
+        </div>}
         {on.length > 0 && <div className="ls-on">{on.map(x => <button key={x[0] + (x[2] || '')} type="button" aria-label={tx(`הסרת הסינון: ${x[1]}`, `Remove filter: ${x[1]}`)} onClick={() => drop(x)}>{x[1]}<X/></button>)}<button type="button" className="cl" onClick={clear}>{t.clearFilters}</button></div>}
       </>}
       {!live.length && !unavailable && <div className="ls-grid" data-v={view === 'map' ? 'cards' : view} aria-hidden="true">{[0, 1, 2, 3].map(k => <div key={k} className="pc sk"><div className="pc-i"/><div className="pc-t"/></div>)}</div>}
       {!live.length && unavailable && <div className="ls-non"><p>{t.propsUnavailable}</p><button type="button" className="btn" onClick={() => window.location.reload()}>{t.propsRetry}</button></div>}
       {live.length > 0 && <div className={view === 'map' ? 'ls-lm' : undefined}>
         {view === 'map' && <Suspense fallback={<div className="map sk" style={{ aspectRatio: '1' }}/>}><ListingsMap list={anywhere} city={f.city} onCity={set('city')}/></Suspense>}
-        {shown.length > 0 ? <div className="ls-grid" data-v={view === 'map' ? (phone ? 'list' : 'cards') : view}>{cards}</div>
+        {shown.length > 0 ? (swipe ? <Swipe key={JSON.stringify(f)} total={shown.length} all={() => setView('list')}>{cards}</Swipe> : <div className="ls-grid" data-v={view === 'map' ? 'cards' : view}>{cards}</div>)
           : <div className="ls-non"><p>{f.fav && !favs.size ? t.noFavs : t.noProperties}</p><button type="button" className="btn" onClick={clear}>{t.clearFilters}</button></div>}
       </div>}
-      {shown.length > n && <div className="ls-more"><button type="button" className="btn btn-p" onClick={() => setN(999)}>{tx(`עוד ${shown.length - n} נכסים`, `${shown.length - n} more`)}</button></div>}
+      {!swipe && shown.length > n && <div className="ls-more"><button type="button" className="btn btn-p" onClick={() => setN(999)}>{tx(`עוד ${shown.length - n} נכסים`, `${shown.length - n} more`)}</button></div>}
       {live.length > 0 && <div className="ls-al"><div><b>{tx('רוצים לדעת ראשונים?', 'Want to know first?')}</b><span>{wish ? tx(`נעדכן אתכם כשנכנס נכס כזה: ${wish}`, `We will tell you when one like this comes in: ${wish}`) : tx('השאירו פרטים ונעדכן אתכם כשנכנס נכס שמתאים לכם.', 'Leave your details and we will tell you when a match comes in.')}</span></div><button type="button" className="btn btn-g" onClick={() => onContact({ alert: true, text: wish })}>{tx('עדכנו אותי', 'Keep me posted')}</button></div>}
     </Ls>
   )

@@ -5,7 +5,7 @@ import { TR, HOME, OFFICE, GovMapWidget, SectionBoundary, BookLink, PdfLeadGate,
 import { pricePerSqm as sqmPrice, sqmBasisText } from '../../lib/price-sqm.js'
 import { typeLabel, isRental, isDone, isNew, onSite, priceNum, priceText, priceDrop, placeText, addressText, headline, specRows, amenitiesOf, builtSqm, monthly, monthlyOf, MORTGAGE, listingNo, updatedText, flags, photosOf } from '../../lib/prop-view.js'
 import { Ar, X, Heart, Ls, useDialog, useT, waHref } from './kit.jsx'
-import { Card } from './Properties.jsx'
+import { Card, Swipe } from './Properties.jsx'
 
 const num = v => Number(String(v ?? '').replace(/[^\d.]/g, '')) || 0
 const absUrl = u => { const v = String(u || '').trim(); return !v ? '' : /^(https?:)?\/\//i.test(v) ? v : /^[\w-]+(\.[\w-]+)+/.test(v) ? `https://${v}` : '' }
@@ -119,7 +119,7 @@ export function PropertyWindow({ prop, properties = [], onClose, onContact, onSe
           <p className="pw-no">{tx('מספר מודעה', 'Listing no.')} <bdi>{listingNo(prop)}</bdi>{upd && <span>{upd}</span>}</p></div>
         </aside>
       </div>
-      {similar.length > 0 && <div className="pw-sim"><div className="w"><h2>{tx('עוד נכסים שכדאי לראות', 'More properties to see')}</h2><div className="ls-grid" data-v={phone ? 'list' : 'cards'}>{similar.map(p => <Card key={p.id} prop={p} onOpen={onSelect}/>)}</div></div></div>}
+      {similar.length > 0 && <div className="pw-sim"><div className="w"><h2>{tx('עוד נכסים שכדאי לראות', 'More properties to see')}</h2>{phone ? <Swipe total={similar.length}>{similar.map(p => <Card key={p.id} prop={p} onOpen={onSelect}/>)}</Swipe> : <div className="ls-grid" data-v="cards">{similar.map(p => <Card key={p.id} prop={p} onOpen={onSelect}/>)}</div>}</div></div>}
       <div className="pw-bar"><a className="btn" href={`tel:${OFFICE.tel}`} aria-label={tx('להתקשר', 'Call')} onClick={() => trackEvent('phone_click', { src: 'property', id: prop.id })}><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4 3h3.2l1.5 4-2 1.5a10 10 0 0 0 4.8 4.8l1.5-2 4 1.5V16a1.5 1.5 0 0 1-1.6 1.5A13.5 13.5 0 0 1 2.5 4.6 1.5 1.5 0 0 1 4 3z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/></svg></a><a className="btn" href={wa} target="_blank" rel="noopener noreferrer" onClick={waOn}>{tx('וואטסאפ', 'WhatsApp')}</a><button type="button" className="btn btn-g" onClick={() => onContact(prop)}>{say}</button></div>
     </div>
     {view >= 0 && <Viewer media={media} start={view} title={prop.title} loop={!!prop.videoAutoplay} onClose={() => setView(-1)}/>}

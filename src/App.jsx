@@ -4173,6 +4173,7 @@ export default function App() {
 
   const [properties,   setProperties]   = useState([])
   const [selectedProp, setSelectedProp] = useState(null)
+  const propNav = useRef({ open: false, list: [], closing: false })
   const [showAdmin,    setShowAdmin]    = useState(false)
   const [showWizard,   setShowWizard]   = useState(false)
   const [wizardKey,    setWizardKey]    = useState(0)
@@ -4559,7 +4560,12 @@ export default function App() {
       scrollToSection(rt.id, { smooth })
     }
     go(false)
-    const onPop = () => go(true)
+    // Back with a property open closes it and leaves the reader where they were in the list; Forward opens it again
+    const onPop = () => {
+      const { open, list } = propNav.current, id = propInAddress() && new URLSearchParams(window.location.search).get('p'), again = id && list.find(x => String(x.id) === String(id) && x.published !== false)
+      if (again || open || propNav.current.closing) { propNav.current.closing = false; setSelectedProp(again || null); return }
+      go(true)
+    }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])  // eslint-disable-line react-hooks/exhaustive-deps
@@ -4598,6 +4604,7 @@ export default function App() {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     e.preventDefault(); scrollTo(id)
   }
+  propNav.current.open = !!selectedProp; propNav.current.list = properties
   const openContact = (p=null) => { setContactProp(p); setShowContact(true) }
   // Shareable links: /?p=<id> opens that property once the portfolio has loaded
   const deepLinkDone = useRef(false)
@@ -4675,8 +4682,15 @@ export default function App() {
     const raf = requestAnimationFrame(() => requestAnimationFrame(() => { pre.classList.add('out'); t = setTimeout(() => pre.remove(), 320) }))
     return () => { cancelAnimationFrame(raf); clearTimeout(t) }
   }, [selectedProp, sharedLoading])
+  // a property opened on the site is a step in the history, so a phone's Back closes it instead of leaving the site
   const setPropInUrl = (p) => {
-    try { const u = new URL(window.location.href); if (p) u.searchParams.set('p', p.id); else u.searchParams.delete('p'); window.history.replaceState(null, '', u.pathname + (u.search || '') + (u.hash || '')) } catch {}
+    try {
+      const u = new URL(window.location.href), had = u.searchParams.has('p')
+      if (!p && window.history.state?.prop) { propNav.current.closing = true; window.history.back(); return }
+      if (p) u.searchParams.set('p', p.id); else u.searchParams.delete('p')
+      const to = u.pathname + (u.search || '') + (u.hash || '')
+      if (p && !had) window.history.pushState({ prop: true }, '', to); else window.history.replaceState(had && p ? window.history.state : null, '', to)
+    } catch {}
   }
   const openProperty = (p) => {
     setSelectedProp(p)
@@ -5054,7 +5068,7 @@ export default function App() {
 
       {/* ── PROPERTIES ──────────────────────────────── */}
       {/* under an open property page the list isn't painted, so its late arrival never counts as a jump */}
-      <section id="properties" style={{ padding:'48px 24px', scrollMarginTop:80, position:'relative', zIndex:1, visibility: selectedProp ? 'hidden' : undefined }}>
+      <section id="properties" style={{ padding:'48px 24px', overflowX:'clip', scrollMarginTop:80, position:'relative', zIndex:1, visibility: selectedProp ? 'hidden' : undefined }}>
         {/* ambient blobs */}
         <div style={{ position:'absolute', top:'10%', left:'-5%', width:500, height:500, background:`radial-gradient(circle,${C.purple}0D,transparent 70%)`, pointerEvents:'none' }}/>
         <div style={{ position:'absolute', bottom:'10%', right:'-5%', width:440, height:440, background:`radial-gradient(circle,${C.green}0A,transparent 70%)`, pointerEvents:'none' }}/>
@@ -5062,7 +5076,7 @@ export default function App() {
         <div style={{ maxWidth:1280, margin:'0 auto', position:'relative', zIndex:1 }}>
 
           {/* Header */}
-          <div style={{ textAlign:'center', marginBottom:48 }}>
+          <div style={{ textAlign:'center', marginBottom: isMobile ? 26 : 48 }}>
             <SectionBadge color={C.purple}>{TR[lang]?.propertiesTitle}</SectionBadge>
             <h2 style={{ fontSize:'clamp(28px,4vw,52px)', fontWeight:900, color:C.cream, marginBottom:14 }}>{TR[lang]?.propertiesH2}</h2>
             <p style={{ fontSize:15, color:`${C.cream}99`, maxWidth:520, margin:'0 auto', lineHeight:1.8 }}>
