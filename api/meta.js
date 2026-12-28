@@ -62,6 +62,8 @@ import * as Guard from '../lib/publish-guard.js'
 import * as Market from '../lib/market-sync-server.js'
 import * as Renew from '../lib/market-refresh-server.js'
 import { withPrice } from '../lib/market-price.js'
+import { turnWords } from '../lib/market-words.js'
+import { adFacts, titleIdeas } from '../lib/market-replies.js'
 import * as Ads from '../lib/ads-server.js'
 import * as Catalog from '../lib/wa-catalog-server.js'
 import { samePost } from '../lib/publish-agent.js'
@@ -1419,7 +1421,7 @@ function adsDeps() {
 // GET market-refresh · POST market-refresh-action { op: plan | job } · POST market-refresh-settings (managers) — renewing ads (lib/market-refresh-server.js).
 // market-agent-sync · market-agent-next / -acting / -result (a renewal) — the office's own computer, with a token that opens nothing else (agent/README.md).
 /** the ad as the cloud writes it: the office's own Marketplace draft (kept when it still matches the record), photos ordered for Marketplace */
-async function marketWrite(pid) {
+async function marketWrite(pid, { said = null, symbolic = false } = {}) {
   const wrong = d => { const k = d?.checks || {}; return [...(k.deal?.wrong || []), ...(k.numbers || [])].map(String) }
   let st = await Mkt.state(sb(), pid)
   if (st.error) return st
@@ -1427,7 +1429,13 @@ async function marketWrite(pid) {
   const doc = st.docs.fb_market, own = st.property.images || []
   // the order a person set for Marketplace (market-photos / the Marketing Center's photo picker) wins; else by the photo categories
   const chosen = (doc.media || []).filter(u => own.includes(u))
-  return { title: doc.content.title, text: doc.content.description, photos: chosen.length ? chosen.slice(0, 10) : MktRules.suggestPhotos(own, st.photoTags, 'fb_market'), warn: wrong(doc) }
+  let ad = { title: doc.content.title, text: doc.content.description }
+  // the property was advertised before: the same facts and price in other words; without Claude, another title and order of the same text
+  if (said?.titles.length) {
+    const next = await Mkt.freshAd(sb(), pid, { said }).catch(e => ({ error: e.message }))
+    ad = next.error ? turnWords(ad, titleIdeas(adFacts(st.property), { symbolic: symbolic || st.price?.mode === 'hide' }).map(x => x.title), said, said.count) : next
+  }
+  return { ...ad, photos: chosen.length ? chosen.slice(0, 10) : MktRules.suggestPhotos(own, st.photoTags, 'fb_market'), warn: wrong(doc) }
 }
 /** one price for a property: the record, Render's copy, the intake row it came from, and the site's snapshot and static pages */
 async function marketPrice(pid, price) {
@@ -1459,6 +1467,8 @@ async function handleMarket(req, res, action) {
       const token = String(req.headers?.authorization || '').replace(/^Bearer\s+/i, '')
       if (!(await Market.agentOk(sb(), token))) return res.status(401).json({ error: 'המחשב לא מחובר ל-CRM. חברו אותו מחדש במסך "מרקטפלייס"' })
       const r = ['ready', 'next', 'acting', 'result', 'groups'].includes(what) ? await Renew.agent(sb(), deps, what, b) : await Market.agent(sb(), deps, what, b)
+      // the doorbell rings every 5 minutes: the words of the next upload are written before its turn (nothing to write = one small read). It used to wait for GitHub's tick, hours apart
+      if (what === 'ready') waitUntil(Renew.prepare(sb(), deps, null, { max: 1 }).catch(() => null))
       return res.status(r.error ? 400 : 200).json(r)
     }
     if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
@@ -1468,7 +1478,7 @@ async function handleMarket(req, res, action) {
     if (action === 'market-replies') return res.status(200).json(await Market.replies(sb(), req.method === 'POST' ? b : null))
     if (action === 'market-titles' && req.method === 'POST') { const r = await Market.titles(sb(), deps, b); return res.status(r.error ? (r.code === 'budget' ? 429 : 409) : 200).json(r) }
     if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
-    if (['market-refresh-settings', 'market-refresh-action', 'market-refresh-now'].includes(action)) { const by = gate(req).who?.name || 'admin', r = await ({ 'market-refresh-action': Renew.act, 'market-refresh-now': Renew.ask }[action] || Renew.settings)(sb(), deps, b, { by }); if (action === 'market-refresh-now' && r.made?.length) waitUntil(Renew.prepare(sb(), deps, r.made).catch(() => null)); return res.status(r.error ? 409 : 200).json(r) }
+    if (['market-refresh-settings', 'market-refresh-action', 'market-refresh-now'].includes(action)) { const by = gate(req).who?.name || 'admin', r = await ({ 'market-refresh-action': Renew.act, 'market-refresh-now': Renew.ask }[action] || Renew.settings)(sb(), deps, b, { by }); if (action === 'market-refresh-now' && r.made?.length) waitUntil(Renew.prepare(sb(), deps, r.made).catch(() => null)); else if (action === 'market-refresh-settings' && r.ok) waitUntil(Renew.prepare(sb(), deps).catch(() => null)); return res.status(r.error ? 409 : 200).json(r) }
     if (action === 'market-price') { const r = await Renew.setPrice(sb(), deps, b, { by: gate(req).who?.name || 'admin' }); if (r.ok) waitUntil(Renew.prepare(sb(), deps).catch(() => null)); return res.status(r.error ? 409 : 200).json(r) }
     if (action === 'market-job-edit') { const r = await Renew.editJob(sb(), deps, b, { by: gate(req).who?.name || 'admin' }); return res.status(r.error ? 409 : 200).json(r) }
     if (action === 'market-photos') { const r = await Renew.setPhotos(sb(), deps, b); return res.status(r.error ? 409 : 200).json(r) }

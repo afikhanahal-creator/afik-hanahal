@@ -2593,6 +2593,22 @@ numbers / no ad); the schedule — פעולה · מי ביקש · עיר; the nu
 dropdown opens as a sheet above the bottom bar. QA: the scratchpad's `mrep/qa-filter.cjs` (`PHONE=1`, `DARK=1`; data from `mrep/fixture.mjs`
 with three real queued jobs).
 
+**Every ad goes up again in its turn, with new words and another main photo (stage 13, 2026-12-27 — the office: "every ad is refreshed every few days and goes up again with
+different wording and photos; the prices are exactly what we set"):** `mkt_pilot.fresh` ("העלאה מחדש" in the autopilot's window; off until a manager ticks the deletion again)
+makes every turn a `repost`, also for an ad that does well; `words` = new wording. **Words:** `lib/market-words.js` (tested) + `freshAd()` in `lib/marketing-server.js` (Sonnet 5.5,
+feature `market-words`): the record's facts from another side each time, refused on any number or price the record doesn't have, or on words used before; then `turnWords()`
+(no AI). Before this every repost took the same saved `fb_market` text. **Photos:** `pickMain()`: an unused main photo, and when all were used in 60 days the one that waited longest,
+never the last one (it used to stop with "add a new photo"). **The price lock:** `pack.price` = the price the words were written with; `lockPrice()` when the computer takes the job.
+₪1 survives a republish (`wasSymbolic()`). **Queue:** the pilot's uploads of tomorrow enter today, so a person can edit them; they count on their due day. `settle()` closes the pilot's own
+unclear uploads after a later whole sync. **The brake:** `heldBack()`: Facebook held 2 of the ads that went up since the pilot was set → renewals only, and the screen says so. New words
+are for readers, never a way past the duplicate check: a held ad waits for a person.
+**The words are written before the turn (same day):** `prepare()` also runs when the computer asks for work (every 5 minutes) and after the pilot is saved, soonest first; `numberCheck()` knows the entry date in
+a reader's form (kept `2026-09-20`, written 20.09.2026): it read as an invented number, so most properties fell back to the no-AI wording.
+**Found on the live queue the same day:** land without rooms or a street is tied to its ad by city + dunams / m² (`matcher()`: an active Hadera ad was "not assigned", so a second one was queued); a town
+field that holds the neighbourhood's name counts as a missing town (`missing()`: "אור ים" isn't on Facebook's list and the upload failed there); the sign-in note has the steps and the command (`ConnectSteps`).
+**Skills (2026-12-27):** `amichaiai/marketplace-skill` (MIT, commit fb61526, 13 skills: `mp-*`, `negotiator`) is in `.claude/skills/`, for **personal items only**. It suggests price drops
+and negotiates, so it is never used on a property: `afik-marketplace` holds the office's rules, and the price is changed only by a manager on the screen.
+
 ### Ads & refresh — Afik Hanahal Marketplace AI, phase 1 (admin "מודעות ופרסום", `/admin-panel/ads`) — 2026-12-15
 
 The office: "an automatic marketing manager inside the CRM: manage every ad, refresh old ones, rotate photos, measure what brings
