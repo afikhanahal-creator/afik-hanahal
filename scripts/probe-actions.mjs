@@ -598,6 +598,15 @@ if (ACTIONS.includes('homes')) {
       const m = page.locator(k === 'google' ? '.pw-map iframe' : '.pw-gh').first(); await m.scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(12000)
       show(`homes page ${w} ${k}`, { http, address: page.url().replace(SITE, ''), ...await page.evaluate(() => { const q = s => document.querySelector(s); return { heading: q('.pw h1 span')?.textContent, price: q('.pw-pr')?.textContent, rows: document.querySelectorAll('.pw-f > *').length, preGone: !q('#afik-pre'), sideways: q('.pw') ? q('.pw').scrollWidth - q('.pw').clientWidth : null, govmap: [...document.querySelectorAll('.pw [role=status]')].map(e => e.textContent.trim().slice(0, 90)).filter(Boolean), govmapDrawn: document.querySelectorAll('.pw canvas, .pw iframe[src*=govmap]').length, google: q('.pw-map iframe')?.src.slice(0, 80), title: document.title, canonical: q('link[rel=canonical]')?.href } }), bad: bad.slice(0, 6) })
       await page.screenshot({ path: `probe-out/homes-page-${k}-${w}.png` }).catch(() => {}) }),
+    // a phone's homepage: one row that swipes, the arrows move a card, Back closes a property and stays on the card
+    (async () => { const { page, bad, http } = await open(390, '/'); const o = { http }; try {
+      await page.waitForSelector('#properties .ls-pg p', { timeout: 20000 }); await page.waitForTimeout(2500)
+      const at = () => page.locator('#properties .ls-pg p').innerText()
+      Object.assign(o, await page.evaluate(() => { const g = document.querySelector('#properties .ls-grid'); return { rows: new Set([...g.children].map(c => c.offsetTop)).size, cards: g.children.length, cardWidth: g.children[0].offsetWidth, swipes: g.scrollWidth > g.clientWidth * 2, sideways: document.documentElement.scrollWidth - innerWidth } }))
+      await page.locator('#properties .ls-pg .nx').click(); await page.waitForTimeout(900); o.next = await at()
+      await page.locator('#properties .pc').nth(1).locator('h3 a').click(); await page.waitForSelector('.pw', { timeout: 8000 }); o.opened = page.url().replace(SITE, '')
+      await page.goBack(); await page.waitForTimeout(1200); o.back = { closed: await page.locator('.pw').count() === 0, at: await at(), address: page.url().replace(SITE, '') }
+    } catch (e) { bad.push(e.message.slice(0, 120)) } show('homes swipe 390', { ...o, bad: bad.slice(0, 6) }) })(),
     ...gone.slice(0, 1).map(async p => { const { page, http, bad } = await open(1440, `/p/${p.id}`); await page.waitForTimeout(3500); show('homes sold page', { http, says: await page.evaluate(() => (document.querySelector('.pw')?.innerText.match(/[^\n]*(לא פנוי|נמכר|הושכר)[^\n]*/g) || []).slice(0, 3)), bad: bad.slice(0, 4) }); await page.screenshot({ path: 'probe-out/homes-sold.png' }).catch(() => {}) }),
   ])
   await browser.close()
