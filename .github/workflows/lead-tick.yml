@@ -61,7 +61,7 @@ on:
         description: 'Only this: the ads registry — check (counts by channel / status, clicks, leads, advice kinds) or tick (run its refresh tick now). No names.'
         default: ''
       tagpeople:
-        description: 'Only this: the people a note can tag — check (count) · key (a one-time public key) · a list sealed for that key (lib/seal.js). Never a phone in clear: this log is public.'
+        description: 'Only this: the people a note can tag — check (count) · test:<hash> (one sample reminder) · key (a one-time public key) · a list sealed for that key (lib/seal.js). Never a phone in clear: this log is public.'
         default: ''
       booknames:
         description: 'Only this: lead names from the office phone contacts — dry (count) or run (fix). Counts only.'
