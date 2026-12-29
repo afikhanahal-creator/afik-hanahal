@@ -2598,7 +2598,7 @@ async function handleAutomations(req, res, action) {
         if (last?.at && Date.now() - last.at < 10 * 60e3) return res.status(200).json({ ok: false, tagpeople: { error: 'one was sent in the last 10 minutes' } })
         await Auto.putSetting('tag_people_test', { at: Date.now() })
         const task = { kind: 'followup', due: new Date().toISOString(), text: 'זו הודעת ניסיון. ככה תיראה תזכורת כשמתייגים אתכם בהערה על ליד.' }
-        const r = await Auto.sendText(who[0].phone, tagReminderText({ name: 'ליד לדוגמה', projectName: 'חבצלת השרון - מגרש 605' }, task, who[0]), { linkPreview: false })
+        const r = await Auto.sendText(who[0].phone, tagReminderText({ name: 'ליד לדוגמה', phone: '0559811814', projectName: 'חבצלת השרון - מגרש 605' }, task, who[0]), { linkPreview: false })
         let status = null
         for (let i = 0; r.ok && r.idMessage && i < 8 && !/delivered|read/.test(status || ''); i++) {
           await new Promise(f => setTimeout(f, 2500))
