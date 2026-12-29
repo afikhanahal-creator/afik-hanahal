@@ -18,7 +18,7 @@ import { templateList, renderTemplate, templateImage, templateFiles, CATEGORIES,
 import { templateAttachments } from './lib/chatFiles.js'
 import { bestPersonalTemplateId } from '../lib/lead-needs.js'
 import { savedWording } from '../lib/template-edit.js'
-import { ofProject } from '../lib/property-library.js'
+import { ofProject, priceClash } from '../lib/property-library.js'
 import { SaveTemplateButton, SaveTemplateNote } from './SaveTemplateButton.jsx'
 import { useTemplateSave } from './lib/useTemplateSave.js'
 import { imageThumb } from './lib/templateImage.js'
@@ -32,14 +32,14 @@ const TR = {
     edit: 'עריכת התבנית', editTip: 'שינוי הנוסח של התבנית עצמה, לכל הלידים', sent: 'נשלח', sentNow: 'נשלח', reset: 'שחזור הנוסח', none: 'לא נמצאו תבניות',
     close: 'סגירה', back: 'חזרה לרשימה', preview: 'תצוגה מקדימה', for: n => (n ? `כך ${n} יקבלו את ההודעה` : 'כך הליד יקבל את ההודעה'),
     keys: 'Enter הכנסה לתיבה · Ctrl+Enter שליחה', auto: 'הודעת הפתיחה', filesToo: n => (n === 1 ? 'יישלח גם קובץ אחד' : `יישלחו גם ${n} קבצים`), count: n => `${n} תבניות`, noImg: 'בלי התמונה', withImg: 'עם התמונה', editable: 'אפשר לערוך את הטקסט כאן לפני השליחה',
-    he: 'עברית', en: 'English', langLabel: 'שפת ההודעה', projects: 'פרויקטים', byStage: 'לפי שלב', mine: 'של הליד', live: 'התשובות מתעדכנות לבד מפרטי הנכס', out: 'הסרה מהצ\'אט', outAsk: n => `להסיר מהצ'אט את כל ${n} התבניות של הפרויקט? הן לא נמחקות, ואפשר להחזיר אותן במסך התבניות.`, outYes: 'להסיר', outNo: 'ביטול', outDone: 'הפרויקט הוסר מהצ\'אט', projectTip: 'כל התבניות של הפרויקט, לפי סדר השיחה',
+    he: 'עברית', en: 'English', langLabel: 'שפת ההודעה', projects: 'פרויקטים', byStage: 'לפי שלב', mine: 'של הליד', clashTag: 'לבדוק מחיר', clash: c => `כתוב כאן ₪${c.said.toLocaleString('en-US')}, ובנכס ${c.now ? `רשום ₪${c.now.toLocaleString('en-US')}` : 'המחיר מופיע "בפנייה"'}`, live: 'התשובות מתעדכנות לבד מפרטי הנכס', out: 'הסרה מהצ\'אט', outAsk: n => `להסיר מהצ'אט את כל ${n} התבניות של הפרויקט? הן לא נמחקות, ואפשר להחזיר אותן במסך התבניות.`, outYes: 'להסיר', outNo: 'ביטול', outDone: 'הפרויקט הוסר מהצ\'אט', projectTip: 'כל התבניות של הפרויקט, לפי סדר השיחה',
   },
   en: {
     title: 'Templates', search: 'Search by name or a word in the message', all: 'All', rec: 'Recommended', send: 'Send now', sending: 'Sending…', insert: 'Put in the box',
     edit: 'Edit the template', editTip: 'Change the template itself, for every lead', sent: 'Sent', sentNow: 'Sent', reset: 'Restore wording', none: 'No templates found',
     close: 'Close', back: 'Back to the list', preview: 'Preview', for: n => (n ? `What ${n} will receive` : 'What the lead will receive'),
     keys: 'Enter to the box · Ctrl+Enter send', auto: 'the welcome', filesToo: n => (n === 1 ? '1 file goes with it' : `${n} files go with it`), count: n => `${n} templates`, noImg: 'Without the picture', withImg: 'With the picture', editable: 'You can edit the text here before sending',
-    he: 'עברית', en: 'English', langLabel: 'Message language', projects: 'Projects', byStage: 'By stage', mine: 'lead\'s', live: 'The answers follow the property\'s record by themselves', out: 'Remove from the chats', outAsk: n => `Remove all ${n} templates of this project from the chats? They are not deleted, and the templates screen brings them back.`, outYes: 'Remove', outNo: 'Cancel', outDone: 'The project was removed from the chats', projectTip: 'Every template of the project, in the conversation\'s order',
+    he: 'עברית', en: 'English', langLabel: 'Message language', projects: 'Projects', byStage: 'By stage', mine: 'lead\'s', clashTag: 'Check the price', clash: c => `This says ₪${c.said.toLocaleString('en-US')}, and the property ${c.now ? `has ₪${c.now.toLocaleString('en-US')}` : 'shows "price on request"'}`, live: 'The answers follow the property\'s record by themselves', out: 'Remove from the chats', outAsk: n => `Remove all ${n} templates of this project from the chats? They are not deleted, and the templates screen brings them back.`, outYes: 'Remove', outNo: 'Cancel', outDone: 'The project was removed from the chats', projectTip: 'Every template of the project, in the conversation\'s order',
   },
 }
 const norm = s => String(s || '').replace(/\s+/g, ' ').trim()
@@ -52,7 +52,7 @@ const firstName = lead => String(lead?.name || '').trim().split(/\s+/)[0] || ''
 // The library rendered for one lead + what was already sent + what fits now (shared by the window, the menu and the chips)
 function useTemplateData({ lead, msgs, autoConfig, tplLang }) {
   const cfg = autoConfig || undefined
-  const all = useMemo(() => templateList(cfg).map(x => ({ ...x, image: templateImage(x, lead || undefined), files: templateFiles(x), text: renderTemplate(x, lead, cfg, tplLang) })), [cfg, lead, tplLang])
+  const all = useMemo(() => templateList(cfg).map(x => ({ ...x, image: templateImage(x, lead || undefined), files: templateFiles(x), clash: priceClash(x, cfg), text: renderTemplate(x, lead, cfg, tplLang) })), [cfg, lead, tplLang])
   // the templates saved for a property (their `project`), the lead's own property first
   const leadProp = leadProperty(lead || {})
   const propTpls = useMemo(() => all.filter(x => String(x.project || '').trim())
@@ -355,7 +355,7 @@ function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert
                 onClick={() => { setSelKey(key); if (!split) setShowPv(true) }} onDoubleClick={() => insert(x)}>
                 <Thumb x={x}/>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="t"><span>{titleOf(x, tplLang)}</span>{x.project && !viewProj && <span className="ctp-ptag" title={x.project}><Icon name="home" size={10}/><span>{x.project}</span></span>}{x.id === autoId && <span className="ctp-badge"><Icon name="star" size={10} sw={2.4}/>{t.auto}</span>}{x.files?.length > 0 && <PaperClip n={x.files.length}/>}{wasSent && <span className="ctp-badge"><Icon name="check" size={11} sw={2.4}/>{t.sent}</span>}</div>
+                  <div className="t"><span>{titleOf(x, tplLang)}</span>{x.project && !viewProj && <span className="ctp-ptag" title={x.project}><Icon name="home" size={10}/><span>{x.project}</span></span>}{x.clash && <span className="ctp-badge" style={{ color: '#B45309', background: 'rgba(192,138,46,.14)' }}>{t.clashTag}</span>}{x.id === autoId && <span className="ctp-badge"><Icon name="star" size={10} sw={2.4}/>{t.auto}</span>}{x.files?.length > 0 && <PaperClip n={x.files.length}/>}{wasSent && <span className="ctp-badge"><Icon name="check" size={11} sw={2.4}/>{t.sent}</span>}</div>
                   <div className="p">{(edits[ek(x)] ?? x.text).replace(/\n+/g, ' · ') || '—'}</div>
                 </div>
                 {!split && <span style={{ color: 'var(--ctp-sub)' }}><Icon name={rtl ? 'chevronLeft' : 'chevronRight'} size={16}/></span>}
@@ -390,6 +390,7 @@ function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert
             </button>
           </div>
         )}
+        {sel.clash && <div className="ctp-note" role="note" style={{ color: '#B45309', fontWeight: 600 }}><Icon name="bolt" size={13}/>{t.clash(sel.clash)}</div>}
         {sel.files?.length > 0 && <div className="ctp-note"><Icon name="paperclip" size={13}/>{t.filesToo(sel.files.length)}</div>}
         {full && <div className="ctp-note"><Icon name="pencil" size={13}/>{t.editable}</div>}
       </div>
