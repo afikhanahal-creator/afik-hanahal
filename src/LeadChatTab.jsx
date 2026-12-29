@@ -136,7 +136,7 @@ export default function LeadChatTab({ lead, lang = 'he', stages = [], save, onUp
             {sum.agreed?.length > 0 && <Block icon={FaHandshake} title={t.agreed} color="#2F8A5F"><Lines items={sum.agreed} color="#2F8A5F"/></Block>}
             {sum.openQuestions?.length > 0 && <Block icon={FaQuestionCircle} title={t.open} color="#B98128"><Lines items={sum.openQuestions} color="#B98128"/></Block>}
           </div>
-          {sum.nextStep && <div style={{ borderInlineStart: '3px solid var(--au-brand)', background: T.brandSoft, borderRadius: 8, padding: '10px 12px' }}>
+          {sum.nextStep && <div style={{ background: T.brandSoft, borderRadius: 8, padding: '10px 12px' }}>
             <div style={{ fontSize: 11.5, fontWeight: 800, color: T.brandText, marginBottom: 3 }}>{t.next}</div>
             <div style={{ fontSize: 13.5, lineHeight: 1.6, color: T.text }}>{sum.nextStep}</div>
           </div>}

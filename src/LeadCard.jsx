@@ -112,12 +112,34 @@ const CSS = `
   .lc *{box-sizing:border-box}
   .lc button{min-height:0;min-width:0}
   .lc-body{display:grid;grid-template-columns:minmax(0,1fr) 320px;flex:1;min-height:0}
-  .lc-body.conv{grid-template-columns:minmax(0,1fr) var(--lc-conv,minmax(460px,44%));transition:grid-template-columns .18s ease}
-  .lc-body.chatmax{grid-template-columns:minmax(0,1fr)}
-  .lc-body.chatmax .lc-main{display:none}
-  .lc-body.chatmax .lc-rail{border-inline-start:none}
+  .lc-body.conv{grid-template-columns:minmax(0,1fr) var(--lc-conv,minmax(460px,48%));transition:grid-template-columns .18s ease}
+  /* the chat tab on a computer: the conversation takes the whole card, under one slim line with the AI summary */
+  .lc-body.chatview{display:flex;flex-direction:column}
+  .lc-body.chatview .lc-main{flex:0 1 auto;max-height:46%;min-height:0;display:flex;flex-direction:column;padding:8px 14px!important;border-bottom:1px solid var(--au-line)}
+  .lc-body.chatview .lct-root{min-height:0}
+  .lc-body.chatview .lct-sum{box-shadow:none!important;border:none!important;background:transparent!important;border-radius:0!important;padding:1px 2px!important}
+  .lc-body.chatview .lc-rail{flex:1 1 0;min-height:300px;border-inline-start:none}
+  /* the summary opened: a column beside the conversation, so the chat keeps its whole height */
+  @media (min-width:1200px){
+    .lc-body.chatview:has(.lct-root.open){flex-direction:row}
+    .lc-body.chatview:has(.lct-root.open) .lc-main{flex:0 0 340px;max-height:none;border-bottom:none;border-inline-end:1px solid var(--au-line)}
+    .lc-body.chatview:has(.lct-root.open) .lct-sum>header{flex-wrap:wrap!important}
+  }
   /* ── a calm, Apple-like frame: hairlines, one accent, quiet buttons ── */
   .lc-head{padding:14px 20px 12px;border-bottom:1px solid var(--au-line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  /* a computer: the name and the actions on one line, every stage under them across the whole card */
+  .lc-head.w{padding:10px 20px;gap:8px 12px}
+  .lc-head.w .lc-hmain{display:contents}
+  .lc-head.w .lc-act{height:36px;min-height:0!important}
+  .lc-head.w .lc-htitle{flex:1 1 200px;min-width:0}
+  .lc-head.w .stp{order:9;flex:1 0 100%;margin-top:0;gap:6px}
+  .lc-head.w .stp-btn{min-height:32px;padding:4px 10px}
+  .lc-head.w .stp-other .stp-btn{min-height:28px;padding:2px 10px}
+  @media (min-width:1240px){
+    .lc-head.w .stp{flex-direction:row;align-items:center;gap:14px}
+    .lc-head.w .stp-flow{flex:1 1 auto;min-width:0}
+    .lc-head.w .stp-other{flex:none;flex-wrap:nowrap}
+  }
   .lc-avatar{width:50px;height:50px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;flex-shrink:0}
   .lc-name{margin:0;font-size:20px;font-weight:600;letter-spacing:-.02em;color:var(--au-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;display:inline-flex;align-items:baseline;gap:8px}
   .lc-camp{font-size:13.5px;font-weight:500;color:var(--au-text3)}
@@ -145,7 +167,7 @@ const CSS = `
   .lc-tab-n{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:rgba(var(--ov),.08);color:var(--au-text2);font-size:10.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
   .lc-tab[aria-selected=true] .lc-tab-n{background:rgba(var(--brand-rgb),.12);color:var(--au-brand-text)}
   .lc-rail-bar{display:flex;align-items:center;gap:8px;height:40px;padding:0 10px 0 12px;border-bottom:1px solid var(--au-line);flex:none;background:var(--au-s2,transparent)}
-  .lc-rail-t{flex:1;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--au-text2)}
+  .lc-rail-t{flex:none;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--au-text2)}
   .lc-seg{display:inline-flex;gap:1px;padding:2px;border-radius:8px;background:rgba(var(--ov),.06)}
   .lc-seg button{height:24px;padding:0 9px;border:none;border-radius:6px;background:transparent;color:var(--au-text2);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
   .lc-seg button:hover{background:var(--au-card,#fff);color:var(--au-text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
@@ -158,11 +180,13 @@ const CSS = `
   .lc-rail{position:relative;min-height:0;min-width:0;display:flex;flex-direction:column;border-inline-start:1px solid var(--au-line);background:rgba(var(--ov),.015)}
   .lc-rail-stack{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
   .lc-rail .lc-side{border-inline-start:none!important;flex:none;border-bottom:1px solid var(--au-line)}
-  .lc-rail .lc-side.is-folded{overflow:hidden!important;padding-block:9px!important;background:var(--au-s2,transparent)}
   /* open: a panel floating over the top of the chat — the conversation keeps its whole height underneath */
   .lc-rail .lc-side.is-open{position:absolute;top:0;inset-inline:0;z-index:9;max-height:min(66%,560px);background:var(--au-card)!important;box-shadow:0 20px 48px rgba(0,0,0,.18);border-radius:0 0 16px 16px;border:1px solid var(--au-line);border-top:none}
   .lc-rail .lc-side.is-open .lc-side-fold{position:sticky;top:-16px;margin:-16px -16px 0;padding:12px 16px;background:var(--au-card);z-index:1}
-  .lc-src-btn.on{background:rgba(var(--brand-rgb),.1);color:var(--au-brand-text);border-color:rgba(var(--brand-rgb),.35)}
+  .lc-src-btn{flex:1 1 0;min-width:0;height:28px;display:inline-flex;align-items:center;gap:6px;padding:0 8px;border:none;border-radius:8px;background:none;color:var(--au-text3);font:inherit;font-size:12.5px;cursor:pointer;text-align:start}
+  .lc-src-btn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lc-src-btn svg{flex:none}
+  .lc-src-btn:hover,.lc-src-btn.on{background:rgba(var(--ov),.05);color:var(--au-text)}
   .lc-rail-conv{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
   .lc-side-fold{display:flex;align-items:center;gap:8px;width:100%;border:none;background:none;padding:0;cursor:pointer;font:inherit;font-size:12.5px;font-weight:800;color:var(--au-text3);text-align:start}
   .lc-side-fold .sum{flex:1;min-width:0;font-weight:500;color:var(--au-text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -313,8 +337,6 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
   const [chatLast, setChatLast] = useState(null)       // the open conversation's newest message { at, dir }
   const [cardFull, setCardFull] = useState(() => { try { return localStorage.getItem('afik_lead_card_full') === '1' } catch { return false } })
   const toggleCardFull = () => setCardFull(v => { try { localStorage.setItem('afik_lead_card_full', v ? '0' : '1') } catch {} return !v })
-  const [chatMax, setChatMax] = useState(false)
-  useEffect(() => { if (!chatMax) return; const k = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setChatMax(false) } }; window.addEventListener('keydown', k, true); return () => window.removeEventListener('keydown', k, true) }, [chatMax])          // the conversation over the whole card (Esc / the button bring the details back)
   const setConvWidth = v => { bodyRef.current?.style.setProperty('--lc-conv', `${v}px`); try { localStorage.setItem(CONV_W_KEY, String(v)) } catch {} }
   useEffect(() => { setChatLast(null) }, [lead.id])
   const { isDark } = useAdminTheme()
@@ -323,7 +345,8 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
   useEffect(() => { const m = window.matchMedia?.(WIDE_Q); if (!m) return; const f = () => setWide(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f) }, [])
   const [convOn, setConvOn] = useState(() => { try { return localStorage.getItem(CONV_KEY) !== '0' } catch { return true } })
   const toggleConv = () => setConvOn(v => { try { localStorage.setItem(CONV_KEY, v ? '0' : '1') } catch {} return !v })
-  const showConv = wide && convOn && !!lead.phone
+  const chatView = tab === 'chat' && wide && !!lead.phone      // the chat tab on a computer: the conversation on the whole card
+  const showConv = wide && !!lead.phone && (convOn || chatView)
   const cfg = useSharedAutoConfig()
   useEffect(() => { if (lead.phone && !getSharedAutoConfig()) loadCfg() }, [lead.phone])
   const [saveState, setSaveState] = useState('')
@@ -386,9 +409,9 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
   const copyMsg = async text => { try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch {} }
 
   const header = (
-    <div className="lc-head">
-      <WaFace phone={lead.phone} lead={lead} name={lead.name} size={50} lang={lang}>
-      <span className="lc-avatar" style={{ background: `${avatarBg(lead.name)}1C`, color: avatarBg(lead.name) }}>{initials(lead.name)}</span>
+    <div className={`lc-head${wide ? ' w' : ''}`}>
+      <WaFace phone={lead.phone} lead={lead} name={lead.name} size={wide ? 42 : 50} lang={lang}>
+      <span className="lc-avatar" style={{ ...(wide ? { width: 42, height: 42, fontSize: 16 } : {}), background: `${avatarBg(lead.name)}1C`, color: avatarBg(lead.name) }}>{initials(lead.name)}</span>
       </WaFace>
       <div className="lc-hmain" style={{ flex: '1 1 220px', minWidth: 0 }}>
         <div className="lc-htitle" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
@@ -409,7 +432,7 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
         {lead.email && <a className="lc-act quiet lc-hide-m" href={`mailto:${lead.email}`}><FaEnvelope size={11} style={{ color: '#B4485A' }}/>{t.email}</a>}
         {onEnrich && <button type="button" className="lc-act quiet" disabled={enriching} onClick={() => { onEnrich(lead); setTab('analysis') }} style={{ opacity: enriching ? .7 : 1 }}>
           {enriching ? <FaSyncAlt size={11} style={{ animation: 'lc-spin 1s linear infinite' }}/> : <FaMagic size={11}/>}{enriching ? t.analyzing : isV2 ? t.reanalyze : t.analyze}</button>}
-        {wide && lead.phone && <button type="button" className={`lc-act quiet${convOn ? ' on' : ''}`} aria-pressed={convOn} title={t.convTip} onClick={toggleConv}><FaComments size={12}/>{convOn ? t.convHide : t.convShow}</button>}
+        {wide && lead.phone && !chatView && <button type="button" className={`lc-act quiet${convOn ? ' on' : ''}`} aria-pressed={convOn} title={t.convTip} onClick={toggleConv}><FaComments size={12}/>{convOn ? t.convHide : t.convShow}</button>}
         {wide && <button type="button" className="lc-ib" onClick={toggleCardFull} aria-pressed={cardFull} title={cardFull ? t.cardRestore : t.cardFull} aria-label={cardFull ? t.cardRestore : t.cardFull}>{cardFull ? <FaCompress size={12}/> : <FaExpand size={12}/>}</button>}
         <button type="button" className="lc-ib" onClick={onClose} aria-label={t.close}><FaTimes size={13}/></button>
       </div>
@@ -890,7 +913,7 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
   // rail = the wide card's side column, over the conversation: a fold line ("מקור הליד · Meta · זרובבל 15") keeps the chat big
   const sideSum = [sourceLabel(src, lang), lead.campaignName || lead.formName, fmtWhen(lead.ts, lang)].filter(Boolean).join(' · ')
   const sideEl = rail => (
-    <aside className={`lc-side${rail ? (infoFolded ? ' is-folded' : ' is-open') : ''}`} style={{ borderInlineStart: `1px solid ${T.line}`, padding: 16, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, background: 'rgba(var(--ov),.015)' }}>
+    <aside className={`lc-side${rail ? ' is-open' : ''}`} style={{ borderInlineStart: `1px solid ${T.line}`, padding: 16, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, background: 'rgba(var(--ov),.015)' }}>
       {rail && <button type="button" className="lc-side-fold" onClick={foldInfo} aria-expanded={!infoFolded}>{t.sec.source}{infoFolded && <span className="sum">{sideSum}</span>}<span aria-hidden="true">{infoFolded ? '▾' : '✕'}</span></button>}
       {(!rail || !infoFolded) && <>
       {isV2 && (
@@ -936,6 +959,7 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
   const conversation = lead.phone ? (
     <LeadConversation key={lead.id} lead={lead} tplLead={lead} lang={lang} isDark={isDark} autoConfig={cfg}
       onAutoConfigSaved={setSharedAutoConfig} onSend={(text, opts) => sendWa(lead.phone, text, opts)}
+      hideHeader={showConv}
       onOpenChats={onOpenChat ? () => { onOpenChat(lead); onClose() } : undefined}
       onActivity={a => setChatLast(a.lastAt ? { at: a.lastAt, dir: a.lastDir } : null)}/>
   ) : null
@@ -949,34 +973,34 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
         <div style={{ height: 3, background: stage.color, flexShrink: 0, opacity: .9 }}/>
         {header}
         {tabBar}
-        <div ref={bodyRef} className={`lc-body${showConv ? ' conv' : ''}${showConv && chatMax ? ' chatmax' : ''}`} style={convW && showConv ? { '--lc-conv': `${convW}px` } : undefined}>
+        <div ref={bodyRef} className={`lc-body${chatView ? ' chatview' : showConv ? ' conv' : ''}`} style={convW && showConv ? { '--lc-conv': `${convW}px` } : undefined}>
           {/* the chat tab with the conversation inside it: the pane is filled exactly — a slim summary bar, then the conversation
               with its message box and buttons always on screen (it used to be a 72vh box under the summary: scroll to reach them) */}
           <div className={`lc-main${tab === 'chat' && !showConv && lead.phone ? ' chatfill' : ''}`} style={{ overflowY: 'auto', padding: 16, background: T.bg }}>
-            {tab === 'details' ? details : tab === 'notes' ? <>{notesTab}{!showConv && lead.phone && <div className="lc-conv-tab">{conversation}</div>}</> : tab === 'chat' ? <><LeadChatTab lead={lead} lang={lang} stages={stages} save={save} onUpdateStatus={onUpdateStatus} onOpenChat={onOpenChat} onClose={onClose} hideConversation={!!lead.phone} compact={!showConv && !!lead.phone}/>{!showConv && lead.phone && <div className="lc-conv-tab">{conversation}</div>}</> : tab === 'tasks' ? tasksTab : tab === 'docs' ? <LeadDocsTab lead={lead} lang={lang}/> : analysis}
+            {tab === 'details' ? details : tab === 'notes' ? <>{notesTab}{!showConv && lead.phone && <div className="lc-conv-tab">{conversation}</div>}</> : tab === 'chat' ? <><LeadChatTab lead={lead} lang={lang} stages={stages} save={save} onUpdateStatus={onUpdateStatus} onOpenChat={onOpenChat} onClose={onClose} hideConversation={!!lead.phone} compact={!!lead.phone}/>{!showConv && lead.phone && <div className="lc-conv-tab">{conversation}</div>}</> : tab === 'tasks' ? tasksTab : tab === 'docs' ? <LeadDocsTab lead={lead} lang={lang}/> : analysis}
           </div>
           {!showConv && sideEl(false)}
           {showConv && <section className="lc-rail" aria-label={t.tabs.chat}>
             {/* drag the conversation's edge: a wider or narrower chat (kept per browser; double-click resets) */}
-            <Splitter axis="x" grows={dir === 'rtl' ? 1 : -1} min={CONV_W[0]} label={t.convResize} className="lc-grip"
+            {!chatView && <Splitter axis="x" grows={dir === 'rtl' ? 1 : -1} min={CONV_W[0]} label={t.convResize} className="lc-grip"
               style={{ position: 'absolute', top: 0, bottom: 0, insetInlineStart: -7, width: 14, margin: 0, zIndex: 8 }}
               max={() => Math.min(CONV_W[1], (bodyRef.current?.getBoundingClientRect().width || 1400) - 520)}
               get={() => bodyRef.current?.querySelector('.lc-rail')?.getBoundingClientRect().width || 640}
               apply={v => bodyRef.current?.style.setProperty('--lc-conv', `${v}px`)}
               commit={v => { try { localStorage.setItem(CONV_W_KEY, String(v)) } catch {} }}
-              reset={() => { bodyRef.current?.style.removeProperty('--lc-conv'); try { localStorage.removeItem(CONV_W_KEY) } catch {} }}/>
+              reset={() => { bodyRef.current?.style.removeProperty('--lc-conv'); try { localStorage.removeItem(CONV_W_KEY) } catch {} }}/>}
             <div className="lc-rail-bar">
               <span className="lc-rail-t"><FaWhatsapp size={12} style={{ color: '#25D366' }}/>{t.tabs.chat}</span>
-              {!chatMax && <button type="button" className={`lc-ib sm lc-src-btn${!infoFolded ? ' on' : ''}`} onClick={foldInfo} aria-pressed={!infoFolded} title={t.sec.source} aria-label={t.sec.source}><FaInfoCircle size={12}/></button>}
-              <span className="lc-seg" role="group" aria-label={t.chatWTip} title={t.chatWTip}>
+              <button type="button" className={`lc-src-btn${!infoFolded ? ' on' : ''}`} onClick={foldInfo} aria-expanded={!infoFolded} title={t.sec.source}><FaInfoCircle size={12}/><span>{t.sec.source} · {sideSum}</span></button>
+              {!chatView && <span className="lc-seg" role="group" aria-label={t.chatWTip} title={t.chatWTip}>
                 {[['narrow', 460], ['half', Math.round(((bodyRef.current?.getBoundingClientRect().width || 1400) - 16) / 2)], ['wide', 900]].map(([k, w]) => (
-                  <button key={k} type="button" onClick={() => { setChatMax(false); setConvWidth(w) }}>{t.chatW[k]}</button>
+                  <button key={k} type="button" onClick={() => setConvWidth(w)}>{t.chatW[k]}</button>
                 ))}
-              </span>
-              <button type="button" className="lc-ib sm" onClick={() => setChatMax(v => !v)} aria-pressed={chatMax} title={chatMax ? t.chatRestore : t.chatMax} aria-label={chatMax ? t.chatRestore : t.chatMax}>{chatMax ? <FaCompress size={11}/> : <FaExpand size={11}/>}</button>
+              </span>}
+              <button type="button" className="lc-ib sm" onClick={() => setTab(chatView ? 'details' : 'chat')} title={chatView ? t.chatRestore : t.chatMax} aria-label={chatView ? t.chatRestore : t.chatMax}>{chatView ? <FaCompress size={11}/> : <FaExpand size={11}/>}</button>
             </div>
             <div className="lc-rail-stack">
-              {!chatMax && sideEl(true)}
+              {!infoFolded && sideEl(true)}
               <div className="lc-rail-conv">{conversation}</div>
             </div>
           </section>}
