@@ -7,6 +7,7 @@ import { waLastInfo } from './lib/waLastFormat.js'
 import DateTimePicker from './DateTimePicker.jsx'
 import { ensureFuCss } from './FollowUpTask.jsx'
 import SmartVoiceInput from './SmartVoiceInput.jsx'
+import { MentionPicker, MentionText, TagButton, TagReminders, countText, useNoteTags } from './TagPeople.jsx'
 import { followUpPresets, setNextFollowUp, updateTasks } from '../lib/follow-up.js'
 import { sourceLabel, sourceColor, originLines, leadCampaign, leadCampaignTag, leadCampaignFull, prettyLeadText, leadProject, toggleProjectInName, welcomeState } from './lib/leadFields.js'
 import { mergeLeads, mergeConflicts } from './lib/leadMerge.js'
@@ -1409,7 +1410,8 @@ function CallNoteDialog({ lead, T, isDark, lang, onClose, updateLead, updateLead
   const notes = asNoteList(lead.notes)
   const recent = [...notes].filter(n => n.text).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 4)
   const oc = CALL_OUTCOMES.find(o => o.id === outcome)
-  const canSave = !!(text.trim() || outcome)
+  const tg = useNoteTags(text, lang)
+  const canSave = !!(text.trim() || outcome) && !tg.blocked
   useEffect(() => {
     const k = e => { if (e.key === 'Escape') onClose() }
     document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k)
@@ -1421,9 +1423,10 @@ function CallNoteDialog({ lead, T, isDark, lang, onClose, updateLead, updateLead
     const body = [oc ? `${oc.icon} ${en ? oc.en : oc.he}` : '', text.trim()].filter(Boolean).join(' · ')
     const note = { id: `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, text: body, ts: Date.now(), kind: 'call', ...(outcome ? { outcome } : {}) }
     const patch = { notes: [...notes.filter(n => n.id !== 'legacy' || n.text), note], lastCallAt: Date.now() }
-    if (followUp !== (lead.followUp || '')) Object.assign(patch, remind || !followUp ? setNextFollowUp(lead, followUp) : { followUp })
+    if (!tg.count && followUp !== (lead.followUp || '')) Object.assign(patch, remind || !followUp ? setNextFollowUp(lead, followUp) : { followUp })
     if (outcome === 'no_answer') patch.noAnswerCount = (Number(lead.noAnswerCount) || 0) + 1
-    await updateLead(lead.id, patch)
+    // someone tagged: their reminders are the follow-up (the "when" of the block replaces the one below the text)
+    await updateLead(lead.id, tg.apply({ ...lead, ...patch }, patch, note))
     const stage = lead.leadStatus || 'new'
     if (outcome === 'not_relevant' && stage !== 'irrelevant') updateLeadStatus(lead, 'irrelevant')
     else if (outcome === 'answered' && stage === 'new') updateLeadStatus(lead, 'contacted')
@@ -1459,22 +1462,27 @@ function CallNoteDialog({ lead, T, isDark, lang, onClose, updateLead, updateLead
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 7 }}>
           <span style={{ fontSize: 12, fontWeight: 700, color: T.textSub }}>{en ? 'What came up' : 'מה עלה בשיחה'}</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <TagButton inputRef={callTextRef} value={text} onChange={setText} lang={lang}/>
           <SmartVoiceInput value={text} onChange={setText} contextType="call" recordId={lead.id} lang={lang} inputRef={callTextRef} hint={[lead?.name, lead?.campaignName].filter(Boolean).join(', ')}
             onCreateTasks={items => Promise.resolve(updateLead(lead.id, updateTasks(lead, [...(Array.isArray(lead.tasks) ? lead.tasks : []), ...items]))).then(x => x !== false)}/>
+          </span>
         </div>
         <textarea ref={callTextRef} autoFocus value={text} onChange={e => setText(e.target.value)} rows={5}
           onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save() } }}
           placeholder={en ? 'What they are looking for, budget, area, timing, objections, next step… (Ctrl+Enter saves)' : 'מה מחפש, תקציב, אזור, לוח זמנים, התנגדויות, מה הצעד הבא… (Ctrl+Enter לשמירה)'}
           style={{ width: '100%', boxSizing: 'border-box', resize: 'vertical', background: isDark ? '#0F1623' : '#F6F7FC', border: `1px solid ${isDark ? '#2A3347' : '#D8DCF0'}`, borderRadius: 10, padding: '10px 12px', fontSize: 14, lineHeight: 1.6, color: T.text, fontFamily: 'inherit', outline: 'none', direction: en ? 'ltr' : 'rtl' }}/>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap', margin: '12px 0 4px' }}>
+        <MentionPicker inputRef={callTextRef} value={text} onChange={setText} lang={lang}/>
+        <TagReminders lead={lead} text={text} tagged={tg.tagged} dues={tg.dues} onDues={tg.setDues} lang={lang}/>
+        {!tg.count && <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap', margin: '12px 0 4px' }}>
           <span style={{ fontSize: 12, fontWeight: 700, color: T.textSub }}>{en ? 'Next follow-up' : 'לחזור אליו'}</span>
           {[[1, en ? 'Tomorrow' : 'מחר'], [2, en ? 'In 2 days' : 'עוד יומיים'], [7, en ? 'In a week' : 'עוד שבוע']].map(([d, l]) => (
             <button key={d} type="button" onClick={() => setFollowUp(at10(d))} style={{ ...chip(followUp === at10(d), '#3D6E99'), padding: '5px 10px', fontSize: 12 }}>{l}</button>
           ))}
           <DateTimePicker value={followUp} onChange={setFollowUp} format="local" lang={lang} presets={followUpPresets(Date.now(), lang)} size="sm" label={en ? 'Next follow-up' : 'לחזור אליו'} placeholder={en ? 'Other date…' : 'תאריך אחר…'}/>
-        </div>
-        {followUp && (
+        </div>}
+        {followUp && !tg.count && (
           <label className="fu-bell" style={{ marginTop: 6 }}>
             <input type="checkbox" checked={remind} onChange={e => setRemind(e.target.checked)}/>
             <span className="fu-sw" aria-hidden="true"/>
@@ -1487,7 +1495,7 @@ function CallNoteDialog({ lead, T, isDark, lang, onClose, updateLead, updateLead
         <div style={{ display: 'flex', gap: 8, margin: '16px -18px -18px', padding: '12px 18px 14px', position: 'sticky', bottom: -18, zIndex: 3, background: isDark ? '#161E2E' : '#FFFFFF', borderTop: `1px solid ${isDark ? '#2A3347' : '#E4E7F4'}` }}>
           <button type="button" onClick={save} disabled={!canSave || saving}
             style={{ flex: 1, padding: '11px 0', borderRadius: 10, border: 'none', background: canSave ? 'linear-gradient(135deg, #3D6E99, #252E73)' : (isDark ? '#252E42' : '#E4E7F4'), color: canSave ? '#fff' : T.textSub, fontSize: 14, fontWeight: 800, cursor: canSave ? 'pointer' : 'default', fontFamily: 'inherit' }}>
-            {saving ? (en ? 'Saving…' : 'שומר…') : (en ? 'Save summary' : 'שמור סיכום')}
+            {saving ? (en ? 'Saving…' : 'שומר…') : (en ? 'Save summary' : 'שמור סיכום') + countText(tg.count, lang)}
           </button>
           <button type="button" onClick={() => onClose()} style={{ padding: '11px 18px', borderRadius: 10, border: `1px solid ${isDark ? '#2A3347' : '#D8DCF0'}`, background: 'none', color: T.textSub, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit' }}>{en ? 'Cancel' : 'ביטול'}</button>
         </div>
@@ -1497,7 +1505,7 @@ function CallNoteDialog({ lead, T, isDark, lang, onClose, updateLead, updateLead
             <div style={{ fontSize: 12, fontWeight: 700, color: T.textSub, marginBottom: 8 }}>{en ? 'Earlier notes' : 'הערות קודמות'} ({notes.filter(n => n.text).length})</div>
             {recent.map(n => (
               <div key={n.id} style={{ fontSize: 13, color: T.text, lineHeight: 1.55, padding: '7px 10px', marginBottom: 6, borderRadius: 8, background: isDark ? '#0F1623' : '#F6F7FC', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                {n.ts ? <span style={{ fontSize: 11, color: T.textSub, marginInlineEnd: 8 }}>{fmtNoteTs(n.ts, lang)}</span> : null}{n.text}
+                {n.ts ? <span style={{ fontSize: 11, color: T.textSub, marginInlineEnd: 8 }}>{fmtNoteTs(n.ts, lang)}</span> : null}<MentionText text={n.text} names={n.tags}/>
               </div>
             ))}
           </div>

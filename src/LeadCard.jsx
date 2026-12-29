@@ -27,6 +27,8 @@ import { followUpPresets, setNextFollowUp, dueIso, describeDue, updateTasks } fr
 import WaFace from './WaFace.jsx'
 import TaskPresetInput, { rememberTaskText } from './TaskPresetInput.jsx'
 import SmartVoiceInput from './SmartVoiceInput.jsx'
+import { MentionPicker, MentionText, TagButton, TagChips, TagReminders, countText, useNoteTags, useTagged } from './TagPeople.jsx'
+import { hasPast, tagTasks, withoutTags } from '../lib/tag-people.js'
 
 const TR = {
   he: {
@@ -504,7 +506,8 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
   useEffect(() => { grow(noteRef.current) }, [noteDraft, tab])
   const OUTCOME = { answered: { icon: '✅', glyph: 'phoneOk', color: '#2F8A5F' }, no_answer: { icon: '📵', glyph: 'phoneOff', color: '#B98128' }, callback: { icon: '🔁', glyph: 'phoneBack', color: '#4A7FB0' }, not_relevant: { icon: '🚫', glyph: 'ban', color: '#94A3B8' } }
   const KIND = { note: { Ic: FaStickyNote, color: '#7A5FAE' }, call: { Ic: FaPhone, color: '#4A7FB0' }, meeting: { Ic: FaHandshake, color: '#2F8A5F' }, wa: { Ic: FaWhatsapp, color: '#25D366' } }
-  const canAdd = !!(noteDraft.trim() || (noteKind === 'call' && outcome))
+  const noteTags = useNoteTags(noteDraft, lang)
+  const canAdd = !!(noteDraft.trim() || (noteKind === 'call' && outcome)) && !noteTags.blocked
   const addNote = () => {
     if (!canAdd) return
     const oc = noteKind === 'call' && outcome ? OUTCOME[outcome] : null
@@ -518,8 +521,8 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
     const move = noteKind !== 'call' ? '' : outcome === 'not_relevant' && cur !== 'irrelevant' && stages.some(x => x.id === 'irrelevant') ? 'irrelevant'
       : outcome === 'answered' && cur === 'new' && stages.some(x => x.id === 'contacted') ? 'contacted' : ''
     // one PATCH after the other: the server merges each into crm_data, two at once could drop the note
-    save(patch).then(ok => { if (ok && move) onUpdateStatus ? onUpdateStatus(lead, move) : ok && move && save({ leadStatus: move }) })
-    setNoteDraft(''); setOutcome('')
+    save(noteTags.apply(lead, patch, note)).then(ok => { if (ok && move) onUpdateStatus ? onUpdateStatus(lead, move) : ok && move && save({ leadStatus: move }) })
+    setNoteDraft(''); setOutcome(''); noteTags.reset()
     setTimeout(() => noteRef.current?.focus(), 0)
   }
   const saveEdit = n => { const text = editText.trim(); if (text && text !== n.text) save({ notes: notes.map(x => (x === n ? { ...x, id: x.id && x.id !== 'legacy' ? x.id : uid(), ts: x.ts || Date.now(), text, editedAt: Date.now() } : x)) }); setEditId(null) }
@@ -576,6 +579,8 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
         <textarea ref={noteRef} className="lc-in" rows={3} value={noteDraft} placeholder={t.kindPh[noteKind]} aria-label={t.kindPh[noteKind]}
           onChange={e => { setNoteDraft(e.target.value); grow(e.target) }} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); addNote() } }}
           style={{ minHeight: 84, fontSize: 14 }}/>
+        <MentionPicker inputRef={noteRef} value={noteDraft} onChange={setNoteDraft} lang={lang}/>
+        <TagReminders lead={lead} text={noteDraft} tagged={noteTags.tagged} dues={noteTags.dues} onDues={noteTags.setDues} lang={lang}/>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 8, flexWrap: 'wrap' }}>
           <span style={{ fontSize: 11.5, color: T.text3 }}>
             {noteKind === 'call' && outcome === 'not_relevant' && (lead.leadStatus || 'new') !== 'irrelevant' ? t.moveTo(stageName('irrelevant')) : noteKind === 'call' && outcome === 'answered' && (lead.leadStatus || 'new') === 'new' ? t.moveTo(stageName('contacted')) : ''}
@@ -583,7 +588,8 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginInlineStart: 'auto' }}>
           <SmartVoiceInput value={noteDraft} onChange={v => { setNoteDraft(v); if (noteRef.current) setTimeout(() => grow(noteRef.current), 0) }} contextType={noteKind === 'call' || noteKind === 'meeting' ? noteKind : 'note'} recordId={lead.id} lang={lang} inputRef={noteRef} hint={[lead?.name, lead?.campaignName].filter(Boolean).join(', ')}
             onCreateTasks={items => Promise.resolve(save(updateTasks(lead, [...tasks, ...items]))).then(x => x !== false)}/>
-          <button type="button" className="lc-act" disabled={!canAdd} onClick={addNote} style={{ background: canAdd ? 'var(--au-brand)' : 'rgba(var(--ov),.06)', color: canAdd ? '#fff' : T.text3, border: 'none', cursor: canAdd ? 'pointer' : 'default' }}><FaPlus size={10}/>{t.save}</button>
+          <TagButton inputRef={noteRef} value={noteDraft} onChange={setNoteDraft} lang={lang}/>
+          <button type="button" className="lc-act" disabled={!canAdd} onClick={addNote} style={{ background: canAdd ? 'var(--au-brand)' : 'rgba(var(--ov),.06)', color: canAdd ? '#fff' : T.text3, border: 'none', cursor: canAdd ? 'pointer' : 'default' }}><FaPlus size={10}/>{t.save}{countText(noteTags.count, lang)}</button>
           </span>
         </div>
       </Section>
@@ -631,7 +637,7 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
                         </div>
                       </div>
                     ) : n ? (
-                      <div style={{ fontSize: 13.5, color: T.text, whiteSpace: 'pre-wrap', lineHeight: 1.6, wordBreak: 'break-word', marginTop: 4 }}>{n.text}</div>
+                      <div style={{ fontSize: 13.5, color: T.text, whiteSpace: 'pre-wrap', lineHeight: 1.6, wordBreak: 'break-word', marginTop: 4 }}><MentionText text={n.text} names={n.tags}/></div>
                     ) : e.body ? <div style={{ fontSize: 12.5, color: T.text2, marginTop: 2, wordBreak: 'break-word' }}>{e.body}</div> : null}
                     {n && delId === e.nk && (
                       <div role="alertdialog" aria-label={t.delQ} style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
@@ -653,11 +659,14 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
   // ── Tasks tab ─────────────────────────────────────────────────────────────
   const [taskDraft, setTaskDraft] = useState(''), [taskDue, setTaskDue] = useState(''), [taskRemind, setTaskRemind] = useState(true)
   // a task with a time sends the office a WhatsApp reminder when it is due (lib/follow-up.js reminderText, like a follow-up)
+  const taskTags = useTagged(taskDraft)
+  const taskPast = !!taskDue && taskTags.length > 0 && hasPast([taskDue])
   const addTask = () => {
-    const text = taskDraft.trim(); if (!text) return
+    const text = taskDraft.trim(); if (!text || taskPast) return
     const due = dueIso(taskDue)
-    rememberTaskText(text)
-    save({ tasks: [...tasks, { id: uid(), text, due, done: false, createdAt: Date.now(), kind: 'task', remind: !!due && taskRemind }] }); setTaskDraft(''); setTaskDue('')
+    rememberTaskText(withoutTags(text, taskTags))
+    if (due && taskTags.length) save(tagTasks(lead, { text, people: taskTags, dues: [due], kind: 'task', remind: taskRemind }).patch)
+    else save({ tasks: [...tasks, { id: uid(), text, due, done: false, createdAt: Date.now(), kind: 'task', remind: !!due && taskRemind }] }); setTaskDraft(''); setTaskDue('')
   }
   const plainTasks = tasks.filter(x => x.kind !== 'followup' || x.done)   // open follow-ups have their own list above
   const dueTone = d => { if (!d) return null; const x = Date.parse(d), s = new Date(); s.setHours(0, 0, 0, 0); if (x < s.getTime()) return ['#B9463F', t.overdue]; if (x < s.getTime() + 864e5) return ['#B98128', t.today]; return [T.text3, new Date(x).toLocaleDateString(lang === 'en' ? 'en-GB' : 'he-IL', { day: 'numeric', month: 'short' })] }
@@ -667,7 +676,7 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
       <div key={x.id} className="lcd-row" style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 10px', borderRadius: 10 }}>
         <button type="button" role="checkbox" aria-checked={!!x.done} onClick={() => save({ tasks: tasks.map(y => (y.id === x.id ? { ...y, done: !y.done, doneAt: !y.done ? Date.now() : null } : y)) })}
           style={{ width: 20, height: 20, borderRadius: 6, border: `2px solid ${x.done ? '#2F8A5F' : T.s3Line}`, background: x.done ? '#2F8A5F' : 'transparent', color: '#fff', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{x.done && <FaCheck size={9}/>}</button>
-        <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, color: x.done ? T.text3 : T.text, textDecoration: x.done ? 'line-through' : 'none' }}>{x.text}</span>
+        <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, color: x.done ? T.text3 : T.text, textDecoration: x.done ? 'line-through' : 'none' }}>{x.text} <TagChips task={x} lang={lang}/></span>
         {tone && !x.done && <span title={x.due ? describeDue(x.due, { lang }) : undefined} style={{ fontSize: 11.5, fontWeight: 700, color: tone[0], whiteSpace: 'nowrap' }}>{tone[1]}{/T\d/.test(String(x.due)) ? ` · ${new Date(x.due).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'he-IL', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' })}` : ''}</span>}
         {!x.done && x.remind && <span title={x.remindedAt ? t.taskReminded : t.taskRemindOn} style={{ display: 'inline-flex', color: x.remindedAt ? T.green : '#2F8A5F' }}><FaWhatsapp size={12}/></span>}
         <button type="button" aria-label="delete" onClick={() => save({ tasks: tasks.filter(y => y.id !== x.id) })} style={{ background: 'none', border: 'none', color: T.text3, cursor: 'pointer', padding: 4 }}><FaTrash size={11}/></button>
@@ -693,6 +702,9 @@ export default function LeadCard({ lead, onClose, onUpdate, onUpdateStatus, onEn
         </label>
         <button type="button" className="lc-act" onClick={addTask} disabled={!taskDraft.trim()} style={{ background: taskDraft.trim() ? 'var(--au-brand)' : 'rgba(var(--ov),.06)', color: taskDraft.trim() ? '#fff' : T.text3, border: 'none', height: 38 }}><FaPlus size={10}/>{t.addTask}</button>
       </div>
+      {taskTags.length > 0 && <div role="status" style={{ marginTop: 8, fontSize: 12.5, color: taskPast ? T.red : T.text2 }}>{lang === 'en'
+        ? (taskPast ? 'That time has passed. Pick a later one.' : !taskDue ? `Pick a date so ${taskTags.map(p => p.name).join(', ')} gets a reminder` : !taskRemind ? 'The reminder is off, nothing will be sent' : `${taskTags.map(p => p.name).join(', ')}: WhatsApp reminder ${describeDue(taskDue, { lang })}`)
+        : (taskPast ? 'השעה שנבחרה כבר עברה. בחרו שעה מאוחרת יותר.' : !taskDue ? `בחרו תאריך, כדי שתישלח תזכורת ל${taskTags.map(p => p.name).join(', ')}` : !taskRemind ? 'התזכורת כבויה, לא תישלח הודעה' : `תזכורת בוואטסאפ תגיע ל${taskTags.map(p => p.name).join(', ')} ${describeDue(taskDue, { lang })}`)}</div>}
       <div style={{ marginTop: 12 }}>
         {!plainTasks.filter(x => !x.done).length && <div style={{ fontSize: 13, color: T.text3, textAlign: 'center', padding: '14px 0' }}>{t.noTasks}</div>}
         {plainTasks.filter(x => !x.done).sort((a, b) => (Date.parse(a.due) || 9e15) - (Date.parse(b.due) || 9e15)).map(taskRow)}

@@ -7,12 +7,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Bell, Phone, Check, StickyNote, Plus, Search, Trash2, X, MessageCircle, CalendarClock, AlertCircle, CheckCircle2, ChevronDown } from './brandIconAdapters.jsx'
 import DateTimePicker from './DateTimePicker.jsx'
 import WaFace from './WaFace.jsx'
-import { taskAgenda, updateTasks, addFollowUp, followUpPresets, defaultFollowUpText, israelParts, dueIso, taskStatus } from '../lib/follow-up.js'
+import { taskAgenda, updateTasks, followUpPresets, defaultFollowUpText, israelParts, dueIso, taskStatus } from '../lib/follow-up.js'
 import { addNote, asNotes } from './lib/leadNotes.js'
 import { leadCampaign } from './lib/leadFields.js'
 import { leadNeeds } from '../lib/lead-needs.js'
 import TaskPresetInput, { rememberTaskText } from './TaskPresetInput.jsx'
 import SmartVoiceInput from './SmartVoiceInput.jsx'
+import { MentionPicker, RemindDates, TagButton, TagChips, TagPreview, TagReminders, countText, useNoteTags, useTagged } from './TagPeople.jsx'
+import { hasPast, seriesLeft, stopSeries, tagTasks, withFirst, withoutTags } from '../lib/tag-people.js'
 
 const pad = n => String(n).padStart(2, '0')
 const local = p => { const d = String(p || '').replace(/\D/g, ''); const l = d.startsWith('972') ? '0' + d.slice(3) : d; return l.length === 10 ? `${l.slice(0, 3)}-${l.slice(3, 6)}-${l.slice(6)}` : l }
@@ -20,7 +22,6 @@ const digits = s => String(s || '').replace(/\D/g, '')
 const dayKey = at => { const p = israelParts(at); return `${p.y}-${pad(p.m)}-${pad(p.d)}` }
 const HE_DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת']
 const EN_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-const uid = () => `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 
 const TXT = {
   he: {
@@ -106,13 +107,14 @@ function NoteCell({ lead, t, lang = 'he', onUpdate }) {
   const [draft, setDraft] = useState('')
   const [saved, setSaved] = useState(false)
   const ref = useRef(null)
+  const tg = useNoteTags(draft, lang)
   useEffect(() => { if (open) ref.current?.focus() }, [open])
   const notes = asNotes(lead.notes)
   const last = notes.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0))[0]
   const save = () => {
     const r = addNote(lead, null, draft, { kind: 'note' })
-    if (!r) return
-    onUpdate(lead.id, r.patch)
+    if (!r || tg.blocked) return
+    onUpdate(lead.id, tg.apply(lead, r.patch, r.note)); tg.reset()
     setDraft(''); setOpen(false); setSaved(true); setTimeout(() => setSaved(false), 2400)
   }
   if (open) return (
@@ -120,10 +122,13 @@ function NoteCell({ lead, t, lang = 'he', onUpdate }) {
       <textarea ref={ref} rows={2} value={draft} dir="auto" placeholder={t.notePh} aria-label={t.notePh}
         onChange={e => setDraft(e.target.value)}
         onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); save() } if (e.key === 'Escape') { e.stopPropagation(); setOpen(false) } }}/>
+      <MentionPicker inputRef={ref} value={draft} onChange={setDraft} lang={lang}/>
+      <TagReminders lead={lead} text={draft} tagged={tg.tagged} dues={tg.dues} onDues={tg.setDues} lang={lang}/>
       <div className="fv-note-bar">
         <SmartVoiceInput value={draft} onChange={setDraft} contextType="note" recordId={lead.id} lang={lang} inputRef={ref} size="sm" hint={[lead?.name, lead?.campaignName].filter(Boolean).join(', ')}
           onCreateTasks={items => { onUpdate(lead.id, updateTasks(lead, [...(Array.isArray(lead.tasks) ? lead.tasks : []), ...items])); return true }}/>
-        <button type="button" className="fv-save" disabled={!draft.trim()} onClick={save}>{t.save}</button>
+        <TagButton inputRef={ref} value={draft} onChange={setDraft} lang={lang} compact/>
+        <button type="button" className="fv-save" disabled={!draft.trim() || tg.blocked} onClick={save}>{t.save}{countText(tg.count, lang)}</button>
         <button type="button" className="fv-ghost" onClick={() => { setOpen(false); setDraft('') }} aria-label={t.cancel}><X size={13}/></button>
       </div>
     </div>
@@ -151,7 +156,7 @@ function Row({ it, now, t, en, lang, stages, onUpdate, onOpen, onOpenChat }) {
   const dw = doneAt ? whenText(doneAt, now, t, en) : null
   const setTasks = next => onUpdate(lead.id, updateTasks(lead, next))
   const toggle = () => setTasks((lead.tasks || []).map(x => (x.id === task.id ? { ...x, done: !x.done, doneAt: !x.done ? Date.now() : null } : x)))
-  const move = v => { const iso = dueIso(v); if (iso) setTasks((lead.tasks || []).map(x => (x.id === task.id ? { ...x, due: iso, done: false, doneAt: null, remindedAt: null, remindGaveUp: false } : x))) }
+  const move = v => { const iso = dueIso(v); if (iso) setTasks((lead.tasks || []).map(x => (x.id === task.id ? { ...x, due: iso, done: false, doneAt: null, remindedAt: null, remindGaveUp: false, ...(x.notified ? { notified: null } : {}) } : x))) }
   const del = () => { if (window.confirm(t.delAsk)) setTasks((lead.tasks || []).filter(x => x.id !== task.id)) }
   const tel = lead.phone ? digits(local(lead.phone)) : ''
   return (
@@ -191,6 +196,8 @@ function Row({ it, now, t, en, lang, stages, onUpdate, onOpen, onOpenChat }) {
           {task.kind !== 'followup' && <span className="fv-kind">{t.task}</span>}
           {task.auto === 'wa' && <span className="fv-kind is-wa" title={task.quote ? t.fromWaTip(task.quote) : undefined}>{t.fromWa}</span>}
           <span className="fv-text" dir="auto">{text}</span>
+          <TagChips task={task} lang={lang}/>
+          {!it.done && seriesLeft(lead.tasks, task).length > 1 && <button type="button" className="fv-stop" onClick={() => onUpdate(lead.id, stopSeries(lead, task.series))}>{en ? 'Stop all the reminders' : 'עצירת כל התזכורות'}</button>}
         </div>
         {needs && !it.done && <div className="fv-needs" dir="auto"><b>{t.wants}</b> {needs}</div>}
         <NoteCell lead={lead} t={t} lang={lang} onUpdate={onUpdate}/>
@@ -212,7 +219,8 @@ function NewTaskDialog({ leads, t, en, lang, onClose, onUpdate }) {
   const [lead, setLead] = useState(null)
   const [text, setText] = useState('')
   const [kind, setKind] = useState('followup')
-  const [due, setDue] = useState(() => followUpPresets(Date.now(), lang).find(p => p.id === 'tom9')?.at || '')
+  const [dues, setDues] = useState(() => [followUpPresets(Date.now(), lang).find(p => p.id === 'tom9')?.at || ''].filter(Boolean))
+  const due = dues[0] || '', tagged = useTagged(text)
   const [remind, setRemind] = useState(true)
   const qRef = useRef(null)
   useEffect(() => { qRef.current?.focus() }, [])
@@ -227,10 +235,10 @@ function NewTaskDialog({ leads, t, en, lang, onClose, onUpdate }) {
     return (leads || []).filter(l => String(l.name || '').toLowerCase().includes(s) || (d.length >= 3 && digits(l.phone).replace(/^972/, '0').includes(d))).slice(0, 8)
   }, [q, leads])
   const save = () => {
-    if (!lead || !dueIso(due)) return
-    rememberTaskText(text)
-    if (kind === 'followup') { const r = addFollowUp(lead, { text, due, remind }); if (r) onUpdate(lead.id, r.patch) }
-    else onUpdate(lead.id, updateTasks(lead, [...(lead.tasks || []), { id: uid(), text: text.trim() || t.task, due: dueIso(due), done: false, createdAt: Date.now(), kind: 'task', remind }]))
+    if (!lead || !dueIso(due) || hasPast(dues)) return
+    rememberTaskText(withoutTags(text, tagged))
+    const r = tagTasks(lead, { text: withoutTags(text, tagged) || (kind === 'task' ? t.task : ''), people: tagged, dues, kind, remind })
+    if (r) onUpdate(lead.id, r.patch)
     onClose()
   }
   return (
@@ -265,14 +273,16 @@ function NewTaskDialog({ leads, t, en, lang, onClose, onUpdate }) {
         </div>
         <label className="fv-lbl" htmlFor="fv-what">{t.what}</label>
         <TaskPresetInput id="fv-what" value={text} onChange={setText} lang={lang} kind={kind} placeholder={kind === 'followup' && lead ? defaultFollowUpText(lead, lang) : t.whatPh}
-          onPick={(p, d) => { if (!due && d) setDue(d) }} inputStyle={{ height: 42 }}/>
+          onPick={(p, d) => { if (!due && d) setDues([d]) }} inputStyle={{ height: 42 }}/>
         <label className="fv-lbl">{t.when}</label>
-        <DateTimePicker value={due} onChange={setDue} format="iso" lang={lang} presets={followUpPresets(Date.now(), lang)} label={t.when} style={{ width: '100%' }}/>
+        <DateTimePicker value={due} onChange={v => setDues(v ? withFirst(dues, v) : [])} format="iso" lang={lang} presets={followUpPresets(Date.now(), lang)} label={t.when} style={{ width: '100%' }}/>
+        <div style={{ marginTop: 8 }}><RemindDates first dues={dues} onChange={setDues} lang={lang}/></div>
         <button type="button" role="checkbox" aria-checked={remind} className="fv-remind" onClick={() => setRemind(r => !r)}>
-          <span className="fv-check" aria-hidden="true">{remind && <Check size={14} strokeWidth={3}/>}</span>{t.remind}
+          <span className="fv-check" aria-hidden="true">{remind && <Check size={14} strokeWidth={3}/>}</span>{t.remind}{tagged.length > 0 && (en ? ` · also to ${tagged.map(p => p.name).join(', ')}` : ` · גם ל${tagged.map(p => p.name).join(', ')}`)}
         </button>
+        {remind && lead && <TagPreview lead={lead} text={text} people={tagged} due={due} of={dues.length} kind={kind} lang={lang}/>}
         <div className="fv-modal-foot">
-          <button type="button" className="fv-primary" disabled={!lead || !dueIso(due)} onClick={save}>{t.save}</button>
+          <button type="button" className="fv-primary" disabled={!lead || !dueIso(due) || hasPast(dues)} onClick={save}>{t.save}</button>
           <button type="button" className="fv-secondary" onClick={onClose}>{t.cancel}</button>
         </div>
       </div>
@@ -529,7 +539,7 @@ const FV_CSS = `
 .fv-stage{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--au-text3);white-space:nowrap}
 .fv-stage i{width:7px;height:7px;border-radius:50%;display:inline-block}
 .fv-c-task{display:flex;flex-direction:column;align-items:stretch;gap:4px}
-.fv-taskline{display:flex;align-items:flex-start;gap:7px}
+.fv-taskline{display:flex;flex-wrap:wrap;align-items:flex-start;gap:7px}
 .fv-text{font-size:14px;font-weight:600;line-height:1.45;word-break:break-word}
 .fv-kind{flex-shrink:0;font-size:10.5px;font-weight:600;border-radius:5px;padding:1px 6px;background:rgba(var(--ov),.08);color:var(--au-text2);margin-top:2px}
 .fv-kind.is-wa{background:rgba(29,168,81,.12);color:#2A7A52}
@@ -539,6 +549,7 @@ const FV_CSS = `
 .fv-last{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--au-text2);max-width:100%}
 .fv-last span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fv-last svg{flex-shrink:0;color:var(--au-text3)}
+.fv-stop{min-height:0;min-width:0;border:none;background:none;padding:2px 4px;font:600 12px Rubik,sans-serif;color:var(--au-brand-text);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .fv-addnote{display:inline-flex;align-items:center;gap:4px;border:none;background:none;padding:2px 0;font:500 12px Rubik,sans-serif;color:var(--au-brand-text);cursor:pointer;min-height:0}
 .fv-addnote span{font-weight:400;color:var(--au-text3)}
 .fv-note textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:52px;border:1px solid var(--au-line);border-radius:9px;padding:7px 9px;font:13px/1.45 Rubik,sans-serif;background:var(--au-input,var(--au-pop));color:var(--au-text);outline:none}

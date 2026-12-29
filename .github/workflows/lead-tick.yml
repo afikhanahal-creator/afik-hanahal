@@ -60,6 +60,9 @@ on:
       ads:
         description: 'Only this: the ads registry — check (counts by channel / status, clicks, leads, advice kinds) or tick (run its refresh tick now). No names.'
         default: ''
+      tagpeople:
+        description: 'Only this: the people a note can tag — check (count) · key (a one-time public key) · a list sealed for that key (lib/seal.js). Never a phone in clear: this log is public.'
+        default: ''
       booknames:
         description: 'Only this: lead names from the office phone contacts — dry (count) or run (fix). Counts only.'
         default: ''
@@ -94,6 +97,11 @@ jobs:
           if [ -n "${LEADMAIL}" ]; then
             CODE=$(curl -sS -G --max-time 60 -o out.json -w '%{http_code}' "https://www.afikhanahal.co.il/api/meta/auto-tick" --data-urlencode "key=${KEY}" --data-urlencode "leadmail=${LEADMAIL}" || echo 000)
             echo "HTTP ${CODE}"; jq -c '{ok, leadmail}' out.json 2>/dev/null || true
+            [ "$CODE" = "200" ]; exit $?
+          fi
+          if [ -n "${TAGPEOPLE}" ]; then
+            CODE=$(curl -sS -G --max-time 60 -o out.json -w '%{http_code}' "https://www.afikhanahal.co.il/api/meta/auto-tick" --data-urlencode "key=${KEY}" --data-urlencode "tagpeople=${TAGPEOPLE}" || echo 000)
+            echo "HTTP ${CODE}"; jq -c '{ok, tagpeople}' out.json 2>/dev/null || true
             [ "$CODE" = "200" ]; exit $?
           fi
           if [ -n "${ADS}" ]; then
@@ -134,5 +142,6 @@ jobs:
           LEADCHECK: ${{ github.event.inputs.leadcheck || '' }}
           SRCPROJECT: ${{ github.event.inputs.srcproject || '' }}
           DOCS: ${{ github.event.inputs.docs || '' }}
+          TAGPEOPLE: ${{ github.event.inputs.tagpeople || '' }}
           ADS: ${{ github.event.inputs.ads || '' }}
           LEADMAIL: ${{ github.event.inputs.leadmail || '' }}

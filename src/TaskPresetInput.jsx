@@ -6,6 +6,8 @@ import { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { filterPresets, presetText, presetDue, pushRecent } from '../lib/task-presets.js'
 import SmartVoiceInput from './SmartVoiceInput.jsx'
+import { MentionPicker, TagButton } from './TagPeople.jsx'
+import { mentionAt } from '../lib/tag-people.js'
 
 const KEY = 'afik_task_recent_v1'
 const readRecent = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : [] } catch { return [] } }
@@ -107,12 +109,14 @@ export default function TaskPresetInput({ value, onChange, onPick, onEnter, lang
      <div ref={wrap} className="tpi-box">
       <input ref={input} id={id} className="lc-in" value={value} autoFocus={autoFocus} dir={value ? 'auto' : (lang === 'en' ? 'ltr' : 'rtl')} placeholder={placeholder} aria-label={ariaLabel || placeholder}
         role="combobox" aria-expanded={open} aria-controls={listId} aria-autocomplete="list"
-        onChange={e => { onChange(e.target.value); setOpen(true) }} onClick={() => setOpen(true)} onKeyDown={onKey}
+        onChange={e => { onChange(e.target.value); setOpen(!mentionAt(e.target.value, e.target.selectionStart)) }} onClick={e => setOpen(!mentionAt(value, e.target.selectionStart))} onKeyDown={onKey}
         style={{ width: '100%', ...inputStyle }}/>
       <button type="button" className="tpi-tgl" aria-label={t.open} title={t.open} aria-expanded={open} tabIndex={-1} onClick={() => { setOpen(o => !o); input.current?.focus() }}>
         <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" d="m6 9 6 6 6-6"/></svg>
       </button>
      </div>
+      <MentionPicker inputRef={input} value={value || ''} onChange={v => { onChange(v); setOpen(false) }} lang={lang}/>
+      <TagButton inputRef={input} value={value || ''} onChange={v => { onChange(v); setOpen(false) }} lang={lang} compact/>
       {dictate && <SmartVoiceInput value={value} onChange={v => { onChange(v); setOpen(false) }} contextType="task" lang={lang} inputRef={input}/>}
       {open && pos && createPortal(
         <div ref={pop} className="tpi-pop" dir={lang === 'en' ? 'ltr' : 'rtl'} style={{ left: pos.left, width: pos.w, top: pos.top, bottom: pos.bottom, maxHeight: pos.maxH }}>

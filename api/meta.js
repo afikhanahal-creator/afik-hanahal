@@ -42,6 +42,8 @@ import { forwardGreenHook } from '../lib/green-forward.js'
 import { avatarExpiry, avatarFresh, avatarPhone, socialAvatarFresh, socialKey, avatarKey, profileLinkOf } from '../lib/wa-avatar.js'
 import { isOfficeLine, forwardRequest, fileGroupRequest, cleanMsgId, cleanReaction, isHandled, withHandled, withoutHandled } from '../lib/wa-actions.js'
 import { cleanProjects } from '../lib/projects.js'
+import { applyPeopleOp, cleanPeople, mergePeople, publicPeople, tagName } from '../lib/tag-people.js'
+import { unseal } from '../lib/seal.js'
 import { cleanCampaignCfg, applyCampaignOps, campaignLabel } from '../lib/campaign-groups.js'
 import { cleanEmailRoutes, routeRecipients, maskEmail, normCampaign } from '../lib/lead-email-routes.js'
 import { cleanFolders, applyFolderOps, galleryStoragePaths } from '../lib/gallery-folders.js'
@@ -714,6 +716,24 @@ async function handleGalleryFolders(req, res) {
     } catch (e) { console.warn('[gallery] storage cleanup failed:', e.message) }
   }
   return res.status(200).json({ folders, errors, deleted })
+}
+
+// The people a note or a task can tag with "@name" (lib/tag-people.js): GET → names and masked phones · POST { op: save | remove }.
+// Reminders reach them through Auto.remindTasks(). The phones stay in app_settings, never in an answer or the code.
+async function handleTagPeople(req, res) {
+  if (!checkAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
+  res.setHeader('Cache-Control', 'no-store')
+  if (req.method === 'POST') {
+    const cur = await Auto.getSetting('tag_people')
+    if (cur.error || 'missing' in cur) return res.status(502).json({ error: 'אין חיבור למסד הנתונים, נסו שוב' })
+    const r = applyPeopleOp(cur.value || [], req.body || {})
+    if (r.error) return res.status(400).json({ error: r.error })
+    try { await Auto.putSetting('tag_people', r.people) } catch (e) { return res.status(502).json({ error: e.message }) }
+    const all = mergePeople(r.people, (await Auto.getSetting('admin_users')).value || [])
+    return res.status(200).json({ people: publicPeople(all), person: r.person ? publicPeople([r.person])[0] : null })
+  }
+  if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' })
+  try { return res.status(200).json({ people: publicPeople(await Auto.tagPeople()) }) } catch { return res.status(502).json({ error: 'אין חיבור למסד הנתונים, נסו שוב' }) }
 }
 
 async function handleProjects(req, res) {
@@ -2563,6 +2583,31 @@ async function handleAutomations(req, res, action) {
         return res.status(200).json({ ok: out.every(x => x.ok), leadmail: { to: maskEmail(to), sent: out } })
       }
     }
+    // ?tagpeople=check — how many people can be tagged · =key — a one-time public key · =<sealed> — [{ name, phone }] sealed for that
+    // key (lib/seal.js): the workflow's inputs and log are public, so a phone never passes there in clear. Counts only.
+    if (req.query?.tagpeople && SUPABASE_URL && SUPABASE_KEY) {
+      const v = String(req.query.tagpeople), row = await Auto.getSetting('tag_people'), now = row.value || []
+      if (row.error || 'missing' in row) return res.status(200).json({ ok: false, tagpeople: { error: 'the list cannot be read' } })
+      if (v === 'check') return res.status(200).json({ ok: true, tagpeople: { own: cleanPeople(now).length, all: (await Auto.tagPeople()).length } })
+      if (v === 'key') {
+        const pair = crypto.generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'der' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } })
+        await Auto.putSetting('tag_people_key', { key: pair.privateKey, at: Date.now() })
+        return res.status(200).json({ ok: true, tagpeople: { key: pair.publicKey.toString('base64') } })
+      }
+      const k = (await Auto.getSetting('tag_people_key')).value
+      if (!k?.key || Date.now() - k.at > 30 * 60e3) return res.status(200).json({ ok: false, tagpeople: { error: 'ask for a key first' } })
+      let list
+      try { list = unseal(v, k.key) } catch { return res.status(200).json({ ok: false, tagpeople: { error: 'cannot open it' } }) }
+      let people = now, added = 0, errors = 0
+      for (const p of (Array.isArray(list) ? list : []).slice(0, 20)) {
+        const old = cleanPeople(people).find(x => x.name === tagName(p.name))
+        const r = applyPeopleOp(people, { op: 'save', id: old?.id, name: p.name, phone: p.phone })
+        if (r.error) errors++; else { people = r.people; added++ }
+      }
+      await Auto.putSetting('tag_people', people)
+      await Auto.putSetting('tag_people_key', null).catch(() => {})
+      return res.status(200).json({ ok: !errors, tagpeople: { added, errors, own: people.length } })
+    }
     // ?ads=check — the ads registry in counts (channels, statuses, clicks, leads, the kinds of advice; never a name) · ?ads=tick — its tick now
     if (/^(check|tick)$/.test(String(req.query?.ads || '')) && SUPABASE_URL && SUPABASE_KEY) {
       const tickOut = req.query.ads === 'tick' ? await Ads.tick(sb(), adsDeps(), { budgetMs: 40000 }).catch(e => ({ error: e.message })) : null
@@ -4112,6 +4157,7 @@ export default async function handler(req, res) {
   if (path === 'webhook')      return handleWebhook(req, res)
   if (path === 'green-hook')   return handleGreenHook(req, res)
   if (path === 'projects')     return handleProjects(req, res)
+  if (path === 'tag-people')   return handleTagPeople(req, res)
   if (path === 'campaign-names') return handleCampaignNames(req, res)
   if (path === 'lead-email-routes') return handleLeadEmailRoutes(req, res)
   if (path === 'gallery-folders') return handleGalleryFolders(req, res)
