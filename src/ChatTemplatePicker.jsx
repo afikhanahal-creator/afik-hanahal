@@ -17,7 +17,9 @@ import { createPortal } from 'react-dom'
 import { templateList, renderTemplate, templateImage, templateFiles, CATEGORIES, stageCategory, leadProperty, sameProject } from '../lib/automations-shared.js'
 import { templateAttachments } from './lib/chatFiles.js'
 import { bestPersonalTemplateId } from '../lib/lead-needs.js'
-import { untemplate } from '../lib/template-edit.js'
+import { savedWording } from '../lib/template-edit.js'
+import { SaveTemplateButton, SaveTemplateNote } from './SaveTemplateButton.jsx'
+import { useTemplateSave } from './lib/useTemplateSave.js'
 import { imageThumb } from './lib/templateImage.js'
 import { Icon, CatTile } from './uiIcons.jsx'
 import { useMsgLang } from './lib/msgLang.js'
@@ -218,7 +220,7 @@ export default function ChatTemplatePicker(props) {
     </div>, document.body)
 }
 
-function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert, onEdit, onClose, full = false, autoId = '', initialQuery = '' }) {
+function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert, onEdit, onSaved, onClose, full = false, autoId = '', initialQuery = '' }) {
   const t = TR[lang] || TR.he
   const rtl = lang !== 'en'
   const rootRef = useRef(null), listRef = useRef(null), areaRef = useRef(null)
@@ -262,6 +264,14 @@ function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert
   const textOf = x => edits[ek(x)] ?? x.text
   const imgOf = x => (noImg[x.id] ? '' : x.image)
   const changed = sel && edits[ek(sel)] != null && edits[ek(sel)] !== sel.text
+  // "שמירת תבנית": the wording written in the preview takes the template's place, with undo
+  const tplSave = useTemplateSave({ lang, onSaved })
+  const markedOf = x => renderTemplate(x, lead, autoConfig || undefined, tplLang, { keys: true })
+  const [savedKey, setSavedKey] = useState('')
+  const saveTpl = async () => {
+    const key = ek(sel), text = textOf(sel)
+    if (await tplSave.save({ id: sel.id, tplLang, text, marked: markedOf(sel), lead })) { setSavedKey(key); setEdits(s => { const n = { ...s }; if (n[key] === text) delete n[key]; return n }) }
+  }
   useLayoutEffect(() => { const el = areaRef.current; if (el) { el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px` } }, [sel, edits, tplLang, width, showPv])
 
   const send = async x => {
@@ -368,6 +378,7 @@ function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert
         {full && <div className="ctp-note"><Icon name="pencil" size={13}/>{t.editable}</div>}
       </div>
       <div className="ctp-acts">
+        {(savedKey === ek(sel) || tplSave.state.phase === 'error') && <SaveTemplateNote lang={lang} state={tplSave.state} onUndo={tplSave.undo} color="var(--ctp-green)"/>}
         <div style={{ display: 'flex', gap: 8 }}>
           <button type="button" className="ctp-btn pri" style={{ flex: 1.3 }} disabled={!!busy || (!textOf(sel).trim() && !imgOf(sel))} onClick={() => send(sel)}>
             {busy === sel.id ? t.sending : <><Icon name="send" size={16} flip={rtl}/>{t.send}</>}
@@ -375,7 +386,8 @@ function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert
           <button type="button" className="ctp-btn sec" style={{ flex: 1 }} onClick={() => insert(sel)}><Icon name="insert" size={16} flip={rtl}/>{t.insert}</button>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
-          {onEdit && <button type="button" className="ctp-btn ghost sm" title={t.editTip} onClick={() => { if (full) onClose?.(); onEdit(sel, changed ? { [tplLang]: untemplate(textOf(sel), renderTemplate(sel, lead, autoConfig || undefined, tplLang, { keys: true })) } : null, tplLang, !!changed) }}><Icon name="pencil" size={14}/>{t.edit}</button>}
+          {changed && onSaved && <SaveTemplateButton lang={lang} busy={tplSave.state.phase === 'saving'} onClick={saveTpl} color="var(--ctp-green)"/>}
+          {onEdit && <button type="button" className="ctp-btn ghost sm" title={t.editTip} onClick={() => { if (full) onClose?.(); onEdit(sel, changed ? { [tplLang]: savedWording(sel, tplLang, textOf(sel), markedOf(sel), lead || {}) } : null, tplLang, !!changed) }}><Icon name="pencil" size={14}/>{t.edit}</button>}
           {changed && <button type="button" className="ctp-btn ghost sm" onClick={() => setEdits(s => { const n = { ...s }; delete n[ek(sel)]; return n })}><Icon name="undo" size={14}/>{t.reset}</button>}
           {split && <span style={{ marginInlineStart: 'auto', fontSize: 11.5, color: 'var(--ctp-sub)' }}>{t.keys}</span>}
         </div>

@@ -3298,6 +3298,11 @@ message"):** on a short laptop the lead card's window had ~300 px above the mess
 lead card) opens the same `ChatTemplatePicker` as a window over the whole screen height (`.ctp-win`, a portal, `useDesk()`): projects and stages · the list (two lines a message) · the message as WhatsApp
 shows it, editable. A click shows a template, "הכנס לתיבה" / Enter / a double click puts it in the box, "שלח עכשיו" sends that template and returns to the conversation (`send(text, direct)` in
 `LeadConversation`: the draft and the tray stay). The older `.lcv-quick` descriptions hold for phones and panes under 900 px only. QA: the scratchpad's `cmp/win.cjs` (`W`, `H`, `DARK=1`, `CHATS=1`).
+**"שמירת תבנית" — the edited message takes the template's place in one click (2026-12-29, the office asked for it):** the button shows in every message box and in the templates window only once a
+template's text was edited (`src/SaveTemplateButton.jsx`, `src/lib/useTemplateSave.js`): it re-reads the live config, overwrites that template's wording in the language the box was filled with (picture, files, name,
+project and the other language stay) and offers "ביטול" for 14 s. `savedWording()` (`lib/template-edit.js`, tested) turns the message back into a template for everyone: the lead's name (typed by hand and "לרונן"
+too) and values become placeholders, and `[[ … ]]` parts this lead didn't have stay. The pencil opens the editor with the edited text, for "save as a new template". Main admin / office manager only.
+QA: the scratchpad's `cmp/save.cjs` (`W`, `H`, `CHATS=1`, `DARK=1`, `FAIL=1`).
 **Lead card → "שיחת וואטסאפ"** (`src/LeadChatTab.jsx`): the whole WhatsApp conversation with the lead, read-only (`chat-history`,
 200 messages, normalized by the pure `lib/chat-format.js` `normalizeChat()` — voice notes / media shown as markers), and an
 **AI summary** = `POST /api/meta/chat-summary { lead }` (`lib/chat-summary.js`, tested; Claude `claude-sonnet-5-5`, structured

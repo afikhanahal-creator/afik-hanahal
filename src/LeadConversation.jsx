@@ -11,12 +11,14 @@ import { WAText } from './waFormat.jsx'
 import { DARK, LIGHT, DOODLE_DARK, DOODLE_LIGHT, normalizeGreenMsg, TickMark, LeadFormCard } from './waShared.jsx'
 import { leadFormCard } from './lib/leadHistory.js'
 import TemplateQuickEdit from './TemplateQuickEdit.jsx'
+import { SaveTemplateButton, SaveTemplateNote } from './SaveTemplateButton.jsx'
+import { useTemplateSave } from './lib/useTemplateSave.js'
 import SaveFilesToTemplate from './SaveFilesToTemplate.jsx'
 import { FORWARD_MAX_MSGS } from '../lib/wa-actions.js'
 import Splitter, { SPLITTER_CSS } from './Splitter.jsx'
-import { CATEGORIES, getTemplate, mergeConfig, stageCategory, leadProperty } from '../lib/automations-shared.js'
+import { CATEGORIES, getTemplate, mergeConfig, stageCategory, leadProperty, renderTemplate } from '../lib/automations-shared.js'
 import { projectGroups, projectSections, openingView, projectView, viewProject, templateMatches } from './lib/templateProjects.js'
-import { messageToTemplate } from '../lib/template-edit.js'
+import { messageToTemplate, savedWording } from '../lib/template-edit.js'
 import ChatMsgMenu from './ChatMsgMenu.jsx'
 import ChatForward from './ChatForward.jsx'
 import { useSharedLeads } from './lib/leadsStore.js'
@@ -285,22 +287,40 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
   const groups = useMemo(() => templateOptions(cfg, tplLead, tplLang, { outTexts, first, categories: CATEGORIES }), [cfg, tplLead, tplLang, outTexts, first])
   const byId = useMemo(() => Object.fromEntries(groups.flatMap(g => g.items).map(x => [x.id, x])), [groups])
   const byIdRef = useRef(byId); byIdRef.current = byId
+  // "שמירת תבנית": the edited text in the box takes the template's place, one click, with undo
+  const tplSave = useTemplateSave({ lang, onSaved: next => { setCfgLocal(next); onAutoConfigSaved?.(next) } })
+  const clearTplSave = tplSave.clear
+  useEffect(() => { clearTplSave() }, [phone, clearTplSave])
+  const beforeSave = useRef(null)
+  const boxLang = useRef(tplLang)   // the language the text in the box was put in with
+  const markedOf = tpl => renderTemplate(tpl, tplLead || {}, cfg || undefined, boxLang.current, { keys: true })
+  const saveTemplate = async () => {
+    const text = input, id = tplId, prev = inserted.current
+    const ok = await tplSave.save({ id, tplLang: boxLang.current, text, marked: markedOf(curTpl), lead: tplLead })
+    if (ok) { beforeSave.current = { id, prev }; inserted.current = text }   // the box is the template's wording now, not "edited"
+  }
+  const undoTemplate = async () => {
+    const b = beforeSave.current
+    if (await tplSave.undo() && b && b.id === tplIdRef.current) inserted.current = b.prev
+  }
+  const tplIdRef = useRef(tplId); tplIdRef.current = tplId
+  const tplLangRef = useRef(tplLang); tplLangRef.current = tplLang
   const putText = useCallback((text, id, image = '') => {
     // a template with files (a property's brochure, plans, photos) puts them in the tray, its picture first
     const extra = templateAttachments({ image, files: byIdRef.current[id]?.files })
     if (extra.length) att.addRemote(extra)
-    setInput(text); setTplId(id || ''); setImg(extra.length ? '' : (image || '')); inserted.current = text
+    setInput(text); setTplId(id || ''); setImg(extra.length ? '' : (image || '')); inserted.current = text; boxLang.current = tplLangRef.current
     setTimeout(() => { const el = inputRef.current; if (el) { el.focus(); el.setSelectionRange(text.length, text.length) } }, 30)
   }, [])
   // nothing sent yet: the box starts with the automation's welcome (once per lead; an emptied box stays empty)
   useEffect(() => {
     if (!first || prefilled.current || input) return
     const def = groups[0]?.items.find(x => x.isDefault) || groups[0]?.items[0]
-    if (def) { prefilled.current = true; const extra = templateAttachments(def); if (extra.length) att.addRemote(extra); setInput(def.text); setTplId(def.id); setImg(extra.length ? '' : (def.image || '')); inserted.current = def.text }
+    if (def) { prefilled.current = true; const extra = templateAttachments(def); if (extra.length) att.addRemote(extra); setInput(def.text); setTplId(def.id); setImg(extra.length ? '' : (def.image || '')); inserted.current = def.text; boxLang.current = tplLang }
   }, [first, groups, input])
   // switching the language re-renders a wording that wasn't edited
   useEffect(() => {
-    if (tplId && byId[tplId] && input === inserted.current && input !== byId[tplId].text) { setInput(byId[tplId].text); inserted.current = byId[tplId].text }
+    if (tplId && byId[tplId] && input === inserted.current && input !== byId[tplId].text) { setInput(byId[tplId].text); inserted.current = byId[tplId].text; boxLang.current = tplLang }
   }, [tplLang]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // keep the newest message in view (unless the reader scrolled up)
@@ -554,6 +574,7 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
 
   const dockMax = () => Math.max(140, (rootRef.current?.getBoundingClientRect().height || 600) - 180)
   const curTpl = tplId ? getTemplate(mergeConfig(cfg || {}), tplId) : null
+  const tplEdited = !!(curTpl && input.trim() && input.trim() !== String(inserted.current || '').trim())
   const tplTitle = tplId && byId[tplId] ? byId[tplId].title : ''
   const canSend = !busy && (!!input.trim() || !!img || att.items.length > 0)
   const name = lead?.name || localPhone(lead?.phone) || ''
@@ -620,7 +641,7 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
         .lcv-send:hover:not(:disabled){background:#019574}
         .lcv-send:focus-visible,.lcv-tplbtn:focus-visible{outline:2px solid ${WA.green};outline-offset:2px}
         @media (max-width:520px){.lcv-hint{display:none}.lcv-send{margin-inline-start:auto;padding:0 16px}.lcv-tplbtn{width:38px;height:38px;padding:0;justify-content:center;gap:0}.lcv-tplbtn span{display:none}.lcv-tplbtn svg{width:17px;height:17px}}
-        .lcv-tpl{flex:none;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-bottom:1px solid ${isDark ? 'rgba(255,255,255,.07)' : 'rgba(11,20,26,.07)'};background:${isDark ? 'rgba(255,255,255,.03)' : '#F7F8FA'};font-size:12.5px;color:${WA.subText};min-width:0}
+        .lcv-tpl{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-bottom:1px solid ${isDark ? 'rgba(255,255,255,.07)' : 'rgba(11,20,26,.07)'};background:${isDark ? 'rgba(255,255,255,.03)' : '#F7F8FA'};font-size:12.5px;color:${WA.subText};min-width:0}
         .lcv-tpl b{color:${WA.bodyText};font-weight:600}
         [dir=rtl] .lcv-tpl{padding:6px 12px 6px 8px}
         .lcv-tpl b{color:${teal};font-weight:600}
@@ -731,6 +752,7 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
             autoId={first ? groups[0]?.items.find(x => x.isDefault)?.id || '' : ''}
             onSend={(text, o) => send(text, o)} onInsert={(text, tpl) => { setQuick(false); setQq(''); putText(text, tpl.id, tpl.image) }}
             onEdit={(x, initial, l, fromChat) => { const tpl = getTemplate(mergeConfig(cfg || {}), x.id); if (tpl) setEditTpl({ tpl, initial, lang: l, fromChat }) }}
+            onSaved={next => { setCfgLocal(next); onAutoConfigSaved?.(next) }}
             onClose={() => closeQuick()}/>
         )}
         {quick && phone && !desk && (
@@ -817,6 +839,7 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
           </div>
         )}
 
+        <SaveTemplateNote lang={lang} state={tplSave.state} onUndo={undoTemplate} color={teal} errorColor={isDark ? '#F15C6D' : '#C2283E'} style={{ margin: '0 6px 6px' }}/>
         {error && <div role="alert" style={{ fontSize: 13, color: isDark ? '#F15C6D' : '#C2283E', fontWeight: 500, margin: '0 4px 6px', lineHeight: 1.45 }}>{error}</div>}
         {phone && selMode ? (
           <div className="lcv-card" role="toolbar" aria-label={lang === 'en' ? 'Selected messages' : 'הודעות שנבחרו'} style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 10, padding: '10px 12px' }}>
@@ -839,19 +862,20 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
               <div className="lcv-tpl">
                 <Icon name="file" size={14}/>
                 <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {tplTitle ? <>{t.fromTpl} · <b>{tplTitle}</b>{input !== inserted.current ? ` · ${t.edited}` : ''}</> : null}
+                  {tplTitle ? <>{t.fromTpl} · <b>{tplTitle}</b>{tplEdited ? ` · ${t.edited}` : ''}</> : null}
                   {first && <>{tplTitle ? ' · ' : ''}<b style={{ color: teal }}>{t.firstNote}</b></>}
                 </span>
-                <div className="lcv-seg" role="group" aria-label="language">
+                {!tplEdited && <div className="lcv-seg" role="group" aria-label="language">
                   {['he', 'en'].map(l => <button key={l} type="button" aria-pressed={tplLang === l} title={'ההודעה תיכתב בשפה הזו · נשמר לאדם הזה, גם לאוטומציות'} onClick={() => setTplLang(l)}>{l === 'he' ? 'עברית' : 'English'}</button>)}
-                </div>
+                </div>}
+                {tplEdited && <SaveTemplateButton lang={lang} busy={tplSave.state.phase === 'saving'} onClick={saveTemplate} color={teal}/>}
                 {img && (
                   <span className="lcv-imgchip" title={t.imgHint}>
                     <img src={imageThumb(img, 48)} alt="" width={22} height={22}/>{t.imgTitle}
                     <button type="button" onClick={() => setImg('')} aria-label={t.imgRemove} title={t.imgRemove}>{I.close}</button>
                   </span>
                 )}
-                {curTpl && <button type="button" className="lcv-ib" style={{ width: 30, height: 30 }} onClick={() => setEditTpl({ tpl: curTpl, initial: null, lang: tplLang, fromChat: false })} aria-label={t.editTpl} title={t.editTpl}>{I.pencil}</button>}
+                {curTpl && <button type="button" className="lcv-ib" style={{ width: 30, height: 30 }} onClick={() => setEditTpl({ tpl: curTpl, initial: tplEdited ? { [boxLang.current]: savedWording(curTpl, boxLang.current, input, markedOf(curTpl), tplLead || {}) } : null, lang: tplEdited ? boxLang.current : tplLang, fromChat: tplEdited })} aria-label={t.editTpl} title={t.editTpl}>{I.pencil}</button>}
                 {input && <button type="button" className="lcv-ib" style={{ width: 30, height: 30 }} onClick={() => { setInput(''); setTplId(''); setImg(''); inserted.current = ''; inputRef.current?.focus() }} aria-label={t.clearTip} title={t.clearTip}>{I.close}</button>}
               </div>
             )}
