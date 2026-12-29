@@ -14,7 +14,7 @@ import crypto from 'crypto'
 import * as Auto from '../lib/automations.js'
 import { kurkoosWelcomeText } from '../lib/kurkoos-welcome.js'
 import { isAdminReq, adminKeyOk, passwordOk, makeSession, setupMode, roleGate, gate, loadUsers, whoOfKey, bearerOf, hashPassword, checkPassword, cachedUsers, renderToken } from '../lib/admin-auth.js'
-import { getTemplate, templateList, templateImage, templateImages, leadProperty, isImageUrl, sameProject, DEFAULT_TEMPLATES, officeEdit } from '../lib/automations-shared.js'
+import { getTemplate, templateList, templateImage, templateImages, leadProperty, isImageUrl, sameProject, DEFAULT_TEMPLATES, officeEdit, oldHash } from '../lib/automations-shared.js'
 import { syncPropertyTemplates } from '../lib/property-templates-server.js'
 import { projectOut, setProjectOut, priceClash } from '../lib/property-library.js'
 import { withTemplate } from '../lib/template-edit.js'
@@ -2491,7 +2491,7 @@ async function handleAutomations(req, res, action) {
         const projects = {}
         for (const r of rows || []) { const p = leadProperty({ source: r.source, prop_title: r.prop_title, crm_data: { projectName: r.pn || '', campaignName: r.cn || '', metaLeadId: r.ml || '' } }); if (p) projects[p] = (projects[p] || 0) + 1 }
         const withPic = templateList(cfg).filter(t => t.image || Object.keys(templateImages(t)).length).map(show)
-        const edited = Object.keys(cfg.templates || {}).filter(k => DEFAULT_TEMPLATES.some(t => t.id === k) && ['he', 'en'].some(l => { const o = officeEdit(k, cfg.templates[k])[l]; return o && o !== DEFAULT_TEMPLATES.find(t => t.id === k)[l] }))
+        const edited = Object.keys(cfg.templates || {}).filter(k => DEFAULT_TEMPLATES.some(t => t.id === k) && ['he', 'en'].some(l => { const o = officeEdit(k, cfg.templates[k])[l]; return o && o !== DEFAULT_TEMPLATES.find(t => t.id === k)[l] })).map(k => [k, ...['he', 'en'].map(l => oldHash(cfg.templates[k][l] || ''))])   // hashes only: the log is public
         return res.status(200).json({ ok: true, tplimg: { edited, template: show(tpl), withPicture: withPic, projects: Object.entries(projects).sort((a, b) => b[1] - a[1]).slice(0, 40) } })
       }
       if (!tpl) return res.status(200).json({ ok: false, tplimg: { error: 'no such template', id } })
