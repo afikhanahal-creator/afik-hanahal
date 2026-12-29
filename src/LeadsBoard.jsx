@@ -9,7 +9,8 @@ import { ensureFuCss } from './FollowUpTask.jsx'
 import SmartVoiceInput from './SmartVoiceInput.jsx'
 import { BottomSheet } from './AdminMobileNav.jsx'
 import { StageList } from './StagePicker.jsx'
-import { MobileLeadList, ML_CSS } from './MobileLeads.jsx'
+import { MobileLeadList, ML_CSS, shortAgo } from './MobileLeads.jsx'
+import { LEAD_VIEWS, leadViews } from './lib/leadViews.js'
 import { requestCreate, useCreate } from './lib/createBus.js'
 import { MentionPicker, MentionText, TagButton, TagReminders, countText, useNoteTags } from './TagPeople.jsx'
 import { followUpPresets, setNextFollowUp, todayQueue, updateTasks } from '../lib/follow-up.js'
@@ -21,7 +22,7 @@ import LeadCard from './LeadCard.jsx'
 import ExportDialog from './ExportDialog.jsx'
 import {
   DndContext, closestCenter, closestCorners, useSensor, useSensors,
-  MouseSensor, TouchSensor, DragOverlay, useDroppable,
+  MouseSensor, TouchSensor, DragOverlay, useDroppable, pointerWithin,
 } from '@dnd-kit/core'
 import {
   SortableContext, verticalListSortingStrategy, useSortable, arrayMove,
@@ -103,20 +104,26 @@ const SCORE_OPTS = [
   { v: 'cold', l: 'קר',   en: 'Cold', icon: 'cold', color: '#3D6E99', bg: '#EAF4FF' },
 ]
 
+// `grow`: these take what is left of the width, so the table always fills the screen
 const BUILT_IN_COLS = [
-  { id: 'name',       label: 'שם ליד',       en: 'Lead Name',    type: 'text',   width: 220, pinned: true },
-  { id: 'phone',      label: 'טלפון',        en: 'Phone',        type: 'phone',  width: 148 },
-  { id: 'waLast',     label: 'קשר אחרון בוואטסאפ', en: 'Last WhatsApp', type: 'walast', width: 178 },
+  { id: 'name',       label: 'שם ליד',       en: 'Lead Name',    type: 'text',   width: 236, pinned: true, grow: 1 },
+  { id: 'leadStatus', label: 'שלב',          en: 'Stage',        type: 'status', width: 134 },
+  { id: 'project',    label: 'פרויקט',       en: 'Project',      type: 'project', width: 170, grow: .6 },
+  { id: 'phone',      label: 'טלפון',        en: 'Phone',        type: 'phone',  width: 128 },
+  { id: 'waLast',     label: 'קשר אחרון בוואטסאפ', en: 'Last WhatsApp', type: 'walast', width: 168 },
+  { id: 'nextFu',     label: 'לחזור אליהם',  en: 'Next follow-up', type: 'nextfu', width: 132 },
+  { id: 'lastNote',   label: 'הערה אחרונה',  en: 'Last note',    type: 'lastnote', width: 230, grow: 2 },
+  { id: 'date',       label: 'נכנס',         en: 'Came in',      type: 'date',   width: 96 },
+  { id: 'source',     label: 'מקור',         en: 'Source',       type: 'source', width: 130 },
   { id: 'email',      label: 'אימייל',       en: 'Email',        type: 'email',  width: 200 },
-  { id: 'leadStatus', label: 'סטטוס',        en: 'Status',       type: 'status', width: 140 },
-  { id: 'project',    label: 'פרויקט',       en: 'Project',      type: 'project', width: 160 },
   { id: 'property',   label: 'נכס',          en: 'Property',     type: 'text',   width: 170 },
   { id: 'location',   label: 'מיקום',        en: 'Location',     type: 'text',   width: 150 },
-  { id: 'source',     label: 'מקור',         en: 'Source',       type: 'source', width: 130 },
   { id: 'intent',     label: 'ציון',         en: 'Score',        type: 'score',  width: 110 },
-  { id: 'date',       label: 'תאריך',        en: 'Date',         type: 'date',   width: 110 },
-  { id: 'msg',        label: 'הודעה',        en: 'Message',      type: 'notes',  width: 200 },
+  { id: 'msg',        label: 'הודעה',        en: 'Message',      type: 'notes',  width: 220 },
 ]
+
+// Almost always empty: a click on "עמודות" brings them back, and the choice is remembered
+const HIDDEN_AT_FIRST = { property: true, location: true, intent: true, msg: true }
 
 const COLUMN_TYPES = [
   { type: 'text',     icon: FileText,      label: 'Text',       desc: 'Free text entry' },
@@ -404,6 +411,7 @@ function EditableCell({ value, onSave, T, multiline = false, type = 'text', star
   )
 }
 
+const phoneLine = v => { const d = String(v || '').replace(/\D/g, ''), l = d.startsWith('972') ? '0' + d.slice(3) : d; return l.length === 10 ? `${l.slice(0, 3)}-${l.slice(3, 6)}-${l.slice(6)}` : v }
 function EditablePhoneCell({ value, T, onSave }) {
   const [editing, setEditing] = useState(false)
   const [val, setVal] = useState(value || '')
@@ -425,9 +433,9 @@ function EditablePhoneCell({ value, T, onSave }) {
   return (
     <div onClick={() => setEditing(true)} style={{ display: 'flex', alignItems: 'center', width: '100%', minHeight: 20, cursor: 'text', overflow: 'hidden' }}>
       {value
-        ? <a href={`tel:${value}`} onClick={e => e.stopPropagation()} style={{ color: '#3D6E99', fontSize: 12, textDecoration: 'none', fontWeight: 600, direction: 'ltr', minHeight: 0, lineHeight: '20px', display: 'inline-block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+        ? <a href={`tel:${value}`} onClick={e => e.stopPropagation()} style={{ color: 'var(--au-brand-text)', fontSize: 12.5, textDecoration: 'none', fontWeight: 600, direction: 'ltr', minHeight: 0, lineHeight: '20px', display: 'inline-block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
             onMouseEnter={e => e.currentTarget.style.textDecoration = 'underline'}
-            onMouseLeave={e => e.currentTarget.style.textDecoration = 'none'}>{value}</a>
+            onMouseLeave={e => e.currentTarget.style.textDecoration = 'none'}>{phoneLine(value)}</a>
         : <span style={{ opacity: .45, fontStyle: 'italic', fontSize: 12, color: T.textDim }}>—</span>
       }
     </div>
@@ -534,9 +542,12 @@ function WaLastCell({ phone, lang, onOpen }) {
   )
 }
 
+const ADDCOL_W = 44   // the header's "+ column" button; every row keeps the same room, so the columns stay in line
+
 function SortableRow({ lead, cols, onUpdate, onDelete, onSelect, isSelected, lang, T, onOpenDetail, onStatusClick, onOpenChat, onEnrich }) {
   const [renaming, setRenaming] = useState(false)
   const proj = useContext(ProjCtx)
+  const openNote = useContext(NoteCtx)
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: lead.id })
   const [hovered, setHovered] = useState(false)
 
@@ -580,8 +591,8 @@ function SortableRow({ lead, cols, onUpdate, onDelete, onSelect, isSelected, lan
   const renderCell = (col) => {
     const val = getCellValue(col)
     const cellStyle = {
-      width: col.width, flexShrink: 0, flexGrow: 0,
-      padding: '6px 10px', borderRight: `1px solid ${T.borderLight}`,
+      width: col.width, flexShrink: 0, flexGrow: col.grow || 0, minWidth: 0,
+      padding: '6px 12px',
       display: 'flex', alignItems: 'center', overflow: 'hidden',
       fontSize: 13, color: T.text,
       ...(col.pinned ? { position: 'sticky', insetInlineStart: 60, zIndex: 2, background: isSelected ? SEL_BG(T) : hovered ? T.bgRowHover : T.bgRow } : {}),
@@ -601,7 +612,17 @@ function SortableRow({ lead, cols, onUpdate, onDelete, onSelect, isSelected, lan
       case 'email':
         return <div key={col.id} style={cellStyle}><EditableEmailCell value={val} T={T} onSave={v => handleUpdate(col, v)} /></div>
       case 'date':
-        return <div key={col.id} style={cellStyle}><span style={{ fontSize: 12, color: T.textSub }}>{val || '—'}</span></div>
+        return <div key={col.id} style={cellStyle}><span title={val} style={{ fontSize: 12.5, color: T.textSub, fontVariantNumeric: 'tabular-nums' }}>{(col.id === 'date' && shortAgo(lead.ts, Date.now(), lang)) || val || '—'}</span></div>
+      case 'nextfu': {
+        const at = lead.followUp && Date.parse(lead.followUp), late = at && at < Date.now()
+        return <div key={col.id} style={cellStyle}>{at
+          ? <button type="button" className={`lb-cellbtn fu${late ? ' late' : ''}`} onClick={() => openNote?.(lead)}><Clock size={12}/>{fmtNoteTs(at, lang)}</button>
+          : <button type="button" className="lb-cellbtn add" onClick={() => openNote?.(lead)}><Plus size={12}/>{lang === 'en' ? 'Set a time' : 'לקבוע מתי'}</button>}</div>
+      }
+      case 'lastnote': {
+        const n = lastNote(lead)
+        return <div key={col.id} style={cellStyle}><button type="button" className={`lb-cellbtn note${n ? '' : ' add'}`} title={n?.text || ''} onClick={() => openNote?.(lead)}>{n ? <span>{n.text}</span> : <><Plus size={12}/>{lang === 'en' ? 'Add a note' : 'להוסיף הערה'}</>}</button></div>
+      }
       case 'walast':
         return <div key={col.id} style={cellStyle}><WaLastCell phone={lead.phone} lang={lang} onOpen={onOpenChat && lead.phone ? () => onOpenChat(lead) : undefined}/></div>
       case 'project':
@@ -651,7 +672,7 @@ function SortableRow({ lead, cols, onUpdate, onDelete, onSelect, isSelected, lan
   }
 
   return (
-    <div ref={setNodeRef} style={style}
+    <div ref={setNodeRef} style={style} className="lb-trow"
       onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
       {/* Checkbox (always there, so a row can be picked) + drag handle on hover */}
       <div className="lb-selcol" style={{ background: isSelected ? SEL_BG(T) : hovered ? T.bgRowHover : T.bgRow, borderInlineEnd: `1px solid ${T.borderLight}`, boxShadow: isSelected ? 'inset -3px 0 0 #3D6E99' : 'none' }}>
@@ -663,6 +684,7 @@ function SortableRow({ lead, cols, onUpdate, onDelete, onSelect, isSelected, lan
       </div>
 
       {cols.map(col => renderCell(col))}
+      <div style={{ width: ADDCOL_W, flexShrink: 0 }}/>
 
       {/* Row actions: a zero-width anchor stuck to the visible far end of the row, so they never cover the checkbox or the name */}
       {hovered && (
@@ -728,10 +750,9 @@ function BoardGroup({ group, leads, cols, onUpdate, onUpdateStatus, onDelete, on
 
   return (
     <div>
-      <div style={{ display: 'flex', alignItems: 'center', minHeight: 44, paddingInlineEnd: 10, borderBottom: `2px solid ${color}22`, userSelect: 'none', background: `linear-gradient(90deg, ${color}12 0%, ${T.bgGroup} 60%)`, position: 'sticky', top: 36, zIndex: 4 }}>
+      <div style={{ display: 'flex', alignItems: 'center', minHeight: 44, paddingInlineEnd: 10, borderBottom: `1px solid ${T.border}`, userSelect: 'none', background: T.bgGroup, position: 'sticky', top: 36, zIndex: 4 }}>
         {/* the same 60 px column as the rows' checkboxes, so every checkbox sits on one line */}
         <div className="lb-selcol lb-selcol-group">
-          <span aria-hidden="true" style={{ position: 'absolute', insetInlineStart: 0, top: 6, bottom: 6, width: 4, borderRadius: 4, background: color }}/>
           {onSelectMany && leads.length > 0 && <CheckBox checked={allSel} indeterminate={selCount > 0} size={18} color={color}
             onChange={on => onSelectMany(leads.map(l => l.id), on)}
             label={(lang === 'en' ? 'Select all in ' : 'בחר את כל ') + label} />}
@@ -739,8 +760,9 @@ function BoardGroup({ group, leads, cols, onUpdate, onUpdateStatus, onDelete, on
         <button onClick={() => setCollapsed(v => !v)} style={{ background: 'none', border: 'none', cursor: 'pointer', color, display: 'flex', alignItems: 'center', padding: '0 4px 0 0' }}>
           <ChevronDown size={14} style={{ transform: collapsed ? 'rotate(-90deg)' : 'none', transition: 'transform .2s' }} />
         </button>
-        <span style={{ marginRight: 7, display: 'inline-flex', maxWidth: 260 }}><StageTitle group={group} lang={lang} color={color} onRename={onRenameStage} size={12}/></span>
-        <span style={{ fontSize: 11, background: color, color: '#fff', borderRadius: 20, padding: '1px 8px', fontWeight: 800, marginRight: 8, minWidth: 20, textAlign: 'center' }}>{leads.length}</span>
+        <span aria-hidden="true" className="kb-col-dot" style={{ '--kc': color, marginInline: 6 }}/>
+        <span style={{ display: 'inline-flex', maxWidth: 260 }}><StageTitle group={group} lang={lang} color={T.text} onRename={onRenameStage} size={13}/></span>
+        <span className="kb-col-n" style={{ marginInlineStart: 6 }}>{leads.length}</span>
         <div style={{ flex: 1 }} />
       </div>
 
@@ -779,16 +801,6 @@ function BoardGroup({ group, leads, cols, onUpdate, onUpdateStatus, onDelete, on
         </div>
       )}
 
-      {!collapsed && leads.length > 0 && (
-        <div style={{ display: 'flex', alignItems: 'center', padding: '4px 10px 4px 0', borderBottom: `2px solid ${T.border}`, background: T.bgGroup }}>
-          <div style={{ width: 48, flexShrink: 0 }} />
-          {cols.map(col => (
-            <div key={col.id} style={{ width: col.width, flexShrink: 0, padding: '4px 10px', fontSize: 11, color: T.textSub, borderRight: `1px solid ${T.borderLight}` }}>
-              {col.id === 'name' ? <span style={{ fontWeight: 700, color: T.textSub }}>{leads.length} {lang === 'en' ? 'items' : 'פריטים'}</span> : ''}
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   )
 }
@@ -1089,8 +1101,30 @@ button.lb-wal:focus-visible{outline:2px solid var(--au-brand);outline-offset:2px
   .lb-primary{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 15px;background:var(--au-brand,#2F3A8F);border:none;border-radius:10px;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;min-height:0;box-shadow:0 1px 2px rgba(20,30,80,.12);transition:filter .12s,transform .08s}
   .lb-primary:hover{filter:brightness(1.06)}
   .lb-primary:active{transform:scale(.985)}
-  @media (max-width:1560px){.lb-tb .l{display:none}.lb-tb:has(.l){padding-inline:9px}}
-  .lb-projslot{min-width:0;flex:0 1 auto}.lb-projslot .lp-bar{padding:0}
+  /* the header: one bar and a row of views, HubSpot-like; the list starts right under it */
+  .lb-top{flex-shrink:0;background:var(--au-card,#fff);border-bottom:1px solid var(--au-line,rgba(46,40,32,.1))}
+  .lb-hrow{display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap}
+  .lb-hrow .lb-search{flex:0 1 380px;min-width:200px}
+  @media (min-width:1180px){.lb-hrow{flex-wrap:nowrap}}
+  .lb-vrow{display:flex;align-items:stretch;gap:12px;padding:0 16px;border-top:1px solid var(--au-line,rgba(46,40,32,.08))}
+  .lb-views{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+  .lb-views button{position:relative;flex:none;display:inline-flex;align-items:center;gap:7px;height:42px;min-height:0;padding:0 12px;border:none;background:none;color:var(--au-text2,#5E6378);font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+  .lb-views button:hover{color:var(--au-text,#1F2433);background:rgba(var(--ov,28,36,90),.035)}
+  .lb-views button[aria-pressed=true]{color:var(--au-brand-text,#2F3A8F);font-weight:600}
+  .lb-views button[aria-pressed=true]::after{content:'';position:absolute;inset-inline:8px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--au-brand,#2F3A8F)}
+  .lb-views button:focus-visible{outline:2px solid var(--au-brand,#2F3A8F);outline-offset:-2px}
+  .lb-views em{font-style:normal;min-width:22px;height:20px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;background:rgba(var(--ov,28,36,90),.07);color:var(--au-text2,#5E6378);font-variant-numeric:tabular-nums}
+  .lb-views em.hot{background:rgba(180,69,63,.12);color:var(--au-red-text,#A33B36)}
+  .lb-tools{flex:none;display:flex;align-items:center;gap:2px}
+  .lb-tools .lb-tb{border-color:transparent}
+  @media (max-width:1880px){.lb-tools .lb-tb .l{display:none}.lb-tools .lb-tb:has(.l){padding-inline:9px}}
+  .lb-projslot{min-width:0;flex:0 1 auto}.lb-projslot .lp-bar{padding:0}.lb-projslot :is(.lp-bar-sep,.lp-tab,.lp-bar-btn,.lp-sum){display:none}   /* the dropdown has every project, a new one and the manager */
+  .lb-cellbtn{display:inline-flex;align-items:center;gap:5px;max-width:100%;min-width:0;min-height:0;height:28px;padding:0 6px;margin-inline-start:-6px;border:none;border-radius:7px;background:none;color:var(--au-text,#1F2433);font:inherit;font-size:12.5px;cursor:pointer;text-align:start;white-space:nowrap}
+  .lb-cellbtn>span{overflow:hidden;text-overflow:ellipsis}
+  .lb-cellbtn:hover{background:rgba(var(--ov,28,36,90),.06)}
+  .lb-cellbtn.fu{font-weight:600}.lb-cellbtn.late{color:var(--au-red-text,#A33B36)}
+  .lb-cellbtn.add{color:var(--au-text3,#8A90A6);opacity:0}
+  .lb-trow:hover .lb-cellbtn.add,.lb-cellbtn.add:focus-visible{opacity:1}
   .lb-search{display:flex;align-items:center;gap:8px;height:34px;background:rgba(var(--ov,28,36,90),.05);border:1px solid transparent;border-radius:10px;padding:0 12px;min-width:260px;cursor:text;transition:background .12s,border-color .12s,box-shadow .12s}
   .lb-search:focus-within{background:var(--au-card,#fff);border-color:rgba(var(--brand-rgb,63,73,166),.5);box-shadow:0 0 0 3px rgba(var(--brand-rgb,63,73,166),.12)}
   .lb-tb{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:9px;border:1px solid rgba(var(--ov,28,36,90),.1);background:transparent;color:var(--au-text2,#5E6378);font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .12s,color .12s,border-color .12s;min-height:0}
@@ -1099,29 +1133,39 @@ button.lb-wal:focus-visible{outline:2px solid var(--au-brand);outline-offset:2px
   .lb-tb .n{min-width:18px;height:18px;padding:0 5px;border-radius:9px;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;background:rgba(var(--ink,40,50,90),.1);color:var(--au-text,#1F2433)}
   .lb-tb.danger .n{background:#B4485A;color:#fff}
   /* ── pipeline: a calm, Apple-like system — hairlines, soft radii, one accent, color only as a dot ── */
-  .kanban-board-scroll{background:var(--au-bg,#F5F5F7)!important;padding:14px 20px 24px!important;gap:14px!important}
+  .kanban-board-scroll{background:var(--au-bg,#F5F5F7)!important;display:flex;align-items:stretch;flex:1;min-height:0;padding:12px 16px 10px;gap:10px;direction:rtl}
   html[data-admin-theme=dark] .kanban-board-scroll{background:#0B0C10!important}
-  .kb-col{width:300px;flex-shrink:0;display:flex;flex-direction:column;max-height:100%;border-radius:16px;background:rgba(var(--ov,28,36,90),.035);border:1px solid transparent;transition:background .2s,border-color .2s}
+  .kb-col{flex:1 1 0;min-width:210px;max-width:460px;display:flex;flex-direction:column;border-radius:14px;background:rgba(var(--ov,28,36,90),.035);border:1px solid transparent;transition:background .2s,border-color .2s}
   html[data-admin-theme=dark] .kb-col{background:rgba(255,255,255,.035)}
   .kb-col.over{background:rgba(var(--brand-rgb,63,73,166),.06);border-color:rgba(var(--brand-rgb,63,73,166),.35)}
-  .kb-col-head{display:flex;align-items:center;gap:8px;padding:12px 14px 8px;flex-shrink:0}
+  .kb-col-head{display:flex;align-items:center;gap:7px;padding:9px 12px 7px;flex-shrink:0;min-height:42px}
+  .kb-col-head>span:nth-child(2){flex:0 1 auto!important}.kb-col-head .lb-stage-edit{position:absolute;opacity:0!important;pointer-events:none}
+  .kb-col-head:hover .lb-stage-edit,.kb-col-head .lb-stage-edit:focus-visible{position:static;opacity:.8!important;pointer-events:auto}
+  .kb-col-late{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--au-red-text,#A33B36);font-variant-numeric:tabular-nums}
   .kb-col-dot{width:9px;height:9px;border-radius:50%;background:var(--kc);flex-shrink:0;box-shadow:0 0 0 3px rgba(var(--ov,28,36,90),.06)}
   .kb-col-n{min-width:22px;height:20px;padding:0 7px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--au-text2,#5E6378);background:rgba(var(--ov,28,36,90),.07);font-variant-numeric:tabular-nums}
-  .kb-col-fold{border:none;background:none;color:var(--au-text3,#8A90A6);cursor:pointer;padding:3px;display:flex;border-radius:6px;min-height:0;opacity:0;transition:opacity .12s}
+  .kb-col-fold{margin-inline-start:auto;border:none;background:none;color:var(--au-text3,#8A90A6);cursor:pointer;padding:4px;display:flex;border-radius:6px;min-height:0;min-width:0;opacity:0;transition:opacity .12s}
   .kb-col:hover .kb-col-fold,.kb-col-fold:focus-visible{opacity:1}
   .kb-col-fold:hover{background:rgba(var(--ov,28,36,90),.07);color:var(--au-text,#1F2433)}
-  .kb-col-body{flex:1;padding:2px 8px 4px;min-height:80px;overflow-y:auto}
+  .kb-col-body{flex:1;padding:2px 7px 4px;min-height:80px;overflow-y:auto;overscroll-behavior:contain}
   .kb-col-empty{padding:26px 12px;text-align:center;color:var(--au-text3,#8A90A6);font-size:12.5px;border:1.5px dashed rgba(var(--ov,28,36,90),.14);border-radius:12px;margin:4px 0;line-height:1.6}
   .kb-col-add{margin:4px 8px 8px;height:34px;border:none;border-radius:10px;background:transparent;color:var(--au-text2,#5E6378);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;min-height:0;transition:background .12s,color .12s}
   .kb-col-add:hover{background:rgba(var(--ov,28,36,90),.06);color:var(--au-text,#1F2433)}
-  .kb-col-mini{width:48px;flex-shrink:0;align-self:stretch;max-height:100%;min-height:220px;cursor:pointer;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0;background:rgba(var(--ov,28,36,90),.035);border:1px solid transparent;color:var(--au-text3,#8A90A6);transition:background .2s,border-color .2s}
+  .kb-col-mini{width:44px;flex-shrink:0;align-self:stretch;cursor:pointer;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0;background:rgba(var(--ov,28,36,90),.035);border:1px solid transparent;color:var(--au-text3,#8A90A6);transition:background .12s}
+  .kb-tray{flex-shrink:0;display:flex;align-items:center;gap:8px;padding:8px 16px;border-top:1px solid var(--au-line,rgba(46,40,32,.1));background:var(--au-card,#fff);overflow-x:auto;scrollbar-width:none}
+  .kb-tray-l{flex:none;font-size:12.5px;color:var(--au-text2,#5E6378)}
+  .kb-tray-s{flex:1 1 0;max-width:260px;min-width:max-content;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;min-height:0;padding:0 14px;border:1px solid rgba(var(--ov,28,36,90),.12);border-radius:10px;background:transparent;color:var(--au-text,#1F2433);font:inherit;font-size:13px;cursor:pointer;transition:background .12s,border-color .12s}
+  .kb-tray-s b{font-weight:600;white-space:nowrap}
+  .kb-tray-s:hover{background:rgba(var(--ov,28,36,90),.05)}
+  .kb-tray.drag .kb-tray-s{border-style:dashed;border-color:rgba(var(--brand-rgb,63,73,166),.5)}
+  .kb-tray-s.over{background:rgba(var(--brand-rgb,63,73,166),.12);border-color:var(--au-brand,#2F3A8F)!important}
   html[data-admin-theme=dark] .kb-col-mini{background:rgba(255,255,255,.035)}
   .kb-col-mini:hover{background:rgba(var(--ov,28,36,90),.07)}
   .kb-col-mini.over{background:rgba(var(--brand-rgb,63,73,166),.08);border-color:rgba(var(--brand-rgb,63,73,166),.35)}
   .kb-col-mini-n{min-width:24px;height:22px;padding:0 7px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--au-text2,#5E6378);background:rgba(var(--ov,28,36,90),.08);font-variant-numeric:tabular-nums}
   .kb-col-mini.has .kb-col-mini-n{background:var(--kc);color:#fff}
   .kb-col-mini-l{writing-mode:vertical-rl;font-size:12.5px;font-weight:600;color:var(--au-text2,#5E6378);white-space:nowrap;letter-spacing:.01em}
-  .lb-card{position:relative;background:var(--au-card,#fff);border:1px solid rgba(var(--ov,28,36,90),.08);border-radius:14px;padding:12px 12px 6px;margin-bottom:8px;cursor:pointer;box-shadow:0 1px 2px rgba(20,30,80,.04);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;will-change:transform;transition:box-shadow .15s,border-color .15s,background .15s}
+  .lb-card{position:relative;background:var(--au-card,#fff);border:1px solid rgba(var(--ov,28,36,90),.08);border-radius:11px;padding:10px 11px 4px;margin-bottom:7px;cursor:pointer;box-shadow:0 1px 2px rgba(20,30,80,.04);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;will-change:transform;transition:box-shadow .15s,border-color .15s,background .15s}
   html[data-admin-theme=dark] .lb-card{background:#15171E;border-color:rgba(255,255,255,.07);box-shadow:0 1px 2px rgba(0,0,0,.35)}
   .lb-card:hover{border-color:rgba(var(--ov,28,36,90),.16);box-shadow:0 6px 18px rgba(20,30,80,.08)}
   html[data-admin-theme=dark] .lb-card:hover{border-color:rgba(255,255,255,.14);box-shadow:0 8px 22px rgba(0,0,0,.45)}
@@ -1129,28 +1173,28 @@ button.lb-wal:focus-visible{outline:2px solid var(--au-brand);outline-offset:2px
   .lb-card.merge{outline:2px dashed var(--au-brand,#2F3A8F);outline-offset:3px;background:rgba(var(--brand-rgb,63,73,166),.07)}
   .lb-card.dragging{opacity:.15;cursor:grabbing;box-shadow:none}
   .lb-c-merge{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:9px;padding:6px 8px;border-radius:8px;background:var(--au-brand,#2F3A8F);color:#fff;font-size:12px;font-weight:700}
-  .lb-c-head{display:flex;align-items:flex-start;gap:10px}
-  .lb-c-ini{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;letter-spacing:.02em}
+  .lb-c-head{position:relative;display:flex;align-items:center;gap:9px}
+  .lb-card-check{position:absolute!important;inset-inline-end:-5px;top:-4px;background:var(--au-card,#fff);opacity:0;transition:opacity .12s}
+  html[data-admin-theme=dark] .lb-card-check{background:#15171E}
+  .lb-card:hover .lb-card-check,.lb-card.sel .lb-card-check,.lb-card-check.on,.lb-card-check:focus-within{opacity:1}
+  @media (hover:none){.lb-card-check{opacity:1}}
+  .lb-c-ini{width:34px;height:34px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;letter-spacing:.02em}
   .lb-c-who{flex:1;min-width:0;padding-top:1px}
   .lb-c-name{font-size:14.5px;font-weight:600;color:var(--au-text,#1F2433);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;letter-spacing:-.01em}
-  .lb-c-phone{font-size:12px;color:var(--au-text3,#8A90A6);margin-top:2px;font-variant-numeric:tabular-nums}
+  .lb-c-phone{font-size:12.5px;color:var(--au-text2,#5E6378);margin-top:1px;font-variant-numeric:tabular-nums}
   .lb-c-score{flex-shrink:0;height:22px;padding:0 7px;border-radius:7px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;font-variant-numeric:tabular-nums;margin-top:2px}
-  .lb-c-tags{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:9px;min-height:0}
+  .lb-c-tags{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px;min-height:0}
+  .lb-c-tags.has .lp-chip.is-empty{display:none}
   .lb-c-tags:empty{display:none}
   .lb-c-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;font-weight:500;color:var(--au-text2,#5E6378);background:rgba(var(--ov,28,36,90),.06);border-radius:7px;padding:3px 8px;line-height:1.3}
-  .lb-c-src{font-size:11.5px;font-weight:500;color:var(--au-text2,#5E6378);display:inline-flex;align-items:center;gap:5px;padding:3px 2px}
-  .lb-c-src i{width:6px;height:6px;border-radius:50%;display:inline-block}
-  .lb-c-text{font-size:12.5px;color:var(--au-text2,#5E6378);margin-top:8px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
-  .lb-c-text.one{display:block;white-space:nowrap;text-overflow:ellipsis}
-  .lb-c-note{margin-top:9px;padding:8px 10px;border-radius:10px;background:rgba(var(--ov,28,36,90),.045);cursor:text}
-  html[data-admin-theme=dark] .lb-c-note{background:rgba(255,255,255,.05)}
-  .lb-c-note-t{font-size:12.5px;color:var(--au-text,#1F2433);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
-  .lb-c-fu{margin-top:5px;font-size:11.5px;font-weight:600;color:var(--au-text2,#5E6378);display:flex;align-items:center;gap:5px}
-  .lb-c-note-t+.lb-c-fu{margin-top:5px}
-  .lb-c-fu.late{color:#B04A45}
-  .lb-c-foot{display:flex;align-items:center;gap:4px;margin-top:8px;padding-top:6px;border-top:1px solid rgba(var(--ov,28,36,90),.06);min-height:34px}
-  html[data-admin-theme=dark] .lb-c-foot{border-top-color:rgba(255,255,255,.07)}
-  .lb-c-date{font-size:11.5px;color:var(--au-text3,#8A90A6);font-variant-numeric:tabular-nums;flex:1;display:inline-flex;align-items:center;gap:6px}
+  .lb-c-text{width:100%;padding:0;border:none;background:none;font:inherit;text-align:start;min-height:0;cursor:pointer;font-size:13px;color:var(--au-text,#1F2433);margin-top:8px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+  .lb-c-text.q{color:var(--au-text2,#5E6378)}
+  .lb-c-fu{margin-top:7px;font-size:12px;font-weight:600;color:var(--au-text2,#5E6378);display:flex;align-items:center;gap:5px}
+  .lb-c-fu.late{color:var(--au-red-text,#A33B36)}
+  .lb-c-foot{display:flex;align-items:center;gap:2px;margin-top:6px;min-height:32px}
+  .lb-c-date{font-size:12px;color:var(--au-text3,#8A90A6);font-variant-numeric:tabular-nums;flex:1;min-width:0;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+  .lb-c-date i{width:7px;height:7px;border-radius:50%;flex:none}
+  .lb-card .lb-acts .lb-act{padding:0 6px;min-width:28px}.lb-card .lb-act.del{order:-1}
   .lb-card .lb-acts{opacity:.4;transition:opacity .12s}
   .lb-card:hover .lb-acts,.lb-card .lb-acts:focus-within{opacity:1}
   @media (hover:none){.lb-card .lb-acts{opacity:1}}
@@ -1339,7 +1383,7 @@ function KanbanCard({ lead, T, isDark, lang, onOpen, onDelete, onOpenChat, onEnr
   const src = lead.source || (String(lead.id).startsWith('meta_') ? 'meta' : 'website')
   const av = avatarColor(lead.name)
   const initials = String(lead.name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?'
-  const phone = (() => { const d = String(lead.phone || '').replace(/\D/g, ''); const l = d.startsWith('972') ? '0' + d.slice(3) : d; return l.length === 10 ? `${l.slice(0, 3)}-${l.slice(3, 6)}-${l.slice(6)}` : lead.phone })()
+  const phone = phoneLine(lead.phone)
   // A plain click opens the lead card; a drag (≥ 8px, the sensor's activation distance) only moves it
   const downAt = useRef(null)
   const grade = lead.enrichment?.version === 2 ? lead.enrichment.grade : null
@@ -1359,50 +1403,44 @@ function KanbanCard({ lead, T, isDark, lang, onOpen, onDelete, onOpenChat, onEnr
 
       {mergeHint && <div role="status" className="lb-c-merge"><Link2 size={12}/> {en ? 'Release to merge' : 'שחרר כדי למזג'}</div>}
 
-      {/* name row: avatar · name + phone · score · select */}
+      {/* who: face · name + phone · score; the checkbox shows on hover */}
       <div className="lb-c-head">
-        <WaFace phone={lead.phone} lead={lead} name={lead.name} size={36} lang={lang}>
+        <WaFace phone={lead.phone} lead={lead} name={lead.name} size={34} lang={lang}>
           <div aria-hidden="true" className="lb-c-ini" style={{ background: av + (isDark ? '2E' : '1A'), color: av }}>{initials}</div>
         </WaFace>
         <div className="lb-c-who">
-          <div className="lb-c-name" title={lead.name || ''}><bdi>{lead.name || '—'}</bdi></div>
+          <div className="lb-c-name" title={lead.name || ''} dir="auto" style={{ textAlign: en ? 'left' : 'right' }}>{lead.name || '—'}</div>
           {lead.phone && <div className="lb-c-phone" dir="ltr" style={{ textAlign: en ? 'left' : 'right' }}>{phone}</div>}
         </div>
         {grade && <span className="lb-c-score" title={en ? 'Lead score' : 'ציון ליד'} style={{ color: gradeColor, background: `${gradeColor}14` }}>{lead.enrichment.score100}</span>}
-        {sel && <CheckBox checked={selected} onChange={(on, shift) => sel.toggle(lead.id, on, shift)} label={(en ? 'Select ' : 'בחירת ') + (lead.name || '')} size={18} className="lb-card-check"/>}
+        {sel && <CheckBox checked={selected} onChange={(on, shift) => sel.toggle(lead.id, on, shift)} label={(en ? 'Select ' : 'בחירת ') + (lead.name || '')} size={18} className={`lb-card-check${sel.size ? ' on' : ''}`}/>}
       </div>
 
-      {/* tags: waiting for our reply · project · campaign · source · intent */}
-      <div className="lb-c-tags">
+      {/* what about: waiting for our reply · the project (else the campaign) */}
+      <div className={`lb-c-tags${pr || campaign ? ' has' : ''}`}>
         <WaitingChip phone={lead.phone} lang={lang} onOpen={onOpenChat ? () => onOpenChat(lead) : undefined}/>
+        {campaign && !pr && <span className="lb-c-chip" title={leadCampaignFull(lead, lang)}><bdi>{campaign}</bdi></span>}
         {proj && <ProjectChip lead={lead} projects={proj.projects} lang={lang} onAssign={patch => proj.assign(lead, patch)}/>}
-        {campaign && (!pr || pr.name !== campaign) && <span className="lb-c-chip" title={leadCampaignFull(lead, lang)}><bdi>{campaign}</bdi></span>}
-        {campaign !== sourceLabel(src, lang) && <span className="lb-c-src" title={sourceLabel(src, lang)}><i style={{ background: sourceColor(src) }}/>{sourceLabel(src, lang)}</span>}
         {score && <span className="lb-c-chip" style={{ color: score.color }}>{en ? score.en : score.l}</span>}
       </div>
 
-      {/* property (when it isn't the campaign) or the message */}
-      {lead.propTitle && lead.propTitle !== campaign && lead.propTitle !== leadCampaignFull(lead, lang) ? (
-        <div className="lb-c-text one">{lead.propTitle}</div>
+      {/* the last word: our last note, else what they wrote */}
+      {last ? (
+        <button type="button" className="lb-c-text" onPointerDown={e => e.stopPropagation()} onClick={e => { e.stopPropagation(); openNote?.(lead) }} title={last.text || ''}>{last.text}</button>
+      ) : lead.propTitle && lead.propTitle !== campaign && lead.propTitle !== leadCampaignFull(lead, lang) ? (
+        <div className="lb-c-text q">{lead.propTitle}</div>
       ) : lead.msg ? (
-        <div className="lb-c-text">{prettyLeadText(lead.msg, lang)}</div>
+        <div className="lb-c-text q">{prettyLeadText(lead.msg, lang)}</div>
       ) : null}
+      {fu ? <div className={`lb-c-fu${fu < Date.now() ? ' late' : ''}`}><Clock size={12}/>{en ? 'Follow up' : 'לחזור'} · {fmtNoteTs(fu, lang)}</div> : null}
 
-      {/* last note + next follow-up */}
-      {(last || fu) && (
-        <div className="lb-c-note" onPointerDown={e => e.stopPropagation()} onClick={e => { e.stopPropagation(); openNote?.(lead) }} title={last?.text || ''}>
-          {last && <div className="lb-c-note-t">{last.text}</div>}
-          {fu && <div className={`lb-c-fu${fu < Date.now() ? ' late' : ''}`}><Clock size={12}/>{en ? 'Follow up' : 'לחזור'} · {fmtNoteTs(fu, lang)}</div>}
-        </div>
-      )}
-
-      {/* footer: date · welcome mark · quiet icon actions (on hover) */}
+      {/* footer: when they came in and from where · welcome mark · quiet icon actions */}
       <div className="lb-c-foot" onPointerDown={e => e.stopPropagation()}>
-        <span className="lb-c-date">{fmtDate(lead.ts)}<WelcomeMark lead={lead} lang={lang} compact/></span>
+        <span className="lb-c-date" title={`${sourceLabel(src, lang)} · ${fmtDate(lead.ts)}`}><i style={{ background: sourceColor(src) }}/>{shortAgo(lead.ts, Date.now(), lang)}<WelcomeMark lead={lead} lang={lang} compact/></span>
         <div className="lb-acts">
           {lead.phone && <a className="lb-act call" href={`tel:${lead.phone}`} onClick={e => e.stopPropagation()} title={en ? 'Call' : 'התקשרות'} aria-label={en ? 'Call' : 'התקשרות'}><Phone size={15}/></a>}
           {lead.phone && onOpenChat && <button type="button" className="lb-act wa" onClick={e => { e.stopPropagation(); onOpenChat(lead) }} title="WhatsApp" aria-label="WhatsApp"><MessageSquare size={15}/></button>}
-          {openNote && <button type="button" className="lb-act note" onClick={e => { e.stopPropagation(); openNote(lead) }} title={en ? 'Call summary / note' : 'סיכום שיחה / הערה'} aria-label={en ? 'Call summary' : 'סיכום שיחה'}><Pencil size={15}/>{en ? 'Note' : 'סיכום'}</button>}
+          {openNote && <button type="button" className="lb-act note" onClick={e => { e.stopPropagation(); openNote(lead) }} title={en ? 'Call summary / note' : 'סיכום שיחה / הערה'} aria-label={en ? 'Call summary' : 'סיכום שיחה'}><Pencil size={15}/></button>}
           <button type="button" className="lb-act del" onClick={e => { e.stopPropagation(); onDelete(lead.id) }} title={en ? 'Delete' : 'מחיקה'} aria-label={en ? 'Delete' : 'מחיקה'}><Trash2 size={15}/></button>
         </div>
       </div>
@@ -1419,6 +1457,7 @@ function KanbanColumn({ group, leads, T, isDark, lang, onOpen, onDelete, onOpenC
   })
   const color = group.color
   const label = lang === 'en' ? group.en : group.label
+  const late = leads.filter(l => l.followUp && Date.parse(l.followUp) < Date.now()).length
 
   // Collapsed: a narrow strip (still a drop target — drag a card onto it to move the lead there)
   if (collapsed) return (
@@ -1432,12 +1471,12 @@ function KanbanColumn({ group, leads, T, isDark, lang, onOpen, onDelete, onOpenC
   )
 
   return (
-    <div className={`kb-col${isOver ? ' over' : ''}`} style={{ '--kc': color }}>
+    <div data-stage={group.id} className={`kb-col${isOver ? ' over' : ''}`} style={{ '--kc': color }}>
       <div className="kb-col-head" style={{ direction: lang === 'en' ? 'ltr' : 'rtl' }}>
         <span className="kb-col-dot" aria-hidden="true"/>
         <StageTitle group={group} lang={lang} color={T.text} onRename={onRenameStage} size={13.5}/>
         <span className="kb-col-n">{leads.length}</span>
-        <span style={{ flex: 1 }}/>
+        {late > 0 && !SIDE_STAGES.has(group.id) && group.id !== 'won' && <span className="kb-col-late" title={lang === 'en' ? 'Follow-ups whose time has passed' : 'פולו אפים שהזמן שלהם עבר'}><Clock size={11}/>{late}</span>}
         {onToggle && (
           <button type="button" className="kb-col-fold" onClick={onToggle} title={lang === 'en' ? 'Collapse' : 'כווץ עמודה'} aria-label={lang === 'en' ? `Collapse ${label}` : `כווץ את ${label}`} aria-expanded="true">
             <ChevronRight size={15} style={{ transform: lang === 'en' ? 'rotate(180deg)' : 'none' }}/>
@@ -1464,12 +1503,37 @@ function KanbanColumn({ group, leads, T, isDark, lang, onOpen, onDelete, onOpenC
 
 // ─── kanban board ─────────────────────────────────────────────────────────────
 
+// Stages that aren't a step of the sale: closed, they wait in a bar under the board (count, a place to drop a card on) and the
+// six steps get the whole width; a click opens one as a column of its own
+const SIDE_STAGES = new Set(['partner', 'lost', 'irrelevant', 'nurture'])
+function TrayStage({ group, n, lang, onOpen }) {
+  const { setNodeRef, isOver } = useDroppable({ id: group.id, data: { type: 'column', groupId: group.id, tray: true } })
+  const label = lang === 'en' ? group.en : group.label
+  return (
+    <button ref={setNodeRef} type="button" className={`kb-tray-s${isOver ? ' over' : ''}`} style={{ '--kc': group.color }} onClick={onOpen} aria-expanded="false"
+      title={lang === 'en' ? `Open “${label}” as a column` : `לפתוח את "${label}" כעמודה`}>
+      <span className="kb-col-dot" aria-hidden="true"/><b>{label}</b><span className="kb-col-n">{n}</span>
+    </button>
+  )
+}
+
 const COLLAPSE_KEY = 'afik_kanban_collapsed'
 function useCollapsedStages() {
   const [map, setMap] = useState(() => { try { return JSON.parse(localStorage.getItem(COLLAPSE_KEY) || '{}') || {} } catch { return {} } })
-  const isCollapsed = g => (g.id in map ? !!map[g.id] : !!g.collapsedByDefault)
+  const isCollapsed = g => (g.id in map ? !!map[g.id] : SIDE_STAGES.has(g.id))
   const toggle = g => setMap(m => { const next = { ...m, [g.id]: !isCollapsed(g) }; try { localStorage.setItem(COLLAPSE_KEY, JSON.stringify(next)) } catch {} return next })
   return [isCollapsed, toggle]
+}
+
+// What the pointer is really over: the bar under the board first (cards scrolled out of a column lie behind it), then a card, then
+// its column; a card counts only while its column is under the pointer too. Between the columns, the closest one.
+const underPointer = args => {
+  const hits = pointerWithin(args)
+  const data = h => args.droppableContainers.find(c => c.id === h.id)?.data?.current || {}
+  const tray = hits.filter(h => data(h).tray); if (tray.length) return tray
+  const cols = hits.filter(h => data(h).type === 'column'); if (!cols.length) return closestCorners(args)
+  const cards = hits.filter(h => data(h).type === 'card' && h.id !== args.active.id)
+  return cards.length ? cards : cols
 }
 
 const NO_SHIFT = () => null
@@ -1538,58 +1602,48 @@ function KanbanBoard({ leads, T, isDark, lang, updateLead, updateLeadStatus, onA
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCorners}
+      collisionDetection={underPointer}
       onDragStart={({ active, activatorEvent }) => { setActiveId(active.id); if (activatorEvent?.type?.startsWith('touch')) try { navigator.vibrate?.(12) } catch {} }}
       onDragOver={handleDragOver}
       onDragCancel={() => { setActiveId(null); clearDwell() }}
       onDragEnd={handleDragEnd}>
 
-      {/* leads inside collapsed columns are easy to miss ("where are the 37?"): say so, with a click that opens them */}
-      {(() => {
-        const hidden = searching ? [] : GROUPS.filter(g => isCollapsed(g) && (grouped[g.id] || []).length)
-        const n = hidden.reduce((a, g) => a + grouped[g.id].length, 0)
-        if (!n) return null
-        const names = hidden.map(g => `${lang === 'en' ? g.en : g.label} (${grouped[g.id].length})`).join(' · ')
+      {/* every lead of this view is in a closed stage: say where, instead of six empty columns */}
+      {!searching && leads.length > 0 && GROUPS.every(g => isCollapsed(g) || !(grouped[g.id] || []).length) && (() => {
+        const hidden = GROUPS.filter(g => (grouped[g.id] || []).length)
         return (
           <div className="kb-hidden-note" role="status" dir={lang === 'en' ? 'ltr' : 'rtl'}>
-            <span>{lang === 'en' ? (n === 1 ? `1 lead is in a collapsed column: ${names}` : `${n} leads are in collapsed columns: ${names}`) : (n === 1 ? `ליד אחד נמצא בעמודה מקופלת: ${names}` : `${n} לידים נמצאים בעמודות מקופלות: ${names}`)}</span>
+            <span>{lang === 'en' ? 'The leads here are in closed columns: ' : 'הלידים כאן נמצאים בעמודות סגורות: '}{hidden.map(g => `${lang === 'en' ? g.en : g.label} (${grouped[g.id].length})`).join(' · ')}</span>
             <button type="button" onClick={() => hidden.forEach(g => toggleCollapsed(g))}>{lang === 'en' ? 'Show them' : 'הצגת העמודות'}</button>
           </div>
         )
       })()}
-      {/* RTL horizontal scroll — first column (ליד חדש) is on the RIGHT */}
-      <div className="kanban-board-scroll" style={{
-        display: 'flex',
-        gap: 16,
-        padding: '16px 20px 24px',
-        height: '100%',
-        alignItems: 'flex-start',
-        direction: 'rtl',
-        background: isDark ? '#0D1117' : '#EEF0FA',
-      }}>
-        {GROUPS.map(group => (
-          <KanbanColumn
-            key={group.id}
-            group={group}
-            leads={grouped[group.id] || []}
-            T={T} isDark={isDark} lang={lang}
-            onOpen={onOpen}
-            onDelete={onDelete}
-            onOpenChat={onOpenChat}
-            onEnrich={onEnrich}
-            onAddRow={onAddRow}
-            onRenameStage={onRenameStage}
-            /* a search: the stages that hold a match are open, the others fold to a strip — the lead is on screen, nothing to hunt for */
-            collapsed={searching ? !(grouped[group.id] || []).length : isCollapsed(group)}
-            onToggle={searching ? undefined : () => toggleCollapsed(group)}
-            mergeTargetId={mergeTargetId}
-          />
-        ))}
-      </div>
+      {(() => {
+        /* a search: the stages that hold a match are open, the others fold — the lead is on screen, nothing to hunt for */
+        const closed = g => (searching ? !(grouped[g.id] || []).length : isCollapsed(g))
+        const tray = GROUPS.filter(g => SIDE_STAGES.has(g.id) && closed(g))
+        return (<>
+          {/* RTL: the first column (ליד חדש) is on the right */}
+          <div className="kanban-board-scroll">
+            {GROUPS.filter(g => !tray.includes(g)).map(group => (
+              <KanbanColumn key={group.id} group={group} leads={grouped[group.id] || []}
+                T={T} isDark={isDark} lang={lang} onOpen={onOpen} onDelete={onDelete} onOpenChat={onOpenChat} onEnrich={onEnrich}
+                onAddRow={onAddRow} onRenameStage={onRenameStage}
+                collapsed={closed(group)} onToggle={searching ? undefined : () => toggleCollapsed(group)} mergeTargetId={mergeTargetId}/>
+            ))}
+          </div>
+          {tray.length > 0 && (
+            <div className={`kb-tray${activeId ? ' drag' : ''}`} role="group" aria-label={lang === 'en' ? 'Other statuses' : 'סטטוסים אחרים'}>
+              <span className="kb-tray-l">{activeId ? (lang === 'en' ? 'Drop here:' : 'אפשר לשחרר כאן:') : (lang === 'en' ? 'Not in the process:' : 'מחוץ לתהליך:')}</span>
+              {tray.map(g => <TrayStage key={g.id} group={g} n={(grouped[g.id] || []).length} lang={lang} onOpen={searching ? undefined : () => { toggleCollapsed(g); requestAnimationFrame(() => document.querySelector(`.kb-col[data-stage="${g.id}"]`)?.scrollIntoView({ inline: 'nearest', block: 'nearest' })) }}/>)}
+            </div>
+          )}
+        </>)
+      })()}
 
       <DragOverlay dropAnimation={{ duration: 220, easing: 'cubic-bezier(.23,1,.32,1)' }}>
         {activeLead && (
-          <div style={{ width: 272, opacity: 0.95, transform: 'rotate(2deg)', filter: 'drop-shadow(0 12px 32px rgba(0,0,0,.45))' }}>
+          <div style={{ width: 256, opacity: 0.95, transform: 'rotate(2deg)', filter: 'drop-shadow(0 12px 32px rgba(0,0,0,.45))' }}>
             <KanbanCard
               lead={activeLead} T={T} isDark={isDark} lang={lang}
               onOpen={() => {}} onDelete={() => {}} />
@@ -1905,7 +1959,8 @@ function LeadsBoardMain({
   const isMobile = useIsMobile()
 
   const [search, setSearch]           = useState('')
-  const [hiddenCols, setHiddenCols]   = useState({})
+  const [hiddenCols, setHiddenColsRaw] = useState(() => { try { return JSON.parse(localStorage.getItem('leadsHiddenCols') || 'null') || HIDDEN_AT_FIRST } catch { return HIDDEN_AT_FIRST } })
+  const setHiddenCols = v => setHiddenColsRaw(cur => { const next = typeof v === 'function' ? v(cur) : v; try { localStorage.setItem('leadsHiddenCols', JSON.stringify(next)) } catch {} return next })
   const [extraCols, setExtraCols]     = useState(customCols || [])
   const [selectedIds, setSelectedIds] = useState(new Set())
   const [onlySelected, setOnlySelected] = useState(false)   // the table shows only the selected rows
@@ -1941,7 +1996,7 @@ function LeadsBoardMain({
     resizeStartW.current = (colWidths || {})[colId] || defaultW
     const onMove = mv => {
       if (!resizingRef.current) return
-      const w = Math.max(60, resizeStartW.current + mv.clientX - resizeStartX.current)
+      const w = Math.max(60, resizeStartW.current + (mv.clientX - resizeStartX.current) * (document.documentElement.dir === 'ltr' ? 1 : -1))   // the handle is on the cell's far edge
       setColWidths(prev => ({ ...(prev || {}), [resizingRef.current]: w }))
     }
     const onUp = () => {
@@ -1966,27 +2021,29 @@ function LeadsBoardMain({
 
   // Override col.width with saved colWidths
   const allColsResized = useMemo(
-    () => allCols.map(c => ({ ...c, width: (colWidths || {})[c.id] || c.width })),
+    () => allCols.map(c => { const w = (colWidths || {})[c.id]; return w ? { ...c, width: w, grow: 0 } : c }),   // a width set by hand stays put
     [allCols, colWidths]
   )
 
   // Total table width: checkbox(32) + all column widths + add-col btn(120)
   const tableMinWidth = useMemo(
-    () => allColsResized.reduce((s, c) => s + (c.width || 140), 0) + 60 + 120,
+    () => allColsResized.reduce((s, c) => s + (c.width || 140), 0) + 60 + ADDCOL_W,
     [allColsResized]
   )
 
   // "ממתינים לתשובה": leads whose WhatsApp chat ends with their message (src/lib/waWaiting.js, live)
   const waiting = useWaiting()
-  const [onlyWaiting, setOnlyWaiting] = useState(false)
-  const waitingCount = useMemo(() => leads.filter(l => waitingOf(waiting, l.phone)).length, [leads, waiting])
-  useEffect(() => { if (!waitingCount) setOnlyWaiting(false) }, [waitingCount])
   // Projects (deals): the bar above the board filters every view by one project (lib/projects.js, src/LeadProjects.jsx)
   const projects = useProjects()
   const [projectFilter, setProjectFilterRaw] = useState(() => { try { return localStorage.getItem('afik_lead_project_filter') || '' } catch { return '' } })
   const setProjectFilter = v => { setProjectFilterRaw(v); try { localStorage.setItem('afik_lead_project_filter', v || '') } catch {} }
   useEffect(() => { if (projectFilter && projectFilter !== '__none' && projects.length && !projects.some(p => p.id === projectFilter)) setProjectFilter('') }, [projects, projectFilter]) // eslint-disable-line react-hooks/exhaustive-deps
   const projLeads = useMemo(() => filterByProject(leads, projects, projectFilter), [leads, projects, projectFilter])
+  // Ready-made views (src/lib/leadViews.js): the row of tabs over the pipeline and the table, on a computer
+  const waLast = useWaLast()
+  const [view, setView] = useState('all')
+  const views = useMemo(() => (isMobile ? null : leadViews(projLeads, { waiting: p => waitingOf(waiting, p), wa: waLast.loaded ? p => waLastOf(waLast, p) : null })), [isMobile, projLeads, waiting, waLast])
+  const viewOn = views?.[view] ? view : 'all'
   const [projModal, setProjModal] = useState(null)       // 'manage' | 'new'
   const [newLead, setNewLead] = useState(null)           // { stage } — the "ליד חדש" dialog
   const [bulkProj, setBulkProj] = useState(null)         // the bulk bar's project picker (anchor rect)
@@ -2024,8 +2081,8 @@ function LeadsBoardMain({
   const searchProjectName = projectFilter === '__none' ? (lang === 'en' ? 'No project' : 'בלי פרויקט') : (projects.find(p => p.id === projectFilter)?.name || '')
   const filtered = useMemo(() => {
     if (found) return found.all
-    return onlyWaiting ? projLeads.filter(l => waitingOf(waiting, l.phone)) : projLeads
-  }, [projLeads, found, onlyWaiting, waiting])
+    return views ? views[viewOn] : projLeads
+  }, [projLeads, found, views, viewOn])
 
   const grouped = useMemo(() => {
     const map = {}
@@ -2238,15 +2295,12 @@ function LeadsBoardMain({
   return (<ProjCtx.Provider value={projCtx}>
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: T.bg, fontFamily: "Rubik,'Inter','Segoe UI',system-ui,sans-serif", direction: lang === 'en' ? 'ltr' : 'rtl', overflow: 'hidden' }}>
 
-      {/* ── Board title bar ── */}
-      <div style={{ padding: '10px 20px 0', background: isDark ? '#0D1117' : T.bgHeader, borderBottom: `1px solid ${T.border}`, flexShrink: 0 }}>
-        <div className="lb-hrow" style={{ display: 'flex', alignItems: 'center', gap: 10, paddingBottom: 10, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 22, fontWeight: 600, color: T.text, letterSpacing: '-.02em' }}>
-            {lang === 'en' ? 'Leads' : 'ניהול לידים'}
-          </span>
-          <span style={{ fontSize: 13, color: T.textDim, fontVariantNumeric: 'tabular-nums', paddingTop: 3, marginInlineEnd: 6 }}>
-            {leads.length} {lang === 'en' ? 'leads' : 'לידים'}
-          </span>
+      {/* ── One bar: new lead · which view · search · project ┊ follow-ups · integrations · automations ── */}
+      <div className="lb-top">
+        <div className="lb-hrow">
+          <button type="button" className="lb-primary" onClick={() => handleAddRow(GROUPS[0].id, '')}>
+            <Plus size={15} strokeWidth={2.4} /> {lang === 'en' ? 'New lead' : 'ליד חדש'}
+          </button>
           <div className="lb-seg" role="tablist" aria-label={lang === 'en' ? 'View' : 'תצוגה'}>
             {[
               { id: 'dashboard', Icon: BarChart3, label: lang === 'en' ? 'Overview' : 'תמונת מצב' },
@@ -2258,35 +2312,7 @@ function LeadsBoardMain({
               </button>
             ))}
           </div>
-          <div>
-            <FollowUpsButton leads={projLeads} lang={lang} active={activeTab === 'followups'} onClick={() => setActiveTab('followups')}/>
-          </div>
-          {waitingCount > 0 && (
-            <button type="button" className={`fv-btn lb-waiting-btn${onlyWaiting ? ' is-open' : ''}`} aria-pressed={onlyWaiting} style={{ marginInlineStart: 8 }}
-              title={lang === 'en' ? 'Leads who wrote to us on WhatsApp and are waiting for a reply — show only them' : 'לידים שכתבו לנו בוואטסאפ ועוד לא ענינו להם — להציג רק אותם'}
-              onClick={() => { setOnlyWaiting(v => !v); if (activeTab === 'dashboard' || activeTab === 'followups') setActiveTab('pipeline') }}>
-              {lang === 'en' ? 'Waiting for a reply' : 'ממתינים לתשובה'}<span className="fv-btn-n is-late">{waitingCount}</span>
-            </button>
-          )}
-          <div style={{ flex: 1 }} />
-          <button type="button" className="lb-tb" onClick={() => setModal('integrate')} title={lang === 'en' ? 'Integrations' : 'אינטגרציות'} aria-label={lang === 'en' ? 'Integrations' : 'אינטגרציות'}>
-            <Zap size={14} /><span className="l">{lang === 'en' ? 'Integrations' : 'אינטגרציות'}</span>
-          </button>
-          <button type="button" className="lb-tb" onClick={() => (onOpenAutomations ? onOpenAutomations() : setModal('automate'))} title={lang === 'en' ? 'Automations' : 'אוטומציות'} aria-label={lang === 'en' ? 'Automations' : 'אוטומציות'}>
-            <Settings size={14} /><span className="l">{lang === 'en' ? 'Automations' : 'אוטומציות'}</span>
-            {autoPending > 0 && <span className="n">{autoPending}</span>}
-          </button>
-        </div>
-        {activeTab === 'followups' && projBar}
-      </div>
-
-      {/* ── Toolbar: new lead · search · (table) columns ┊ sync · trash · CSV · (table) add column · enrich ── */}
-      <div className="lb-toolbar" style={{ display: activeTab === 'followups' ? 'none' : 'flex', alignItems: 'center', gap: 8, padding: '10px 20px', background: isDark ? '#0D1117' : T.bgHeader, borderBottom: `1px solid ${T.border}`, flexShrink: 0, flexWrap: 'wrap', rowGap: 8 }}>
-        <button type="button" className="lb-primary" onClick={() => handleAddRow(GROUPS[0].id, '')}>
-          <Plus size={15} strokeWidth={2.4} /> {lang === 'en' ? 'New lead' : 'ליד חדש'}
-        </button>
-
-        <label className="lb-search" ref={searchBoxRef}>
+          {activeTab !== 'followups' && <label className="lb-search" ref={searchBoxRef}>
           <Search size={15} style={{ color: T.textSub, flexShrink: 0 }} />
           <input className="ls-in" value={search} onChange={e => typeSearch(e.target.value)} onFocus={() => { if (search.trim()) setSearchOpen(true) }} onKeyDown={searchKey}
             aria-label={lang === 'en' ? 'Search leads' : 'חיפוש לידים'} role="combobox" aria-expanded={searching && searchOpen} aria-controls="ls-listbox" aria-autocomplete="list"
@@ -2294,10 +2320,22 @@ function LeadsBoardMain({
             placeholder={lang === 'en' ? 'Search name, phone, campaign…' : 'חיפוש שם, טלפון, קמפיין…'}
             style={{ background: 'none', border: 'none', outline: 'none', fontSize: 13, color: T.text, fontFamily: 'inherit', flex: 1, minWidth: 0, minHeight: 0 }} />
           {search && <button type="button" onClick={clearSearch} aria-label={lang === 'en' ? 'Clear search' : 'ניקוי חיפוש'} style={{ background: 'none', border: 'none', cursor: 'pointer', color: T.textSub, padding: 0, display: 'flex', alignItems: 'center', minHeight: 0 }}><X size={14} /></button>}
-        </label>
-
-        <div className="lb-projslot">{projBar}</div>
-
+        </label>}
+          <div className="lb-projslot">{projBar}</div>
+          <div style={{ flex: 1 }} />
+          <FollowUpsButton leads={projLeads} lang={lang} active={activeTab === 'followups'} onClick={() => setActiveTab('followups')}/>
+        </div>
+        {/* the ready-made views, with how many leads each one holds, and the list's own tools */}
+        {(activeTab === 'pipeline' || activeTab === 'table') && (
+        <div className="lb-vrow">
+          <div className="lb-views" role="group" aria-label={lang === 'en' ? 'Which leads' : 'אילו לידים'} style={searching ? { visibility: 'hidden' } : undefined}>
+            {LEAD_VIEWS.map(v => views?.[v.id] && (
+              <button key={v.id} type="button" aria-pressed={viewOn === v.id} onClick={() => setView(v.id)}>
+                {lang === 'en' ? v.en : v.he}<em className={v.urgent && views[v.id].length ? 'hot' : ''}>{views[v.id].length}</em>
+              </button>
+            ))}
+          </div>
+          <div className="lb-tools">
         {activeTab === 'table' && (
           <button type="button" className="lb-tb" onClick={() => setModal('hidecols')} aria-pressed={hiddenCount > 0}>
             {hiddenCount > 0 ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -2305,9 +2343,6 @@ function LeadsBoardMain({
             {hiddenCount > 0 && <span className="n">{hiddenCount}</span>}
           </button>
         )}
-
-        <div style={{ flex: 1 }} />
-
         <button type="button" className="lb-tb" onClick={syncLeads} disabled={leadsSyncing} title={lang === 'en' ? 'Sync with the server' : 'סנכרון מול השרת'}>
           <RefreshCw size={14} style={{ animation: leadsSyncing ? 'spin 1s linear infinite' : 'none' }} />
           <span className="l">{lang === 'en' ? 'Sync' : 'סנכרון'}</span>
@@ -2319,8 +2354,17 @@ function LeadsBoardMain({
           </button>
         )}
         <button type="button" className="lb-tb" onClick={() => setModal('export')} title={lang === 'en' ? 'Export to Excel' : 'ייצוא לאקסל'} aria-label={lang === 'en' ? 'Export to Excel' : 'ייצוא לאקסל'}><Download size={14} /><span className="l">{lang === 'en' ? 'Export to Excel' : 'ייצוא לאקסל'}</span></button>
-        {activeTab === 'table' && <button type="button" className="lb-tb" onClick={() => setModal('addcol')}><Columns size={14} /> {lang === 'en' ? 'Add column' : 'עמודה חדשה'}</button>}
         {enrichAll && <button type="button" className="lb-tb" onClick={enrichAll} title={lang === 'en' ? 'Enrich all' : 'העשרה'} aria-label={lang === 'en' ? 'Enrich all' : 'העשרה'}><BIcon name="spark" size={14}/><span className="l">{lang === 'en' ? 'Enrich all' : 'העשרה'}</span></button>}
+          <button type="button" className="lb-tb" onClick={() => setModal('integrate')} title={lang === 'en' ? 'Integrations' : 'אינטגרציות'} aria-label={lang === 'en' ? 'Integrations' : 'אינטגרציות'}>
+            <Zap size={14} /><span className="l">{lang === 'en' ? 'Integrations' : 'אינטגרציות'}</span>
+          </button>
+          <button type="button" className="lb-tb" onClick={() => (onOpenAutomations ? onOpenAutomations() : setModal('automate'))} title={lang === 'en' ? 'Automations' : 'אוטומציות'} aria-label={lang === 'en' ? 'Automations' : 'אוטומציות'}>
+            <Settings size={14} /><span className="l">{lang === 'en' ? 'Automations' : 'אוטומציות'}</span>
+            {autoPending > 0 && <span className="n">{autoPending}</span>}
+          </button>
+          </div>
+        </div>
+        )}
       </div>
 
       {/* ── Overview: funnel + stage drill-down ── */}
@@ -2345,7 +2389,7 @@ function LeadsBoardMain({
             {searching && !found.all.length && <SearchEmpty query={search} lang={lang} onClear={clearSearch} onNew={newFromSearch}/>}
             {/* ── Pipeline (Kanban) view ── */}
             {activeTab === 'pipeline' && !(searching && !found.all.length) && (
-              <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+              <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
                 <SelCtx.Provider value={selCtx}>
                 <KanbanBoard
                   leads={filtered}
@@ -2380,7 +2424,7 @@ function LeadsBoardMain({
                           onChange={on => setSelectedIds(on ? new Set(filtered.map(l => l.id)) : new Set())} />
                       </div>
                       {allColsResized.map(col => (
-                        <div key={col.id} style={{ width: col.width, flexShrink: 0, padding: '0 10px', fontSize: 11, fontWeight: 700, color: T.textSub, textTransform: 'uppercase', letterSpacing: '.05em', borderRight: `1px solid ${T.borderLight}`, height: '100%', display: 'flex', alignItems: 'center', userSelect: 'none', cursor: 'pointer', transition: 'color .15s, background .15s', whiteSpace: 'nowrap', overflow: 'hidden', position: 'relative', ...(col.pinned ? { position: 'sticky', insetInlineStart: 60, zIndex: 4, background: T.bgHeader } : {}) }}
+                        <div key={col.id} style={{ width: col.width, flexShrink: 0, flexGrow: col.grow || 0, minWidth: 0, padding: '0 12px', fontSize: 12, fontWeight: 600, color: T.textSub, height: '100%', display: 'flex', alignItems: 'center', userSelect: 'none', cursor: 'pointer', transition: 'color .15s, background .15s', whiteSpace: 'nowrap', overflow: 'hidden', position: 'relative', ...(col.pinned ? { position: 'sticky', insetInlineStart: 60, zIndex: 4, background: T.bgHeader } : {}) }}
                           onMouseEnter={e => { e.currentTarget.style.color = T.text; e.currentTarget.style.background = T.bgRowHover }}
                           onMouseLeave={e => { e.currentTarget.style.color = T.textSub; e.currentTarget.style.background = col.pinned ? T.bgHeader : 'transparent' }}>
                           {lang === 'en' ? (col.en || col.label) : col.label}
@@ -2389,15 +2433,16 @@ function LeadsBoardMain({
                             onClick={e => e.stopPropagation()}
                             onMouseEnter={e => e.currentTarget.style.background = 'rgba(61,110,153,.55)'}
                             onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                            style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 5, cursor: 'col-resize', background: 'transparent', zIndex: 5, flexShrink: 0 }}
+                            style={{ position: 'absolute', insetInlineEnd: 0, top: 0, bottom: 0, width: 6, cursor: 'col-resize', background: 'transparent', zIndex: 5, flexShrink: 0 }}
                           />
                         </div>
                       ))}
                       <button onClick={() => setModal('addcol')}
-                        style={{ width: 120, flexShrink: 0, height: '100%', background: 'none', border: 'none', borderRight: `1px solid ${T.borderLight}`, color: T.textDim, cursor: 'pointer', fontSize: 12, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, transition: 'var(--tr-fast, all .15s)', fontFamily: 'inherit', whiteSpace: 'nowrap', padding: '0 12px' }}
+                        title={lang === 'en' ? 'Add a column' : 'עמודה חדשה'} aria-label={lang === 'en' ? 'Add a column' : 'עמודה חדשה'}
+                        style={{ width: ADDCOL_W, minWidth: 0, flexShrink: 0, height: '100%', background: 'none', border: 'none', color: T.textDim, cursor: 'pointer', fontSize: 12, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, transition: 'var(--tr-fast, all .15s)', fontFamily: 'inherit', whiteSpace: 'nowrap', padding: '0 12px' }}
                         onMouseEnter={e => { e.currentTarget.style.background = T.bgRowHover; e.currentTarget.style.color = T.accent }}
                         onMouseLeave={e => { e.currentTarget.style.background = 'none'; e.currentTarget.style.color = T.textDim }}>
-                        <Plus size={13} /> {lang === 'en' ? 'Add Column' : 'עמודה חדשה'}
+                        <Plus size={14} />
                       </button>
                     </div>
 

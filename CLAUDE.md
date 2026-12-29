@@ -2990,6 +2990,14 @@ and a half on a screen, the stage sections and the four stat tiles. **"+" in the
 `useCreate(kind, fn)`). It took the place of the leads screen's floating button. **"מה מחכה לך היום" opens the home** (`src/TodayQueue.jsx`, rule `todayQueue()` in `lib/follow-up.js`,
 tested): what passed today, the rest of today, older missed tasks, then who waits for a WhatsApp answer; done and call from the row, a tap opens the card. "Lead Center" reads "מרכז לידים".
 **A `<section>` inside the admin gets the public site's padding on a phone: use a div with `role="region"`.** QA: the scratchpad's `ui2/qa.cjs` (`W`, `DARK=1`: real touch swipes).
+**The leads screen on a computer is wide (2026-12-29 — the office: "expand the leads screen on desktop too, a wide layout of the leads and the cards, like HubSpot"):** this replaces the older
+descriptions of the board's header, folded columns and table below. On the leads screen the side menu is icons by itself (`sideMini` in `AdminPanel.jsx`; opening it there is a choice of its own, `afik_admin_side_leads`).
+**Header:** one bar (new lead · view · search · project dropdown · follow-ups), then the ready-made views with counts and the list's tools: כל הלידים · חדשים השבוע · עוד לא טופלו · ממתינים לתשובה · לחזור אליהם היום ·
+לא דיברנו שבוע (`src/lib/leadViews.js`, tested in `lib/lead-views.test.mjs`; the last one is hidden until the WhatsApp times are loaded, never counted from notes alone). A view filters the pipeline and the table.
+**Pipeline:** the six steps of the sale share the whole width (min 210 px, no sideways scroll from 1440 px), full height, each scrolls alone; partnerships · no answer · not relevant · nurture (`SIDE_STAGES`) wait in a
+bar under the board: a count, a place to drop a card, a click opens one as a column. `underPointer()` decides the drop: the bar first (cards scrolled out of a column lie behind it; `closestCorners` picked those). Cards: who, project,
+the last word, follow-up, one quiet footer; nothing changes size on hover. **Table:** what decides the next call comes first (+ "לחזור אליהם", "הערה אחרונה"); `grow` columns fill the width; property / location / score / message are
+hidden at first and the choice is kept (`leadsHiddenCols`). QA: the scratchpad's `ui2/dq2.cjs` (`W`, `DARK=1`).
 **The first screen on a phone is content, not chrome (2026-12-17, the same request, an Impeccable polish pass):** the home's six
 metrics are three small tiles a row on a phone (`.ah-k`: no icon tile, the number 22 px, the subline hidden under 380 px; the intro line
 `.ah-sub` hidden) and the status tiles are slimmer (`.ah-st`) — the metrics used to fill the whole first screen. The leads board's phone

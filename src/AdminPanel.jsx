@@ -1507,8 +1507,11 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
   const [moreOpen, setMoreOpen] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)   // the phone's "+": new lead / task / document / property
   // desktop: the sidebar folds to icons (kept in this browser)
-  const [sideMini, setSideMini] = useState(() => { try { return localStorage.getItem('afik_admin_side_mini') === '1' } catch { return false } })
-  const toggleSideMini = () => setSideMini(v => { try { localStorage.setItem('afik_admin_side_mini', v ? '0' : '1') } catch {}; return !v })
+  const [sideMiniAll, setSideMini] = useState(() => { try { return localStorage.getItem('afik_admin_side_mini') === '1' } catch { return false } })
+  // The leads board gets the whole width: there the menu is icons unless it was opened there (a choice of its own, remembered)
+  const [sideLeads, setSideLeads] = useState(() => { try { return localStorage.getItem('afik_admin_side_leads') === '1' } catch { return false } })
+  const sideMini = tab === 'leads' ? !sideLeads : sideMiniAll
+  const toggleSideMini = () => tab === 'leads' ? setSideLeads(v => { try { localStorage.setItem('afik_admin_side_leads', v ? '0' : '1') } catch {}; return !v }) : setSideMini(v => { try { localStorage.setItem('afik_admin_side_mini', v ? '0' : '1') } catch {}; return !v })
   useEffect(() => { const x = setTimeout(warmTabs, 2000); return () => clearTimeout(x) }, [])
   // In the modal, the Lead Center gets the whole height: the title and the row of tabs fold into one slim bar with a
   // screen dropdown ("כל המסכים" opens the full row again; the choice is kept)
