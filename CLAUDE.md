@@ -835,7 +835,7 @@ the database's due count, the stage rules, the follow-ups screen and the on-scre
 `remindTasks()` sends each one to the office line and to every tagged person (`tagReminderText()`: who to call, the project, the note, the phone; the card link only for a system
 user), through Green API; whoever already got it is never written to again, a refusal is tried 3 times, and the task says `notified: sent | failed | gone`. **The phones live only
 in `app_settings.tag_people`** (+ system users who have a phone): `GET / POST /api/meta/tag-people` answers masked numbers; from here the list is filled with the Lead tick workflow's
-`tagpeople` input (`check` · `key` · a list sealed for that key with `lib/seal.js`): the workflow's inputs and log are public. A tagged person who writes to the office line is never
+`tagpeople` input (`check` · `test:<first 10 hex of sha256(first name)>` = one sample reminder to that person, with its delivery status · `key` · a list sealed for that key with `lib/seal.js`): the workflow's inputs and log are public. A tagged person who writes to the office line is never
 read as a lead (`ourTails()` in `lib/wa-intel-server.js`). QA: the scratchpad's `tag/qa.cjs`, `tag/qa2.cjs` (`ONLY=board|meta`); `lib/tag-remind.test.mjs` runs the engine with a fake WhatsApp.
 **On-screen reminders** (2026-10-25, `src/TaskAlerts.jsx`, mounted once in `AdminPanel.jsx`): the same tasks (`remind`, not done,
 due, ≤ 12 h late — `screenReminders()` in `lib/follow-up.js`, tested; the WhatsApp having gone out doesn't matter) pop up in the open

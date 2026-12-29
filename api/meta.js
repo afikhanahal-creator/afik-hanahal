@@ -42,7 +42,7 @@ import { forwardGreenHook } from '../lib/green-forward.js'
 import { avatarExpiry, avatarFresh, avatarPhone, socialAvatarFresh, socialKey, avatarKey, profileLinkOf } from '../lib/wa-avatar.js'
 import { isOfficeLine, forwardRequest, fileGroupRequest, cleanMsgId, cleanReaction, isHandled, withHandled, withoutHandled } from '../lib/wa-actions.js'
 import { cleanProjects } from '../lib/projects.js'
-import { applyPeopleOp, cleanPeople, mergePeople, publicPeople, tagName } from '../lib/tag-people.js'
+import { applyPeopleOp, cleanPeople, mergePeople, publicPeople, tagName, tagReminderText } from '../lib/tag-people.js'
 import { unseal } from '../lib/seal.js'
 import { cleanCampaignCfg, applyCampaignOps, campaignLabel } from '../lib/campaign-groups.js'
 import { cleanEmailRoutes, routeRecipients, maskEmail, normCampaign } from '../lib/lead-email-routes.js'
@@ -2589,6 +2589,24 @@ async function handleAutomations(req, res, action) {
       const v = String(req.query.tagpeople), row = await Auto.getSetting('tag_people'), now = row.value || []
       if (row.error || 'missing' in row) return res.status(200).json({ ok: false, tagpeople: { error: 'the list cannot be read' } })
       if (v === 'check') return res.status(200).json({ ok: true, tagpeople: { own: cleanPeople(now).length, all: (await Auto.tagPeople()).length } })
+      // =test:<first 10 of sha256(first name)> — one sample reminder to that person, about no real lead, at most one in 10 minutes; says how far it got
+      if (/^test:[0-9a-f]{10}$/.test(v)) {
+        const hash = n => crypto.createHash('sha256').update(String(n || '').split(' ')[0]).digest('hex').slice(0, 10)
+        const who = cleanPeople(now).filter(p => p.phone && hash(p.name) === v.slice(5))
+        if (who.length !== 1) return res.status(200).json({ ok: false, tagpeople: { error: `${who.length} people match, nothing sent` } })
+        const last = (await Auto.getSetting('tag_people_test')).value
+        if (last?.at && Date.now() - last.at < 10 * 60e3) return res.status(200).json({ ok: false, tagpeople: { error: 'one was sent in the last 10 minutes' } })
+        await Auto.putSetting('tag_people_test', { at: Date.now() })
+        const task = { kind: 'followup', due: new Date().toISOString(), text: 'זו הודעת ניסיון. ככה תיראה תזכורת כשמתייגים אתכם בהערה על ליד.' }
+        const r = await Auto.sendText(who[0].phone, tagReminderText({ name: 'ליד לדוגמה', projectName: 'חבצלת השרון - מגרש 605' }, task, who[0]), { linkPreview: false })
+        let status = null
+        for (let i = 0; r.ok && r.idMessage && i < 8 && !/delivered|read/.test(status || ''); i++) {
+          await new Promise(f => setTimeout(f, 2500))
+          const { data } = await sb().from('wa_messages').select('status').eq('id', r.idMessage).maybeSingle()
+          status = data?.status || status
+        }
+        return res.status(200).json({ ok: !!r.ok, tagpeople: { sent: !!r.ok, status, error: r.ok ? null : String(r.error || '').slice(0, 120) } })
+      }
       if (v === 'key') {
         const pair = crypto.generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'der' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } })
         await Auto.putSetting('tag_people_key', { key: pair.privateKey, at: Date.now() })
