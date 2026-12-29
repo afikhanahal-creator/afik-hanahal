@@ -3309,7 +3309,8 @@ advertised as "בפנייה" stay hidden. `lib/property-templates-server.js` wri
 empty read changes nothing. `loadConfig()` attaches it as `cfg.propertyLib` (`saveConfig()` drops it) and `templateList()` turns it into templates `pt_<property id>_<question>`: category "תשובות לשאלות", shown in the property's project and in the
 search only (`pid`; never in the general lists). An edit of one keeps its placeholders, so a new price reaches it; a copy (`pid` on the template) too. The project = a known project with the same street and number, else the property's street.
 **Leaving the chats:** hidden / sold / rented / deleted → its answers and its project's hand-written templates (`closed`); "הסרה מהצ'אט" (the templates window, the templates screen; managers) → `cfg.hiddenProjects`; an archived or deleted CRM project
-too. Nothing is deleted: the templates screen lists them with "החזרה לצ'אט" (`keptProjects`), and says which facts a property lacks. Automatic messages can't use a template that is out. Live check: the Lead tick workflow's `tplimg` = `props` / `props|run`
+too. Nothing is deleted: the templates screen lists them with "החזרה לצ'אט" (`keptProjects`), and says which facts a property lacks. Automatic messages can't use a template that is out. A hand-written template that says another price than its
+property has is marked "לבדוק מחיר" (`priceClash()`; never changed by itself). Live check: the Lead tick workflow's `tplimg` = `props` / `props|run`
 (public facts). QA: the scratchpad's `cmp/prop.cjs`.
 **"שמירת תבנית" — the edited message takes the template's place in one click (2026-12-29, the office asked for it):** the button shows in every message box and in the templates window only once a
 template's text was edited (`src/SaveTemplateButton.jsx`, `src/lib/useTemplateSave.js`): it re-reads the live config, overwrites that template's wording in the language the box was filled with (picture, files, name,

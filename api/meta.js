@@ -16,7 +16,7 @@ import { kurkoosWelcomeText } from '../lib/kurkoos-welcome.js'
 import { isAdminReq, adminKeyOk, passwordOk, makeSession, setupMode, roleGate, gate, loadUsers, whoOfKey, bearerOf, hashPassword, checkPassword, cachedUsers, renderToken } from '../lib/admin-auth.js'
 import { getTemplate, templateList, templateImage, templateImages, leadProperty, isImageUrl, sameProject } from '../lib/automations-shared.js'
 import { syncPropertyTemplates } from '../lib/property-templates-server.js'
-import { projectOut, setProjectOut } from '../lib/property-library.js'
+import { projectOut, setProjectOut, priceClash } from '../lib/property-library.js'
 import { withTemplate } from '../lib/template-edit.js'
 import * as GA4 from '../lib/ga4.js'
 import { analyzeLead, buildDossier } from '../lib/lead-analyze.js'
@@ -2456,7 +2456,7 @@ async function handleAutomations(req, res, action) {
       const r = await syncPropTemplates({ dry: req.query.tplimg !== 'props|run' })
       const { cfg } = await Auto.loadConfig({ fresh: true }), all = templateList(cfg)
       return res.status(200).json({ ok: !!r.ok, tplimg: { error: r.error || '', changed: r.changed, closed: (r.closed || []).length, hidden: (cfg.hiddenProjects || []).length, inChats: all.filter(t => t.pid).length,
-        properties: (r.items || []).map(i => ({ pid: i.pid, project: i.priv ? '(address hidden on the site)' : i.project, label: i.label, own: all.filter(t => !t.pid && t.project === i.project).length, facts: i.vars.he, missing: i.gaps })) } })
+        properties: (r.items || []).map(i => ({ pid: i.pid, project: i.priv ? '(address hidden on the site)' : i.project, label: i.label, own: all.filter(t => !t.pid && t.project === i.project).length, priceToCheck: all.filter(t => !t.pid && t.project === i.project && priceClash(t, cfg)).length, facts: i.vars.he, missing: i.gaps })) } })
     }
     // ?tpladd=1 + body { templates: [{ id, cat, project, he_title, en_title, he, en, image? }] } — ready-made templates for a
     // property / project, written into the office's library (the same withTemplate() as the editors; the same id again = an update)
