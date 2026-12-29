@@ -84,6 +84,42 @@ export function AdminBottomNav({ tabs, tab, onTab, onMore, moreOpen, moreBadge, 
   )
 }
 
+// ── a sheet from the bottom of a phone: focus stays inside, Esc / a tap outside closes, the focus goes back ─────────────────
+export function BottomSheet({ open, onClose, label, lang, children }) {
+  const ref = useRef(null), back = useRef(null), shut = useRef(onClose); shut.current = onClose
+  useEffect(() => {
+    if (!open) return
+    back.current = document.activeElement; ref.current?.querySelector('button')?.focus({ preventScroll: true })
+    const key = e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut.current() }
+      if (e.key !== 'Tab') return
+      const f = [...ref.current.querySelectorAll('button')], i = f.indexOf(document.activeElement)
+      e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length]?.focus()
+    }
+    document.addEventListener('keydown', key, true)
+    return () => { document.removeEventListener('keydown', key, true); try { back.current?.focus?.({ preventScroll: true }) } catch { /* it left the page */ } }
+  }, [open])
+  if (!open) return null
+  return (
+    <div className="amn-root" role="presentation">
+      <div className="amn-backdrop" onClick={onClose} aria-hidden="true"/>
+      <div ref={ref} className="amn-sheet amn-new" role="dialog" aria-modal="true" aria-label={label}>
+        <span className="amn-handle" aria-hidden="true"/>
+        {children}
+        <button type="button" className="amn-new-x" onClick={onClose}>{lang === 'en' ? 'Cancel' : 'ביטול'}</button>
+      </div>
+    </div>
+  )
+}
+// "חדש +": what a phone can start from any screen (the top bar's + button)
+export function CreateSheet({ open, onClose, items, lang }) {
+  return (
+    <BottomSheet open={open} onClose={onClose} lang={lang} label={lang === 'en' ? 'Create' : 'יצירה חדשה'}>
+      <ul>{items.map(x => <li key={x.k}><button type="button" onClick={() => { onClose(); x.run() }}><span><BIcon name={x.icon} size={20}/></span><b>{x.label}<small>{x.sub}</small></b></button></li>)}</ul>
+    </BottomSheet>
+  )
+}
+
 // ── the "עוד" sheet ────────────────────────────────────────────────────────────────────────────────────────────────────────
 export function MoreSheet({ open, onClose, tabs, groups, tab, onTab, lang, isDark, onToggleTheme, onSearch, onShare, shareCopied, onLogout }) {
   const t = tr(lang)
@@ -188,6 +224,19 @@ export function MoreSheet({ open, onClose, tabs, groups, tab, onTab, lang, isDar
 // Styles of the shell on a phone and of the sheet. Injected by AdminPanel after ADMIN_THEME_CSS / MOBILE_MSG_CSS.
 export const MOBILE_NAV_CSS = `
 /* ── the "עוד" sheet ── */
+.amn-new { padding: 8px 14px calc(14px + env(safe-area-inset-bottom, 0px)); }
+.amn-new .amn-handle { display: block; margin: 0 auto 8px; }
+.amn-new ul { list-style: none; margin: 0; padding: 0; }
+.amn-new li + li { border-top: 1px solid var(--au-line); }
+.amn-new li button { width: 100%; min-height: 62px; display: flex; align-items: center; gap: 14px; padding: 8px 4px; border: none; background: none; color: var(--au-text); font: inherit; text-align: start; cursor: pointer; }
+.amn-new li span { flex: none; width: 42px; height: 42px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: var(--au-brand-text); background: rgba(var(--brand-rgb), .1); }
+.amn-new li b { font-size: 16px; font-weight: 600; }
+.amn-new li small { display: block; font-size: 13px; font-weight: 400; color: var(--au-text2); margin-top: 1px; }
+.amn-new-t { margin: 4px 4px 8px; font-size: 17px; font-weight: 700; color: var(--au-text); }
+.amn-new { overflow-y: auto; overscroll-behavior: contain; }
+.amn-new-x { flex: none; width: 100%; height: 46px; margin-top: 8px; border: 1px solid var(--au-line2, var(--au-line)); border-radius: 12px; background: none; color: var(--au-text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.amt-btn.amt-new { background: var(--au-brand) !important; color: #fff !important; }
+@media (min-width: 641px) { .amt-new { display: none !important; } }
 .amn-root { position: fixed; inset: 0; z-index: 1300; direction: rtl; font-family: Rubik, sans-serif; }
 html[dir="ltr"] .amn-root { direction: ltr; }
 .amn-backdrop { position: absolute; inset: 0; background: var(--au-overlay, rgba(0,0,0,.5)); animation: amn-fade .18s ease-out; }

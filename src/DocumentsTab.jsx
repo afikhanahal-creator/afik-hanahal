@@ -1,3 +1,4 @@
+import { useCreate } from './lib/createBus.js'
 import { adminToken } from './adminAuth.js'
 // Admin "מסמכים וחתימות" (/admin-panel/documents): the office's brokerage-order documents from a template to a signed PDF.
 // A dashboard row (created · waiting · signed · problems), the list (search, status / date filters, sort, a row opens the
@@ -355,6 +356,7 @@ export default function DocumentsTab({ lang = 'he', leads = [], properties = [],
   const leadFPhone = String(leadFRow?.phone || '').replace(/\D/g, '').slice(-9)
   const [wizard, setWizard] = useState(null)       // { doc? (editing a draft), leadId?, prefill? }
   const [quick, setQuick] = useState(() => initialPropertyId ? { propertyId: String(initialPropertyId) } : null)   // "מסמך מהיר מנכס"
+  useCreate('doc', () => setQuick({}))   // the phone's "+"
   const [open, setOpen] = useState(null)           // the document id in the drawer
   const [viewFile, setViewFile] = useState(null)   // { id, number, title, signed } → DocFileViewer
   const [settingsOpen, setSettingsOpen] = useState(false)

@@ -13,6 +13,7 @@ import { leadCampaign } from './lib/leadFields.js'
 import { leadNeeds } from '../lib/lead-needs.js'
 import TaskPresetInput, { rememberTaskText } from './TaskPresetInput.jsx'
 import SmartVoiceInput from './SmartVoiceInput.jsx'
+import { useCreate } from './lib/createBus.js'
 import { MentionPicker, RemindDates, TagButton, TagChips, TagPreview, TagReminders, countText, useNoteTags, useTagged } from './TagPeople.jsx'
 import { hasPast, seriesLeft, stopSeries, tagTasks, withFirst, withoutTags } from '../lib/tag-people.js'
 
@@ -322,6 +323,7 @@ export default function FollowUpsView({ leads, lang = 'he', stages, onUpdate, on
   const [doneShown, setDoneShown] = useState(15)
   const [lateShown, setLateShown] = useState(20)
   const [adding, setAdding] = useState(false)
+  useCreate('task-form', () => setAdding(true))
   const [now, setNow] = useState(Date.now)
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(id) }, [])
   useEffect(() => { try { sessionStorage.setItem('afik_fv_view', view); sessionStorage.setItem('afik_fv_kind', kind) } catch {} }, [view, kind])
