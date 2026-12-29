@@ -31,6 +31,7 @@ import { onWaLive, waLiveUp, mergeLive } from './lib/waLive.js'
 import { foldReactions } from './lib/waMerge.js'
 import { setViewing } from './lib/waNotify.js'
 import WaFace from './WaFace.jsx'
+import ChatTemplatePicker, { useDesk } from './ChatTemplatePicker.jsx'
 import PhotoGalleryPicker from './PhotoGalleryPicker.jsx'
 import { MAX_FILES } from './lib/chatFiles.js'
 
@@ -193,6 +194,7 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
   const [dock, setDock] = useState(readDock)              // the composer's dragged height (null = fits its text)
   const [bigBox, setBigBox] = useState(false)             // "הגדלה": the text box takes most of the pane, to read / edit a long message
   const [quick, setQuick] = useState(false)               // the quick-replies window (⚡ or "/" at the start of the box)
+  const desk = useDesk()                                  // a computer: the one templates window of every chat (ChatTemplatePicker), not this pane's
   const [qMax, setQMax] = useState(null)                  // its height: the whole conversation above the box (it was capped at 440 px — 3 templates)
   const [qWide, setQWide] = useState(false)               // wide enough for the list + the whole message next to it
   const [qq, setQq] = useState('')
@@ -203,13 +205,13 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
   useEffect(() => { setShownN(PAGE_MSGS) }, [phone])   // another chat opens on its newest messages
   const rootRef = useRef(null), scrollRef = useRef(null), inputRef = useRef(null), dockRef = useRef(null), qListRef = useRef(null), qBtnRef = useRef(null)
   useLayoutEffect(() => {
-    if (!quick) return undefined
+    if (!quick || desk) return undefined
     // the whole pane above the message box — over the chat's header and the form card too (they come back on close)
     const fit = () => { const r = rootRef.current?.clientHeight || 0, d = dockRef.current?.offsetHeight || 0; setQMax(r ? Math.max(240, r - d - 12) : null); setQWide((rootRef.current?.clientWidth || 0) >= 720) }
     fit()
     window.addEventListener('resize', fit)
     return () => window.removeEventListener('resize', fit)
-  }, [quick])
+  }, [quick, desk])
   // the message box's room: everything from the top of the messages to the bottom of the pane, less ~3 lines of messages, so the
   // composer (its template line, picture, text and buttons) always fits — the text box shrinks first, never the buttons
   const [dockCap, setDockCap] = useState(null)
@@ -311,19 +313,21 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
   }
 
   // ── sending ──
-  const send = async (text) => {
+  // `direct` = a template sent straight from the templates window ({ id, image, files }): the box and its tray stay as they are
+  const send = async (text, direct = null) => {
     const msg = String(text || '').trim()
-    if (att.items.length) return sendWithFiles(msg)
-    if ((!msg && !img) || busy || !phone) return false
+    const image = direct ? direct.image || '' : img
+    if (direct ? direct.files?.length : att.items.length) return sendWithFiles(msg, direct)
+    if ((!msg && !image) || busy || !phone) return false
     const id = `opt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
     const asWelcome = first
     // like WhatsApp: the next message can go while this one is on its way — only the welcome (it decides "first") waits
     if (asWelcome) setBusy(true)
     setError(''); nearBottom.current = true
-    setPending(p => [...p, { id, direction: 'out', message: img ? `📷 ${msg}`.trim() : msg, created_at: new Date().toISOString(), status: 'sending' }])
-    const quoted = asWelcome ? null : replyTo
+    setPending(p => [...p, { id, direction: 'out', message: image ? `📷 ${msg}`.trim() : msg, created_at: new Date().toISOString(), status: 'sending' }])
+    const quoted = asWelcome || direct ? null : replyTo
     if (quoted) setReplyTo(null)
-    const r = asWelcome ? await onSendWelcome?.(msg, tplId || 'manual', { image: img }) : await onSend?.(msg, { image: img, ...(quoted ? { quotedMessageId: quoted.id } : {}) })
+    const r = asWelcome ? await onSendWelcome?.(msg, (direct ? direct.id : tplId) || 'manual', { image }) : await onSend?.(msg, { image, ...(quoted ? { quotedMessageId: quoted.id } : {}) })
     if (!r?.ok && quoted) setReplyTo(cur => cur || quoted)
     if (asWelcome) setBusy(false)
     if (r?.ok) {
@@ -341,31 +345,33 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
   }
   // files, like WhatsApp: the text goes as the first file's caption (the very first message — the welcome — goes as text
   // first, so it still counts as the welcome), then the rest; each file is a bubble of its own
-  const sendWithFiles = async msg => {
+  const sendWithFiles = async (msg, direct = null) => {
     if (busy || !phone) return false
-    const files = att.files
+    const files = direct ? direct.files : att.files, tray = !direct
     setBusy(true); setError(''); nearBottom.current = true
     const ids = files.map((f, i) => `opt-${Date.now()}-${i}`)
     const firstText = first && msg
     setPending(p => [...p, ...(firstText ? [{ id: `${ids[0]}-t`, direction: 'out', message: msg, created_at: new Date().toISOString(), status: 'sending' }] : []),
       ...files.map((f, i) => ({ id: ids[i], direction: 'out', message: `📎 ${f.name}${i === 0 && msg && !firstText ? `\n${msg}` : ''}`, created_at: new Date().toISOString(), status: 'sending' }))])
     if (firstText) {
-      const w = await onSendWelcome?.(msg, tplId || 'manual', {})
+      const w = await onSendWelcome?.(msg, (direct ? direct.id : tplId) || 'manual', {})
       if (!w?.ok) { setBusy(false); setPending(p => p.filter(m => !String(m.id).startsWith(ids[0].slice(0, -2)))); if (w?.quota) setLine({ ...(line || {}), quota: { blocked: true, at: new Date().toISOString() } }); setError(sendErrorText(w || {}, lang)); return false }
     }
-    const q = !firstText && replyTo ? replyTo.id : ''   // a reply quotes the first file
+    const q = !firstText && tray && replyTo ? replyTo.id : ''   // a reply quotes the first file
     if (q) setReplyTo(null)
     // all uploaded first (3 at a time), then one request sends them back to back — the photos land as one album
     const r = await sendFiles(files, firstText ? '' : msg, null, (i, st) => {
-      att.setStatus(i, st)
+      if (tray) att.setStatus(i, st)
       if (st === 'sent') setPending(p => p.map(m => (m.id === ids[i] ? { ...m, status: 'sent' } : m)))
     }, { sendGroup: (items, caption) => sendGroupRequest(phone, items, caption, { quotedMessageId: q || undefined }) })
     setBusy(false)
-    if (r.ok) { att.clear(); if (line?.quota) setLine({ ...line, quota: null }); if (!waLiveUp()) setTimeout(() => load(true), 2500); return true }
+    if (r.ok) { if (tray) att.clear(); if (line?.quota) setLine({ ...line, quota: null }); if (!waLiveUp()) setTimeout(() => load(true), 2500); return true }
     // what went out stays; the rest stays in the tray to try again
     setPending(p => p.filter(m => !ids.slice(r.sent).includes(m.id)))
-    files.slice(0, r.sent).forEach((f, i) => att.remove(att.items[i].id))
-    att.items.slice(r.sent).forEach((x, k) => att.setStatus(r.sent + k, ''))
+    if (tray) {
+      files.slice(0, r.sent).forEach((f, i) => att.remove(att.items[i].id))
+      att.items.slice(r.sent).forEach((x, k) => att.setStatus(r.sent + k, ''))
+    }
     if (r.quota) setLine({ ...(line || {}), quota: { blocked: true, at: new Date().toISOString() } })
     setError(sendErrorText(r, lang))
     return false
@@ -450,11 +456,11 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
     else if (e.key === 'Enter') { e.preventDefault(); pickQuick(qFlat[qActive]) }
   }
   useEffect(() => {
-    if (!quick) return
+    if (!quick || desk) return
     const down = e => { if (!e.target.closest?.('.lcv-quick') && !qBtnRef.current?.contains(e.target)) setQuick(false) }
     window.addEventListener('mousedown', down)
     return () => window.removeEventListener('mousedown', down)
-  }, [quick])
+  }, [quick, desk])
 
   // ── messages (WhatsApp Web: a tail on the first bubble of a run, the time tucked into the last line) ──
   // Built only when the conversation changes (typing in the box — its state lives here — used to rebuild every bubble on every
@@ -720,7 +726,14 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
           reset={() => { if (dockRef.current) dockRef.current.style.minHeight = ''; setDock(null); try { localStorage.removeItem(DOCK_KEY) } catch {} }}/>
       )}
       <div ref={dockRef} style={{ position: 'relative', flexShrink: 0, minHeight: dock ? `min(${dock}px, 60%)` : undefined, maxHeight: dockCap || 'calc(100% - 92px)', display: 'flex', flexDirection: 'column', background: panel, padding: '8px 10px 10px' }}>
-        {quick && phone && (
+        {quick && phone && desk && (
+          <ChatTemplatePicker WA={WA} lang={lang} lead={tplLead} msgs={msgs} autoConfig={cfg} initialQuery={qq}
+            autoId={first ? groups[0]?.items.find(x => x.isDefault)?.id || '' : ''}
+            onSend={(text, o) => send(text, o)} onInsert={(text, tpl) => { setQuick(false); setQq(''); putText(text, tpl.id, tpl.image) }}
+            onEdit={(x, initial, l, fromChat) => { const tpl = getTemplate(mergeConfig(cfg || {}), x.id); if (tpl) setEditTpl({ tpl, initial, lang: l, fromChat }) }}
+            onClose={() => closeQuick()}/>
+        )}
+        {quick && phone && !desk && (
           <div className={`lcv-quick${qWide ? ' wide' : ''}`} role="dialog" aria-label={t.quick} onKeyDown={qKey} style={qMax ? { maxHeight: qMax, height: qMax } : undefined}>
             <div className="lcv-qhead">
               <label className="lcv-qsearch">{I.search}<input autoFocus value={qq} onChange={e => setQq(e.target.value)} placeholder={t.search} aria-label={t.search} aria-controls="lcv-qlist" aria-activedescendant={qFlat[qActive] ? `lcv-q-${qFlat[qActive].id}` : undefined}/></label>

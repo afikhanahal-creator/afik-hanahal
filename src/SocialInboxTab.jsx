@@ -872,6 +872,7 @@ html[data-admin-theme=dark] .si-bub.is-out{background:#1E3A5F;color:#E6EEF9}
 .si-react{position:absolute;bottom:-12px;inset-inline-start:8px;font-style:normal;font-size:13px;background:var(--au-pop);border:1px solid var(--au-line);border-radius:999px;padding:1px 6px;line-height:1.3}
 .si-tplwin{flex:none;height:min(460px,55%);border-top:1px solid var(--au-line);background:var(--au-pop);min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .si-tplwin>*{flex:1;min-height:0}
+.si-tplwin:empty{display:none}   /* a computer: the window is a portal over the screen */
 .si-chips{flex:none;padding:6px 14px 0;background:var(--au-pop);border-top:1px solid var(--au-line)}
 .si-chips .si-muted{display:block;font-size:11px;margin:2px 0 4px}
 .si-emoji{flex:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:2px;margin:0 14px;padding:6px;border:1px solid var(--au-line);border-radius:14px;background:var(--au-pop)}

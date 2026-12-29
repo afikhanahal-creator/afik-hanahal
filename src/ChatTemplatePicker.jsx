@@ -3,8 +3,10 @@
 //  · ChatQuickChips — "הצעות" over the empty message box: the 3–4 messages that fit this lead now; a click puts one in the
 //    box, the round send button sends it as is;
 //  · ChatTemplateMenu — the header's "תבניות ▾" dropdown: search, recommended, every category; "שלח" on the active row;
-//  · ChatTemplatePicker — the templates window over the composer: categories · the list · a WhatsApp preview of the selected
-//    message (editable, its picture can be left out) with "שלח עכשיו" and "הכנס לתיבה". It opens on the best message for the
+//  · ChatTemplatePicker — the templates window: projects and stages · the list · a WhatsApp preview of the selected message.
+//    On a computer it is one window over the whole screen height (every chat: the chats, the inbox, the Lead Center and the
+//    lead card — squeezed above the message box of a short laptop its parts lay on top of each other); on a phone it sits over
+//    the composer. The message is (editable, its picture can be left out) with "שלח עכשיו" and "הכנס לתיבה". It opens on the best message for the
 //    lead, ↑ / ↓ move, Enter = to the box, Ctrl+Enter = send. Narrow screens show the list, then the preview.
 // A template's picture (`image`) is sent with the text as its caption, its files (`files` — a property's brochure, plans,
 // photos) after it: onSend(text, { image, files }) / onInsert(text, tpl, lang). A property's templates (`project`) come first
@@ -23,17 +25,17 @@ import { projectGroups, projectSections, openingView, projectView, viewProject, 
 
 const TR = {
   he: {
-    title: 'תבניות', search: 'חיפוש לפי שם או מילה בהודעה', all: 'הכול', rec: 'מומלצות ללייד', send: 'שלח עכשיו', sending: 'שולח…', insert: 'הכנס לתיבה',
+    title: 'תבניות', search: 'חיפוש לפי שם או מילה בהודעה', all: 'הכול', rec: 'מומלצות לליד', send: 'שלח עכשיו', sending: 'שולח…', insert: 'הכנס לתיבה',
     edit: 'עריכת התבנית', editTip: 'שינוי הנוסח של התבנית עצמה, לכל הלידים', sent: 'נשלח', sentNow: 'נשלח', reset: 'שחזור הנוסח', none: 'לא נמצאו תבניות',
     close: 'סגירה', back: 'חזרה לרשימה', preview: 'תצוגה מקדימה', for: n => (n ? `כך ${n} יקבלו את ההודעה` : 'כך הליד יקבל את ההודעה'),
-    keys: 'Enter הכנסה לתיבה · Ctrl+Enter שליחה', count: n => `${n} תבניות`, noImg: 'בלי התמונה', withImg: 'עם התמונה', editable: 'אפשר לערוך את הטקסט כאן לפני השליחה',
+    keys: 'Enter הכנסה לתיבה · Ctrl+Enter שליחה', auto: 'הודעת הפתיחה', filesToo: n => (n === 1 ? 'יישלח גם קובץ אחד' : `יישלחו גם ${n} קבצים`), count: n => `${n} תבניות`, noImg: 'בלי התמונה', withImg: 'עם התמונה', editable: 'אפשר לערוך את הטקסט כאן לפני השליחה',
     he: 'עברית', en: 'English', langLabel: 'שפת ההודעה', projects: 'פרויקטים', byStage: 'לפי שלב', mine: 'של הליד', projectTip: 'כל התבניות של הפרויקט, לפי סדר השיחה',
   },
   en: {
     title: 'Templates', search: 'Search by name or a word in the message', all: 'All', rec: 'Recommended', send: 'Send now', sending: 'Sending…', insert: 'Put in the box',
     edit: 'Edit the template', editTip: 'Change the template itself, for every lead', sent: 'Sent', sentNow: 'Sent', reset: 'Restore wording', none: 'No templates found',
     close: 'Close', back: 'Back to the list', preview: 'Preview', for: n => (n ? `What ${n} will receive` : 'What the lead will receive'),
-    keys: 'Enter to the box · Ctrl+Enter send', count: n => `${n} templates`, noImg: 'Without the picture', withImg: 'With the picture', editable: 'You can edit the text here before sending',
+    keys: 'Enter to the box · Ctrl+Enter send', auto: 'the welcome', filesToo: n => (n === 1 ? '1 file goes with it' : `${n} files go with it`), count: n => `${n} templates`, noImg: 'Without the picture', withImg: 'With the picture', editable: 'You can edit the text here before sending',
     he: 'עברית', en: 'English', langLabel: 'Message language', projects: 'Projects', byStage: 'By stage', mine: 'lead\'s', projectTip: 'Every template of the project, in the conversation\'s order',
   },
 }
@@ -103,7 +105,7 @@ const CSS = `
 [aria-pressed=true]>.ctp-pn{background:var(--ctp-panel)}
 .ctp-ptag{flex:none;display:inline-flex;align-items:center;gap:3px;max-width:140px;height:18px;padding:0 7px;border-radius:999px;font-size:10.5px;font-weight:600;color:var(--ctp-sub);background:var(--ctp-soft);border:1px solid var(--ctp-line);overflow:hidden;white-space:nowrap}
 .ctp-ptag span{overflow:hidden;text-overflow:ellipsis}
-.ctp-stage{flex:none;font-size:10.5px;font-weight:600;padding:0 6px;line-height:16px;border-radius:999px;background:rgba(0,168,132,.14);color:var(--ctp-green)}
+.ctp-stage{flex:none;white-space:nowrap;font-size:10.5px;font-weight:600;padding:0 6px;line-height:16px;border-radius:999px;background:rgba(0,168,132,.14);color:var(--ctp-green)}
 .ctp-nav{display:flex;flex-direction:column;gap:2px;padding:10px 8px;overflow-y:auto;border-inline-end:1px solid var(--ctp-line)}
 .ctp-nav button{display:flex;align-items:center;gap:9px;height:36px;padding:0 9px;border:none;border-radius:9px;background:transparent;color:var(--ctp-text);font:inherit;font-size:13px;cursor:pointer;text-align:start;min-height:0}
 .ctp-nav button:hover{background:var(--ctp-hover)}
@@ -147,6 +149,25 @@ const CSS = `
 .ctp-hbtn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--ctp-line);background:var(--ctp-panel);color:var(--ctp-text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;flex:none;min-height:0;transition:border-color .15s ease,color .15s ease}
 .ctp-hbtn:hover,.ctp-hbtn[aria-expanded=true]{border-color:var(--ctp-green);color:var(--ctp-green)}
 @media (max-width:640px){.ctp-hbtn{display:none}}
+/* the window on a computer: the whole screen height, three panes that never overlap */
+.ctp-scrim{position:fixed;inset:0;z-index:2450;display:flex;align-items:center;justify-content:center;padding:16px 24px;background:rgba(11,20,26,.52)}
+.ctp-win{width:min(1280px,100%);height:100%;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;background:var(--ctp-panel);box-shadow:0 24px 64px rgba(11,20,26,.34)}
+.ctp-win .ctp-body{grid-template-rows:minmax(0,1fr)}
+.ctp-win .ctp-list,.ctp-win .ctp-nav,.ctp-win .ctp-chat{overscroll-behavior:contain;scrollbar-width:thin}
+.ctp-win .ctp-list{padding-bottom:10px}
+.ctp-win .ctp-nav button{height:auto;min-height:36px;padding-block:5px;flex:none}
+.ctp-win .ctp-nav .ctp-pname{white-space:normal!important;line-height:1.3}
+.ctp-win .ctp-row{padding:11px 16px;align-items:flex-start}
+.ctp-win .ctp-row .t{font-size:14.5px}
+.ctp-win .ctp-row .p{font-size:13px;line-height:1.45;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ctp-win .ctp-chat{padding:24px}
+.ctp-win .ctp-bubble{max-width:min(480px,100%);width:480px}
+.ctp-win .ctp-bubble img{max-height:min(300px,29vh)}
+.ctp-win .ctp-bubble textarea{font-size:15px;line-height:1.55}
+.ctp-win .ctp-btn.pri,.ctp-win .ctp-btn.sec{height:42px;font-size:14px}
+.ctp-note{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;padding:8px 6px 0;font-size:12px;color:var(--ctp-sub)}
+@media (prefers-reduced-motion:no-preference){.ctp-scrim{animation:ctpFade .14s ease-out}}
+@keyframes ctpFade{from{opacity:0}to{opacity:1}}
 @keyframes ctpIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .ctp-in{animation:ctpIn .16s ease-out}
 @media (prefers-reduced-motion:reduce){.ctp-in{animation:none}}
@@ -178,16 +199,34 @@ function Thumb({ x, size = 36 }) {
 }
 
 // ── The templates window (over the composer) ──────────────────────────────────────────────────────────────────────
-export default function ChatTemplatePicker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert, onEdit, onClose }) {
+const DESK_Q = '(min-width: 900px)'
+export function useDesk() {
+  const [on, setOn] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(DESK_Q).matches)
+  useEffect(() => { const m = window.matchMedia?.(DESK_Q); if (!m) return undefined; const f = () => setOn(m.matches); f(); m.addEventListener('change', f); return () => m.removeEventListener('change', f) }, [])
+  return on
+}
+export default function ChatTemplatePicker(props) {
   useCtpCss()
+  const desk = useDesk()
+  if (!desk) return <Picker {...props}/>
+  // clicks, drops and pastes in the window never reach the chat under it (React events pass through a portal)
+  const stop = e => e.stopPropagation()
+  return createPortal(
+    <div className="ctp-scrim" onMouseDown={stop} onPaste={stop} onDragEnter={stop} onDragOver={stop} onDrop={stop}
+      onClick={e => { e.stopPropagation(); if (e.target === e.currentTarget) props.onClose?.() }}>
+      <Picker {...props} full/>
+    </div>, document.body)
+}
+
+function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert, onEdit, onClose, full = false, autoId = '', initialQuery = '' }) {
   const t = TR[lang] || TR.he
   const rtl = lang !== 'en'
   const rootRef = useRef(null), listRef = useRef(null), areaRef = useRef(null)
   const width = useWidth(rootRef)
-  const wide = width >= 860, split = width >= 600
+  const wide = width >= (full ? 820 : 860), split = full || width >= 600
   const [tplLang, setTplLang] = useMsgLang(lead)
   const [viewPick, setView] = useState('')            // '' = the category of the lead's stage
-  const [q, setQ] = useState('')
+  const [q, setQ] = useState(initialQuery)
   const [selKey, setSelKey] = useState('')
   const [showPv, setShowPv] = useState(false)         // narrow screens: the preview instead of the list
   const [edits, setEdits] = useState({})               // id:lang → edited text
@@ -228,9 +267,10 @@ export default function ChatTemplatePicker({ WA, lead, msgs = [], autoConfig, la
   const send = async x => {
     if (!x || busy || (!textOf(x).trim() && !imgOf(x))) return
     setBusy(x.id)
-    const ok = await onSend?.(textOf(x), { image: imgOf(x), files: templateAttachments({ ...x, image: imgOf(x) }) })
+    const ok = await onSend?.(textOf(x), { id: x.id, image: imgOf(x), files: templateAttachments({ ...x, image: imgOf(x) }) })
     setBusy(null)
     if (ok) setJustSent(s => ({ ...s, [x.id]: true }))
+    if (full) onClose?.()   // back to the conversation: the message (or why it wasn't sent) shows there
   }
   const insert = x => { if (x) onInsert?.(textOf(x), { ...x, image: imgOf(x) }, tplLang) }
   const move = d => {
@@ -239,6 +279,13 @@ export default function ChatTemplatePicker({ WA, lead, msgs = [], autoConfig, la
   }
   const onKey = e => {
     const tag = e.target.tagName
+    if (full && e.key === 'Tab') {   // the focus stays in the window
+      const f = [...rootRef.current.querySelectorAll('button:not([disabled]),input,textarea')].filter(el => el.offsetParent !== null)
+      const a = document.activeElement
+      if (f.length && e.shiftKey && a === f[0]) { e.preventDefault(); f[f.length - 1].focus() }
+      else if (f.length && !e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus() }
+      return
+    }
     if (e.key === 'Escape') { e.preventDefault(); if (showPv && !split) setShowPv(false); else onClose?.(); return }
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(sel); return }
     if (tag === 'TEXTAREA' || tag === 'BUTTON') return
@@ -282,7 +329,7 @@ export default function ChatTemplatePicker({ WA, lead, msgs = [], autoConfig, la
                 onClick={() => { setSelKey(key); if (!split) setShowPv(true) }} onDoubleClick={() => insert(x)}>
                 <Thumb x={x}/>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="t"><span>{titleOf(x, tplLang)}</span>{x.project && !viewProj && <span className="ctp-ptag" title={x.project}><Icon name="home" size={10}/><span>{x.project}</span></span>}{wasSent && <span className="ctp-badge"><Icon name="check" size={11} sw={2.4}/>{t.sent}</span>}</div>
+                  <div className="t"><span>{titleOf(x, tplLang)}</span>{x.project && !viewProj && <span className="ctp-ptag" title={x.project}><Icon name="home" size={10}/><span>{x.project}</span></span>}{x.id === autoId && <span className="ctp-badge"><Icon name="star" size={10} sw={2.4}/>{t.auto}</span>}{x.files?.length > 0 && <PaperClip n={x.files.length}/>}{wasSent && <span className="ctp-badge"><Icon name="check" size={11} sw={2.4}/>{t.sent}</span>}</div>
                   <div className="p">{(edits[ek(x)] ?? x.text).replace(/\n+/g, ' · ') || '—'}</div>
                 </div>
                 {!split && <span style={{ color: 'var(--ctp-sub)' }}><Icon name={rtl ? 'chevronLeft' : 'chevronRight'} size={16}/></span>}
@@ -317,6 +364,8 @@ export default function ChatTemplatePicker({ WA, lead, msgs = [], autoConfig, la
             </button>
           </div>
         )}
+        {sel.files?.length > 0 && <div className="ctp-note"><Icon name="paperclip" size={13}/>{t.filesToo(sel.files.length)}</div>}
+        {full && <div className="ctp-note"><Icon name="pencil" size={13}/>{t.editable}</div>}
       </div>
       <div className="ctp-acts">
         <div style={{ display: 'flex', gap: 8 }}>
@@ -326,7 +375,7 @@ export default function ChatTemplatePicker({ WA, lead, msgs = [], autoConfig, la
           <button type="button" className="ctp-btn sec" style={{ flex: 1 }} onClick={() => insert(sel)}><Icon name="insert" size={16} flip={rtl}/>{t.insert}</button>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
-          {onEdit && <button type="button" className="ctp-btn ghost sm" title={t.editTip} onClick={() => onEdit(sel, changed ? { [tplLang]: untemplate(textOf(sel), renderTemplate(sel, lead, autoConfig || undefined, tplLang, { keys: true })) } : null, tplLang, !!changed)}><Icon name="pencil" size={14}/>{t.edit}</button>}
+          {onEdit && <button type="button" className="ctp-btn ghost sm" title={t.editTip} onClick={() => { if (full) onClose?.(); onEdit(sel, changed ? { [tplLang]: untemplate(textOf(sel), renderTemplate(sel, lead, autoConfig || undefined, tplLang, { keys: true })) } : null, tplLang, !!changed) }}><Icon name="pencil" size={14}/>{t.edit}</button>}
           {changed && <button type="button" className="ctp-btn ghost sm" onClick={() => setEdits(s => { const n = { ...s }; delete n[ek(sel)]; return n })}><Icon name="undo" size={14}/>{t.reset}</button>}
           {split && <span style={{ marginInlineStart: 'auto', fontSize: 11.5, color: 'var(--ctp-sub)' }}>{t.keys}</span>}
         </div>
@@ -335,8 +384,9 @@ export default function ChatTemplatePicker({ WA, lead, msgs = [], autoConfig, la
   )
 
   return (
-    <div ref={rootRef} className="ctp ctp-in" dir={rtl ? 'rtl' : 'ltr'} onKeyDown={onKey}
-      style={{ ...vars(WA), flexShrink: 0, height: 'min(540px, 66vh)', display: 'flex', flexDirection: 'column', background: 'var(--ctp-panel)', borderTop: '1px solid var(--ctp-line)', boxShadow: '0 -8px 24px rgba(11,20,26,.08)' }}>
+    <div ref={rootRef} className={full ? 'ctp ctp-in ctp-win' : 'ctp ctp-in'} dir={rtl ? 'rtl' : 'ltr'} onKeyDown={onKey}
+      {...(full ? { role: 'dialog', 'aria-modal': true, 'aria-label': t.title } : {})}
+      style={full ? vars(WA) : { ...vars(WA), flexShrink: 0, height: 'min(540px, 66vh)', display: 'flex', flexDirection: 'column', background: 'var(--ctp-panel)', borderTop: '1px solid var(--ctp-line)', boxShadow: '0 -8px 24px rgba(11,20,26,.08)' }}>
       {header}
       {!wide && projViews.length > 0 && (
         <div className="ctp-chips" role="group" aria-label={t.projects}>
@@ -349,7 +399,7 @@ export default function ChatTemplatePicker({ WA, lead, msgs = [], autoConfig, la
           {views.map(v => <button key={v.id} type="button" aria-pressed={!ql && view === v.id} title={v.full} onClick={() => pickView(v.id)}>{v.icon === 'star' ? <span style={{ color: 'var(--ctp-green)' }}><Icon name="star" size={13} sw={2}/></span> : v.cat ? <span style={{ width: 7, height: 7, borderRadius: '50%', background: v.cat.color, flex: 'none' }}/> : null}{v.label} <span style={{ opacity: .7 }}>{v.n}</span>{v.stage && stageTag}</button>)}
         </div>
       )}
-      <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: wide ? '196px minmax(0,1fr) minmax(320px,1.08fr)' : split ? 'minmax(0,1fr) minmax(280px,1fr)' : 'minmax(0,1fr)', borderTop: '1px solid var(--ctp-line)' }}>
+      <div className="ctp-body" style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: wide ? (full ? 'clamp(200px,19%,248px) minmax(0,1fr) minmax(320px,1.08fr)' : '196px minmax(0,1fr) minmax(320px,1.08fr)') : split ? 'minmax(0,1fr) minmax(280px,1fr)' : 'minmax(0,1fr)', borderTop: '1px solid var(--ctp-line)' }}>
         {wide && (
           <nav className="ctp-nav" aria-label={t.title}>
             {projViews.length > 0 && <>
@@ -357,7 +407,7 @@ export default function ChatTemplatePicker({ WA, lead, msgs = [], autoConfig, la
               {projViews.map(v => (
                 <button key={v.id} type="button" aria-pressed={!ql && view === v.id} title={v.full} onClick={() => pickView(v.id)}>
                   <span className="ctp-ptile"><Icon name="home" size={14}/></span>
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.label}</span>{v.mine && mineTag}<span className="n">{v.n}</span>
+                  <span className="ctp-pname" title={v.label} style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.label}{full && v.mine && <> {mineTag}</>}</span>{!full && v.mine && mineTag}<span className="n">{v.n}</span>
                 </button>
               ))}
               <div className="ctp-navh">{t.byStage}</div>
@@ -460,7 +510,7 @@ export function ChatQuickChips({ WA, lead, msgs = [], autoConfig, lang = 'he', o
 // ── Chat header → "תבניות ▾": every template in one dropdown (recommended, personal, then each category). A click puts
 // the message in the box to review and send; "שלח" sends it as is. Arrow keys + Enter work (Ctrl+Enter sends), Esc closes.
 const MT = {
-  he: { button: 'תבניות', search: 'חיפוש תבנית', rec: 'מומלצות ללייד', send: 'שלח', edit: 'עריכת התבנית', sending: '…', sent: 'נשלח', all: 'פתיחת חלון התבניות', none: 'לא נמצאו תבניות', hint: 'לחיצה מכניסה לתיבה · Ctrl+Enter שולח', sendTip: 'שליחה מיידית בלי עריכה', count: n => `${n} תבניות` },
+  he: { button: 'תבניות', search: 'חיפוש תבנית', rec: 'מומלצות לליד', send: 'שלח', edit: 'עריכת התבנית', sending: '…', sent: 'נשלח', all: 'פתיחת חלון התבניות', none: 'לא נמצאו תבניות', hint: 'לחיצה מכניסה לתיבה · Ctrl+Enter שולח', sendTip: 'שליחה מיידית בלי עריכה', count: n => `${n} תבניות` },
   en: { button: 'Templates', search: 'Search templates', rec: 'Recommended', send: 'Send', edit: 'Edit the template', sending: '…', sent: 'Sent', all: 'Open the templates window', none: 'No templates found', hint: 'A click puts it in the box · Ctrl+Enter sends', sendTip: 'Send right away, as is', count: n => `${n} templates` },
 }
 export function ChatTemplateMenu({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert, onEdit, onOpenPanel }) {
