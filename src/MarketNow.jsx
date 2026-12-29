@@ -17,6 +17,9 @@ const money = n => (n > 1 ? `₪${Number(n).toLocaleString('he-IL')}` : 'בלי 
 const pic = (u, w, h) => (/wsrv|property-media\/market\//.test(u) ? u : `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=${w}&h=${h}&fit=cover&output=webp`)
 const DOES = { publish: 'מודעה חדשה', repost: 'העלאה מחדש', renew: 'חידוש המודעה' }
 const at = x => (x.running ? 'עולה עכשיו' : x.at ? `${dayWord(dayKey(x.at))}, ${clock(x.at)}` : 'בביקור הבא של המחשב')
+// the time a person chose, when the queue can't keep it (2026-12-29 — the office moved an upload to 17:00 three times and the screen kept
+// showing tomorrow 08:00: the day's cap of uploads was already used). It says what was asked and why it moved, never silently.
+const asked = x => { const d = Date.parse(x.job?.due || 0), t = Date.parse(x.at || 0); return !x.running && d > Date.now() - 60e3 && t - d > 45 * 60e3 ? `ביקשתם ${dayWord(dayKey(d))}, ${clock(new Date(d).toISOString())}. נדחה כי באותו יום כבר מלאה המכסה (עד 3 העלאות ביום, שעה בין שתיים)` : '' }
 const SHOW = [['all', 'כל הנכסים', () => true], ['next', 'עולים בקרוב', r => !!r.next], ['air', 'באוויר', r => r.onAir], ['off', 'לא באוויר', r => !r.onAir]]
 
 export const NOW_CSS = `
@@ -40,7 +43,7 @@ export const NOW_CSS = `
 .mn-no{color:var(--au-text2)}.mn-warn{color:var(--au-amber-text);font-weight:700}
 .mn-r .mk-btn{justify-content:center;width:100%}
 .mn-its{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:20px 16px}.mn-it{display:flex;flex-direction:column;gap:8px;min-width:0}
-.mn details[open] summary svg{transform:rotate(180deg)}.mn details summary{display:inline-flex;align-items:center;gap:7px;min-height:40px;cursor:pointer;font-size:14px;font-weight:600;color:var(--au-text)}.mn details .mn-its{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));margin-top:8px}.mn details .mn-t b{font-size:13px;font-weight:600}
+.mn-asked{display:block;margin-top:4px;color:var(--au-amber-text);font-size:12.5px;line-height:1.45}.mn details[open] summary svg{transform:rotate(180deg)}.mn details summary{display:inline-flex;align-items:center;gap:7px;min-height:40px;cursor:pointer;font-size:14px;font-weight:600;color:var(--au-text)}.mn details .mn-its{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));margin-top:8px}.mn details .mn-t b{font-size:13px;font-weight:600}
 .mn-empty{margin:0;padding:18px 0;font-size:14px;color:var(--au-text2);line-height:1.6;max-width:65ch}
 @media(max-width:1240px){.mn-r{grid-template-columns:104px minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.1fr) 132px;gap:14px}.mn-ps{grid-template-columns:104px}.mn-ps .s{display:none}}
 @media(max-width:760px){.mn{gap:28px}.mn-top p{font-size:16px}.mn-top .mk-btn{margin-inline-start:0;min-height:44px}.mn-up,.mn-its{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.mn details .mn-its{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
@@ -60,7 +63,7 @@ export default function MarketNow({ d, cards, order, jobs, name, upOf, stopped, 
   const openUp = x => { const c = cardOf(x); if (c) onOpen(c.id); else onView(x.job.pid ? 'plan' : 'personal') }
   const list = rows.filter(SHOW.find(s => s[0] === show)[2])
 
-  const next = r => r.next ? <><b className="big">{at(r.next)}</b><small>{DOES[r.next.job.kind]}{r.other ? `, ועוד ${r.other === 1 ? 'פעולה אחת' : `${r.other} פעולות`} בתור` : ''}</small></>
+  const next = r => r.next ? <><b className="big">{at(r.next)}</b><small>{DOES[r.next.job.kind]}{r.other ? `, ועוד ${r.other === 1 ? 'פעולה אחת' : `${r.other} פעולות`} בתור` : ''}</small>{asked(r.next) && <small className="mn-asked">{asked(r.next)}</small>}</>
     : r.ask ? <><span className="mn-warn">מחכה להחלטה שלכם</span><small>ההעלאה נעצרה באמצע</small></>
     : !r.p.onMarket ? <span className="mn-no">הנכס לא בשיווק</span> : <span className="mn-no">לא מתוזמן</span>
   const act = r => {
