@@ -207,9 +207,9 @@ const log = (ok, what, extra = '') => { if (!ok) fails++; console.log(`${ok ? 'P
     await all.click(); await p.waitForTimeout(400)
     log(await p.locator('.ctp-list').first().isVisible().catch(() => false), '"כל התבניות" opens the window')
     await p.keyboard.press('Escape'); await p.waitForTimeout(300)
-    await p.getByRole('button', { name: /הודעות נכסים/ }).first().click(); await p.waitForTimeout(300)
+    await p.getByRole('button', { name: /לפי פרויקט/ }).first().click(); await p.waitForTimeout(300)
     await p.screenshot({ path: `${S}/bk/qa-8-props.png` })
-    log(true, '"הודעות נכסים" clicks (see screenshot)')
+    log(true, '"לפי פרויקט" clicks (see screenshot)')
     await p.keyboard.press('Escape'); await p.mouse.click(700, 500); await p.waitForTimeout(200)
   } catch (e) { log(false, 'Chips', e.message.split('\n')[0]) }
   // header buttons

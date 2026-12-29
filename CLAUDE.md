@@ -3293,6 +3293,11 @@ summary opens by itself) and the conversation takes the rest (`flex: 1`, ≥ 300
 Phones (≤ 640 px): the conversation is `100dvh − 322px`, so its message box ends on the screen; the bar keeps only the title, a
 line and the button. QA: the scratchpad's `cf/qa-chatfill.cjs` (`WIDE=1` hides the side chat, `W` / `H`, `SUM=1` = a lead with a
 summary).
+**One templates window on a computer (2026-12-29 — the office: "on desktop everything lies in layers; let it go up the whole height so it is easy to pick a template and see the
+message"):** on a short laptop the lead card's window had ~300 px above the message box, so its rows, preview and footer lay on top of each other. From 900 px wide every "תבניות" (chats, inbox, Lead Center,
+lead card) opens the same `ChatTemplatePicker` as a window over the whole screen height (`.ctp-win`, a portal, `useDesk()`): projects and stages · the list (two lines a message) · the message as WhatsApp
+shows it, editable. A click shows a template, "הכנס לתיבה" / Enter / a double click puts it in the box, "שלח עכשיו" sends that template and returns to the conversation (`send(text, direct)` in
+`LeadConversation`: the draft and the tray stay). The older `.lcv-quick` descriptions hold for phones and panes under 900 px only. QA: the scratchpad's `cmp/win.cjs` (`W`, `H`, `DARK=1`, `CHATS=1`).
 **Lead card → "שיחת וואטסאפ"** (`src/LeadChatTab.jsx`): the whole WhatsApp conversation with the lead, read-only (`chat-history`,
 200 messages, normalized by the pure `lib/chat-format.js` `normalizeChat()` — voice notes / media shown as markers), and an
 **AI summary** = `POST /api/meta/chat-summary { lead }` (`lib/chat-summary.js`, tested; Claude `claude-sonnet-5-5`, structured
