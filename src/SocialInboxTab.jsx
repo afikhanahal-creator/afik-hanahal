@@ -726,7 +726,7 @@ export default function SocialInboxTab({ lang = 'he', onOpenLead, onOpenChat, on
             {tplOpen && (
               <div className="si-tplwin">
                 <ChatTemplatePicker WA={WA} lang={lang} lead={tplLead} msgs={tplMsgs} autoConfig={autoConfig}
-                  onSend={txt => { send(txt); setTplOpen(false) }} onInsert={putInBox} onClose={() => setTplOpen(false)}/>
+                  onSend={txt => { send(txt); setTplOpen(false) }} onInsert={putInBox} onSaved={setSharedAutoConfig} onClose={() => setTplOpen(false)}/>
               </div>
             )}
             {!text.trim() && !tplOpen && (

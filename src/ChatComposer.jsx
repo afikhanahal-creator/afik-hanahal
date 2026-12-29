@@ -1,11 +1,12 @@
 // The WhatsApp page's message box (src/GreenAPIChat.jsx owns the state; this draws it): one card with
-//  · a line naming the template the text came from (changed → "שמירה בתבנית", ✕ clears the box),
+//  · a line naming the template the text came from (changed → "שמירת תבנית", one click with undo; the pencil opens the editor; ✕ clears the box),
 //  · the attachment or the template's picture (thumbnail, name, remove),
 //  · the text (grows with it; Enter sends, Shift+Enter = a new line),
 //  · a toolbar: emoji · attach · "תבניות" … and a labelled send button that says what will go out.
 // Line icons from src/uiIcons.jsx; the colors are the chat's WhatsApp palette.
 import { useLayoutEffect } from 'react'
 import { Icon } from './uiIcons.jsx'
+import { SaveTemplateButton, SaveTemplateNote } from './SaveTemplateButton.jsx'
 import { insertBooking } from './lib/bookingLink.js'
 import { AttachTray, pasteFiles } from './ChatAttachments.jsx'
 import { imageThumb } from './lib/templateImage.js'
@@ -13,12 +14,12 @@ import { imageThumb } from './lib/templateImage.js'
 const TR = {
   he: {
     ph: n => (n ? `הודעה ל${/^[A-Za-z]/.test(n) ? '-' : ''}\u2068${n}\u2069…` : 'כתבו הודעה…'), send: 'שלח', sendImg: 'שלח עם תמונה', sendFiles: n => (n === 1 ? 'שלח קובץ' : `שלח ${n} קבצים`), sending: 'שולח…', emoji: 'אימוג׳י', book: 'קישור לקביעת שיחה', bookTip: 'הוספת קישור לעמוד קביעת השיחה עם אפיק הנחל', gallery: 'גלריה', galleryTip: 'גלריית הנכסים: לבחור תמונות של נכסים מהאתר ולשלוח אותן', attach: 'צירוף קבצים: תמונות, סרטונים, PDF, Word, Excel (אפשר גם לגרור או להדביק)', templates: 'תבניות',
-    hint: 'Enter שליחה · Shift+Enter שורה חדשה', from: 'מתבנית', edited: 'נערך', saveTpl: 'שמירה בתבנית', saveTip: 'שמירת הנוסח הזה במקום התבנית, כדי שהלידים הבאים יקבלו אותו',
+    hint: 'Enter שליחה · Shift+Enter שורה חדשה', from: 'מתבנית', edited: 'נערך', editTpl: 'עריכת התבנית, או שמירה כתבנית חדשה',
     clear: 'ניקוי ההודעה', remove: 'הסרה', tplPic: 'תמונה מהתבנית', caption: 'הטקסט יופיע מתחתיה', image: 'תמונה', doc: 'מסמך',
   },
   en: {
     ph: n => (n ? `Message \u2068${n}\u2069…` : 'Write a message…'), send: 'Send', sendImg: 'Send with picture', sendFiles: n => (n === 1 ? 'Send file' : `Send ${n} files`), sending: 'Sending…', emoji: 'Emoji', book: 'Booking link', bookTip: 'Add the link to book a call with Afik Hanahal', gallery: 'Gallery', galleryTip: 'Property gallery: pick photos of the properties on the site and send them', attach: 'Attach files: photos, videos, PDF, Word, Excel (or drag / paste them)', templates: 'Templates',
-    hint: 'Enter to send · Shift+Enter new line', from: 'From template', edited: 'edited', saveTpl: 'Save to template', saveTip: 'Save this wording in place of the template, so the next leads get it',
+    hint: 'Enter to send · Shift+Enter new line', from: 'From template', edited: 'edited', editTpl: 'Edit the template, or save it as a new one',
     clear: 'Clear the message', remove: 'Remove', tplPic: 'Picture from the template', caption: 'The text goes under it', image: 'Picture', doc: 'Document',
   },
 }
@@ -62,7 +63,7 @@ let cssDone = false
 export default function ChatComposer({
   WA, lang = 'he', leadName = '', input, setInput, inputRef, onSend, sending, canSend,
   attachments, onAddFiles, isDark = false, tplImg, onRemoveTplImg,
-  inserted, changed, onSaveTemplate, onClear, savedNote,
+  inserted, changed, onSaveTemplate, onUndoTemplate, onEditTemplate, saveState, onClear, savedNote,
   emojiOpen, onToggleEmoji, onPickFile, onOpenGallery, templatesOpen, onToggleTemplates, msgLang, bookingBase, onSaveFilesToTemplate,
 }) {
   const t = TR[lang] || TR.he
@@ -87,6 +88,7 @@ export default function ChatComposer({
   return (
     <div className="ccm" dir={rtl ? 'rtl' : 'ltr'} style={v}>
       {savedNote && <div className="ccm-ok" role="status"><Icon name="check" size={15} sw={2.4}/>{savedNote}</div>}
+      <SaveTemplateNote lang={lang} state={saveState} onUndo={onUndoTemplate} color={WA.green} errorColor={isDark ? '#F15C6D' : '#C2283E'} style={{ margin: '0 4px 7px' }}/>
       <div className="ccm-card">
         {inserted && (
           <div className="ccm-strip">
@@ -95,7 +97,8 @@ export default function ChatComposer({
             <b>{inserted.title}</b>
             {changed && <span style={{ flex: 'none' }}>· {t.edited}</span>}
             <span style={{ flex: 1 }}/>
-            {changed && onSaveTemplate && <button type="button" className="ccm-link" title={t.saveTip} onClick={onSaveTemplate}>{t.saveTpl}</button>}
+            {changed && onSaveTemplate && <SaveTemplateButton lang={lang} busy={saveState?.phase === 'saving'} onClick={onSaveTemplate} color={WA.green}/>}
+            {onEditTemplate && <button type="button" className="ccm-ib" style={{ width: 28, height: 28 }} onClick={onEditTemplate} aria-label={t.editTpl} title={t.editTpl}><Icon name="pencil" size={15}/></button>}
             <button type="button" className="ccm-ib" style={{ width: 28, height: 28 }} onClick={onClear} aria-label={t.clear} title={t.clear}><Icon name="x" size={15}/></button>
           </div>
         )}

@@ -17,10 +17,10 @@ import SaveFilesToTemplate from './SaveFilesToTemplate.jsx'
 import { FORWARD_MAX_MSGS } from '../lib/wa-actions.js'
 import { renderTemplate, leadLang as leadLangOf, leadProperty } from '../lib/automations-shared.js'
 import { useMsgLang } from './lib/msgLang.js'
-import { messageToTemplate } from '../lib/template-edit.js'
+import { messageToTemplate, savedWording } from '../lib/template-edit.js'
 import ChatMsgMenu from './ChatMsgMenu.jsx'
 import ChatForward from './ChatForward.jsx'
-import { untemplate } from '../lib/template-edit.js'
+import { useTemplateSave } from './lib/useTemplateSave.js'
 import { DARK, LIGHT, DOODLE_DARK, DOODLE_LIGHT, normalizeGreenMsg, TickMark, LeadFormCard } from './waShared.jsx'
 import { foldReactions } from './lib/waMerge.js'
 import { NotesButton, FollowUpButton } from './FollowUpTask.jsx'
@@ -875,9 +875,25 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
     setInserted(tpl ? { tpl, lang: tplLang, text, marked: renderTemplate(tpl, chatLead || {}, cfgEff || undefined, tplLang, { keys: true }) } : null)
     setTimeout(() => { const el = inputRef.current; if (el) { el.focus(); el.setSelectionRange(text.length, text.length) } }, 30)
   }
+  // "שמירת תבנית": the edited text in the box takes the template's place, one click, with undo (src/lib/useTemplateSave.js)
+  const tplSave = useTemplateSave({ lang, onSaved: next => { setCfgLocal(next); onAutoConfigSaved?.(next) } })
+  const clearTplSave = tplSave.clear
+  const beforeSave = useRef(null)
+  const saveTemplate = async () => {
+    const was = inserted, text = input
+    const ok = await tplSave.save({ id: was.tpl.id, tplLang: was.lang, text, marked: was.marked, lead: chatLead })
+    if (!ok) return
+    const now = { tpl: ok.tpl, lang: was.lang, text, marked: ok.marked }
+    beforeSave.current = { was, now }
+    setInserted(cur => (cur === was ? now : cur))
+  }
+  const undoTemplate = async () => {
+    const b = beforeSave.current
+    if (await tplSave.undo() && b) setInserted(cur => (cur === b.now ? b.was : cur))
+  }
   const openEdit = (tpl, initial, tplLang, fromChat) => setEditTpl({ tpl, initial, lang: tplLang, fromChat })
   const boxChanged = !!(inserted && input.trim() && input.trim() !== inserted.text.trim())
-  useEffect(() => { setInserted(null); setTplImg(null); setReplyTo(null); setSelMode(false); setSelIds([]) }, [chatPhone])
+  useEffect(() => { clearTplSave(); setInserted(null); setTplImg(null); setReplyTo(null); setSelMode(false); setSelIds([]) }, [chatPhone])
   useEffect(() => { setCfgLocal(null) }, [autoConfig])   // the parent's copy caught up (or the templates tab saved)
   useEffect(() => { if (!input.trim()) setInserted(null) }, [input])
   const contactIdx = contactList.findIndex(l => l.id === contact?.id)
@@ -1506,7 +1522,7 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
                 <ChatTemplatePicker WA={WA} lang={lang} msgs={msgs} autoConfig={cfgEff}
                     lead={chatLead}
                     onSend={(text, o) => sendMsg(text, o)}
-                    onInsert={putInBox} onEdit={openEdit}
+                    onInsert={putInBox} onEdit={openEdit} onSaved={next => { setCfgLocal(next); onAutoConfigSaved?.(next) }}
                     onClose={() => { setQuickOpen(false); setTimeout(() => inputRef.current?.focus(), 0) }}/>
               )}
 
@@ -1545,7 +1561,8 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
                 attachments={att} onAddFiles={addFiles} isDark={isDark} onSaveFilesToTemplate={() => setSaveFiles(true)}
                 tplImg={tplImg && !att.items.length ? tplImg : null} onRemoveTplImg={() => setTplImg(null)}
                 inserted={inserted ? { title: inserted.lang === 'en' ? (inserted.tpl.en_title || inserted.tpl.he_title) : (inserted.tpl.he_title || inserted.tpl.en_title) } : null}
-                changed={boxChanged} onSaveTemplate={() => openEdit(inserted.tpl, { [inserted.lang]: untemplate(input, inserted.marked) }, inserted.lang, true)}
+                changed={boxChanged} onSaveTemplate={saveTemplate} onUndoTemplate={undoTemplate} saveState={tplSave.state}
+                onEditTemplate={inserted ? () => openEdit(inserted.tpl, boxChanged ? { [inserted.lang]: savedWording(inserted.tpl, inserted.lang, input, inserted.marked, chatLead || {}) } : null, inserted.lang, boxChanged) : undefined}
                 onClear={() => { setInput(''); setInserted(null); setTplImg(null); inputRef.current?.focus() }}
                 savedNote={tplSaved}
                 msgLang={chatLead ? chatMsgLang : undefined} bookingBase={cfgEff?.vars?.bookingLink}
