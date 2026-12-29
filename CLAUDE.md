@@ -3312,6 +3312,11 @@ search only (`pid`; never in the general lists). An edit of one keeps its placeh
 too. Nothing is deleted: the templates screen lists them with "החזרה לצ'אט" (`keptProjects`), and says which facts a property lacks. Automatic messages can't use a template that is out. A hand-written template that says another price than its
 property has is marked "לבדוק מחיר" (`priceClash()`; never changed by itself). Live check: the Lead tick workflow's `tplimg` = `props` / `props|run`
 (public facts). QA: the scratchpad's `cmp/prop.cjs`.
+**Follow-ups that sound like the person who called (2026-12-29 — the office: "very light, not like AI; like someone who spoke with you on the phone; to the point, clear, not generic"):** "לא ענה" was
+rewritten (18), and **"פולו אפ" is a category of its own** (`after`, 15 templates `fu_*`: thoughts, the promised call, talked it over at home, a visit, after it, the price, the mortgage, what holds you back, go on or stop …) for whoever we already spoke
+with; the after-call, interested and personal texts too. Every property has its own follow-ups (still on your mind, the price in your range, the entry date, come and see) and shorter answers, and is called the way people say it: `p_name` = "הבית בבן גוריון 17",
+"המשרד במבוא קדם 5" (`shortName()`; a hidden address stays hidden). Rules, tested: one concrete question; no claim nobody checked ("יש לא מעט תנועה" is gone); no polite-machine phrases; a sentence never hangs when the project or a detail is unknown.
+`officeEdit()`: an old wording of ours that was saved with a change of the picture gives way to the new one (`REPLACED`, hashes); a wording the office wrote is never touched. `tplimg=check` lists those (`edited`).
 **"שמירת תבנית" — the edited message takes the template's place in one click (2026-12-29, the office asked for it):** the button shows in every message box and in the templates window only once a
 template's text was edited (`src/SaveTemplateButton.jsx`, `src/lib/useTemplateSave.js`): it re-reads the live config, overwrites that template's wording in the language the box was filled with (picture, files, name,
 project and the other language stay) and offers "ביטול" for 14 s. `savedWording()` (`lib/template-edit.js`, tested) turns the message back into a template for everyone: the lead's name (typed by hand and "לרונן"
