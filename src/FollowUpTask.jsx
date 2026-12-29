@@ -9,6 +9,8 @@ import { addFollowUp, followUpPresets, defaultFollowUpText, describeDue, dueIso,
 import { leadNotes, addNote } from './lib/leadNotes.js'
 import TaskPresetInput, { rememberTaskText } from './TaskPresetInput.jsx'
 import SmartVoiceInput from './SmartVoiceInput.jsx'
+import { MentionPicker, MentionText, RemindDates, TagButton, TagChips, TagPreview, TagReminders, countText, useNoteTags, useTagged, whoText } from './TagPeople.jsx'
+import { hasPast, seriesLeft, stopSeries, tagTasks, withFirst, withoutTags } from '../lib/tag-people.js'
 
 const L = (lang, he, en) => (lang === 'en' ? en : he)
 
@@ -70,6 +72,8 @@ export const FU_CSS = `
 .fu-rel{font-weight:600;color:var(--au-brand-text)}
 .fu-item.over .fu-rel{color:var(--au-red-text)}
 .fu-item.done .fu-rel{color:var(--au-green-text)}
+.fu-stop{min-height:0;min-width:0;height:26px;padding:0 6px;border:none;border-radius:6px;background:none;color:var(--au-brand-text);font:inherit;font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.fu-stop:hover{color:var(--au-red-text)}
 .fu-dot{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.5}
 .fu-tag{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(37,211,102,.12);color:var(--au-green-text)}
 .fu-tag svg{width:11px;height:11px}
@@ -131,23 +135,26 @@ export function FollowUpComposer({ lead, lang = 'he', onSave, onDone, autoFocus 
   // "when" starts on tomorrow 9:00, so a typed task can be saved at once (the button used to stay grey until a time was
   // picked, with no hint why); a ready-made task brings its own time until the office picks one by hand
   const defDue = () => presets.find(p => p.id === 'tom9')?.at || ''
-  const [due, setDueRaw] = useState(defDue)
+  const [dues, setDues] = useState(() => [defDue()])   // the first is "when"; more = the reminder comes again on those days
+  const due = dues[0] || ''
   const [dueSet, setDueSet] = useState(false)
+  const setDueRaw = v => setDues(d => withFirst(d, v))
   const setDue = v => { setDueRaw(v); setDueSet(true) }
+  const tagged = useTagged(text)
   const [remind, setRemind] = useState(true)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const save = async () => {
-    if (!due || busy) return
-    const r = addFollowUp(lead, { text, due, remind })
+    if (!due || busy || hasPast(dues)) return
+    const r = tagTasks(lead, { text, people: tagged, dues, remind })
     if (!r) return
     setBusy(true); setErr('')
     try {
-      const res = await onSave(r.patch, r.task)
+      const res = await onSave(r.patch, r.tasks[0])
       if (res === false) throw new Error('save')
-      rememberTaskText(text)
-      setText(''); setDueRaw(defDue()); setDueSet(false)
-      onDone?.(r.task)
+      rememberTaskText(withoutTags(text, tagged))
+      setText(''); setDues([defDue()]); setDueSet(false)
+      onDone?.(r.tasks[0])
     } catch { setErr(L(lang, 'השמירה נכשלה, נסו שוב', 'Could not save, try again')) }
     setBusy(false)
   }
@@ -170,19 +177,21 @@ export function FollowUpComposer({ lead, lang = 'he', onSave, onDone, autoFocus 
           <DateTimePicker value={due} onChange={setDue} format="iso" lang={lang} presets={presets} min={new Date().toISOString().slice(0, 10)}
             placeholder={L(lang, 'תאריך ושעה אחרים', 'Another date and time')} label={L(lang, 'מתי', 'When')} clearable={false} style={{ width: '100%' }}/>
           {parts && <div className="fu-sum" aria-live="polite"><span><b>{parts.full}</b>, <span style={{ whiteSpace: 'nowrap', fontFeatureSettings: '"tnum"' }}>{parts.time}</span></span><span className="rel">{dueFromNow(due, Date.now(), lang)}</span></div>}
+          <RemindDates first dues={dues} onChange={v => { setDues(v); setDueSet(true) }} lang={lang}/>
         </div>
       </div>
       <label className={`fu-rem${remind ? ' on' : ''}`}>
         <span className="fu-rem-ico"><BellIcon/></span>
         <span className="fu-rem-t">
           <b>{L(lang, 'תזכורת בוואטסאפ', 'WhatsApp reminder')}</b>
-          <small>{remind ? L(lang, 'הודעה למספר המשרד כשמגיע הזמן', 'A message to the office number when it is due') : L(lang, 'בלי הודעה, רק ברשימת הפולו אפים', 'No message, only in the follow-ups list')}</small>
+          <small>{remind ? (tagged.length ? L(lang, `הודעה למספר המשרד ול${whoText(tagged)} כשמגיע הזמן`, `A message to the office and ${whoText(tagged)} when it is due`) : L(lang, 'הודעה למספר המשרד כשמגיע הזמן', 'A message to the office number when it is due')) : L(lang, 'בלי הודעה, רק ברשימת הפולו אפים', 'No message, only in the follow-ups list')}</small>
         </span>
         <input type="checkbox" checked={remind} onChange={e => setRemind(e.target.checked)}/>
         <span className="fu-sw" aria-hidden="true"/>
       </label>
-      <button type="button" className="fu-save" disabled={!due || busy} onClick={save}>
-        {busy ? L(lang, 'שומר…', 'Saving…') : <>{saveLabel || L(lang, 'קביעת פולו אפ', 'Set follow-up')}{due && <span className="at">· {describeDue(due, { lang })}</span>}</>}
+      {remind && <TagPreview lead={lead} text={text} people={tagged} due={due} of={dues.length} lang={lang}/>}
+      <button type="button" className="fu-save" disabled={!due || busy || hasPast(dues)} onClick={save}>
+        {busy ? L(lang, 'שומר…', 'Saving…') : <>{saveLabel || L(lang, 'קביעת פולו אפ', 'Set follow-up')}{due && <span className="at">· {describeDue(due, { lang })}{dues.length > 1 ? L(lang, ` ועוד ${dues.length - 1}`, ` +${dues.length - 1}`) : ''}</span>}</>}
       </button>
       {err && <div role="alert" className="fu-err">{err}</div>}
     </div>
@@ -196,13 +205,15 @@ export function FollowUpList({ lead, lang = 'he', onSave, showDone = false }) {
   const list = (showDone ? tasks.filter(t => t.kind === 'followup' && dueIso(t.due)) : openFollowUps(tasks))
     .slice().sort((a, b) => Date.parse(dueIso(a.due)) - Date.parse(dueIso(b.due)))
   if (!list.length) return null
+  // reminders of the same series are one row (the next one), with how many come after it
+  const rows = list.filter((t, i) => t.done || !t.series || list.findIndex(x => !x.done && x.series === t.series) === i)
   const now = Date.now()
   const set = next => onSave(updateTasks(lead, next))
   return (
     <div className="fu-list" dir={lang === 'en' ? 'ltr' : 'rtl'}>
-      <div className="fu-list-h">{L(lang, 'פולו אפים פתוחים', 'Open follow-ups')}<span className="n">{list.filter(t => !t.done).length}</span></div>
-      {list.map(t => {
-        const at = Date.parse(dueIso(t.due)), over = !t.done && at < now - 10 * 60e3, p = dueParts(t.due, lang)
+      <div className="fu-list-h">{L(lang, 'פולו אפים פתוחים', 'Open follow-ups')}<span className="n">{rows.filter(t => !t.done).length}</span></div>
+      {rows.map(t => {
+        const at = Date.parse(dueIso(t.due)), over = !t.done && at < now - 10 * 60e3, p = dueParts(t.due, lang), more = t.done ? [] : seriesLeft(tasks, t).filter(x => x.id !== t.id)
         return (
           <div key={t.id} className={`fu-item${over ? ' over' : ''}${t.done ? ' done' : ''}`}>
             {p && <span className="fu-date" aria-hidden="true"><i>{p.wd}</i><b>{p.day}</b><small>{p.mon}</small></span>}
@@ -215,7 +226,10 @@ export function FollowUpList({ lead, lang = 'he', onSave, showDone = false }) {
                 {t.remind
                   ? <span className="fu-tag"><BellIcon/>{t.remindedAt ? L(lang, 'התזכורת נשלחה', 'Reminder sent') : L(lang, 'תזכורת בוואטסאפ', 'WhatsApp reminder')}</span>
                   : <span className="fu-tag off">{L(lang, 'בלי תזכורת', 'No reminder')}</span>}
+                <TagChips task={t} lang={lang}/>
               </span>
+              {more.length > 0 && <span className="fu-meta">{L(lang, `אחריה עוד ${more.length === 1 ? 'תזכורת אחת' : `${more.length} תזכורות`}, האחרונה ${describeDue(more.map(x => dueIso(x.due)).sort().pop(), { lang })}`, `${more.length} more after it, the last ${describeDue(more.map(x => dueIso(x.due)).sort().pop(), { lang })}`)}
+                <button type="button" className="fu-stop" onClick={() => onSave(stopSeries(lead, t.series))}>{L(lang, 'עצירת כל התזכורות', 'Stop all')}</button></span>}
             </span>
             <span className="fu-acts">
               <button type="button" className="fu-ib ok" role="checkbox" aria-checked={!!t.done} aria-label={t.done ? L(lang, 'לסמן כלא בוצע', 'Mark as not done') : L(lang, 'סימון כבוצע', 'Mark as done')} title={t.done ? L(lang, 'לסמן כלא בוצע', 'Mark as not done') : L(lang, 'סימון כבוצע', 'Mark as done')}
@@ -324,14 +338,14 @@ export function NotesButton({ lead, lang = 'he', onSave, size }) {
   const [text, setText] = useState('')
   const [state, setState] = useState('')
   const taRef = useRef(null)
-  const notes = leadNotes(lead)
+  const notes = leadNotes(lead), tg = useNoteTags(text, lang)
   const add = async () => {
     const r = addNote(lead, null, text, { by: 'chat' })
-    if (!r) return
+    if (!r || tg.blocked) return
     setState('saving')
-    const ok = await Promise.resolve(onSave(r.patch)).then(x => x !== false && x !== null && x?.ok !== false, () => false)
+    const ok = await Promise.resolve(onSave(tg.apply(lead, r.patch, r.note))).then(x => x !== false && x !== null && x?.ok !== false, () => false)
     setState(ok ? 'saved' : 'failed')
-    if (ok) setText('')
+    if (ok) { setText(''); tg.reset() }
   }
   return (
     <>
@@ -346,10 +360,13 @@ export function NotesButton({ lead, lang = 'he', onSave, size }) {
           <textarea ref={taRef} className="fu-in" style={{ height: 'auto', minHeight: 72, padding: '8px 12px', resize: 'vertical', lineHeight: 1.5 }} rows={3} value={text} autoFocus
             onChange={e => { setText(e.target.value); setState('') }} placeholder={L(lang, 'מה עלה בשיחה, מה הצעד הבא… (Ctrl+Enter לשמירה)', 'What came up, the next step… (Ctrl+Enter saves)')}
             onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); add() } }} aria-label={L(lang, 'הערה חדשה', 'New note')}/>
+          <MentionPicker inputRef={taRef} value={text} onChange={v => { setText(v); setState('') }} lang={lang}/>
+          <TagReminders lead={lead} text={text} tagged={tg.tagged} dues={tg.dues} onDues={tg.setDues} lang={lang}/>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <SmartVoiceInput value={text} onChange={v => { setText(v); setState('') }} contextType="note" recordId={lead?.id} lang={lang} inputRef={taRef} hint={[lead?.name, lead?.campaignName].filter(Boolean).join(', ')}
               onCreateTasks={items => Promise.resolve(onSave(updateTasks(lead, [...(Array.isArray(lead?.tasks) ? lead.tasks : []), ...items]))).then(x => x !== false)}/>
-            <button type="button" className="fu-save" style={{ height: 34 }} disabled={!text.trim() || state === 'saving'} onClick={add}>{state === 'saving' ? '…' : L(lang, 'הוספת הערה', 'Add note')}</button>
+            <TagButton inputRef={taRef} value={text} onChange={v => { setText(v); setState('') }} lang={lang}/>
+            <button type="button" className="fu-save" style={{ height: 34, width: 'auto', flex: 1 }} disabled={!text.trim() || state === 'saving' || tg.blocked} onClick={add}>{state === 'saving' ? '…' : L(lang, 'הוספת הערה', 'Add note') + countText(tg.count, lang)}</button>
             {state === 'saved' && <span role="status" style={{ fontSize: 12, color: 'var(--au-green-text)' }}>✓ {L(lang, 'נשמר בכל המסכים', 'Saved everywhere')}</span>}
             {state === 'failed' && <span role="alert" style={{ fontSize: 12, color: 'var(--au-red-text)' }}>{L(lang, 'השמירה נכשלה', 'Could not save')}</span>}
           </div>
@@ -357,7 +374,7 @@ export function NotesButton({ lead, lang = 'he', onSave, size }) {
           {notes.slice(0, 12).map(n => (
             <div key={n.id} style={{ padding: '8px 10px', borderRadius: 10, background: 'rgba(var(--ov),.05)' }}>
               <div style={{ fontSize: 11, color: 'var(--au-text3)' }}>{n.ts ? new Date(n.ts).toLocaleString(lang === 'en' ? 'en-GB' : 'he-IL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</div>
-              <div style={{ fontSize: 13, lineHeight: 1.55, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{n.text}</div>
+              <div style={{ fontSize: 13, lineHeight: 1.55, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><MentionText text={n.text} names={n.tags}/></div>
             </div>
           ))}
         </div>

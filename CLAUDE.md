@@ -826,6 +826,17 @@ time given as the answer to our question, never a time the lead offers (`PROPOSA
 weekday right before a time is that day now ("שלישי ב18:30" → next Tuesday). The notice goes with `sendText(…, { linkPreview:
 false })` (the wa.me link used to make a big "Share on WhatsApp" card). Tests: `lib/callback-ai.test.mjs` (the Claude path,
 mocked), `lib/callback-time.test.mjs`, `lib/callback-task.test.mjs`.
+**Tagging a person in a note or a task (2026-12-29 — the office: "when I tag someone, he gets a message from Afik Hanahal on the day I chose to get
+back to the lead; several reminders, even day after day"):** "@" (or the "@ תיוג" button) in every note and task box — the lead card, the follow-up box, the follow-ups
+screen, the Lead Center, the chats' notes, the call summary — opens the people (`MentionPicker` in `src/TagPeople.jsx`; "+ הוספת איש קשר" adds a name and a mobile in
+place). A note with a tag shows `TagReminders`: when, "כמה פעמים" (once / 2 / 3 / 5 / 7 days in a row, Saturdays skipped, or any dates, ≤ 14), the message itself, or no reminder.
+Rules `lib/tag-people.js` (tested). **Every reminder is a dated task of its own** on the lead (`notify: [ids]`, `notifyNames`, `series`, `n`, `of`, `noteId`; the note keeps `tags`), so
+the database's due count, the stage rules, the follow-ups screen and the on-screen card need nothing new; `tagTasks()` makes them, `stopSeries()` stops the rest.
+`remindTasks()` sends each one to the office line and to every tagged person (`tagReminderText()`: who to call, the project, the note, the phone; the card link only for a system
+user), through Green API; whoever already got it is never written to again, a refusal is tried 3 times, and the task says `notified: sent | failed | gone`. **The phones live only
+in `app_settings.tag_people`** (+ system users who have a phone): `GET / POST /api/meta/tag-people` answers masked numbers; from here the list is filled with the Lead tick workflow's
+`tagpeople` input (`check` · `key` · a list sealed for that key with `lib/seal.js`): the workflow's inputs and log are public. A tagged person who writes to the office line is never
+read as a lead (`ourTails()` in `lib/wa-intel-server.js`). QA: the scratchpad's `tag/qa.cjs`, `tag/qa2.cjs` (`ONLY=board|meta`); `lib/tag-remind.test.mjs` runs the engine with a fake WhatsApp.
 **On-screen reminders** (2026-10-25, `src/TaskAlerts.jsx`, mounted once in `AdminPanel.jsx`): the same tasks (`remind`, not done,
 due, ≤ 12 h late — `screenReminders()` in `lib/follow-up.js`, tested; the WhatsApp having gone out doesn't matter) pop up in the open
 admin on any screen: a card at the top centre (amber, red once more than 2 min late — `lateText()`: "באיחור 26 דק׳") with the lead's

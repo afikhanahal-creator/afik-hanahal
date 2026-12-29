@@ -22,6 +22,7 @@ import { leadNotes, addNote } from './lib/leadNotes.js'
 import { onSync, debounce } from './lib/syncBus.js'
 import { FollowUpButton, FollowUpComposer, FollowUpList } from './FollowUpTask.jsx'
 import SmartVoiceInput from './SmartVoiceInput.jsx'
+import { MentionPicker, MentionText, TagButton, TagReminders, countText, useNoteTags } from './TagPeople.jsx'
 import { updateTasks } from '../lib/follow-up.js'
 import { statusForStage, stageForStatus, needsStagePick } from '../lib/lead-status-sync.js'
 import WaFace from './WaFace.jsx'
@@ -674,13 +675,14 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
     if (!onCrmPatch || !selectedLead) return false
     try { return (await onCrmPatch(selectedLead, crmLead, patch)) !== false } catch { return false }
   }
+  const noteTags = useNoteTags(noteInput, lang)
   const handleAddNote = async () => {
     const r = addNote(crmLead, selectedLead, noteInput, { by: 'lead-center' })
-    if (!r) return
+    if (!r || noteTags.blocked) return
     setNoteState('saving')
-    const ok = await crmPatch(r.patch)
+    const ok = await crmPatch(noteTags.apply(crmLead || { name: selectedLead?.name, tasks: [] }, r.patch, r.note))
     setNoteState(ok ? 'saved' : 'failed')
-    if (ok) setNoteInput('')
+    if (ok) { setNoteInput(''); noteTags.reset() }
     setTimeout(() => setNoteState(s => (s === 'saved' ? '' : s)), 2000)
   }
   const handleSaveToCRM = () => {
@@ -1462,11 +1464,14 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
                           <label className="lc-label" htmlFor="lc-notes">{t.notes}</label>
                           <textarea id="lc-notes" ref={lcNoteRef} value={noteInput} onChange={e => setNoteInput(e.target.value)} placeholder={t.notesPlaceholder} rows={3} className="lc-input" style={{ resize: 'vertical', direction: dir }}
                             onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); handleAddNote() } }}/>
+                          <MentionPicker inputRef={lcNoteRef} value={noteInput} onChange={setNoteInput} lang={lang}/>
+                          <TagReminders lead={crmLead || { name: selectedLead.name, phone: selectedLead.phone, campaignName: selectedLead.campaign_name, source: 'meta' }} text={noteInput} tagged={noteTags.tagged} dues={noteTags.dues} onDues={noteTags.setDues} lang={lang}/>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                             <SmartVoiceInput value={noteInput} onChange={setNoteInput} contextType="note" recordId={selectedLead?.id} lang={lang} inputRef={lcNoteRef}
                               hint={[selectedLead?.name, selectedLead?.campaign_name].filter(Boolean).join(', ')}
                               onCreateTasks={items => crmPatch(updateTasks(crmLead || {}, [...(Array.isArray(crmLead?.tasks) ? crmLead.tasks : []), ...items]))}/>
-                            <button className="lc-btn primary" onClick={handleAddNote} disabled={noteState === 'saving' || !noteInput.trim() || !onCrmPatch}>{noteState === 'saving' ? '…' : t.addNote}</button>
+                            <TagButton inputRef={lcNoteRef} value={noteInput} onChange={setNoteInput} lang={lang}/>
+                            <button className="lc-btn primary" onClick={handleAddNote} disabled={noteState === 'saving' || !noteInput.trim() || !onCrmPatch || noteTags.blocked}>{noteState === 'saving' ? '…' : t.addNote + countText(noteTags.count, lang)}</button>
                             {noteState === 'saved' && <span role="status" className="lc-chip ok">✓ {t.noteSaved}</span>}
                             {noteState === 'failed' && <span role="alert" className="lc-chip warn">{t.noteSaveFailed}</span>}
                             <span style={{ fontSize: 11.5, color: FAINT }}>{t.notesShared}</span>
@@ -1475,7 +1480,7 @@ export default function MetaLeadsTab({ C, lang, isDark, onOpenCard, onSaveToCRM,
                           {(notesOpen ? notes : notes.slice(0, 4)).map(n => (
                             <div key={n.id} style={{ padding: '8px 10px', borderRadius: 10, background: 'rgba(var(--ov),.04)' }}>
                               <div style={{ fontSize: 11, color: FAINT }}>{n.ts ? fmtFull(new Date(n.ts).toISOString(), lang) : ''}</div>
-                              <div style={{ fontSize: 13, color: CREAM, lineHeight: 1.55, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{n.text}</div>
+                              <div style={{ fontSize: 13, color: CREAM, lineHeight: 1.55, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><MentionText text={n.text} names={n.tags}/></div>
                             </div>
                           ))}
                           {notes.length > 4 && <button className="lc-btn" style={{ minHeight: 28, fontSize: 12, justifySelf: 'start' }} onClick={() => setNotesOpen(o => !o)}>{notesOpen ? t.notesLess : t.notesAll(notes.length)}</button>}
