@@ -3298,6 +3298,10 @@ message"):** on a short laptop the lead card's window had ~300 px above the mess
 lead card) opens the same `ChatTemplatePicker` as a window over the whole screen height (`.ctp-win`, a portal, `useDesk()`): projects and stages · the list (two lines a message) · the message as WhatsApp
 shows it, editable. A click shows a template, "הכנס לתיבה" / Enter / a double click puts it in the box, "שלח עכשיו" sends that template and returns to the conversation (`send(text, direct)` in
 `LeadConversation`: the draft and the tray stay). The older `.lcv-quick` descriptions hold for phones and panes under 900 px only. QA: the scratchpad's `cmp/win.cjs` (`W`, `H`, `DARK=1`, `CHATS=1`).
+**The chat tab of the lead card is the whole card on a computer (2026-12-29 — the office: "make the chat bigger on desktop, so we have room"):** from 1040 px, "שיחת וואטסאפ" = `.lc-body.chatview`: the conversation across the card
+(also when the side chat is hidden) under one line with the AI summary; an opened summary is a 340 px column beside it (≥ 1200 px), so the chat keeps its height. On the other tabs the chat is 48 % by default and draggable; its ⤢ opens the
+chat tab. The header is two rows (`.lc-head.w`: name + actions, then every stage; one row of stages from 1240 px), the chat's own name bar is gone there (`hideHeader`), and the lead's source is a button in the chat's bar. This replaces
+`chatMax` and the older descriptions of the card's header. QA: the scratchpad's `cmp/wide.cjs` (`W`, `H`, `SUM=1`, `DARK=1`).
 **"שמירת תבנית" — the edited message takes the template's place in one click (2026-12-29, the office asked for it):** the button shows in every message box and in the templates window only once a
 template's text was edited (`src/SaveTemplateButton.jsx`, `src/lib/useTemplateSave.js`): it re-reads the live config, overwrites that template's wording in the language the box was filled with (picture, files, name,
 project and the other language stay) and offers "ביטול" for 14 s. `savedWording()` (`lib/template-edit.js`, tested) turns the message back into a template for everyone: the lead's name (typed by hand and "לרונן"
