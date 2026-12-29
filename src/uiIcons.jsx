@@ -50,7 +50,7 @@ const SHAPES = {
 /** <Icon name="send" size={18}/> — `flip` mirrors it (a send arrow in a right-to-left screen points left) */
 // Afik Hanahal's own icon wherever one exists for the name (brandIcons.jsx); the messaging-only shapes below are drawn in the
 // same style (square ends, thin stroke)
-const BRAND_ALIAS = { video: 'film', arrowBack: 'arrowRight', calendar: 'calendar', followup: 'clock', progress: 'trend', personal: 'person', general: 'chat', welcome: 'chat', closing: 'archive' }
+const BRAND_ALIAS = { video: 'film', arrowBack: 'arrowRight', calendar: 'calendar', followup: 'clock', after: 'phoneBack', progress: 'trend', personal: 'person', general: 'chat', welcome: 'chat', closing: 'archive' }
 const BRAND = new Set(BRAND_ICON_NAMES)
 export function Icon({ name, size = 18, sw = 1.6, flip = false, style, title }) {
   const brand = BRAND_ALIAS[name] || (BRAND.has(name) ? name : null)
@@ -70,7 +70,7 @@ export function Icon({ name, size = 18, sw = 1.6, flip = false, style, title }) 
 export function CatTile({ cat, color = '#7C87D6', size = 34, radius = 9 }) {
   return (
     <span aria-hidden style={{ flex: 'none', width: size, height: size, borderRadius: radius, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: `${color}1C`, color }}>
-      <Icon name={SHAPES[cat] ? cat : 'general'} size={Math.round(size * 0.5)} sw={1.9}/>
+      <Icon name={SHAPES[cat] || BRAND_ALIAS[cat] ? cat : 'general'} size={Math.round(size * 0.5)} sw={1.9}/>
     </span>
   )
 }
