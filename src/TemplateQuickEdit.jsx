@@ -5,6 +5,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { renderTemplate, VARIABLES, unknownPlaceholders, CATEGORIES, templateList, sameProject } from '../lib/automations-shared.js'
+import { PROPERTY_VARS } from '../lib/property-library.js'
 import { withTemplate, withoutOverride, newTemplateId, autoTitle, titleIdeas, knownProjects } from '../lib/template-edit.js'
 import { autoApi } from './AutomationsApi.jsx'
 import TemplateImageField from './TemplateImageField.jsx'
@@ -61,6 +62,7 @@ export default function TemplateQuickEdit({ WA, lang = 'he', lead, tpl, initial 
   const draft = { ...tpl, he: text.he, en: text.en }
   const preview = renderTemplate(draft, lead || {}, cfg, tab)
   const unknown = unknownPlaceholders(text[tab])
+  const facts = tpl.vars ? PROPERTY_VARS.filter(([k]) => tpl.vars[tab]?.[k]) : []     // a property's answer: its facts, as chips
   const overridden = !!(tpl.builtIn && cfg?.templates?.[tpl.id])
   const insertVar = key => {
     const el = areaRef.current, cur = text[tab]
@@ -149,6 +151,7 @@ export default function TemplateQuickEdit({ WA, lang = 'he', lead, tpl, initial 
             </label>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', fontSize: 12, color: WA.subText }}>
               <span>{t.vars}</span>
+              {facts.map(([k, he]) => <button key={k} type="button" onClick={() => insertVar(k)} title={tpl.vars[tab][k]} style={{ border: `1px solid ${WA.green}66`, background: WA.inputBg, color: WA.bodyText, borderRadius: 999, padding: '3px 9px', fontSize: 11.5, cursor: 'pointer', fontFamily: 'inherit', minHeight: 0, minWidth: 0 }}>{lang === 'en' ? k.slice(2) : he}</button>)}
               {QUICK_VARS.map(k => { const v = VARIABLES.find(x => x.key === k); return v && <button key={k} type="button" onClick={() => insertVar(k)} title={`{${k}}`} style={{ border: `1px solid ${WA.border}`, background: WA.inputBg, color: WA.bodyText, borderRadius: 999, padding: '3px 9px', fontSize: 11.5, cursor: 'pointer', fontFamily: 'inherit', minHeight: 0 }}>{lang === 'en' ? v.en : v.he}</button> })}
             </div>
             <TemplateImageField value={image} onChange={setImage} lang={lang} compact pal={{ text: WA.bodyText, sub: WA.subText, line: WA.border, bg: WA.inputBg, accent: WA.green }}/>

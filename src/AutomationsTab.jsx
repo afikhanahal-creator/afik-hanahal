@@ -449,11 +449,11 @@ function Today({ t, isEn, dir, cfg, tpls, tplName, stageName, leads, toast, conf
   // the item's own category first, then the rest of the library
   const tplGroups = q => {
     const first = tplOf(tplIdOf(q))?.cat || CAT_OF[groupOf(q)] || 'welcome'
-    return [...CATEGORIES.filter(c => c.id === first), ...CATEGORIES.filter(c => c.id !== first)].map(c => [c, tpls.filter(x => (x.cat || 'general') === c.id)]).filter(([, l]) => l.length)
+    return [...CATEGORIES.filter(c => c.id === first), ...CATEGORIES.filter(c => c.id !== first)].map(c => [c, tpls.filter(x => (x.cat || 'general') === c.id && (!x.pid || x.id === tplIdOf(q)))]).filter(([, l]) => l.length)
   }
   const nextVariant = q => {
     const cur = tplOf(tplIdOf(q)), cat = cur?.cat || CAT_OF[groupOf(q)] || 'welcome'
-    const list = tpls.filter(x => (x.cat || 'general') === cat)
+    const list = tpls.filter(x => (x.cat || 'general') === cat && (!x.pid || x.id === tplIdOf(q)))
     if (list.length < 2) return
     const i = list.findIndex(x => x.id === tplIdOf(q))
     pickTpl(q, list[(i + 1) % list.length].id)
@@ -762,7 +762,7 @@ function RuleCard({ t, stats, id, icon, accent, mode, onMode, modes, sentence, h
 
 function Rules({ t, isEn, dir, cfg, setCfg, tpls, tplName, stageName, logRows, queue, onGoHours, leads = [] }) {
   const R = cfg.rules
-  const tplOpts = useMemo(() => tpls.map(x => ({ value: x.id, label: tplName(x.id) })), [tpls, tplName])
+  const tplOpts = useMemo(() => tpls.filter(x => !x.pid).map(x => ({ value: x.id, label: tplName(x.id) })), [tpls, tplName])
   const since = Date.now() - 30 * 864e5
   const stats = kind => t.ruleStats(logRows.filter(r => r.ok && ruleKind(r.rule_key) === kind && new Date(r.created_at).getTime() > since).length, queue.filter(q => q.kind === kind).length)
   const helper = (mode, now) => mode === 'off' ? t.helpOff : mode === 'suggest' ? t.helpSuggest : now ? t.helpAutoNow : t.helpAuto

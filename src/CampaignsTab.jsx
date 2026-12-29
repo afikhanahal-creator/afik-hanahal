@@ -414,7 +414,7 @@ function Wizard({ t, lang, cfg, tpls, leads, states, stageName, init, pingActive
                   </div>
                   <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
                     <FilterChip selected={cat === 'all'} count={tpls.length} onClick={() => setCat('all')}>{t.allCats}</FilterChip>
-                    {CATEGORIES.map(c => { const n = tpls.filter(x => x.cat === c.id).length; return n ? <FilterChip key={c.id} selected={cat === c.id} count={n} onClick={() => setCat(c.id)}>{isEn ? c.en_short || c.en : c.short || c.he}</FilterChip> : null })}
+                    {CATEGORIES.map(c => { const n = tpls.filter(x => x.cat === c.id && !x.pid).length; return n ? <FilterChip key={c.id} selected={cat === c.id} count={n} onClick={() => setCat(c.id)}>{isEn ? c.en_short || c.en : c.short || c.he}</FilterChip> : null })}
                   </div>
                   <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, fontWeight: 700, cursor: 'pointer', padding: '8px 10px', borderRadius: 10, background: abMode ? T.brandSoft : T.s1, border: `1px solid ${abMode ? T.brand : T.s1Line}` }}>
                     <input type="checkbox" checked={abMode} onChange={e => { const on = e.target.checked; setAbMode(on); if (!on) { setVariants(v => v.slice(0, 1)); setPv(0) } else { setCustom(false) } }} style={{ appearance: 'auto', width: 18, height: 18, minHeight: 0 }}/>
@@ -423,7 +423,7 @@ function Wizard({ t, lang, cfg, tpls, leads, states, stageName, init, pingActive
                   {abMode && <div style={{ fontSize: 12, color: T.text3 }}>{t.abHint(AB_MAX)}</div>}
                 </div>
                 <div role="listbox" aria-label={t.chooseTpl} aria-multiselectable={abMode || undefined} style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  {tplsFiltered.filter(x => cat === 'all' || x.cat === cat).map(x => {
+                  {tplsFiltered.filter(x => (tq || !x.pid || x.id === tplId) && (cat === 'all' || x.cat === cat)).map(x => {
                     const vi = variants.indexOf(x.id), on = vi >= 0, c = CATEGORIES.find(k => k.id === x.cat) || CATEGORIES[5]
                     const full = abMode && !on && variants.length >= AB_MAX
                     return (

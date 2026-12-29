@@ -451,7 +451,9 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
   const hasIn = msgs.some(m => m.direction === 'in')
   const stageCat = stageCategory(tplLead || {}, { hasOut, hasIn })
   const [qCat, setQCat] = useState('')
-  const qCats = useMemo(() => groups.map(g => ({ id: g.id, n: g.items.length, c: CATEGORIES.find(c => c.id === g.id) })), [groups])
+  // the ready answers of a property (pid) show in its project and in the search, never in the general categories
+  const general = useMemo(() => groups.map(g => ({ ...g, items: g.items.filter(x => !x.pid) })).filter(g => g.items.length), [groups])
+  const qCats = useMemo(() => general.map(g => ({ id: g.id, n: g.items.length, c: CATEGORIES.find(c => c.id === g.id) })), [general])
   // the projects that have templates (the lead's own first); the window opens on the lead's project when it has any
   const leadProj = leadProperty(tplLead || {})
   const qProjects = useMemo(() => projectGroups(groups.flatMap(g => g.items), leadProj), [groups, leadProj])
@@ -459,10 +461,10 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
   const curProj = viewProject(curCat)
   const qSections = useMemo(() => {
     if (!qText && curProj) return projectSections(groups.flatMap(g => g.items), curProj, CATEGORIES, lang)
-    if (!qText) return curCat === 'all' ? groups : groups.filter(g => g.id === curCat).map(g => ({ ...g, label: '' }))
+    if (!qText) return curCat === 'all' ? general : general.filter(g => g.id === curCat).map(g => ({ ...g, label: '' }))
     const hits = groups.flatMap(g => g.items).filter(x => templateMatches(x, qText))
     return hits.length ? [{ id: 'q', label: '', items: hits }] : []
-  }, [groups, qText, curCat, curProj, lang])
+  }, [groups, general, qText, curCat, curProj, lang])
   const qFlat = useMemo(() => qSections.flatMap(g => g.items), [qSections])
   useEffect(() => { setQActive(0); if (qListRef.current) qListRef.current.scrollTop = 0 }, [qText, tplLang, quick, curCat])
   useEffect(() => { qListRef.current?.querySelector(`[data-qi="${qActive}"]`)?.scrollIntoView({ block: 'nearest' }) }, [qActive])

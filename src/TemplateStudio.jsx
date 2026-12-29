@@ -5,7 +5,8 @@ import { FaBold, FaItalic, FaStrikethrough, FaChevronUp } from 'react-icons/fa'
 import { FaPlus, FaSearch, FaRegSmile, FaTag, FaPaperPlane, FaEllipsisV, FaCopy, FaUndo, FaTrash, FaLink, FaCheck, FaTimes, FaInfoCircle, FaExclamationTriangle, FaChevronDown, FaBuilding } from './brandIconAdapters.jsx'
 import { T, Button, IconButton, FilterChip, Badge, Card, EmptyState, Modal, Popover, MenuButton, MenuItem, ModeBadge, PhonePreview, Field, inputStyle, useConfirm } from './automationsUI.jsx'
 import { WAText, toggleMarker, EMOJI_POPULAR, recentEmoji, pushRecentEmoji } from './waFormat.jsx'
-import { CATEGORIES, VARIABLES, DEFAULT_TEMPLATES, renderTemplate, templateUsage, replaceTemplateRefs, unknownPlaceholders, intlPhone, sameProject } from '../lib/automations-shared.js'
+import { PROPERTY_TEMPLATES, PROPERTY_VARS, projectOut, setProjectOut } from '../lib/property-library.js'
+import { templateList, CATEGORIES, VARIABLES, DEFAULT_TEMPLATES, renderTemplate, templateUsage, replaceTemplateRefs, unknownPlaceholders, intlPhone, sameProject } from '../lib/automations-shared.js'
 import { autoApi } from './AutomationsApi.jsx'
 import { withTemplate, knownProjects, titleIdeas } from '../lib/template-edit.js'
 import TemplateImageField from './TemplateImageField.jsx'
@@ -25,7 +26,7 @@ const TR = {
     startTitle: 'איך להתחיל?', stDupe: 'שכפל תבנית קיימת', copySuffix: ' (עותק)', pick: 'בחרו תבנית…',
     starters: [['blank', 'plus', 'תבנית ריקה', 'מתחילים מאפס'], ['welcome', 'welcome', 'הודעת פתיחה', 'ברוכים הבאים לליד חדש'], ['nr1', 'followup', 'תזכורת ללא מענה', 'תזכורת עדינה'], ['positive', 'progress', 'תיאום שיחה או סיור', 'לקבוע פגישה'], ['docs', 'file', 'בקשת מסמכים', 'רשימת מסמכים להמשך'], ['listing', 'image', 'נכס חדש שמתאים לך', 'עדכון על נכס חדש'], ['holiday', 'star', 'ברכת חג', 'ברכה חמה ללקוחות']],
     listingTitle: 'נכס חדש שמתאים לך', listingHe: 'היי {name}, נכנס אלינו נכס חדש ב{location} שנראה ממש בכיוון של מה שחיפשתם.\nלשלוח לכם פרטים ותמונות?', listingEn: "Hi {name}, a new property just came in near {location} that looks right in line with what you were after.\nShall we send you the details and photos?",
-    details: 'פרטי התבנית', projectLbl: 'פרויקט / קבוצה', projectHint: 'הלידים של הפרויקט יראו אותה ראשונה ב"הצעות"', projectPh: 'בחרו פרויקט למטה או כתבו שם חדש',
+    outBtn: 'הסרה מהצ\'אט', inBtn: 'החזרה לצ\'אט', outT: n => `להסיר את "${n}" מהצ'אט?`, outB: 'כל התבניות של הפרויקט יירדו מהצ\'אטים, מכרטיס הליד ומההודעות האוטומטיות. הן לא נמחקות, ואפשר להחזיר אותן כאן.', outYes: 'להסיר', outDone: n => `"${n}" הוסר מהצ'אט`, inDone: n => `"${n}" חזר לצ'אט`, outsT: n => `פרויקטים שלא מופיעים בצ'אט (${n})`, whyClosed: 'הנכס לא באתר (הוסתר, נמכר, הושכר או נמחק)', whyHidden: 'הוסר על ידכם', projLive: 'התשובות נמשכות מפרטי הנכס ומתעדכנות איתו.', projOwn: 'תבניות שכתבתם.', projMissing: 'אין תבנית, כי הפרט לא רשום בנכס:', liveTag: 'מתעדכן מהנכס', liveTip: 'המחיר ושאר הפרטים נקראים מהנכס עצמו', details: 'פרטי התבנית', projectLbl: 'פרויקט / קבוצה', projectHint: 'הלידים של הפרויקט יראו אותה ראשונה ב"הצעות"', projectPh: 'בחרו פרויקט למטה או כתבו שם חדש',
     projTpls: n => `${n} תבניות בפרויקט`, projLeads: n => `${n} לידים מהפרויקט`, namePh: 'שם התבנית', nameIdeas: 'הצעות לשם:', byProject: 'פרויקטים:', noProject: 'בלי פרויקט',
     edNew: 'תבנית חדשה', edEdit: 'עריכת תבנית', tplName: 'שם התבנית', category: 'קטגוריה', tabHe: 'עברית', tabEn: 'English', missing: 'חסר',
     textPh: 'כתבו כאן את ההודעה…', tBold: 'מודגש (Ctrl+B)', tItalic: 'נטוי (Ctrl+I)', tStrike: 'קו חוצה (Ctrl+Shift+X)', tEmoji: 'אימוג׳י', tVar: 'משתנה',
@@ -54,7 +55,7 @@ const TR = {
     startTitle: 'How would you like to start?', stDupe: 'Duplicate an existing template', copySuffix: ' (copy)', pick: 'Choose a template…',
     starters: [['blank', 'plus', 'Blank template', 'Start from scratch'], ['welcome', 'welcome', 'Welcome', 'Greet a new lead'], ['nr1', 'followup', 'No-reply reminder', 'A gentle nudge'], ['positive', 'progress', 'Book a call or viewing', 'Set a meeting'], ['docs', 'file', 'Request documents', 'What we need next'], ['listing', 'image', 'New listing that fits', 'Share a new property'], ['holiday', 'star', 'Holiday greeting', 'A warm note to clients']],
     listingTitle: 'New listing that fits', listingHe: 'היי {name}, נכנס אלינו נכס חדש ב{location} שנראה ממש בכיוון של מה שחיפשתם.\nלשלוח לכם פרטים ותמונות?', listingEn: "Hi {name}, a new property just came in near {location} that looks right in line with what you were after.\nShall we send you the details and photos?",
-    details: 'Template details', projectLbl: 'Project / group', projectHint: "the project's leads see it first in Suggested", projectPh: 'Pick a project below or type a new name',
+    outBtn: 'Remove from the chats', inBtn: 'Bring back', outT: n => `Remove "${n}" from the chats?`, outB: 'Every template of this project leaves the chats, the lead card and the automatic messages. They are not deleted, and you can bring them back here.', outYes: 'Remove', outDone: n => `"${n}" was removed from the chats`, inDone: n => `"${n}" is back in the chats`, outsT: n => `Projects not in the chats (${n})`, whyClosed: 'The property is not on the site (hidden, sold, rented or deleted)', whyHidden: 'Removed by you', projLive: 'The answers come from the property\'s record and follow it.', projOwn: 'Templates you wrote.', projMissing: 'No template, because the record doesn\'t say:', liveTag: 'Follows the property', liveTip: 'The price and the other facts are read from the property itself', details: 'Template details', projectLbl: 'Project / group', projectHint: "the project's leads see it first in Suggested", projectPh: 'Pick a project below or type a new name',
     projTpls: n => `${n} templates in this project`, projLeads: n => `${n} leads from this project`, namePh: 'Template name', nameIdeas: 'Name ideas:', byProject: 'Projects:', noProject: 'No project',
     edNew: 'New template', edEdit: 'Edit template', tplName: 'Template name', category: 'Category', tabHe: 'עברית', tabEn: 'English', missing: 'Missing',
     textPh: 'Write your message here…', tBold: 'Bold (Ctrl+B)', tItalic: 'Italic (Ctrl+I)', tStrike: 'Strikethrough (Ctrl+Shift+X)', tEmoji: 'Emoji', tVar: 'Placeholder',
@@ -95,15 +96,28 @@ export default function TemplatesTab({ lang = 'he', cfg, tpls, leads, states = {
   const [officeOpen, setOfficeOpen] = useState(false)
   // the projects / groups the templates belong to (a template's `project`), most templates first
   const tplProjects = useMemo(() => knownProjects(tpls, []).filter(p => p.templates > 0), [tpls])
-  const list = useMemo(() => tpls.filter(x => cat === 'all' || x.cat === cat).filter(x => proj === 'all' || sameProject(x.project, proj))
-    .filter(x => !q || `${x.he_title} ${x.en_title} ${x.he} ${x.en} ${x.project || ''}`.toLowerCase().includes(q.toLowerCase())), [tpls, cat, proj, q])
+  // a property's ready answers show in its project and in the search, never in the general list
+  const general = useMemo(() => tpls.filter(x => !x.pid), [tpls])
+  // the projects out of the chats: by the office's choice, or because the property left the site
+  const outs = useMemo(() => knownProjects(templateList(cfg, { out: true }), [], 200).concat((cfg?.hiddenProjects || []).map(name => ({ name, templates: 0 }))).filter((p, i, a) => projectOut(cfg, p.name) && a.findIndex(q => sameProject(q.name, p.name)) === i).map(p => ({ ...p, why: projectOut(cfg, p.name) })), [cfg])
+  const projItem = proj === 'all' ? null : tpls.find(x => x.pid && sameProject(x.project, proj))
+  const projLib = projItem ? (cfg?.propertyLib?.items || []).filter(i => sameProject(i.project, proj)) : []
+  const projMissing = projLib.length === 1 ? projLib[0].gaps.map(id => PROPERTY_TEMPLATES.find(d => d.id === id)).filter(d => d && ['answers'].includes(d.cat)).map(d => (isEn ? d.en_title : d.he_title)) : []
+  const setOut = async (name, out) => {
+    if (out && !await confirm({ title: t.outT(name), body: t.outB, confirmLabel: t.outYes, cancelLabel: t.cancel })) return
+    await persist(c => { const n = setProjectOut(c, name, out); c.hiddenProjects = n.hiddenProjects; c.keptProjects = n.keptProjects })
+    if (out) setProj('all')
+    toast(out ? t.outDone(name) : t.inDone(name), out ? { action: { label: t.undo, onClick: () => setOut(name, false) } } : undefined)
+  }
+  const list = useMemo(() => (proj === 'all' && !q ? general : tpls).filter(x => cat === 'all' || x.cat === cat).filter(x => proj === 'all' || sameProject(x.project, proj))
+    .filter(x => !q || `${x.he_title} ${x.en_title} ${x.he} ${x.en} ${x.project || ''}`.toLowerCase().includes(q.toLowerCase())), [tpls, general, cat, proj, q])
   const groups = cat === 'all' && !q ? CATEGORIES.map(c => [c, list.filter(x => x.cat === c.id)]).filter(([, l]) => l.length) : [[null, list]]
   const sample = asLead(leads.find(l => l.name && (l.propTitle || l.prop_title)) || leads.find(l => l.name) || SAMPLE(isEn))
 
   const saveTpl = async x => {
     const { builtIn, isNew, id, ...rest } = x
     // withTemplate keeps the picture, the property (`project`) and the files, and drops a template from the deleted list
-    await persist(c => Object.assign(c, withTemplate(c, { id }, { cat: rest.cat, he: rest.he, en: rest.en, he_title: rest.he_title, en_title: rest.en_title, image: rest.image || '', project: rest.project || '', files: rest.files || [], images: rest.images || {}, imageProject: rest.imageProject || '' })))
+    await persist(c => Object.assign(c, withTemplate(c, { id }, { cat: rest.cat, he: rest.he, en: rest.en, he_title: rest.he_title, en_title: rest.en_title, image: rest.image || '', project: rest.project || '', files: rest.files || [], images: rest.images || {}, imageProject: rest.imageProject || '', pid: rest.pid || '' })))
   }
   const restore = async x => { await persist(c => { c.templates = { ...(c.templates || {}) }; delete c.templates[x.id] }); toast(t.restored) }
   const copyText = async x => { try { await navigator.clipboard.writeText(renderTemplate(x, sample, cfg, isEn ? 'en' : 'he')); toast(t.copied) } catch {} }
@@ -157,8 +171,8 @@ export default function TemplatesTab({ lang = 'he', cfg, tpls, leads, states = {
         <Button variant="solid" icon={<FaPlus size={11}/>} onClick={() => setStarter(true)}>{t.newTemplate}</Button>
       </div>
       <div className="au-scroll-x" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        <FilterChip selected={cat === 'all'} count={tpls.length} onClick={() => setCat('all')}>{t.all}</FilterChip>
-        {CATEGORIES.map(c => { const n = tpls.filter(x => x.cat === c.id).length; return n ? <FilterChip key={c.id} selected={cat === c.id} color={c.color} count={n} onClick={() => setCat(c.id)}>{isEn ? c.en : c.he}</FilterChip> : null })}
+        <FilterChip selected={cat === 'all'} count={proj === 'all' ? general.length : list.length} onClick={() => setCat('all')}>{t.all}</FilterChip>
+        {CATEGORIES.map(c => { const n = (proj === 'all' ? general : tpls.filter(x => sameProject(x.project, proj))).filter(x => x.cat === c.id).length; return n ? <FilterChip key={c.id} selected={cat === c.id} color={c.color} count={n} onClick={() => setCat(c.id)}>{isEn ? c.en : c.he}</FilterChip> : null })}
       </div>
       {tplProjects.length > 0 && (
         <div className="au-scroll-x" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -166,6 +180,29 @@ export default function TemplatesTab({ lang = 'he', cfg, tpls, leads, states = {
           <FilterChip selected={proj === 'all'} onClick={() => setProj('all')}>{t.all}</FilterChip>
           {tplProjects.map(p => <FilterChip key={p.name} selected={proj !== 'all' && sameProject(proj, p.name)} count={p.templates} onClick={() => setProj(p.name)}>{p.name}</FilterChip>)}
         </div>
+      )}
+
+      {proj !== 'all' && (
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', padding: '10px 14px', borderRadius: 12, border: `1px solid ${T.s1Line}`, background: T.s1, fontSize: 13, color: T.text2, lineHeight: 1.5 }}>
+          <div style={{ flex: '1 1 320px', minWidth: 0 }}>
+            <b style={{ color: T.text }}><bdi>{proj}</bdi></b> · {projItem ? t.projLive : t.projOwn}
+            {projMissing.length > 0 && <div style={{ fontSize: 12.5 }}>{t.projMissing} {projMissing.join(' · ')}</div>}
+          </div>
+          <Button size="sm" variant="ghost" onClick={() => setOut(proj, true)}>{t.outBtn}</Button>
+        </div>
+      )}
+      {outs.length > 0 && proj === 'all' && !q && (
+        <details style={{ fontSize: 13, color: T.text2 }}>
+          <summary style={{ cursor: 'pointer', padding: '4px 0', fontWeight: 700 }}>{t.outsT(outs.length)}</summary>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 6 }}>
+            {outs.map(p => (
+              <div key={p.name} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '6px 12px', borderRadius: 10, border: `1px solid ${T.s1Line}`, background: T.s1 }}>
+                <span style={{ flex: 1, minWidth: 0 }}><b style={{ color: T.text }}><bdi>{p.name}</bdi></b> · {p.why === 'closed' ? t.whyClosed : t.whyHidden}{p.templates > 0 ? ` · ${t.projTpls(p.templates)}` : ''}</span>
+                {(p.why === 'hidden' || p.templates > 0) && <Button size="sm" variant="ghost" onClick={() => setOut(p.name, false)}>{t.inBtn}</Button>}
+              </div>
+            ))}
+          </div>
+        </details>
       )}
 
       {!list.length ? <Card><EmptyState icon={FaSearch} title={t.noResultsT} body={t.noResultsB} action={<Button onClick={() => { setQ(''); setCat('all'); setProj('all') }}>{t.clear}</Button>}/></Card> : groups.map(([c, l]) => (
@@ -189,6 +226,7 @@ export default function TemplatesTab({ lang = 'he', cfg, tpls, leads, states = {
                     {x.en ? <Badge color={T.grey} textColor={T.text2}>EN</Badge> : <Badge outline color={T.amber} textColor={T.amberText} title={t.noEn}>EN</Badge>}
                     {edited && <Badge color={T.amber} textColor={T.amberText}>{t.edited}</Badge>}
                     {x.project && <Badge color={T.brand} textColor={T.brandText} title={t.projectLbl}><Icon name="home" size={11} sw={2}/> {x.project}</Badge>}
+                    {x.pid && x.vars && <Badge color={T.green} textColor={T.text2} title={t.liveTip}>{t.liveTag}</Badge>}
                     {x.image && <Badge color={T.green} textColor={T.text2}><Icon name="image" size={11} sw={2}/> {t.withImage}</Badge>}
                     {x.files?.length > 0 && <Badge color={T.green} textColor={T.text2} title={x.files.map(f => f.name).join('\n')}><Icon name="paperclip" size={11} sw={2}/> {x.files.length}</Badge>}
                     <div style={{ flex: 1 }}/>
@@ -407,6 +445,10 @@ function TemplateEditor({ t, lang, cfg, tpl, tpls = [], leads, onClose, onSave, 
       </div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
         <span style={{ fontSize: 12, color: T.text2, fontWeight: 700 }}>{t.personalise}</span>
+        {x.vars && PROPERTY_VARS.filter(([k]) => x.vars[tab]?.[k]).map(([k, he]) => (
+          <button key={k} type="button" onClick={() => insert(`{${k}}`)} title={x.vars[tab][k]}
+            style={{ height: 26, padding: '0 9px', borderRadius: 20, border: `1px solid ${T.green}`, background: 'transparent', color: T.text, fontSize: 11.5, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', minHeight: 0, minWidth: 0 }}>{isEn ? k.slice(2) : he}</button>
+        ))}
         {VARIABLES.map(v => (
           <button key={v.key} type="button" onClick={() => insert(`{${v.key}}`)} title={`{${v.key}} → ${renderTemplate({ he: `{${v.key}}`, en: `{${v.key}}` }, previewLead, cfg, tab) || '—'}`}
             style={{ height: 26, padding: '0 9px', borderRadius: 20, border: '1px solid rgba(var(--brand-rgb),.3)', background: 'transparent', color: T.brandText, fontSize: 11.5, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', minHeight: 0, minWidth: 0 }}>{isEn ? v.en : v.he}</button>
