@@ -5,6 +5,8 @@ import { BIcon, BrandTile, bi } from './brandIcons.jsx'
 const FaArrowLeft = bi('arrowLeft'), FaArrowRight = bi('arrowRight')
 import { T } from './automationsUI.jsx'
 import WaFace from './WaFace.jsx'
+import TodayQueue from './TodayQueue.jsx'
+import { requestCreate } from './lib/createBus.js'
 
 const TR = {
   he: {
@@ -64,7 +66,7 @@ const CSS = `
   .ah-home button{min-height:0}
   @media (max-width:1280px){.ah-kpi{grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media (max-width:1000px){.ah-2{grid-template-columns:1fr}.ah-status{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media (max-width:640px){.ah-kpi{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ah-status{grid-template-columns:1fr}
+  @media (max-width:640px){.ah-acts{display:none!important}.ah-kpi{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ah-status{grid-template-columns:1fr}
     .ah-home{gap:12px!important}.ah-sub{display:none}
     .ah-k{padding:12px 12px 11px!important;gap:6px!important;border-radius:14px!important;box-shadow:none!important}
     .ah-k-ic{display:none}.ah-k-v{font-size:22px!important}.ah-k-l{font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -134,7 +136,7 @@ function StatusTile({ icon: Ic, label, state, detail, onClick }) {
   )
 }
 
-export default function AdminHome({ properties = [], leads = [], setTab, autoCfg, chatsUnread = 0, intakeNew = 0, token, lang = 'he', thumbImg = x => x, imgFallback, onNewProperty }) {
+export default function AdminHome({ properties = [], leads = [], setTab, autoCfg, chatsUnread = 0, intakeNew = 0, token, lang = 'he', thumbImg = x => x, imgFallback, onNewProperty, onOpenLead, onOpenChat, onUpdateLead }) {
   const t = TR[lang] || TR.he
   const Arrow = lang === 'en' ? FaArrowRight : FaArrowLeft
   const [stAll, setStAll] = useState(false)   // "מצב המערכת": everything, or only what needs attention
@@ -235,11 +237,13 @@ export default function AdminHome({ properties = [], leads = [], setTab, autoCfg
           <h1 style={{ margin: '4px 0 0', fontSize: 24, fontWeight: 800, letterSpacing: '-.015em', color: T.text }}>{greet}</h1>
           <div className="ah-sub" style={{ fontSize: 13, color: T.text2, marginTop: 4 }}>{t.sub}</div>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div className="ah-acts" style={{ display: 'flex', gap: 8 }}>
           <button type="button" onClick={() => window.open('/', '_blank')} style={{ height: 36, padding: '0 14px', borderRadius: 10, border: '1px solid rgba(var(--ink),.16)', background: 'transparent', color: T.text2, fontFamily: 'inherit', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 7 }}><BIcon name="globe" size={15}/>{t.viewSite}</button>
           {onNewProperty && <button type="button" onClick={onNewProperty} style={{ height: 36, padding: '0 16px', borderRadius: 10, border: 'none', background: 'var(--au-brand)', color: '#fff', fontFamily: 'inherit', fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 7 }}><BIcon name="plus" size={15}/>{t.newProp}</button>}
         </div>
       </div>
+
+      <TodayQueue leads={leads} lang={lang} onOpen={onOpenLead} onChat={onOpenChat} onUpdate={onUpdateLead} onChats={() => setTab('chats')} onFollowUps={() => { setTab('leads'); requestCreate('followups') }}/>
 
       <div className="ah-kpi">
         <Kpi icon="people" color="var(--au-brand-text)" label={t.leads} value={leads.length} sub={t.week(stats.week)} onClick={() => setTab('leads')}/>
@@ -258,7 +262,7 @@ export default function AdminHome({ properties = [], leads = [], setTab, autoCfg
             const st = STAGES.find(s => s.id === (l.leadStatus || 'new')) || STAGES[0]
             const src = srcLabel(l, t)
             return (
-              <button type="button" key={l.id || i} className="ah-row" onClick={() => setTab('leads')} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '10px 8px', border: 'none', borderBottom: i < recent.length - 1 ? `1px solid ${T.divider}` : 'none', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'start', color: T.text, borderRadius: 8 }}>
+              <button type="button" key={l.id || i} className="ah-row" onClick={() => onOpenLead(l)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '10px 8px', border: 'none', borderBottom: i < recent.length - 1 ? `1px solid ${T.divider}` : 'none', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'start', color: T.text, borderRadius: 8 }}>
                 <WaFace phone={l.phone} lead={l} name={l.name} size={36} lang={lang} zoom={false}>
                 <span style={{ width: 36, height: 36, borderRadius: '50%', background: 'rgba(var(--brand-rgb),.16)', color: T.brandText, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 800, flexShrink: 0 }}>{[...(l.name || '?').trim()][0] || '?'}</span>
                 </WaFace>

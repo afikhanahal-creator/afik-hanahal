@@ -2980,6 +2980,16 @@ KPIs. **Hover that moves something** (a card lifting, a photo zooming, an emoji 
 (pointer:fine)` — a tap left it stuck on a phone; colour-only hovers stay. Don't animate what is used tens of times a day (tab switches,
 the command palette, list navigation). QA: the scratchpad's `mob2/feel.cjs` (1440 + iPhone: tokens, press scale and return, no
 selection, explicit transitions, the sheet's curve) and `mob2/audit.cjs all 390,1440`.
+**React 19, and the phone screens at HubSpot's level (2026-12-29 — the office: "improve the whole look of the admin, install React 19, everything must fit a phone, really like
+HubSpot"):** `react` / `react-dom` 19.3 (React doesn't change a design by itself; every admin screen, the chats and the public listings were checked on it).
+**Leads on a phone** = `src/MobileLeads.jsx`: one search field, three views (לידים · פולו אפים · תמונת מצב), one row with the project and the stages ("פעילים" leaves out no answer / not
+relevant, "הכול" has everyone), then a flat list, newest first: name, how long ago, stage and project, the last note, waiting / next follow-up, a call button. A swipe or ⋯ opens
+WhatsApp · summary · stage · delete (one row at a time; `touch-action: pan-y`, so an up swipe still scrolls); a tap opens the card; 60 rows at a time. It replaced the cards that showed a lead
+and a half on a screen, the stage sections and the four stat tiles. **"+" in the phone's top bar on every screen** (`CreateSheet` in `src/AdminMobileNav.jsx`, on the shared
+`BottomSheet`): new lead, follow-up or task, document to sign, property; the window's own screen takes the request through `src/lib/createBus.js` (`requestCreate(kind)` /
+`useCreate(kind, fn)`). It took the place of the leads screen's floating button. **"מה מחכה לך היום" opens the home** (`src/TodayQueue.jsx`, rule `todayQueue()` in `lib/follow-up.js`,
+tested): what passed today, the rest of today, older missed tasks, then who waits for a WhatsApp answer; done and call from the row, a tap opens the card. "Lead Center" reads "מרכז לידים".
+**A `<section>` inside the admin gets the public site's padding on a phone: use a div with `role="region"`.** QA: the scratchpad's `ui2/qa.cjs` (`W`, `DARK=1`: real touch swipes).
 **The first screen on a phone is content, not chrome (2026-12-17, the same request, an Impeccable polish pass):** the home's six
 metrics are three small tiles a row on a phone (`.ah-k`: no icon tile, the number 22 px, the subline hidden under 380 px; the intro line
 `.ah-sub` hidden) and the status tiles are slimmer (`.ah-st`) — the metrics used to fill the whole first screen. The leads board's phone

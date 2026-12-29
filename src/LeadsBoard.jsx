@@ -7,8 +7,12 @@ import { waLastInfo } from './lib/waLastFormat.js'
 import DateTimePicker from './DateTimePicker.jsx'
 import { ensureFuCss } from './FollowUpTask.jsx'
 import SmartVoiceInput from './SmartVoiceInput.jsx'
+import { BottomSheet } from './AdminMobileNav.jsx'
+import { StageList } from './StagePicker.jsx'
+import { MobileLeadList, ML_CSS } from './MobileLeads.jsx'
+import { requestCreate, useCreate } from './lib/createBus.js'
 import { MentionPicker, MentionText, TagButton, TagReminders, countText, useNoteTags } from './TagPeople.jsx'
-import { followUpPresets, setNextFollowUp, updateTasks } from '../lib/follow-up.js'
+import { followUpPresets, setNextFollowUp, todayQueue, updateTasks } from '../lib/follow-up.js'
 import { sourceLabel, sourceColor, originLines, leadCampaign, leadCampaignTag, leadCampaignFull, prettyLeadText, leadProject, toggleProjectInName, welcomeState } from './lib/leadFields.js'
 import { mergeLeads, mergeConflicts } from './lib/leadMerge.js'
 import { trashBatches } from '../lib/lead-restore.js'
@@ -495,204 +499,6 @@ function ClickableScoreCell({ value, lang, T, onSave }) {
   )
 }
 
-// ─── mobile lead card ─────────────────────────────────────────────────────────
-
-const fmtPhoneLocal = p => { const d = String(p || '').replace(/\D/g, ''); const l = d.startsWith('972') ? '0' + d.slice(3) : d; return l.length === 10 ? `${l.slice(0, 3)}-${l.slice(3, 6)}-${l.slice(6)}` : p }
-function MobileLeadCard({ lead, lang, T, onUpdate, onDelete, onOpenDetail, onStatusClick, onOpenChat }) {
-  const openNote = useContext(NoteCtx)
-  const proj = useContext(ProjCtx)
-  const campaign = leadCampaignTag(lead, lang)
-  const last = lastNote(lead)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const color = getGroupColor(lead.leadStatus || 'new')
-  const scoreOpt = getScoreOpt(lead.enrichment?.intent)
-  const menuRef = useRef(null)
-
-  useEffect(() => {
-    if (!menuOpen) return
-    const fn = e => { if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false) }
-    setTimeout(() => document.addEventListener('click', fn), 0)
-    return () => document.removeEventListener('click', fn)
-  }, [menuOpen])
-
-  return (
-    <div onClick={e => { if (!e.target.closest('button,a,input,textarea,select')) onOpenDetail(lead) }} style={{
-      cursor: 'pointer',
-      background: T.bgCard,
-      border: `1px solid ${T.border}`,
-      borderRadius: 14,
-      padding: '12px 14px',
-      marginBottom: 8,
-      boxShadow: T.shadowCard,
-      position: 'relative',
-      transition: 'box-shadow .2s',
-    }}>
-      {/* Top row: avatar + name + menu */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-        <WaFace phone={lead.phone} lead={lead} name={lead.name} size={40} lang={lang}>
-        <div style={{
-          width: 40, height: 40, borderRadius: '50%',
-          background: avatarColor(lead.name),
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 16, fontWeight: 700, color: '#fff', flexShrink: 0,
-        }}>
-          {(lead.name || '?')[0].toUpperCase()}
-        </div>
-        </WaFace>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 15, fontWeight: 700, color: T.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {lead.name || '—'}{campaign && <span style={{ fontSize: 12, fontWeight: 500, color: T.textSub, marginInlineStart: 6 }}>(<bdi>{campaign}</bdi>)</span>}
-          </div>
-          <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-            <StatusBadge value={lead.leadStatus || 'new'} lang={lang} T={T} onClick={e => { e.stopPropagation(); onStatusClick(e, lead) }} />
-            <WelcomeMark lead={lead} lang={lang}/>
-            <WaitingChip phone={lead.phone} lang={lang} onOpen={onOpenChat ? () => onOpenChat(lead) : undefined}/>
-            {proj && <ProjectChip lead={lead} projects={proj.projects} lang={lang} onAssign={patch => proj.assign(lead, patch)}/>}
-          </div>
-        </div>
-        {/* ⋯ menu */}
-        <div ref={menuRef} style={{ position: 'relative' }}>
-          <button onClick={e => { e.stopPropagation(); setMenuOpen(v => !v) }}
-            style={{ background: menuOpen ? T.border : 'none', border: 'none', cursor: 'pointer', color: T.textSub, padding: 8, borderRadius: 8, display: 'flex', alignItems: 'center' }}>
-            <MoreHorizontal size={18} />
-          </button>
-          {menuOpen && (
-            <div style={{
-              position: 'absolute', top: '100%', left: lang === 'en' ? 0 : 'auto', right: lang === 'en' ? 'auto' : 0,
-              background: T.bgHeader, border: `1px solid ${T.border}`, borderRadius: 10,
-              boxShadow: T.shadow, zIndex: 100, minWidth: 160, overflow: 'hidden',
-            }}>
-              <button onClick={() => { onOpenDetail(lead); setMenuOpen(false) }}
-                style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', padding: '12px 16px', border: 'none', background: 'none', cursor: 'pointer', color: T.text, fontSize: 13, fontFamily: 'inherit' }}>
-                <ExternalLink size={14} style={{ color: T.textSub }} />
-                {lang === 'en' ? 'Open detail' : 'פרטים מלאים'}
-              </button>
-              {lead.phone && onOpenChat && (
-                <button onClick={() => { onOpenChat(lead); setMenuOpen(false) }}
-                  style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', padding: '12px 16px', border: 'none', background: 'none', cursor: 'pointer', color: '#25D366', fontSize: 13, fontFamily: 'inherit' }}>
-                  <MessageSquare size={14} />
-                  {lang === 'en' ? 'WhatsApp chat' : 'צ׳אט WhatsApp'}
-                </button>
-              )}
-              <button onClick={() => { onDelete(lead.id); setMenuOpen(false) }}
-                style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', padding: '12px 16px', border: 'none', background: 'none', cursor: 'pointer', color: '#B4485A', fontSize: 13, fontFamily: 'inherit' }}>
-                <Trash2 size={14} />
-                {lang === 'en' ? 'Delete' : 'מחק'}
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* one quiet line: phone · property · score · date */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 12px', fontSize: 12.5, color: T.textSub, lineHeight: 1.5 }}>
-        {lead.phone && <a href={`tel:${lead.phone}`} onClick={e => e.stopPropagation()} style={{ color: T.text, fontWeight: 600, textDecoration: 'none', direction: 'ltr', unicodeBidi: 'embed' }}>{fmtPhoneLocal(lead.phone)}</a>}
-        {lead.propTitle && <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 170 }}><bdi>{lead.propTitle}</bdi></span>}
-        {lead.enrichment?.intent && <ScoreBadge value={lead.enrichment.intent} lang={lang} />}
-        {lead.ts && <span style={{ marginInlineStart: 'auto' }}>{fmtDate(lead.ts)}</span>}
-      </div>
-
-      {(last || lead.msg) && (
-        <div onClick={last ? () => openNote?.(lead) : undefined} style={{ marginTop: 8, padding: '7px 10px', background: T.bg, borderRadius: 10, fontSize: 12.5, color: last ? T.text : T.textSub, lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-          {last ? <><BIcon name="note" size={13} style={{ display: 'inline-block', verticalAlign: '-2px', marginInlineEnd: 5, opacity: .7 }}/>{last.text}</> : prettyLeadText(lead.msg, lang)}
-        </div>
-      )}
-
-      {/* one row of actions: call · WhatsApp · summary · details */}
-      {(() => {
-        const acts = [
-          lead.phone && { key: 'call', href: `tel:${lead.phone}`, icon: <Phone size={16}/>, label: lang === 'en' ? 'Call' : 'התקשר', color: T.accent },
-          lead.phone && onOpenChat && { key: 'wa', onClick: () => onOpenChat(lead), icon: <MessageSquare size={16}/>, label: 'WhatsApp', color: '#25D366' },
-          openNote && { key: 'note', onClick: () => openNote(lead), icon: <Pencil size={16}/>, label: lang === 'en' ? 'Note' : 'סיכום', color: '#7A5FAE' },
-          { key: 'open', onClick: () => onOpenDetail(lead), icon: <ExternalLink size={16}/>, label: lang === 'en' ? 'Details' : 'פרטים', color: T.textSub },
-        ].filter(Boolean)
-        const st = { minWidth: 0, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '0 4px', minHeight: 40, background: 'transparent', border: 'none', borderRadius: 10, fontSize: 12.5, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', textDecoration: 'none', color: T.text }
-        return (
-          <div className="mlc-acts" style={{ display: 'grid', gridTemplateColumns: `repeat(${acts.length}, minmax(0, 1fr))`, gap: 2, marginTop: 10, paddingTop: 4, borderTop: `1px solid ${T.borderLight}` }}>
-            {acts.map(a => a.href
-              ? <a key={a.key} href={a.href} onClick={e => e.stopPropagation()} style={st}><span style={{ color: a.color, display: 'flex' }}>{a.icon}</span>{a.label}</a>
-              : <button key={a.key} type="button" onClick={e => { e.stopPropagation(); a.onClick() }} style={st}><span style={{ color: a.color, display: 'flex' }}>{a.icon}</span>{a.label}</button>)}
-          </div>
-        )
-      })()}
-    </div>
-  )
-}
-
-// ─── mobile group section ─────────────────────────────────────────────────────
-
-function MobileGroupSection({ group, leads, lang, T, onUpdate, onDelete, onOpenDetail, onStatusClick, onOpenChat, onAddRow }) {
-  const [collapsed, setCollapsed] = useState(!!group.collapsedByDefault)
-  const [adding, setAdding] = useState(false)
-  const [newName, setNewName] = useState('')
-  const inputRef = useRef(null)
-  const color = group.color
-  const label = lang === 'en' ? group.en : group.label
-
-  const addRow = () => {
-    if (!newName.trim()) { setAdding(false); return }
-    onAddRow(group.id, newName.trim())
-    setNewName(''); setAdding(false)
-  }
-
-  return (
-    <div style={{ marginBottom: 8 }}>
-      {/* Group header */}
-      <button onClick={() => setCollapsed(v => !v)}
-        style={{
-          width: '100%', display: 'flex', alignItems: 'center', gap: 10,
-          padding: '12px 16px', background: color + '12',
-          border: `1px solid ${color}30`, borderRadius: collapsed ? 14 : '14px 14px 0 0',
-          cursor: 'pointer', fontFamily: 'inherit', transition: 'var(--tr-ui, all .2s)',
-        }}>
-        {group.icon && <span style={{ flexShrink: 0, color }}><Glyph icon={group.icon} size={18}/></span>}
-        <span style={{ fontSize: 14, fontWeight: 800, color, flex: 1, textAlign: 'right' }}>{label}</span>
-        <span style={{ fontSize: 12, background: color + '25', color, borderRadius: 20, padding: '3px 10px', fontWeight: 800, minWidth: 26, textAlign: 'center' }}>
-          {leads.length}
-        </span>
-        {collapsed ? <ChevronDown size={16} style={{ color, flexShrink: 0 }} /> : <ChevronUp size={16} style={{ color, flexShrink: 0 }} />}
-      </button>
-
-      {!collapsed && (
-        <div style={{ border: `1px solid ${color}30`, borderTop: 'none', borderRadius: '0 0 14px 14px', padding: '10px 10px 4px', background: T.bgGroup }}>
-          {leads.length === 0 && (
-            <div style={{ textAlign: 'center', padding: '20px 0', color: T.textSub, fontSize: 13 }}>
-              {lang === 'en' ? 'No leads in this group' : 'אין לידים בקבוצה זו'}
-            </div>
-          )}
-          {leads.map(lead => (
-            <MobileLeadCard key={lead.id} lead={lead} lang={lang} T={T}
-              onUpdate={onUpdate} onDelete={onDelete}
-              onOpenDetail={onOpenDetail} onStatusClick={onStatusClick} onOpenChat={onOpenChat} />
-          ))}
-
-          {/* Add row */}
-          {adding ? (
-            <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
-              <input autoFocus ref={inputRef} value={newName} onChange={e => setNewName(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter') addRow(); if (e.key === 'Escape') { setAdding(false); setNewName('') } }}
-                onBlur={addRow}
-                placeholder={lang === 'en' ? 'Lead name...' : 'שם הליד...'}
-                style={{ flex: 1, background: T.bgInput, border: `1.5px solid ${color}`, borderRadius: 10, padding: '10px 14px', fontSize: 14, color: T.text, fontFamily: 'inherit', outline: 'none', direction: 'rtl', boxShadow: `0 0 0 3px ${color}18` }} />
-              <button onClick={addRow}
-                style={{ padding: '10px 16px', background: color, border: 'none', color: '#fff', borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', flexShrink: 0 }}>
-                {lang === 'en' ? 'Add' : 'הוסף'}
-              </button>
-            </div>
-          ) : (
-            <button onClick={() => { setAdding(true); setTimeout(() => inputRef.current?.focus(), 30) }}
-              style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%', padding: '10px 14px', background: 'none', border: `1px dashed ${color}44`, borderRadius: 10, cursor: 'pointer', color: T.textSub, fontSize: 13, fontFamily: 'inherit', marginBottom: 8, justifyContent: 'center' }}
-              onMouseEnter={e => e.currentTarget.style.borderColor = color}
-              onMouseLeave={e => e.currentTarget.style.borderColor = color + '44'}>
-              <Plus size={14} style={{ color }} />
-              <span>{lang === 'en' ? `Add to ${label}` : `הוסף ל${label}`}</span>
-            </button>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
 
 // A selected row reads at a glance in both themes
 const SEL_BG = T => (T.bg === '#0E0F16' ? '#1C1E33' : '#EEEFF7')
@@ -2060,28 +1866,6 @@ function Toast({ message, onDismiss }) {
   )
 }
 
-// ─── stats bar (mobile) ───────────────────────────────────────────────────────
-
-function MobileStatsBar({ leads, T, lang }) {
-  const hot  = leads.filter(l => l.enrichment?.intent === 'hot').length
-  const won  = leads.filter(l => l.leadStatus === 'won').length
-  const newL = leads.filter(l => l.leadStatus === 'new').length
-  return (
-    <div style={{ display: 'flex', gap: 6, padding: '0 12px 10px' }}>
-      {[
-        { label: lang === 'en' ? 'Total' : 'סה"כ', value: leads.length, color: T.accent, bg: T.accent + '14' },
-        { label: lang === 'en' ? 'New' : 'חדשים', value: newL, color: '#3D6E99', bg: '#3D6E9914' },
-        { label: lang === 'en' ? 'Hot' : 'חמים', value: hot, color: '#B4485A', bg: '#B4485A14' },
-        { label: lang === 'en' ? 'Won' : 'סגורים', value: won, color: '#2F8A5F', bg: '#2F8A5F14' },
-      ].map(s => (
-        <div key={s.label} style={{ flex: '1 0 0', minWidth: 0, background: T.bgCard, border: `1px solid ${T.border}`, borderRadius: 10, padding: '6px 8px', textAlign: 'center' }}>
-          <div style={{ fontSize: 16, fontWeight: 700, color: s.color, lineHeight: 1.2 }}>{s.value}</div>
-          <div style={{ fontSize: 11, color: T.textSub, fontWeight: 500, marginTop: 1, whiteSpace: 'nowrap' }}>{s.label}</div>
-        </div>
-      ))}
-    </div>
-  )
-}
 
 // ─── main board ───────────────────────────────────────────────────────────────
 
@@ -2142,7 +1926,6 @@ function LeadsBoardMain({
   }, [leads])
   const [toast, setToast]             = useState(null)
   const [activeDragId, setActiveDragId] = useState(null)
-  const [mobileSearch, setMobileSearch] = useState(false)
 
   const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 6 } }), useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }))
 
@@ -2282,7 +2065,14 @@ function LeadsBoardMain({
 
   // "ליד חדש" / "+ הוסף ליד" in a column → the dialog (saved on the server with its project and stage; it used to add a
   // row in this browser only, lost on the next device)
-  const handleAddRow = (groupId) => setNewLead({ stage: groupId && groupId !== 'all' ? groupId : 'new' })
+  const handleAddRow = (groupId) => setNewLead({ stage: GROUPS.some(g => g.id === groupId) ? groupId : 'new' })
+  // "חדש +" of the phone's top bar and the home's "today" block open their windows / views here
+  useCreate('lead', () => handleAddRow(activeTab))
+  useCreate('task', () => { setActiveTab('followups'); setTimeout(() => requestCreate('task-form'), 0) })
+  useCreate('followups', () => setActiveTab('followups'))
+  useEffect(() => { if (!isMobile && !['pipeline', 'table', 'dashboard', 'followups'].includes(activeTab)) setActiveTab('pipeline') }, [isMobile, activeTab])
+  const openNote = useContext(NoteCtx)
+  const dueToday = useMemo(() => (isMobile ? todayQueue(leads) : { late: 0, today: 0 }), [leads, isMobile])
   const onLeadCreated = d => {
     addLead({ id: String(d.id), name: d.name || '', phone: d.phone || '', email: d.email || '', msg: d.message || '', propTitle: d.prop_title || '', propLocation: '',
       source: d.source || 'manual_other', ts: Date.parse(d.created_at || '') || Date.now(), ...(d.crm_data || {}) })
@@ -2362,72 +2152,45 @@ function LeadsBoardMain({
   // MOBILE LAYOUT
   // ────────────────────────────────────────────────────────────────────────────
   if (isMobile) {
+    // a phone's list: newest first; "פעילים" leaves out the ones closed as no answer / not relevant (each has its own chip)
+    const byNew = list => [...list].sort((a, b) => (b.ts || 0) - (a.ts || 0))
+    const mEvery = GROUPS.flatMap(g => grouped[g.id] || []), mActive = mEvery.filter(l => !['irrelevant', 'lost'].includes(l.leadStatus || 'new'))
+    const mStage = GROUPS.some(g => g.id === activeTab), mShown = byNew(mStage ? grouped[activeTab] || [] : activeTab === 'every' ? mEvery : mActive)
+    const mList = (list, key) => <MobileLeadList key={key} leads={list} stages={GROUPS} lang={lang} onOpen={setDetailLead} onStage={setStatusTarget} onChat={onOpenChat} onSummary={openNote} onDelete={handleDelete}/>
     return (<ProjCtx.Provider value={projCtx}>
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: T.bg, fontFamily: "Rubik,'Inter','Segoe UI',system-ui,sans-serif", direction: lang === 'en' ? 'ltr' : 'rtl', overflow: 'hidden' }}>
 
-        {/* ── Mobile Header ── */}
-        <div style={{ padding: '14px 16px 10px', background: T.bgHeader, borderBottom: `1px solid ${T.border}` }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-            {false && <div style={{ width: 34, height: 34, borderRadius: 10, background: 'linear-gradient(135deg,#5B5AA8,#3D6E99)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 4px 12px #3D6E9944' }}>
-              <User size={16} style={{ color: '#fff' }} />
-            </div>}
-            <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 16, fontWeight: 700, color: T.text, lineHeight: 1.2, display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                {lang === 'en' ? 'Leads' : 'לידים'}<span style={{ fontSize: 12.5, fontWeight: 500, color: T.textSub }}>{leads.length}</span>
-              </div>
-            </div>
-            <button onClick={() => { if (mobileSearch) clearSearch(); setMobileSearch(v => !v) }} aria-label={lang === 'en' ? 'Search leads' : 'חיפוש לידים'} aria-pressed={mobileSearch}
-              style={{ background: mobileSearch ? T.accent : T.bgRowHover, border: 'none', cursor: 'pointer', color: mobileSearch ? '#fff' : T.textSub, padding: '9px', borderRadius: 10, display: 'flex', alignItems: 'center' }}>
-              <Search size={18} />
-            </button>
-            <button onClick={syncLeads} disabled={leadsSyncing}
-              style={{ background: T.bgRowHover, border: 'none', cursor: 'pointer', color: leadsSyncing ? T.textDim : T.textSub, padding: '9px', borderRadius: 10, display: 'flex', alignItems: 'center' }}>
-              <RefreshCw size={18} style={{ animation: leadsSyncing ? 'spin 1s linear infinite' : 'none' }} />
-            </button>
+        {/* one search, three views, one row of filters: the list starts right under them (src/MobileLeads.jsx) */}
+        <header className="ml-top">
+          <div className="ml-r">
+            <label className="ml-search">
+              <Search size={17}/>
+              <input value={search} onChange={e => setSearch(e.target.value)} type="search" enterKeyHint="search" aria-label={lang === 'en' ? 'Search leads' : 'חיפוש לידים'}
+                onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }} placeholder={lang === 'en' ? 'Name, phone or project' : 'שם, טלפון או פרויקט'}/>
+              {search && <button type="button" onClick={clearSearch} aria-label={lang === 'en' ? 'Clear search' : 'ניקוי חיפוש'} style={{ minWidth: 0, minHeight: 0, width: 32, height: 40, padding: 0, border: 'none', background: 'none', color: 'inherit', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><X size={17}/></button>}
+            </label>
+            <button type="button" className="ml-ib" onClick={syncLeads} disabled={leadsSyncing} aria-label={lang === 'en' ? 'Refresh' : 'רענון הרשימה'}><RefreshCw size={18} style={{ animation: leadsSyncing ? 'spin 1s linear infinite' : 'none' }}/></button>
           </div>
-          {/* hidden, not unmounted, while a search is on: the bar carries the project chips' stylesheet */}
-          <div style={{ display: searching ? 'none' : 'contents' }}>{projBar}</div>
-
-          {/* Mobile search */}
-          {mobileSearch && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: T.bgInput, border: `1.5px solid ${T.accent}`, borderRadius: 12, padding: '10px 14px', marginBottom: 2, boxShadow: `0 0 0 3px ${T.accent}18` }}>
-              <Search size={14} style={{ color: T.accent, flexShrink: 0 }} />
-              <input autoFocus className="ls-in" value={search} onChange={e => setSearch(e.target.value)} type="search" enterKeyHint="search" aria-label={lang === 'en' ? 'Search leads' : 'חיפוש לידים'}
-                onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
-                placeholder={lang === 'en' ? 'Name, phone or project…' : 'שם, טלפון או פרויקט…'}
-                style={{ background: 'none', border: 'none', outline: 'none', fontSize: 16, color: T.text, fontFamily: 'inherit', flex: 1, minWidth: 0, direction: lang === 'en' ? 'ltr' : 'rtl' }} />
-              {search && <button onClick={clearSearch} aria-label={lang === 'en' ? 'Clear search' : 'ניקוי חיפוש'} style={{ background: 'none', border: 'none', cursor: 'pointer', color: T.textSub, padding: 0, display: 'flex', alignItems: 'center' }}><X size={14} /></button>}
-            </div>
-          )}
-
-          {/* Mobile tab strip (a search shows the leads themselves, so the views and stages step aside) */}
-          <div style={{ display: searching ? 'none' : 'flex', gap: 4, overflowX: 'auto', paddingBottom: 2 }}>
-            <button onClick={() => setActiveTab(activeTab === 'dashboard' ? 'all' : 'dashboard')} aria-pressed={activeTab === 'dashboard'}
-              style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 20, border: `1px solid ${activeTab === 'dashboard' ? T.accent : T.border}`, background: activeTab === 'dashboard' ? T.accent + '1A' : 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 12, fontWeight: 700, color: activeTab === 'dashboard' ? T.accent : T.textSub, whiteSpace: 'nowrap' }}>
-              <BIcon name="bars" size={15}/>{lang === 'en' ? 'Overview' : 'תמונת מצב'}
-            </button>
-            <button onClick={() => setActiveTab(activeTab === 'followups' ? 'all' : 'followups')} aria-pressed={activeTab === 'followups'}
-              style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 20, border: `1px solid ${activeTab === 'followups' ? T.accent : T.border}`, background: activeTab === 'followups' ? T.accent + '1A' : 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 12, fontWeight: 700, color: activeTab === 'followups' ? T.accent : T.textSub, whiteSpace: 'nowrap' }}>
-              <Bell size={12}/> {lang === 'en' ? 'Follow-ups' : 'פולו אפים'}
-            </button>
-            {GROUPS.map(g => {
-              const cnt = (grouped[g.id] || []).length
-              const isActive = activeTab === g.id
-              return (
-                <button key={g.id} onClick={() => setActiveTab(g.id === activeTab ? 'all' : g.id)}
-                  style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 20, border: `1px solid ${isActive ? g.color : T.border}`, background: isActive ? g.color + '1A' : 'none', cursor: 'pointer', fontFamily: 'inherit', transition: 'var(--tr-fast, all .15s)' }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: isActive ? g.color : T.textSub, whiteSpace: 'nowrap' }}>{lang === 'en' ? g.en : g.label}</span>
-                  {cnt > 0 && <span style={{ fontSize: 10, background: isActive ? g.color : T.border, color: isActive ? '#fff' : T.textSub, borderRadius: 10, padding: '1px 6px', fontWeight: 800 }}>{cnt}</span>}
-                </button>
-              )
+          <div className="ml-seg" role="tablist" aria-label={lang === 'en' ? 'View' : 'תצוגה'} style={searching ? { display: 'none' } : undefined}>
+            {[['pipeline', lang === 'en' ? 'Leads' : 'לידים'], ['followups', lang === 'en' ? 'Follow-ups' : 'פולו אפים'], ['dashboard', lang === 'en' ? 'Overview' : 'תמונת מצב']].map(([id, l]) => {
+              const on = id === 'pipeline' ? !['followups', 'dashboard'].includes(activeTab) : activeTab === id
+              return <button key={id} type="button" role="tab" aria-selected={on} onClick={() => setActiveTab(id)}>{l}{id === 'followups' && dueToday.late + dueToday.today > 0 && <em className={dueToday.late ? 'late' : ''}>{dueToday.late + dueToday.today}</em>}</button>
             })}
           </div>
-        </div>
-
-        {/* ── Stats bar ── */}
-        <div style={{ background: T.bgHeader, borderBottom: `1px solid ${T.border}`, paddingTop: 10, display: activeTab === 'followups' || searching ? 'none' : undefined }}>
-          <MobileStatsBar leads={leads} T={T} lang={lang} />
-        </div>
+          {/* hidden, not unmounted, while a search is on: the bar carries the project chips' stylesheet */}
+          <div className="ml-r ml-filter" style={searching ? { display: 'none' } : undefined}>
+            <div className="ml-proj">{projBar}</div>
+            {!['followups', 'dashboard'].includes(activeTab) && (
+              <div className="ml-chips" role="group" aria-label={lang === 'en' ? 'Stage' : 'שלב'}>
+                <button type="button" className="ml-chip" aria-pressed={!mStage && activeTab !== 'every'} onClick={() => setActiveTab('pipeline')}>{lang === 'en' ? 'Active' : 'פעילים'}<span>{mActive.length}</span></button>
+                {GROUPS.filter(g => (grouped[g.id] || []).length || activeTab === g.id).map(g => (
+                  <button key={g.id} type="button" className="ml-chip" style={{ '--c': g.color }} aria-pressed={activeTab === g.id} onClick={() => setActiveTab(activeTab === g.id ? 'pipeline' : g.id)}><i aria-hidden="true"/>{lang === 'en' ? g.en : g.label}<span>{(grouped[g.id] || []).length}</span></button>
+                ))}
+                <button type="button" className="ml-chip" aria-pressed={activeTab === 'every'} onClick={() => setActiveTab(activeTab === 'every' ? 'pipeline' : 'every')}>{lang === 'en' ? 'All' : 'הכול'}<span>{mEvery.length}</span></button>
+              </div>
+            )}
+          </div>
+        </header>
 
         {activeTab === 'dashboard' && !searching && (
           <div style={{ flex: 1, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
@@ -2441,92 +2204,29 @@ function LeadsBoardMain({
           </div>
         )}
 
-        {/* ── Lead cards ── */}
-        <div style={{ flex: 1, overflowY: 'auto', padding: '14px 12px', WebkitOverflowScrolling: 'touch', display: (activeTab === 'dashboard' || activeTab === 'followups') && !searching ? 'none' : undefined }}>
+        {/* ── the list ── */}
+        <div style={{ flex: 1, overflowY: 'auto', WebkitOverflowScrolling: 'touch', display: (activeTab === 'dashboard' || activeTab === 'followups') && !searching ? 'none' : undefined }}>
           {leads.length === 0 && (
-            <div style={{ textAlign: 'center', padding: '60px 24px', color: T.textSub }}>
-              <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'center', color: T.textSub }}><BIcon name="form" size={48} sw={1.3}/></div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: T.text, marginBottom: 8 }}>
-                {lang === 'en' ? 'No leads yet!' : 'עוד אין לידים!'}
-              </div>
-              <div style={{ fontSize: 14, lineHeight: 1.7, marginBottom: 24 }}>
-                {lang === 'en' ? 'Tap + to add your first lead.' : 'לחץ + כדי להוסיף את הליד הראשון.'}
-              </div>
-              <button onClick={() => handleAddRow('new', '')}
-                style={{ padding: '13px 28px', background: T.accent, border: 'none', borderRadius: 14, color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', boxShadow: `0 4px 20px ${T.accent}50` }}>
-                <Plus size={16} style={{ display: 'inline', marginLeft: 6 }} />
-                {lang === 'en' ? 'Add First Lead' : 'הוסף ליד ראשון'}
-              </button>
-            </div>
+            <div className="ml-none"><b>{lang === 'en' ? 'No leads yet' : 'עוד אין לידים'}</b>{lang === 'en' ? 'Leads from ads, the website and WhatsApp land here by themselves.' : 'לידים מהמודעות, מהאתר ומהוואטסאפ נכנסים לכאן לבד.'}
+              <div style={{ marginTop: 18 }}><button type="button" className="lb-primary" onClick={() => handleAddRow('new')}><Plus size={16}/>{lang === 'en' ? 'New lead' : 'ליד חדש'}</button></div></div>
           )}
-
-          {/* A search: the leads themselves, best match first — whatever stage or project they are in */}
+          {/* a search: the leads themselves, best match first, whatever stage or project they are in */}
           {leads.length > 0 && searching && (found.all.length === 0
             ? <SearchEmpty query={search} lang={lang} onClear={clearSearch} onNew={newFromSearch}/>
-            : (<div data-ls-mobile="">
-                <SearchNote found={found} query={search} lang={lang} projectName={searchProjectName} outside={searchOutside} onClear={clearSearch}/>
-                <div style={{ height: 10 }}/>
-                {found.all.map(lead => (
-                  <MobileLeadCard key={lead.id} lead={lead} lang={lang} T={T}
-                    onUpdate={updateLead} onDelete={handleDelete}
-                    onOpenDetail={setDetailLead} onStatusClick={(e, lead) => setStatusTarget(lead)} onOpenChat={onOpenChat} />
-                ))}
-              </div>)
-          )}
-
-          {/* Show filtered groups or all groups */}
-          {leads.length > 0 && !searching && (
-            activeTab !== 'all' && GROUPS.find(g => g.id === activeTab)
-              ? (
-                // Single group filtered
-                <div>
-                  {(grouped[activeTab] || []).length === 0 ? (
-                    <div style={{ textAlign: 'center', padding: '40px 0', color: T.textSub, fontSize: 14 }}>
-                      {lang === 'en' ? 'No leads in this status' : 'אין לידים בסטטוס זה'}
-                    </div>
-                  ) : (grouped[activeTab] || []).map(lead => (
-                    <MobileLeadCard key={lead.id} lead={lead} lang={lang} T={T}
-                      onUpdate={updateLead} onDelete={handleDelete}
-                      onOpenDetail={setDetailLead} onStatusClick={(e, lead) => setStatusTarget(lead)} onOpenChat={onOpenChat} />
-                  ))}
-                  <button onClick={() => handleAddRow(activeTab, '')}
-                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%', padding: '13px 0', background: 'none', border: `2px dashed ${GROUPS.find(g=>g.id===activeTab)?.color || T.border}55`, borderRadius: 14, cursor: 'pointer', color: T.textSub, fontSize: 13, fontFamily: 'inherit', marginTop: 4 }}>
-                    <Plus size={15} style={{ color: GROUPS.find(g=>g.id===activeTab)?.color }} />
-                    {lang === 'en' ? 'Add lead' : 'הוסף ליד'}
-                  </button>
-                </div>
-              )
-              : (
-                // All groups
-                GROUPS.map(group => {
-                  const groupLeads = grouped[group.id] || []
-                  return (
-                    <MobileGroupSection key={group.id} group={group} leads={groupLeads} lang={lang} T={T}
-                      onUpdate={updateLead} onDelete={handleDelete}
-                      onOpenDetail={setDetailLead} onStatusClick={(e, lead) => setStatusTarget(lead)}
-                      onOpenChat={onOpenChat} onAddRow={handleAddRow} />
-                  )
-                })
-              )
-          )}
-
-          {/* Bottom padding for FAB */}
-          <div style={{ height: 90 }} />
-        </div>
-
-        {/* ── Floating Action Button ── */}
-        <div className="lb-fab" style={{ position: 'fixed', bottom: 24, left: lang === 'en' ? 24 : 'auto', right: lang === 'en' ? 'auto' : 24, zIndex: 400 }}>
-          <button onClick={() => handleAddRow(activeTab !== 'all' ? activeTab : 'new', '')}
-            style={{ width: 58, height: 58, borderRadius: '50%', background: 'var(--au-brand)', border: 'none', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 20px rgba(var(--brand-rgb),.35), 0 2px 6px rgba(0,0,0,.18)', fontSize: 28, fontFamily: 'inherit' }}>
-            <Plus size={26} strokeWidth={2.5} />
-          </button>
+            : <div data-ls-mobile=""><div style={{ padding: '10px 12px' }}><SearchNote found={found} query={search} lang={lang} projectName={searchProjectName} outside={searchOutside} onClear={clearSearch}/></div>{mList(found.all, 's')}</div>)}
+          {leads.length > 0 && !searching && !['dashboard', 'followups'].includes(activeTab) && (mShown.length
+            ? mList(mShown, activeTab)
+            : <div className="ml-none"><b>{lang === 'en' ? 'Nobody here' : 'אין כאן לידים'}</b>{lang === 'en' ? 'Try another stage or project.' : 'אפשר לבחור שלב או פרויקט אחר.'}</div>)}
         </div>
 
         {/* ── Overlays ── */}
-        {statusTarget && <StatusPopup lead={statusTarget} onClose={() => setStatusTarget(null)} onUpdate={updateLeadStatus} lang={lang} T={T} />}
+        <BottomSheet open={!!statusTarget} onClose={() => setStatusTarget(null)} lang={lang} label={lang === 'en' ? 'Stage' : 'שלב הליד'}>
+          <h2 className="amn-new-t">{lang === 'en' ? 'Stage of ' : 'השלב של '}<bdi>{statusTarget?.name}</bdi></h2>
+          <StageList current={statusTarget?.leadStatus || 'new'} lang={lang} stageLabels={stageLabels} onPick={(id, same) => { if (!same) updateLeadStatus(statusTarget, id); setStatusTarget(null) }}/>
+        </BottomSheet>
         {detailLead && <LeadCard key={detailLead.id} lead={leads.find(l => l.id === detailLead.id) || detailLead} onClose={() => setDetailLead(null)} onUpdate={updateLead} onUpdateStatus={updateLeadStatus} onEnrich={enrichLead} onOpenChat={onOpenChat} lang={lang} stages={GROUPS} />}
         {toast && <Toast message={toast} onDismiss={() => setToast(null)} />}
-        <style>{`@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}` + LB_CSS + LS_CSS}</style>
+        <style>{`@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}` + LB_CSS + LS_CSS + ML_CSS}</style>
       </div>
       {projModals}
     </ProjCtx.Provider>)

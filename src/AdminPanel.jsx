@@ -51,7 +51,8 @@ import PropertyGallery, { PropertiesHeader, QuickFormDrawer, FormSection } from 
 import { autoApi, StageSendPrompt } from './AutomationsApi.jsx'
 import { useAdminTheme, ADMIN_THEME_CSS } from './adminTheme.js'
 import { ADMIN_FEEL_CSS, hookTouchActive } from './adminFeel.js'
-import { AdminBottomNav, MoreSheet, OfflineBar, MOBILE_NAV_CSS, BOTTOM_IDS } from './AdminMobileNav.jsx'
+import { requestCreate } from './lib/createBus.js'
+import { AdminBottomNav, CreateSheet, MoreSheet, OfflineBar, MOBILE_NAV_CSS, BOTTOM_IDS } from './AdminMobileNav.jsx'
 import { bi, BIcon, Glyph, IconText, stripLead, BrandEmpty, BRAND_ICON_CSS } from './brandIcons.jsx'
 import { mergeBrief } from '../lib/lead-intel.js'
 import { onSite } from '../lib/prop-view.js'
@@ -1504,6 +1505,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
   })
   const [adminNavOpen, setAdminNavOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
+  const [createOpen, setCreateOpen] = useState(false)   // the phone's "+": new lead / task / document / property
   // desktop: the sidebar folds to icons (kept in this browser)
   const [sideMini, setSideMini] = useState(() => { try { return localStorage.getItem('afik_admin_side_mini') === '1' } catch { return false } })
   const toggleSideMini = () => setSideMini(v => { try { localStorage.setItem('afik_admin_side_mini', v ? '0' : '1') } catch {}; return !v })
@@ -3096,7 +3098,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
   const meLabel = me && !me.owner ? `${me.name} · ${ROLE_HE[me.role] || ''}` : (lang === 'en' ? 'Main admin' : 'מנהל ראשי')
   const DASH_TABS = [
     { id:'overview', Icon:bi('home'),        label:'סקירה כללית' },
-    { id:'meta',     Icon:bi('funnel'),   label:'Lead Center', badge: metaNewLeads || undefined },
+    { id:'meta',     Icon:bi('funnel'),   label: lang === 'en' ? 'Lead Center' : 'מרכז לידים', badge: metaNewLeads || undefined },
     { id:'waleads',  Icon:bi('spark'),    label:'לידים מוואטסאפ' },
     { id:'live',     Icon:bi('live'), label:'באוויר',      badge: siteList.length, live:true },
     { id:'props',    Icon:bi('building'),    label:'ניהול נכסים' },
@@ -3241,6 +3243,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
               {saved && <span style={{ fontSize:10.5, color:'#2B7D56', fontWeight:700, background:'rgba(47,138,95,.12)', padding:'2px 8px', borderRadius:10, flexShrink:0 }}>{lang === 'en' ? 'Saved' : 'נשמר'}</span>}
             </div>
             <div style={{ display:'flex', alignItems:'center', gap:6 }}>
+              <button type="button" className="amt-btn amt-new" onClick={() => setCreateOpen(true)} aria-haspopup="dialog" aria-expanded={createOpen} aria-label={lang === 'en' ? 'Create' : 'יצירה חדשה'}><BIcon name="plus" size={20}/></button>
               <button type="button" className="amt-btn" onClick={() => setCmdOpen(true)} aria-label={lang === 'en' ? 'Quick search' : 'חיפוש מהיר'} title={lang === 'en' ? 'Quick search' : 'חיפוש מהיר'}>
                 <BIcon name="search" size={18}/>
               </button>
@@ -3274,7 +3277,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                 onMouseEnter={e=>{ e.currentTarget.style.background='rgba(var(--brand-rgb),.18)'; e.currentTarget.style.borderColor='rgba(var(--brand-rgb),.45)'; e.currentTarget.style.color='var(--au-brand-text)' }}
                 onMouseLeave={e=>{ if(tab!=='meta'){ e.currentTarget.style.background='rgba(var(--brand-rgb),.08)'; e.currentTarget.style.borderColor='rgba(var(--brand-rgb),.2)'; e.currentTarget.style.color='rgba(var(--brand-rgb),.7)' }}}>
                 <BIcon name="funnel" size={15}/>
-                <span>Lead Center</span>
+                <span>{lang === 'en' ? 'Lead Center' : 'מרכז לידים'}</span>
                 {metaNewLeads > 0 && (
                   <span style={{ background:'#B4453F', color:'#fff', borderRadius:10, padding:'1px 6px', fontSize:10, fontWeight:900, lineHeight:1.6, minWidth:18, textAlign:'center' }}>{metaNewLeads}</span>
                 )}
@@ -3382,7 +3385,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
         {!standalone && !slimBar && (
           <div style={{ display:'flex', gap:4, marginBottom:12, background:'rgba(var(--ov),.04)', borderRadius:10, padding:4, flexWrap:'wrap', flexShrink:0 }}>
             {tab === 'meta' && <button onClick={() => setTabsOpenSaved(false)} title={lang === 'en' ? 'Fold the tabs into one bar' : 'קיפול הטאבים לשורה אחת'} style={{ padding:'10px 12px', border:'none', background:'transparent', color:`${C.cream}88`, fontFamily:'inherit', fontSize:13, fontWeight:700, cursor:'pointer', borderRadius:8 }}>▴</button>}
-            {tabBtn('meta', 'Lead Center', metaNewLeads || undefined)}
+            {tabBtn('meta', lang === 'en' ? 'Lead Center' : 'מרכז לידים', metaNewLeads || undefined)}
             {tabBtn('props', 'ניהול נכסים')}
             <button onClick={goToLiveProps}
               style={{ padding:'10px 16px', border:'none', background: tab==='props' && listTab==='published' ? 'rgba(47,138,95,.2)' : 'transparent', color: tab==='props' && listTab==='published' ? '#2F8A5F' : 'rgba(var(--ink),.65)', fontFamily:'inherit', cursor:'pointer', fontWeight:700, fontSize:14, borderRadius:9, transition:'var(--tr-fast, all .15s)', display:'flex', alignItems:'center', gap:6 }}>
@@ -3424,7 +3427,8 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
           <Suspense fallback={<AdminTabLoader label="טוען את מסך הבית…"/>}>
             <AdminHome properties={properties} leads={leads} setTab={setTab} autoCfg={autoCfg} chatsUnread={chatsUnread} intakeNew={intakeStats?.new || 0}
               token={adminToken()} lang={lang} thumbImg={thumbImg} imgFallback={imgFallback}
-              onNewProperty={() => { try { localStorage.removeItem('afik_wizard_draft') } catch {}; setWizardOpen(true) }}/>
+              onNewProperty={() => { try { localStorage.removeItem('afik_wizard_draft') } catch {}; setWizardOpen(true) }}
+              onOpenLead={l => setReminderCardId(String(l.id))} onUpdateLead={updateLead} onOpenChat={l => { setInitialChatLead(l); setTab('chats') }}/>
           </Suspense>
         )}
 
@@ -4937,6 +4941,14 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
         <AdminBottomNav tabs={DASH_TABS} tab={tab === 'props' && listTab === 'published' ? 'props' : tab} lang={lang} moreOpen={moreOpen}
           onTab={id => { setMoreOpen(false); setTab(id) }} onMore={() => setMoreOpen(v => !v)}
           moreBadge={DASH_TABS.filter(x => !BOTTOM_IDS.includes(x.id) && !x.live && x.id !== 'leads').reduce((n, x) => n + (Number(x.badge) || 0), 0)}/>
+      )}
+      {standalone && (
+        <CreateSheet open={createOpen} onClose={() => setCreateOpen(false)} lang={lang} items={[
+          { k: 'lead', icon: 'people', label: lang === 'en' ? 'New lead' : 'ליד חדש', sub: lang === 'en' ? 'Name, phone and project' : 'שם, טלפון ופרויקט', run: () => { setTab('leads'); requestCreate('lead') } },
+          { k: 'task', icon: 'bell', label: lang === 'en' ? 'Follow-up or task' : 'פולו אפ או משימה', sub: lang === 'en' ? 'With a WhatsApp reminder' : 'עם תזכורת בוואטסאפ', run: () => { setTab('leads'); requestCreate('task') } },
+          { k: 'doc', icon: 'doc', label: lang === 'en' ? 'Document to sign' : 'מסמך לחתימה', sub: lang === 'en' ? 'Sent to the client on WhatsApp or by email' : 'נשלח ללקוח בוואטסאפ או במייל', run: () => { setTab('docs'); requestCreate('doc') } },
+          { k: 'prop', icon: 'building', label: lang === 'en' ? 'New property' : 'נכס חדש', sub: lang === 'en' ? 'Opens the property wizard' : 'פותח את אשף הנכסים', run: () => { try { localStorage.removeItem('afik_wizard_draft') } catch { /* private mode */ } setWizardOpen(true) } },
+        ]}/>
       )}
       {standalone && (
         <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} tabs={DASH_TABS} groups={DASH_GROUPS} tab={tab === 'props' && listTab === 'published' ? 'live' : tab}
