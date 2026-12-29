@@ -1758,6 +1758,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
   // follow; an edit made on another device arrives when this window is back in focus (at most every 30 s)
   useEffect(() => { if (autoCfg?.config) setSharedAutoConfig(autoCfg.config) }, [autoCfg])
   useEffect(() => { setSharedLeads(leads) }, [leads])
+  useEffect(() => { window.addEventListener('afik:property-templates', loadAutoCfg); return () => window.removeEventListener('afik:property-templates', loadAutoCfg) }, [loadAutoCfg])   // a saved property → its answers in the chats
   useEffect(() => { setSharedProperties(properties) }, [properties])   // the chat's photo gallery (src/PhotoGalleryPicker.jsx)
   useEffect(() => onSharedAutoConfig(c => setAutoCfg(a => (a?.config === c ? a : { ...(a || {}), config: c, storage: 'ok' }))), [])
   useEffect(() => {

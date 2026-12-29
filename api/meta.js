@@ -14,7 +14,9 @@ import crypto from 'crypto'
 import * as Auto from '../lib/automations.js'
 import { kurkoosWelcomeText } from '../lib/kurkoos-welcome.js'
 import { isAdminReq, adminKeyOk, passwordOk, makeSession, setupMode, roleGate, gate, loadUsers, whoOfKey, bearerOf, hashPassword, checkPassword, cachedUsers, renderToken } from '../lib/admin-auth.js'
-import { getTemplate, templateList, templateImage, templateImages, leadProperty, isImageUrl } from '../lib/automations-shared.js'
+import { getTemplate, templateList, templateImage, templateImages, leadProperty, isImageUrl, sameProject } from '../lib/automations-shared.js'
+import { syncPropertyTemplates } from '../lib/property-templates-server.js'
+import { projectOut, setProjectOut } from '../lib/property-library.js'
 import { withTemplate } from '../lib/template-edit.js'
 import * as GA4 from '../lib/ga4.js'
 import { analyzeLead, buildDossier } from '../lib/lead-analyze.js'
@@ -751,6 +753,18 @@ async function handleProjects(req, res) {
   for (const p of incoming) if (!removed.has(p.id)) byId.set(p.id, p)
   const next = cleanProjects([...incoming.filter(p => byId.has(p.id)), ...[...byId.values()].filter(p => !incoming.some(x => x.id === p.id))])
   try { await Auto.putSetting('lead_projects', next) } catch (e) { return res.status(502).json({ error: e.message }) }
+  // a project deleted in the CRM takes its templates out of the chats (a merge keeps them); one made again brings them back
+  const names = l => l.map(p => p.name), goneNames = b.merge ? [] : names(cur.filter(p => removed.has(p.id) && !next.some(n => sameProject(n.name, p.name)))), madeNames = names(next.filter(p => !cur.some(c => c.id === p.id)))
+  if (goneNames.length || madeNames.length) {
+    try {
+      const { cfg, storage } = await Auto.loadConfig({ fresh: true })
+      let c = cfg
+      for (const n of goneNames) c = setProjectOut(c, n, true)
+      for (const n of madeNames) if (projectOut(c, n) === 'hidden') c = setProjectOut(c, n, false)
+      if (c !== cfg && storage === 'ok') await Auto.saveConfig(c)
+    } catch (e) { console.warn('[projects] templates', e.message) }
+  }
+  if (SUPABASE_URL && SUPABASE_KEY) waitUntil(syncPropTemplates())
   // a merge: the leads put by hand in a merged-away project move to the one that stays (the board follows on the change bus)
   let moved = 0
   const mg = b.merge && typeof b.merge === 'object' ? b.merge : null
@@ -951,8 +965,11 @@ function runAssetsInBackground(host, hop = 0) {
 //   GET wa-catalog → every property with its catalog state · POST wa-catalog { op: sync | add (ids) | remove (ids) | settings }
 //   POST wa-catalog-kick (internal) → a background run right after a property was saved
 const catalogDeps = () => ({ client: sb(), properties: () => propStore().list({}).then(l => l || []), notify: Catalog.notifyOffice })
+// the ready answers of every property in the chats (lib/property-templates-server.js); list() = null when the read failed
+const syncPropTemplates = opts => syncPropertyTemplates({ client: sb(), properties: () => propStore().list({}) }, opts).catch(e => ({ ok: false, error: e.message }))
 function runCatalogInBackground(opts = {}) {
   if (!SUPABASE_URL || !SUPABASE_KEY) return
+  waitUntil(syncPropTemplates())
   waitUntil(Catalog.syncCatalog(catalogDeps(), { budgetMs: 20000, max: 3, ...opts }).catch(e => ({ ok: false, error: e.message })))
 }
 async function handleCatalog(req, res, action) {
@@ -2434,6 +2451,13 @@ async function handleAutomations(req, res, action) {
     //   set|<id>|<project>|<https url>   that project's leads get this picture with the template
     //   owner|<id>|<project>  the template's own picture belongs to that project ('' = every lead)
     //   unset|<id>|<project>
+    // ?tplimg=props[|run] — the ready answers of every property: how many, per property, what its record lacks (public facts only)
+    if (/^props(\|run)?$/.test(String(req.query?.tplimg || ''))) {
+      const r = await syncPropTemplates({ dry: req.query.tplimg !== 'props|run' })
+      const { cfg } = await Auto.loadConfig({ fresh: true }), all = templateList(cfg)
+      return res.status(200).json({ ok: !!r.ok, tplimg: { error: r.error || '', changed: r.changed, closed: (r.closed || []).length, hidden: (cfg.hiddenProjects || []).length, inChats: all.filter(t => t.pid).length,
+        properties: (r.items || []).map(i => ({ pid: i.pid, project: i.priv ? '(address hidden on the site)' : i.project, label: i.label, own: all.filter(t => !t.pid && t.project === i.project).length, facts: i.vars.he, missing: i.gaps })) } })
+    }
     // ?tpladd=1 + body { templates: [{ id, cat, project, he_title, en_title, he, en, image? }] } — ready-made templates for a
     // property / project, written into the office's library (the same withTemplate() as the editors; the same id again = an update)
     if (req.query?.tpladd) {

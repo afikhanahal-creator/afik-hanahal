@@ -51,6 +51,8 @@ async function send(token) {
   try {
     const r = await fetch('/api/properties?changed=1', { method: 'POST', headers: { Authorization: `Bearer ${token}` } })
     const d = await r.json().catch(() => null)
+    // the chats' ready answers follow the property (lib/property-templates-server.js): the open admin reads them again in a moment
+    if (r.ok && typeof window !== 'undefined') setTimeout(() => window.dispatchEvent(new Event('afik:property-templates')), 9000)
     if (d && d.rebuild === 'throttled' && d.retryInMs) notifyPropertiesChanged(token, d.retryInMs + 2000)
   } catch {}
 }

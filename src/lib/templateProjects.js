@@ -2,6 +2,7 @@
 // (the chats' window, the Lead Center / lead card / inbox quick replies) shows a row of the projects that have templates —
 // the lead's own project first — and opens on that project when it has any. Pure, tested in templateProjects.test.mjs.
 import { sameProject } from '../../lib/automations-shared.js'
+import { ofProject } from '../../lib/property-library.js'
 
 const clean = s => String(s || '').replace(/\s+/g, ' ').trim()
 
@@ -12,8 +13,9 @@ export function projectGroups(items = [], leadProject = '') {
     const name = clean(x?.project)
     if (!name) continue
     const g = out.find(p => sameProject(p.name, name))
-    if (g) g.n++
-    else out.push({ name, n: 1, mine: !!leadProject && sameProject(name, leadProject) })
+    const mine = !!leadProject && ofProject(x, leadProject)
+    if (g) { g.n++; g.mine = g.mine || mine }
+    else out.push({ name, n: 1, mine })
   }
   return out.sort((a, b) => (b.mine - a.mine) || (b.n - a.n) || a.name.localeCompare(b.name, 'he'))
 }
@@ -25,7 +27,8 @@ export const viewProject = view => (String(view || '').startsWith('p:') ? String
 /** A project's templates, sectioned by category in the given order (the pipeline's), each section labelled. */
 export function projectSections(items = [], project = '', categories = [], lang = 'he') {
   const mine = items.filter(x => sameProject(x?.project, project))
-  const order = categories.map(c => c.id)
+  // the first message, then the answers to what people ask, then the pipeline's order
+  const ids = categories.map(c => c.id), order = ['welcome', 'answers'].filter(id => ids.includes(id)).concat(ids.filter(id => id !== 'welcome' && id !== 'answers'))
   for (const x of mine) if (!order.includes(x.cat)) order.push(x.cat)
   return order.map(id => {
     const c = categories.find(k => k.id === id)

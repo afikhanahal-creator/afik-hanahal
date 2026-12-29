@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { autoApi } from '../AutomationsApi.jsx'
 import { getTemplate, mergeConfig, renderTemplate } from '../../lib/automations-shared.js'
+import { setProjectOut } from '../../lib/property-library.js'
 import { savedWording, overwriteWording, undoOverwrite } from '../../lib/template-edit.js'
 
 const TXT = {
@@ -48,5 +49,16 @@ export function useTemplateSave({ lang = 'he', onSaved }) {
       return true
     } catch (e) { show({ phase: 'error', msg: `${t.undoFail}: ${e.message}` }, 10000); return false }
   }
-  return { state, save, undo, clear }
+  /** a project's templates out of the chats (or back in) — they are never deleted */
+  const setProject = async (name, out) => {
+    show({ phase: 'saving' })
+    try {
+      const next = setProjectOut(await fresh(), name, out)
+      await autoApi.post('auto-config', { config: next })
+      cb.current?.(next)
+      show({ phase: out ? 'out' : 'idle', name }, 14000)
+      return true
+    } catch (e) { show({ phase: 'error', msg: e.message }, 10000); return false }
+  }
+  return { state, save, undo, clear, setProject }
 }

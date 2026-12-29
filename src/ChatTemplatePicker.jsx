@@ -18,6 +18,7 @@ import { templateList, renderTemplate, templateImage, templateFiles, CATEGORIES,
 import { templateAttachments } from './lib/chatFiles.js'
 import { bestPersonalTemplateId } from '../lib/lead-needs.js'
 import { savedWording } from '../lib/template-edit.js'
+import { ofProject } from '../lib/property-library.js'
 import { SaveTemplateButton, SaveTemplateNote } from './SaveTemplateButton.jsx'
 import { useTemplateSave } from './lib/useTemplateSave.js'
 import { imageThumb } from './lib/templateImage.js'
@@ -31,14 +32,14 @@ const TR = {
     edit: 'עריכת התבנית', editTip: 'שינוי הנוסח של התבנית עצמה, לכל הלידים', sent: 'נשלח', sentNow: 'נשלח', reset: 'שחזור הנוסח', none: 'לא נמצאו תבניות',
     close: 'סגירה', back: 'חזרה לרשימה', preview: 'תצוגה מקדימה', for: n => (n ? `כך ${n} יקבלו את ההודעה` : 'כך הליד יקבל את ההודעה'),
     keys: 'Enter הכנסה לתיבה · Ctrl+Enter שליחה', auto: 'הודעת הפתיחה', filesToo: n => (n === 1 ? 'יישלח גם קובץ אחד' : `יישלחו גם ${n} קבצים`), count: n => `${n} תבניות`, noImg: 'בלי התמונה', withImg: 'עם התמונה', editable: 'אפשר לערוך את הטקסט כאן לפני השליחה',
-    he: 'עברית', en: 'English', langLabel: 'שפת ההודעה', projects: 'פרויקטים', byStage: 'לפי שלב', mine: 'של הליד', projectTip: 'כל התבניות של הפרויקט, לפי סדר השיחה',
+    he: 'עברית', en: 'English', langLabel: 'שפת ההודעה', projects: 'פרויקטים', byStage: 'לפי שלב', mine: 'של הליד', live: 'התשובות מתעדכנות לבד מפרטי הנכס', out: 'הסרה מהצ\'אט', outAsk: n => `להסיר מהצ'אט את כל ${n} התבניות של הפרויקט? הן לא נמחקות, ואפשר להחזיר אותן במסך התבניות.`, outYes: 'להסיר', outNo: 'ביטול', outDone: 'הפרויקט הוסר מהצ\'אט', projectTip: 'כל התבניות של הפרויקט, לפי סדר השיחה',
   },
   en: {
     title: 'Templates', search: 'Search by name or a word in the message', all: 'All', rec: 'Recommended', send: 'Send now', sending: 'Sending…', insert: 'Put in the box',
     edit: 'Edit the template', editTip: 'Change the template itself, for every lead', sent: 'Sent', sentNow: 'Sent', reset: 'Restore wording', none: 'No templates found',
     close: 'Close', back: 'Back to the list', preview: 'Preview', for: n => (n ? `What ${n} will receive` : 'What the lead will receive'),
     keys: 'Enter to the box · Ctrl+Enter send', auto: 'the welcome', filesToo: n => (n === 1 ? '1 file goes with it' : `${n} files go with it`), count: n => `${n} templates`, noImg: 'Without the picture', withImg: 'With the picture', editable: 'You can edit the text here before sending',
-    he: 'עברית', en: 'English', langLabel: 'Message language', projects: 'Projects', byStage: 'By stage', mine: 'lead\'s', projectTip: 'Every template of the project, in the conversation\'s order',
+    he: 'עברית', en: 'English', langLabel: 'Message language', projects: 'Projects', byStage: 'By stage', mine: 'lead\'s', live: 'The answers follow the property\'s record by themselves', out: 'Remove from the chats', outAsk: n => `Remove all ${n} templates of this project from the chats? They are not deleted, and the templates screen brings them back.`, outYes: 'Remove', outNo: 'Cancel', outDone: 'The project was removed from the chats', projectTip: 'Every template of the project, in the conversation\'s order',
   },
 }
 const norm = s => String(s || '').replace(/\s+/g, ' ').trim()
@@ -55,7 +56,7 @@ function useTemplateData({ lead, msgs, autoConfig, tplLang }) {
   // the templates saved for a property (their `project`), the lead's own property first
   const leadProp = leadProperty(lead || {})
   const propTpls = useMemo(() => all.filter(x => String(x.project || '').trim())
-    .sort((a, b) => (sameProject(b.project, leadProp) ? 1 : 0) - (sameProject(a.project, leadProp) ? 1 : 0) || String(a.project).localeCompare(String(b.project), 'he')), [all, leadProp])
+    .sort((a, b) => (ofProject(b, leadProp) ? 1 : 0) - (ofProject(a, leadProp) ? 1 : 0) || (a.pid ? 1 : 0) - (b.pid ? 1 : 0) || String(a.project).localeCompare(String(b.project), 'he')), [all, leadProp])
   const outText = useMemo(() => msgs.filter(m => m.direction === 'out').map(m => norm(m.message)).join('\n'), [msgs])
   const sentIds = useMemo(() => new Set(all.filter(x => { const sig = signature(x.text); return sig.length > 12 && outText.includes(sig) }).map(x => x.id)), [all, outText])
   // the lead's stage → the category that fits it now (lib/automations-shared.js stageCategory)
@@ -63,12 +64,14 @@ function useTemplateData({ lead, msgs, autoConfig, tplLang }) {
   const recommended = useMemo(() => {
     const ids = []
     // the property's own messages (details, prices, the brochure) first, for a lead who asked about that property
-    propTpls.filter(x => sameProject(x.project, leadProp)).slice(0, 3).forEach(x => ids.push(x.id))
+    propTpls.filter(x => ofProject(x, leadProp)).slice(0, 3).forEach(x => ids.push(x.id))
     const best = bestPersonalTemplateId(lead, tplLang); if (best) ids.push(best)
-    all.filter(x => x.cat === stageCat && !sentIds.has(x.id)).slice(0, 3).forEach(x => ids.push(x.id))
+    all.filter(x => !x.pid && x.cat === stageCat && !sentIds.has(x.id)).slice(0, 3).forEach(x => ids.push(x.id))
     return [...new Set(ids)].map(id => all.find(x => x.id === id)).filter(Boolean).slice(0, 5)
   }, [all, lead, sentIds, tplLang, stageCat, propTpls, leadProp])
-  return { all, sentIds, recommended, stageCat, propTpls, leadProp }
+  // the ready answers of a property (pid) show in its project and in the search, never in the general categories
+  const general = useMemo(() => all.filter(x => !x.pid), [all])
+  return { all, general, sentIds, recommended, stageCat, propTpls, leadProp }
 }
 
 // ── shared look: CSS variables from the WhatsApp palette, classes for hover / focus / selected states ──
@@ -86,6 +89,12 @@ const CSS = `
 .ctp-btn.ghost:hover:not(:disabled){color:var(--ctp-text);background:var(--ctp-hover)}
 .ctp-btn.sm{height:30px;padding:0 11px;font-size:12.5px;border-radius:8px}
 .ctp-btn:disabled{opacity:.5;cursor:default}
+.ctp-proj{display:flex;align-items:center;gap:7px;padding:6px 14px;font-size:12px;color:var(--ctp-sub);border-bottom:1px solid var(--ctp-line)}
+.ctp-proj>span{flex:1;min-width:0}
+.ctp-proj>svg{flex:none;color:var(--ctp-green)}
+.ctp-proj .ctp-btn{flex:none;height:32px;min-height:0!important}
+.ctp-proj.ask{background:var(--ctp-hover);color:var(--ctp-text);font-size:12.5px;line-height:1.45;padding-block:9px;flex-wrap:wrap}
+.ctp-proj.ask>span{flex:1 1 220px}
 .ctp-ib{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;border:none;background:transparent;color:var(--ctp-sub);cursor:pointer;min-height:0;min-width:0;padding:0;flex:none}
 .ctp-ib:hover{background:var(--ctp-hover);color:var(--ctp-text)}
 .ctp-search{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:10px;background:var(--ctp-field);border:1px solid var(--ctp-line);color:var(--ctp-sub);flex:1;min-width:0;transition:border-color .15s ease,box-shadow .15s ease}
@@ -236,23 +245,23 @@ function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert
   const [busy, setBusy] = useState(null)
   const [justSent, setJustSent] = useState({})
 
-  const { all, sentIds, recommended, stageCat, leadProp } = useTemplateData({ lead, msgs, autoConfig, tplLang })
+  const { all, general, sentIds, recommended, stageCat, leadProp } = useTemplateData({ lead, msgs, autoConfig, tplLang })
   const ql = q.trim().toLowerCase()
   // the projects that have templates, the lead's own first; the window opens on it when it has any
   const projGroups = useMemo(() => projectGroups(all, leadProp), [all, leadProp])
-  const view = viewPick || openingView({ groups: projGroups, stageCat, hasStage: all.some(x => x.cat === stageCat) })
+  const view = viewPick || openingView({ groups: projGroups, stageCat, hasStage: general.some(x => x.cat === stageCat) })
   const viewProj = viewProject(view)
-  const counts = useMemo(() => Object.fromEntries(CATEGORIES.map(c => [c.id, all.filter(x => x.cat === c.id).length])), [all])
+  const counts = useMemo(() => Object.fromEntries(CATEGORIES.map(c => [c.id, general.filter(x => x.cat === c.id).length])), [general])
   const sections = useMemo(() => {
     if (ql) return [{ id: 'q', items: all.filter(x => templateMatches(x, ql)) }]
     if (viewProj) return projectSections(all, viewProj, CATEGORIES, lang)
     if (view === 'rec') return [{ id: 'rec', items: recommended }]
-    if (view !== 'all') return [{ id: view, items: all.filter(x => x.cat === view) }]
+    if (view !== 'all') return [{ id: view, items: general.filter(x => x.cat === view) }]
     return [
       { id: 'rec', label: t.rec, star: true, items: recommended },
-      ...CATEGORIES.map(c => ({ id: c.id, label: lang === 'en' ? c.en : c.he, color: c.color, items: all.filter(x => x.cat === c.id) })),
+      ...CATEGORIES.map(c => ({ id: c.id, label: lang === 'en' ? c.en : c.he, color: c.color, items: general.filter(x => x.cat === c.id) })),
     ].filter(s => s.items.length)
-  }, [all, recommended, ql, view, viewProj, lang, t.rec])
+  }, [all, general, recommended, ql, view, viewProj, lang, t.rec])
   useEffect(() => { listRef.current && (listRef.current.scrollTop = 0) }, [view])
   const flat = useMemo(() => sections.flatMap(s => s.items.map(x => ({ x, key: `${s.id}:${x.id}` }))), [sections])
   const cur = flat.find(r => r.key === selKey) || flat[0] || null
@@ -303,10 +312,13 @@ function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert
     else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1) }
     else if (e.key === 'Enter') { e.preventDefault(); if (!split && !showPv) setShowPv(true); else insert(sel) }
   }
-  const pickView = v => { setView(v); setQ('') }
+  const pickView = v => { setView(v); setQ(''); setAskOut(false) }
+  const [askOut, setAskOut] = useState(false)          // "הסרה מהצ'אט": asked inside the list, no second window
+  const projItems = viewProj ? all.filter(x => sameProject(x.project, viewProj)) : []
+  const takeOut = async () => { const name = viewProj; setAskOut(false); if (await tplSave.setProject(name, true)) setView('') }
 
   // a button per category in the pipeline's order (פתיחה · נוצר קשר · מתעניין · רוצה להתקדם · לא ענה …), then recommended and all
-  const views = [...CATEGORIES.filter(c => counts[c.id]).map(c => ({ id: c.id, label: lang === 'en' ? c.en_short : c.short, full: lang === 'en' ? c.en : c.he, n: counts[c.id], cat: c, stage: c.id === stageCat })), { id: 'rec', label: t.rec, n: recommended.length, icon: 'star' }, { id: 'all', label: t.all, n: all.length, icon: 'file' }].filter(v => v.n)
+  const views = [...CATEGORIES.filter(c => counts[c.id]).map(c => ({ id: c.id, label: lang === 'en' ? c.en_short : c.short, full: lang === 'en' ? c.en : c.he, n: counts[c.id], cat: c, stage: c.id === stageCat })), { id: 'rec', label: t.rec, n: recommended.length, icon: 'star' }, { id: 'all', label: t.all, n: general.length, icon: 'file' }].filter(v => v.n)
   const projViews = projGroups.map(g => ({ id: projectView(g.name), label: g.name, full: `${g.name} · ${t.projectTip}`, n: g.n, mine: g.mine }))
   const stageTag = <span className="ctp-stage">{lang === 'en' ? 'stage' : 'השלב'}</span>
   const mineTag = <span className="ctp-stage">{t.mine}</span>
@@ -327,6 +339,10 @@ function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert
 
   const list = (
     <div ref={listRef} className="ctp-list" role="listbox" aria-label={t.title}>
+      {tplSave.state.phase === 'out' && <div role="status" className="ctp-proj"><Icon name="check" size={14} sw={2.4}/><span>{t.outDone} · <bdi>{tplSave.state.name}</bdi></span><button type="button" className="ctp-btn ghost sm" onClick={() => tplSave.setProject(tplSave.state.name, false)}><Icon name="undo" size={14}/>{lang === 'en' ? 'Undo' : 'החזרה'}</button></div>}
+      {!ql && viewProj && onSaved && projItems.length > 0 && (askOut
+        ? <div className="ctp-proj ask" role="alertdialog" aria-label={t.out}><span>{t.outAsk(projItems.length)}</span><button type="button" className="ctp-btn sec sm" autoFocus onClick={takeOut}>{t.outYes}</button><button type="button" className="ctp-btn ghost sm" onClick={() => setAskOut(false)}>{t.outNo}</button></div>
+        : <div className="ctp-proj">{projItems.some(x => x.pid) ? <><Icon name="check" size={14} sw={2.2}/><span>{t.live}</span></> : <span/>}<button type="button" className="ctp-btn ghost sm" onClick={() => setAskOut(true)}><Icon name="x" size={14}/>{t.out}</button></div>)}
       {!flat.length && <div style={{ padding: 28, textAlign: 'center', color: 'var(--ctp-sub)' }}>{t.none}</div>}
       {sections.map(s => (
         <div key={s.id} role="group" aria-label={s.label || undefined}>
@@ -378,7 +394,7 @@ function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert
         {full && <div className="ctp-note"><Icon name="pencil" size={13}/>{t.editable}</div>}
       </div>
       <div className="ctp-acts">
-        {(savedKey === ek(sel) || tplSave.state.phase === 'error') && <SaveTemplateNote lang={lang} state={tplSave.state} onUndo={tplSave.undo} color="var(--ctp-green)"/>}
+        {((savedKey === ek(sel) && tplSave.state.phase !== 'out') || tplSave.state.phase === 'error') && <SaveTemplateNote lang={lang} state={tplSave.state} onUndo={tplSave.undo} color="var(--ctp-green)"/>}
         <div style={{ display: 'flex', gap: 8 }}>
           <button type="button" className="ctp-btn pri" style={{ flex: 1.3 }} disabled={!!busy || (!textOf(sel).trim() && !imgOf(sel))} onClick={() => send(sel)}>
             {busy === sel.id ? t.sending : <><Icon name="send" size={16} flip={rtl}/>{t.send}</>}
@@ -500,7 +516,7 @@ export function ChatQuickChips({ WA, lead, msgs = [], autoConfig, lang = 'he', o
           {!groups.length && <div style={{ padding: 16, fontSize: 13, color: 'var(--ctp-sub)', lineHeight: 1.6 }}>{t.noProps}</div>}
           {groups.map(g => (
             <div key={g.project}>
-              <div className="ctp-sec" style={{ background: 'var(--ctp-panel)' }}><Icon name="home" size={12}/>{g.project}{sameProject(g.project, leadProp) && <span className="ctp-stage">{t.thisLead}</span>}</div>
+              <div className="ctp-sec" style={{ background: 'var(--ctp-panel)' }}><Icon name="home" size={12}/>{g.project}{g.items.some(x => ofProject(x, leadProp)) && <span className="ctp-stage">{t.thisLead}</span>}</div>
               {g.items.map(x => (
                 <div key={x.id} className="ctp-row" style={{ cursor: 'default' }}>
                   {thumb(x)}
@@ -536,7 +552,7 @@ export function ChatTemplateMenu({ WA, lead, msgs = [], autoConfig, lang = 'he',
   const [busy, setBusy] = useState(null)
   const [pos, setPos] = useState(null)
   const btnRef = useRef(null), menuRef = useRef(null), listRef = useRef(null)
-  const { all, sentIds, recommended, stageCat, leadProp } = useTemplateData({ lead, msgs, autoConfig, tplLang })
+  const { all, general, sentIds, recommended, stageCat, leadProp } = useTemplateData({ lead, msgs, autoConfig, tplLang })
 
   // sections: recommended, the lead's project, then personal, then every other category (search = one flat list)
   const ql = q.trim().toLowerCase()
@@ -544,8 +560,8 @@ export function ChatTemplateMenu({ WA, lead, msgs = [], autoConfig, lang = 'he',
     if (ql) return [{ id: 'q', items: all.filter(x => templateMatches(x, ql)) }]
     // the lead's stage first (what fits now), then the pipeline's order; the lead's own project's templates right after the recommended
     const order = [stageCat, ...CATEGORIES.map(c => c.id).filter(id => id !== stageCat)]
-    const mine = leadProp ? all.filter(x => sameProject(x.project, leadProp)) : []
-    return [{ id: 'rec', label: t.rec, star: true, items: recommended }, ...(mine.length ? [{ id: 'proj', label: String(leadProp), home: true, items: mine }] : []), ...order.map(id => { const c = catOf(id); return { id, label: c ? (lang === 'en' ? c.en : c.he) : id, color: c?.color, items: all.filter(x => x.cat === id) } })].filter(sc => sc.items.length)
+    const mine = leadProp ? all.filter(x => ofProject(x, leadProp)) : []
+    return [{ id: 'rec', label: t.rec, star: true, items: recommended }, ...(mine.length ? [{ id: 'proj', label: String(leadProp), home: true, items: mine }] : []), ...order.map(id => { const c = catOf(id); return { id, label: c ? (lang === 'en' ? c.en : c.he) : id, color: c?.color, items: general.filter(x => x.cat === id) } })].filter(sc => sc.items.length)
   }, [all, recommended, ql, lang, t.rec, stageCat, leadProp])
   const flat = sections.flatMap(sc => sc.items.map(x => ({ x, key: `${sc.id}:${x.id}` })))
 
