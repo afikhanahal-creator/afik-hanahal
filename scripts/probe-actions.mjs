@@ -50,7 +50,7 @@ if (ACTIONS.includes('propcheck')) {
 if (ACTIONS.includes('photos')) {
   const p = await fetch(`${SITE}/api/properties?one=${process.env.PROP_ID || ''}`, { signal: AbortSignal.timeout(20000) }).then(r => r.json()).catch(() => null)
   const urls = (p?.images || []).filter(u => /^https:/.test(u)).slice(0, 30)
-  urls.forEach((u, i) => console.log('photo', i + 1, u))
+  for (const [i, u] of urls.entries()) console.log('photo', i + 1, await fetch(u, { method: 'HEAD', signal: AbortSignal.timeout(8000) }).then(r => r.headers.get('content-length')).catch(() => '?'), u)
   const { chromium } = await import('playwright'); const b = await chromium.launch(), page = await b.newPage({ viewport: { width: 1500, height: 900 } })
   await page.setContent(`<body style="margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font:700 22px sans-serif">${urls.map((u, i) => `<figure style="margin:0"><img src="https://wsrv.nl/?url=${encodeURIComponent(u)}&w=480&output=jpg" style="width:100%;height:250px;object-fit:contain;background:#ddd"><figcaption>${i + 1}</figcaption></figure>`).join('')}`, { waitUntil: 'load', timeout: 45000 }).catch(e => console.log('photos', e.message.slice(0, 120)))
   await page.screenshot({ path: 'probe-out/photos.png', fullPage: true }); await b.close()
