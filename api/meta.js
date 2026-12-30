@@ -59,6 +59,7 @@ import * as Login from '../lib/admin-login.js'
 import * as Roles from '../lib/admin-roles.js'
 import * as Mkt from '../lib/marketing-server.js'
 import * as WaIntel from '../lib/wa-intel-server.js'
+import { sendLetter } from '../lib/kurkoos-mail.js'
 import * as KurkoosBridge from '../lib/kurkoos-bridge.js'
 import * as Conn from '../lib/connections.js'
 import * as Agent from '../lib/publish-agent-server.js'
@@ -3979,6 +3980,15 @@ async function handleKurkoosReviews(req, res, path) {
   // maybe: no answer from Green in time, so the message may be out. The caller never sends it again
   return res.status(200).json(r?.ok ? { ok: true } : { ok: false, quota: !!r?.quota, maybe: KurkoosBridge.unclear(r?.error), error: String(r?.error || 'send failed').slice(0, 160) })
 }
+// The summaries of the Kurkoos academy's lessons, from the office's Gmail: lib/kurkoos-mail.js. The address and the words are never logged
+async function handleKurkoosMail(req, res) {
+  res.setHeader('Cache-Control', 'no-store')
+  if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
+  if (!kurkoosAuth(req)) return res.status(401).json({ error: 'Unauthorized' })
+  const r = await sendLetter(req.body || {})
+  if (!r.ok) console.warn('[kurkoos-mail]', r.error, r.maybe ? '(unclear)' : '')
+  return res.status(r.bad ? 400 : 200).json(r)
+}
 async function handleKurkoosLead(req, res) {
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
@@ -4255,6 +4265,7 @@ export default async function handler(req, res) {
   if (path === 'lead-welcome')   return handleLeadWelcome(req, res)
   if (path === 'kurkoos-lead')   return handleKurkoosLead(req, res)
   if (path === 'kurkoos-send' || path === 'kurkoos-replies') return handleKurkoosReviews(req, res, path)
+  if (path === 'kurkoos-mail')   return handleKurkoosMail(req, res)
   if (path === 'admin-login' || path === 'admin-login-link' || path === 'admin-session' || path === 'admin-password' || path === 'admin-users' || path === 'admin-users-save') return handleAdminLogin(req, res, path)
   if (path === 'lead-to-crm' || path === 'crm-sync') return handleMetaCRM(req, res, path)
 
