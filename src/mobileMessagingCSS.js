@@ -63,6 +63,7 @@ export const MOBILE_MSG_CSS = `
   /* ── The message box: one row (src/ChatPlus.jsx) — chats and the shared conversation ── */
   :root .ccm { padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); }
   :root .ccm-card, :root .lcv-card { border-radius: 22px; }
+  :root .ccm-card:focus-within, :root .lcv-card:focus-within { box-shadow: none; }
   :root .ccm textarea, :root .cpl .lcv-in { font-size: 16px; line-height: 22px; padding: 11px 16px; min-height: 44px !important; max-height: 34dvh !important; }
   :root .cpl-card:has(.ico) textarea { padding-inline-end: 4px; }
   :root .ccm-strip { padding: 6px 8px 6px 12px; }

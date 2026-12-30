@@ -764,7 +764,7 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
             </div>}
           </div>
           {small && tall && tplBtn}
-          {small && <button type="button" className="cpl-send" onClick={submit} disabled={!canSend} aria-label={busy ? t.sending : first ? t.sendWelcome : t.send}>{tall && (busy ? t.sending : first ? t.sendWelcome : t.send)}<Icon name="send" size={tall ? 18 : 20} flip={lang !== 'en'}/></button>}
+          {small && <button type="button" className="cpl-send" onMouseDown={e => e.preventDefault()} onClick={submit} disabled={!canSend} aria-label={busy ? t.sending : first ? t.sendWelcome : t.send}>{tall && (busy ? t.sending : first ? t.sendWelcome : t.send)}<Icon name="send" size={tall ? 18 : 20} flip={lang !== 'en'}/></button>}
           </div>
           {small && plus && <PlusTiles lang={lang} items={[
             { icon: 'paperclip', label: lang === 'en' ? 'Files and photos' : 'קבצים ותמונות', onClick: () => { setPlus(false); fileRef.current?.click() } },
