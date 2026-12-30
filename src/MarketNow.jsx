@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { DndContext, DragOverlay, MouseSensor, TouchSensor, useSensor, useSensors, useDraggable, useDroppable, pointerWithin, defaultDropAnimationSideEffects } from '@dnd-kit/core'
 import { BIcon } from './brandIcons.jsx'
-import { STATE, KIND } from '../lib/market-now.js'
+import { STATE, KIND, askWhy } from '../lib/market-now.js'
 import { LEDGER_GROUPS, moments } from '../lib/market-lineup.js'
 import { dayWord } from './MarketPilot.jsx'
 import MarketSchedule, { SCHEDULE_CSS } from './MarketSchedule.jsx'
@@ -19,6 +19,7 @@ const short = k => (k ? k.split('-').reverse().map(Number).slice(0, 2).join('.')
 const daysOld = k => Math.max(0, Math.round((Date.parse(dayKey(Date.now())) - Date.parse(k)) / 864e5))
 const ago = k => { const n = daysOld(k); return n === 0 ? 'היום' : n === 1 ? 'אתמול' : `לפני ${n} ימים` }
 const inHow = iso => { const m = Math.round((Date.parse(iso) - Date.now()) / 6e4); return m < 3 ? 'עכשיו' : m < 60 ? `בעוד ${m} דקות` : m < 36 * 60 ? `בעוד ${Math.round(m / 60)} שעות` : `בעוד ${Math.round(m / 1440)} ימים` }
+const soon = iso => dayKey(iso) === dayKey(Date.now())   // 'in 36 hours' next to 'tomorrow, 17:15' says one thing twice
 const pic = (u, w, h) => (/wsrv|property-media\/market\//.test(u) ? u : `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=${w}&h=${h}&fit=cover&output=webp`)
 export const UP_WORD = { publish: 'מודעה חדשה', repost: 'העלאה מחדש', renew: 'חידוש' }
 const PILL = { live: 'פעילה', review: 'בבדיקה', rejected: 'נחסמה', pending: 'בהמתנה', sold: 'נסגרה', out: 'אזלה', gone: 'הוסרה', none: 'אין מודעה' }
@@ -139,12 +140,14 @@ export default function MarketNow({ rows, groupBy, total, week, days, nameOf, up
   }
 
   const nextCell = r => { const n = r.next, c = r.c
-    if (n.type === 'ask') return <><b className="ask">מחכה להחלטה שלכם</b><small>{n.job.note || 'הסוכן לא הצליח לאמת את התוצאה.'}</small></>
-    if (n.type === 'job') return <><b>{at(n)}</b><small>{n.goesUp ? UP_WORD[n.job.kind] : KIND[n.job.kind]}{!n.running && n.at ? `, ${inHow(n.at)}` : ''}</small>{whyDelay(n) && <small className="ask">ביקשתם {dayWord(dayKey(n.job.due))}, {clock(n.job.due)}. {whyDelay(n)}.</small>}</>
+    if (n.type === 'ask') return <><b className="ask">מחכה להחלטה שלכם</b><small>{askWhy(n.job)}</small></>
+    if (n.held) return <><b className="ask">מחכה למודעה הכפולה</b><small>{UP_WORD[n.job.kind]} תצא אחרי שתבדקו את המודעה הישנה.</small></>
+    if (n.type === 'job') return <><b>{at(n)}</b><small>{n.goesUp ? UP_WORD[n.job.kind] : KIND[n.job.kind]}{!n.running && n.at && soon(n.at) ? `, ${inHow(n.at)}` : ''}</small>{whyDelay(n) && <small className="ask">ביקשתם {dayWord(dayKey(n.job.due))}, {clock(n.job.due)}. {whyDelay(n)}.</small>}</>
     if (n.type === 'pilot') return <><b>{at(n)}</b><small>{UP_WORD[n.kind] || 'תמונה ראשית אחרת'}, בטייס האוטומטי</small></>
     return <><span className="no">{c.p.onMarket ? 'אין מועד' : 'הנכס לא בשיווק'}</span>{n.skip && c.p.onMarket && <small>{n.skip}</small>}</> }
   const action = r => { const n = r.next, c = r.c, name = nameOf(c), toggle = () => setOpen(open === r.id ? '' : r.id)
     if (n.type === 'ask') return <button type="button" className="mk-btn pri" onClick={() => onOpen(c.id)} aria-label={`לבדיקה: ${name}`}>לבדיקה</button>
+    if (n.held) return <button type="button" className="mk-btn" onClick={() => onOpen(total.find(x => x.next.job?.id === n.held.id)?.id || c.id)} aria-label={`לבדיקה: ${name}, המודעה הכפולה`}>לבדיקה</button>
     if (n.type === 'job') return n.running || n.job.status !== 'waiting' || !n.goesUp ? <button type="button" className="mk-btn" onClick={() => onOpen(c.id)}>פרטים</button> : <button type="button" className="mk-btn" title={lock} disabled={off} aria-expanded={open === r.id} onClick={toggle} aria-label={`שינוי מועד: ${name}`}>שינוי מועד</button>
     if (c.l && !c.p.onMarket) return <button type="button" className="mk-btn" title={lock} disabled={off} onClick={() => onRemove(c)} aria-label={`מחיקת המודעה: ${name}`}>מחיקת המודעה</button>
     if (!c.l) { const w = kindsOf(c)[0]?.why; return <button type="button" className="mk-btn pri" title={w || lock} disabled={off || !!w} onClick={() => onWrite(c)} aria-label={`יצירת מודעה: ${name}`}>יצירת מודעה</button> }
@@ -155,7 +158,7 @@ export default function MarketNow({ rows, groupBy, total, week, days, nameOf, up
   const panel = r => { const c = r.c, job = r.next.type === 'job' ? r.next.job : null; return <MarketSchedule kinds={kindsOf(c)} job={job} days={days} busy={busy} nameOf={itemName} onClose={shut} onGo={(kind, when) => (job ? move(job, when, nameOf(c), c.id) : schedule(c, kind, when))}/> }
   // from the day it went up to the day it goes up again: how much of the wait is behind us
   const track = r => { const n = r.next, to = n.type === 'job' && n.goesUp ? (n.running ? Date.now() : Date.parse(n.at || 0)) : n.type === 'pilot' ? Date.parse(`${n.day}T12:00:00Z`) : 0
-    if (!r.c.l || !r.up) return null
+    if (!r.c.l || !r.up || n.type === 'ask' || n.held) return null
     if (!to) return <span className="ml-tk open" aria-hidden="true"/>
     const a = Date.parse(`${r.up}T09:00:00Z`), f = Math.max(0.03, Math.min(1, (Date.now() - a) / Math.max(1, to - a))); return <span className="ml-tk" aria-hidden="true"><i style={{ transform: `scaleX(${f.toFixed(3)})` }}/></span> }
 
@@ -178,7 +181,7 @@ export default function MarketNow({ rows, groupBy, total, week, days, nameOf, up
     <div className="ml-top"><div className="ml-hero">
       <div className="ml-n3" role="group" aria-label="מצב המודעות">{[['live', onAir, onAir === 1 ? 'פעילה עכשיו' : 'פעילות עכשיו', 'on'], ['next', counts.next, 'עם מועד הבא', ''], ...(counts.care ? [['care', counts.care, counts.care === 1 ? 'צריכה אתכם' : 'צריכות אתכם', 'care']] : [])].map(([k, n, he, cls]) => <button type="button" key={k} className={cls} onClick={() => { onShow(k); setTimeout(() => document.getElementById('ml-all')?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }), 30) }}><b>{n}</b><span>{he}</span></button>)}</div>
       {stopped ? <p><b>הכול עצור.</b> שום דבר לא יעלה עד שתמשיכו.</p> : upNext ? <button type="button" className="ml-nx" onClick={() => onOpen(upNext)}>{upNext.photo || upNext.p?.image ? <img src={pic(upNext.photo || upNext.p.image, 224, 168)} alt=""/> : <span className="ph"/>}<span><b>{itemName(upNext)}</b><span>{upNext.running ? 'עולה ברגע זה' : 'הבאה בתור'}{upNext.kind || upNext.job ? `, ${UP_WORD[upNext.kind || upNext.job.kind]}` : ''}</span></span>
-        <span className="t"><b>{upNext.running ? 'עכשיו' : upNext.at ? clock(upNext.at) : dayWord(upNext.day)}</b><span>{upNext.running ? 'במחשב המשרד' : upNext.at ? `${dayWord(dayKey(upNext.at))}, ${inHow(upNext.at)}` : 'בטייס האוטומטי'}</span></span></button> : <p>אין מודעה בתור. לוחצים על מועד פנוי בלוח כדי לבחור מה יעלה.</p>}
+        <span className="t"><b>{upNext.running ? 'עכשיו' : upNext.at ? clock(upNext.at) : dayWord(upNext.day)}</b><span>{upNext.running ? 'במחשב המשרד' : upNext.at ? `${dayWord(dayKey(upNext.at))}${soon(upNext.at) ? `, ${inHow(upNext.at)}` : ''}` : 'בטייס האוטומטי'}</span></span></button> : <p>אין מודעה בתור. לוחצים על מועד פנוי בלוח כדי לבחור מה יעלה.</p>}
       <button type="button" className="mk-btn pri" title={lock} disabled={off} onClick={onNew}><BIcon name="plus" size={16}/> מודעה חדשה</button></div>
       {sys}{notes}{pilotBar}</div>
 

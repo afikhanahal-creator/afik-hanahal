@@ -6,7 +6,7 @@
 import { useMemo, useState } from 'react'
 import { BIcon } from './brandIcons.jsx'
 import FilterBar, { useStoredFilter } from './MarketFilters.jsx'
-import { KIND } from '../lib/market-now.js'
+import { KIND, askWhy } from '../lib/market-now.js'
 import { QUEUE_LABELS, SOURCE_LABELS, jobSource, normText } from '../lib/market-filter.js'
 import { pilotWhat } from '../lib/market-pilot.js'
 import { dayWord } from './MarketPilot.jsx'
@@ -121,7 +121,7 @@ export default function MarketQueue({ order, jobs, pilot, cards, d, name, can, b
   const groups = useMemo(() => {
     if (f.sort && f.sort !== 'order') return [{ k: 'all', title: 'כל הבקשות', list: shown }]
     const m = new Map()
-    for (const r of shown) { const k = r.status === 'approval' ? 'look' : r.x?.running ? 'now' : r.at ? dayKey(r.at) : r.day ? r.day : 'wait'; if (!m.has(k)) m.set(k, []); m.get(k).push(r) }
+    for (const r of shown) { const k = r.status === 'approval' || r.x?.held ? 'look' : r.x?.running ? 'now' : r.at ? dayKey(r.at) : r.day ? r.day : 'wait'; if (!m.has(k)) m.set(k, []); m.get(k).push(r) }
     const rank = k => (k === 'look' ? 0 : k === 'now' ? 1 : k === 'wait' ? 3 : 2)
     return [...m].sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b)).map(([k, list]) => ({ k, list, title: k === 'look' ? 'מחכה להחלטה שלכם' : k === 'now' ? 'מתבצע עכשיו' : k === 'wait' ? 'ממתין למחשב במשרד' : /\d/.test(dayWord(k)) ? dayWord(k) : `${dayWord(k)} · ${dateLong(k)}` }))
   }, [shown, f.sort])
@@ -138,7 +138,7 @@ export default function MarketQueue({ order, jobs, pilot, cards, d, name, can, b
         <span className="mq-kind"><b>{QUEUE_LABELS[r.kind] || KIND[r.kind] || pilotWhat[r.kind] || 'פעולה'}</b>{r.status === 'running' && <span className="mq-tag amber">{st.he}</span>}<span>{r.by ? `ביקש: ${r.by.length > 22 ? `${r.by.slice(0, 22)}…` : r.by}` : SOURCE_LABELS[r.source] || 'הטייס האוטומטי'}</span>{!r.p && !r.j?.pid && r.j && <span>פריט אישי</span>}{r.l?.price === 1 && <span>מוצגת ב-₪1</span>}</span>
         {r.title ? <span className="mq-tt" dir="auto" title={r.title}>{r.title}</span> : r.upload && r.status !== 'approval' && <span className="mq-tx">{(r.j.packTries || 0) < 3 ? 'הטקסט נכתב עכשיו בענן' : 'הסוכן יכתוב את הטקסט מפרטי הנכס'}</span>}
         {r.text && <span className="mq-tx" dir="auto">{r.text}</span>}
-        {r.status === 'approval' && <span className="mq-tx">{r.j.note || 'הסוכן לא הצליח לאמת את התוצאה בפייסבוק.'}</span>}
+        {r.status === 'approval' && <span className="mq-tx">{askWhy(r.j)}</span>}
         {r.kind === 'renew' && <span className="mq-tx">חידוש של פייסבוק משאיר את הטקסט והתמונות כמו שהם.</span>}
         {r.photos.length > 1 && <span className="mq-strip" aria-label={r.own ? `${r.photos.length} תמונות יעלו בסדר הזה` : `${r.photos.length} תמונות לנכס`}>{r.photos.slice(1, 7).map((u, i) => <img key={u + i} src={pic(u, 92, 68)} alt="" loading="lazy"/>)}{r.photos.length > 7 && <small>+{r.photos.length - 7}</small>}{!r.own && r.upload && <small>הסדר הסופי ייקבע כשהטקסט ייכתב</small>}</span>}
         <div className="mq-acts">
@@ -150,7 +150,7 @@ export default function MarketQueue({ order, jobs, pilot, cards, d, name, can, b
           {can && wait && <button type="button" className="mk-btn sm" disabled={busy} onClick={() => onCancel(r.j)}>ביטול</button>}
         </div>
       </div>
-      <div className="mq-w">{r.status === 'running' ? <><b>עכשיו</b><span>בדפדפן במשרד</span></> : r.status === 'approval' ? <b className="ask">מחכה לכם</b> : r.at ? <><b>{clock(r.at)}</b><span>{dayWord(dayKey(r.at))}</span><small>{inHow(r.at)}</small></> : r.day ? <><b>{dayWord(r.day)}</b><span>הטייס יכניס לתור</span></> : <><b>ממתין</b><span>למחשב במשרד</span></>}
+      <div className="mq-w">{r.status === 'running' ? <><b>עכשיו</b><span>בדפדפן במשרד</span></> : r.status === 'approval' ? <b className="ask">מחכה לכם</b> : r.x?.held ? <><b className="ask">מחכה לכם</b><span>תצא אחרי שתבדקו את המודעה הכפולה</span></> : r.at ? <><b>{clock(r.at)}</b><span>{dayWord(dayKey(r.at))}</span><small>{inHow(r.at)}</small></> : r.day ? <><b>{dayWord(r.day)}</b><span>הטייס יכניס לתור</span></> : <><b>ממתין</b><span>למחשב במשרד</span></>}
         </div>
       {moving === r.id && <Move r={r} busy={busy} onMove={move} onClose={() => setMoving('')}/>}
     </article>
