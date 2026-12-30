@@ -34,11 +34,11 @@ export default function MarketSchedule({ kinds = [], days, job = null, start = n
   const save = async () => { setGo(true); setErr(''); const r = await onGo(kind, at); if (r?.error) { setErr(r.error); setGo(false) } }
   return <div className="msc" role="group" aria-label={job ? 'שינוי מועד' : 'תזמון'}>
     {!job && kinds.length > 1 && <div className="msc-l"><span>איך היא עולה שוב?</span><div className="msc-k" role="group" aria-label="איך היא עולה שוב">{kinds.map(x => <button type="button" key={x.k} aria-pressed={kind === x.k} disabled={!!x.why} onClick={() => setKind(x.k)}><b>{x.he}</b><small>{x.why || x.sub}</small></button>)}</div></div>}
+    {k?.warn && <p className="msc-w red"><b>{k.warn}</b></p>}
     {!far && <>
       <div className="msc-l"><span>באיזה יום?</span><div className="msc-d" role="group" aria-label="יום">{days.map(d => { const f = moments(d).filter(m => m.free).length, w = dayWord(d.day); return <button type="button" key={d.day} aria-pressed={day === d.day} disabled={!f} onClick={() => toDay(d)}><b>{['היום', 'מחר'].includes(w) ? w : `${WD(d.day)} ${short(d.day)}`}</b><small>{f ? (f === 1 ? 'מועד פנוי אחד' : `${f} פנויים`) : 'מלא'}</small></button> })}</div></div>
       <div className="msc-l"><span>באיזו שעה?</span><div className="msc-m" role="group" aria-label="שעה">{ms.map(m => <button type="button" key={m.at} aria-pressed={pick?.day === m.day && pick?.at === m.at} disabled={!m.free} onClick={() => setPick(m)}><b>{m.at}</b><small>{m.free ? 'פנוי' : m.past && !m.items.length ? 'כבר עבר' : m.items.length ? nameOf(m.items[0]) : 'היום מלא'}</small></button>)}</div></div></>}
     {far && <WhenPicker day={far.day} hour={far.hour} onChange={setFar}/>}
-    {k?.warn && <p className="msc-w red"><b>{k.warn}</b></p>}
     <p className="msc-w">המחשב במשרד מבצע את זה, ולכן הוא צריך להיות דלוק עם Chrome פתוח.{!job && k?.k !== 'renew' ? ' את הטקסט והתמונות אפשר לערוך אחרי התזמון.' : ''}</p>
     {err && <div className="mk-note red" role="alert">{err}</div>}
     <div className="msc-a"><button type="button" className="mk-btn pri" disabled={busy || go || !at || (!job && !kind)} onClick={save}><BIcon name="calendar" size={16}/> {go ? 'שומר…' : at ? `${job ? 'להעביר' : k?.go || 'לתזמן'} ${on(at.day)}, ${shown}` : 'בוחרים מועד'}</button>

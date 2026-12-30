@@ -8,7 +8,7 @@
 // (`market-refresh-action { op: 'job', do: 'move' }` — only its earliest time changes; the cap and the rest of the queue's rules still decide).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { DndContext, DragOverlay, MouseSensor, useSensor, useSensors, useDraggable, useDroppable } from '@dnd-kit/core'
+import { DndContext, DragOverlay, MouseSensor, useSensor, useSensors, useDraggable, useDroppable, pointerWithin } from '@dnd-kit/core'
 import { BIcon } from './brandIcons.jsx'
 import { KIND } from '../lib/market-now.js'
 import { dayWord } from './MarketPilot.jsx'
@@ -277,7 +277,7 @@ export default function MarketCalendar({ cards, closed, order, pilot = [], P, na
     </div>
     {msg && <div className={`mcal-msg mcal-toast${msg.red ? ' red' : ''}`} role="status"><span style={{ flex: 1 }}>{msg.text}</span>
       {msg.undo && <button type="button" disabled={busy} onClick={() => move(msg.undo.e, msg.undo.at)}>ביטול ההזזה</button>}<button type="button" onClick={() => setMsg(null)} aria-label="סגירת ההודעה">✕</button></div>}
-    <DndContext sensors={sensors} onDragStart={dragStart} onDragEnd={dragEnd} onDragCancel={() => setDrag(null)} accessibility={{ announcements: { onDragStart: () => 'הבקשה הורמה', onDragOver: ({ over }) => (over ? `מעל ${Number(String(over.id).slice(8))} בחודש` : ''), onDragEnd: ({ over }) => (over ? `הועברה ל-${Number(String(over.id).slice(8))} בחודש` : 'לא הוזזה'), onDragCancel: () => 'לא הוזזה' } }}>
+    <DndContext sensors={sensors} collisionDetection={pointerWithin} onDragStart={dragStart} onDragEnd={dragEnd} onDragCancel={() => setDrag(null)} accessibility={{ announcements: { onDragStart: () => 'הבקשה הורמה', onDragOver: ({ over }) => (over ? `מעל ${Number(String(over.id).slice(8))} בחודש` : ''), onDragEnd: ({ over }) => (over ? `הועברה ל-${Number(String(over.id).slice(8))} בחודש` : 'לא הוזזה'), onDragCancel: () => 'לא הוזזה' } }}>
     <div className="mcal-wrap">{mode === 'week' ? <div className={`mcal-week${drag ? ' dragon' : ''}`} role="grid" aria-label={`לוח שבועי, ${weekTitle}`}>
       {days7.map((k, i) => { const list = (byDay[k] || []), dt = new Date(`${k}T12:00:00Z`)
         return <Cell key={k} k={k} can={!!drag && k >= today && k !== drag.day} cls={`mcal-wd7${k === today ? ' today' : ''}${k < today ? ' past' : ''}${i === 6 ? ' sat' : ''}`} aria-label={`${dt.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}${list.length ? `, ${list.length} אירועים` : ''}`}>
