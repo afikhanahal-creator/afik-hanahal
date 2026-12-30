@@ -552,6 +552,8 @@ source: 'kurkoos', text })` with the wording of `lib/kurkoos-welcome.js` ("…ב
 lead on that site's board, with the buttons they tap (`onKurkoosLead` → `POST /api/wa-lead` there); no other chat leaves. The Kurkoos
 admin asks for Google reviews through this line: `kurkoos-send` (one text, stored like every message, never to a lead who opted out)
 and `kurkoos-replies` (who answered and who wrote "הסר", without the words). Its queue, pace and hours are in kurkoos-group `server/reviews.js`.
+The summaries of the Kurkoos academy's lessons go out from this office's Gmail: `kurkoos-mail` (`lib/kurkoos-mail.js`, the account of the lead mails): one
+address, a subject "סיכום שיעור N", one real PDF and nothing else. An unclear end is said as `maybe` and is never sent again by itself.
 **Meta Lead Ads leads** (`meta_leads`, admin "Lead Center") get the same welcome: the webhook (`/api/meta/webhook`, page
 event `leadgen`) and every sync call `welcomeMetaLead` → `Auto.welcomeExternalLead` (tested in `lib/automations-welcome.test.mjs`):
 the welcome template and on/off switch, sent from the office WhatsApp through Green API, logged in `automation_log` as
