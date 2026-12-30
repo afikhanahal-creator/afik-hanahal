@@ -13,7 +13,7 @@ is kept in `~/.afik/market-agent.json` and opens only `market-agent-*`. "נית�
 
 ## A sync
 
-1. `node market-agent.mjs beat`. `due` empty → stop here. `"stats": false` → the short read: only steps 2, 3, 6 and 7, no statistics and no chats (those are read once a day).
+1. `node market-agent.mjs beat`. `queue` in the answer → a job of the office is due: after this read is sent (step 7), or right away when `due` is empty, do "A job from the queue" below. `due` empty and no `queue` → stop here. `"stats": false` → the short read: only steps 2, 3, 6 and 7, no statistics and no chats (those are read once a day).
 2. Open a new Chrome tab and go through the checks in order, each from what is really seen: `chrome`, `extension`, `facebook` (signed in),
    `identity` (the name, and the number in the "Marketplace profile" link), `marketplace`, `listings`. A failed check is `false`, one
    that wasn't reached is left out, and the sync is still sent so the CRM shows what is wrong.
@@ -74,7 +74,8 @@ An ad that can't be parsed, or ids that don't match the ads in number, makes the
 ## A job from the queue
 
 Who takes it: `queue-watch.mjs`, a Windows task (`install-watch.ps1`) that asks the CRM every 5 minutes with no AI and no credits, and starts Claude with
-`queue-task.md` only when a request is due and Chrome is open. It needs one sign-in to Claude's command line by the person; until then the daily visits take the queue.
+`queue-task.md` only when a request is due and Chrome is open. It needs one sign-in to Claude's command line by the person. **The doorbell takes only the short actions (renew, remove, price, edit, cover, groups). Uploads (`publish`,
+`repost`) are taken by the daily visits only, always, also when the doorbell works:** every visit runs `next` once, and `beat` and `sync` answer with `queue` when one is due.
 `node queue-watch.mjs --dry` shows what it would do. `node market-agent.mjs ready` only looks (and says the computer is on); `next` takes.
 
 Only what the queue hands out, one at a time. `node market-agent.mjs next` gives a job, or why there is none (stopped, paused, the daily cap, the
