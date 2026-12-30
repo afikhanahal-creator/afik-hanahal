@@ -10,11 +10,12 @@
 //   type            names 16 px / 600, body 15 px, secondary 12.5 px, meta 11 px; inputs 16 px (iOS zooms below 16)
 //   spacing         4 · 8 · 12 · 16
 //   header          one row of who (back · face · name + phone), then one sideways-scrolling row of tools
-//   composer        the text on top, a bar of icon buttons under it, a round send button at its end
+//   composer        one row: "+" (files, gallery, booking link, emoji), the text, "תבניות", a round send (src/ChatPlus.jsx)
 export const MOBILE_MSG_CSS = `
 /* ── Touch screens: press-and-hold opens a bubble's menu (ChatMsgMenu), so the ▾ corner button never covers the text ── */
 @media (hover: none) {
   :root .wa-bubble .wa-bub-btn, :root .lcv-b .wa-bub-btn, :root .si-bub .wa-bub-btn { display: none !important; }
+  :root .wa-del-btn { display: none !important; }   /* it shows on hover only: on a phone it was an invisible delete button at the end of the row */
   :root .wa-bubble, :root .lcv-b, :root .si-bub { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   :root .wa-bubble a, :root .lcv-b a, :root .si-bub a { -webkit-touch-callout: default; }
 }
@@ -31,6 +32,7 @@ export const MOBILE_MSG_CSS = `
   :root .wa-root .wa-head-tools button { min-height: 32px; }
   :root .wa-root .wa-head-tools .lp-chip { max-width: none; }
   /* bubbles: wide like the WhatsApp app, one radius, comfortable text */
+  :root .wa-root .wa-msgs { padding: 10px 12px !important; }
   :root .wa-root .wa-bubble { max-width: 84% !important; min-width: 72px !important; font-size: 15px !important; line-height: 1.45 !important; border-radius: 12px !important; }
 }
 /* desktop: the tools are one row next to the name — when the pane is narrow it scrolls sideways instead of squeezing the name */
@@ -45,21 +47,24 @@ export const MOBILE_MSG_CSS = `
 @media (max-width: 760px) {
   :root.kb-open .wa-root .wa-head-tools, :root.kb-open .si-tools, :root.kb-open .lc-mbar-tools { display: none !important; }
   :root.kb-open .wa-root .wa-chathead { padding-bottom: 6px !important; }
+  :root.kb-open .ctp-chipsrow, :root.kb-open .si-chips { display: none !important; }
+  :root.kb-open .ccm { padding-bottom: 6px; }
+  :root.kb-open .ccm textarea, :root.kb-open .cpl .lcv-in { max-height: 116px !important; }
+}
+
+/* ── A phone with an open conversation: the system's top bar and bottom bar step aside (like WhatsApp), the back arrow brings the list and
+   them back. The header and the message box keep clear of the notch and of the home indicator ── */
+@media (max-width: 640px) {
+  :root .admin-shell:has(.wa-has-contact, .si-has-conv, .lc-has-lead) :is(.admin-mobile-topbar, .admin-bottom-nav) { display: none !important; }
+  :root .admin-shell:has(.wa-has-contact, .si-has-conv, .lc-has-lead) .admin-content.admin-content-full { padding-bottom: 0 !important; padding-top: env(safe-area-inset-top, 0px) !important; }
 }
 
 @media (max-width: 640px) {
-  /* ── Chats tab composer (ChatComposer) ── */
-  :root .ccm { padding: 6px 8px 8px; }
-  :root .ccm-card { border-radius: 22px; }
-  :root .ccm textarea { font-size: 16px; line-height: 22px; padding: 11px 14px 3px; min-height: 44px; max-height: 132px; }
-  :root .ccm-bar { gap: 2px; padding: 2px 4px 4px; }
-  :root .ccm-ib { width: 38px; height: 38px; border-radius: 50%; color: var(--ccm-sub); }
-  :root .ccm-ib svg { width: 21px; height: 21px; }
-  :root .ccm-tpl { width: 38px; height: 38px; padding: 0; margin: 0; justify-content: center; border: none; border-radius: 50%; font-size: 0; gap: 0; color: var(--ccm-sub); }
-  :root .ccm-tpl svg { width: 20px; height: 20px; }
-  :root .ccm-tpl[aria-pressed=true] { background: rgba(0,168,132,.12); }
-  :root .ccm-send { width: 42px; height: 42px; padding: 0; border-radius: 50%; margin-inline-start: auto; }
-  :root .ccm-send svg { width: 19px; height: 19px; }
+  /* ── The message box: one row (src/ChatPlus.jsx) — chats and the shared conversation ── */
+  :root .ccm { padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); }
+  :root .ccm-card, :root .lcv-card { border-radius: 22px; }
+  :root .ccm textarea, :root .cpl .lcv-in { font-size: 16px; line-height: 22px; padding: 11px 16px; min-height: 44px !important; max-height: 34dvh !important; }
+  :root .cpl-card:has(.ico) textarea { padding-inline-end: 4px; }
   :root .ccm-strip { padding: 6px 8px 6px 12px; }
   :root .ccm-emoji { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
   :root .ccm-emoji button { height: 44px; font-size: 24px; }
@@ -67,21 +72,31 @@ export const MOBILE_MSG_CSS = `
   /* ── The shared conversation (LeadConversation): Lead Center, the inbox's WhatsApp, the lead card ── */
   :root .lcv-b { max-width: 84% !important; font-size: 15px; line-height: 20px; border-radius: 12px; }
   :root .lcv-b.tail.out { border-top-right-radius: 4px; } :root .lcv-b.tail.in { border-top-left-radius: 4px; }
-  :root .lcv-card { border-radius: 22px; }
-  :root .lcv-in { font-size: 16px; line-height: 22px; min-height: 42px; padding: 10px 14px 2px; max-height: 132px; }
-  :root .lcv-bar { gap: 2px; padding: 2px 4px 4px; }
-  :root .lcv-tplbtn { width: 38px; height: 38px; padding: 0; gap: 0; justify-content: center; border: none; border-radius: 50%; background: transparent; }
-  :root .lcv-tplbtn span { display: none; }
-  :root .lcv-tplbtn svg { width: 20px; height: 20px; }
-  :root .lcv-tplbtn[aria-expanded=true] { background: rgba(0,168,132,.12); }
-  :root .lcv-send { height: 42px; min-width: 42px; padding: 0 14px; margin-inline-start: auto; justify-content: center; }
-  :root .lcv-send:not(.is-first):not(.is-label) { width: 42px; padding: 0; border-radius: 50%; font-size: 0; gap: 0; }
-  :root .lcv-send svg { width: 19px; height: 19px; flex: none; }
-  :root .lcv-quick { inset-inline: 4px; max-height: min(440px, 62vh); }
+  :root .lcv-tpl { padding: 6px 12px 6px 8px; }
+
+  /* ── The template's own editor (TemplateQuickEdit): the whole screen, above the keyboard while it is open ── */
+  :root.kb-open .tqe[role=dialog][aria-modal=true] { top: var(--vv-top, 0px) !important; left: 0 !important; right: 0 !important; height: var(--app-h, 100dvh) !important; max-height: none !important; }
+  :root .tqe [data-sticky-foot] button { min-height: 42px !important; }
+  :root .tqe .tqe-main { flex: 1 1 auto; font-size: 15px !important; background: #00805F !important; }
+  :root .tqe textarea { min-height: 150px; }
+  :root.kb-open .tqe [data-sticky-foot] { padding-block: 6px !important; flex-wrap: nowrap !important; }
+  :root.kb-open .tqe [data-sticky-foot] > :nth-child(n+3) { display: none !important; }
 
   /* small close / done buttons get a finger-sized target */
   :root .admin-shell .admin-notice > button:last-child { min-width: 36px !important; min-height: 36px !important; }
   :root .wa-root .wa-done-btn { width: 34px; height: 34px; font-size: 15px; }
+  /* ── The chat list: the top bar already names the screen, so the list starts with the search; the line's state shows only when it is not connected ── */
+  :root .wa-root .wa-listhead.is-ok { display: none !important; }
+  :root .wa-root .wa-listsearch { padding: 10px 12px !important; border-bottom: none !important; }
+  :root .wa-root .wa-listsearch > div { min-height: 44px; border-radius: 22px !important; padding: 0 16px !important; }
+  :root .wa-root .wa-listsearch input { height: 44px; }
+  :root .wa-root .wa-cname button { min-height: 28px !important; }
+  :root .wa-root .wa-newchat-m { display: inline-flex !important; }
+  :root .wa-root .wa-listtabs { padding: 0 12px 10px !important; scrollbar-width: none; }
+  :root .wa-root .wa-listtabs button { min-height: 36px !important; padding: 0 14px !important; font-size: 14px !important; }
+  :root .wa-root .wa-row { padding: 12px !important; }
+  /* the form's answers: one short line until opened */
+  :root .lfc[data-open="false"] .lfc-sub { display: none !important; }
   /* ── Lead Center list header: the KPIs a little smaller, the search box iOS-sized ── */
   :root .lc .lc-head-in { gap: 8px 10px; }
   :root .lc .lc-kpi { padding: 6px 10px; } :root .lc .lc-kpi b { font-size: 16px; }

@@ -24,6 +24,7 @@ import { useTemplateSave } from './lib/useTemplateSave.js'
 import { imageThumb } from './lib/templateImage.js'
 import { Icon, CatTile } from './uiIcons.jsx'
 import { useMsgLang } from './lib/msgLang.js'
+import { usePhone } from './lib/useMedia.js'
 import { projectGroups, projectSections, openingView, projectView, viewProject, templateMatches } from './lib/templateProjects.js'
 
 const TR = {
@@ -32,14 +33,14 @@ const TR = {
     edit: 'עריכת התבנית', editTip: 'שינוי הנוסח של התבנית עצמה, לכל הלידים', sent: 'נשלח', sentNow: 'נשלח', reset: 'שחזור הנוסח', none: 'לא נמצאו תבניות',
     close: 'סגירה', back: 'חזרה לרשימה', preview: 'תצוגה מקדימה', for: n => (n ? `כך ${n} יקבלו את ההודעה` : 'כך הליד יקבל את ההודעה'),
     keys: 'Enter הכנסה לתיבה · Ctrl+Enter שליחה', auto: 'הודעת הפתיחה', filesToo: n => (n === 1 ? 'יישלח גם קובץ אחד' : `יישלחו גם ${n} קבצים`), count: n => `${n} תבניות`, noImg: 'בלי התמונה', withImg: 'עם התמונה', editable: 'אפשר לערוך את הטקסט כאן לפני השליחה',
-    he: 'עברית', en: 'English', langLabel: 'שפת ההודעה', projects: 'פרויקטים', byStage: 'לפי שלב', mine: 'של הליד', clashTag: 'לבדוק מחיר', clash: c => `כתוב כאן ₪${c.said.toLocaleString('en-US')}, ובנכס ${c.now ? `רשום ₪${c.now.toLocaleString('en-US')}` : 'המחיר מופיע "בפנייה"'}`, live: 'התשובות מתעדכנות לבד מפרטי הנכס', out: 'הסרה מהצ\'אט', outAsk: n => `להסיר מהצ'אט את כל ${n} התבניות של הפרויקט? הן לא נמחקות, ואפשר להחזיר אותן במסך התבניות.`, outYes: 'להסיר', outNo: 'ביטול', outDone: 'הפרויקט הוסר מהצ\'אט', projectTip: 'כל התבניות של הפרויקט, לפי סדר השיחה',
+    he: 'עברית', en: 'English', langLabel: 'שפת ההודעה', projects: 'פרויקטים', byProject: 'לפי פרויקט', byStage: 'לפי שלב', recShort: 'מומלצות', searchM: 'חיפוש בתבניות', mine: 'של הליד', clashTag: 'לבדוק מחיר', clash: c => `כתוב כאן ₪${c.said.toLocaleString('en-US')}, ובנכס ${c.now ? `רשום ₪${c.now.toLocaleString('en-US')}` : 'המחיר מופיע "בפנייה"'}`, live: 'התשובות מתעדכנות לבד מפרטי הנכס', out: 'הסרה מהצ\'אט', outAsk: n => `להסיר מהצ'אט את כל ${n} התבניות של הפרויקט? הן לא נמחקות, ואפשר להחזיר אותן במסך התבניות.`, outYes: 'להסיר', outNo: 'ביטול', outDone: 'הפרויקט הוסר מהצ\'אט', projectTip: 'כל התבניות של הפרויקט, לפי סדר השיחה',
   },
   en: {
     title: 'Templates', search: 'Search by name or a word in the message', all: 'All', rec: 'Recommended', send: 'Send now', sending: 'Sending…', insert: 'Put in the box',
     edit: 'Edit the template', editTip: 'Change the template itself, for every lead', sent: 'Sent', sentNow: 'Sent', reset: 'Restore wording', none: 'No templates found',
     close: 'Close', back: 'Back to the list', preview: 'Preview', for: n => (n ? `What ${n} will receive` : 'What the lead will receive'),
     keys: 'Enter to the box · Ctrl+Enter send', auto: 'the welcome', filesToo: n => (n === 1 ? '1 file goes with it' : `${n} files go with it`), count: n => `${n} templates`, noImg: 'Without the picture', withImg: 'With the picture', editable: 'You can edit the text here before sending',
-    he: 'עברית', en: 'English', langLabel: 'Message language', projects: 'Projects', byStage: 'By stage', mine: 'lead\'s', clashTag: 'Check the price', clash: c => `This says ₪${c.said.toLocaleString('en-US')}, and the property ${c.now ? `has ₪${c.now.toLocaleString('en-US')}` : 'shows "price on request"'}`, live: 'The answers follow the property\'s record by themselves', out: 'Remove from the chats', outAsk: n => `Remove all ${n} templates of this project from the chats? They are not deleted, and the templates screen brings them back.`, outYes: 'Remove', outNo: 'Cancel', outDone: 'The project was removed from the chats', projectTip: 'Every template of the project, in the conversation\'s order',
+    he: 'עברית', en: 'English', langLabel: 'Message language', projects: 'Projects', byProject: 'By project', byStage: 'By stage', recShort: 'Suggested', searchM: 'Search templates', mine: 'lead\'s', clashTag: 'Check the price', clash: c => `This says ₪${c.said.toLocaleString('en-US')}, and the property ${c.now ? `has ₪${c.now.toLocaleString('en-US')}` : 'shows "price on request"'}`, live: 'The answers follow the property\'s record by themselves', out: 'Remove from the chats', outAsk: n => `Remove all ${n} templates of this project from the chats? They are not deleted, and the templates screen brings them back.`, outYes: 'Remove', outNo: 'Cancel', outDone: 'The project was removed from the chats', projectTip: 'Every template of the project, in the conversation\'s order',
   },
 }
 const norm = s => String(s || '').replace(/\s+/g, ' ').trim()
@@ -177,6 +178,54 @@ const CSS = `
 .ctp-win .ctp-bubble textarea{font-size:15px;line-height:1.55}
 .ctp-win .ctp-btn.pri,.ctp-win .ctp-btn.sec{height:42px;font-size:14px}
 .ctp-note{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;padding:8px 6px 0;font-size:12px;color:var(--ctp-sub)}
+/* a phone: the whole screen (above the keyboard while it is open) */
+@media (max-width:640px){.ctp-scrim{padding:0}}
+.ctp-win.ph{border-radius:0;box-shadow:none;outline:none;padding-top:env(safe-area-inset-top,0px)}
+html.kb-open .ctp-win.ph[role=dialog][aria-modal=true]{top:var(--vv-top,0px)!important;left:0!important;right:0!important;height:var(--app-h,100dvh)!important;max-height:none!important;border-radius:0!important}
+.ctp-mh{flex:none;border-bottom:1px solid var(--ctp-line)}
+.ctp-mtop{display:flex;align-items:center;gap:8px;padding:8px 12px 0}
+.ctp-axes{flex:1;min-width:0;display:flex;padding:3px;border-radius:12px;background:var(--ctp-soft)}
+.ctp-axes button{flex:1 1 0;min-width:0;min-height:0;height:38px;padding:0 4px;border:none;border-radius:9px;background:transparent;color:var(--ctp-sub);font:inherit;font-size:14.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+.ctp-axes button[aria-selected=true]{background:var(--ctp-panel);color:var(--ctp-text);font-weight:600;box-shadow:0 1px 3px rgba(11,20,26,.16)}
+.ctp-axes button:focus-visible,.ctp-mchips button:focus-visible{outline:2px solid var(--ctp-green);outline-offset:-2px}
+.ph .ctp-ib{width:44px;height:44px;border-radius:50%;color:var(--ctp-text)}
+.ph .ctp-search{height:44px;border:none;border-radius:12px;background:var(--ctp-soft)}
+.ph .ctp-search input{font-size:16px;-webkit-appearance:none;appearance:none}
+.ph .ctp-search input::-webkit-search-cancel-button{-webkit-appearance:none}
+.ph .ctp-seg{height:44px;border:none;border-radius:12px;padding:3px}
+.ph .ctp-seg button{height:38px;min-width:40px;font-size:14px;border-radius:9px}
+.ctp-mchips{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:10px 12px;scroll-padding:12px}
+.ctp-mchips::-webkit-scrollbar{display:none}
+.ctp-mchips button{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:0;height:36px;padding:0 14px;border:1px solid var(--ctp-line);border-radius:18px;background:transparent;color:var(--ctp-text);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.ctp-mchips button span{font-size:12.5px;color:var(--ctp-sub);font-variant-numeric:tabular-nums}
+.ctp-mchips button[aria-pressed=true]{background:var(--ctp-text);border-color:var(--ctp-text);color:var(--ctp-panel);font-weight:600}
+.ctp-mchips button[aria-pressed=true] span{color:inherit;opacity:.75}
+.ctp-mtop:last-child{padding-bottom:10px}
+.ph .ctp-body{border-top:none!important}
+.ph .ctp-list{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.ph .ctp-row{padding:12px 16px;gap:12px}
+.ph .ctp-row+.ctp-row{border-top:1px solid var(--ctp-line)}
+.ph .ctp-row[aria-selected=true]{background:transparent}.ph .ctp-row[aria-selected=true]::before{content:none}
+.ph .ctp-row:active{background:var(--ctp-hover)}
+.ph .ctp-row .t{font-size:16px;flex-wrap:wrap}.ph .ctp-row .t>span:first-child{white-space:normal;max-width:100%}
+.ph .ctp-row .p{font-size:14px;line-height:1.45;margin-top:3px}
+.ph .ctp-sec{padding:12px 16px 6px;font-size:13px}
+.ph .ctp-proj{margin-top:12px;padding:12px 16px;border-top:1px solid var(--ctp-line);border-bottom:none;font-size:13px;flex-wrap:wrap}
+.ph .ctp-proj .ctp-btn{height:40px}
+.ph .ctp-pv{border:none}
+.ph .ctp-pv>div:first-child{padding:6px 6px 6px 14px!important}[dir=rtl] .ph .ctp-pv>div:first-child,.ph[dir=rtl] .ctp-pv>div:first-child{padding:6px 6px 6px 14px!important}
+.ph .ctp-chat{padding:16px 12px}
+.ph .ctp-bubble{width:100%;max-width:100%}
+.ph .ctp-bubble textarea{font-size:16px;line-height:1.5}
+.ph .ctp-bubble img{max-height:34vh}
+.ph .ctp-acts{gap:4px;padding:10px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+.ph .ctp-acts .ctp-btn.pri,.ph .ctp-acts .ctp-btn.sec{height:48px;font-size:16px;border-radius:14px}
+.ph .ctp-btn.pri{background:#00805F}
+.ph .ctp-more .ctp-btn{height:40px;font-size:14px}
+html.kb-open .ph .ctp-more .ctp-btn:nth-child(n+2){display:none}
+.ctp-msugg{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:8px 12px 2px}
+.ctp-msugg::-webkit-scrollbar{display:none}
+.ctp-msugg button{flex:none;min-height:0;height:36px;padding:0 14px;border:1px solid var(--ctp-line);border-radius:18px;background:var(--ctp-field);color:var(--ctp-text);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
 @media (prefers-reduced-motion:no-preference){.ctp-scrim{animation:ctpFade .14s ease-out}}
 @keyframes ctpFade{from{opacity:0}to{opacity:1}}
 @keyframes ctpIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -209,32 +258,25 @@ function Thumb({ x, size = 36 }) {
   return <CatTile cat={x.cat} color={c?.color} size={size}/>
 }
 
-// ── The templates window (over the composer) ──────────────────────────────────────────────────────────────────────
-const DESK_Q = '(min-width: 900px)'
-export function useDesk() {
-  const [on, setOn] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(DESK_Q).matches)
-  useEffect(() => { const m = window.matchMedia?.(DESK_Q); if (!m) return undefined; const f = () => setOn(m.matches); f(); m.addEventListener('change', f); return () => m.removeEventListener('change', f) }, [])
-  return on
-}
+// ── The templates window: one for every chat. A computer: three panes over the whole height. A phone (`ph`): the whole screen — what to look
+//    through (by project · by stage · recommended) and the search on top, the messages under them, a tap opens the message to read, edit and send ──
 export default function ChatTemplatePicker(props) {
   useCtpCss()
-  const desk = useDesk()
-  if (!desk) return <Picker {...props}/>
   // clicks, drops and pastes in the window never reach the chat under it (React events pass through a portal)
   const stop = e => e.stopPropagation()
   return createPortal(
     <div className="ctp-scrim" onMouseDown={stop} onPaste={stop} onDragEnter={stop} onDragOver={stop} onDrop={stop}
       onClick={e => { e.stopPropagation(); if (e.target === e.currentTarget) props.onClose?.() }}>
-      <Picker {...props} full/>
+      <Picker {...props}/>
     </div>, document.body)
 }
 
-function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert, onEdit, onSaved, onClose, full = false, autoId = '', initialQuery = '' }) {
+function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert, onEdit, onSaved, onClose, autoId = '', initialQuery = '' }) {
   const t = TR[lang] || TR.he
   const rtl = lang !== 'en'
   const rootRef = useRef(null), listRef = useRef(null), areaRef = useRef(null)
   const width = useWidth(rootRef)
-  const wide = width >= (full ? 820 : 860), split = full || width >= 600
+  const ph = usePhone(), wide = !ph && width >= 820, split = !ph
   const [tplLang, setTplLang] = useMsgLang(lead)
   const [viewPick, setView] = useState('')            // '' = the category of the lead's stage
   const [q, setQ] = useState(initialQuery)
@@ -289,7 +331,7 @@ function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert
     const ok = await onSend?.(textOf(x), { id: x.id, image: imgOf(x), files: templateAttachments({ ...x, image: imgOf(x) }) })
     setBusy(null)
     if (ok) setJustSent(s => ({ ...s, [x.id]: true }))
-    if (full) onClose?.()   // back to the conversation: the message (or why it wasn't sent) shows there
+    onClose?.()   // back to the conversation: the message (or why it wasn't sent) shows there
   }
   const insert = x => { if (x) onInsert?.(textOf(x), { ...x, image: imgOf(x) }, tplLang) }
   const move = d => {
@@ -298,7 +340,7 @@ function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert
   }
   const onKey = e => {
     const tag = e.target.tagName
-    if (full && e.key === 'Tab') {   // the focus stays in the window
+    if (e.key === 'Tab') {   // the focus stays in the window
       const f = [...rootRef.current.querySelectorAll('button:not([disabled]),input,textarea')].filter(el => el.offsetParent !== null)
       const a = document.activeElement
       if (f.length && e.shiftKey && a === f[0]) { e.preventDefault(); f[f.length - 1].focus() }
@@ -313,6 +355,10 @@ function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert
     else if (e.key === 'Enter') { e.preventDefault(); if (!split && !showPv) setShowPv(true); else insert(sel) }
   }
   const pickView = v => { setView(v); setQ(''); setAskOut(false) }
+  // a phone opens without the keyboard: the focus is on the window, not on the search box
+  useEffect(() => { if (ph) rootRef.current?.focus({ preventScroll: true }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const chipsRef = useRef(null)
+  useEffect(() => { const el = chipsRef.current?.querySelector('[aria-pressed=true]'); if (el) el.scrollIntoView({ block: 'nearest', inline: 'center' }) }, [view, ph, ql === ''])
   const [askOut, setAskOut] = useState(false)          // "הסרה מהצ'אט": asked inside the list, no second window
   const projItems = viewProj ? all.filter(x => sameProject(x.project, viewProj)) : []
   const takeOut = async () => { const name = viewProj; setAskOut(false); if (await tplSave.setProject(name, true)) setView('') }
@@ -323,47 +369,72 @@ function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert
   const stageTag = <span className="ctp-stage">{lang === 'en' ? 'stage' : 'השלב'}</span>
   const mineTag = <span className="ctp-stage">{t.mine}</span>
 
-  const header = (
+  const axis = viewProj ? 'proj' : view === 'rec' ? 'rec' : 'stage'
+  const axes = [projViews.length && ['proj', t.byProject, () => pickView(projViews[0].id)], ['stage', t.byStage, () => pickView(views.find(v => v.id === stageCat) ? stageCat : views[0]?.id || 'all')], recommended.length && ['rec', t.recShort, () => pickView('rec')]].filter(Boolean)
+  const langSeg = (
+    <div className="ctp-seg" role="group" aria-label={t.langLabel}>
+      {['he', 'en'].map(l => <button key={l} type="button" aria-pressed={tplLang === l} aria-label={t[l]} title={'ההודעה תיכתב בשפה הזו · נשמר לאדם הזה, גם לאוטומציות'} onClick={() => setTplLang(l)}>{ph ? (l === 'he' ? 'עב' : 'EN') : t[l]}</button>)}
+    </div>
+  )
+  const header = ph ? (
+    <div className="ctp-mh">
+      <div className="ctp-mtop">
+        <div className="ctp-axes" role="tablist" aria-label={t.title}>
+          {axes.map(([id, label, go]) => <button key={id} type="button" role="tab" aria-selected={!ql && axis === id} onClick={go}>{label}</button>)}
+        </div>
+        <button type="button" className="ctp-ib" onClick={onClose} aria-label={t.close}><Icon name="x" size={22}/></button>
+      </div>
+      <div className="ctp-mtop">
+        <label className="ctp-search"><Icon name="search" size={18}/><input type="search" enterKeyHint="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t.searchM} aria-label={t.search}/></label>
+        {langSeg}
+      </div>
+      {!ql && axis !== 'rec' && (
+        <div ref={chipsRef} className="ctp-mchips" role="group" aria-label={axis === 'proj' ? t.projects : t.byStage}>
+          {(axis === 'proj' ? projViews : views.filter(v => v.id !== 'rec')).map(v => <button key={v.id} type="button" aria-pressed={view === v.id} onClick={() => pickView(v.id)}><bdi>{v.label}</bdi><span>{v.n}</span></button>)}
+        </div>
+      )}
+    </div>
+  ) : (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px 10px' }}>
-      {split && <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 'none' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 'none' }}>
         <span style={{ display: 'inline-flex', width: 30, height: 30, borderRadius: 9, alignItems: 'center', justifyContent: 'center', background: 'rgba(0,168,132,.12)', color: 'var(--ctp-green)' }}><Icon name="file" size={16}/></span>
         <div style={{ lineHeight: 1.2 }}><b style={{ fontSize: 14.5 }}>{t.title}</b><div style={{ fontSize: 11.5, color: 'var(--ctp-sub)' }}>{t.count(all.length)}</div></div>
-      </div>}
-      <label className="ctp-search"><Icon name="search" size={16}/><input value={q} onChange={e => setQ(e.target.value)} placeholder={t.search} aria-label={t.search} autoFocus/></label>
-      <div className="ctp-seg" role="group" aria-label={t.langLabel}>
-        {['he', 'en'].map(l => <button key={l} type="button" aria-pressed={tplLang === l} title={'ההודעה תיכתב בשפה הזו · נשמר לאדם הזה, גם לאוטומציות'} onClick={() => setTplLang(l)}>{t[l]}</button>)}
       </div>
+      <label className="ctp-search"><Icon name="search" size={16}/><input value={q} onChange={e => setQ(e.target.value)} placeholder={t.search} aria-label={t.search} autoFocus/></label>
+      {langSeg}
       <button type="button" className="ctp-ib" onClick={onClose} aria-label={t.close} title={t.close}><Icon name="x" size={18}/></button>
     </div>
   )
 
+  const outBar = !ql && viewProj && onSaved && projItems.length > 0 && (askOut
+        ? <div className="ctp-proj ask" role="alertdialog" aria-label={t.out}><span>{t.outAsk(projItems.length)}</span><button type="button" className="ctp-btn sec sm" autoFocus onClick={takeOut}>{t.outYes}</button><button type="button" className="ctp-btn ghost sm" onClick={() => setAskOut(false)}>{t.outNo}</button></div>
+        : <div className="ctp-proj">{projItems.some(x => x.pid) ? <><Icon name="check" size={14} sw={2.2}/><span>{t.live}</span></> : <span/>}<button type="button" className="ctp-btn ghost sm" onClick={() => setAskOut(true)}><Icon name="x" size={14}/>{t.out}</button></div>)
+
   const list = (
     <div ref={listRef} className="ctp-list" role="listbox" aria-label={t.title}>
       {tplSave.state.phase === 'out' && <div role="status" className="ctp-proj"><Icon name="check" size={14} sw={2.4}/><span>{t.outDone} · <bdi>{tplSave.state.name}</bdi></span><button type="button" className="ctp-btn ghost sm" onClick={() => tplSave.setProject(tplSave.state.name, false)}><Icon name="undo" size={14}/>{lang === 'en' ? 'Undo' : 'החזרה'}</button></div>}
-      {!ql && viewProj && onSaved && projItems.length > 0 && (askOut
-        ? <div className="ctp-proj ask" role="alertdialog" aria-label={t.out}><span>{t.outAsk(projItems.length)}</span><button type="button" className="ctp-btn sec sm" autoFocus onClick={takeOut}>{t.outYes}</button><button type="button" className="ctp-btn ghost sm" onClick={() => setAskOut(false)}>{t.outNo}</button></div>
-        : <div className="ctp-proj">{projItems.some(x => x.pid) ? <><Icon name="check" size={14} sw={2.2}/><span>{t.live}</span></> : <span/>}<button type="button" className="ctp-btn ghost sm" onClick={() => setAskOut(true)}><Icon name="x" size={14}/>{t.out}</button></div>)}
+      {!ph && outBar}
       {!flat.length && <div style={{ padding: 28, textAlign: 'center', color: 'var(--ctp-sub)' }}>{t.none}</div>}
       {sections.map(s => (
         <div key={s.id} role="group" aria-label={s.label || undefined}>
-          {s.label && <div className="ctp-sec">{s.star ? <span style={{ color: 'var(--ctp-green)' }}><Icon name="star" size={13} sw={2}/></span> : <span style={{ width: 7, height: 7, borderRadius: '50%', background: s.color }}/>}{s.label}<span style={{ fontWeight: 500 }}>· {s.items.length}</span></div>}
+          {s.label && <div className="ctp-sec">{s.star ? <span style={{ color: 'var(--ctp-green)' }}><Icon name="star" size={13} sw={2}/></span> : !ph && <span style={{ width: 7, height: 7, borderRadius: '50%', background: s.color }}/>}{s.label}<span style={{ fontWeight: 500 }}>{ph ? s.items.length : `· ${s.items.length}`}</span></div>}
           {s.items.map(x => {
             const key = `${s.id}:${x.id}`, on = cur?.key === key
             const wasSent = justSent[x.id] || sentIds.has(x.id)
             return (
               <div key={key} role="option" aria-selected={on} className="ctp-row"
                 onClick={() => { setSelKey(key); if (!split) setShowPv(true) }} onDoubleClick={() => insert(x)}>
-                <Thumb x={x}/>
+                {(!ph || x.image) && <Thumb x={x} size={ph ? 48 : 36}/>}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="t"><span>{titleOf(x, tplLang)}</span>{x.project && !viewProj && <span className="ctp-ptag" title={x.project}><Icon name="home" size={10}/><span>{x.project}</span></span>}{x.clash && <span className="ctp-badge" style={{ color: '#B45309', background: 'rgba(192,138,46,.14)' }}>{t.clashTag}</span>}{x.id === autoId && <span className="ctp-badge"><Icon name="star" size={10} sw={2.4}/>{t.auto}</span>}{x.files?.length > 0 && <PaperClip n={x.files.length}/>}{wasSent && <span className="ctp-badge"><Icon name="check" size={11} sw={2.4}/>{t.sent}</span>}</div>
-                  <div className="p">{(edits[ek(x)] ?? x.text).replace(/\n+/g, ' · ') || '—'}</div>
+                  <div className="t"><span>{titleOf(x, tplLang)}</span>{x.project && !viewProj && <span className="ctp-ptag" title={x.project}><Icon name="home" size={10}/><span>{x.project}</span></span>}{x.clash && <span className="ctp-badge" style={{ color: 'var(--au-amber-text)', background: 'rgba(192,138,46,.14)' }}>{t.clashTag}</span>}{x.id === autoId && <span className="ctp-badge"><Icon name="star" size={10} sw={2.4}/>{t.auto}</span>}{x.files?.length > 0 && <PaperClip n={x.files.length}/>}{wasSent && <span className="ctp-badge"><Icon name="check" size={11} sw={2.4}/>{t.sent}</span>}</div>
+                  <div className="p">{(edits[ek(x)] ?? x.text).replace(/\n+/g, ' ') || '—'}</div>
                 </div>
-                {!split && <span style={{ color: 'var(--ctp-sub)' }}><Icon name={rtl ? 'chevronLeft' : 'chevronRight'} size={16}/></span>}
               </div>
             )
           })}
         </div>
       ))}
+      {ph && outBar}
     </div>
   )
 
@@ -390,9 +461,9 @@ function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert
             </button>
           </div>
         )}
-        {sel.clash && <div className="ctp-note" role="note" style={{ color: '#B45309', fontWeight: 600 }}><Icon name="bolt" size={13}/>{t.clash(sel.clash)}</div>}
+        {sel.clash && <div className="ctp-note" role="note" style={{ color: 'var(--au-amber-text)', fontWeight: 600 }}><Icon name="bolt" size={13}/>{t.clash(sel.clash)}</div>}
         {sel.files?.length > 0 && <div className="ctp-note"><Icon name="paperclip" size={13}/>{t.filesToo(sel.files.length)}</div>}
-        {full && <div className="ctp-note"><Icon name="pencil" size={13}/>{t.editable}</div>}
+        <div className="ctp-note"><Icon name="pencil" size={13}/>{t.editable}</div>
       </div>
       <div className="ctp-acts">
         {((savedKey === ek(sel) && tplSave.state.phase !== 'out') || tplSave.state.phase === 'error') && <SaveTemplateNote lang={lang} state={tplSave.state} onUndo={tplSave.undo} color="var(--ctp-green)"/>}
@@ -402,9 +473,9 @@ function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert
           </button>
           <button type="button" className="ctp-btn sec" style={{ flex: 1 }} onClick={() => insert(sel)}><Icon name="insert" size={16} flip={rtl}/>{t.insert}</button>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+        <div className="ctp-more" style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
           {changed && onSaved && <SaveTemplateButton lang={lang} busy={tplSave.state.phase === 'saving'} onClick={saveTpl} color="var(--ctp-green)"/>}
-          {onEdit && <button type="button" className="ctp-btn ghost sm" title={t.editTip} onClick={() => { if (full) onClose?.(); onEdit(sel, changed ? { [tplLang]: savedWording(sel, tplLang, textOf(sel), markedOf(sel), lead || {}) } : null, tplLang, !!changed) }}><Icon name="pencil" size={14}/>{t.edit}</button>}
+          {onEdit && <button type="button" className="ctp-btn ghost sm" title={t.editTip} onClick={() => { onClose?.(); onEdit(sel, changed ? { [tplLang]: savedWording(sel, tplLang, textOf(sel), markedOf(sel), lead || {}) } : null, tplLang, !!changed) }}><Icon name="pencil" size={14}/>{t.edit}</button>}
           {changed && <button type="button" className="ctp-btn ghost sm" onClick={() => setEdits(s => { const n = { ...s }; delete n[ek(sel)]; return n })}><Icon name="undo" size={14}/>{t.reset}</button>}
           {split && <span style={{ marginInlineStart: 'auto', fontSize: 11.5, color: 'var(--ctp-sub)' }}>{t.keys}</span>}
         </div>
@@ -413,22 +484,20 @@ function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert
   )
 
   return (
-    <div ref={rootRef} className={full ? 'ctp ctp-in ctp-win' : 'ctp ctp-in'} dir={rtl ? 'rtl' : 'ltr'} onKeyDown={onKey}
-      {...(full ? { role: 'dialog', 'aria-modal': true, 'aria-label': t.title } : {})}
-      style={full ? vars(WA) : { ...vars(WA), flexShrink: 0, height: 'min(540px, 66vh)', display: 'flex', flexDirection: 'column', background: 'var(--ctp-panel)', borderTop: '1px solid var(--ctp-line)', boxShadow: '0 -8px 24px rgba(11,20,26,.08)' }}>
-      {header}
-      {!wide && projViews.length > 0 && (
+    <div ref={rootRef} className={`ctp ctp-in ctp-win${ph ? ' ph' : ''}`} dir={rtl ? 'rtl' : 'ltr'} onKeyDown={onKey} tabIndex={-1} role="dialog" aria-modal aria-label={t.title} style={vars(WA)}>
+      {!(ph && showPv && preview) && header}
+      {!wide && !ph && projViews.length > 0 && (
         <div className="ctp-chips" role="group" aria-label={t.projects}>
           <span className="ctp-plabel">{t.projects}</span>
           {projViews.map(v => <button key={v.id} type="button" aria-pressed={!ql && view === v.id} title={v.full} onClick={() => pickView(v.id)}><Icon name="home" size={13}/><bdi>{v.label}</bdi><span className="ctp-pn">{v.n}</span>{v.mine && mineTag}</button>)}
         </div>
       )}
-      {!wide && (
+      {!wide && !ph && (
         <div className="ctp-chips" role="group" aria-label={t.byStage}>
           {views.map(v => <button key={v.id} type="button" aria-pressed={!ql && view === v.id} title={v.full} onClick={() => pickView(v.id)}>{v.icon === 'star' ? <span style={{ color: 'var(--ctp-green)' }}><Icon name="star" size={13} sw={2}/></span> : v.cat ? <span style={{ width: 7, height: 7, borderRadius: '50%', background: v.cat.color, flex: 'none' }}/> : null}{v.label} <span style={{ opacity: .7 }}>{v.n}</span>{v.stage && stageTag}</button>)}
         </div>
       )}
-      <div className="ctp-body" style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: wide ? (full ? 'clamp(200px,19%,248px) minmax(0,1fr) minmax(320px,1.08fr)' : '196px minmax(0,1fr) minmax(320px,1.08fr)') : split ? 'minmax(0,1fr) minmax(280px,1fr)' : 'minmax(0,1fr)', borderTop: '1px solid var(--ctp-line)' }}>
+      <div className="ctp-body" style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: wide ? 'clamp(200px,19%,248px) minmax(0,1fr) minmax(320px,1.08fr)' : split ? 'minmax(0,1fr) minmax(280px,1fr)' : 'minmax(0,1fr)', borderTop: '1px solid var(--ctp-line)' }}>
         {wide && (
           <nav className="ctp-nav" aria-label={t.title}>
             {projViews.length > 0 && <>
@@ -436,7 +505,7 @@ function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert
               {projViews.map(v => (
                 <button key={v.id} type="button" aria-pressed={!ql && view === v.id} title={v.full} onClick={() => pickView(v.id)}>
                   <span className="ctp-ptile"><Icon name="home" size={14}/></span>
-                  <span className="ctp-pname" title={v.label} style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.label}{full && v.mine && <> {mineTag}</>}</span>{!full && v.mine && mineTag}<span className="n">{v.n}</span>
+                  <span className="ctp-pname" title={v.label} style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.label}{v.mine && <> {mineTag}</>}</span><span className="n">{v.n}</span>
                 </button>
               ))}
               <div className="ctp-navh">{t.byStage}</div>
@@ -468,6 +537,7 @@ export function ChatQuickChips({ WA, lead, msgs = [], autoConfig, lang = 'he', o
   const t = QT[lang] || QT.he
   const rtl = lang !== 'en'
   const [tplLang] = useMsgLang(lead)
+  const ph = usePhone()
   const { recommended, propTpls, leadProp } = useTemplateData({ lead, msgs, autoConfig, tplLang })
   const [busy, setBusy] = useState(null)
   const [open, setOpen] = useState(false)
@@ -487,6 +557,8 @@ export function ChatQuickChips({ WA, lead, msgs = [], autoConfig, lang = 'he', o
   }, [open])
   const send = async x => { setBusy(x.id); await onSend?.(x.text, { image: x.image, files: templateAttachments(x) }); setBusy(null) }
   if (!recommended.length && !propTpls.length) return null
+  // a phone: the suggestions alone, one line — "תבניות" is in the message box, and sending waits for the box (a chip that sends is easy to hit by mistake)
+  if (ph) return recommended.length ? <div className="ctp ctp-chipsrow ctp-msugg" role="group" aria-label={t.label} dir={rtl ? 'rtl' : 'ltr'} style={vars(WA)}>{recommended.map(x => <button key={x.id} type="button" onClick={() => onInsert?.(x.text, x, tplLang)}>{titleOf(x, lang)}</button>)}</div> : null
   const groups = []
   for (const x of propTpls) { const g = groups.find(g => sameProject(g.project, x.project)); if (g) g.items.push(x); else groups.push({ project: String(x.project).trim(), items: [x] }) }
   const thumb = x => x.image ? <img className="ctp-thumb" src={imageThumb(x.image, 56)} alt="" width={26} height={26} style={{ borderRadius: '50%' }}/> : <CatTile cat={x.cat} color={catOf(x.cat)?.color} size={26} radius={13}/>

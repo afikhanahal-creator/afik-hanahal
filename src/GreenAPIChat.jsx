@@ -7,6 +7,8 @@ import { adminToken } from './adminAuth.js'
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, memo } from 'react'
 import { useAdminTheme } from './adminTheme.js'
 import { WAText } from './waFormat.jsx'
+import { isTouch } from './lib/useMedia.js'
+import { Icon as UIcon } from './uiIcons.jsx'
 import ChatTemplatePicker, { ChatQuickChips } from './ChatTemplatePicker.jsx'
 import ChatComposer from './ChatComposer.jsx'
 import { useAttachments, useFileDrop, DropOverlay } from './ChatAttachments.jsx'
@@ -254,6 +256,7 @@ const ChatRow = memo(function ChatRow({ lead, lastMsg, isActive, isRowLoading, u
 }, rowEq)
 
 const PAGE_MSGS = 60
+const DRAFTS = new Map()   // phone → what was typed and not sent (this session)
 
 export default function GreenAPIChat({ leads = [], lang = 'he', initialContact = null, onOpenLead, onUpdateLead, onUpdateStatus, stageLabels = {}, onDeleteLead, onNewMessage, onSentMessage, onReadChange, autoConfig = null, onAutoConfigSaved, onLeadAdded }) {
 
@@ -689,12 +692,19 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
     }
   }, [chats, contact?.phone])
 
+  // the keyboard opens or the message box grows: the newest message stays in view (it used to slide under the box)
+  useEffect(() => {
+    const el = scrollRef.current; if (!el || typeof ResizeObserver === 'undefined') return undefined
+    const ro = new ResizeObserver(() => { if (isNearBottom.current) el.scrollTo({ top: el.scrollHeight, behavior: 'instant' }) })
+    ro.observe(el); return () => ro.disconnect()
+  }, [contact?.phone])
+
   // ── Actions ──────────────────────────────────────────────────────────────
   const selectContact = (lead) => {
     setContact(lead)
     fetchMsgs(lead.phone)
     setEmoji(false)
-    setTimeout(() => inputRef.current?.focus(), 80)
+    if (!isTouch()) setTimeout(() => inputRef.current?.focus(), 80)   // a phone opens the chat to read, without the keyboard
   }
 
   // override = a ready text (the template picker): sent as is, the typed draft and any attachment stay untouched
@@ -702,6 +712,11 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
   // from Vercel), the text as the first file's caption; a bubble per file; what failed stays in the tray to try again
   // fromTray = the box's own files (statuses in the tray, the text put back on failure); false = a template sent as is
   // (its files are already in storage — sent by URL, the typed draft and the tray untouched)
+  // a send that failed returns its text to the box of ITS chat — another chat may be open by now
+  const putBack = (p, msg, img, quoted) => {
+    if (boxPhone.current === p) { setInput(cur => cur || msg); if (img) setTplImg(cur => cur || img); if (quoted) setReplyTo(cur => cur || quoted) }
+    else if (!DRAFTS.get(p)) DRAFTS.set(p, { input: msg, tplImg: img || null, inserted: null, files: [] })
+  }
   const sendFilesMsg = async (p, msg, files, { fromTray = true, quotedMessageId } = {}) => {
     const base = Date.now()
     setSending(true); setEmoji(false)
@@ -728,7 +743,7 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
     if (fromTray) {
       att.items.slice(0, r.sent).forEach(x => att.remove(x.id))
       att.items.slice(r.sent).forEach((x, k) => att.setStatus(r.sent + k, ''))
-      if (r.sent === 0) setInput(msg)
+      if (r.sent === 0) putBack(p, msg)
     }
     alert('הקובץ לא נשלח.\n\n' + (/\b466\b|quota/i.test(r.error || '') ? QUOTA_MSG : (r.error || 'שליחה נכשלה')))
     return false
@@ -795,7 +810,7 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
     } catch (e) {
       alert('ההודעה לא נשלחה.\n\n' + e.message)
       setChats(prev => ({ ...prev, [p]: (prev[p]||[]).filter(m => m.id !== optId) }))
-      if (!fromPicker) { setInput(cur => cur || msg); if (boxImg) setTplImg(cur => cur || boxImg); if (quoted) setReplyTo(cur => cur || quoted) }
+      if (!fromPicker) putBack(p, msg, boxImg, quoted)
     }
     return ok
   }
@@ -873,7 +888,8 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
     if (extra.length) { att.addRemote(extra); setTplImg(null) }
     else setTplImg(tpl?.image ? { url: tpl.image, title: tplLang === 'en' ? (tpl.en_title || tpl.he_title) : (tpl.he_title || tpl.en_title) } : null)
     setInserted(tpl ? { tpl, lang: tplLang, text, marked: renderTemplate(tpl, chatLead || {}, cfgEff || undefined, tplLang, { keys: true }) } : null)
-    setTimeout(() => { const el = inputRef.current; if (el) { el.focus(); el.setSelectionRange(text.length, text.length) } }, 30)
+    // on a phone the keyboard stays down, so the whole message can be read before it is sent
+    if (!isTouch()) setTimeout(() => { const el = inputRef.current; if (el) { el.focus(); el.setSelectionRange(text.length, text.length) } }, 30)
   }
   // "שמירת תבנית": the edited text in the box takes the template's place, one click, with undo (src/lib/useTemplateSave.js)
   const tplSave = useTemplateSave({ lang, onSaved: next => { setCfgLocal(next); onAutoConfigSaved?.(next) } })
@@ -893,7 +909,23 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
   }
   const openEdit = (tpl, initial, tplLang, fromChat) => setEditTpl({ tpl, initial, lang: tplLang, fromChat })
   const boxChanged = !!(inserted && input.trim() && input.trim() !== inserted.text.trim())
-  useEffect(() => { clearTplSave(); setInserted(null); setTplImg(null); setReplyTo(null); setSelMode(false); setSelIds([]) }, [chatPhone])
+  // what is in the box belongs to its chat (2026-12-30): the text, its template / picture and the attached files used to stay when another
+  // chat was opened, ready to go to the wrong person. Leaving a chat keeps its draft (this session), opening it brings it back.
+  const boxRef = useRef(null), boxPhone = useRef(null)
+  boxRef.current = { input, tplImg, inserted, files: sending ? [] : att.files }
+  useLayoutEffect(() => {
+    const was = boxPhone.current, b = boxRef.current
+    if (was && was !== chatPhone) { if (b.input.trim() || b.tplImg || b.files.length) DRAFTS.set(was, b); else DRAFTS.delete(was) }
+    if (was !== chatPhone) {
+      const d = (chatPhone && DRAFTS.get(chatPhone)) || { input: '', tplImg: null, inserted: null, files: [] }
+      boxPhone.current = chatPhone
+      att.clear(); setInput(d.input); setTplImg(d.tplImg); setInserted(d.inserted)
+      const remote = d.files.filter(f => f.url), local = d.files.filter(f => !f.url)
+      if (remote.length) att.addRemote(remote); if (local.length) att.add(local)
+    }
+    clearTplSave(); setReplyTo(null); setQuickOpen(false); setSelMode(false); setSelIds([])
+  }, [chatPhone])   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { const p = boxPhone.current, b = boxRef.current; if (p && b?.input.trim()) DRAFTS.set(p, { ...b, files: [] }) }, [])
   useEffect(() => { setCfgLocal(null) }, [autoConfig])   // the parent's copy caught up (or the templates tab saved)
   useEffect(() => { if (!input.trim()) setInserted(null) }, [input])
   const contactIdx = contactList.findIndex(l => l.id === contact?.id)
@@ -1170,7 +1202,7 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
           .wa-root .wa-listpane { width: 100% !important; flex: 1 1 auto !important; border-left: none !important; }
           .wa-root.wa-has-contact .wa-listpane { display: none !important; }
           .wa-root:not(.wa-has-contact) .wa-chatpane { display: none !important; }
-          .wa-root .wa-back { display: flex !important; }
+          .wa-root .wa-back, .wa-root .wa-call { display: flex !important; }
           .wa-root .wa-chathead { padding: 0 8px !important; gap: 8px !important; }
           .wa-root .wa-cname { min-width: 72px !important; }
           .wa-root .wa-chathead { overflow-x: auto; scrollbar-width: none; }
@@ -1361,12 +1393,14 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
                     )}
                   </div>
                   <div style={{ fontSize:12, color: WA.subText, display:'flex', gap:6, alignItems:'center', minWidth:0 }}>
-                    <span dir="ltr" style={{ unicodeBidi:'isolate', flexShrink:0, whiteSpace:'nowrap' }}>{fmtLocal(contact.phone)}</span>
+                    {nameOf(contactView, lang) !== fmtLocal(contact.phone) && <span dir="ltr" style={{ unicodeBidi:'isolate', flexShrink:0, whiteSpace:'nowrap' }}>{fmtLocal(contact.phone)}</span>}
                     {contactView?.waName && contactView.waName !== nameOf(contactView, lang) && <span style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>· ~{contactView.waName}</span>}
                   </div>
                 </div>
                 {/* desktop: one row next to the name that scrolls sideways when narrow (the name keeps its room); a phone: a second
                     row that scrolls sideways. Order = what the office does most: get back to them, the stage, the project, notes */}
+                {/* a phone: calling is one tap from the conversation */}
+                {!contactView?.office && !contactView?.self && <a className="wa-ibtn wa-call" href={`tel:+${intlPhone(contact.phone)}`} aria-label={`התקשרות ל${nameOf(contactView, lang)}`} style={{ display:'none', width:44, height:44, color: WA.bodyText }}><UIcon name="phone" size={21}/></a>}
                 <div className="wa-head-tools">
                 {!contactView?.office && !contactView?.self && (crmRow ? onUpdateLead : true) && (
                   // "לחזור אליהם": one click on a time = a follow-up task + a WhatsApp reminder; a chat that isn't a lead is
@@ -1430,7 +1464,7 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
               )}
 
               {/* ── Messages Area (flex: 1 1 auto, ISOLATED SCROLL) ── */}
-              <div ref={scrollRef}
+              <div ref={scrollRef} className="wa-msgs"
                 onScroll={() => {
                   if (!scrollRef.current) return
                   const { scrollTop, scrollHeight, clientHeight } = scrollRef.current
@@ -1523,7 +1557,7 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
                     lead={chatLead}
                     onSend={(text, o) => sendMsg(text, o)}
                     onInsert={putInBox} onEdit={openEdit} onSaved={next => { setCfgLocal(next); onAutoConfigSaved?.(next) }}
-                    onClose={() => { setQuickOpen(false); setTimeout(() => inputRef.current?.focus(), 0) }}/>
+                    onClose={() => { setQuickOpen(false); if (!isTouch()) setTimeout(() => inputRef.current?.focus(), 0) }}/>
               )}
 
               {/* ── Suggestions over the empty box: one click into the box, the round button sends ── */}
@@ -1603,7 +1637,7 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
         <div className="wa-listpane" ref={listPaneRef} style={{ order:2, width:listW, flexShrink:0, display:'flex', flexDirection:'column', overflow:'hidden', background: WA.panelBg, borderLeft:`1px solid ${WA.border}`, transition:'background .25s' }}>
 
           {/* Panel header */}
-          <div style={{ height:62, background: WA.inputBg, borderBottom:`1px solid ${WA.border}`, display:'flex', alignItems:'center', padding:'0 10px 0 10px', gap:8, flexShrink:0, direction:'rtl', transition:'background .25s' }}>
+          <div className={`wa-listhead${status === 'authorized' || !status ? ' is-ok' : ''}`} style={{ height:62, background: WA.inputBg, borderBottom:`1px solid ${WA.border}`, display:'flex', alignItems:'center', padding:'0 10px 0 10px', gap:8, flexShrink:0, direction:'rtl', transition:'background .25s' }}>
             <span style={{ fontWeight:700, fontSize:18, color: WA.bodyText, whiteSpace:'nowrap', flex:1 }}>{lang === 'en' ? 'WhatsApp' : 'וואטסאפ'}</span>
             <button type="button" onClick={fetchStatus} title={lang === 'en' ? 'Check the connection again' : 'בדיקת החיבור מחדש'} style={{ border:'none', cursor:'pointer', fontFamily:'inherit', minHeight:30, minWidth:0, display:'inline-flex', alignItems:'center', background: status==='authorized' ? WA.authBadgeBg : status==='notAuthorized' ? (isDark?'#3B1A1F':'#FEE8EC') : WA.inputBg, color: status==='authorized' ? WA.authBadgeTxt : status==='notAuthorized' ? '#B4485A' : WA.subText, fontSize:11.5, fontWeight:700, padding:'0 11px', lineHeight:1, borderRadius:15, whiteSpace:'nowrap' }}>
               {statusLabel}
@@ -1617,8 +1651,8 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
 
           {activeNav === 'bell' ? <WaNotifySettings WA={WA} lang={lang} onBack={() => { setActiveNav('chats'); setDeskPerm(desktopPermission()) }}/> : <>
           {/* Search */}
-          <div style={{ padding:'8px 10px', background: WA.panelBg, borderBottom:`1px solid ${WA.border}`, flexShrink:0 }}>
-            <div style={{ display:'flex', alignItems:'center', gap:8, background: WA.inputBg, borderRadius:9, padding:'8px 14px', direction:'rtl' }}>
+          <div className="wa-listsearch" style={{ padding:'8px 10px', background: WA.panelBg, borderBottom:`1px solid ${WA.border}`, flexShrink:0, display:'flex', alignItems:'center', gap:8, direction:'rtl' }}>
+            <div style={{ flex:1, minWidth:0, display:'flex', alignItems:'center', gap:8, background: WA.inputBg, borderRadius:9, padding:'8px 14px', direction:'rtl' }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill={WA.subText} style={{ flexShrink:0 }}><path d={ICONS.search}/></svg>
               <input value={search} onChange={e=>setSearch(e.target.value)}
                 placeholder="חיפוש"
@@ -1628,10 +1662,12 @@ export default function GreenAPIChat({ leads = [], lang = 'he', initialContact =
                   style={{ background:'none', border:'none', cursor:'pointer', color: WA.subText, padding:0, display:'flex', alignItems:'center', fontSize:16, lineHeight:1 }}>✕</button>
               )}
             </div>
+            {/* a phone: the list's title row is gone, "new chat" sits next to the search */}
+            <button type="button" className="wa-ibtn wa-newchat-m" onClick={() => { setNewChat(true); setNewPhone('') }} aria-label="שיחה חדשה" title="שיחה חדשה" style={{ display:'none', width:44, height:44, background: WA.inputBg, color: WA.bodyText }}><UIcon name="plus" size={22}/></button>
           </div>
 
           {/* Filters: all · unread · waiting for our answer (oldest wait first) */}
-          <div role="tablist" aria-label="סינון שיחות" style={{ display:'flex', gap:6, padding:'8px 10px', borderBottom:`1px solid ${WA.border}`, flexShrink:0, direction:'rtl', overflowX:'auto' }}>
+          <div className="wa-listtabs" role="tablist" aria-label="סינון שיחות" style={{ display:'flex', gap:6, padding:'8px 10px', borderBottom:`1px solid ${WA.border}`, flexShrink:0, direction:'rtl', overflowX:'auto' }}>
             {[['all', 'הכל', 0], ['unread', 'לא נקראו', counts.unread], ['waiting', 'ממתינים לתשובה', counts.waiting]].map(([id, label, n]) => {
               const on = listFilter === id
               return (
