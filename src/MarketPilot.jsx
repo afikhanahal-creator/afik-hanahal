@@ -25,9 +25,9 @@ export const pilotLine = r => (!r ? '' : r.why ? `הטייס מדלג: ${r.why}`
 
 export default function MarketPilot({ rf, d, name, can, lock, busy, onEdit, onOff, onPlan }) {
   const p = rf.pilot, prop = id => d.properties.find(x => x.id === id), sum = k => { const v = (d.board?.[7] || []).map(r => r.m[k]?.v).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) : null }
-  if (!p.on) return <section className="mp"><div className="mp-h"><div><h3>טייס אוטומטי למודעות</h3><p>מפעילים פעם אחת, והסוכן מרענן כל מודעה בתורה, שוב ושוב. מודעה עם תאריך חדש זוכה בדרך כלל ליותר חשיפה ממודעה ותיקה. לפני ההפעלה תראו בדיוק אילו מודעות ומתי.</p></div><button className="mk-btn pri big" title={lock} disabled={busy || !can} onClick={onEdit}>הפעלת הטייס האוטומטי</button></div></section>
+  if (!p.on) return <div className="mp"><div className="mp-h"><div><h3>טייס אוטומטי למודעות</h3><p>מפעילים פעם אחת, והסוכן מרענן כל מודעה בתורה, שוב ושוב. מודעה עם תאריך חדש זוכה בדרך כלל ליותר חשיפה ממודעה ותיקה. לפני ההפעלה תראו בדיוק אילו מודעות ומתי.</p></div><button className="mk-btn pri big" title={lock} disabled={busy || !can} onClick={onEdit}>הפעלת הטייס האוטומטי</button></div></div>
   const next = p.rows.filter(r => r.job || r.day).sort(byDay), no = p.rows.filter(r => r.why), stop = rf.settings.stopped
-  return <section className={`mp${stop ? '' : ' on'}`}>
+  return <div className={`mp${stop ? '' : ' on'}`}>
     <div className="mp-h"><div><h3><span className={`ma-dot ${stop ? 'red' : 'green'}`}/>{stop ? 'הטייס האוטומטי עצור' : 'הטייס האוטומטי פועל'}</h3><p>כל מודעה מקבלת תור פעם ב-{p.every} ימים, עד {PER_DAY} ביום. {p.fresh ? `בכל תור המודעה עולה מחדש עם ${p.words === false ? '' : 'ניסוח חדש ו'}תמונה ראשית אחרת. המחיר תמיד מהמערכת.` : p.relist ? 'מודעה שהחידוש לא עוזר לה מוחלפת בחדשה.' : 'בלי למחוק מודעות.'}{p.cover && ' מודעה חלשה מקבלת תמונה ראשית אחרת.'}</p></div>
       <div className="mk-row"><button className="mk-btn" title={lock} disabled={busy || !can} onClick={onEdit}>שינוי</button><button className="mk-btn" title={lock} disabled={busy || !can} onClick={onOff}>כיבוי</button></div></div>
     {!!p.held && <div className="mk-note red" role="status">פייסבוק חסמה {p.held} מודעות שעלו לאחרונה. הטייס הפסיק להעלות מחדש, ובינתיים רק מחדש מודעות קיימות. בדקו את החסומות בפייסבוק.</div>}
@@ -35,7 +35,7 @@ export default function MarketPilot({ rf, d, name, can, lock, busy, onEdit, onOf
     <div className="mp-n">{[[p.done, 'מודעות רועננו ב-7 ימים'], [sum('clicks'), 'לחיצות ב-7 ימים'], [sum('chats'), "שיחות חדשות בצ'אט, 7 ימים"]].map(([v, t]) => <div key={t}><b>{v ?? 'לא נמדד'}</b><span>{t}</span></div>)}</div>
     <div className="mk-row"><a className="mk-btn" style={{ textDecoration: 'none' }} href="https://www.facebook.com/marketplace/inbox/" target="_blank" rel="noopener noreferrer"><BIcon name="chat" size={16}/> לענות לפונים בפייסבוק</a>{next.length > 3 && <button className="ma-more" onClick={onPlan}>כל {next.length} התורים</button>}<span className="mk-mute" style={{ flex: '1 1 220px' }}>הפניות מגיעות לצ'אט של פייסבוק. הסוכן לא עונה לקונים.</span></div>
     {!!no.length && <details><summary>{no.length === 1 ? 'מודעה אחת לא מקבלת תור' : `${no.length} מודעות לא מקבלות תור`}</summary>{no.map(r => <p key={r.pid + r.ref}><b>{name(prop(r.pid))}</b>{r.title && <> · <bdi>{r.title}</bdi></>}: {r.why}</p>)}</details>}
-  </section>
+  </div>
 }
 
 /** what the pilot will do, seen before it is turned on */
