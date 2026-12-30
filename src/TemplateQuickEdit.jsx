@@ -2,6 +2,7 @@
 // template" after changing an inserted message). The text keeps its placeholders ({name}, {property}…) so it stays right
 // for every lead; the preview shows it for the lead of the open chat. Saving replaces the template everywhere it is used
 // (chat, automations, bulk sends) — the same config the templates tab writes (app_settings.automations → templates).
+import { usePhone } from './lib/useMedia.js'
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { renderTemplate, VARIABLES, unknownPlaceholders, CATEGORIES, templateList, sameProject } from '../lib/automations-shared.js'
@@ -101,20 +102,24 @@ export default function TemplateQuickEdit({ WA, lang = 'he', lead, tpl, initial 
   const btn = (primary, extra = {}) => ({ border: primary ? 'none' : `1px solid ${WA.border}`, background: primary ? WA.green : 'transparent', color: primary ? '#fff' : WA.bodyText, borderRadius: 8, padding: '8px 14px', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', minHeight: 0, ...extra })
   const input = { width: '100%', boxSizing: 'border-box', background: WA.inputFieldBg, color: WA.bodyText, border: `1px solid ${WA.border}`, borderRadius: 8, padding: '8px 11px', fontFamily: 'inherit', fontSize: 13.5, outline: 'none' }
   const busy = state.phase === 'saving'
+  // a phone: the whole screen, the wording first (then the name, project, files), the save buttons always at the bottom, chips in one row
+  const ph = usePhone()
+  const row = ph ? { flexWrap: 'nowrap', overflowX: 'auto', overscrollBehaviorX: 'contain', scrollbarWidth: 'none', marginInline: -16, paddingInline: 16 } : { flexWrap: 'wrap' }
+  const chip = ph ? { flex: 'none', height: 34, padding: '0 13px', fontSize: 13.5 } : null
 
   return createPortal(
-    <div onMouseDown={e => { if (e.target === e.currentTarget) onClose?.() }} style={{ position: 'fixed', inset: 0, zIndex: 4000, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-      <div role="dialog" aria-modal="true" aria-label={t.title} dir={lang === 'en' ? 'ltr' : 'rtl'}
-        style={{ width: 'min(860px, 100%)', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', background: WA.panelBg, color: WA.bodyText, borderRadius: 14, boxShadow: '0 24px 70px rgba(0,0,0,.35)', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 18px', borderBottom: `1px solid ${WA.border}` }}>
+    <div onMouseDown={e => { if (e.target === e.currentTarget) onClose?.() }} style={{ position: 'fixed', inset: 0, zIndex: 4000, background: 'rgba(0,0,0,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: ph ? 0 : 16 }}>
+      <div role="dialog" className="tqe" aria-modal="true" aria-label={t.title} dir={lang === 'en' ? 'ltr' : 'rtl'}
+        style={{ width: 'min(860px, 100%)', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', background: WA.panelBg, color: WA.bodyText, borderRadius: 14, boxShadow: '0 24px 70px rgba(0,0,0,.35)', display: 'flex', flexDirection: 'column', ...(ph ? { width: '100%', height: '100dvh', maxHeight: '100dvh', borderRadius: 0 } : null) }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 18px', borderBottom: `1px solid ${WA.border}`, ...(ph ? { position: 'sticky', top: 0, zIndex: 2, background: WA.panelBg, padding: 'calc(6px + env(safe-area-inset-top, 0px)) 16px 6px' } : null) }}>
           <b style={{ fontSize: 15, display: 'inline-flex', alignItems: 'center', gap: 7 }}><Icon name="pencil" size={16}/>{create ? t.createTitle : t.title}</b>
           <span style={{ fontSize: 13, color: WA.subText, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{lang === 'en' ? (tpl.en_title || tpl.he_title) : tpl.he_title}</span>
-          <button type="button" onClick={onClose} aria-label={t.cancel} style={{ marginInlineStart: 'auto', background: 'none', border: 'none', color: WA.subText, fontSize: 20, cursor: 'pointer', lineHeight: 1, padding: 4, minHeight: 0 }}>×</button>
+          <button type="button" onClick={onClose} aria-label={t.cancel} style={{ marginInlineStart: 'auto', background: 'none', border: 'none', color: WA.subText, fontSize: ph ? 26 : 20, cursor: 'pointer', lineHeight: 1, padding: 4, minHeight: 0, ...(ph ? { width: 44, height: 44, marginInlineEnd: -10, flex: 'none' } : null) }}>×</button>
         </div>
         {(fromChat || create) && <div style={{ margin: '12px 18px 0', fontSize: 12.5, lineHeight: 1.6, color: WA.bodyText, background: WA.green + '14', border: `1px solid ${WA.green}40`, borderRadius: 8, padding: '8px 12px' }}>{create ? t.fromMsg : t.fromChat}</div>}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16, padding: 18 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: ph ? 'minmax(0, 1fr)' : 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16, padding: ph ? '8px 16px 16px' : 18, flex: ph ? '1 0 auto' : undefined, alignContent: 'start' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
-            <div style={{ display: 'flex', gap: 4, borderBottom: `1px solid ${WA.border}` }}>
+            <div style={{ display: 'flex', gap: 4, borderBottom: `1px solid ${WA.border}`, order: ph ? -2 : undefined }}>
               {['he', 'en'].map(l => <button key={l} type="button" style={tabBtn(tab === l)} onClick={() => setTab(l)}>{l === 'he' ? 'עברית' : 'English'}</button>)}
             </div>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600, color: WA.subText }}>{t.name}
@@ -135,24 +140,24 @@ export default function TemplateQuickEdit({ WA, lang = 'he', lead, tpl, initial 
               <label style={{ flex: '1 1 160px', display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600, color: WA.subText }}>{t.project}
                 <input value={project} onChange={e => setProject(e.target.value)} placeholder={t.projectPh} style={input}/>
               </label>
-              {projects.length > 0 && <div style={{ flexBasis: '100%', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {projects.length > 0 && <div style={{ flexBasis: '100%', minWidth: 0, display: 'flex', gap: 6, ...row }}>
                 {projects.slice(0, 8).map(pr => { const on = sameProject(pr.name, project); return (
                   <button key={pr.name} type="button" aria-pressed={on} onClick={() => setProject(on ? '' : pr.name)}
-                    style={{ height: 28, padding: '0 11px', borderRadius: 999, border: `1px solid ${on ? WA.green : WA.border}`, background: on ? `${WA.green}22` : 'transparent', color: WA.bodyText, fontFamily: 'inherit', fontSize: 12, fontWeight: on ? 800 : 600, cursor: 'pointer', minHeight: 0 }}>{pr.name}</button>
+                    style={{ height: 28, padding: '0 11px', borderRadius: 999, border: `1px solid ${on ? WA.green : WA.border}`, background: on ? `${WA.green}22` : 'transparent', color: WA.bodyText, fontFamily: 'inherit', fontSize: 12, fontWeight: on ? 800 : 600, cursor: 'pointer', minHeight: 0, ...chip }}>{pr.name}</button>
                 ) })}
               </div>}
               {create && project.trim() && <label style={{ flexBasis: '100%', display: 'flex', gap: 8, alignItems: 'center', fontSize: 12.5, color: WA.bodyText, cursor: 'pointer' }}>
                 <input type="checkbox" checked={projWelcome} onChange={e => setProjWelcome(e.target.checked)} style={{ appearance: 'auto', width: 16, height: 16, minHeight: 0 }}/>{t.projWelcome(project.trim())}
               </label>}
             </div>}
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600, color: WA.subText }}>{t.text}
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 600, color: WA.subText, order: ph ? -1 : undefined }}>{t.text}
               <textarea ref={areaRef} value={text[tab]} onChange={e => setText(s => ({ ...s, [tab]: e.target.value }))} dir={tab === 'en' ? 'ltr' : 'rtl'}
                 rows={Math.min(14, Math.max(6, text[tab].split('\n').length + 2))} style={{ ...input, resize: 'vertical', lineHeight: 1.6, fontSize: 14 }}/>
             </label>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', fontSize: 12, color: WA.subText }}>
-              <span>{t.vars}</span>
-              {facts.map(([k, he]) => <button key={k} type="button" onClick={() => insertVar(k)} title={tpl.vars[tab][k]} style={{ border: `1px solid ${WA.green}66`, background: WA.inputBg, color: WA.bodyText, borderRadius: 999, padding: '3px 9px', fontSize: 11.5, cursor: 'pointer', fontFamily: 'inherit', minHeight: 0, minWidth: 0 }}>{lang === 'en' ? k.slice(2) : he}</button>)}
-              {QUICK_VARS.map(k => { const v = VARIABLES.find(x => x.key === k); return v && <button key={k} type="button" onClick={() => insertVar(k)} title={`{${k}}`} style={{ border: `1px solid ${WA.border}`, background: WA.inputBg, color: WA.bodyText, borderRadius: 999, padding: '3px 9px', fontSize: 11.5, cursor: 'pointer', fontFamily: 'inherit', minHeight: 0 }}>{lang === 'en' ? v.en : v.he}</button> })}
+            <div style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 12, color: WA.subText, ...row, order: ph ? -1 : undefined }}>
+              <span style={{ flex: 'none' }}>{t.vars}</span>
+              {facts.map(([k, he]) => <button key={k} type="button" onClick={() => insertVar(k)} title={tpl.vars[tab][k]} style={{ border: `1px solid ${WA.green}66`, background: WA.inputBg, color: WA.bodyText, borderRadius: 999, padding: '3px 9px', fontSize: 11.5, cursor: 'pointer', fontFamily: 'inherit', minHeight: 0, minWidth: 0, ...chip }}>{lang === 'en' ? k.slice(2) : he}</button>)}
+              {QUICK_VARS.map(k => { const v = VARIABLES.find(x => x.key === k); return v && <button key={k} type="button" onClick={() => insertVar(k)} title={`{${k}}`} style={{ border: `1px solid ${WA.border}`, background: WA.inputBg, color: WA.bodyText, borderRadius: 999, padding: '3px 9px', fontSize: 11.5, cursor: 'pointer', fontFamily: 'inherit', minHeight: 0, ...chip }}>{lang === 'en' ? v.en : v.he}</button> })}
             </div>
             <TemplateImageField value={image} onChange={setImage} lang={lang} compact pal={{ text: WA.bodyText, sub: WA.subText, line: WA.border, bg: WA.inputBg, accent: WA.green }}/>
             <TemplateProjectImages image={image} images={pimg.images} imageProject={pimg.imageProject} projects={projects} lang={lang} compact onChange={setPimg} pal={{ text: WA.bodyText, sub: WA.subText, line: WA.border, bg: WA.inputBg, accent: WA.green }}/>
@@ -172,9 +177,9 @@ export default function TemplateQuickEdit({ WA, lang = 'he', lead, tpl, initial 
             </div>
           </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '12px 18px 16px', borderTop: `1px solid ${WA.border}` }}>
-          {create ? <button type="button" style={btn(true)} disabled={busy} onClick={() => persist('create')}>{busy ? t.saving : t.create}</button> : <>
-          <button type="button" style={btn(true)} disabled={busy} onClick={() => persist('replace')}>{busy && state.mode === 'replace' ? t.saving : t.save}</button>
+        <div data-sticky-foot="" style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '12px 18px 16px', borderTop: `1px solid ${WA.border}`, ...(ph ? { position: 'sticky', bottom: 0, zIndex: 2, background: WA.panelBg, padding: '10px 16px calc(10px + env(safe-area-inset-bottom, 0px))' } : null) }}>
+          {create ? <button type="button" style={btn(true)} disabled={busy} onClick={() => persist('create')} className="tqe-main">{busy ? t.saving : t.create}</button> : <>
+          <button type="button" style={btn(true)} disabled={busy} onClick={() => persist('replace')} className="tqe-main">{busy && state.mode === 'replace' ? t.saving : t.save}</button>
           <button type="button" style={btn(false)} disabled={busy} onClick={() => persist('new')}>{busy && state.mode === 'new' ? t.saving : t.saveNew}</button></>}
           {overridden && <button type="button" style={btn(false, { border: 'none', color: WA.subText })} disabled={busy} onClick={() => persist('restore')}>{t.restore}</button>}
           <button type="button" style={btn(false, { border: 'none', color: WA.subText })} onClick={onClose}>{t.cancel}</button>

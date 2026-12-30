@@ -16,15 +16,16 @@ import { useTemplateSave } from './lib/useTemplateSave.js'
 import SaveFilesToTemplate from './SaveFilesToTemplate.jsx'
 import { FORWARD_MAX_MSGS } from '../lib/wa-actions.js'
 import Splitter, { SPLITTER_CSS } from './Splitter.jsx'
-import { CATEGORIES, getTemplate, mergeConfig, stageCategory, leadProperty, renderTemplate } from '../lib/automations-shared.js'
-import { projectGroups, projectSections, openingView, projectView, viewProject, templateMatches } from './lib/templateProjects.js'
+import { CATEGORIES, getTemplate, mergeConfig, leadProperty, renderTemplate } from '../lib/automations-shared.js'
 import { messageToTemplate, savedWording } from '../lib/template-edit.js'
 import ChatMsgMenu from './ChatMsgMenu.jsx'
 import ChatForward from './ChatForward.jsx'
 import { useSharedLeads } from './lib/leadsStore.js'
 import { mergeConversation, templateOptions, sendErrorText } from './lib/leadConversation.js'
 import { imageThumb } from './lib/templateImage.js'
-import { Icon, CatTile } from './uiIcons.jsx'
+import { Icon } from './uiIcons.jsx'
+import { usePhone, isTouch } from './lib/useMedia.js'
+import { PlusButton, PlusTiles, TemplatesPill, plusVars, useChatPlusCss, isLong } from './ChatPlus.jsx'
 import { useMsgLang } from './lib/msgLang.js'
 import { insertBooking } from './lib/bookingLink.js'
 import { useAttachments, useFileDrop, pasteFiles, DropOverlay, AttachTray } from './ChatAttachments.jsx'
@@ -33,7 +34,7 @@ import { onWaLive, waLiveUp, mergeLive } from './lib/waLive.js'
 import { foldReactions } from './lib/waMerge.js'
 import { setViewing } from './lib/waNotify.js'
 import WaFace from './WaFace.jsx'
-import ChatTemplatePicker, { useDesk } from './ChatTemplatePicker.jsx'
+import ChatTemplatePicker from './ChatTemplatePicker.jsx'
 import PhotoGalleryPicker from './PhotoGalleryPicker.jsx'
 import { MAX_FILES } from './lib/chatFiles.js'
 
@@ -97,10 +98,10 @@ const TR = {
     pick: 'בחירת תבנית…', editTpl: 'עריכת התבנית עצמה (לכל הלידים)', sent: 'נשלח', auto: 'באוטומציה', firstNote: 'הודעה ראשונה · תיחשב כהודעת הפתיחה',
     maximize: 'הגדלת השיחה למסך מלא', restore: 'חזרה לתצוגה הרגילה (Esc)', resizeDock: 'גררו למעלה או למטה לשינוי גודל תיבת הכתיבה (לחיצה כפולה מחזירה)',
     enterHint: 'Enter לשליחה · Shift+Enter לשורה חדשה', clear: 'ניקוי',
-    templatesBtn: 'תבניות', quick: 'תשובות מוכנות', quickTip: 'תשובות מוכנות (או / בתחילת ההודעה)', search: 'חיפוש תבנית…', none: 'לא נמצאו תבניות',
+    templatesBtn: 'תבניות', quickTip: 'תשובות מוכנות (או / בתחילת ההודעה)',
     imgTitle: 'תמונה מהתבנית', imgHint: 'הטקסט יופיע מתחתיה', imgRemove: 'שליחה בלי התמונה',
     fromTpl: 'מתבנית', edited: 'נערך', editShort: 'עריכת התבנית', clearTip: 'ניקוי ההודעה', langHe: 'עברית', langEn: 'English',
-    quickHint: '↑ ↓ לבחירה · Enter להכנסה · Esc לסגירה', count: n => `${n} תבניות`, lineOf: n => `קו המשרד ${n}`,
+    lineOf: n => `קו המשרד ${n}`,
   },
   en: {
     title: 'WhatsApp conversation', from: n => `From the office WhatsApp${n ? ` · ${n}` : ''}`, refresh: 'Refresh the conversation', card: 'Lead card — update details', gallery: 'Gallery', galleryTip: 'Property gallery: pick photos of the properties on the site and send them', attach: 'Attach', attachTip: 'Attach files: photos, videos, PDF, Word, Excel (you can also drag them here or paste)', book: 'Booking link', bookTip: 'Add the link to book a call with Afik Hanahal', openChats: 'In chats',
@@ -111,10 +112,10 @@ const TR = {
     pick: 'Pick a template…', editTpl: 'Edit the template itself (for every lead)', sent: 'sent', auto: 'automation', firstNote: 'First message · counts as the welcome',
     maximize: 'Expand the conversation', restore: 'Back to the normal view (Esc)', resizeDock: 'Drag up or down to resize the message box (double-click resets)',
     enterHint: 'Enter to send · Shift+Enter for a new line', clear: 'Clear',
-    templatesBtn: 'Templates', quick: 'Quick replies', quickTip: 'Quick replies (or / at the start of a message)', search: 'Search templates…', none: 'No templates found',
+    templatesBtn: 'Templates', quickTip: 'Quick replies (or / at the start of a message)',
     imgTitle: 'Picture from the template', imgHint: 'The text goes under it', imgRemove: 'Send without the picture',
     fromTpl: 'From template', edited: 'edited', editShort: 'Edit the template', clearTip: 'Clear the message', langHe: 'עברית', langEn: 'English',
-    quickHint: '↑ ↓ to choose · Enter to insert · Esc to close', count: n => `${n} templates`, lineOf: n => `Office line ${n}`,
+    lineOf: n => `Office line ${n}`,
   },
 }
 
@@ -196,24 +197,15 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
   const [dock, setDock] = useState(readDock)              // the composer's dragged height (null = fits its text)
   const [bigBox, setBigBox] = useState(false)             // "הגדלה": the text box takes most of the pane, to read / edit a long message
   const [quick, setQuick] = useState(false)               // the quick-replies window (⚡ or "/" at the start of the box)
-  const desk = useDesk()                                  // a computer: the one templates window of every chat (ChatTemplatePicker), not this pane's
-  const [qMax, setQMax] = useState(null)                  // its height: the whole conversation above the box (it was capped at 440 px — 3 templates)
-  const [qWide, setQWide] = useState(false)               // wide enough for the list + the whole message next to it
+  const small = usePhone()                                // a phone: one row — "+" · the text · "תבניות" · send (src/ChatPlus.jsx)
+  const [plus, setPlus] = useState(false)
+  useChatPlusCss()
   const [qq, setQq] = useState('')
-  const [qActive, setQActive] = useState(0)
   const cfg = cfgLocal || autoConfig
   useEffect(() => { setCfgLocal(null) }, [autoConfig])
   const [shownN, setShownN] = useState(PAGE_MSGS), keepScroll = useRef(null)
   useEffect(() => { setShownN(PAGE_MSGS) }, [phone])   // another chat opens on its newest messages
-  const rootRef = useRef(null), scrollRef = useRef(null), inputRef = useRef(null), dockRef = useRef(null), qListRef = useRef(null), qBtnRef = useRef(null)
-  useLayoutEffect(() => {
-    if (!quick || desk) return undefined
-    // the whole pane above the message box — over the chat's header and the form card too (they come back on close)
-    const fit = () => { const r = rootRef.current?.clientHeight || 0, d = dockRef.current?.offsetHeight || 0; setQMax(r ? Math.max(240, r - d - 12) : null); setQWide((rootRef.current?.clientWidth || 0) >= 720) }
-    fit()
-    window.addEventListener('resize', fit)
-    return () => window.removeEventListener('resize', fit)
-  }, [quick, desk])
+  const rootRef = useRef(null), scrollRef = useRef(null), inputRef = useRef(null), dockRef = useRef(null), qBtnRef = useRef(null)
   // the message box's room: everything from the top of the messages to the bottom of the pane, less ~3 lines of messages, so the
   // composer (its template line, picture, text and buttons) always fits — the text box shrinks first, never the buttons
   const [dockCap, setDockCap] = useState(null)
@@ -310,7 +302,7 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
     const extra = templateAttachments({ image, files: byIdRef.current[id]?.files })
     if (extra.length) att.addRemote(extra)
     setInput(text); setTplId(id || ''); setImg(extra.length ? '' : (image || '')); inserted.current = text; boxLang.current = tplLangRef.current
-    setTimeout(() => { const el = inputRef.current; if (el) { el.focus(); el.setSelectionRange(text.length, text.length) } }, 30)
+    if (!isTouch()) setTimeout(() => { const el = inputRef.current; if (el) { el.focus(); el.setSelectionRange(text.length, text.length) } }, 30)
   }, [])
   // nothing sent yet: the box starts with the automation's welcome (once per lead; an emptied box stays empty)
   useEffect(() => {
@@ -325,6 +317,11 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
 
   // keep the newest message in view (unless the reader scrolled up)
   useLayoutEffect(() => { const el = scrollRef.current; if (el && nearBottom.current) el.scrollTop = el.scrollHeight }, [msgs.length, histState, dock])
+  useEffect(() => {
+    const el = scrollRef.current; if (!el || typeof ResizeObserver === 'undefined') return undefined
+    const ro = new ResizeObserver(() => { if (nearBottom.current) el.scrollTo({ top: el.scrollHeight, behavior: 'instant' }) })
+    ro.observe(el); return () => ro.disconnect()
+  }, [phone])
   const onScroll = () => {
     const el = scrollRef.current
     if (!el) return
@@ -442,47 +439,11 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
     el.style.height = 'auto'
     el.style.height = Math.min(max, Math.max(long ? 92 : 44, el.scrollHeight + 2)) + 'px'
     el.style.maxHeight = max + 'px'
-  }, [input, dock, bigBox, tplId])
+  }, [input, dock, bigBox, tplId, small])
 
-  // ── quick replies (WhatsApp Business style): search, sections, keyboard ──
-  const qText = qq.trim().toLowerCase()
-  // a button per category, in the pipeline's order; the window opens on the lead's stage ("מתעניין" → its templates,
-  // a lead who never answered → "לא ענה"); the search looks through all of them
-  const hasIn = msgs.some(m => m.direction === 'in')
-  const stageCat = stageCategory(tplLead || {}, { hasOut, hasIn })
-  const [qCat, setQCat] = useState('')
-  // the ready answers of a property (pid) show in its project and in the search, never in the general categories
-  const general = useMemo(() => groups.map(g => ({ ...g, items: g.items.filter(x => !x.pid) })).filter(g => g.items.length), [groups])
-  const qCats = useMemo(() => general.map(g => ({ id: g.id, n: g.items.length, c: CATEGORIES.find(c => c.id === g.id) })), [general])
-  // the projects that have templates (the lead's own first); the window opens on the lead's project when it has any
-  const leadProj = leadProperty(tplLead || {})
-  const qProjects = useMemo(() => projectGroups(groups.flatMap(g => g.items), leadProj), [groups, leadProj])
-  const curCat = qCat || openingView({ groups: qProjects, stageCat, hasStage: qCats.some(c => c.id === stageCat) })
-  const curProj = viewProject(curCat)
-  const qSections = useMemo(() => {
-    if (!qText && curProj) return projectSections(groups.flatMap(g => g.items), curProj, CATEGORIES, lang)
-    if (!qText) return curCat === 'all' ? general : general.filter(g => g.id === curCat).map(g => ({ ...g, label: '' }))
-    const hits = groups.flatMap(g => g.items).filter(x => templateMatches(x, qText))
-    return hits.length ? [{ id: 'q', label: '', items: hits }] : []
-  }, [groups, general, qText, curCat, curProj, lang])
-  const qFlat = useMemo(() => qSections.flatMap(g => g.items), [qSections])
-  useEffect(() => { setQActive(0); if (qListRef.current) qListRef.current.scrollTop = 0 }, [qText, tplLang, quick, curCat])
-  useEffect(() => { qListRef.current?.querySelector(`[data-qi="${qActive}"]`)?.scrollIntoView({ block: 'nearest' }) }, [qActive])
-  const openQuick = (q = '') => { setQq(q); setQCat(''); setQuick(true) }
-  const closeQuick = (focusBox = true) => { setQuick(false); setQq(''); if (focusBox) setTimeout(() => inputRef.current?.focus(), 0) }
-  const pickQuick = x => { if (!x) return; setQuick(false); setQq(''); putText(x.text, x.id, x.image) }
-  const qKey = e => {
-    if (e.key === 'Escape') { e.preventDefault(); closeQuick() }
-    else if (e.key === 'ArrowDown') { e.preventDefault(); setQActive(i => Math.min(qFlat.length - 1, i + 1)) }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); setQActive(i => Math.max(0, i - 1)) }
-    else if (e.key === 'Enter') { e.preventDefault(); pickQuick(qFlat[qActive]) }
-  }
-  useEffect(() => {
-    if (!quick || desk) return
-    const down = e => { if (!e.target.closest?.('.lcv-quick') && !qBtnRef.current?.contains(e.target)) setQuick(false) }
-    window.addEventListener('mousedown', down)
-    return () => window.removeEventListener('mousedown', down)
-  }, [quick, desk])
+  // ── the templates window (src/ChatTemplatePicker.jsx, the same one in every chat): the button, or "/" at the start of the box ──
+  const openQuick = (q = '') => { setQq(q); setPlus(false); setQuick(true) }
+  const closeQuick = (focusBox = true) => { setQuick(false); setQq(''); if (focusBox && !isTouch()) setTimeout(() => inputRef.current?.focus(), 0) }
 
   // ── messages (WhatsApp Web: a tail on the first bubble of a run, the time tucked into the last line) ──
   // Built only when the conversation changes (typing in the box — its state lives here — used to rebuild every bubble on every
@@ -584,7 +545,22 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
   const icon = isDark ? '#AEBAC1' : '#54656F'
   const teal = isDark ? '#00A884' : '#008069'
 
-  let qi = -1
+  const tall = !!(tplTitle || first) || isLong(input)
+  const tplBtn = <TemplatesPill btnRef={qBtnRef} compact={!!input && !tall} open={quick} onClick={() => openQuick()} label={t.templatesBtn}/>
+  const box = (
+    <textarea ref={inputRef} className="lcv-in" onFocus={() => setPlus(false)} value={input} rows={1} placeholder={t.placeholder} aria-label={t.placeholder} title={t.enterHint} onPaste={pasteFiles(addFiles)}
+      onChange={e => {
+        const v = e.target.value
+        setInput(v); if (!v.trim()) setTplId('')
+        // "/" at the start opens the quick replies, the rest filters them
+        if (/^\/\S*$/.test(v)) openQuick(v.slice(1)); else if (quick && v.startsWith('/') === false && qq) closeQuick(false)
+      }}
+      onKeyDown={e => {
+        if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !isTouch()) { e.preventDefault(); submit() }
+      }}
+      dir={tplLang === 'en' && tplId ? 'ltr' : undefined}
+      style={small ? undefined : { flex: dock || bigBox ? '1 1 auto' : '0 1 auto', minHeight: 44 }}/>
+  )
   return (
     <div ref={rootRef} className="lcv" dir={lang === 'en' ? 'ltr' : 'rtl'} {...(phone ? drop.bind : {})} style={{ position: 'relative', display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, background: isDark ? '#0B141A' : '#EFEAE2', borderRadius: 'inherit', overflow: 'hidden' }}>
       <DropOverlay show={drop.dragging} lang={lang} WA={WA}/>
@@ -641,6 +617,8 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
         .lcv-row.sel.on .lcv-selbox{background:${WA.green};border-color:${WA.green}}
         .wa-bub-emo{transition:transform .12s}@media (hover:hover) and (pointer:fine){.wa-bub-emo:hover{transform:scale(1.22)}}
         .lcv-send:hover:not(:disabled){background:#019574}
+        /* a narrow pane on a computer: the tools keep their icons, so the send button is never cut */
+        .lcv-card{container-type:inline-size}@container (max-width:620px){.lcv-tplbtn:not(:first-child){padding:0;width:32px;justify-content:center}.lcv-tplbtn:not(:first-child) span,.lcv-hint{display:none}.lcv-send{margin-inline-start:auto}}
         .lcv-send:focus-visible,.lcv-tplbtn:focus-visible{outline:2px solid ${WA.green};outline-offset:2px}
         @media (max-width:520px){.lcv-hint{display:none}.lcv-send{margin-inline-start:auto;padding:0 16px}.lcv-tplbtn{width:38px;height:38px;padding:0;justify-content:center;gap:0}.lcv-tplbtn span{display:none}.lcv-tplbtn svg{width:17px;height:17px}}
         .lcv-tpl{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-bottom:1px solid ${isDark ? 'rgba(255,255,255,.07)' : 'rgba(11,20,26,.07)'};background:${isDark ? 'rgba(255,255,255,.03)' : '#F7F8FA'};font-size:12.5px;color:${WA.subText};min-width:0}
@@ -658,46 +636,6 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
         @media (max-width:520px){.lcv-imgchip{font-size:0;gap:2px}}
         .lcv-img{flex:none;display:flex;align-items:center;gap:8px;margin:6px 8px 0;padding:3px 6px;border-radius:9px;font-size:12.5px;line-height:1.35;background:${isDark ? 'rgba(255,255,255,.05)' : 'rgba(11,20,26,.04)'};color:${WA.bodyText}}
         .lcv-img>img{border-radius:7px;object-fit:cover;flex:none}
-        .lcv-quick{position:absolute;z-index:30;inset-inline:10px;bottom:calc(100% + 6px);max-height:70vh;display:flex;flex-direction:column;background:${isDark ? '#233138' : '#FFFFFF'};border-radius:10px;box-shadow:0 2px 5px rgba(11,20,26,.26),0 2px 10px rgba(11,20,26,.16);overflow:hidden;animation:lcvIn .14s ease-out}
-        @keyframes lcvIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-        @media (prefers-reduced-motion:reduce){.lcv-quick{animation:none}}
-        .lcv-qhead{display:flex;align-items:center;gap:8px;padding:10px 12px 8px;border-bottom:1px solid ${isDark ? 'rgba(134,150,160,.15)' : '#E9EDEF'}}
-        .lcv-qsearch{flex:1;display:flex;align-items:center;gap:8px;background:${isDark ? '#202C33' : '#F0F2F5'};border-radius:8px;padding:0 12px;height:36px;color:${icon}}
-        .lcv-qsearch input{flex:1;border:none;background:transparent;color:${WA.bodyText};font-size:14px;outline:none;min-width:0}
-        .lcv-qcats{display:flex;flex-wrap:wrap;gap:5px;padding:7px 12px;border-bottom:1px solid ${isDark ? 'rgba(134,150,160,.15)' : '#E9EDEF'};scrollbar-width:thin;flex:none}
-        .lcv-qcat{flex:none;display:inline-flex;align-items:center;gap:6px;height:27px;padding:0 10px;border-radius:999px;border:1px solid ${isDark ? 'rgba(134,150,160,.3)' : '#D1D7DB'};background:transparent;color:${WA.bodyText};font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;min-height:0;min-width:0;white-space:nowrap;transition:background .12s,border-color .12s}
-        .lcv-qcat:hover{border-color:${teal}}
-        .lcv-qcat:focus-visible{outline:2px solid ${teal};outline-offset:2px}
-        .lcv-qcat i{width:7px;height:7px;border-radius:50%;flex:none}
-        .lcv-qlbl{flex:none;display:inline-flex;align-items:center;height:27px;font-size:11.5px;font-weight:700;color:${WA.subText}}
-        .lcv-qprojs{padding-bottom:6px}
-        .lcv-qcat .pn{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:17px;padding:0 5px;border-radius:999px;font-size:11px;font-weight:600;background:${isDark ? 'rgba(134,150,160,.18)' : '#F0F2F5'};color:inherit}
-        .lcv-qcat[aria-pressed=true] .pn{background:rgba(255,255,255,.25)}
-        .lcv-qcat .n{font-size:11.5px;opacity:.7}
-        .lcv-qcat .st{font-size:10.5px;font-weight:600;padding:0 6px;border-radius:999px;line-height:16px;background:rgba(255,255,255,.25)}
-        .lcv-qcat[aria-pressed=false] .st{background:${teal}1F;color:${teal}}
-        .lcv-qbody{flex:1;min-height:0;display:flex}
-        .lcv-qlist{overflow-y:auto;flex:1;min-width:0;min-height:0;padding-bottom:6px}
-        .lcv-qprev{flex:1.15;min-width:0;display:flex;flex-direction:column;border-inline-start:1px solid ${isDark ? 'rgba(134,150,160,.15)' : '#E9EDEF'};background:${isDark ? '#0B141A' : '#EFEAE2'}}
-        .lcv-qprev-h{display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:13px;font-weight:600;color:${WA.bodyText};background:${isDark ? '#202C33' : '#F7F8FA'}}
-        .lcv-qprev-h span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-        .lcv-qprev-b{flex:1;min-height:0;overflow-y:auto;padding:14px 16px}
-        .lcv-qbubble{max-width:100%;background:${isDark ? '#005C4B' : '#D9FDD3'};color:${WA.bodyText};border-radius:8px 0 8px 8px;padding:8px 10px 9px;font-size:14.2px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px .5px rgba(11,20,26,.13)}
-        .lcv-qbubble img{display:block;width:100%;max-height:200px;object-fit:cover;border-radius:6px;margin-bottom:6px}
-        .lcv-qprev-f{display:flex;gap:8px;padding:10px 14px;border-top:1px solid ${isDark ? 'rgba(134,150,160,.15)' : '#E9EDEF'};background:${isDark ? '#202C33' : '#F7F8FA'}}
-        .lcv-qput{flex:1;height:38px;border:none;border-radius:999px;background:${teal};color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:0}
-        .lcv-qput:focus-visible{outline:2px solid ${teal};outline-offset:2px}
-        .lcv-qsec{position:sticky;top:0;z-index:1;background:${isDark ? '#233138' : '#FFFFFF'};padding:12px 16px 6px;font-size:13px;font-weight:500;color:${teal}}
-        .lcv-qi{display:flex;align-items:center;gap:10px;padding:8px 14px;cursor:pointer}
-        .lcv-qi[aria-selected=true]{background:${isDark ? '#2A3942' : '#F5F6F6'}}
-        .lcv-qi .t{display:flex;align-items:center;gap:6px;font-size:14.5px;color:${WA.bodyText};min-width:0}
-        .lcv-qi .t span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-        .lcv-qi .p{font-size:13px;line-height:1.45;color:${WA.subText};overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;margin-top:2px}
-        .lcv-quick:not(.wide) .lcv-qi[aria-selected=true] .p{-webkit-line-clamp:6}
-        .lcv-quick.wide .lcv-qi .p{-webkit-line-clamp:1}
-        .lcv-quick.wide .lcv-qi>.lcv-ib{display:none}
-        .lcv-badge{flex:none;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;line-height:16px}
-        .lcv-qfoot{display:flex;align-items:center;gap:8px;padding:5px 14px;border-top:1px solid ${isDark ? 'rgba(134,150,160,.15)' : '#E9EDEF'};font-size:12px;color:${WA.subText}}
       `}</style>
 
       {/* header: avatar, name, the office line; round icon buttons (the inbox draws its own: hideHeader) */}
@@ -741,15 +679,15 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
       </div>
 
       {/* composer: drag its top edge to make it taller or shorter */}
-      {phone && (
+      {phone && !small && (
         <Splitter axis="y" grows={-1} min={64} max={dockMax} label={t.resizeDock}
           get={() => dockRef.current?.getBoundingClientRect().height || 120}
           apply={v => { if (dockRef.current) dockRef.current.style.minHeight = `${v}px` }}
           commit={v => { setDock(v); try { localStorage.setItem(DOCK_KEY, String(v)) } catch {} }}
           reset={() => { if (dockRef.current) dockRef.current.style.minHeight = ''; setDock(null); try { localStorage.removeItem(DOCK_KEY) } catch {} }}/>
       )}
-      <div ref={dockRef} style={{ position: 'relative', flexShrink: 0, minHeight: dock ? `min(${dock}px, 60%)` : undefined, maxHeight: dockCap || 'calc(100% - 92px)', display: 'flex', flexDirection: 'column', background: panel, padding: '8px 10px 10px' }}>
-        {quick && phone && desk && (
+      <div ref={dockRef} className={small ? `cpl${isDark ? ' dark' : ''}` : undefined} style={{ ...(small ? plusVars(WA) : null), position: 'relative', flexShrink: 0, minHeight: dock && !small ? `min(${dock}px, 60%)` : undefined, maxHeight: dockCap || 'calc(100% - 92px)', display: 'flex', flexDirection: 'column', background: panel, padding: small ? '6px 6px calc(6px + env(safe-area-inset-bottom, 0px))' : '8px 10px 10px' }}>
+        {quick && phone && (
           <ChatTemplatePicker WA={WA} lang={lang} lead={tplLead} msgs={msgs} autoConfig={cfg} initialQuery={qq}
             autoId={first ? groups[0]?.items.find(x => x.isDefault)?.id || '' : ''}
             onSend={(text, o) => send(text, o)} onInsert={(text, tpl) => { setQuick(false); setQq(''); putText(text, tpl.id, tpl.image) }}
@@ -757,90 +695,6 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
             onSaved={next => { setCfgLocal(next); onAutoConfigSaved?.(next) }}
             onClose={() => closeQuick()}/>
         )}
-        {quick && phone && !desk && (
-          <div className={`lcv-quick${qWide ? ' wide' : ''}`} role="dialog" aria-label={t.quick} onKeyDown={qKey} style={qMax ? { maxHeight: qMax, height: qMax } : undefined}>
-            <div className="lcv-qhead">
-              <label className="lcv-qsearch">{I.search}<input autoFocus value={qq} onChange={e => setQq(e.target.value)} placeholder={t.search} aria-label={t.search} aria-controls="lcv-qlist" aria-activedescendant={qFlat[qActive] ? `lcv-q-${qFlat[qActive].id}` : undefined}/></label>
-              <div className="lcv-seg" role="group" aria-label="language">
-                {['he', 'en'].map(l => <button key={l} type="button" aria-pressed={tplLang === l} title={'ההודעה תיכתב בשפה הזו · נשמר לאדם הזה, גם לאוטומציות'} onClick={() => setTplLang(l)}>{l === 'he' ? 'עברית' : 'English'}</button>)}
-              </div>
-              <button type="button" className="lcv-ib" style={{ width: 34, height: 34 }} onClick={() => closeQuick()} aria-label={lang === 'en' ? 'Close' : 'סגירה'}>{I.close}</button>
-            </div>
-            {qProjects.length > 0 && (
-              <div className="lcv-qcats lcv-qprojs" role="group" aria-label={lang === 'en' ? 'Projects' : 'פרויקטים'}>
-                <span className="lcv-qlbl">{lang === 'en' ? 'Projects' : 'פרויקטים'}</span>
-                {qProjects.map(g => {
-                  const id = projectView(g.name), on = !qText && curCat === id
-                  return (
-                    <button key={id} type="button" className="lcv-qcat" aria-pressed={on} onClick={() => { setQCat(id); setQq('') }}
-                      title={lang === 'en' ? `Every template of ${g.name}` : `כל התבניות של ${g.name}`}
-                      style={on ? { background: teal, borderColor: teal, color: '#fff' } : undefined}>
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>
-                      <bdi>{g.name}</bdi><span className="pn">{g.n}</span>
-                      {g.mine && <span className="st">{lang === 'en' ? 'lead\'s' : 'של הליד'}</span>}
-                    </button>
-                  )
-                })}
-              </div>
-            )}
-            <div className="lcv-qcats" role="group" aria-label={lang === 'en' ? 'Categories' : 'קטגוריות'}>
-              {[...qCats, { id: 'all', n: qCats.reduce((a, c) => a + c.n, 0) }].map(c => {
-                const on = !qText && curCat === c.id
-                const label = c.id === 'all' ? (lang === 'en' ? 'All' : 'הכל') : c.c ? (lang === 'en' ? c.c.en_short : c.c.short) : c.id
-                return (
-                  <button key={c.id} type="button" className="lcv-qcat" aria-pressed={on} onClick={() => { setQCat(c.id); setQq('') }}
-                    title={c.id === stageCat ? (lang === 'en' ? 'Fits the lead\'s stage' : 'מתאים לשלב של הליד') : undefined}
-                    style={on ? { background: c.c?.color || teal, borderColor: c.c?.color || teal, color: '#fff' } : undefined}>
-                    {c.c && <i style={{ background: on ? '#fff' : c.c.color }}/>}{label}<span className="n">{c.n}</span>
-                    {c.id === stageCat && <span className="st">{lang === 'en' ? 'stage' : 'השלב'}</span>}
-                  </button>
-                )
-              })}
-            </div>
-            <div className="lcv-qbody">
-            <div className="lcv-qlist" id="lcv-qlist" role="listbox" ref={qListRef} aria-label={t.quick}>
-              {!qFlat.length && <div style={{ padding: 22, textAlign: 'center', color: WA.subText, fontSize: 13.5 }}>{t.none}</div>}
-              {qSections.map(g => (
-                <div key={g.id} role="group" aria-label={g.label || undefined}>
-                  {g.label && <div className="lcv-qsec">{g.label}</div>}
-                  {g.items.map(x => {
-                    qi += 1
-                    const idx = qi
-                    return (
-                      <div key={g.id + x.id} id={`lcv-q-${x.id}`} data-qi={idx} role="option" aria-selected={idx === qActive} className="lcv-qi"
-                        onMouseEnter={() => setQActive(idx)} onMouseDown={e => e.preventDefault()} onClick={() => pickQuick(x)}>
-                        {x.image ? <img src={imageThumb(x.image, 80)} alt="" width={36} height={36} style={{ flex: 'none', borderRadius: 9, objectFit: 'cover' }}/> : <CatTile cat={x.cat} color={CATEGORIES.find(c => c.id === x.cat)?.color} size={36}/>}
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div className="t"><span>{x.title}</span>
-                            {x.isDefault && first && <span className="lcv-badge" style={{ color: teal, background: teal + '1F', display: 'inline-flex', alignItems: 'center', gap: 3 }}><Icon name="star" size={10} sw={2.4}/>{t.auto}</span>}
-                            {x.sent && <span className="lcv-badge" style={{ color: WA.subText, background: isDark ? 'rgba(255,255,255,.07)' : 'rgba(11,20,26,.06)' }}>{t.sent} ✓</span>}
-                          </div>
-                          <div className="p">{x.text.replace(/\n+/g, ' · ')}</div>
-                        </div>
-                        <button type="button" className="lcv-ib" style={{ width: 32, height: 32, visibility: idx === qActive ? 'visible' : 'hidden' }} aria-label={`${t.editTpl}: ${x.title}`} title={t.editTpl}
-                          onClick={e => { e.stopPropagation(); const tpl = getTemplate(mergeConfig(cfg || {}), x.id); if (tpl) { setQuick(false); setEditTpl({ tpl, initial: null, lang: tplLang, fromChat: false }) } }}>{I.pencil}</button>
-                      </div>
-                    )
-                  })}
-                </div>
-              ))}
-            </div>
-            {/* wide: the whole message of the template under the pointer / arrows, as it will look in WhatsApp */}
-            {qWide && qFlat[qActive] && (() => { const x = qFlat[qActive]; return (
-              <div className="lcv-qprev" aria-live="polite">
-                <div className="lcv-qprev-h"><span>{x.title}</span>
-                  <button type="button" className="lcv-ib" style={{ width: 32, height: 32 }} aria-label={`${t.editTpl}: ${x.title}`} title={t.editTpl}
-                    onClick={() => { const tpl = getTemplate(mergeConfig(cfg || {}), x.id); if (tpl) { setQuick(false); setEditTpl({ tpl, initial: null, lang: tplLang, fromChat: false }) } }}>{I.pencil}</button>
-                </div>
-                <div className="lcv-qprev-b"><div className="lcv-qbubble">{x.image && <img src={imageThumb(x.image, 600)} alt=""/>}<WAText text={x.text}/></div></div>
-                <div className="lcv-qprev-f"><button type="button" className="lcv-qput" onMouseDown={e => e.preventDefault()} onClick={() => pickQuick(x)}>{lang === 'en' ? 'Put in the box' : 'הכנסה לתיבה'}</button></div>
-              </div>
-            ) })()}
-            </div>
-            <div className="lcv-qfoot"><span>{t.count(qFlat.length)}</span>{qWide && <span style={{ marginInlineStart: 'auto' }}>{t.quickHint}</span>}</div>
-          </div>
-        )}
-
         <SaveTemplateNote lang={lang} state={tplSave.state} onUndo={undoTemplate} color={teal} errorColor={isDark ? '#F15C6D' : '#C2283E'} style={{ margin: '0 6px 6px' }}/>
         {error && <div role="alert" style={{ fontSize: 13, color: isDark ? '#F15C6D' : '#C2283E', fontWeight: 500, margin: '0 4px 6px', lineHeight: 1.45 }}>{error}</div>}
         {phone && selMode ? (
@@ -849,8 +703,10 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
             <b style={{ flex: 1, fontSize: 13.5 }}>{lang === 'en' ? `${selIds.length} selected` : `${selIds.length} נבחרו`}<span style={{ fontWeight: 400, fontSize: 12, color: WA.subText, marginInlineStart: 8 }}>{lang === 'en' ? `up to ${FORWARD_MAX_MSGS}` : `עד ${FORWARD_MAX_MSGS}`}</span></b>
             <button type="button" className="lcv-send is-label" disabled={!selIds.length} onClick={() => { const order = new Map(msgs.map((x, k) => [x.id, k])); setFwd([...selIds].sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))) }}>{lang === 'en' ? 'Forward' : 'העברה'}</button>
           </div>
-        ) : phone ? (
-          <div className="lcv-card" style={{ flex: dock || bigBox ? '1 1 auto' : '0 1 auto', minHeight: 0 }}>
+        ) : phone ? <>
+          <div className={small ? `cpl-row${tall ? ' tall' : ''}` : undefined} style={small ? undefined : { display: 'flex', flexDirection: 'column', flex: dock || bigBox ? '1 1 auto' : '0 1 auto', minHeight: 0 }}>
+          {small && <PlusButton open={plus} lang={lang} onToggle={() => setPlus(o => !o)}/>}
+          <div className="lcv-card cpl-card" style={small ? undefined : { flex: '1 1 auto', minHeight: 0 }}>
             {replyTo && (
               <div className="lcv-reply">
                 <div style={{ flex: 1, minWidth: 0, borderInlineStart: `4px solid ${replyTo.isOut ? WA.green : '#53BDEB'}`, background: isDark ? 'rgba(0,0,0,.22)' : 'rgba(0,0,0,.05)', borderRadius: 7, padding: '5px 10px' }}>
@@ -890,24 +746,8 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
             )}
             <AttachTray items={att.items} onRemove={att.remove} lang={lang} WA={WA} isDark={isDark} notice={att.notice} onDismissNotice={() => att.setNotice('')} onSaveToTemplate={() => setSaveFiles(true)}/>
             <input ref={fileRef} type="file" multiple accept={CHAT_ACCEPT} hidden onChange={e => { addFiles(e.target.files); e.target.value = '' }}/>
-            <textarea ref={inputRef} className="lcv-in" value={input} rows={1} placeholder={t.placeholder} aria-label={t.placeholder} title={t.enterHint} onPaste={pasteFiles(addFiles)}
-              onChange={e => {
-                const v = e.target.value
-                setInput(v); if (!v.trim()) setTplId('')
-                // "/" at the start opens the quick replies, the rest filters them
-                if (/^\/\S*$/.test(v)) openQuick(v.slice(1)); else if (quick && v.startsWith('/') === false && qq) closeQuick(false)
-              }}
-              onKeyDown={e => {
-                if (quick && /^\//.test(input) && ['ArrowDown', 'ArrowUp', 'Enter', 'Escape'].includes(e.key)) {
-                  if (e.key === 'Enter') { e.preventDefault(); const x = qFlat[qActive]; if (x) pickQuick(x); return }
-                  if (e.key === 'Escape') { e.preventDefault(); closeQuick(); return }
-                  e.preventDefault(); setQActive(i => e.key === 'ArrowDown' ? Math.min(qFlat.length - 1, i + 1) : Math.max(0, i - 1)); return
-                }
-                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !matchMedia('(hover: none)').matches) { e.preventDefault(); submit() }
-              }}
-              dir={tplLang === 'en' && tplId ? 'ltr' : undefined}
-              style={{ flex: dock || bigBox ? '1 1 auto' : '0 1 auto', minHeight: 44 }}/>
-            <div className="lcv-bar">
+            {small ? <div className="cpl-line">{box}{!tall && tplBtn}</div> : box}
+            {!small && <div className="lcv-bar">
               <button ref={qBtnRef} type="button" className="lcv-tplbtn" aria-expanded={quick} aria-haspopup="dialog" title={t.quickTip}
                 onClick={() => (quick ? closeQuick() : openQuick())}><Icon name="file" size={15}/><span>{t.templatesBtn}</span></button>
               <button type="button" className="lcv-tplbtn" title={t.attachTip} aria-label={t.attachTip} onClick={() => fileRef.current?.click()}><Icon name="paperclip" size={15}/><span>{t.attach}</span></button>
@@ -921,9 +761,17 @@ export default function LeadConversation({ lead, tplLead, lang = 'he', isDark = 
               <button type="button" className={`lcv-send${first ? ' is-first' : ''}`} onClick={submit} disabled={!canSend} aria-label={first ? t.sendWelcome : t.send}>
                 {busy ? t.sending : <>{att.items.length && !first ? (lang === 'en' ? (att.items.length === 1 ? 'Send file' : `Send ${att.items.length} files`) : (att.items.length === 1 ? 'שלח קובץ' : `שלח ${att.items.length} קבצים`)) : first ? t.sendWelcome : t.send}<Icon name="send" size={16} flip={lang !== 'en'}/></>}
               </button>
-            </div>
+            </div>}
           </div>
-        ) : <div style={{ fontSize: 13, color: WA.subText, textAlign: 'center', padding: 8 }}>{t.noPhone}</div>}
+          {small && tall && tplBtn}
+          {small && <button type="button" className="cpl-send" onClick={submit} disabled={!canSend} aria-label={busy ? t.sending : first ? t.sendWelcome : t.send}>{tall && (busy ? t.sending : first ? t.sendWelcome : t.send)}<Icon name="send" size={tall ? 18 : 20} flip={lang !== 'en'}/></button>}
+          </div>
+          {small && plus && <PlusTiles lang={lang} items={[
+            { icon: 'paperclip', label: lang === 'en' ? 'Files and photos' : 'קבצים ותמונות', onClick: () => { setPlus(false); fileRef.current?.click() } },
+            { icon: 'image', label: lang === 'en' ? 'Property gallery' : 'גלריית הנכסים', onClick: () => { setPlus(false); setGallery(true) } },
+            { icon: 'calendar', label: lang === 'en' ? 'Booking link' : 'קישור לשיחה', onClick: () => { setPlus(false); addBooking() } },
+          ]}/>}
+        </> : <div style={{ fontSize: 13, color: WA.subText, textAlign: 'center', padding: 8 }}>{t.noPhone}</div>}
       </div>
 
       {fwd && <ChatForward WA={WA} lang={lang} messages={fwd} fromPhone={phone} authHeader={{ get Authorization() { return `Bearer ${adminToken()}` } }}

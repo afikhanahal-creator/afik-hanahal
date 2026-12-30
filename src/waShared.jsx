@@ -144,12 +144,12 @@ export function LeadFormCard({ card, WA, isDark, lang = 'he' }) {
   const short = card.rows.map(r => String(r.a || '').split('\n')[0]).filter(a => a && a.length <= 40).slice(0, 4).join(' · ')
   return (
     <div style={{ display: 'flex', justifyContent: 'center', padding: '10px 12px 6px' }}>
-      <section aria-label={title} dir={he ? 'rtl' : 'ltr'} style={{ width: '100%', maxWidth: 460, background: WA.bubbleIn, color: WA.bodyText, borderRadius: 10, boxShadow: '0 1px .5px rgba(11,20,26,.13)', overflow: 'hidden', fontSize: 13.5, lineHeight: 1.5 }}>
+      <div className="lfc" data-open={open} role="region" aria-label={title} dir={he ? 'rtl' : 'ltr'} style={{ width: '100%', maxWidth: 460, background: WA.bubbleIn, color: WA.bodyText, borderRadius: 10, boxShadow: '0 1px .5px rgba(11,20,26,.13)', overflow: 'hidden', fontSize: 13.5, lineHeight: 1.5 }}>
         <button type="button" onClick={toggle} aria-expanded={open} style={{ width: '100%', padding: '9px 12px 8px', border: 'none', borderBottom: open ? `1px solid ${isDark ? 'rgba(255,255,255,.07)' : 'rgba(11,20,26,.07)'}` : 'none', background: 'none', color: 'inherit', font: 'inherit', textAlign: 'start', cursor: 'pointer', display: 'flex', gap: 10, alignItems: 'center', minHeight: 0 }}>
           <span aria-hidden style={{ width: 30, height: 30, flexShrink: 0, borderRadius: 8, display: 'grid', placeItems: 'center', background: WA.green + '22', color: WA.green }}><Icon name="file" size={16}/></span>
           <span style={{ minWidth: 0, flex: 1 }}>
             <span style={{ display: 'block', fontWeight: 700, fontSize: 13.5 }}>{title}</span>
-            <span style={{ display: 'block', fontSize: 12, color: WA.subText, overflowWrap: 'anywhere' }} title={card.campaignFull || undefined}>
+            <span className="lfc-sub" style={{ display: 'block', fontSize: 12, color: WA.subText, overflowWrap: 'anywhere' }} title={card.campaignFull || undefined}>
               {[card.campaign && <bdi key="c">{card.campaign}</bdi>, open && card.form && card.form !== card.campaignFull && <bdi key="f">{card.form}</bdi>, when].filter(Boolean).reduce((a, x, i) => (i ? [...a, ' · ', x] : [x]), [])}
             </span>
             {!open && short && <span style={{ display: 'block', fontSize: 12.5, fontWeight: 600, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{short}</span>}
@@ -177,7 +177,7 @@ export function LeadFormCard({ card, WA, isDark, lang = 'he' }) {
             {all ? (he ? 'הצג פחות' : 'Show less') : (he ? `הצג הכל (${card.rows.length})` : `Show all (${card.rows.length})`)}
           </button>
         )}
-      </section>
+      </div>
     </div>
   )
 }

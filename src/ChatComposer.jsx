@@ -2,23 +2,28 @@
 //  · a line naming the template the text came from (changed → "שמירת תבנית", one click with undo; the pencil opens the editor; ✕ clears the box),
 //  · the attachment or the template's picture (thumbnail, name, remove),
 //  · the text (grows with it; Enter sends, Shift+Enter = a new line),
+// A phone (≤ 640 px) gets one row instead — "+" · the text · "תבניות" · send (src/ChatPlus.jsx) — and the return key makes a new line there.
 //  · a toolbar: emoji · attach · "תבניות" … and a labelled send button that says what will go out.
 // Line icons from src/uiIcons.jsx; the colors are the chat's WhatsApp palette.
-import { useLayoutEffect } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { Icon } from './uiIcons.jsx'
 import { SaveTemplateButton, SaveTemplateNote } from './SaveTemplateButton.jsx'
 import { insertBooking } from './lib/bookingLink.js'
 import { AttachTray, pasteFiles } from './ChatAttachments.jsx'
 import { imageThumb } from './lib/templateImage.js'
+import { usePhone, isTouch } from './lib/useMedia.js'
+import { PlusButton, PlusTiles, TemplatesPill, plusVars, useChatPlusCss, isLong } from './ChatPlus.jsx'
 
 const TR = {
   he: {
     ph: n => (n ? `הודעה ל${/^[A-Za-z]/.test(n) ? '-' : ''}\u2068${n}\u2069…` : 'כתבו הודעה…'), send: 'שלח', sendImg: 'שלח עם תמונה', sendFiles: n => (n === 1 ? 'שלח קובץ' : `שלח ${n} קבצים`), sending: 'שולח…', emoji: 'אימוג׳י', book: 'קישור לקביעת שיחה', bookTip: 'הוספת קישור לעמוד קביעת השיחה עם אפיק הנחל', gallery: 'גלריה', galleryTip: 'גלריית הנכסים: לבחור תמונות של נכסים מהאתר ולשלוח אותן', attach: 'צירוף קבצים: תמונות, סרטונים, PDF, Word, Excel (אפשר גם לגרור או להדביק)', templates: 'תבניות',
+    filesM: 'קבצים ותמונות', galleryM: 'גלריית הנכסים', bookM: 'קישור לשיחה',
     hint: 'Enter שליחה · Shift+Enter שורה חדשה', from: 'מתבנית', edited: 'נערך', editTpl: 'עריכת התבנית, או שמירה כתבנית חדשה',
     clear: 'ניקוי ההודעה', remove: 'הסרה', tplPic: 'תמונה מהתבנית', caption: 'הטקסט יופיע מתחתיה', image: 'תמונה', doc: 'מסמך',
   },
   en: {
     ph: n => (n ? `Message \u2068${n}\u2069…` : 'Write a message…'), send: 'Send', sendImg: 'Send with picture', sendFiles: n => (n === 1 ? 'Send file' : `Send ${n} files`), sending: 'Sending…', emoji: 'Emoji', book: 'Booking link', bookTip: 'Add the link to book a call with Afik Hanahal', gallery: 'Gallery', galleryTip: 'Property gallery: pick photos of the properties on the site and send them', attach: 'Attach files: photos, videos, PDF, Word, Excel (or drag / paste them)', templates: 'Templates',
+    filesM: 'Files and photos', galleryM: 'Property gallery', bookM: 'Booking link',
     hint: 'Enter to send · Shift+Enter new line', from: 'From template', edited: 'edited', editTpl: 'Edit the template, or save it as a new one',
     clear: 'Clear the message', remove: 'Remove', tplPic: 'Picture from the template', caption: 'The text goes under it', image: 'Picture', doc: 'Document',
   },
@@ -56,7 +61,6 @@ const CSS = `
 .ccm-emoji button{height:38px;border:none;border-radius:9px;background:transparent;font-size:21px;cursor:pointer;min-height:0;padding:0;line-height:1}
 .ccm-emoji button:hover{background:var(--ccm-hover)}
 .ccm-ok{display:flex;align-items:center;gap:6px;margin:0 4px 7px;font-size:12.5px;font-weight:600;color:var(--ccm-green)}
-@media (max-width:640px){.ccm-hint{display:none}.ccm-send .lbl{display:none}.ccm-send{width:42px;height:42px;padding:0;justify-content:center}.ccm-bar{justify-content:flex-start}.ccm-send{margin-inline-start:auto}}
 `
 let cssDone = false
 
@@ -68,6 +72,9 @@ export default function ChatComposer({
 }) {
   const t = TR[lang] || TR.he
   const rtl = lang !== 'en'
+  const phone = usePhone()
+  const [plus, setPlus] = useState(false)
+  useChatPlusCss()
   // the booking page link, at the cursor (src/lib/bookingLink.js)
   const addBooking = () => {
     const el = inputRef?.current
@@ -79,17 +86,27 @@ export default function ChatComposer({
     if (!cssDone && typeof document !== 'undefined') { const el = document.createElement('style'); el.id = 'ccm-css'; el.textContent = CSS; document.head.appendChild(el); cssDone = true }
   }, [])
   // the box grows with its text (up to its max height)
-  useLayoutEffect(() => { const el = inputRef?.current; if (el) { el.style.height = 'auto'; el.style.height = `${Math.min(180, el.scrollHeight)}px` } }, [input, inputRef])
+  useLayoutEffect(() => { const el = inputRef?.current; if (el) { el.style.height = 'auto'; el.style.height = `${Math.min(phone ? 260 : 180, el.scrollHeight)}px` } }, [input, inputRef, phone])
   const v = { '--ccm-green': WA.green, '--ccm-line': WA.border, '--ccm-sub': WA.subText, '--ccm-text': WA.bodyText, '--ccm-hover': WA.hoverRow, '--ccm-field': WA.inputFieldBg, '--ccm-soft': WA.inputBg, '--ccm-tint': WA.panelBg }
   const files = attachments?.items || []
   const pic = tplImg ? imageThumb(tplImg.url, 96) : null
   const withPic = !!tplImg && !files.length
 
+  const tall = !!inserted || isLong(input)
+  const tplBtn = <TemplatesPill compact={!!input && !tall} open={templatesOpen} onClick={onToggleTemplates} label={t.templates}/>
+  const sendLabel = files.length ? t.sendFiles(files.length) : withPic ? t.sendImg : t.send
+  const box = (
+    <textarea ref={inputRef} rows={1} value={input} onChange={e => setInput(e.target.value)} dir={input ? 'auto' : (lang === 'en' ? 'ltr' : 'rtl')} autoComplete="off"
+      placeholder={t.ph(leadName)} aria-label={t.ph(leadName)} disabled={sending} onPaste={onAddFiles ? pasteFiles(onAddFiles) : undefined} onFocus={() => setPlus(false)}
+      onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !isTouch()) { e.preventDefault(); onSend() } }}/>
+  )
   return (
-    <div className="ccm" dir={rtl ? 'rtl' : 'ltr'} style={v}>
+    <div className={`ccm${phone ? ` cpl${isDark ? ' dark' : ''}` : ''}`} dir={rtl ? 'rtl' : 'ltr'} style={phone ? { ...v, ...plusVars(WA) } : v}>
       {savedNote && <div className="ccm-ok" role="status"><Icon name="check" size={15} sw={2.4}/>{savedNote}</div>}
       <SaveTemplateNote lang={lang} state={saveState} onUndo={onUndoTemplate} color={WA.green} errorColor={isDark ? '#F15C6D' : '#C2283E'} style={{ margin: '0 4px 7px' }}/>
-      <div className="ccm-card">
+      <div className={phone ? `cpl-row${tall ? ' tall' : ''}` : undefined}>
+      {phone && <PlusButton open={plus || emojiOpen} lang={lang} onToggle={() => { if (emojiOpen) { onToggleEmoji(); setPlus(false) } else setPlus(o => !o) }}/>}
+      <div className="ccm-card cpl-card">
         {inserted && (
           <div className="ccm-strip">
             <Icon name="file" size={14}/>
@@ -113,21 +130,28 @@ export default function ChatComposer({
             <button type="button" className="ccm-ib" onClick={onRemoveTplImg} aria-label={t.remove} title={t.remove}><Icon name="x" size={16}/></button>
           </div>
         )}
-        <textarea ref={inputRef} rows={1} value={input} onChange={e => setInput(e.target.value)} dir={input ? 'auto' : (lang === 'en' ? 'ltr' : 'rtl')} autoComplete="off"
-          placeholder={t.ph(leadName)} aria-label={t.ph(leadName)} disabled={sending} onPaste={onAddFiles ? pasteFiles(onAddFiles) : undefined}
-          onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); onSend() } }}/>
-        <div className="ccm-bar">
+        {phone ? <div className="cpl-line">{box}{!tall && tplBtn}</div> : box}
+        {!phone && <div className="ccm-bar">
           <button type="button" className="ccm-ib" aria-pressed={!!emojiOpen} onClick={onToggleEmoji} aria-label={t.emoji} title={t.emoji}><Icon name="smile" size={20}/></button>
           <button type="button" className="ccm-ib" onClick={onPickFile} aria-label={t.attach} title={t.attach}><Icon name="paperclip" size={19}/></button>
           {onOpenGallery && <button type="button" className="ccm-ib" onClick={onOpenGallery} aria-label={t.gallery} title={t.galleryTip}><Icon name="image" size={19}/></button>}
           <button type="button" className="ccm-ib" onClick={addBooking} aria-label={t.book} title={t.bookTip}><Icon name="calendar" size={19}/></button>
           <button type="button" className="ccm-tpl" aria-pressed={!!templatesOpen} onClick={onToggleTemplates}><Icon name="file" size={15}/>{t.templates}</button>
           <span className="ccm-hint">{t.hint}</span>
-          <button type="button" className="ccm-send" onClick={() => onSend()} disabled={!canSend || sending} aria-label={files.length ? t.sendFiles(files.length) : withPic ? t.sendImg : t.send}>
-            {sending ? <span className="lbl">{t.sending}</span> : <><span className="lbl">{files.length ? t.sendFiles(files.length) : withPic ? t.sendImg : t.send}</span><Icon name="send" size={17} flip={rtl}/></>}
+          <button type="button" className="ccm-send" onClick={() => onSend()} disabled={!canSend || sending} aria-label={sendLabel}>
+            {sending ? <span className="lbl">{t.sending}</span> : <><span className="lbl">{sendLabel}</span><Icon name="send" size={17} flip={rtl}/></>}
           </button>
-        </div>
+        </div>}
       </div>
+      {phone && tall && tplBtn}
+      {phone && <button type="button" className="cpl-send ccm-send-m" onClick={() => onSend()} disabled={!canSend || sending} aria-label={sending ? t.sending : sendLabel}>{tall && (sending ? t.sending : sendLabel)}<Icon name="send" size={tall ? 18 : 20} flip={rtl}/></button>}
+      </div>
+      {phone && plus && !emojiOpen && <PlusTiles lang={lang} items={[
+        { icon: 'paperclip', label: t.filesM, onClick: () => { setPlus(false); onPickFile() } },
+        onOpenGallery && { icon: 'image', label: t.galleryM, onClick: () => { setPlus(false); onOpenGallery() } },
+        { icon: 'calendar', label: t.bookM, onClick: () => { setPlus(false); addBooking() } },
+        { icon: 'smile', label: t.emoji, onClick: onToggleEmoji },
+      ]}/>}
       {emojiOpen && (
         <div className="ccm-emoji" role="group" aria-label={t.emoji}>
           {EMOJI.map(em => <button key={em} type="button" onClick={() => { setInput(x => x + em); inputRef?.current?.focus() }} aria-label={em}>{em}</button>)}
