@@ -14,7 +14,7 @@ import crypto from 'crypto'
 import * as Auto from '../lib/automations.js'
 import { kurkoosWelcomeText } from '../lib/kurkoos-welcome.js'
 import { isAdminReq, adminKeyOk, passwordOk, makeSession, setupMode, roleGate, gate, loadUsers, whoOfKey, bearerOf, hashPassword, checkPassword, cachedUsers, renderToken } from '../lib/admin-auth.js'
-import { getTemplate, templateList, templateImage, templateImages, leadProperty, isImageUrl, sameProject, DEFAULT_TEMPLATES, officeEdit, oldHash } from '../lib/automations-shared.js'
+import { getTemplate, templateList, renderTemplate, templateImage, templateImages, leadProperty, isImageUrl, sameProject, DEFAULT_TEMPLATES, officeEdit, oldHash } from '../lib/automations-shared.js'
 import { syncPropertyTemplates } from '../lib/property-templates-server.js'
 import { projectOut, setProjectOut, priceClash } from '../lib/property-library.js'
 import { withTemplate } from '../lib/template-edit.js'
@@ -2464,7 +2464,7 @@ async function handleAutomations(req, res, action) {
     // property / project, written into the office's library (the same withTemplate() as the editors; the same id again = an update)
     if (req.query?.tpladd) {
       const list = Array.isArray(req.body?.templates) ? req.body.templates.slice(0, 40) : []
-      const cats = new Set(['welcome', 'contacted', 'interested', 'progress', 'followup', 'personal', 'deal', 'closing', 'general'])
+      const cats = new Set(['welcome', 'contacted', 'interested', 'progress', 'followup', 'personal', 'deal', 'closing', 'general', 'answers', 'after'])
       const ok = t => /^[a-z0-9_]{3,40}$/.test(String(t?.id || '')) && cats.has(t.cat) && String(t.he || '').trim() && String(t.en || '').trim() && String(t.he_title || '').trim()
       const bad = list.filter(t => !ok(t)).map(t => String(t?.id || '?'))
       if (!list.length || bad.length) return res.status(200).json({ ok: false, tpladd: { error: list.length ? 'invalid templates' : 'no templates', bad } })
@@ -2481,9 +2481,13 @@ async function handleAutomations(req, res, action) {
       if (op === 'prop') {
         const all = (await propStore().list({}).catch(() => [])) || []
         const hit = all.filter(p => `${p.title || ''} ${p.street || ''} ${p.location || ''}`.includes(id)).slice(0, 5)
+        const mine = templateList((await Auto.loadConfig({ fresh: true })).cfg).filter(t => String(t.project || '').includes(id))
+        const tags = (await Auto.getSetting('asset_tags').catch(() => ({})))?.value || {}
         return res.status(200).json({ ok: true, tplimg: { props: hit.map(p => ({ id: p.id, title: p.title, street: p.street, city: p.location, neighborhood: p.neighborhood, price: p.price,
           rooms: p.rooms, size: p.size, balconySqm: p.balconySqm, floor: p.floor, totalFloors: p.totalFloors, parking: p.parkingCount || p.parking, elevator: p.elevator, safeRoom: p.safeRoom,
-          storage: p.storage, condition: p.condition, entry: p.entryDate, published: p.published, status: p.status, category: p.category, description: String(p.description || '').slice(0, 900) })) } })
+          storage: p.storage, condition: p.condition, entry: p.entryDate, published: p.published, status: p.status, category: p.category, description: String(p.description || '').slice(0, 900), images: (p.images || []).filter(isImageUrl).slice(0, 30), photoCats: tags[`p:${p.id}`] || null })),
+          templates: mine.filter(t => !t.vars || /_price$/.test(t.id)).slice(0, 20).map(t => ({ id: t.id, title: t.he_title, image: t.image || '', saysPrice: /[\d,]{7,}|מיליון|\{p_price/.test(t.he || '') })),
+          answer: hit.length === 1 && mine.find(t => t.id === `pt_${hit[0].id}_price`) ? ['he', 'en'].map(l => renderTemplate(mine.find(t => t.id === `pt_${hit[0].id}_price`), { name: '' }, {}, l)) : [] } })
       }
       const { cfg } = await Auto.loadConfig({ fresh: true })
       const tpl = id ? getTemplate(cfg, id) : null
