@@ -17,7 +17,7 @@ import { isAdminReq, adminKeyOk, passwordOk, makeSession, setupMode, roleGate, g
 import { getTemplate, templateList, renderTemplate, templateImage, templateImages, leadProperty, isImageUrl, sameProject, DEFAULT_TEMPLATES, officeEdit, oldHash } from '../lib/automations-shared.js'
 import { syncPropertyTemplates } from '../lib/property-templates-server.js'
 import { projectOut, setProjectOut, priceClash } from '../lib/property-library.js'
-import { withTemplate } from '../lib/template-edit.js'
+import { withTemplate, swapWording } from '../lib/template-edit.js'
 import * as GA4 from '../lib/ga4.js'
 import { analyzeLead, buildDossier } from '../lib/lead-analyze.js'
 import { summarizeChat } from '../lib/chat-summary.js'
@@ -2463,6 +2463,17 @@ async function handleAutomations(req, res, action) {
     // ?tpladd=1 + body { templates: [{ id, cat, project, he_title, en_title, he, en, image? }] } — ready-made templates for a
     // property / project, written into the office's library (the same withTemplate() as the editors; the same id again = an update)
     if (req.query?.tpladd) {
+      // body { swap: [{ id, l, from, to }] } — one phrase of a stored wording (the closing question, say); the picture, files, price and the
+      // rest of the text stay. The wordings as they were are kept in app_settings.templates_before_swap
+      if (Array.isArray(req.body?.swap)) {
+        const { cfg } = await Auto.loadConfig({ fresh: true }), r = swapWording(cfg, req.body.swap.slice(0, 200))
+        if (r.done.length) {
+          const kept = (await Auto.getSetting('templates_before_swap'))?.value || {}
+          await Auto.putSetting('templates_before_swap', { log: [{ at: new Date().toISOString(), before: r.before }, ...(kept.log || [])].slice(0, 10) })
+          await Auto.saveConfig(r.cfg)
+        }
+        return res.status(200).json({ ok: true, tpladd: { done: r.done.length, skipped: r.skipped } })
+      }
       const list = Array.isArray(req.body?.templates) ? req.body.templates.slice(0, 40) : []
       const cats = new Set(['welcome', 'contacted', 'interested', 'progress', 'followup', 'personal', 'deal', 'closing', 'general', 'answers', 'after'])
       const ok = t => /^[a-z0-9_]{3,40}$/.test(String(t?.id || '')) && cats.has(t.cat) && String(t.he || '').trim() && String(t.en || '').trim() && String(t.he_title || '').trim()
@@ -2474,6 +2485,12 @@ async function handleAutomations(req, res, action) {
       await Auto.saveConfig(cfg)
       const saved = getTemplate((await Auto.loadConfig({ fresh: true })).cfg, list[0].id)
       return res.status(200).json({ ok: !!saved, tpladd: { saved: list.length, ids: list.map(t => t.id), titles: list.map(t => t.he_title), check: !!saved } })
+    }
+    // ?tplimg=texts|<public key> — every wording the office's library stores, sealed for that key (the workflow's log is public)
+    if (/^texts\|/.test(String(req.query?.tplimg || ''))) {
+      const { cfg } = await Auto.loadConfig({ fresh: true })
+      try { return res.status(200).json({ ok: true, tplimg: { sealed: seal(Object.entries(cfg.templates || {}).map(([tid, t]) => ({ id: tid, ...t })), String(req.query.tplimg).slice(6)) } }) }
+      catch (e) { return res.status(200).json({ ok: false, tplimg: { error: String(e?.message || e).slice(0, 120) } }) }
     }
     if (req.query?.tplimg) {
       const [op, id = '', proj = '', url = ''] = String(req.query.tplimg).split('|').map(x => x.trim())

@@ -37,10 +37,10 @@ on:
         description: 'Only this: check = the WhatsApp Business catalog (what is in it, what would change — counts) · run = sync it now · media = photos / files that reached the office line (counts)'
         default: ''
       tplimg:
-        description: 'props[|run] = the ready answers of every property (public facts) · a template picture per project: check[|<id>] · set|<id>|<project>|<https url> · owner|<id>|<project> · unset|<id>|<project>'
+        description: 'texts|<public key> = every stored wording, sealed · props[|run] = the ready answers of every property (public facts) · a template picture per project: check[|<id>] · set|<id>|<project>|<https url> · owner|<id>|<project> · unset|<id>|<project>'
         default: ''
       tpladd:
-        description: 'Ready-made templates: base64 of {"templates":[{id,cat,project,he_title,en_title,he,en}]}'
+        description: 'Ready-made templates: base64 of {"templates":[{id,cat,project,he_title,en_title,he,en}]} (or {"swap":[{id,l,from,to}]}: one phrase of a stored wording)'
         default: ''
       aiusage:
         description: 'Only this: what the Claude API cost — the last N days (e.g. 7), per feature. Dollars and counts only.'
