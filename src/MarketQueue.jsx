@@ -56,6 +56,7 @@ export const QUEUE_CSS = `
 .mq-b h5{margin:0;font-size:15.5px;font-weight:700;color:var(--au-text)}.mq-tt{font-size:14px;font-weight:600;color:var(--au-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mq-tx{font-size:13.5px;color:var(--au-text2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
 .mq-strip{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.mq-strip img{width:46px;height:34px;object-fit:cover;border-radius:6px;border:1px solid var(--au-line)}.mq-strip small{font-size:12px;color:var(--au-text2)}
+.mq-kind{display:flex;gap:2px 14px;flex-wrap:wrap;align-items:center;font-size:13.5px;color:var(--au-text2)}.mq-kind b{font-weight:600;color:var(--au-text)}.mq-w b.ask{font-size:16px;color:var(--au-amber-text)}
 .mq-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .mq-w{display:flex;flex-direction:column;gap:2px;text-align:start}.mq-w b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--au-text)}.mq-w span{font-size:13px;color:var(--au-text2)}.mq-w small{font-size:12px;color:var(--au-text3)}
 .mq-move{grid-column:1/-1;display:flex;flex-direction:column;gap:10px}.mq-mv-acts{display:flex;gap:8px;flex-wrap:wrap}
@@ -64,7 +65,7 @@ export const QUEUE_CSS = `
 .mq-move p{flex:1 1 100%;margin:0;font-size:12.5px;color:var(--au-text2)}.mq-move p.err{color:var(--au-red-text)}
 .mq-empty{padding:28px 16px;text-align:center;color:var(--au-text2);border:1px dashed var(--au-line2);border-radius:16px}
 @media(max-width:760px){.mq-row{grid-template-columns:96px minmax(0,1fr);gap:10px 12px;padding:12px}.mq-ph{width:96px;height:72px}.mq-w{grid-column:2;grid-row:1;align-self:center;gap:1px}.mq-w b{font-size:17px}
-.mq-b{grid-column:1/-1;grid-row:2}.mq-acts .mk-btn{flex:1 1 auto;min-height:42px}.mq-tt{white-space:normal}.mq-move input,.mq-move select{font-size:16px}.mq-sum button{flex:1 1 calc(50% - 4px)}}
+.mq-b{grid-column:1/-1;grid-row:2}.mq-acts .mk-btn{flex:1 1 auto;min-height:42px}.mq-tt{white-space:normal}.mq-move input,.mq-move select{font-size:16px}.mq-sum{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px;margin:-3px}.mq-sum::-webkit-scrollbar{display:none}.mq-sum button{flex:none}.mq-sum button b{font-size:18px}}
 `
 
 /** every request that waits, the ones waiting for a person and the autopilot's plan, as rows with what the screen needs */
@@ -77,8 +78,8 @@ export function queueRows({ order, jobs, pilot, cards, d, name }) {
     const photos = upload && j.pack?.photos?.length ? j.pack.photos : p?.images?.length ? p.images : p?.image ? [p.image] : l?.thumb ? [l.thumb] : []
     const at = x?.running ? null : x?.at || null
     return { id: j.id, j, x, c, p, l, status, kind: j.kind, source: jobSource(j), upload, photos, own: upload && !!j.pack?.photos?.length,
-      title: upload ? j.pack?.title || '' : l?.title || j.title || '', text: upload ? j.pack?.text || '' : '', at, bucket: status === 'approval' ? 'now' : bucketOf(at, x?.running),
-      name: name(p) || (j.pid ? 'נכס שהוסר' : 'פריט אישי'), asked: j.createdAt || '', by: j.by || '' }
+      title: upload ? j.pack?.title || '' : j.pid ? l?.title || j.title || '' : '', text: upload ? j.pack?.text || '' : '', at, bucket: status === 'approval' ? 'now' : bucketOf(at, x?.running),
+      name: name(p) || (j.pid ? 'נכס שהוסר' : l?.title || j.title || 'פריט אישי'), asked: j.createdAt || '', by: j.by || '' }
   }
   const out = order.map(x => row(x.job, x, x.running ? 'running' : 'waiting'))
   for (const j of jobs.filter(j => j.status === 'approval')) out.unshift(row(j, null, 'approval'))
@@ -133,8 +134,8 @@ export default function MarketQueue({ order, jobs, pilot, cards, d, name, can, b
         {r.photos[0] ? <img src={pic(r.photos[0], 336, 252)} alt="" loading="lazy"/> : <BIcon name="image" size={24}/>}
         {r.x && !r.x.running && <span className="pos">#{r.x.pos}</span>}{r.photos.length > 1 && <em>{r.photos.length} תמונות</em>}</button>
       <div className="mq-b">
-        <div className="mq-tags"><span className="mq-tag brand">{QUEUE_LABELS[r.kind] || KIND[r.kind] || pilotWhat[r.kind] || 'פעולה'}</span><span className={`mq-tag ${st.tone === 'mute' ? '' : st.tone}`}>{st.he}</span><span className="mq-tag">{SOURCE_LABELS[r.source] || 'הטייס האוטומטי'}</span>{r.l?.price === 1 && <span className="mq-tag">₪1</span>}</div>
         <h5>{r.name}</h5>
+        <span className="mq-kind"><b>{QUEUE_LABELS[r.kind] || KIND[r.kind] || pilotWhat[r.kind] || 'פעולה'}</b>{r.status === 'running' && <span className="mq-tag amber">{st.he}</span>}<span>{r.by ? `ביקש: ${r.by.length > 22 ? `${r.by.slice(0, 22)}…` : r.by}` : SOURCE_LABELS[r.source] || 'הטייס האוטומטי'}</span>{!r.p && !r.j?.pid && r.j && <span>פריט אישי</span>}{r.l?.price === 1 && <span>מוצגת ב-₪1</span>}</span>
         {r.title ? <span className="mq-tt" dir="auto" title={r.title}>{r.title}</span> : r.upload && r.status !== 'approval' && <span className="mq-tx">{(r.j.packTries || 0) < 3 ? 'הטקסט נכתב עכשיו בענן' : 'הסוכן יכתוב את הטקסט מפרטי הנכס'}</span>}
         {r.text && <span className="mq-tx" dir="auto">{r.text}</span>}
         {r.status === 'approval' && <span className="mq-tx">{r.j.note || 'הסוכן לא הצליח לאמת את התוצאה בפייסבוק.'}</span>}
@@ -149,8 +150,8 @@ export default function MarketQueue({ order, jobs, pilot, cards, d, name, can, b
           {can && wait && <button type="button" className="mk-btn sm" disabled={busy} onClick={() => onCancel(r.j)}>ביטול</button>}
         </div>
       </div>
-      <div className="mq-w">{r.status === 'running' ? <><b>עכשיו</b><span>בדפדפן במשרד</span></> : r.status === 'approval' ? <><b>—</b><span>מחכה לכם</span></> : r.at ? <><b>{clock(r.at)}</b><span>{dayWord(dayKey(r.at))}</span><small>{inHow(r.at)}</small></> : r.day ? <><b>{dayWord(r.day)}</b><span>הטייס יכניס לתור</span></> : <><b>ממתין</b><span>למחשב במשרד</span></>}
-        {r.x && <small>מקום {r.x.pos} בתור</small>}{r.by && <small title={r.by}>ביקש: {r.by.length > 22 ? `${r.by.slice(0, 22)}…` : r.by}</small>}</div>
+      <div className="mq-w">{r.status === 'running' ? <><b>עכשיו</b><span>בדפדפן במשרד</span></> : r.status === 'approval' ? <b className="ask">מחכה לכם</b> : r.at ? <><b>{clock(r.at)}</b><span>{dayWord(dayKey(r.at))}</span><small>{inHow(r.at)}</small></> : r.day ? <><b>{dayWord(r.day)}</b><span>הטייס יכניס לתור</span></> : <><b>ממתין</b><span>למחשב במשרד</span></>}
+        </div>
       {moving === r.id && <Move r={r} busy={busy} onMove={move} onClose={() => setMoving('')}/>}
     </article>
   }
