@@ -39,7 +39,8 @@ const VIEWS = new Set(['ads', 'plan', 'personal', 'settings', ...PERF.map(x => x
 // the open tab is in the address, so a refresh, Back from another screen and a shared link keep it
 const viewOf = () => { const v = new URLSearchParams(location.search).get('view') || ''; return VIEWS.has(v) ? v : 'ads' }
 const TYPE = { profile: 'פרופיל אישי', page: 'עמוד עסקי' }
-const pname = p => (p ? [p.street, p.city].filter(Boolean).join(', ') || p.title : '')
+// a street without a house number is kept as "… 0" in the record
+const pname = p => (p ? [String(p.street || '').replace(/\s+0$/, ''), p.city].filter(Boolean).join(', ') || p.title : '')
 const ageOf = iso => { const d = (Date.now() - Date.parse(iso)) / 864e5; return !(d >= 0) ? 'old' : d <= 7 ? 'w' : d <= 30 ? 'm' : d <= 90 ? 'q' : 'old' }
 const leadFields = prop => [
   { key: 'when', label: 'מתי', of: x => ageOf(x.at), labels: { w: 'בשבוע האחרון', m: 'בחודש האחרון', q: 'ב-3 החודשים האחרונים', old: 'לפני יותר' }, order: ['w', 'm', 'q', 'old'] },
@@ -106,7 +107,7 @@ export default function MarketTab() {
     setBumped(b => ({ ...b, [adRef(l)]: true })); setNote(`"${String(l.title).slice(0, 60)}" נכנסה לתור. המחשב במשרד יקפיץ אותה בביקור הבא, בתוך המגבלה היומית`)
   })
   const prop = useMemo(() => Object.fromEntries((d?.properties || []).map(p => [p.id, p])), [d])
-  const name = p => (p ? [p.street, p.city].filter(Boolean).join(', ') || p.title : '')
+  const name = pname
   const tFields = useMemo(() => tableFields(prop), [prop]), lFields = useMemo(() => leadFields(prop), [prop])
   const tText = l => `${l.title} ${name(prop[l.pid])}`, base = useMemo(() => (d?.listings || []).filter(l => (show === 'all' || (show === 'open' ? isOpen(l) && l.kind !== 'personal' : show === 'closed' ? !isOpen(l) && l.kind !== 'personal' : l.kind === 'personal')) && (!acc || l.account === acc)), [d, show, acc])
   const TSORT = { new: (a, b) => String(b.listedAt || '').localeCompare(String(a.listedAt || '')), clicks: (a, b) => (b.clicks ?? -1) - (a.clicks ?? -1), low: (a, b) => (a.clicks ?? 1e9) - (b.clicks ?? 1e9), price: (a, b) => (b.price ?? -1) - (a.price ?? -1), prop: (a, b) => name(prop[a.pid]).localeCompare(name(prop[b.pid]), 'he') }
