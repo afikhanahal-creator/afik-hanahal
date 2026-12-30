@@ -1010,6 +1010,9 @@ const makeGlobal = (C, isDark) => `
     html.kb-open .admin-main-pane { height: var(--app-h, 100dvh) !important; }
     html.kb-open .admin-shell { top: var(--vv-top, 0px) !important; bottom: auto !important; height: var(--app-h, 100dvh) !important; }
     html.kb-open, html.kb-open body { overscroll-behavior: none; }
+    /* what shows for a moment between the message box and the keyboard on its way up: the box's own background */
+    html.kb-open .admin-shell::after { content: ''; position: fixed; left: 0; right: 0; top: calc(var(--vv-top, 0px) + var(--app-h, 100dvh)); height: 70vh; background: #F0F2F5; }
+    html.kb-open[data-admin-theme="dark"] .admin-shell::after { background: #202C33; }
     html.kb-open .admin-bottom-nav, html.kb-open .admin-shell .admin-notice, html.kb-open .admin-shell .lb-fab { display: none !important; }
     html.kb-open .admin-content, html.kb-open .admin-content.admin-content-full { padding-bottom: 0 !important; }
     html.kb-open .admin-mobile-topbar { display: none !important; }

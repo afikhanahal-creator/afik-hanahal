@@ -24,6 +24,7 @@ import { useTemplateSave } from './lib/useTemplateSave.js'
 import { imageThumb } from './lib/templateImage.js'
 import { Icon, CatTile } from './uiIcons.jsx'
 import { useMsgLang } from './lib/msgLang.js'
+import { openMessage, answersFor } from './lib/answerMatch.js'
 import { usePhone } from './lib/useMedia.js'
 import { projectGroups, projectSections, openingView, projectView, viewProject, templateMatches } from './lib/templateProjects.js'
 
@@ -33,14 +34,14 @@ const TR = {
     edit: 'עריכת התבנית', editTip: 'שינוי הנוסח של התבנית עצמה, לכל הלידים', sent: 'נשלח', sentNow: 'נשלח', reset: 'שחזור הנוסח', none: 'לא נמצאו תבניות',
     close: 'סגירה', back: 'חזרה לרשימה', preview: 'תצוגה מקדימה', for: n => (n ? `כך ${n} יקבלו את ההודעה` : 'כך הליד יקבל את ההודעה'),
     keys: 'Enter הכנסה לתיבה · Ctrl+Enter שליחה', auto: 'הודעת הפתיחה', filesToo: n => (n === 1 ? 'יישלח גם קובץ אחד' : `יישלחו גם ${n} קבצים`), count: n => `${n} תבניות`, noImg: 'בלי התמונה', withImg: 'עם התמונה', editable: 'אפשר לערוך את הטקסט כאן לפני השליחה',
-    he: 'עברית', en: 'English', langLabel: 'שפת ההודעה', projects: 'פרויקטים', byProject: 'לפי פרויקט', byStage: 'לפי שלב', recShort: 'מומלצות', searchM: 'חיפוש בתבניות', mine: 'של הליד', clashTag: 'לבדוק מחיר', clash: c => `כתוב כאן ₪${c.said.toLocaleString('en-US')}, ובנכס ${c.now ? `רשום ₪${c.now.toLocaleString('en-US')}` : 'המחיר מופיע "בפנייה"'}`, live: 'התשובות מתעדכנות לבד מפרטי הנכס', out: 'הסרה מהצ\'אט', outAsk: n => `להסיר מהצ'אט את כל ${n} התבניות של הפרויקט? הן לא נמחקות, ואפשר להחזיר אותן במסך התבניות.`, outYes: 'להסיר', outNo: 'ביטול', outDone: 'הפרויקט הוסר מהצ\'אט', projectTip: 'כל התבניות של הפרויקט, לפי סדר השיחה',
+    he: 'עברית', en: 'English', langLabel: 'שפת ההודעה', projects: 'פרויקטים', byProject: 'לפי פרויקט', byStage: 'לפי שלב', recShort: 'מומלצות', searchM: 'חיפוש בתבניות', replyTo: n => (n ? `תשובה ל${n}` : 'תשובה'), firstTo: n => (n ? `הודעה ל${n}` : 'הודעה חדשה'), answers: 'עונות על מה ששאלו', notYet: 'עוד לא ענינו', answered: 'כבר ענינו', media: 'קובץ או הודעה קולית', mine: 'של הליד', clashTag: 'לבדוק מחיר', clash: c => `כתוב כאן ₪${c.said.toLocaleString('en-US')}, ובנכס ${c.now ? `רשום ₪${c.now.toLocaleString('en-US')}` : 'המחיר מופיע "בפנייה"'}`, live: 'התשובות מתעדכנות לבד מפרטי הנכס', out: 'הסרה מהצ\'אט', outAsk: n => `להסיר מהצ'אט את כל ${n} התבניות של הפרויקט? הן לא נמחקות, ואפשר להחזיר אותן במסך התבניות.`, outYes: 'להסיר', outNo: 'ביטול', outDone: 'הפרויקט הוסר מהצ\'אט', projectTip: 'כל התבניות של הפרויקט, לפי סדר השיחה',
   },
   en: {
     title: 'Templates', search: 'Search by name or a word in the message', all: 'All', rec: 'Recommended', send: 'Send now', sending: 'Sending…', insert: 'Put in the box',
     edit: 'Edit the template', editTip: 'Change the template itself, for every lead', sent: 'Sent', sentNow: 'Sent', reset: 'Restore wording', none: 'No templates found',
     close: 'Close', back: 'Back to the list', preview: 'Preview', for: n => (n ? `What ${n} will receive` : 'What the lead will receive'),
     keys: 'Enter to the box · Ctrl+Enter send', auto: 'the welcome', filesToo: n => (n === 1 ? '1 file goes with it' : `${n} files go with it`), count: n => `${n} templates`, noImg: 'Without the picture', withImg: 'With the picture', editable: 'You can edit the text here before sending',
-    he: 'עברית', en: 'English', langLabel: 'Message language', projects: 'Projects', byProject: 'By project', byStage: 'By stage', recShort: 'Suggested', searchM: 'Search templates', mine: 'lead\'s', clashTag: 'Check the price', clash: c => `This says ₪${c.said.toLocaleString('en-US')}, and the property ${c.now ? `has ₪${c.now.toLocaleString('en-US')}` : 'shows "price on request"'}`, live: 'The answers follow the property\'s record by themselves', out: 'Remove from the chats', outAsk: n => `Remove all ${n} templates of this project from the chats? They are not deleted, and the templates screen brings them back.`, outYes: 'Remove', outNo: 'Cancel', outDone: 'The project was removed from the chats', projectTip: 'Every template of the project, in the conversation\'s order',
+    he: 'עברית', en: 'English', langLabel: 'Message language', projects: 'Projects', byProject: 'By project', byStage: 'By stage', recShort: 'Suggested', searchM: 'Search templates', replyTo: n => (n ? `Reply to ${n}` : 'Reply'), firstTo: n => (n ? `Message to ${n}` : 'New message'), answers: 'Answers to what they asked', notYet: 'not answered yet', answered: 'already answered', media: 'A file or a voice message', mine: 'lead\'s', clashTag: 'Check the price', clash: c => `This says ₪${c.said.toLocaleString('en-US')}, and the property ${c.now ? `has ₪${c.now.toLocaleString('en-US')}` : 'shows "price on request"'}`, live: 'The answers follow the property\'s record by themselves', out: 'Remove from the chats', outAsk: n => `Remove all ${n} templates of this project from the chats? They are not deleted, and the templates screen brings them back.`, outYes: 'Remove', outNo: 'Cancel', outDone: 'The project was removed from the chats', projectTip: 'Every template of the project, in the conversation\'s order',
   },
 }
 const norm = s => String(s || '').replace(/\s+/g, ' ').trim()
@@ -49,6 +50,16 @@ const signature = text => norm(text.split('\n').filter(l => !/^(שלום|hello|h
 const titleOf = (x, l) => (l === 'en' ? (x.en_title || x.he_title) : (x.he_title || x.en_title)) || ''
 const catOf = id => CATEGORIES.find(c => c.id === id)
 const firstName = lead => String(lead?.name || '').trim().split(/\s+/)[0] || ''
+
+// "היום 20:12" · "אתמול 09:05" · "12.11 בשעה 15:44" (Israel time)
+function whenOf(at, lang) {
+  const d = new Date(at); if (!at || Number.isNaN(+d)) return ''
+  const f = (x, o) => x.toLocaleString(lang === 'en' ? 'en-GB' : 'he-IL', { timeZone: 'Asia/Jerusalem', ...o }), day = x => f(x, { year: 'numeric', month: 'numeric', day: 'numeric' })
+  const time = f(d, { hour: '2-digit', minute: '2-digit' }), en = lang === 'en'
+  if (day(d) === day(new Date())) return `${en ? 'Today' : 'היום'} ${time}`
+  if (day(d) === day(new Date(Date.now() - 864e5))) return `${en ? 'Yesterday' : 'אתמול'} ${time}`
+  return `${f(d, { day: 'numeric', month: 'numeric' })} ${en ? 'at' : 'בשעה'} ${time}`
+}
 
 // The library rendered for one lead + what was already sent + what fits now (shared by the window, the menu and the chips)
 function useTemplateData({ lead, msgs, autoConfig, tplLang }) {
@@ -76,7 +87,7 @@ function useTemplateData({ lead, msgs, autoConfig, tplLang }) {
 }
 
 // ── shared look: CSS variables from the WhatsApp palette, classes for hover / focus / selected states ──
-const vars = WA => ({ '--ctp-green': WA.green, '--ctp-line': WA.border, '--ctp-sub': WA.subText, '--ctp-text': WA.bodyText, '--ctp-hover': WA.hoverRow, '--ctp-field': WA.inputFieldBg, '--ctp-panel': WA.panelBg, '--ctp-soft': WA.inputBg, '--ctp-chat': WA.chatBg, '--ctp-bubble': WA.bubbleOut })
+const vars = WA => ({ '--ctp-green': WA.green, '--ctp-line': WA.border, '--ctp-sub': WA.subText, '--ctp-text': WA.bodyText, '--ctp-hover': WA.hoverRow, '--ctp-field': WA.inputFieldBg, '--ctp-panel': WA.panelBg, '--ctp-soft': WA.inputBg, '--ctp-chat': WA.chatBg, '--ctp-bubble': WA.bubbleOut, '--ctp-in': WA.bubbleIn })
 const CSS = `
 .ctp{color:var(--ctp-text);font-size:13px}
 .ctp *{box-sizing:border-box}
@@ -181,7 +192,9 @@ const CSS = `
 /* a phone: the whole screen (above the keyboard while it is open) */
 @media (max-width:640px){.ctp-scrim{padding:0}}
 .ctp-win.ph{border-radius:0;box-shadow:none;outline:none;padding-top:env(safe-area-inset-top,0px)}
-html.kb-open .ctp-win.ph[role=dialog][aria-modal=true]{top:var(--vv-top,0px)!important;left:0!important;right:0!important;height:var(--app-h,100dvh)!important;max-height:none!important;border-radius:0!important}
+html.kb-open .ctp-win.ph[role=dialog][aria-modal=true]{top:0!important;left:0!important;right:0!important;height:100dvh!important;max-height:none!important;border-radius:0!important}
+html.kb-open .ctp-win.ph[role=dialog][aria-modal=true]:has(:is(input,textarea):focus){top:var(--vv-top,0px)!important;height:var(--app-h,100dvh)!important}
+.ctp-win.ph.ctp-in{animation-name:ctpFade}
 .ctp-mh{flex:none;border-bottom:1px solid var(--ctp-line)}
 .ctp-mtop{display:flex;align-items:center;gap:8px;padding:8px 12px 0}
 .ctp-axes{flex:1;min-width:0;display:flex;padding:3px;border-radius:12px;background:var(--ctp-soft)}
@@ -201,6 +214,18 @@ html.kb-open .ctp-win.ph[role=dialog][aria-modal=true]{top:var(--vv-top,0px)!imp
 .ctp-mchips button[aria-pressed=true]{background:var(--ctp-text);border-color:var(--ctp-text);color:var(--ctp-panel);font-weight:600}
 .ctp-mchips button[aria-pressed=true] span{color:inherit;opacity:.75}
 .ctp-mtop:last-child{padding-bottom:10px}
+.ctp-who{flex:1;min-width:0;line-height:1.3;padding-inline-start:4px}
+.ctp-who b{display:block;font-size:18px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctp-who span{display:block;font-size:13px;color:var(--ctp-sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph .ctp-mtop .ctp-ib{width:40px}
+.ctp-mh .ctp-axes{margin:10px 12px 0}
+.ctp-mh .ctp-ctx{width:100%;margin-top:8px;padding:10px 12px;border:none;background:var(--ctp-chat);font:inherit;color:inherit;text-align:start;cursor:pointer}
+.ctp-ctx{display:block;min-height:0}
+.ctp-in-b{display:block;width:fit-content;max-width:88%;margin-left:0;margin-right:auto;padding:7px 11px 6px;border-radius:12px 12px 12px 3px;background:var(--ctp-in);box-shadow:0 1px .5px rgba(11,20,26,.13)}
+.ctp-in-b .tx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15.5px;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere}
+.ctp-ctx.whole .tx{display:block;max-height:32vh;overflow-y:auto}
+.ctp-in-b .tm{display:block;margin-top:2px;font-size:12px;color:var(--ctp-sub)}
+html.kb-open .ph .ctp-ctx .tx{display:-webkit-box;-webkit-line-clamp:1;max-height:none;overflow:hidden}html.kb-open .ph .ctp-chat{padding-block:8px;gap:6px}html.kb-open .ph .ctp-pv .ctp-in-b .tm,html.kb-open .ph .ctp-more:not(:has(.stb)){display:none!important}
 .ph .ctp-body{border-top:none!important}
 .ph .ctp-list{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .ph .ctp-row{padding:12px 16px;gap:12px}
@@ -215,7 +240,9 @@ html.kb-open .ctp-win.ph[role=dialog][aria-modal=true]{top:var(--vv-top,0px)!imp
 .ph .ctp-pv{border:none}
 .ph .ctp-pv>div:first-child{padding:6px 6px 6px 14px!important}[dir=rtl] .ph .ctp-pv>div:first-child,.ph[dir=rtl] .ctp-pv>div:first-child{padding:6px 6px 6px 14px!important}
 .ph .ctp-chat{padding:16px 12px}
-.ph .ctp-bubble{width:100%;max-width:100%}
+.ph .ctp-chat{gap:10px}.ph .ctp-chat>*{flex:none}
+.ph .ctp-bubble{align-self:auto;width:92%;max-width:none;margin-left:auto;margin-right:0;border-radius:12px 12px 3px 12px}
+.ph .ctp-note,.ph .ctp-imgbar{align-self:auto!important;margin-left:auto;margin-right:0;padding-top:0}
 .ph .ctp-bubble textarea{font-size:16px;line-height:1.5}
 .ph .ctp-bubble img{max-height:34vh}
 .ph .ctp-acts{gap:4px;padding:10px 12px calc(8px + env(safe-area-inset-bottom,0px))}
@@ -289,6 +316,10 @@ function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert
 
   const { all, general, sentIds, recommended, stageCat, leadProp } = useTemplateData({ lead, msgs, autoConfig, tplLang })
   const ql = q.trim().toLowerCase()
+  // a phone covers the conversation, so the window itself says what we are answering: their message on top (and over our reply), and the answers to it first
+  const theirs = useMemo(() => (ph ? openMessage(msgs) : null), [ph, msgs])
+  const answers = useMemo(() => (theirs?.text ? answersFor(theirs.text, all, leadProp) : []), [theirs, all, leadProp])
+  const [finding, setFinding] = useState(!!initialQuery), [whole, setWhole] = useState(false)
   // the projects that have templates, the lead's own first; the window opens on it when it has any
   const projGroups = useMemo(() => projectGroups(all, leadProp), [all, leadProp])
   const view = viewPick || openingView({ groups: projGroups, stageCat, hasStage: general.some(x => x.cat === stageCat) })
@@ -296,14 +327,15 @@ function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert
   const counts = useMemo(() => Object.fromEntries(CATEGORIES.map(c => [c.id, general.filter(x => x.cat === c.id).length])), [general])
   const sections = useMemo(() => {
     if (ql) return [{ id: 'q', items: all.filter(x => templateMatches(x, ql)) }]
-    if (viewProj) return projectSections(all, viewProj, CATEGORIES, lang)
+    const first = answers.length && !viewPick ? [{ id: 'ans', label: t.answers, items: answers }] : []
+    if (viewProj) return [...first, ...projectSections(all, viewProj, CATEGORIES, lang)]
     if (view === 'rec') return [{ id: 'rec', items: recommended }]
-    if (view !== 'all') return [{ id: view, items: general.filter(x => x.cat === view) }]
+    if (view !== 'all') return [...first, { id: view, label: first.length ? (lang === 'en' ? catOf(view)?.en : catOf(view)?.he) : undefined, items: general.filter(x => x.cat === view) }]
     return [
       { id: 'rec', label: t.rec, star: true, items: recommended },
       ...CATEGORIES.map(c => ({ id: c.id, label: lang === 'en' ? c.en : c.he, color: c.color, items: general.filter(x => x.cat === c.id) })),
     ].filter(s => s.items.length)
-  }, [all, general, recommended, ql, view, viewProj, lang, t.rec])
+  }, [all, general, recommended, ql, view, viewPick, viewProj, answers, lang, t.rec, t.answers])
   useEffect(() => { listRef.current && (listRef.current.scrollTop = 0) }, [view])
   const flat = useMemo(() => sections.flatMap(s => s.items.map(x => ({ x, key: `${s.id}:${x.id}` }))), [sections])
   const cur = flat.find(r => r.key === selKey) || flat[0] || null
@@ -376,19 +408,28 @@ function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert
       {['he', 'en'].map(l => <button key={l} type="button" aria-pressed={tplLang === l} aria-label={t[l]} title={'ההודעה תיכתב בשפה הזו · נשמר לאדם הזה, גם לאוטומציות'} onClick={() => setTplLang(l)}>{ph ? (l === 'he' ? 'עב' : 'EN') : t[l]}</button>)}
     </div>
   )
+  const when = theirs ? whenOf(theirs.at, lang) : ''
+  const theirsBubble = theirs && <span className="ctp-in-b"><span className="tx" dir="auto">{theirs.text || t.media}</span><span className="tm">{when}{when ? ', ' : ''}{theirs.waiting ? t.notYet : t.answered}</span></span>
   const header = ph ? (
     <div className="ctp-mh">
-      <div className="ctp-mtop">
-        <div className="ctp-axes" role="tablist" aria-label={t.title}>
-          {axes.map(([id, label, go]) => <button key={id} type="button" role="tab" aria-selected={!ql && axis === id} onClick={go}>{label}</button>)}
+      {finding ? (
+        <div className="ctp-mtop">
+          <label className="ctp-search"><Icon name="search" size={18}/><input type="search" enterKeyHint="search" autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder={t.searchM} aria-label={t.search}/></label>
+          <button type="button" className="ctp-ib" onClick={() => { setFinding(false); setQ('') }} aria-label={t.back}><Icon name="x" size={22}/></button>
         </div>
-        <button type="button" className="ctp-ib" onClick={onClose} aria-label={t.close}><Icon name="x" size={22}/></button>
-      </div>
-      <div className="ctp-mtop">
-        <label className="ctp-search"><Icon name="search" size={18}/><input type="search" enterKeyHint="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t.searchM} aria-label={t.search}/></label>
-        {langSeg}
-      </div>
-      {!ql && axis !== 'rec' && (
+      ) : (
+        <div className="ctp-mtop">
+          <div className="ctp-who"><b><bdi>{theirs ? t.replyTo(firstName(lead)) : t.firstTo(firstName(lead))}</bdi></b>{leadProp && <span><bdi>{leadProp}</bdi></span>}</div>
+          {langSeg}
+          <button type="button" className="ctp-ib" onClick={() => setFinding(true)} aria-label={t.search}><Icon name="search" size={21}/></button>
+          <button type="button" className="ctp-ib" onClick={onClose} aria-label={t.close}><Icon name="x" size={22}/></button>
+        </div>
+      )}
+      {theirs && <button type="button" className={`ctp-ctx${whole ? ' whole' : ''}`} aria-expanded={whole} onClick={() => setWhole(v => !v)}>{theirsBubble}</button>}
+      {!finding && <div className="ctp-axes" role="tablist" aria-label={t.title}>
+        {axes.map(([id, label, go]) => <button key={id} type="button" role="tab" aria-selected={axis === id} onClick={go}>{label}</button>)}
+      </div>}
+      {!finding && axis !== 'rec' && (
         <div ref={chipsRef} className="ctp-mchips" role="group" aria-label={axis === 'proj' ? t.projects : t.byStage}>
           {(axis === 'proj' ? projViews : views.filter(v => v.id !== 'rec')).map(v => <button key={v.id} type="button" aria-pressed={view === v.id} onClick={() => pickView(v.id)}><bdi>{v.label}</bdi><span>{v.n}</span></button>)}
         </div>
@@ -444,11 +485,12 @@ function Picker({ WA, lead, msgs = [], autoConfig, lang = 'he', onSend, onInsert
         {!split && <button type="button" className="ctp-ib" onClick={() => setShowPv(false)} aria-label={t.back} title={t.back}><Icon name="arrowBack" size={18} flip={!rtl}/></button>}
         <div style={{ minWidth: 0, flex: 1 }}>
           <div style={{ fontSize: 13.5, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{titleOf(sel, tplLang)}</div>
-          <div style={{ fontSize: 11.5, color: 'var(--ctp-sub)' }}>{t.for(firstName(lead))}</div>
+          <div style={{ fontSize: ph ? 13 : 11.5, color: 'var(--ctp-sub)' }}>{ph ? (theirs ? t.replyTo : t.firstTo)(firstName(lead)) : t.for(firstName(lead))}</div>
         </div>
         {(justSent[sel.id] || sentIds.has(sel.id)) && <span className="ctp-badge"><Icon name="check" size={11} sw={2.4}/>{justSent[sel.id] ? t.sentNow : t.sent}</span>}
       </div>
       <div className="ctp-chat" dir={tplLang === 'en' ? 'ltr' : 'rtl'}>
+        {ph && theirs && <div className="ctp-ctx whole">{theirsBubble}</div>}
         <div className="ctp-bubble ctp-in" key={sel.id + tplLang}>
           {imgOf(sel) && <img src={imageThumb(sel.image, 640).replace('&h=640&fit=cover', '')} alt=""/>}
           <textarea ref={areaRef} value={textOf(sel)} rows={1} dir={tplLang === 'en' ? 'ltr' : 'rtl'} aria-label={t.editable} title={t.editable}

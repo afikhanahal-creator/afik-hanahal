@@ -144,7 +144,7 @@ export default function ChatComposer({
         </div>}
       </div>
       {phone && tall && tplBtn}
-      {phone && <button type="button" className="cpl-send ccm-send-m" onClick={() => onSend()} disabled={!canSend || sending} aria-label={sending ? t.sending : sendLabel}>{tall && (sending ? t.sending : sendLabel)}<Icon name="send" size={tall ? 18 : 20} flip={rtl}/></button>}
+      {phone && <button type="button" className="cpl-send ccm-send-m" onMouseDown={e => e.preventDefault()} onClick={() => onSend()} disabled={!canSend || sending} aria-label={sending ? t.sending : sendLabel}>{tall && (sending ? t.sending : sendLabel)}<Icon name="send" size={tall ? 18 : 20} flip={rtl}/></button>}
       </div>
       {phone && plus && !emojiOpen && <PlusTiles lang={lang} items={[
         { icon: 'paperclip', label: t.filesM, onClick: () => { setPlus(false); onPickFile() } },

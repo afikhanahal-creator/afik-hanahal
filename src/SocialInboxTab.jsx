@@ -512,7 +512,7 @@ export default function SocialInboxTab({ lang = 'he', onOpenLead, onOpenChat, on
     return th.lead_id ? (leads || []).find(l => String(l.id) === String(th.lead_id)) : th.kind === 'wa' ? (leads || []).find(l => String(l.phone || '').replace(/\D/g, '').slice(-9) === String(th.phone).slice(-9)) : null
   }, [th?.key, th?.lead_id, leads]) // eslint-disable-line react-hooks/exhaustive-deps
   const tplLead = useMemo(() => crmLead || (th ? { id: th.key, name: nameOf(th).replace(/^@/, ''), phone: th.kind === 'wa' ? localPhone(th.phone) : th.phone || '', source: th.platform, crm_data: { leadStatus: 'new' } } : null), [crmLead, th?.key]) // eslint-disable-line react-hooks/exhaustive-deps
-  const tplMsgs = useMemo(() => conv.messages.map(m => ({ direction: m.direction, message: m.body || '' })), [conv.messages])
+  const tplMsgs = useMemo(() => conv.messages.map(m => ({ direction: m.direction, message: m.body || '', created_at: m.ts })), [conv.messages])
   const putInBox = v => { setText(String(v || '')); setTplOpen(false); setTimeout(() => inputRef.current?.focus(), 30) }
   const openLead = id => (onOpenLead ? onOpenLead(id) : window.open(`/admin-panel/leads?lead=${encodeURIComponent(id)}`, '_blank'))
 
