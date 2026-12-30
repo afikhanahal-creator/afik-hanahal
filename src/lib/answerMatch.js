@@ -25,6 +25,13 @@ const ASKS = [
   ['details', /פרטים|תוכנית|תוכניות|תכנית|תכניות|מידע|details|information|plans/],
   ['visit', /לראות|לבקר|ביקור|סיור|visit|see (it|the)/],
 ]
+// how a question is named next to their message
+const NAMES = {
+  sqm: ['מחיר למטר', 'price per sqm'], flexible: ['גמישות במחיר', 'price flexibility'], price: ['המחיר', 'the price'], available: ['אם זה רלוונטי', 'availability'], size: ['הגודל', 'the size'], floor: ['הקומה', 'the floor'],
+  parking: ['חניה', 'parking'], outdoor: ['מרפסת או גינה', 'balcony or garden'], features: ['מה יש בנכס', 'what it has'], entry: ['מועד הכניסה', 'the entry date'], condition: ['מצב הנכס', 'the condition'], directions: ['כיוונים ונוף', 'directions and view'],
+  plot: ['גודל המגרש', 'the plot'], costs: ['ארנונה וועד בית', 'monthly costs'], zoning: ['ייעוד וזכויות', 'zoning'], gush: ['גוש וחלקה', 'block and parcel'], where: ['המיקום', 'the location'], photos: ['תמונות', 'photos'], details: ['הפרטים', 'the details'], visit: ['ביקור', 'a visit'],
+}
+export const askName = (id, lang) => (NAMES[id] || [id, id])[lang === 'en' ? 1 : 0]
 const plain = s => String(s || '').replace(/[״“”]/g, '"').replace(/[׳’]/g, "'").toLowerCase()
 
 /** The questions in a message, in the order they were asked */
@@ -47,16 +54,26 @@ export function openMessage(msgs) {
   return { waiting: open.length > 0, text: texts.slice(-4).join('\n'), n: pick.length, at: pick[pick.length - 1].created_at || '' }
 }
 
+/** Every question of the message with the templates of the lead's own project that answer it: [{ id, items }] (no items = nothing on record) */
+export function questionsOf(text, templates, project) {
+  const asks = asksOf(text); if (!asks.length || !project) return []
+  const own = (templates || []).filter(x => x.project && sameProject(x.project, project))
+  return asks.map(id => ({ id, items: [own.find(x => x.pid && String(x.id).endsWith(`_${id}`)), own.find(x => !x.pid && asksOf(x.he_title).includes(id))].filter(Boolean) }))
+}
+
 /** Up to `max` templates of the lead's own project that answer the message */
 export function answersFor(text, templates, project, max = 4) {
-  const asks = asksOf(text); if (!asks.length || !project) return []
-  const own = (templates || []).filter(x => x.project && sameProject(x.project, project)), out = []
-  const add = x => { if (x && !out.includes(x)) out.push(x) }
-  let missing = false
-  for (const id of asks) {
-    const ready = own.find(x => x.pid && String(x.id).endsWith(`_${id}`)), ours = own.find(x => !x.pid && asksOf(x.he_title).includes(id))
-    add(ready); add(ours); if (!ready && !ours) missing = true
-  }
-  if (missing) add(own.find(x => x.pid && String(x.id).endsWith('_check')))
+  const qs = questionsOf(text, templates, project), out = [...new Set(qs.flatMap(x => x.items))]
+  if (qs.some(x => !x.items.length)) { const check = (templates || []).find(x => x.pid && sameProject(x.project, project) && String(x.id).endsWith('_check')); if (check) out.push(check) }
   return out.slice(0, max)
+}
+
+/** What a message says, for a row of the list: without the greeting, the line that only names the property and the closing question; a link by its name.
+ *  The message itself is shown whole before it is sent. */
+export function gist(text, lang) {
+  let t = String(text || '').trim().replace(/^(היי|שלום|בוקר טוב|צהריים טובים|ערב טוב|hi|hello|good (morning|afternoon|evening))(?![\p{L}])[^,\n]{0,40},\s*/iu, '')
+  t = t.replace(/^(לגבי|about) [^\n]{1,80}[:.]\s*\n/i, '')
+  const lines = t.split('\n').map(l => l.trim()).filter(Boolean)
+  if (lines.length > 1 && /\?$/.test(lines[lines.length - 1])) lines.pop()
+  return lines.join('\n').replace(/https?:\/\/\S+/g, lang === 'en' ? 'link' : 'קישור')
 }
