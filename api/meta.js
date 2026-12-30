@@ -1504,6 +1504,7 @@ async function handleMarket(req, res, action) {
       const token = String(req.headers?.authorization || '').replace(/^Bearer\s+/i, '')
       if (!(await Market.agentOk(sb(), token))) return res.status(401).json({ error: 'המחשב לא מחובר ל-CRM. חברו אותו מחדש במסך "מרקטפלייס"' })
       const r = ['ready', 'next', 'acting', 'result', 'groups'].includes(what) ? await Renew.agent(sb(), deps, what, b) : await Market.agent(sb(), deps, what, b)
+      if (['beat', 'sync'].includes(what) && r.ok) { const queue = await Renew.visitHint(sb(), deps).catch(() => null); if (queue) r.queue = queue }   // the visit itself takes the uploads
       // the doorbell rings every 5 minutes: the words of the next upload are written before its turn (nothing to write = one small read). It used to wait for GitHub's tick, hours apart
       if (what === 'ready') waitUntil(Renew.prepare(sb(), deps, null, { max: 1 }).catch(() => null))
       return res.status(r.error ? 400 : 200).json(r)

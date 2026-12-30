@@ -2635,6 +2635,9 @@ Under "עלתה לאחרונה" and "תעלה שוב" a thin line shows how much
 (`delayWhy()` explains only a time a person chose, and says that uploads go up in the three visits); the computer's note with ids and English on the row (`askWhy()` says it in words, the note is a fold in the ad's window); an upload that waits for a deletion a person must decide on was promised a time and took
 a place in the day (`heldBy()`: no time, last, in "צריך אתכם"); one property planned twice after its ad was replaced (`pilotPlan()`); the computer "not active" at night, when it rests until 08:00. **A dead end:** a deletion that didn't find its ad could only be closed, which cancelled the upload behind it.
 Now a person who looked answers "היא כבר לא קיימת, להמשיך" (`market-refresh-action { do: 'gone' }`, only for `maybeGone()`; a later read of Facebook brings the ad back if it is there) or "היא עוד קיימת, לבטל".
+**Nobody took the uploads (2026-12-30, 09:50):** the 09:15 visit read the ads and took nothing; every request had 0 attempts. Until 27.12 each visit ran `next` a minute before its read; since the doorbell works (its sign-in, 27.12) the visits
+don't ask, and the fix above had just closed uploads to the doorbell. Now `beat` and `sync` answer with `queue` (`visitHint()`): an upload is due, take it with `next`; the doorbell's own run never gets it. `market_asked` keeps who asked last and the answer, in `health()` with `visit`.
+The visit's own instructions (`SKILL.md`) live only on the office's computer. **A change in who takes the queue needs both sides checked: claims (`claimedAt`) next to the visits' times.**
 **Skills (2026-12-27):** `amichaiai/marketplace-skill` (MIT, commit fb61526, 13 skills: `mp-*`, `negotiator`) is in `.claude/skills/`, for **personal items only**. It suggests price drops
 and negotiates, so it is never used on a property: `afik-marketplace` holds the office's rules, and the price is changed only by a manager on the screen.
 
