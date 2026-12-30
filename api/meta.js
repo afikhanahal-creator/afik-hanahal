@@ -45,7 +45,7 @@ import { avatarExpiry, avatarFresh, avatarPhone, socialAvatarFresh, socialKey, a
 import { isOfficeLine, forwardRequest, fileGroupRequest, cleanMsgId, cleanReaction, isHandled, withHandled, withoutHandled } from '../lib/wa-actions.js'
 import { cleanProjects } from '../lib/projects.js'
 import { applyPeopleOp, cleanPeople, mergePeople, publicPeople, tagName, tagReminderText } from '../lib/tag-people.js'
-import { unseal } from '../lib/seal.js'
+import { seal, unseal } from '../lib/seal.js'
 import { cleanCampaignCfg, applyCampaignOps, campaignLabel } from '../lib/campaign-groups.js'
 import { cleanEmailRoutes, routeRecipients, maskEmail, normCampaign } from '../lib/lead-email-routes.js'
 import { cleanFolders, applyFolderOps, galleryStoragePaths } from '../lib/gallery-folders.js'
@@ -2650,6 +2650,10 @@ async function handleAutomations(req, res, action) {
       await Auto.putSetting('tag_people', people)
       await Auto.putSetting('tag_people_key', null).catch(() => {})
       return res.status(200).json({ ok: !errors, tagpeople: { added, errors, own: people.length } })
+    }
+    // ?ads=market:<public key> — why Marketplace ads do or don't go up (read only), sealed for that key: the workflow's log is public
+    if (/^market:[\w+/=-]{300,}$/.test(String(req.query?.ads || '')) && SUPABASE_URL && SUPABASE_KEY) {
+      try { return res.status(200).json({ ok: true, ads: { sealed: seal(await Renew.health(sb(), { properties: () => propStore().list({ timeout: 8000 }) }), String(req.query.ads).slice(7)) } }) } catch (e) { return res.status(200).json({ ok: false, ads: { error: e.message } }) }
     }
     // ?ads=check — the ads registry in counts (channels, statuses, clicks, leads, the kinds of advice; never a name) · ?ads=tick — its tick now
     if (/^(check|tick)$/.test(String(req.query?.ads || '')) && SUPABASE_URL && SUPABASE_KEY) {
