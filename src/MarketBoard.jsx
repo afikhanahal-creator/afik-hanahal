@@ -63,7 +63,7 @@ export default function MarketBoard({ d, name }) {
   const adsOf = id => d.listings.filter(l => l.pid === id && l.status !== 'gone')
   const refs = id => new Set(d.listings.filter(l => l.pid === id).map(l => `${l.account}:${l.key}`))
   const seg = <div className="mb-seg" role="group" aria-label="תקופה">{PERIODS.map(n => <button key={n} aria-pressed={days === n} onClick={() => setDays(n)}>{n} ימים</button>)}</div>
-  return <section className="mk-card"><style>{CSS}</style>
+  return <div className="mk-card"><style>{CSS}</style>
     <div className="mk-row"><h3>ביצועים לפי נכס</h3><span className="mk-sp"/>{seg}</div>
     {one ? <Property r={one} p={prop[pid]} name={name(prop[pid])} ads={adsOf(pid)} days={days} people={(d.leads?.people || []).filter(x => refs(pid).has(x.ref) || (!x.ref && x.pid === pid)).filter(x => Date.parse(x.at) >= Date.parse(d.at) - days * 864e5)} onBack={() => setPid('')}/> : <>
       <FilterBar items={all} fields={fields} f={f} setF={setF} text={rowText} placeholder="חיפוש נכס" shown={rows.length} total={all.length} noun="נכסים"/>
@@ -72,5 +72,5 @@ export default function MarketBoard({ d, name }) {
         <tbody>{sortBoard(rows, ...sort).map(r => <tr key={r.pid}><td><button className="mb-open" onClick={() => setPid(r.pid)}>{name(prop[r.pid])}</button></td><td className="mk-num">{r.open}</td>{COLS.slice(1).map(([k]) => <td key={k} className="mk-num"><Num k={k} x={r.m[k]}/></td>)}</tr>)}</tbody></table></div>
       {!rows.length && <p className="mk-mute">אין נכסים שמתאימים לסינון.</p>}
       <p className="mk-mute">קליקים, שמירות ושיתופים: סטטיסטיקת המודעה בפייסבוק, רק של מודעות פתוחות. פייסבוק לא מציגה חשיפות ולחיצות על יצירת קשר. מודעות שלא שויכו לנכס לא נכללות כאן.</p></>}
-  </section>
+  </div>
 }

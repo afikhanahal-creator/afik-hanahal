@@ -157,7 +157,7 @@ export default function MarketQueue({ order, jobs, pilot, cards, d, name, can, b
 
   const nexts = all.filter(r => r.x).sort((a, b) => Number(!!b.x.running) - Number(!!a.x.running) || a.x.pos - b.x.pos), nx = nexts[0]
   return <div className="mq"><style>{QUEUE_CSS}</style>
-    {nx && <section className="mq-next" aria-label="הבא בתור">
+    {nx && <div role="region" className="mq-next" aria-label="הבא בתור">
       <button type="button" className="mq-nph" onClick={() => (nx.upload && can && onEdit && nx.j.status === 'waiting' ? onEdit(nx.j) : nx.c && onOpen(nx.c.id))}>{nx.photos[0] ? <img src={pic(nx.photos[0], 480, 360)} alt=""/> : <BIcon name="image" size={28}/>}</button>
       <div className="mq-nb">
         <h4>{nx.x.running ? 'מתבצע עכשיו' : 'הבא בתור'}: {nx.name}</h4>{nx.title && <p className="mq-tt" dir="auto">{nx.title}</p>}
@@ -165,7 +165,7 @@ export default function MarketQueue({ order, jobs, pilot, cards, d, name, can, b
         {nexts.length > 1 && <p className="mq-after"><b>אחריו:</b> {nexts.slice(1, 4).map(r => `${r.name}${r.at ? ` (${dayWord(dayKey(r.at))} ${clock(r.at)})` : ''}`).join(' · ')}{nexts.length > 4 ? ` ועוד ${nexts.length - 4}` : ''}</p>}</div>
       <div className="mq-nw">{nx.x.running ? <><b>עכשיו</b><span>בדפדפן במשרד</span></> : nx.at ? <><b>{clock(nx.at)}</b><span>{dayWord(dayKey(nx.at))}</span><small>{inHow(nx.at)}</small></> : <><b>ממתין</b><span>למחשב במשרד</span></>}
         {nx.j.status === 'waiting' && !nx.x.running && can && <button type="button" className="mk-btn sm" onClick={() => { setMoving(nx.id); setTimeout(() => document.getElementById(`mq-${nx.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60) }}><BIcon name="calendar" size={14}/> שינוי מועד</button>}</div>
-    </section>}
+    </div>}
     <div className="mq-sum" role="group" aria-label="סינון מהיר">
       <button type="button" aria-pressed={!f.when?.length && !f.status?.length} onClick={() => setF({ ...f, when: [], status: [] })}><b>{all.length}</b><span>הכול</span></button>
       <button type="button" aria-pressed={f.when?.length === 1 && f.when[0] === 'today'} onClick={() => pickBucket('today')}><b>{n('today') + n('now')}</b><span>היום</span></button>
@@ -177,6 +177,6 @@ export default function MarketQueue({ order, jobs, pilot, cards, d, name, can, b
     <div aria-live="polite">{said && <div className="ma-job green"><BIcon name="check" size={16}/><span>{said}</span><button className="mk-btn sm" onClick={() => setSaid('')}>סגירה</button></div>}</div>
     {!all.length && <p className="mq-empty">אין שום דבר בתור. "תזמון" בכרטיס של מודעה, או "תזמון סדרה" למעלה, מכניסים לכאן.</p>}
     {!!all.length && !shown.length && <p className="mq-empty">אין בקשות שמתאימות לסינון. <button type="button" className="mk-btn sm" onClick={() => setF({ q: '', sort: f.sort })}>להציג הכול</button></p>}
-    {groups.map(g => <section key={g.k} className="mq-day" aria-label={g.title}><div className="mq-dh"><h4>{g.title}</h4><small>{g.list.length === 1 ? 'פעולה אחת' : `${g.list.length} פעולות`}</small></div>{g.list.map(rowEl)}</section>)}
+    {groups.map(g => <div role="region" key={g.k} className="mq-day" aria-label={g.title}><div className="mq-dh"><h4>{g.title}</h4><small>{g.list.length === 1 ? 'פעולה אחת' : `${g.list.length} פעולות`}</small></div>{g.list.map(rowEl)}</div>)}
   </div>
 }

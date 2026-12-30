@@ -32,7 +32,12 @@ const money = n => (n == null ? 'לא זמין' : `₪${Number(n).toLocaleString
 const thumb = u => (u ? `https://wsrv.nl/?url=${encodeURIComponent(u)}&w=120&h=90&fit=cover&output=webp` : '')
 const STAGE = Object.fromEntries(PIPELINE.map(s => [s.id, s.he || s.label || s.id]))
 const PAIR = code => `node "$HOME\\.claude\\scheduled-tasks\\afik-marketplace-agent\\market-agent.mjs" pair ${code}`
-const TABS = [['now', 'מה עולה ומתי'], ['ads', 'המודעות שלי'], ['plan', 'לוח זמנים'], ['personal', 'פריטים אישיים'], ['board', 'נתונים'], ['leads', 'לידים'], ['table', 'טבלה מלאה'], ['settings', 'חיבור והגדרות']]
+// five tabs (2026-12-30; there were eight, and three of them told the same thing): the numbers, the leads and the full table are the three sides of one
+const TABS = [['ads', 'המודעות'], ['plan', 'לוח זמנים'], ['personal', 'פריטים אישיים'], ['perf', 'ביצועים'], ['settings', 'חיבור והגדרות']]
+const PERF = [['board', 'נתונים'], ['leads', 'לידים'], ['table', 'טבלה מלאה']]
+const VIEWS = new Set(['ads', 'plan', 'personal', 'settings', ...PERF.map(x => x[0])])
+// the open tab is in the address, so a refresh, Back from another screen and a shared link keep it
+const viewOf = () => { const v = new URLSearchParams(location.search).get('view') || ''; return VIEWS.has(v) ? v : 'ads' }
 const TYPE = { profile: 'פרופיל אישי', page: 'עמוד עסקי' }
 const pname = p => (p ? [p.street, p.city].filter(Boolean).join(', ') || p.title : '')
 const ageOf = iso => { const d = (Date.now() - Date.parse(iso)) / 864e5; return !(d >= 0) ? 'old' : d <= 7 ? 'w' : d <= 30 ? 'm' : d <= 90 ? 'q' : 'old' }
@@ -66,6 +71,7 @@ const CSS = `
 .mk-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--au-line)}.mk-item:first-of-type{border-top:0}.mk-item b,.mk-tbl b{overflow-wrap:anywhere}
 .mk-wrap{overflow-x:auto}.mk-tbl{width:100%;border-collapse:collapse;min-width:1060px}.mk-tbl th{font-size:12.5px;text-align:right;color:var(--au-text2);font-weight:600;padding:8px}.mk-tbl td{padding:10px 8px;border-top:1px solid var(--au-line);vertical-align:middle}.mk-num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .mk-prop{display:flex;gap:9px;align-items:center}.mk-prop img{width:46px;height:36px;border-radius:7px;object-fit:cover;flex:none}.mk-code{direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:13px;padding:10px 12px;border-radius:10px;border:1px solid var(--au-line2);overflow-wrap:anywhere;user-select:all}
+.mk-seg{display:inline-flex;align-self:flex-start;gap:3px;padding:3px;border-radius:12px;background:rgba(var(--ov),.06)}.mk-seg button{border:0;border-radius:9px;min-height:38px;padding:0 16px;background:transparent;color:var(--au-text2);font:inherit;font-size:14px;font-weight:600;cursor:pointer}.mk-seg button[aria-pressed=true]{background:var(--au-pop);color:var(--au-text);box-shadow:0 1px 3px rgba(0,0,0,.12)}.mk-seg button:focus-visible{outline:2px solid var(--au-brand);outline-offset:2px}
 /* the site's own stylesheet takes the native look off every field (App.jsx), so a checkbox was invisible and a list had no arrow */
 .mk input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none;border-radius:4px;accent-color:var(--au-brand);cursor:pointer}.mk select,.mk input[type=date],.mk input[type=time]{appearance:auto;-webkit-appearance:auto}
 @media(max-width:640px){.mk-item{grid-template-columns:minmax(0,1fr)}.mk-in{font-size:16px}.mk-item .mk-in{width:100%}}
@@ -77,7 +83,8 @@ export default function MarketTab() {
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState('')
   const [code, setCode] = useState('')
-  const [tab, setTab] = useState('now')
+  const [tab, setTabRaw] = useState(viewOf)
+  const setTab = useCallback(v => { setTabRaw(v); try { const u = new URL(location.href); v === 'ads' ? u.searchParams.delete('view') : u.searchParams.set('view', v); history.replaceState(history.state, '', u) } catch { /* the tab still changes */ } }, [])
   const [focus, setFocus] = useState(''), focused = useCallback(() => setFocus(''), [])
   const openAd = l => { setFocus(adRef(l)); setTab('ads'); window.scrollTo(0, 0) }
   const [show, setShow] = useState('open')
@@ -117,7 +124,8 @@ export default function MarketTab() {
       <div className="mk-row">
         <div className="adm-intro" style={{ flex: '1 1 340px' }}><h2>מרקטפלייס</h2><p className="mk-mute">הסוכן מפרסם ומרענן את המודעות בפייסבוק, וכאן רואים מה הוא עושה ומה זה מביא.</p></div>
       </div>
-      <div className="mk-tabs" role="tablist">{TABS.map(([k, he]) => { const n = d ? { personal: d.listings.filter(l => l.kind === 'personal' && isOpen(l)).length, leads: d.leads?.total || 0 }[k] : 0; return <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{he}{!!n && <span className="mk-tabn">{n}</span>}</button> })}</div>
+      <div className="mk-tabs" role="tablist" aria-label="מרקטפלייס">{TABS.map(([k, he]) => { const n = k === 'personal' ? d.listings.filter(l => l.kind === 'personal' && isOpen(l)).length : 0, on = tab === k || (k === 'perf' && PERF.some(x => x[0] === tab)); return <button key={k} role="tab" aria-selected={on} onClick={() => setTab(k === 'perf' ? (on ? tab : 'board') : k)}>{he}{n > 0 && <span className="mk-tabn">{n}</span>}</button> })}</div>
+      {PERF.some(x => x[0] === tab) && <div className="mk-seg" role="group" aria-label="ביצועים">{PERF.map(([k, he]) => <button type="button" key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{he}{k === 'leads' && !!d.leads?.total && <span className="mk-tabn">{d.leads.total}</span>}</button>)}</div>}
       {err && <div className="mk-note red" role="alert">{err}</div>}
       {note && !err && <div className="mk-note" role="status">{note} <button className="mk-btn sm" onClick={() => setNote('')}>סגירה</button></div>}
       {last && !last.ok && <div className="mk-note red" role="alert"><b>הסנכרון האחרון נכשל</b> ({at(last.at)}): {last.note}</div>}
@@ -133,7 +141,7 @@ export default function MarketTab() {
         <div className="mk-kpi"><b>{d.leads ? d.leads.total : 'לא זמין'}</b><span>לידים ממרקטפלייס{d.leads?.loose ? `, ${d.leads.loose} בלי מודעה` : ''}</span></div>
       </div>}
 
-      {['now', 'ads', 'plan'].includes(tab) && !!d.runs.length && <MarketAds view={tab} api={api} d={d} name={name} reload={load} focus={focus} onFocused={focused} onSettings={() => setTab('settings')} onView={t => { setTab(t); window.scrollTo(0, 0) }}/>}
+      {['ads', 'plan'].includes(tab) && !!d.runs.length && <MarketAds view={tab} api={api} d={d} name={name} reload={load} focus={focus} onFocused={focused} onSettings={() => setTab('settings')} onView={t => { setTab(t); window.scrollTo(0, 0) }}/>}
 
       {tab === 'personal' && <MarketPersonal api={api} d={d} reload={load}/>}
 
@@ -143,7 +151,7 @@ export default function MarketTab() {
 
       {tab === 'board' && !!d.runs.length && d.board && <MarketBoard d={d} name={name}/>}
 
-      {tab === 'settings' && <section className="mk-card"><h3>חשבונות וערוצי פרסום</h3>
+      {tab === 'settings' && <div className="mk-card"><h3>חשבונות וערוצי פרסום</h3>
         {!d.accounts.length && <p className="mk-mute">עוד לא אומת אף חשבון.</p>}
         {d.accounts.map(a => <div key={a.id} className="mk-item"><div>
           <div className="mk-row"><b><bdi>{a.name}</bdi></b><span className={`mk-tag ${ACCOUNT_STATUS[a.shown].tone}`}>{ACCOUNT_STATUS[a.shown].he}</span>{a.isDefault && <span className="mk-tag">ברירת מחדל לפרסום</span>}</div>
@@ -157,26 +165,26 @@ export default function MarketTab() {
             {d.agent.paired && <button className="mk-btn" disabled={!!busy} onClick={() => { if (window.confirm('לנתק את המחשב? הסנכרון ייעצר עד חיבור מחדש.')) run('unpair', () => api('market-settings', { unpair: true })) }}>ניתוק</button>}</div></div>
         {code && <div className="mk-note"><p>הקוד תקף ל-10 דקות ולשימוש אחד. במחשב המשרד פותחים PowerShell (או את לוח Terminal באפליקציית Claude), מדביקים את השורה ולוחצים Enter. כשמופיע "המחשב חובר ל-CRM", לוחצים "סיימתי".</p><div className="mk-code">{PAIR(code)}</div><div className="mk-row" style={{ marginTop: 8 }}><button className="mk-btn pri" onClick={() => copy('pair', PAIR(code))}>{copied === 'pair' ? 'הועתק' : 'העתקת השורה'}</button><button className="mk-btn" onClick={() => { setCode(''); load() }}>סיימתי</button></div></div>}
         <label className="mk-row mk-mute">תדירות הסנכרון <select className="mk-in" value={s.every} disabled={!!busy} onChange={e => run('every', () => api('market-settings', { every: Number(e.target.value) }))}><option value={4}>בכל ביקור של הסוכן, 3 פעמים ביום</option><option value={24}>פעם ביום</option><option value={12}>כל 12 שעות</option><option value={0}>ידני בלבד</option></select></label>
-      </section>}
+      </div>}
 
-      {tab === 'ads' && !!loose.length && <section className="mk-card"><h3>מודעות לא משויכות ({loose.length})</h3><p className="mk-mute">לא נמצא נכס אחד שמתאים בוודאות. השיוך שתבחרו נשמר גם בסנכרונים הבאים.</p>
-        {loose.map(l => <div className="mk-item" key={`${l.account}:${l.key}`}><div><b dir="auto" style={{ display: 'block', textAlign: 'right' }}>{l.title}</b><p className="mk-mute">{money(l.price)} · {LISTING_STATUS[l.status]} · {day(l.listedAt)}{l.rental ? ' · מפורסמת כהשכרה' : ''}</p></div><Assign l={l} properties={d.properties} name={name} busy={!!busy} onPick={b => action('assign', { op: 'assign', account: l.account, key: l.key, ...b })}/></div>)}</section>}
+      {tab === 'ads' && !!loose.length && <div className="mk-card"><h3>מודעות לא משויכות ({loose.length})</h3><p className="mk-mute">לא נמצא נכס אחד שמתאים בוודאות. השיוך שתבחרו נשמר גם בסנכרונים הבאים.</p>
+        {loose.map(l => <div className="mk-item" key={`${l.account}:${l.key}`}><div><b dir="auto" style={{ display: 'block', textAlign: 'right' }}>{l.title}</b><p className="mk-mute">{money(l.price)} · {LISTING_STATUS[l.status]} · {day(l.listedAt)}{l.rental ? ' · מפורסמת כהשכרה' : ''}</p></div><Assign l={l} properties={d.properties} name={name} busy={!!busy} onPick={b => action('assign', { op: 'assign', account: l.account, key: l.key, ...b })}/></div>)}</div>}
 
-      {tab === 'board' && !!d.runs.length && !!r.without.length && <section className="mk-card"><h3>נכסים בשיווק בלי מודעה פעילה</h3>{!full && <p className="mk-mute">עוד לא היה סנכרון מלא, אז ייתכן שלחלק מהם יש מודעה שלא נקראה.</p>}
-        {r.without.map(w => <div className="mk-item" key={w.pid}><div className="mk-prop">{prop[w.pid]?.image && <img src={thumb(prop[w.pid].image)} alt=""/>}<div><b>{name(prop[w.pid])}</b>{!!w.missing.length && <p className="mk-mute">אי אפשר לפרסם עדיין, חסר: {w.missing.join(', ')}</p>}</div></div></div>)}</section>}
+      {tab === 'board' && !!d.runs.length && !!r.without.length && <div className="mk-card"><h3>נכסים בשיווק בלי מודעה פעילה</h3>{!full && <p className="mk-mute">עוד לא היה סנכרון מלא, אז ייתכן שלחלק מהם יש מודעה שלא נקראה.</p>}
+        {r.without.map(w => <div className="mk-item" key={w.pid}><div className="mk-prop">{prop[w.pid]?.image && <img src={thumb(prop[w.pid].image)} alt=""/>}<div><b>{name(prop[w.pid])}</b>{!!w.missing.length && <p className="mk-mute">אי אפשר לפרסם עדיין, חסר: {w.missing.join(', ')}</p>}</div></div></div>)}</div>}
 
-      {tab === 'board' && !!(r.duplicates.length || r.priceGaps.length || r.offMarket.length) && <section className="mk-card"><h3>לבדיקה</h3>
+      {tab === 'board' && !!(r.duplicates.length || r.priceGaps.length || r.offMarket.length) && <div className="mk-card"><h3>לבדיקה</h3>
         {r.offMarket.map(k => { const l = d.listings.find(x => x.key === k); return <p key={`o${k}`}><span className="mk-tag red">לא בשיווק</span> <bdi>{l.title}</bdi>: הנכס כבר לא בשיווק, והמודעה עוד פתוחה</p> })}
         {r.priceGaps.map(k => { const l = d.listings.find(x => x.key === k); return <p key={`p${k}`}><span className="mk-tag amber">מחיר שונה</span> <bdi>{l.title}</bdi>: במודעה {money(l.price)}, במערכת {money(prop[l.pid]?.price)}</p> })}
-        {r.duplicates.map(x => <p key={`d${x.pid}`}><span className="mk-tag">כמה מודעות</span> {name(prop[x.pid])}: {x.n} מודעות פתוחות</p>)}</section>}
+        {r.duplicates.map(x => <p key={`d${x.pid}`}><span className="mk-tag">כמה מודעות</span> {name(prop[x.pid])}: {x.n} מודעות פתוחות</p>)}</div>}
 
-      {tab === 'leads' && !!d.runs.length && <section className="mk-card"><h3>לידים ממרקטפלייס{d.leads ? ` (${d.leads.total})` : ''}</h3>
+      {tab === 'leads' && !!d.runs.length && <div className="mk-card"><h3>לידים ממרקטפלייס{d.leads ? ` (${d.leads.total})` : ''}</h3>
         <p className="mk-mute">ליד נספר רק אם נכנס דרך קישור המעקב של המודעה, או אם בחרתם את המודעה בכרטיס הליד. שיחות במסנג'ר של פייסבוק לא נכנסות למערכת כלידים.</p>
         {!d.leads ? <div className="mk-note red" role="alert">הלידים לא נקראו, ולכן המספרים לא זמינים. <button className="mk-btn" onClick={load}>ניסיון חוזר</button></div> : !d.leads.total ? <p className="mk-mute">עוד אין לידים עם מקור ודאי. כשקונה פונה בצ'אט, לוחצים "העתקת תשובה" ליד המודעה, מדביקים ושולחים. מי שמשאיר פרטים דרך הקישור נרשם כאן.</p> : <><FilterBar items={people} fields={lFields} f={lf} setF={setLf} text={lText} placeholder="חיפוש לפי שם או נכס" shown={shownPeople.length} total={people.length} noun="לידים"/>{!shownPeople.length && <p className="mk-mute">אין לידים שמתאימים לסינון.</p>}{shownPeople.slice(0, 50).map(x => { const l = d.listings.find(y => `${y.account}:${y.key}` === x.ref); return <div className="mk-item" key={x.id}><div><b><a href={`/admin-panel/leads?lead=${encodeURIComponent(x.id)}`} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}><bdi>{x.name || 'ליד בלי שם'}</bdi></a></b>
           <p className="mk-mute">{l ? <bdi>{l.title}</bdi> : x.ref ? 'מודעה שכבר לא ברשימה' : `לא ידוע מאיזו מודעה${prop[x.pid] ? `, נכנס לדף של ${name(prop[x.pid])}` : ''}`}</p><p className="mk-mute">{at(x.at)} · {LEAD_HOW[x.how]}</p></div><div className="mk-row"><span className="mk-tag">{STAGE[x.stage] || x.stage}</span>{x.good && <span className="mk-tag green">איכותי</span>}</div></div> })}</>}
-        {shownPeople.length > 50 && <p className="mk-mute">מוצגים 50 האחרונים מתוך {shownPeople.length}.</p>}</section>}
+        {shownPeople.length > 50 && <p className="mk-mute">מוצגים 50 האחרונים מתוך {shownPeople.length}.</p>}</div>}
 
-      {tab === 'table' && !!d.listings.length && <section className="mk-card">
+      {tab === 'table' && !!d.listings.length && <div className="mk-card">
         <h3>כל המודעות</h3>
         <FilterBar items={base} fields={tFields} f={tf} setF={setTf} text={tText} placeholder="חיפוש לפי כותרת או נכס" sorts={TABLE_SORTS} shown={rows.length} total={base.length} noun="מודעות" lead={<div className="mk-row">
           <select className="mk-in" value={show} onChange={e => setShow(e.target.value)} aria-label="אילו מודעות"><option value="open">נדל"ן, פתוחות</option><option value="closed">נדל"ן, סגורות</option><option value="personal">פריטים אישיים (יש להם לשונית משלהם)</option><option value="all">הכול</option></select>
@@ -197,10 +205,10 @@ export default function MarketTab() {
         {!rows.length && <p className="mk-mute">אין מודעות בסינון הזה.</p>}
         <p className="mk-mute">"לא נמדד": עוד לא נכנסו דרך קישור המעקב של המודעה, ולא סומן שהוא נמצא בה, אז אי אפשר לדעת אם הגיעו ממנה לידים. קישור בתוך טקסט של מודעה לא לחיץ בפייסבוק במחשב, ולכן שולחים אותו בצ'אט. קליק בקישור הוא כניסה לדף הנכס באתר, ולא אותו דבר כמו קליק בפייסבוק.</p>
         <p className="mk-mute">הקליקים נקראו מפייסבוק, שמגדירה אותם כצפיות בדף המודעה ב-14 הימים האחרונים, ולא מאז הפרסום. חשיפות לא מוצגות בפייסבוק למודעה.{s.chats ? ` שיחות: ${s.chats.total} נספרו ב-${at(s.chats.at)}${s.chats.complete ? '' : ' (ספירה חלקית)'}, בלי שמות ובלי תוכן.` : ''}</p>
-      </section>}
+      </div>}
 
 
-      {tab === 'settings' && !!d.runs.length && <section className="mk-card"><h3>היסטוריית סנכרונים</h3>{d.runs.map((x, i) => <p key={i} className="mk-mute"><span className={`mk-tag ${!x.ok ? 'red' : x.complete ? 'green' : 'amber'}`}>{!x.ok ? 'נכשל' : x.complete ? 'מלא' : 'חלקי'}</span> {at(x.at)}{x.ok ? ` · נקראו ${x.read}${x.skipped ? `, לא נקראו ${x.skipped}` : ''} · חדשות ${x.added} · השתנו ${x.changed} · נעלמו ${x.gone}${x.stats != null ? ` · סטטיסטיקה ל-${x.stats} מודעות${x.statsSkipped ? `, ${x.statsSkipped} שורות לא זוהו` : ''}` : ''}` : ''}{x.note ? ` · ${x.note}` : ''}</p>)}</section>}
+      {tab === 'settings' && !!d.runs.length && <div className="mk-card"><h3>היסטוריית סנכרונים</h3>{d.runs.map((x, i) => <p key={i} className="mk-mute"><span className={`mk-tag ${!x.ok ? 'red' : x.complete ? 'green' : 'amber'}`}>{!x.ok ? 'נכשל' : x.complete ? 'מלא' : 'חלקי'}</span> {at(x.at)}{x.ok ? ` · נקראו ${x.read}${x.skipped ? `, לא נקראו ${x.skipped}` : ''} · חדשות ${x.added} · השתנו ${x.changed} · נעלמו ${x.gone}${x.stats != null ? ` · סטטיסטיקה ל-${x.stats} מודעות${x.statsSkipped ? `, ${x.statsSkipped} שורות לא זוהו` : ''}` : ''}` : ''}{x.note ? ` · ${x.note}` : ''}</p>)}</div>}
     </div>
   )
 }

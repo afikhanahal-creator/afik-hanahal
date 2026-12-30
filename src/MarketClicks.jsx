@@ -56,7 +56,7 @@ export default function MarketClicks({ d, name, api, onOpen }) {
   const insights = d.accounts?.find(a => a.insights)?.insights || null
   const ask = async () => { setErr(''); try { await api('market-action', { op: 'request' }); setAsked(true) } catch (e) { setErr(e.message) } }
 
-  return <section className="mk-card mc" aria-label="לחיצות"><style>{CLICKS_CSS}</style>
+  return <div role="region" className="mk-card mc" aria-label="לחיצות"><style>{CLICKS_CSS}</style>
     <div className={`mc-fresh${stale ? ' old' : ''}`}><BIcon name={stale ? 'alert' : 'info'} size={18}/>
       <div><span><b>לחיצות ב-14 הימים האחרונים:</b> נקראות עם רשימת המודעות{listAt ? `, עודכנו ${ago(listAt)} (${at(listAt)})` : ''}.</span>
         <small>פירוט 7 / 30 יום, שמירות ושיתופים נקרא כשהסוכן פותח כל מודעה, בערך פעם בשבוע{newStats ? `. הקריאה האחרונה ${ago(newStats)}` : '. עוד לא נקרא'}{oldStats && oldStats !== newStats ? `, הישנה ביותר ${ago(oldStats)}` : ''}.</small></div>
@@ -79,5 +79,5 @@ export default function MarketClicks({ d, name, api, onOpen }) {
         <span>{r.perDay != null ? `${one(r.perDay)} ליום מאז שעלתה` : 'עוד אין קצב ליום'}{r.days ? ` · ${r.days === 1 ? 'יום אחד' : `${r.days} ימים`} באוויר` : ''}{r.saves != null ? ` · ${r.saves} שמירות ב-30 יום` : ''}{r.advice === 'weak' ? ' · חלשה מהשאר' : r.advice === 'good' ? ' · טובה מהשאר' : ''}</span></span>
       <span className="mc-v"><b>{r.clicks ?? '—'}</b><span>לחיצות ב-14 יום</span></span>
     </button>)}</div>
-  </section>
+  </div>
 }

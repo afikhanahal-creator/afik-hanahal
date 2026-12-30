@@ -40,7 +40,7 @@ export function Since({ row }) {
 export function SinceTable({ rows, name, prop }) {
   const [weak, setWeak] = useState(false)
   const list = [...rows].filter(r => r.s).sort((a, b) => (a.s.perDay == null) - (b.s.perDay == null) || (weak ? a.s.perDay - b.s.perDay : b.s.perDay - a.s.perDay))
-  return <section className="mk-card"><style>{SINCE_CSS}</style>
+  return <div className="mk-card"><style>{SINCE_CSS}</style>
     <div className="mk-row"><h3>לחיצות מאז שהמודעה עלתה</h3><span className="mk-sp"/><button className="mk-btn sm" onClick={() => setWeak(!weak)}>{weak ? 'החזקות קודם' : 'החלשות קודם'}</button></div>
     <p className="mk-mute">הספירה מתחילה מהתאריך החדש של המודעה, גם אחרי חידוש או העלאה מחדש. המספרים נקראים מפייסבוק פעם ביום. אחרי 30 יום פייסבוק מציגה רק את 30 הימים האחרונים.</p>
     {!list.length ? <p className="mk-mute">אין מודעות פתוחות.</p> : <div className="mk-wrap"><table className="mk-tbl" style={{ minWidth: 900 }}>
@@ -51,5 +51,5 @@ export function SinceTable({ rows, name, prop }) {
         <td><b>{s.perDay ?? ''}</b></td><td>{s.last ? <>{s.last.v}<br/><span className="mk-mute">{span(s.last)}</span></> : ''}</td><td>{s.before ? s.before.perDay : ''}</td>
         <td><span className={`mk-tag ${a.tone}`}>{a.he}</span>{a.tip && <><br/><span className="mk-mute">{a.tip}</span></>}</td></tr> })}</tbody></table></div>}
     <p className="mk-mute">"חלשה" או "טובה" הן לעומת שאר המודעות שלנו, לפי ממוצע לחיצות ליום.</p>
-  </section>
+  </div>
 }

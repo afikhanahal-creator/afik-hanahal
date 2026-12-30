@@ -138,12 +138,12 @@ export function TitlesDialog({ l, p, listings = [], api, adHref = '', canRepost 
         <div><p className="mr-mute" style={{ marginBottom: 6 }}>כך זה ייראה ברשימה</p><div className="mr-fb">{p?.image && <img src={pic(p.image, 400, 400)} alt=""/>}<div><b>{sym ? '₪1' : f.price ? `₪${Number(f.price).toLocaleString('he-IL')}` : ''}</b><span dir="auto">{title || l?.title}</span></div></div></div>
       </div>
       {err && <div className="mr-note red" role="alert">{err}</div>}
-      <section className="mr-tsec"><h4>רעיונות מהפרטים של הנכס</h4><p className="mr-mute">רק עובדות שיש במערכת. ליד כל אחת: למה היא יכולה להביא יותר לחיצות.</p>{ideas.map(x => <Opt key={x.title} t={x.title} sub={x.why}/>)}</section>
-      <section className="mr-tsec"><div className="mr-row"><h4 style={{ flex: 1 }}>עוד רעיונות עם AI</h4>{ai == null && <button className="mr-btn" disabled={aiBusy} onClick={askAi}>{aiBusy ? 'כותב…' : 'לכתוב 8 כותרות'}</button>}{ai != null && <button className="mr-btn sm" disabled={aiBusy} onClick={askAi}>{aiBusy ? 'כותב…' : 'עוד סבב'}</button>}</div>
+      <div className="mr-tsec"><h4>רעיונות מהפרטים של הנכס</h4><p className="mr-mute">רק עובדות שיש במערכת. ליד כל אחת: למה היא יכולה להביא יותר לחיצות.</p>{ideas.map(x => <Opt key={x.title} t={x.title} sub={x.why}/>)}</div>
+      <div className="mr-tsec"><div className="mr-row"><h4 style={{ flex: 1 }}>עוד רעיונות עם AI</h4>{ai == null && <button className="mr-btn" disabled={aiBusy} onClick={askAi}>{aiBusy ? 'כותב…' : 'לכתוב 8 כותרות'}</button>}{ai != null && <button className="mr-btn sm" disabled={aiBusy} onClick={askAi}>{aiBusy ? 'כותב…' : 'עוד סבב'}</button>}</div>
         {ai == null ? <p className="mr-mute">Claude מקבל את פרטי הנכס, את הכותרת הנוכחית עם הלחיצות שלה ואת הכותרות שעבדו אצלנו, וכותב 8 כותרות מזוויות שונות. כל כותרת נבדקת מול הנכס.</p>
-          : ai.length ? ai.map(x => <Opt key={x.title} t={x.title} sub={[x.angle, x.why, x.warn?.length && `לבדוק: ${x.warn.join(', ')}`].filter(Boolean).join(' · ')}/>) : <p className="mr-mute">לא חזרו כותרות שעוברות את הבדיקה. אפשר לנסות שוב.</p>}</section>
-      {worked.length > 0 && <section className="mr-tsec"><h4>כותרות שעבדו אצלנו</h4><p className="mr-mute">המודעות שלנו לפי לחיצות ביום, מהמספרים של פייסבוק. כדאי ללמוד מהמבנה שלהן, לא להעתיק כותרת של נכס אחר.</p>
-        {worked.map(x => <div className="mr-topt" key={x.title + x.pid}><div><b dir="auto">{x.title}</b><small>{x.perDay} לחיצות ביום · {x.clicks} ב-{x.days} ימים{x.title === l?.title ? ' · המודעה הזו' : ''}</small></div></div>)}</section>}
+          : ai.length ? ai.map(x => <Opt key={x.title} t={x.title} sub={[x.angle, x.why, x.warn?.length && `לבדוק: ${x.warn.join(', ')}`].filter(Boolean).join(' · ')}/>) : <p className="mr-mute">לא חזרו כותרות שעוברות את הבדיקה. אפשר לנסות שוב.</p>}</div>
+      {worked.length > 0 && <div className="mr-tsec"><h4>כותרות שעבדו אצלנו</h4><p className="mr-mute">המודעות שלנו לפי לחיצות ביום, מהמספרים של פייסבוק. כדאי ללמוד מהמבנה שלהן, לא להעתיק כותרת של נכס אחר.</p>
+        {worked.map(x => <div className="mr-topt" key={x.title + x.pid}><div><b dir="auto">{x.title}</b><small>{x.perDay} לחיצות ביום · {x.clicks} ב-{x.days} ימים{x.title === l?.title ? ' · המודעה הזו' : ''}</small></div></div>)}</div>}
     </div>
   </Dialog>
 }
