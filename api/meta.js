@@ -14,10 +14,10 @@ import crypto from 'crypto'
 import * as Auto from '../lib/automations.js'
 import { kurkoosWelcomeText } from '../lib/kurkoos-welcome.js'
 import { isAdminReq, adminKeyOk, passwordOk, makeSession, setupMode, roleGate, gate, loadUsers, whoOfKey, bearerOf, hashPassword, checkPassword, cachedUsers, renderToken } from '../lib/admin-auth.js'
-import { getTemplate, templateList, renderTemplate, templateImage, templateImages, leadProperty, isImageUrl, sameProject, DEFAULT_TEMPLATES, officeEdit, oldHash } from '../lib/automations-shared.js'
+import { getTemplate, templateList, welcomeTemplateId, renderTemplate, templateImage, templateImages, leadProperty, isImageUrl, sameProject, DEFAULT_TEMPLATES, officeEdit, oldHash } from '../lib/automations-shared.js'
 import { syncPropertyTemplates } from '../lib/property-templates-server.js'
 import { projectOut, setProjectOut, priceClash } from '../lib/property-library.js'
-import { withTemplate, swapWording } from '../lib/template-edit.js'
+import { withTemplate, swapWording, setOpening } from '../lib/template-edit.js'
 import * as GA4 from '../lib/ga4.js'
 import { analyzeLead, buildDossier } from '../lib/lead-analyze.js'
 import { summarizeChat } from '../lib/chat-summary.js'
@@ -2473,6 +2473,17 @@ async function handleAutomations(req, res, action) {
           await Auto.saveConfig(r.cfg)
         }
         return res.status(200).json({ ok: true, tpladd: { done: r.done.length, skipped: r.skipped } })
+      }
+      // body { opening: { [project]: template id }, drop: [ids], types: { [property id]: 'דופלקס גן' } } — a project's own opening (what the box and the
+      // automatic welcome start with), a ready answer it replaces, and what the messages call a property (setOpening, lib/template-edit.js)
+      if (req.body?.opening) {
+        const { cfg } = await Auto.loadConfig({ fresh: true }), r = setOpening(cfg, req.body), was = cfg.rules?.welcome || {}
+        if (!r.cfg) return res.status(200).json({ ok: false, tpladd: { error: r.error } })
+        await Auto.saveConfig(r.cfg)
+        const sync = await syncPropTemplates({}).catch(e => ({ error: String(e?.message || e).slice(0, 80) }))
+        const now = (await Auto.loadConfig({ fresh: true })).cfg
+        return res.status(200).json({ ok: true, tpladd: { mode: was.mode, before: was.byProject || {}, after: now.rules?.welcome?.byProject || {}, general: [was.templateId, was.propTemplateId], picks: Object.fromEntries(Object.keys(req.body.opening).map(p => [p, welcomeTemplateId(now, { projectName: p, crm_data: { projectName: p } })])),
+          names: Object.fromEntries(Object.keys(req.body.types || {}).map(id => [id, (now.propertyLib?.items || []).find(i => i.pid === id)?.vars?.he?.p_name || ''])), synced: !!sync.ok, error: sync.error || '' } })
       }
       const list = Array.isArray(req.body?.templates) ? req.body.templates.slice(0, 40) : []
       const cats = new Set(['welcome', 'contacted', 'interested', 'progress', 'followup', 'personal', 'deal', 'closing', 'general', 'answers', 'after'])
