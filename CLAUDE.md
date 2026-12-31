@@ -300,6 +300,8 @@ it "Plot 605, Havatzelet HaSharon" (`PROJECTS` in `lib/english-values.js`). Live
 (the page's leads per source / day, in the project, in WhatsApp with it, Meta campaigns naming the plot) and `run` (names the project,
 puts every page lead in it, writes their WhatsApp contacts — `force`, the office asked for it — ≤ 25 a call; repeat until `contactsTodo` is
 0). A new landing page = one more `SOURCE_PROJECTS` entry.
+**The buildings have 9 floors (the office confirmed it on 2026-12-31):** 5 buildings, 9 floors, 132 homes, the same on the page (`FACTS`, the site plan's caption, the FAQ), in the north
+Netanya guide, `llms.txt`, the client PDFs and the templates `hav605_01`, `hav605_02`, `hav605_07`. A penthouse on floor 7 of a plan doesn't contradict it; never take the number out.
 **The project's name is "חבצלת השרון - מגרש 605" (2026-12-27 — the office asked for it; "חבצלת השרון גוש 605" is an alias):** the same project, renamed, never a
 second one: new leads, old campaigns and messages under any of its names join it. `srcproject=run` is what renames — the project, every lead already in it
 (`renamePatch()`), its templates, their pictures and its welcome (`renameInTemplates()`), and the phone's contacts; the automatic passes never do.
@@ -3678,6 +3680,9 @@ coast: how many listings per town, never an exact place). **Sold / rented leave 
 (a lead with what they searched for; the office answers by hand, nothing is sent by itself). **A phone shows large cards that swipe sideways, the next one peeking in** (`Swipe` in `Properties.jsx`; the office, 2026-12-28: "as they were, not in a column"), never rows by default; rows and the map are one tap away, filters and sorting in a sheet, no projects strip. A property opened on the site is a step in the history (`setPropInUrl`), so a phone's Back closes it and returns to the same card. **The page:** photos, a bar that names the property,
 key numbers, text, every fact in rows, amenities, map, mortgage, a price card with WhatsApp and call, similar listings. While it is open the list behind has `visibility: hidden`
 (its late arrival counted as a layout shift). **Admin:** cards or rows, "חסר: …" per property with a "חסרים פרטים" filter, "נמכרו", the live switch says what the site really shows.
+**A photo opened big is always whole, and a price never touches a number (2026-12-31 — the office: "54 million in green, that isn't the price; every photo is cut on a large screen"):** the viewer's stage (`.vw-s`) needs its own
+`grid-template: minmax(0,1fr)`, or a photo is drawn at its natural height, past the strip and the screen; on a screen under 480 px high the strip steps aside. In the page's top bar the street ("גולדה מאיר 5") and the price beside it are each in a `<bdi>`: two numbers with
+only a space or a margin between them read as one in Hebrew (54,650,000). QA: the scratchpad's `vwr/chk.cjs` (six photo shapes × six screens, the bar read glyph by glyph).
 QA: the scratchpad's `lst/` (`flt.cjs` every filter and the page, `var.cjs` widths / light / English / static layers, `axe.cjs`; `DIST=` = another build). Live since #484 (approved from screenshots); live check: the site probe's `homes` action
 (cards, the three views, a parcel and a Google map, the sold page).
 

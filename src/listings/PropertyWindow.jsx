@@ -82,7 +82,7 @@ export function PropertyWindow({ prop, properties = [], onClose, onContact, onSe
   return <Ls>
     <div className="pw" role="dialog" aria-modal="true" aria-labelledby="pw-h" ref={ref} tabIndex={-1}>
       <div className="pw-top"><div className="w">
-        <button type="button" className="go" onClick={onClose}><Ar/>{tx('חזרה לנכסים', 'Back to the listings')}</button><b aria-hidden="true" className={past ? 'on' : undefined}>{name}<i>{priceText(prop, lang)}</i></b>
+        <button type="button" className="go" onClick={onClose}><Ar/>{tx('חזרה לנכסים', 'Back to the listings')}</button><b aria-hidden="true" className={past ? 'on' : undefined}><bdi>{name}</bdi><i><bdi dir={lang === 'en' ? 'ltr' : 'rtl'}>{priceText(prop, lang)}</bdi></i></b>
         <button type="button" className="ib" aria-pressed={fav} aria-label={fav ? t.favRemove : t.favAdd} onClick={() => toggleFav(prop.id)}><Heart on={fav}/></button>
         <button type="button" className="ib" aria-label={tx('סגירה', 'Close')} onClick={onClose}><X/></button>
       </div></div>
