@@ -639,5 +639,6 @@ if (ACTIONS.includes('photos-big')) {
         const c = await page.evaluate(() => { const i = document.querySelector('.vw-s img'); if (!i || !i.naturalWidth) return null; const a = i.getBoundingClientRect(), s = document.querySelector('.vw-s').getBoundingClientRect(); return { ok: a.top >= s.top - 1 && a.bottom <= s.bottom + 1 && a.left >= s.left - 1 && a.right <= s.right + 1 && (getComputedStyle(i).objectFit === 'contain' || Math.abs(a.width / a.height - i.naturalWidth / i.naturalHeight) < .03) && s.bottom <= innerHeight + 1, size: `${Math.round(a.width)}x${Math.round(a.height)}` } })
         if (c) { r.photos++; if (!c.ok) r.cut.push(`${k + 1}: ${c.size}`) } }
     } catch (e) { r.error = e.message.slice(0, 120) } out.push(r); await page.close() } }))
-  await browser.close(); show('photos big', out)
+  await browser.close(); for (const r of out) console.log('BIG', r.w, 'photos', r.photos, 'cut', r.cut.length, r.cut.slice(0, 3).join(' '), '·', r.bar?.text, r.bar?.priceWhole && r.bar?.apart ? 'price ok' : 'PRICE BAD', r.error || '')
+  show('photos big', { views: out.length, photos: out.reduce((n, r) => n + r.photos, 0), cut: out.reduce((n, r) => n + r.cut.length, 0), errors: out.filter(r => r.error).length })
 }
