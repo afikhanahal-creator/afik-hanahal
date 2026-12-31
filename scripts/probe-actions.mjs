@@ -636,7 +636,7 @@ if (ACTIONS.includes('photos-big')) {
       const n = Math.min(12, await page.locator('.vw-th button').count() || 1)
       for (let k = 0; k < n; k++) { if (k) await page.locator('.vw-th button').nth(k).evaluate(e => e.click())
         await page.waitForFunction(() => { const i = document.querySelector('.vw-s img'); return !i || (i.complete && i.naturalWidth) }, null, { timeout: 9000 }).catch(() => {})
-        const c = await page.evaluate(() => { const i = document.querySelector('.vw-s img'); if (!i || !i.naturalWidth) return null; const a = i.getBoundingClientRect(), s = document.querySelector('.vw-s').getBoundingClientRect(); return { ok: a.top >= s.top - 1 && a.bottom <= s.bottom + 1 && a.left >= s.left - 1 && a.right <= s.right + 1 && Math.abs(a.width / a.height - i.naturalWidth / i.naturalHeight) < .03 && s.bottom <= innerHeight + 1, size: `${Math.round(a.width)}x${Math.round(a.height)}` } })
+        const c = await page.evaluate(() => { const i = document.querySelector('.vw-s img'); if (!i || !i.naturalWidth) return null; const a = i.getBoundingClientRect(), s = document.querySelector('.vw-s').getBoundingClientRect(); return { ok: a.top >= s.top - 1 && a.bottom <= s.bottom + 1 && a.left >= s.left - 1 && a.right <= s.right + 1 && (getComputedStyle(i).objectFit === 'contain' || Math.abs(a.width / a.height - i.naturalWidth / i.naturalHeight) < .03) && s.bottom <= innerHeight + 1, size: `${Math.round(a.width)}x${Math.round(a.height)}` } })
         if (c) { r.photos++; if (!c.ok) r.cut.push(`${k + 1}: ${c.size}`) } }
     } catch (e) { r.error = e.message.slice(0, 120) } out.push(r); await page.close() } }))
   await browser.close(); show('photos big', out)
