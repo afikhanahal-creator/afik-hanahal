@@ -300,6 +300,8 @@ it "Plot 605, Havatzelet HaSharon" (`PROJECTS` in `lib/english-values.js`). Live
 (the page's leads per source / day, in the project, in WhatsApp with it, Meta campaigns naming the plot) and `run` (names the project,
 puts every page lead in it, writes their WhatsApp contacts — `force`, the office asked for it — ≤ 25 a call; repeat until `contactsTodo` is
 0). A new landing page = one more `SOURCE_PROJECTS` entry.
+**The buildings have 9 floors (the office confirmed it on 2026-12-31):** 5 buildings, 9 floors, 132 homes, the same on the page (`FACTS`, the site plan's caption, the FAQ), in the north
+Netanya guide, `llms.txt`, the client PDFs and the templates `hav605_01`, `hav605_02`, `hav605_07`. A penthouse on floor 7 of a plan doesn't contradict it; never take the number out.
 **The project's name is "חבצלת השרון - מגרש 605" (2026-12-27 — the office asked for it; "חבצלת השרון גוש 605" is an alias):** the same project, renamed, never a
 second one: new leads, old campaigns and messages under any of its names join it. `srcproject=run` is what renames — the project, every lead already in it
 (`renamePatch()`), its templates, their pictures and its welcome (`renameInTemplates()`), and the phone's contacts; the automatic passes never do.
