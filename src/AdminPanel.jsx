@@ -3448,7 +3448,7 @@ function AdminPanel({ properties, setProperties, stats, setStats, sharon, setSha
                 <div>
                   <label style={{ fontSize:11, color:`${C.cream}70`, display:'block', marginBottom:4, fontWeight:600 }}>סוג נכס</label>
                   <select value={form.type} onChange={set('type')} style={inp}>
-                    {catObj.types.map(t => <option key={t}>{t}</option>)}
+                    {[...(form.type && !catObj.types.includes(form.type) ? [form.type] : []), ...catObj.types].map(t => <option key={t}>{t}</option>)}
                   </select>
                 </div>
               </div>

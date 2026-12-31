@@ -18,6 +18,7 @@ import { getTemplate, templateList, welcomeTemplateId, renderTemplate, templateI
 import { syncPropertyTemplates } from '../lib/property-templates-server.js'
 import { projectOut, setProjectOut, priceClash } from '../lib/property-library.js'
 import { withTemplate, swapWording, setOpening } from '../lib/template-edit.js'
+import { swapPropertyText, fieldsWith } from '../lib/property-text.js'
 import * as GA4 from '../lib/ga4.js'
 import { analyzeLead, buildDossier } from '../lib/lead-analyze.js'
 import { summarizeChat } from '../lib/chat-summary.js'
@@ -1492,6 +1493,25 @@ async function marketPrice(pid, price) {
   runCatalogInBackground()
   return { ok: true }
 }
+// One phrase of a property's text, everywhere the property is kept: the table, the site's list and pages, Render's copy (the admin reads it) and,
+// in the background, the chats' answers, the WhatsApp catalog and the Drive folder's name
+async function savePropertyText({ id, swap, word = '', run = false }) {
+  const p = await propStore().one(String(id), { timeout: 8000 }).catch(() => null)
+  if (!p) return { error: 'property not found' }
+  const r = swap?.length ? swapPropertyText(p, swap) : { p }
+  const { data: mk } = await sb().from('app_settings').select('key,value').like('key', `mkt:${p.id}:%`)
+  const { count } = await sb().from('seller_submissions').select('id', { count: 'exact', head: true }).eq('published_property_id', p.id)
+  const out = { title: p.title, says: fieldsWith(p, word), intake: count || 0, marketing: (mk || []).filter(x => word && JSON.stringify(x.value?.content || '').includes(word)).map(x => x.key.split(':')[2]) }
+  if (r.error) return { ...out, error: r.error }
+  if (!run || !swap?.length) return { ...out, after: fieldsWith(r.p, word), text: swap?.length ? { type: r.p.type, title: r.p.title, description: r.p.description } : undefined }
+  await propStore().upsert(r.p)
+  const RENDER_URL = (process.env.RENDER_URL || 'https://afik-hanahal-server.onrender.com').replace(/\/$/, '')
+  out.render = await fetch(`${RENDER_URL}/api/properties/${encodeURIComponent(p.id)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${renderToken()}` }, body: JSON.stringify(r.p), signal: AbortSignal.timeout(25000) }).then(x => (x.ok ? 'ok' : `HTTP ${x.status}`)).catch(e => e.message)
+  waitUntil(propertiesChanged({ renderUrl: RENDER_URL, supaUrl: SUPABASE_URL, supaKey: SUPABASE_KEY, force: true }).catch(() => null))
+  runCatalogInBackground()
+  const now = await propStore().one(String(id), { timeout: 8000 }).catch(() => null)
+  return { ...out, saved: !!now && now.updatedAt === r.p.updatedAt, now: now && { type: now.type, title: now.title, description: now.description }, still: fieldsWith(now || {}, word) }
+}
 async function handleMarket(req, res, action) {
   res.setHeader('Cache-Control', 'no-store')
   if (!SUPABASE_URL || !SUPABASE_KEY) return res.status(503).json({ error: 'Supabase לא מוגדר' })
@@ -2474,6 +2494,8 @@ async function handleAutomations(req, res, action) {
         }
         return res.status(200).json({ ok: true, tpladd: { done: r.done.length, skipped: r.skipped } })
       }
+      // body { property: { id, word, swap: [{ f, from, to }], run } } — a phrase of a property's own text (lib/property-text.js); without `run` it only shows
+      if (req.body?.property?.id) { const r = await savePropertyText(req.body.property); return res.status(200).json({ ok: !r.error, tpladd: r }) }
       // body { opening: { [project]: template id }, drop: [ids], types: { [property id]: 'דופלקס גן' } } — a project's own opening (what the box and the
       // automatic welcome start with), a ready answer it replaces, and what the messages call a property (setOpening, lib/template-edit.js)
       if (req.body?.opening) {
