@@ -620,3 +620,24 @@ if (ACTIONS.includes('homes')) {
   ])
   await browser.close()
 }
+
+// photos-big — every photo of every published property opened big: whole on the screen, and the bar's price is the property's own
+if (ACTIONS.includes('photos-big')) {
+  const { chromium } = await import('playwright')
+  const list = (await (await fetch(`${SITE}/api/properties`)).json()), live = (Array.isArray(list) ? list : list.properties || []).filter(p => !/נמכר|הושכר/.test(p.status || ''))
+  const browser = await chromium.launch(), todo = live.flatMap(p => [[1920, 912], [390, 844]].map(v => [p, v])), out = []
+  await Promise.all([0, 1, 2, 3].map(async () => { for (let job; (job = todo.shift());) { const [p, [w, h]] = job, r = { t: p.title, w, photos: 0, cut: [] }
+    const page = await browser.newPage({ viewport: { width: w, height: h } }); await page.route(/\.(mp4|webm|mov)/, x => x.abort())
+    try {
+      await page.goto(`${SITE}/properties/?p=${p.id}`, { timeout: 30000 }); await page.waitForSelector('.pw-g button', { timeout: 20000 }); await page.waitForTimeout(800)
+      await page.evaluate(() => { const q = document.querySelector('.pw'); q.scrollTop = 900; scrollTo(0, 900) }); await page.waitForTimeout(500)
+      r.bar = await page.evaluate(() => { const b = document.querySelector('.pw-top b'), i = b.querySelector('i').getBoundingClientRect(), n = b.querySelector('bdi').getBoundingClientRect(), x = b.getBoundingClientRect(); return { text: [...b.querySelectorAll('bdi')].filter(e => !e.querySelector('bdi')).map(e => e.innerText).join(' | '), priceWhole: i.left >= x.left - 1 && i.right <= x.right + 1, apart: i.right <= n.left || i.left >= n.right || i.top >= n.bottom - 4 } })
+      await page.evaluate(() => { document.querySelector('.pw').scrollTop = 0; document.querySelector('.pw-g button').click() }); await page.waitForSelector('.vw-s', { timeout: 8000 })
+      const n = Math.min(12, await page.locator('.vw-th button').count() || 1)
+      for (let k = 0; k < n; k++) { if (k) await page.locator('.vw-th button').nth(k).evaluate(e => e.click())
+        await page.waitForFunction(() => { const i = document.querySelector('.vw-s img'); return !i || (i.complete && i.naturalWidth) }, null, { timeout: 9000 }).catch(() => {})
+        const c = await page.evaluate(() => { const i = document.querySelector('.vw-s img'); if (!i || !i.naturalWidth) return null; const a = i.getBoundingClientRect(), s = document.querySelector('.vw-s').getBoundingClientRect(); return { ok: a.top >= s.top - 1 && a.bottom <= s.bottom + 1 && a.left >= s.left - 1 && a.right <= s.right + 1 && Math.abs(a.width / a.height - i.naturalWidth / i.naturalHeight) < .03 && s.bottom <= innerHeight + 1, size: `${Math.round(a.width)}x${Math.round(a.height)}` } })
+        if (c) { r.photos++; if (!c.ok) r.cut.push(`${k + 1}: ${c.size}`) } }
+    } catch (e) { r.error = e.message.slice(0, 120) } out.push(r); await page.close() } }))
+  await browser.close(); show('photos big', out)
+}
