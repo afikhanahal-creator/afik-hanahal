@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { adminToken } from './adminAuth.js'
 import { RULES } from '../lib/seo-audit.js'
 import SeoIndex from './SeoIndex.jsx'
+import SeoAsk from './SeoAsk.jsx'
 import { KEYWORDS, LINKS, OUTREACH_DRAFT } from './lib/seoPlan.js'
 import { leadSourceStats, CHANNEL_HE } from './lib/seoLeads.js'
 
@@ -15,7 +16,7 @@ const WORKFLOW = 'https://github.com/afikhanahal-creator/afik-hanahal/actions/wo
 const TXT = {
   he: {
     title: 'SEO וחשיפה', sub: 'החשיפה של האתר בגוגל ובמנועי AI — מה נבדק, מה נמצא ומה הלאה',
-    tabs: { overview: 'סקירה', issues: 'בעיות', pages: 'עמודים', index: 'אינדוקס', changes: 'שינויים', gsc: 'Google', ai: 'נראות ב-AI', kw: 'מילות מפתח', content: 'תוכן לאישור', links: 'קישורים', leads: 'פניות מהאתר' },
+    tabs: { overview: 'סקירה', ask: 'שאלו את גוגל', issues: 'בעיות', pages: 'עמודים', index: 'אינדוקס', changes: 'שינויים', gsc: 'Google', ai: 'נראות ב-AI', kw: 'מילות מפתח', content: 'תוכן לאישור', links: 'קישורים', leads: 'פניות מהאתר' },
     lastRun: 'בדיקה אחרונה', never: 'הסוכן עוד לא רץ', runNow: 'הרצה עכשיו ב-GitHub', score: 'ציון האתר', pages: 'עמודים שנבדקו', broken: 'קישורים שבורים', avg: 'זמן תגובה ממוצע',
     history: 'הציון לאורך זמן', top: 'מה לתקן קודם', noIssues: 'לא נמצאו בעיות', drafts: 'עמודים מחכים לאישור', ai: 'נראות ב-AI (בדיקה אחרונה)', mentioned: 'הוזכרנו', cited: 'האתר צוטט', of: 'מתוך',
     issueCount: n => `${n} עמודים`, fix: 'מה עושים', search: 'חיפוש כתובת או כותרת…', status: 'סטטוס', ttl: 'כותרת', desc: 'תיאור', words: 'מילים', ms: 'זמן', schema: 'נתונים מובנים',
@@ -40,7 +41,7 @@ const TXT = {
   },
   en: {
     title: 'SEO & visibility', sub: 'How visible the site is on Google and AI engines — what was checked, what was found, what is next',
-    tabs: { overview: 'Overview', issues: 'Issues', pages: 'Pages', index: 'Indexing', changes: 'Changes', gsc: 'Google', ai: 'AI visibility', kw: 'Keywords', content: 'For approval', links: 'Links', leads: 'Site inquiries' },
+    tabs: { overview: 'Overview', ask: 'Ask Google', issues: 'Issues', pages: 'Pages', index: 'Indexing', changes: 'Changes', gsc: 'Google', ai: 'AI visibility', kw: 'Keywords', content: 'For approval', links: 'Links', leads: 'Site inquiries' },
     lastRun: 'Last check', never: 'The agent has not run yet', runNow: 'Run now on GitHub', score: 'Site score', pages: 'Pages checked', broken: 'Broken links', avg: 'Average response',
     history: 'Score over time', top: 'Fix first', noIssues: 'No issues found', drafts: 'Pages waiting for approval', ai: 'AI visibility (latest)', mentioned: 'Mentioned', cited: 'Site cited', of: 'of',
     issueCount: n => `${n} pages`, fix: 'What to do', search: 'Search an address or title…', status: 'Status', ttl: 'Title', desc: 'Description', words: 'Words', ms: 'Time', schema: 'Structured data',
@@ -161,7 +162,7 @@ function GaTable({ t, title, rows, k, link }) {
 export default function SeoTab({ lang = 'he', leads = [] }) {
   const t = TXT[lang === 'en' ? 'en' : 'he']
   const en = lang === 'en'
-  const [view, setView] = useState(() => { const v = /[?&]view=(gsc|index)\b/.exec(window.location.search); if (v) return v[1]; try { return sessionStorage.getItem('afik_seo_view') || 'overview' } catch { return 'overview' } })
+  const [view, setView] = useState(() => { const v = /[?&]view=(gsc|index|ask)\b/.exec(window.location.search); if (v) return v[1]; try { return sessionStorage.getItem('afik_seo_view') || 'overview' } catch { return 'overview' } })
   const [data, setData] = useState(null), [err, setErr] = useState('')
   const gscPost = what => api(`seo-gsc-${what}`, { method: 'POST', body: '{}' })
   const [gscBusy, setGscBusy] = useState(false)
@@ -193,7 +194,7 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
   const gscQ = useMemo(() => new Map((gsc?.queries || []).map(r => [r.key, r])), [gsc])
   const pages = useMemo(() => (latest?.pages || []).filter(p => !q || (p.u + ' ' + p.t).toLowerCase().includes(q.toLowerCase())), [latest, q])
 
-  const tabs = [['overview'], ['issues', issues.length], ['pages', (latest?.pages || []).length], ['index'], ['changes', latest?.changes?.changes?.length], ['gsc'], ['ai'], ['kw'], ['content', drafts?.length], ['links'], ['leads']]
+  const tabs = [['overview'], ['ask'], ['issues', issues.length], ['pages', (latest?.pages || []).length], ['index'], ['changes', latest?.changes?.changes?.length], ['gsc'], ['ai'], ['kw'], ['content', drafts?.length], ['links'], ['leads']]
   const rule = c => RULES[c] || { he: c, fix: '', en: c, fixEn: '' }
   const aiDone = aiLatest.filter(x => x.run)
 
@@ -266,6 +267,8 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
             <td style={{ fontSize: 11.5 }} className="muted">{(p.sc || []).slice(0, 4).join(', ')}</td>
           </tr>)}</tbody></table></div>
       </div>}
+
+      {view === 'ask' && <SeoAsk lang={lang} api={api}/>}
 
       {view === 'index' && <SeoIndex lang={lang} api={api} onConnect={() => setView('gsc')}/>}
 

@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'daily (crawl), weekly (crawl + AI visibility + Analytics + Search Console) ga (the same as weekly, any day) gsc (only the Search Console snapshot, seconds) or index (crawl, the whole sitemap to IndexNow, the index check)'
+        description: 'daily (crawl), weekly (crawl + AI visibility + Analytics + Search Console) ga (the same as weekly, any day) gsc (only the Search Console snapshot, seconds) mcp (the connection behind "Ask Google" and one test question, counts only) or index (crawl, the whole sitemap to IndexNow, the index check)'
         default: 'daily'
       seal:
         description: 'With gsc: an RSA public key (base64 SPKI). The queries come back sealed for it; nothing readable is printed'

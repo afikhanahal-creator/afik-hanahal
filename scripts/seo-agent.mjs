@@ -46,6 +46,16 @@ if (MODE === 'gsc' && process.env.SEAL) {   // the queries, readable only with t
   await new Promise(r => process.stdout.write('', r))   // a pipe is written later: exit() alone cut the report at 64 KB
   process.exit(b.sealed ? 0 : 1)
 }
+// the chain behind "שאלו את גוגל": the login, Google's MCP, the official API; MODE=mcp also asks one fixed question (counts only)
+async function mcpCheck(ask) {
+  const r = await fetch(`${ORIGIN}/api/meta/seo-mcp`, { headers: { Authorization: `Bearer ${KEY}` } }), b = await r.json().catch(() => ({}))
+  console.log(`MCP: HTTP ${r.status} · login ${b.connected ? 'ok' : b.why || b.error} · mcp ${b.mcp?.ok ? `ok, tools ${b.mcp.tools.join(' ')}, ${b.mcp.ms} ms` : b.mcp?.error || '-'} · api ${b.api?.ok ? 'ok' : b.api?.error || '-'} · site ${b.site || '-'}`)
+  if (!ask) return !!b.connected
+  const t = Date.now(), a = await api('seo-ask', { test: true })
+  console.log(`Ask: HTTP ${a.status} · ${JSON.stringify(a.body)} · ${Date.now() - t} ms`)
+  return !!a.body?.ok
+}
+if (MODE === 'mcp') process.exit(await mcpCheck(true) ? 0 : 1)
 if (MODE === 'gsc') process.exit(await gscSnapshot() ? 0 : 1)
 
 async function get(url, { method = 'GET', timeout = 20000 } = {}) {
