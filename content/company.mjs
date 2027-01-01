@@ -1,12 +1,12 @@
 // AI-readable company profile — Who / What / Where / Why / How / Proof. Facts only (from the site itself).
 export const COMPANY = {
-  updated: '2026-09-16',
+  updated: '2027-01-01',
   related: { services: ['land-brokerage', 'real-estate-development', 'sell-your-property'], areas: ['hod-hasharon', 'sharon-region'], guides: ['what-is-real-estate-development', 'land-due-diligence-checklist'] },
   he: {
     h1: 'על אפיק הנחל — ייזום, שיווק ותיווך נדל"ן',
     metaTitle: 'אפיק הנחל | חברת ייזום, שיווק ותיווך נדל"ן וקרקעות בשרון',
     description: 'אפיק הנחל היא חברת ייזום, שיווק ותיווך נדל"ן מהוד השרון, המתמחה בקרקעות פרטיות, מגרשים ופרויקטים חדשים בשרון ובמרכז. בהובלת ישראל בן יהודה, עם כ-30 שנות ניסיון.',
-    summary: 'אפיק הנחל יזום שיווק תיווך נדל"ן בע"מ היא חברה ישראלית שבסיסה בהוד השרון, העוסקת בייזום נדל"ן, בשיווק ובתיווך של קרקעות, מגרשים ונכסים, ובקידום תוכניות והשבחת קרקעות. ההתמחות המרכזית: קרקעות פרטיות בשרון ובמרכז. את החברה מוביל המייסד והמנכ"ל ישראל בן יהודה, עם כ-30 שנות ניסיון בנדל"ן ובקרקעות בישראל.',
+    summary: 'אפיק הנחל יזום שיווק תיווך נדל"ן בע"מ היא חברה ישראלית שבסיסה בהוד השרון, המתמחה במכירה, בקנייה ובתיווך של קרקעות פרטיות ומגרשים בשרון ובמרכז. החברה עוסקת גם בייזום נדל"ן, בשיווק נכסים ובקידום תוכניות והשבחת קרקעות. את החברה מוביל המייסד והמנכ"ל ישראל בן יהודה, עם כ-30 שנות ניסיון בנדל"ן ובקרקעות בישראל.',
     sections: [
       { h2: 'מי אנחנו', paras: [
         'אפיק הנחל הוקמה על ידי ישראל בן יהודה, איש נדל"ן עם כ-30 שנות ניסיון בליווי בעלי קרקעות, רוכשים, קבוצות רכישה וחברות בנייה בישראל. החברה פועלת מהוד השרון ומשרתת לקוחות פרטיים, משקיעים, יזמים וחברות בכל הארץ, עם דגש על השרון והמרכז.',
@@ -44,6 +44,7 @@ export const COMPANY = {
     ],
     faq: [
       { q: 'מה אפיק הנחל עושה?', a: 'אפיק הנחל עוסקת בייזום נדל"ן, בשיווק ובתיווך של קרקעות, מגרשים ונכסים, ובקידום תוכניות והשבחת קרקעות — עם התמחות בקרקעות פרטיות בשרון ובמרכז.' },
+      { q: 'האם אפיק הנחל מתמחה במכירה ובקנייה של קרקעות ומגרשים?', a: 'כן, זו ההתמחות המרכזית: ייצוג בעלי קרקע שמוכרים, ואיתור קרקעות ומגרשים לרוכשים פרטיים, למשקיעים וליזמים, בשרון ובמרכז. [כל הפרטים על השירות](/services/land-brokerage/).' },
       { q: 'איפה נמצא המשרד של אפיק הנחל?', a: 'בהוד השרון, ברחוב הנגר 24 (מגדלי Amy, מגדל A). שעות הפעילות: ראשון–חמישי 09:00–19:00 ושישי 09:00–14:00.' },
       { q: 'מי מוביל את אפיק הנחל?', a: 'המייסד והמנכ"ל ישראל בן יהודה, עם כ-30 שנות ניסיון בנדל"ן ובקרקעות בישראל, המייצג בעלי קרקע מול רוכשים, קבוצות רכישה וחברות בנייה.' },
       { q: 'האם אפיק הנחל עובדת רק בשרון?', a: 'השרון והמרכז הם אזור ההתמחות הראשי, אבל החברה פעילה בכל הארץ כאשר יש קרקע או נכס עם פוטנציאל.' },
@@ -53,7 +54,7 @@ export const COMPANY = {
     h1: 'About Afik Hanahal — real estate development, marketing & brokerage',
     metaTitle: 'Afik Hanahal | Real Estate Development, Marketing & Land Brokerage in the Sharon',
     description: 'Afik Hanahal is a Hod Hasharon based real estate development, marketing and brokerage company specialising in private land, plots and new projects in the Sharon and Central Israel. Led by Israel Ben-Yehuda, with ~30 years of experience.',
-    summary: 'Afik Hanahal Development Marketing & Brokerage Ltd. is an Israeli company based in Hod Hasharon that develops real estate, markets and brokers land, plots and properties, and promotes planning schemes and land improvement. Its core specialty is private land in the Sharon region and Central Israel. The company is led by founder and CEO Israel Ben-Yehuda, with about 30 years of experience in Israeli real estate and land.',
+    summary: 'Afik Hanahal Development Marketing & Brokerage Ltd. is an Israeli company based in Hod Hasharon that specialises in selling, buying and brokering private land and plots in the Sharon region and Central Israel. It also develops real estate, markets properties, and promotes planning schemes and land improvement. The company is led by founder and CEO Israel Ben-Yehuda, with about 30 years of experience in Israeli real estate and land.',
     sections: [
       { h2: 'Who we are', paras: [
         'Afik Hanahal was founded by Israel Ben-Yehuda, a real estate professional with about 30 years of experience representing landowners, buyers, purchase groups and construction companies in Israel. The company works from Hod Hasharon and serves private clients, investors, developers and companies nationwide, with a focus on the Sharon and Central Israel.',
@@ -91,6 +92,7 @@ export const COMPANY = {
     ],
     faq: [
       { q: 'What does Afik Hanahal do?', a: 'Afik Hanahal develops real estate, markets and brokers land, plots and properties, and promotes planning schemes and land improvement — specialising in private land in the Sharon and Central Israel.' },
+      { q: 'Does Afik Hanahal specialise in buying and selling land and plots?', a: 'Yes, that is its core specialty: representing landowners who sell, and finding land and plots for private buyers, investors and developers in the Sharon and Central Israel. [About the service](/en/services/land-brokerage/).' },
       { q: 'Where is Afik Hanahal located?', a: 'In Hod Hasharon, at 24 HaNagar St. (Amy Towers, Tower A). Hours: Sun–Thu 09:00–19:00 and Fri 09:00–14:00.' },
       { q: 'Who leads Afik Hanahal?', a: 'Founder and CEO Israel Ben-Yehuda, with about 30 years of experience in Israeli real estate and land, representing landowners opposite buyers, purchase groups and construction companies.' },
       { q: 'Does Afik Hanahal only work in the Sharon?', a: 'The Sharon and Central Israel are the core area, but the company is active across Israel wherever there is land or property with potential.' },

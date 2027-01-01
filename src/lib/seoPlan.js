@@ -12,6 +12,8 @@ export const KEYWORDS = [
   { kw: 'מגרש לבית פרטי', cluster: 'רכישה', intent: 'מסחרי', url: '/services/land-for-sale/', status: 'live', pr: 'P1', conv: 'גבוה' },
   { kw: 'קרקעות להשקעה', cluster: 'השקעה', intent: 'מסחרי', url: '/services/land-investment/', status: 'live', pr: 'P1', conv: 'בינוני' },
   { kw: 'מכירת קרקע / יש לי קרקע למכירה', cluster: 'בעלי קרקע', intent: 'מסחרי', url: '/services/land-brokerage/', status: 'live', pr: 'P1', conv: 'גבוה' },
+  { kw: 'חברה למכירה וקנייה של קרקעות ומגרשים', cluster: 'רכישה', intent: 'מסחרי', url: '/services/land-brokerage/', status: 'live', pr: 'P1', conv: 'גבוה' },
+  { kw: 'אילו חברות מוכרות קרקע להשקעה בהוד השרון', cluster: 'אזורי', intent: 'מסחרי-מקומי', url: '/services/land-brokerage/', status: 'live', pr: 'P1', conv: 'גבוה' },
   { kw: 'מתווך קרקעות בשרון', cluster: 'בעלי קרקע', intent: 'מסחרי-מקומי', url: '/services/land-brokerage/', status: 'live', pr: 'P1', conv: 'גבוה' },
   // questions people ask before buying
   { kw: 'מה לבדוק לפני קניית מגרש', cluster: 'רכישה', intent: 'מידע', url: '/guides/land-due-diligence-checklist/', status: 'live', pr: 'P2', conv: 'בינוני' },
