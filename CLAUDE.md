@@ -3503,6 +3503,7 @@ sync) lists the same answers.
 
 Render meters every byte it sends. Rules that keep it near zero:
 
+- **Render runs on the Free instance (the owner, 2027-01-01: no Render bill).** It was a Starter with a disk, about $7.25 a month. The server writes nothing to disk; photos are in Supabase Storage. It sleeps after 15 idle minutes, so nothing may depend on it being awake: `/api/stats` for visitors reads `site_config` (`lib/site-stats.js`), and the server's settings save reads the saved row before it merges. Never add a ping that keeps it awake, a disk or a paid instance.
 - **The public site never calls Render directly.** Visitors get the property list, `/api/stats` (edge-cached 10 min)
   and everything else through Vercel; only an admin session (`sessionStorage.afik_admin_session`) talks to Render.
   The CRM webhook for a new lead is forwarded by `api/contacts.js` (reads `site_config.admin_settings` server-side).
