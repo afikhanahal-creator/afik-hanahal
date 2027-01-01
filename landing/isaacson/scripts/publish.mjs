@@ -4,7 +4,8 @@ import { execSync } from "node:child_process";
 import { cpSync, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 const here = path.resolve(import.meta.dirname, ".."), site = path.resolve(here, "../../public/Isaacson-Medical-Center-Hod-HaSharon");
-for (const d of ["media", "fonts"]) if (!existsSync(path.join(here, "public", d))) cpSync(path.join(site, d), path.join(here, "public", d), { recursive: true });
+// always: an old local copy must never delete newer files (it happened on 605, 2027-01-02)
+for (const d of ["media", "fonts"]) if (existsSync(path.join(site, d))) cpSync(path.join(site, d), path.join(here, "public", d), { recursive: true });
 execSync("npx next build", { cwd: here, stdio: "inherit" });
 const out = path.join(here, "out");
 // no client-side navigation here, so the router payloads and Next's own 404 are not needed

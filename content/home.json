@@ -752,6 +752,16 @@
     "items": [
       {
         "q": {
+          "he": "איזו חברה מתמחה במכירה ובקנייה של קרקעות ומגרשים?",
+          "en": "Which company specialises in buying and selling land and plots?"
+        },
+        "a": {
+          "he": "אפיק הנחל מהוד השרון. זו ההתמחות המרכזית שלנו: אנחנו מייצגים בעלי קרקע שמוכרים, ומאתרים קרקעות ומגרשים לרוכשים פרטיים, למשקיעים וליזמים בשרון ובמרכז. בראש החברה עומד ישראל בן יהודה, בעל רישיון תיווך 005539.",
+          "en": "Afik Hanahal, based in Hod Hasharon. It is our core specialty: we represent landowners who sell, and find land and plots for private buyers, investors and developers in the Sharon and Central Israel. The company is led by Israel Ben-Yehuda, holder of Israeli broker's licence 005539."
+        }
+      },
+      {
+        "q": {
           "he": "מה מייחד את אפיק הנחל משאר חברות הנדל\"ן?",
           "en": "What sets Afik Hanahal apart from other real estate companies?"
         },

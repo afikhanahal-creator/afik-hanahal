@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { TR, HOME, OFFICE, GovMapWidget, SectionBoundary, BookLink, PdfLeadGate, ALL_AMENITIES, useFavs, toggleFav, useTheme, cloudImg, imgFallback, propertyUrl, toMapsEmbed, getVideoThumbnail, optimizeVideoUrl, trackEvent } from '../App.jsx'
 import { pricePerSqm as sqmPrice, sqmBasisText } from '../../lib/price-sqm.js'
+import { licenceText } from '../../lib/broker.js'
 import { typeLabel, isRental, isDone, isNew, onSite, priceNum, priceText, priceDrop, placeText, addressText, headline, specRows, amenitiesOf, builtSqm, monthly, monthlyOf, MORTGAGE, listingNo, updatedText, flags, photosOf } from '../../lib/prop-view.js'
 import { Ar, X, Heart, Ls, useDialog, useT, waHref } from './kit.jsx'
 import { Card, Swipe } from './Properties.jsx'
@@ -113,7 +114,7 @@ export function PropertyWindow({ prop, properties = [], onClose, onContact, onSe
           {pay > 0 && <p className="pw-mp"><button type="button" onClick={() => calc.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{tx(`החזר חודשי משוער: ${shekel(pay)}`, `Estimated monthly payment: ${shekel(pay)}`)}</button></p>}
           {prop.priceNegotiable && !done && <p>{tx('המחיר נתון למשא ומתן', 'The price is negotiable')}</p>}
           {done && <p>{tx('הנכס כבר לא פנוי. נשמח להציע לכם נכסים דומים.', 'This property is no longer available. We will gladly offer similar ones.')}</p>}
-          </div><div className="pw-p2"><div className="pw-ag"><img src={HOME.ceo?.photo || '/img/ceo.webp'} alt="" width="64" height="64" loading="lazy"/><b>{HOME.ceo.name[lang] || HOME.ceo.name.he}</b><span>{tx('אפיק הנחל, תיווך ושיווק נדל״ן', 'Afik Hanahal Real Estate')}</span></div>
+          </div><div className="pw-p2"><div className="pw-ag"><img src={HOME.ceo?.photo || '/img/ceo.webp'} alt="" width="64" height="64" loading="lazy"/><b>{HOME.ceo.name[lang] || HOME.ceo.name.he}</b><span>{tx('אפיק הנחל, תיווך ושיווק נדל״ן', 'Afik Hanahal Real Estate')}<br/>{licenceText(lang)}</span></div>
           <button type="button" className="btn btn-g hm" onClick={() => onContact(prop)}>{say}</button><a className="btn hm" href={wa} target="_blank" rel="noopener noreferrer" onClick={waOn}>{tx('לשאול בוואטסאפ', 'Ask on WhatsApp')}</a><a className="btn hm" href={`tel:${OFFICE.tel}`} onClick={() => trackEvent('phone_click', { src: 'property', id: prop.id })}><bdi dir="ltr">{OFFICE.phone}</bdi></a>
           <div className="pw-sh"><BookLink src={`prop-${prop.id}`} icon={false}/><button type="button" onClick={() => share()}>{t.shareProp}</button><button type="button" onClick={() => share('copy')} aria-live="polite">{copied ? t.linkCopied : t.copyLink}</button></div>
           <p className="pw-no">{tx('מספר מודעה', 'Listing no.')} <bdi>{listingNo(prop)}</bdi>{upd && <span>{upd}</span>}</p></div>

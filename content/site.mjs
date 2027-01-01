@@ -4,6 +4,7 @@
 // and the admin's content tab edits.
 import { readFileSync } from 'fs'
 import { hoursText } from '../lib/home-content.js'
+import { LICENCE } from '../lib/broker.js'
 
 const HOME = JSON.parse(readFileSync(new URL('./home.json', import.meta.url), 'utf8'))
 const OFFICE = HOME.office
@@ -15,6 +16,7 @@ export const SITE = {
   legalNameEn: 'Afik Hanahal Development Marketing & Brokerage Ltd.',
   tagline: { he: 'ייזום · שיווק · תיווך · קרקעות', en: 'Development · Marketing · Brokerage · Land' },
   regNumber: '517082038',
+  licence: LICENCE,
   founder: { he: 'ישראל בן יהודה', en: 'Israel Ben-Yehuda', role: { he: 'מייסד ומנכ"ל', en: 'Founder & CEO' } },
   phone: OFFICE.phone, phoneIntl: '+' + OFFICE.whatsapp, whatsapp: 'https://wa.me/' + OFFICE.whatsapp,
   email: OFFICE.email,
@@ -52,7 +54,7 @@ export const UI = {
       types: ['דירה', 'בית פרטי / צמוד קרקע', 'מגרש', 'קרקע חקלאית', 'נכס מסחרי', 'אחר'],
       whens: ['בהקדם', 'בחודשים הקרובים', 'בודקים אפשרויות'],
     },
-    footer: { rights: 'כל הזכויות שמורות', company: 'ח.פ.', privacy: 'מדיניות פרטיות', accessibility: 'הצהרת נגישות', address: 'כתובת', hours: 'שעות פעילות' },
+    footer: { rights: 'כל הזכויות שמורות', spec: 'מכירה וקנייה של קרקעות ומגרשים בשרון ובמרכז', company: 'ח.פ.', privacy: 'מדיניות פרטיות', accessibility: 'הצהרת נגישות', address: 'כתובת', hours: 'שעות פעילות' },
     disclaimer: 'המידע באתר הוא כללי ואינו מהווה ייעוץ משפטי, מיסויי או תכנוני. לפני כל עסקה יש להיוועץ באנשי מקצוע מוסמכים.',
     hubs: {
       services: { title: 'השירותים שלנו', desc: 'ייזום, שיווק ותיווך של קרקעות, מגרשים ונכסים — מה אנחנו עושים, למי זה מתאים ואיך עובדים איתנו.' },
@@ -82,7 +84,7 @@ export const UI = {
       types: ['Apartment', 'House / detached', 'Plot', 'Agricultural land', 'Commercial', 'Other'],
       whens: ['As soon as possible', 'In the coming months', 'Exploring options'],
     },
-    footer: { rights: 'All rights reserved', company: 'Reg. no.', privacy: 'Privacy policy', accessibility: 'Accessibility statement', address: 'Address', hours: 'Hours' },
+    footer: { rights: 'All rights reserved', spec: 'Buying and selling land and plots in the Sharon and Central Israel', company: 'Reg. no.', privacy: 'Privacy policy', accessibility: 'Accessibility statement', address: 'Address', hours: 'Hours' },
     disclaimer: 'The information on this site is general and does not constitute legal, tax or planning advice. Consult licensed professionals before any transaction.',
     hubs: {
       services: { title: 'Our services', desc: 'Development, marketing and brokerage of land, plots and properties — what we do, who it is for and how we work.' },

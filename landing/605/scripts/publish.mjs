@@ -1,11 +1,12 @@
 // Builds the page and puts the result where the site serves it: public/605-Havatzelet-HaSharon-Netanya.
 // The media folder there is the only copy in the repo; it is brought into ./public before the build.
 import { execSync } from "node:child_process";
-import { cpSync, existsSync, readdirSync, rmSync } from "node:fs";
+import { cpSync, readdirSync, rmSync } from "node:fs";
 import path from "node:path";
 const here = path.resolve(import.meta.dirname, ".."), site = path.resolve(here, "../../public/605-Havatzelet-HaSharon-Netanya");
 const media = path.join(here, "public/media");
-if (!existsSync(media)) cpSync(path.join(site, "media"), media, { recursive: true });
+// always: a copy left from an earlier build once deleted six newer floor plans (2027-01-02)
+cpSync(path.join(site, "media"), media, { recursive: true });
 execSync("npx next build", { cwd: here, stdio: "inherit" });
 const out = path.join(here, "out");
 // no client-side navigation here, so the router payloads and Next's own 404 are not needed

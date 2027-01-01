@@ -458,7 +458,12 @@ was read as the Yarkon stream. So `/services/land-brokerage/` (Google had almost
 selling / buying, which kind of land company fits whom (table), how to check a land company, two reviews already on the site, and both questions in the FAQ. `/services/land-for-sale/` stays the page of the listings. The
 Organization node (index.html, `orgNode()`) and llms.txt say the specialty and that the name isn't a stream (`disambiguatingDescription`). Tracked weekly: `q12`, `q13` (Search Console showed `q13` being asked as a whole sentence).
 Never claim that the office buys land for itself, a number of deals or a licence number it hasn't given. Regulation 19 of the brokers' ethics regulations (in force 9.3.2025) asks for the broker's licence number in
-marketing publications: the site has none yet, waiting for the office's number. The homepage's own title and H1 still wait for its decision.
+marketing publications.
+**The licence and the specialty everywhere (2027-01-01 — the office: "add it in more places; Israel's licence number is 005539"):** `lib/broker.js` holds the number (`LICENCE`, `licenceText()`, `licenceLine()`, `licenceNode()` = the founder's `hasCredential`);
+it shows in every footer (app, content pages, glossary, 605, Isaacson), the property window and `/p/<id>`, the company and land pages, llms.txt. The homepage's Google title is "אפיק הנחל | חברה למכירה וקנייה של קרקעות ומגרשים" and its first FAQ is the question itself
+(`content/home.json` + the FAQPage in `index.html`, keep the two the same); the H1 stays. Not in the ads' texts yet: `numberCheck()` would call it an invented number. **Building a project page copies the site's media first** (an old local copy deleted six floor plans of 605 in this build; restored).
+**Render's monthly $7.25 isn't this site:** the office's Render account pays for another project, `flight-deal-intelligence` (Starter $7 + a disk $0.25, from Render's own mails); this site's server is on the free plan. Only the owner can stop it in Render.
+**Google Business Profile:** the one managed from the owner's mailbox is "קבוצת קורקוס - Kurkoos Group" (same address and phone); none in the name of אפיק הנחל was found there or in search.
 **Two land guides restored (2026-12-27):** `/guides/hod-hasharon-1202-land/` and `/guides/kfar-saba-ben-yehuda-north-land/` (dated planning status, #326) had been
 deleted twice by feature branches squash-merged from an old base (#333, then #357 five minutes after #355 restored them). **Merge `origin/main` into a branch before
 merging it, and read the PR's file list: a file the change never touched must not be in it.** **The rest of what #357 dropped is back (2026-12-27):** the guide `raanana-west-land` (+ a section telling it apart from the Israel Land Authority's

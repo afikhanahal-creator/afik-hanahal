@@ -28,6 +28,7 @@ import { validateHome } from '../lib/home-content.js'
 import { SECTION_ROUTES, sectionPath, sitemapEntries, applyRouteHead } from '../lib/site-routes.js'
 import { newest, pageDay, SECTIONS } from '../lib/sitemap-dates.js'
 import { renderHome } from '../lib/home-page.js'
+import { licenceLine, licenceNode, licenceText } from '../lib/broker.js'
 // Rubik from our own server, the same rules as index.html (2026-12-06: no flash of the fallback font)
 // shown once Rubik (Hebrew + Latin) is in, never later than 700 ms — the same rule as index.html
 const REVEAL_JS = "(function(){var d=0;function r(){if(d)return;d=1;document.documentElement.style.opacity='1'}setTimeout(r,700);try{document.fonts.load?Promise.all(['400','700','800'].map(function(w){return document.fonts.load(w+' 16px Rubik','אבג Abc')})).then(r,r):r()}catch(e){r()}})();"
@@ -173,7 +174,7 @@ function orgNode(lang) {
     disambiguatingDescription: lang === 'en' ? 'An Israeli land and real estate company, not a stream or a nature site' : 'חברת קרקעות ונדל"ן מהוד השרון, לא נחל או אתר טבע',
     url: ORIGIN + '/', logo: abs(SITE.logo), image: abs(SITE.ogImage),
     telephone: SITE.phoneIntl, email: SITE.email,
-    founder: { '@type': 'Person', '@id': `${ORIGIN}/#founder`, name: lang === 'en' ? SITE.founder.en : SITE.founder.he, jobTitle: lang === 'en' ? SITE.founder.role.en : SITE.founder.role.he, worksFor: { '@id': `${ORIGIN}/#org` } },
+    founder: { '@type': 'Person', '@id': `${ORIGIN}/#founder`, name: lang === 'en' ? SITE.founder.en : SITE.founder.he, jobTitle: lang === 'en' ? SITE.founder.role.en : SITE.founder.role.he, hasCredential: licenceNode(lang), worksFor: { '@id': `${ORIGIN}/#org` } },
     address: { '@type': 'PostalAddress', streetAddress: lang === 'en' ? SITE.address.streetEn : `${SITE.address.street}, ${SITE.address.extra}`, addressLocality: lang === 'en' ? SITE.address.city.en : SITE.address.city.he, addressRegion: lang === 'en' ? SITE.address.region.en : SITE.address.region.he, addressCountry: 'IL' },
     areaServed: (lang === 'en' ? SITE.areaServed.en : SITE.areaServed.he).map(n => ({ '@type': 'Place', name: n })),
     openingHoursSpecification: [
@@ -301,7 +302,7 @@ ${body}
 </div></main>
 <div class="sticky-cta"><a class="btn btn-wa" href="${SITE.whatsapp}" target="_blank" rel="noopener">${esc(u.ctaWa)}</a><a class="btn btn-p" href="#contact" data-cta="sticky">${esc(CTA[page.cta || 'consult'][lang].b)}</a></div>
 <footer class="site"><div class="wrap"><div class="fgrid">
-<div><h3>${esc(SITE.brand[lang])}</h3><div>${esc(lang === 'en' ? SITE.legalNameEn : SITE.legalName)}</div><div>${esc(u.footer.company)} ${SITE.regNumber}</div><div style="margin-top:8px">${esc(u.footer.address)}: ${esc(lang === 'en' ? SITE.address.streetEn + ', ' + SITE.address.city.en : SITE.address.street + ', ' + SITE.address.extra + ', ' + SITE.address.city.he)}</div><div>${esc(u.footer.hours)}: ${esc(SITE.hours[lang])}</div><div style="margin-top:8px"><a href="tel:${SITE.phoneIntl}">${SITE.phone}</a><a href="mailto:${SITE.email}">${SITE.email}</a></div></div>
+<div><h3>${esc(SITE.brand[lang])}</h3><div>${esc(lang === 'en' ? SITE.legalNameEn : SITE.legalName)}</div><div>${esc(u.footer.company)} ${SITE.regNumber}</div><div>${esc(licenceLine(lang))}</div><div style="margin-top:8px">${esc(u.footer.spec)}</div><div style="margin-top:8px">${esc(u.footer.address)}: ${esc(lang === 'en' ? SITE.address.streetEn + ', ' + SITE.address.city.en : SITE.address.street + ', ' + SITE.address.extra + ', ' + SITE.address.city.he)}</div><div>${esc(u.footer.hours)}: ${esc(SITE.hours[lang])}</div><div style="margin-top:8px"><a href="tel:${SITE.phoneIntl}">${SITE.phone}</a><a href="mailto:${SITE.email}">${SITE.email}</a></div></div>
 <div><h3>${esc(u.nav.services)}</h3>${SERVICES.map(p => `<a href="${pagePath('service', p.slug, lang)}">${esc(p[lang].cardTitle || p[lang].h1)}</a>`).join('')}</div>
 <div><h3>${esc(u.nav.areas)}</h3>${AREAS.map(p => `<a href="${pagePath('area', p.slug, lang)}">${esc(p[lang].cardTitle || p[lang].h1)}</a>`).join('')}</div>
 <div><h3>${esc(u.nav.guides)}</h3><a href="${pagePath('guide', '', lang)}">${esc(u.allGuides)}</a><a href="${pagePath('glossary', '', lang)}">${esc(u.nav.glossary)}</a><a href="${pagePath('faq', '', lang)}">${esc(u.nav.faq)}</a><a href="${pagePath('tool', '', lang)}">${esc(u.nav.tools)}</a><a href="${pagePath('company', '', lang)}">${esc(u.nav.company)}</a><a href="${sectionPath('properties', lang)}">${esc(u.nav.properties)}</a><a href="/605-Havatzelet-HaSharon-Netanya/${lang === 'en' ? 'en/' : ''}">${lang === 'en' ? 'Project: Plot 605, Havatzelet HaSharon' : 'פרויקט: מגרש 605, חבצלת השרון'}</a><a href="/Isaacson-Medical-Center-Hod-HaSharon/${lang === 'en' ? 'en/' : ''}">${lang === 'en' ? 'Isaacson Medical Center, Hod HaSharon' : 'מרכז רפואי איזקסון, הוד השרון'}</a><a href="${sectionPath('process', lang)}">${lang === 'en' ? 'How we work' : 'איך אנחנו עובדים'}</a><a href="${sectionPath('testimonials', lang)}">${lang === 'en' ? 'Client reviews' : 'לקוחות מספרים'}</a><a href="${sectionPath('contact', lang)}">${lang === 'en' ? 'Contact us' : 'צרו קשר'}</a><a href="${lang === 'en' ? '/en' : ''}/sitemap/">${lang === 'en' ? 'All pages' : 'מפת האתר'}</a><a href="/accessibility">${esc(u.footer.accessibility)}</a></div>
@@ -566,7 +567,7 @@ ${COMPANY.he.summary}
 - תחום ההתמחות: מכירה, קנייה ותיווך של קרקעות פרטיות ומגרשים · ${abs(pagePath('service', 'land-brokerage', 'he'))}
 - "אפיק הנחל" הוא שם של חברת קרקעות ונדל"ן, לא של נחל או אתר טבע
 - שם משפטי: ${SITE.legalName} (ח.פ. ${SITE.regNumber})
-- מייסד ומנכ"ל: ${SITE.founder.he} (${SITE.founder.en})
+- מייסד ומנכ"ל: ${SITE.founder.he} (${SITE.founder.en}), ${licenceText('he')}
 - כתובת: ${SITE.address.street}, ${SITE.address.extra}, ${SITE.address.city.he}
 - טלפון: ${SITE.phone} · WhatsApp: ${SITE.whatsapp} · דוא"ל: ${SITE.email}
 - שעות: ראשון–חמישי 09:00–19:00, שישי 09:00–14:00
