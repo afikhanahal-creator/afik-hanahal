@@ -169,6 +169,8 @@ function orgNode(lang) {
     '@type': ['Organization', 'RealEstateAgent'], '@id': `${ORIGIN}/#org`,
     name: lang === 'en' ? SITE.brand.en : `${SITE.brand.he} - ייזום שיווק ותיווך`,
     legalName: SITE.legalName, alternateName: [SITE.brand.he, SITE.brand.en, SITE.legalNameEn],
+    description: lang === 'en' ? 'A company based in Hod Hasharon that specialises in selling, buying and brokering private land and plots in the Sharon and Central Israel. About 30 years of experience.' : 'חברה מהוד השרון המתמחה במכירה, בקנייה ובתיווך של קרקעות פרטיות ומגרשים בשרון ובמרכז. כ-30 שנות ניסיון.',
+    disambiguatingDescription: lang === 'en' ? 'An Israeli land and real estate company, not a stream or a nature site' : 'חברת קרקעות ונדל"ן מהוד השרון, לא נחל או אתר טבע',
     url: ORIGIN + '/', logo: abs(SITE.logo), image: abs(SITE.ogImage),
     telephone: SITE.phoneIntl, email: SITE.email,
     founder: { '@type': 'Person', '@id': `${ORIGIN}/#founder`, name: lang === 'en' ? SITE.founder.en : SITE.founder.he, jobTitle: lang === 'en' ? SITE.founder.role.en : SITE.founder.role.he, worksFor: { '@id': `${ORIGIN}/#org` } },
@@ -180,8 +182,8 @@ function orgNode(lang) {
     ],
     sameAs: [SITE.social.facebook, SITE.social.instagram, SITE.whatsapp].filter(Boolean),
     knowsAbout: lang === 'en'
-      ? ['Real estate development', 'Land brokerage', 'Private land', 'Rezoning', 'Land improvement', 'Property marketing', 'Sharon region real estate']
-      : ['יזמות נדל"ן', 'תיווך קרקעות', 'קרקעות פרטיות', 'שינוי ייעוד', 'השבחת קרקע', 'שיווק נכסים', 'נדל"ן בשרון'],
+      ? ['Buying and selling land', 'Plots for sale', 'Real estate development', 'Land brokerage', 'Private land', 'Rezoning', 'Land improvement', 'Property marketing', 'Sharon region real estate']
+      : ['מכירה וקנייה של קרקעות', 'מגרשים למכירה', 'יזמות נדל"ן', 'תיווך קרקעות', 'קרקעות פרטיות', 'שינוי ייעוד', 'השבחת קרקע', 'שיווק נכסים', 'נדל"ן בשרון'],
   }
 }
 const siteNode = lang => ({ '@type': 'WebSite', '@id': `${ORIGIN}/#website`, url: ORIGIN + '/', name: lang === 'en' ? SITE.brand.en : SITE.brand.he, publisher: { '@id': `${ORIGIN}/#org` }, inLanguage: lang === 'en' ? 'en' : 'he' })
@@ -561,6 +563,8 @@ const llms = `# ${SITE.brand.he} (${SITE.brand.en}) — נדל"ן, קרקעות 
 ## מיהי אפיק הנחל
 ${COMPANY.he.summary}
 
+- תחום ההתמחות: מכירה, קנייה ותיווך של קרקעות פרטיות ומגרשים · ${abs(pagePath('service', 'land-brokerage', 'he'))}
+- "אפיק הנחל" הוא שם של חברת קרקעות ונדל"ן, לא של נחל או אתר טבע
 - שם משפטי: ${SITE.legalName} (ח.פ. ${SITE.regNumber})
 - מייסד ומנכ"ל: ${SITE.founder.he} (${SITE.founder.en})
 - כתובת: ${SITE.address.street}, ${SITE.address.extra}, ${SITE.address.city.he}
