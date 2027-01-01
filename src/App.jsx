@@ -1,4 +1,5 @@
 import { adminToken, adminLogout, checkSession, adminUser } from './adminAuth.js'
+import { LICENCE, licenceLine } from '../lib/broker.js'
 import { gaEvent } from './lib/gaEvent.js'
 import { mergeServerProps } from './lib/propMerge.js'
 import { useState, useEffect, useRef, useCallback, createContext, useContext, useMemo, lazy, Suspense, Component, memo } from 'react'
@@ -157,7 +158,7 @@ const TR = {
     newsErrorMsg: 'לא ניתן לטעון כתבות כרגע',
     newsErrorSub: 'ייתכן בעיית חיבור — נסה שוב',
     newsRetry: 'נסה שוב',
-    footerDesc: 'חברה יזמית מובילה לאיתור, שיווק וליווי עסקאות קרקע בכל רחבי ישראל.',
+    footerDesc: 'חברה למכירה וקנייה של קרקעות ומגרשים, לשיווק נכסים ולייזום פרויקטים בשרון, במרכז ובכל הארץ.',
     phoneLabel: 'טלפון',
     whatsappSend: 'שלח הודעה',
     operatingAreaLabel: 'אזור פעילות',
@@ -200,7 +201,7 @@ const TR = {
     newsErrorMsg: 'Unable to load articles right now',
     newsErrorSub: 'Connection issue — please try again',
     newsRetry: 'Retry',
-    footerDesc: 'Leading entrepreneurial company for locating, marketing and accompanying real estate transactions across Israel.',
+    footerDesc: 'A company for buying and selling land and plots, marketing property and developing projects in the Sharon, Central Israel and nationwide.',
     phoneLabel: 'Phone',
     whatsappSend: 'Send Message',
     operatingAreaLabel: 'Service Area',
@@ -3031,6 +3032,7 @@ function PrivacyModal({ onClose }) {
             {[
               ['חברה', COMPANY],
               ['ח.פ.', REG],
+              ['רישיון תיווך', LICENCE],
               ['אתר', SITE],
             ].map(([k, v]) => (
               <div key={k} style={{ background: 'rgba(255,255,255,.09)', borderRadius: 7, padding: '5px 12px', fontSize: 12, color: 'rgba(220,225,255,.9)' }}>
@@ -5252,6 +5254,7 @@ export default function App() {
                 <div>{TR[lang]?.sunToThurs}</div>
                 <div>{TR[lang]?.friday}</div>
               </div>
+              <div style={{ marginTop:10, fontSize:13, color:'rgba(232,228,216,.65)', lineHeight:1.7 }}>{licenceLine(lang)}</div>
             </div>
 
             {/* ── Col 2: Nav links ── */}

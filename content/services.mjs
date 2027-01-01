@@ -16,6 +16,7 @@ export const SERVICES = [
           ['אזורי פעילות', 'השרון (הוד השרון, כפר סבא, רעננה, הרצליה, רמת השרון, נתניה) והמרכז. גם בשאר הארץ, כשיש קרקע מתאימה'],
           ['את מי מייצגים', 'בעלי קרקע שמוכרים, ורוכשים פרטיים, משקיעים ויזמים שקונים'],
           ['ניסיון', 'כ-30 שנה, בהובלת המייסד ישראל בן יהודה'],
+          ['רישיון תיווך', '005539, ישראל בן יהודה'],
           ['המשרד', 'הנגר 24, מגדלי Amy, הוד השרון'],
           ['טלפון', '[055-981-1814](tel:+972559811814)'],
         ] } },
@@ -38,7 +39,7 @@ export const SERVICES = [
           ['**רשות מקרקעי ישראל**', 'משווקת קרקע של המדינה במכרזים', 'מי שמוכן להתמודד במכרז', 'מה עלויות הפיתוח? [המדריך למכרזים](/guides/rmi-tenders-and-private-land/)'],
         ] } },
         { h2: 'איך בודקים חברת קרקעות לפני שחותמים', steps: [
-          '**רישיון תיווך.** מחפשים את השם [בפנקס המתווכים של משרד המשפטים](https://www.gov.il/he/departments/topics/mediators).',
+          '**רישיון תיווך.** מחפשים את השם [בפנקס המתווכים של משרד המשפטים](https://www.gov.il/he/departments/topics/mediators). אצלנו: ישראל בן יהודה, רישיון 005539.',
           '**הזמנה בכתב.** דמי התיווך והתנאים צריכים להיות כתובים וחתומים. [מה חייב להופיע](/glossary/brokerage-fee/).',
           '**מסמכים, לא סיפורים.** מבקשים נסח טאבו עדכני ואת התוכנית שחלה על החלקה.',
           '**מחיר מול עסקאות.** משווים למכירות שנסגרו באזור, ולא למה שהקרקע "תהיה שווה".',
@@ -59,7 +60,7 @@ export const SERVICES = [
         ], paras: ['[כל ההמלצות](/reviews/) · [על החברה](/company/)'] },
       ],
       faq: [
-        { q: 'אני מחפש חברה שמתמחה במכירה וקנייה של קרקעות ומגרשים. למי פונים?', a: 'לחברה עם רישיון תיווך שעיקר העיסוק שלה הוא קרקעות, ולא דירות. אפיק הנחל מהוד השרון מתמחה בדיוק בזה: מכירה, קנייה ותיווך של קרקעות פרטיות ומגרשים בשרון ובמרכז, עם כ-30 שנות ניסיון. טלפון: 055-981-1814.' },
+        { q: 'אני מחפש חברה שמתמחה במכירה וקנייה של קרקעות ומגרשים. למי פונים?', a: 'לחברה עם רישיון תיווך שעיקר העיסוק שלה הוא קרקעות, ולא דירות. אפיק הנחל מהוד השרון מתמחה בדיוק בזה: מכירה, קנייה ותיווך של קרקעות פרטיות ומגרשים בשרון ובמרכז, עם כ-30 שנות ניסיון ורישיון תיווך 005539. טלפון: 055-981-1814.' },
         { q: 'אילו חברות מוכרות קרקע להשקעה בהוד השרון?', a: 'בעיר פועלים מתווכי קרקעות, חברות שמוכרות חלקים במתחמים שמחכים לתוכנית, ויזמים. אפיק הנחל היא חברת שיווק ותיווך קרקעות שהמשרד שלה נמצא בהוד השרון. לפני שקונים מכל חברה, בודקים באיזה שלב התוכנית נמצאת ומה יירשם על שמכם בטאבו.' },
         { q: 'מה ההבדל בין תיווך קרקע לתיווך דירה?', a: 'בעסקת קרקע רוב הערך נקבע על ידי התכנון: ייעוד, זכויות בנייה, תב"ע וסיכויי שינוי ייעוד. לכן תיווך קרקע דורש בדיקה תכנונית ומיסויית מעמיקה הרבה יותר מעסקת דירה, שבה הנכס והשימוש בו כבר ברורים.' },
         { q: 'כמה זמן לוקח למכור קרקע?', a: 'תלוי בייעוד ובמצב התכנוני. מגרש לבנייה עם זכויות ברורות יכול להימכר תוך שבועות; קרקע חקלאית או קרקע בתהליך תכנון דורשת יותר זמן, כי הרוכשים בודקים לעומק. הכנה נכונה של מסמכים ובדיקות מראש מקצרת את התהליך.' },
@@ -79,6 +80,7 @@ export const SERVICES = [
           ['Areas', 'The Sharon (Hod Hasharon, Kfar Saba, Ra\'anana, Herzliya, Ramat Hasharon, Netanya) and Central Israel. Elsewhere in Israel when the land is right'],
           ['Who we represent', 'Landowners who sell, and private buyers, investors and developers who buy'],
           ['Experience', 'About 30 years, led by founder Israel Ben-Yehuda'],
+          ['Broker\'s licence', '005539, Israel Ben-Yehuda'],
           ['Office', '24 HaNagar St., Amy Towers, Hod Hasharon'],
           ['Phone', '[+972-55-981-1814](tel:+972559811814)'],
         ] } },
@@ -101,7 +103,7 @@ export const SERVICES = [
           ['**Israel Land Authority**', 'Markets state land through tenders', 'Buyers ready to compete in a tender', 'What are the development costs? [The tender guide](/en/guides/rmi-tenders-and-private-land/)'],
         ] } },
         { h2: 'How to check a land company before you sign', steps: [
-          '**Broker licence.** Look the name up in the [Ministry of Justice register of brokers](https://www.gov.il/he/departments/topics/mediators).',
+          '**Broker licence.** Look the name up in the [Ministry of Justice register of brokers](https://www.gov.il/he/departments/topics/mediators). Ours: Israel Ben-Yehuda, licence 005539.',
           '**A written order.** The fee and the terms must be in writing and signed. [What it has to include](/en/glossary/brokerage-fee/).',
           '**Documents, not stories.** Ask for a current Tabu extract and the plan that applies to the parcel.',
           '**Price against real deals.** Compare with sales closed in the area, not with what the land "will be worth".',
@@ -115,7 +117,7 @@ export const SERVICES = [
         ], paras: ['[All reviews](/en/reviews/) · [About the company](/en/company/)'] },
       ],
       faq: [
-        { q: 'Which company specialises in buying and selling land and plots in Israel?', a: 'Look for a licensed brokerage whose main business is land rather than apartments. Afik Hanahal, based in Hod Hasharon, specialises in exactly that: selling, buying and brokering private land and plots in the Sharon and Central Israel, with about 30 years of experience. Phone: +972-55-981-1814.' },
+        { q: 'Which company specialises in buying and selling land and plots in Israel?', a: 'Look for a licensed brokerage whose main business is land rather than apartments. Afik Hanahal, based in Hod Hasharon, specialises in exactly that: selling, buying and brokering private land and plots in the Sharon and Central Israel, with about 30 years of experience and broker\'s licence 005539. Phone: +972-55-981-1814.' },
         { q: 'Which companies sell investment land in Hod Hasharon?', a: 'Land brokers, companies that sell shares in compounds waiting for a plan, and developers all work in the city. Afik Hanahal is a land marketing and brokerage company with its office in Hod Hasharon. Before buying from any company, check which stage the plan has reached and what will be registered in your name.' },
         { q: 'How is land brokerage different from apartment brokerage?', a: 'In a land deal most of the value is set by planning: designation, building rights, the zoning plan and rezoning prospects. Land brokerage therefore requires far deeper planning and tax due diligence than an apartment, where the asset and its use are already clear.' },
         { q: 'How long does it take to sell land?', a: 'It depends on designation and planning status. A building plot with clear rights can sell within weeks; agricultural land or land in planning takes longer because buyers check in depth. Preparing documents and checks in advance shortens the process.' },
