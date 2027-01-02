@@ -59,7 +59,7 @@ export const OVERVIEW_CSS = `
 @keyframes seo-sk{to{opacity:.45}}
 @media(prefers-reduced-motion:reduce){.seo .sk{animation:none}}
 @media(max-width:640px){.seo .so-ask{padding-inline-start:12px}.seo .so-ask>svg{display:none}.seo .so-ask input{text-overflow:ellipsis}
-.seo .so-figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.seo .so-fig b{font-size:26px}.seo .so-chart{height:160px}.seo .so-foot .seg{-webkit-mask-image:none;mask-image:none}.seo .so-two{gap:12px}}
+.seo .so-figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.seo .so-fig b{font-size:26px}.seo .so-chart{height:160px}.seo .so-two{gap:12px}}
 `
 const num = n => (n == null ? '—' : Number(n).toLocaleString('he-IL'))
 const dm = s => { const [, m, d] = String(s || '').split('-'); return d ? `${+d}.${+m}` : '' }

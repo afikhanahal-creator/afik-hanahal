@@ -9,6 +9,7 @@ import { RULES } from '../lib/seo-audit.js'
 import SeoIndex from './SeoIndex.jsx'
 import SeoAsk from './SeoAsk.jsx'
 import SeoOverview, { OVERVIEW_CSS } from './SeoOverview.jsx'
+import { SearchTable, Keywords, AiAnswers, LISTS_CSS } from './SeoLists.jsx'
 import { BIcon } from './brandIcons.jsx'
 import { KEYWORDS, LINKS, OUTREACH_DRAFT } from './lib/seoPlan.js'
 import { leadSourceStats, CHANNEL_HE } from './lib/seoLeads.js'
@@ -22,7 +23,7 @@ const TXT = {
     tabs: { overview: 'סקירה', ask: 'שאלו את גוגל', issues: 'בעיות', pages: 'עמודים', index: 'אינדוקס', changes: 'שינויים', gsc: 'חיפושים ועמודים', ai: 'תשובות ב-AI', kw: 'מילות מפתח', content: 'תוכן לאישור', links: 'קישורים', leads: 'פניות מהאתר' },
     lastRun: 'בדיקה אחרונה', never: 'הסוכן עוד לא רץ', runNow: 'הרצה ב-GitHub', sev: { P0: 'דחוף', P1: 'חשוב', P2: 'כדאי', P3: 'קטן' }, prio: { P0: 'ראשונה', P1: 'גבוהה', P2: 'בינונית', P3: 'נמוכה' }, score: 'ציון האתר', pages: 'עמודים שנבדקו', broken: 'קישורים שבורים', avg: 'זמן תגובה ממוצע',
     history: 'הציון לאורך זמן', top: 'מה לתקן קודם', noIssues: 'לא נמצאו בעיות', drafts: 'עמודים מחכים לאישור', ai: 'נראות ב-AI (בדיקה אחרונה)', mentioned: 'הוזכרנו', cited: 'האתר צוטט', of: 'מתוך',
-    issueCount: n => `${n} עמודים`, fix: 'מה עושים', search: 'חיפוש כתובת או כותרת…', status: 'סטטוס', ttl: 'כותרת', desc: 'תיאור', words: 'מילים', ms: 'זמן', schema: 'נתונים מובנים',
+    issueCount: n => `${n} עמודים`, fix: 'מה עושים', pf: { all: 'הכול', fix: 'יש מה לשפר' }, allN: n => `להציג את כל ה-${n}`, search: 'חיפוש כתובת או כותרת', status: 'סטטוס', ttl: 'כותרת', desc: 'תיאור', words: 'מילים', ms: 'זמן', schema: 'נתונים מובנים',
     noChanges: 'אין שינויים מהבדיקה הקודמת', first: 'זו הבדיקה הראשונה — השינויים יופיעו מהבדיקה הבאה', newIssues: 'בעיות חדשות', fixed: 'תוקנו',
     kinds: { new_page: 'עמוד חדש', gone: 'עמוד ירד', status: 'סטטוס', title: 'כותרת', description: 'תיאור', canonical: 'קנוני', robots: 'הרשאות סריקה', h1: 'כותרת ראשית', listings: 'נכסים בעמוד' },
     gscWhy: { start: 'בלחיצה אחת מתחברים עם חשבון Google שבו האתר רשום ב-Search Console, ומאשרים. אחרי זה יופיעו כאן החיפושים, הקליקים והמיקומים האמיתיים.', no_site: 'החשבון מחובר, אבל האתר לא רשום בו ב-Search Console. התחברו עם החשבון הנכון:', expired: 'Google ביטל את החיבור הקודם. צריך להתחבר שוב:', api_off: 'החשבון אושר, אבל ה-Search Console API לא מופעל בפרויקט של Google. פותחים את הדף, לוחצים Enable, וחוזרים לכאן.', login_error: 'יש חיבור שמור, אבל Google לא אישר אותו כרגע. בדקו שוב בעוד דקה, ואם זה חוזר התחברו מחדש.' },
@@ -38,7 +39,7 @@ const TXT = {
     linksNote: 'הזדמנויות לקישורים ולאזכורים מהמחקר. שום דבר לא נשלח — פנייה יוצאת רק אחרי אישור שלכם.', site: 'אתר', kind: 'סוג', action: 'מה לעשות', outreach: 'טיוטת פנייה', copy: 'העתקה', copied: 'הועתק',
     leadsNote: 'מאיפה הגיעו הפניות מטופסי האתר ב-90 הימים האחרונים, לפי הדף שממנו הגיעו (referrer) ופרמטרי הקמפיין.', channel: 'ערוץ', n: 'פניות', landing: 'עמודי נחיתה שהביאו פניות', fromSearch: 'מחיפוש', fromAi: 'מ-AI', all: 'הכל',
     ga: 'מחיפוש אורגני ומעוזרי AI (Google Analytics)', gaNote: d => `${d} הימים האחרונים מול התקופה שלפניהם. "פניות" = טופס, לחיצה על טלפון, וואטסאפ או מייל.`, gaNone: 'עוד אין נתוני Analytics — הסוכן שומר תמונת מצב כל שבוע.',
-    orgSessions: 'כניסות מחיפוש אורגני', orgContacts: 'פניות מחיפוש אורגני', aiSessions: 'כניסות מעוזרי AI', aiContacts: 'פניות מעוזרי AI', before: 'לפני',
+    orgSessions: 'כניסות מחיפוש אורגני', orgContacts: 'פניות מחיפוש אורגני', aiSessions: 'כניסות מעוזרי AI', aiContacts: 'פניות מעוזרי AI', before: 'לפני', was: 'היה', gTitle: 'החיפוש בגוגל',
     gaLanding: 'עמודי נחיתה מחיפוש אורגני', gaAi: 'מאיזה עוזר AI הגיעו', gaAiLanding: 'לאן הגיעו מ-AI', gaEngines: 'מנועי חיפוש', gaChannels: 'כל הערוצים', sessions: 'כניסות', contacts: 'פניות', er: 'מעורבות', src: 'מקור', change: 'שינוי',
     loading: 'טוען…', err: 'לא הצלחנו לטעון', noTable: 'טבלת seo_runs עוד לא קיימת במסד הנתונים.',
   },
@@ -48,7 +49,7 @@ const TXT = {
     tabs: { overview: 'Overview', ask: 'Ask Google', issues: 'Issues', pages: 'Pages', index: 'Indexing', changes: 'Changes', gsc: 'Searches and pages', ai: 'AI answers', kw: 'Keywords', content: 'For approval', links: 'Links', leads: 'Site inquiries' },
     lastRun: 'Last check', never: 'The agent has not run yet', runNow: 'Run on GitHub', sev: { P0: 'Urgent', P1: 'Important', P2: 'Worth doing', P3: 'Small' }, prio: { P0: 'First', P1: 'High', P2: 'Medium', P3: 'Low' }, score: 'Site score', pages: 'Pages checked', broken: 'Broken links', avg: 'Average response',
     history: 'Score over time', top: 'Fix first', noIssues: 'No issues found', drafts: 'Pages waiting for approval', ai: 'AI visibility (latest)', mentioned: 'Mentioned', cited: 'Site cited', of: 'of',
-    issueCount: n => `${n} pages`, fix: 'What to do', search: 'Search an address or title…', status: 'Status', ttl: 'Title', desc: 'Description', words: 'Words', ms: 'Time', schema: 'Structured data',
+    issueCount: n => `${n} pages`, fix: 'What to do', pf: { all: 'All', fix: 'Can be improved' }, allN: n => `Show all ${n}`, search: 'Search an address or title', status: 'Status', ttl: 'Title', desc: 'Description', words: 'Words', ms: 'Time', schema: 'Structured data',
     noChanges: 'No changes since the previous check', first: 'This is the first check — changes appear from the next one', newIssues: 'New issues', fixed: 'Fixed',
     kinds: { new_page: 'New page', gone: 'Page gone', status: 'Status', title: 'Title', description: 'Description', canonical: 'Canonical', robots: 'Robots', h1: 'Main heading', listings: 'Listed properties' },
     gscWhy: { start: 'One click: sign in with the Google account that owns the site in Search Console and approve. The real queries, clicks and positions then appear here.', no_site: 'The account is connected, but the site is not in its Search Console. Sign in with the right account:', expired: 'Google ended the previous connection. Please connect again:', api_off: 'The account is approved, but the Search Console API is off in the Google project. Open the page, press Enable, and come back.', login_error: 'A sign-in is stored, but Google did not accept it just now. Check again in a minute; if it repeats, connect again.' },
@@ -64,19 +65,18 @@ const TXT = {
     linksNote: 'Link and mention opportunities from the research. Nothing was sent — outreach happens only after your approval.', site: 'Site', kind: 'Type', action: 'What to do', outreach: 'Outreach draft', copy: 'Copy', copied: 'Copied',
     leadsNote: 'Where the website form inquiries of the last 90 days came from, by referring page and campaign parameters.', channel: 'Channel', n: 'Inquiries', landing: 'Landing pages that brought inquiries', fromSearch: 'Search', fromAi: 'AI', all: 'All',
     ga: 'From organic search and AI assistants (Google Analytics)', gaNote: d => `The last ${d} days vs the period before. "Contacts" = a form, a phone, WhatsApp or email click.`, gaNone: 'No Analytics data yet — the agent stores a snapshot every week.',
-    orgSessions: 'Organic search sessions', orgContacts: 'Organic search contacts', aiSessions: 'AI-assistant sessions', aiContacts: 'AI-assistant contacts', before: 'before',
+    orgSessions: 'Organic search sessions', orgContacts: 'Organic search contacts', aiSessions: 'AI-assistant sessions', aiContacts: 'AI-assistant contacts', before: 'before', was: 'was', gTitle: 'Google search',
     gaLanding: 'Organic landing pages', gaAi: 'Which AI assistant sent them', gaAiLanding: 'Where AI visitors landed', gaEngines: 'Search engines', gaChannels: 'All channels', sessions: 'Sessions', contacts: 'Contacts', er: 'Engaged', src: 'Source', change: 'Change',
     loading: 'Loading…', err: 'Could not load', noTable: 'The seo_runs table does not exist in the database yet.',
   },
 }
-const INTENT_EN = { 'מסחרי': 'Commercial', 'מסחרי-מקומי': 'Local commercial', 'מידע': 'Informational', 'מותג': 'Brand', commercial: 'Commercial', informational: 'Informational' }
-const CONV_EN = { 'גבוה': 'High', 'בינוני': 'Medium', 'נמוך': 'Low' }
 const CHANNEL_EN = { organic: 'Organic search', ai: 'AI engines', paid: 'Paid', social: 'Social', referral: 'Referral', direct: 'Direct', other: 'Other' }
 const H = () => ({ Authorization: `Bearer ${adminToken()}` })
 const api = (path, opts = {}) => fetch(`/api/meta/${path}`, { ...opts, headers: { 'Content-Type': 'application/json', ...H(), ...(opts.headers || {}) } }).then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`); return d })
 const rel = u => String(u || '').replace(ORIGIN, '') || '/'
 const when = (iso, lang) => iso ? new Date(iso).toLocaleString(lang === 'en' ? 'en-GB' : 'he-IL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jerusalem' }) : ''
 const fmt = n => (n == null ? '—' : Number(n).toLocaleString('he-IL'))
+const dm = s => { const [, m, d] = String(s || '').split('-'); return d ? `${+d}.${+m}` : '' }
 const SEV_C = { P0: 'var(--au-red-text)', P1: 'var(--au-amber-text)', P2: 'var(--au-brand-text)', P3: 'var(--au-text3)' }
 
 // Hallmark, app screen (redesign, full, 2027-01-02): one question on top, one surface per region, counts that open the view they belong to
@@ -95,6 +95,8 @@ const CSS = `
 .seo .seg button{flex:none;min-height:0;height:32px;padding:0 12px;border-radius:9px;border:none;background:transparent;color:var(--au-text2);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
 .seo .seg button:is([aria-pressed=true],[aria-selected=true]){background:var(--au-pop);color:var(--au-text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .seo .seg .n{margin-inline-start:6px;font-size:12px;font-weight:500;color:var(--au-text3);font-variant-numeric:tabular-nums}
+.seo .more{-webkit-mask-image:linear-gradient(to left,#000 88%,transparent);mask-image:linear-gradient(to left,#000 88%,transparent)}.seo[dir=ltr] .more{-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}
+.seo .seo-views{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}.seo .seo-views .seg{align-self:auto;min-width:0}.seo .bar .btn{flex:none;white-space:nowrap}
 .seo .card{background:var(--au-pop);border:1px solid var(--au-line);border-radius:16px;padding:20px;min-width:0}
 .seo .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 .seo .kpis{display:flex;flex-wrap:wrap;gap:16px 36px;background:var(--au-pop);border:1px solid var(--au-line);border-radius:16px;padding:18px 20px}.seo .card .kpis{background:none;border:0;padding:0}
@@ -122,11 +124,10 @@ const CSS = `
 .seo .muted{color:var(--au-text3)}.seo .ltr{direction:ltr;unicode-bidi:isolate}
 .seo .seo-run{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 @media (max-width:640px){
-.seo{gap:12px}.seo .seo-hd{display:none}.seo .bar.solo{display:none}
+.seo{gap:12px}.seo .seo-hd{display:none}
 .seo .bar{flex-wrap:nowrap;gap:8px}.seo .seo-run{flex:1;flex-wrap:nowrap;justify-content:space-between}
 .seo .seo-run .muted{font-size:12px!important;min-width:0}.seo .seo-run .btn{height:32px;padding:0 10px;font-size:12.5px;flex:none}
-.seo .seg{-webkit-mask-image:linear-gradient(to left,#000 88%,transparent);mask-image:linear-gradient(to left,#000 88%,transparent)}
-.seo .seg button{height:34px;padding:0 11px;font-size:13px}.seo .tabs{gap:4px 20px;margin-top:-4px;-webkit-mask-image:linear-gradient(to left,#000 90%,transparent);mask-image:linear-gradient(to left,#000 90%,transparent)}.seo[dir=ltr] .tabs{-webkit-mask-image:linear-gradient(to right,#000 90%,transparent);mask-image:linear-gradient(to right,#000 90%,transparent)}
+.seo .seg button{height:34px;padding:0 11px;font-size:13px}.seo .tabs{gap:4px 20px;margin-top:-4px}
 .seo .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:14px}.seo .kpi b{font-size:22px}
 .seo .pg-tbl thead{display:none}.seo .pg-tbl tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:10px 0;border-bottom:1px solid rgba(var(--ov),.06)}
 .seo .pg-tbl td{padding:0;border:0}.seo .pg-tbl td:first-child{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -134,8 +135,8 @@ const CSS = `
 .seo .pg-tbl td[data-l]{font-size:12.5px;color:var(--au-text3)}.seo .pg-tbl td[data-l]::before{content:attr(data-l) ': '}
 .seo .pg-tbl td:last-child{display:none}
 .seo .card{padding:16px}.seo input.q,.seo textarea{font-size:16px}
-.seo[dir=ltr] .seg{-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}}
-${OVERVIEW_CSS}`
+}
+${OVERVIEW_CSS}${LISTS_CSS}`
 
 function GaTable({ t, title, rows, k, link }) {
   if (!rows?.length) return null
@@ -159,6 +160,19 @@ function GaTable({ t, title, rows, k, link }) {
 const PLACES = [['overview', ['overview']], ['ask', ['ask']], ['google', ['gsc', 'index', 'ai', 'kw']], ['site', ['issues', 'pages', 'changes']], ['grow', ['content', 'links', 'leads']]]
 const groupOf = v => PLACES.find(([, l]) => l.includes(v))
 
+/** A row of tabs that scrolls sideways: the open one is brought into view, and the end fades only while there is more behind it */
+function Strip({ className, label, at, children }) {
+  const ref = useRef(null), [more, setMore] = useState(false)
+  useEffect(() => {
+    const b = ref.current, look = () => setMore(b.scrollWidth - b.clientWidth - Math.abs(b.scrollLeft) > 6)
+    const el = b.querySelector('[aria-selected=true]')
+    if (el) { const d = el.getBoundingClientRect(), r = b.getBoundingClientRect(); if (d.left < r.left + 8 || d.right > r.right - 8) b.scrollLeft += d.left + d.width / 2 - r.left - r.width / 2 }
+    look(); b.addEventListener('scroll', look, { passive: true }); const o = new ResizeObserver(look); o.observe(b)
+    return () => { b.removeEventListener('scroll', look); o.disconnect() }
+  }, [at])
+  return <div ref={ref} className={`${className}${more ? ' more' : ''}`} role="tablist" aria-label={label}>{children}</div>
+}
+
 export default function SeoTab({ lang = 'he', leads = [] }) {
   const t = TXT[lang === 'en' ? 'en' : 'he']
   const en = lang === 'en'
@@ -167,13 +181,11 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
   const gscPost = what => api(`seo-gsc-${what}`, { method: 'POST', body: '{}' })
   const [gscBusy, setGscBusy] = useState(false)
   const [gsc, setGsc] = useState(null), [drafts, setDrafts] = useState(null), [gaLive, setGaLive] = useState(null)
-  const [q, setQ] = useState(''), [copied, setCopied] = useState(false), [editQ, setEditQ] = useState(null)
+  const [pf, setPf] = useState('all'), [pn, setPn] = useState(40), [q, setQ] = useState(''), [copied, setCopied] = useState(false), [editQ, setEditQ] = useState(null)
   const [index, setIndex] = useState(null), [asked, setAsked] = useState(null)
-  const tabsRef = useRef(null)
   useEffect(() => {
     try { sessionStorage.setItem('afik_seo_view', view) } catch {}
     try { const u = new URL(window.location.href); u.searchParams.set('view', view); window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash) } catch {}
-    for (const el of tabsRef.current?.parentElement?.querySelectorAll('[role=tab][aria-selected=true]') || []) { const b = el.parentElement, d = el.getBoundingClientRect(), r = b.getBoundingClientRect(); if (d.left < r.left || d.right > r.right) b.scrollLeft += d.left + d.width / 2 - r.left - r.width / 2 }
   }, [view])
   useEffect(() => {
     api('seo-runs').then(setData, e => setErr(e.message))
@@ -199,7 +211,9 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
   }, [data])
   const leadStats = useMemo(() => leadSourceStats(leads), [leads])
   const gscQ = useMemo(() => new Map((gsc?.queries || []).map(r => [r.key, r])), [gsc])
-  const pages = useMemo(() => (latest?.pages || []).filter(p => !q || (p.u + ' ' + p.t).toLowerCase().includes(q.toLowerCase())), [latest, q])
+  const flagged = useMemo(() => new Set(issues.map(i => (i.url.startsWith('http') ? i.url : ORIGIN + i.url))), [issues])
+  const allPages = latest?.pages || [], fixPages = allPages.filter(p => flagged.has(p.u) || p.s !== 200)
+  const pages = (pf === 'fix' ? fixPages : allPages).filter(p => !q || (p.u + ' ' + p.t).toLowerCase().includes(q.toLowerCase()))
 
   const count = { issues: issues.length, pages: (latest?.pages || []).length, changes: latest?.changes?.changes?.length, content: drafts?.length }
   const place = groupOf(view) || PLACES[0]
@@ -209,15 +223,12 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
   return (
     <div className="seo" dir={en ? 'ltr' : 'rtl'}>
       <style>{CSS}</style>
-      <div className={place[0] === 'site' ? 'bar' : 'bar solo'}>
-        <div className="seo-hd"><h2>{t.title}</h2><div className="sub">{t.sub}</div></div>
-        {place[0] === 'site' && <div className="seo-run">
-          <span className="muted" style={{ fontSize: 13 }}>{t.lastRun}: {latest ? when(latest.at, lang) : t.never}</span>
-          <a className="btn" href={WORKFLOW} target="_blank" rel="noopener noreferrer"><BIcon name="external" size={15}/>{t.runNow}</a>
-        </div>}
-      </div>
-      <div className="tabs" role="tablist" aria-label={t.title} ref={tabsRef}>{PLACES.map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={place[0] === id} onClick={() => place[0] !== id && setView(l[0])}>{t.main[id]}</button>)}</div>
-      {place[1].length > 1 && <div className="seg" role="tablist" aria-label={t.main[place[0]]}>{place[1].map(id => <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)}>{t.tabs[id]}{count[id] ? <span className="n">{count[id]}</span> : null}</button>)}</div>}
+      <div className="seo-hd"><h2>{t.title}</h2><div className="sub">{t.sub}</div></div>
+      <Strip className="tabs" label={t.title} at={place[0]}>{PLACES.map(([id, l]) => <button key={id} type="button" role="tab" aria-selected={place[0] === id} onClick={() => place[0] !== id && setView(l[0])}>{t.main[id]}</button>)}</Strip>
+      {place[1].length > 1 && <div className="seo-views">
+        <Strip className="seg" label={t.main[place[0]]} at={view}>{place[1].map(id => <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)}>{t.tabs[id]}{count[id] ? <span className="n">{count[id]}</span> : null}</button>)}</Strip>
+        {place[0] === 'site' && <div className="seo-run"><span className="muted" style={{ fontSize: 13 }}>{t.lastRun}: {latest ? when(latest.at, lang) : t.never}</span><a className="btn" href={WORKFLOW} target="_blank" rel="noopener noreferrer"><BIcon name="external" size={15}/>{t.runNow}</a></div>}
+      </div>}
       {err && <div className="note" role="alert">{t.err}: {err}</div>}
       {data?.missingTable && <div className="note">{t.noTable}</div>}
       {!data && !err && place[0] === 'site' && <div className="card" role="status" aria-label={t.loading}>{[70, 55, 62, 48].map(w => <span key={w} className="sk" style={{ height: 18, width: `${w}%`, margin: '12px 0' }}/>)}</div>}
@@ -227,24 +238,28 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
       {data && view === 'issues' && <div className="card">
         {!groups.length ? <div className="muted">{latest ? t.noIssues : t.never}</div> : groups.map(g => (
           <details key={g.code} className="issue">
-            <summary><span className="chip" style={{ color: SEV_C[g.sev] }}>{t.sev[g.sev] || g.sev}</span><b style={{ flex: 1 }}>{en ? rule(g.code).en : rule(g.code).he}</b><span className="muted">{t.issueCount(g.items.length)}</span></summary>
+            <summary><span className="chip" style={{ color: SEV_C[g.sev] }}>{t.sev[g.sev] || g.sev}</span><b style={{ flex: 1 }}>{en ? rule(g.code).en : rule(g.code).he}</b><span className="muted">{t.issueCount(g.items.length)}</span><BIcon name="chevronDown" size={16}/></summary>
             <div className="fix"><b>{t.fix}:</b> {en ? rule(g.code).fixEn : rule(g.code).fix}</div>
             <ul>{g.items.slice(0, 60).map((i, k) => <li key={k}><a className="ltr" href={i.url.startsWith('http') ? i.url : ORIGIN + i.url} target="_blank" rel="noopener noreferrer">{rel(i.url)}</a>{i.detail ? <span className="muted">: {i.detail}</span> : null}</li>)}</ul>
           </details>))}
       </div>}
 
       {data && view === 'pages' && <div className="card">
-        <input className="q" type="search" placeholder={t.search} value={q} onChange={e => setQ(e.target.value)} aria-label={t.search} style={{ marginBottom: 10 }}/>
+        <div className="ls-top" style={{ marginBottom: 10 }}>
+          <div className="seg">{[['all', allPages.length], ['fix', fixPages.length]].map(([k, n]) => <button key={k} type="button" aria-pressed={pf === k} onClick={() => { setPf(k); setPn(40) }}>{t.pf[k]}<span className="n">{n}</span></button>)}</div>
+          <input className="q" type="search" name="find" placeholder={t.search} value={q} onChange={e => setQ(e.target.value)} aria-label={t.search}/>
+        </div>
         <div className="tw"><table className="pg-tbl"><thead><tr><th>URL</th><th>{t.status}</th><th>{t.ttl}</th><th>{t.desc}</th><th>H1</th><th>{t.words}</th><th>{t.ms}</th><th>{t.schema}</th></tr></thead>
-          <tbody>{pages.slice(0, 400).map(p => <tr key={p.u}>
+          <tbody>{pages.slice(0, pn).map(p => <tr key={p.u}>
             <td><a className="ltr" href={p.u} target="_blank" rel="noopener noreferrer">{rel(p.u)}</a></td>
-            <td><span className={`chip ${p.s === 200 ? 'ok' : 'bad'}`}>{p.s || '—'}</span>{/noindex/.test(p.r) ? <span className="chip bad">noindex</span> : null}</td>
+            <td>{p.s === 200 ? <span className="muted">200</span> : <span className="chip bad">{p.s || '—'}</span>}{/noindex/.test(p.r) ? <span className="chip bad">noindex</span> : null}</td>
             <td>{p.t}<div className="muted" style={{ fontSize: 11.5 }}>{p.t.length}</div></td>
             <td className="num" data-l={t.desc}>{p.d ? p.d.length : <span className="chip bad">0</span>}</td>
             <td data-l="H1">{p.h1n === 1 ? '✓' : <span className="chip bad">{p.h1n}</span>}</td>
             <td className="num" data-l={t.words}>{fmt(p.w)}</td><td className="num" data-l={t.ms}><bdi dir="ltr">{p.ms} ms</bdi></td>
             <td style={{ fontSize: 11.5 }} className="muted">{(p.sc || []).slice(0, 4).join(', ')}</td>
           </tr>)}</tbody></table></div>
+        {pages.length > pn && <button type="button" className="btn ls-more" onClick={() => setPn(1000)}>{t.allN(pages.length)}</button>}
       </div>}
 
       {view === 'ask' && <SeoAsk lang={lang} api={api} first={asked} onFirst={() => setAsked(null)}/>}
@@ -258,10 +273,40 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
         </>}
       </div>}
 
-      {view === 'gsc' && <div className="card" style={{ marginBottom: 14 }}>
+      {view === 'gsc' && <div className="card">
+        {!gsc ? <div className="muted">{t.loading}</div> : gsc.setup ? <>
+          <h3>{t.gscSetup}</h3>
+          <p className="muted" style={{ margin: '0 0 12px', lineHeight: 1.7 }}>{t.gscWhy[gsc.setup.why] || t.gscWhy.start}{gsc.setup.account ? <> <bdi dir="ltr">{gsc.setup.account}</bdi></> : null}</p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {gsc.setup.why === 'api_off' && <a className="btn pri" href={gsc.setup.link} target="_blank" rel="noopener noreferrer">{t.gscEnable}</a>}
+            <button type="button" className={`btn ${gsc.setup.why === 'api_off' ? '' : 'pri'}`} disabled={gscBusy || gsc.setup.oauthReady === false} onClick={() => { setGscBusy(true); gscPost('connect').then(d => { window.location.href = d.url }, e => { setErr(e.message); setGscBusy(false) }) }}>{gscBusy ? t.loading : t.gscConnect}</button>
+            {(gsc.setup.why === 'api_off' || gsc.setup.why === 'login_error') && <button type="button" className="btn" onClick={() => setGsc(null)}>{t.gscAgain}</button>}
+          </div>
+          <p className="muted" style={{ margin: '12px 0 0', fontSize: 12.5, lineHeight: 1.7 }}>{gsc.setup.oauthReady === false ? t.gscNoOauth : t.gscHow}</p>
+        </> : gsc.error ? <div className="note" role="alert">{gsc.error}</div> : <>
+          <div className="so-h"><h3>{t.gTitle}</h3><bdi dir="ltr">{dm(gsc.range?.startDate)} – {dm(gsc.range?.endDate)}</bdi></div>
+          <div className="kpis" style={{ marginBottom: 22 }}>
+            {[['clicks', t.clicks], ['impressions', t.impr], ['ctr', t.ctr], ['position', t.pos]].map(([k, l]) => <div key={k} className="kpi"><span>{l}</span><b>{k === 'ctr' ? `${gsc.totals[k]}%` : fmt(gsc.totals[k])}</b><small>{t.was} {k === 'ctr' ? `${gsc.prevTotals[k]}%` : fmt(gsc.prevTotals[k])}</small></div>)}
+          </div>
+          <SearchTable gsc={gsc} lang={lang}/>
+          <div className="gsc-from" style={{ margin: '18px 0 0' }}><span className="muted">{gsc.via === 'account' ? <>{t.gscFrom} <bdi dir="ltr">{gsc.account}</bdi></> : t.gscService}</span>
+            {gsc.via === 'account' && <button type="button" className="btn" onClick={() => { if (window.confirm(t.gscOffAsk)) gscPost('disconnect').then(() => setGsc(null), e => setErr(e.message)) }}>{t.gscOff}</button>}</div>
+        </>}
+      </div>}
+
+      {view === 'gsc' && gsc?.totals && <div className="card">
+        <div className="grid" style={{ marginBottom: 16 }}>
+          <div><h3>{t.gAi}</h3>{gsc.ai ? <><div className="kpis"><div className="kpi"><span>{t.clicks}</span><b>{fmt(gsc.ai.clicks)}</b></div><div className="kpi"><span>{t.impr}</span><b>{fmt(gsc.ai.impressions)}</b></div></div>
+            {(gsc.ai.pages || []).slice(0, 6).map(r => <div key={r.key} className="gsc-line"><a className="ltr" href={r.key} target="_blank" rel="noopener noreferrer">{rel(r.key)}</a><span className="num">{fmt(r.impressions)} {t.impr}</span></div>)}</> : <div className="muted">{t.gAiNone}</div>}</div>
+          <div><h3>{t.gWho}</h3>{gsc.brand || gsc.devices ? [...(gsc.brand || []), ...(gsc.devices || [])].map(r => <div key={r.key} className="gsc-line"><span>{t.gKeys[r.key.toUpperCase()] || r.key}</span><span className="num">{t.gRow(fmt(r.clicks), fmt(r.impressions))}</span></div>) : <div className="muted">{t.na}</div>}</div>
+        </div>
+        {(gsc.split || []).length ? <div style={{ marginBottom: 16 }}><h3>{t.gSplit}</h3>{gsc.split.slice(0, 8).map(x => <div key={x.key} className="gsc-line"><b>{x.key}</b><span className="ltr">{x.pages.slice(0, 3).map(p => rel(p.page)).join(', ')}</span></div>)}</div> : null}
+      </div>}
+
+      {view === 'gsc' && <div className="card">
         <h3>{t.ga}</h3>
         {!ga ? <div className="muted">{gaLive || data ? t.gaNone : t.loading}</div> : <>
-          <div className="muted" style={{ fontSize: 12.5, marginBottom: 10 }}>{t.gaNote(28)} <bdi dir="ltr">{ga.range?.start} – {ga.range?.end}</bdi></div>
+          <div className="muted" style={{ fontSize: 12.5, marginBottom: 10 }}>{t.gaNote(28)} <bdi dir="ltr">{dm(ga.range?.start)} – {dm(ga.range?.end)}</bdi></div>
           <div className="kpis" style={{ marginBottom: 14 }}>
             <div className="kpi"><span>{t.orgSessions}</span><b>{fmt(ga.organic?.sessions)}</b><small>{t.before}: {fmt(ga.organic?.prevSessions)}</small></div>
             <div className="kpi"><span>{t.orgContacts}</span><b>{fmt(ga.organic?.contacts)}</b></div>
@@ -278,51 +323,9 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
         </>}
       </div>}
 
-      {view === 'gsc' && <div className="card">
-        {!gsc ? <div className="muted">{t.loading}</div> : gsc.setup ? <>
-          <h3>{t.gscSetup}</h3>
-          <p className="muted" style={{ margin: '0 0 12px', lineHeight: 1.7 }}>{t.gscWhy[gsc.setup.why] || t.gscWhy.start}{gsc.setup.account ? <> <bdi dir="ltr">{gsc.setup.account}</bdi></> : null}</p>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {gsc.setup.why === 'api_off' && <a className="btn pri" href={gsc.setup.link} target="_blank" rel="noopener noreferrer">{t.gscEnable}</a>}
-            <button type="button" className={`btn ${gsc.setup.why === 'api_off' ? '' : 'pri'}`} disabled={gscBusy || gsc.setup.oauthReady === false} onClick={() => { setGscBusy(true); gscPost('connect').then(d => { window.location.href = d.url }, e => { setErr(e.message); setGscBusy(false) }) }}>{gscBusy ? t.loading : t.gscConnect}</button>
-            {(gsc.setup.why === 'api_off' || gsc.setup.why === 'login_error') && <button type="button" className="btn" onClick={() => setGsc(null)}>{t.gscAgain}</button>}
-          </div>
-          <p className="muted" style={{ margin: '12px 0 0', fontSize: 12.5, lineHeight: 1.7 }}>{gsc.setup.oauthReady === false ? t.gscNoOauth : t.gscHow}</p>
-        </> : gsc.error ? <div className="note" role="alert">{gsc.error}</div> : <>
-          <div className="gsc-from"><span className="muted">{gsc.via === 'account' ? <>{t.gscFrom} <bdi dir="ltr">{gsc.account}</bdi></> : t.gscService}, <bdi dir="ltr">{gsc.range?.startDate} – {gsc.range?.endDate}</bdi></span>
-            {gsc.via === 'account' && <button type="button" className="btn" onClick={() => { if (window.confirm(t.gscOffAsk)) gscPost('disconnect').then(() => setGsc(null), e => setErr(e.message)) }}>{t.gscOff}</button>}</div>
-          <div className="kpis" style={{ marginBottom: 14 }}>
-            {[['clicks', t.clicks], ['impressions', t.impr], ['ctr', t.ctr], ['position', t.pos]].map(([k, l]) => <div key={k} className="kpi"><span>{l}</span><b>{k === 'ctr' ? `${gsc.totals[k]}%` : fmt(gsc.totals[k])}</b><small>{t.vsPrev}: {k === 'ctr' ? `${gsc.prevTotals[k]}%` : fmt(gsc.prevTotals[k])}</small></div>)}
-          </div>
-          <div className="grid" style={{ marginBottom: 16 }}>
-            <div><h3>{t.gAi}</h3>{gsc.ai ? <><div className="kpis"><div className="kpi"><span>{t.clicks}</span><b>{fmt(gsc.ai.clicks)}</b></div><div className="kpi"><span>{t.impr}</span><b>{fmt(gsc.ai.impressions)}</b></div></div>
-              {(gsc.ai.pages || []).slice(0, 6).map(r => <div key={r.key} className="gsc-line"><a className="ltr" href={r.key} target="_blank" rel="noopener noreferrer">{rel(r.key)}</a><span className="num">{fmt(r.impressions)} {t.impr}</span></div>)}</> : <div className="muted">{t.gAiNone}</div>}</div>
-            <div><h3>{t.gWho}</h3>{gsc.brand || gsc.devices ? [...(gsc.brand || []), ...(gsc.devices || [])].map(r => <div key={r.key} className="gsc-line"><span>{t.gKeys[r.key.toUpperCase()] || r.key}</span><span className="num">{t.gRow(fmt(r.clicks), fmt(r.impressions))}</span></div>) : <div className="muted">{t.na}</div>}</div>
-          </div>
-          {(gsc.split || []).length ? <div style={{ marginBottom: 16 }}><h3>{t.gSplit}</h3>{gsc.split.slice(0, 8).map(x => <div key={x.key} className="gsc-line"><b>{x.key}</b><span className="ltr">{x.pages.slice(0, 3).map(p => rel(p.page)).join(', ')}</span></div>)}</div> : null}
-          {[['land', t.land], ['nearTop', t.nearTop], ['lowCtr', t.lowCtr], ['queries', t.topQ]].map(([k, l]) => (gsc[k] || []).length ? <div key={k} style={{ marginBottom: 16 }}><h3>{l}</h3><div className="tw"><table><thead><tr><th>{t.query}</th><th>{t.clicks}</th><th>{t.impr}</th><th>{t.ctr}</th><th>{t.pos}</th></tr></thead><tbody>
-            {gsc[k].slice(0, 25).map(r => <tr key={r.key}><td>{r.key}{r.page ? <a className="ltr gsc-pg" href={r.page} target="_blank" rel="noopener noreferrer">{rel(r.page)}</a> : null}</td><td className="num">{fmt(r.clicks)}</td><td className="num">{fmt(r.impressions)}</td><td className="num">{r.ctr}%</td><td className="num">{r.position}{r.prevPosition != null ? <span className="muted"> ({r.prevPosition})</span> : null}</td></tr>)}
-          </tbody></table></div></div> : null)}
-          {(gsc.pages || []).length ? <><h3>{t.topP}</h3><div className="tw"><table><thead><tr><th>{t.page}</th><th>{t.clicks}</th><th>{t.impr}</th><th>{t.pos}</th></tr></thead><tbody>
-            {gsc.pages.slice(0, 25).map(r => <tr key={r.key}><td><a className="ltr" href={r.key} target="_blank" rel="noopener noreferrer">{rel(r.key)}</a></td><td className="num">{fmt(r.clicks)}</td><td className="num">{fmt(r.impressions)}</td><td className="num">{r.position}</td></tr>)}
-          </tbody></table></div></> : null}
-        </>}
-      </div>}
-
       {data && view === 'ai' && <div className="card">
-        <p className="seo-q">{t.aiNote}</p>
-        {aiLatest.map(x => { const s = x.run?.summary; return (
-          <details key={x.id} className="issue">
-            <summary><b style={{ flex: 1 }}>{x.q}</b>{!s ? <span className="chip">—</span> : <>
-              <span className={`chip ${s.mentioned ? 'ok' : 'bad'}`}>{t.mentioned}: {s.mentioned ? '✓' : '✕'}</span>
-              <span className={`chip ${s.cited ? 'ok' : 'bad'}`}>{t.cited}: {s.cited ? '✓' : '✕'}</span></>}</summary>
-            {s ? <>
-              <div className="muted" style={{ fontSize: 12 }}>{when(x.run.at, lang)}</div>
-              {(s.competitors || []).length ? <div className="fix"><b>{t.aiWho}:</b> <span className="ltr">{s.competitors.join(', ')}</span></div> : null}
-              {s.answer ? <div className="fix" style={{ whiteSpace: 'pre-wrap' }}><b>{t.aiAnswer}:</b> {s.answer}</div> : null}
-            </> : <div className="muted">{t.aiNone}</div>}
-          </details>) })}
-        <div style={{ marginTop: 12 }}>
+        <AiAnswers list={aiLatest} note={t.aiNote} when={when} lang={lang}/>
+        <div style={{ marginTop: 18 }}>
           {editQ == null ? <button type="button" className="btn" onClick={() => setEditQ((data.questions || []).map(x => x.q).join('\n'))}>{t.aiEdit}</button> : <>
             <label className="muted" style={{ fontSize: 12.5 }}>{t.aiLines}</label>
             <textarea rows={8} value={editQ} onChange={e => setEditQ(e.target.value)}/>
@@ -333,15 +336,7 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
 
       {view === 'kw' && <div className="card">
         <p className="seo-q">{t.kwNote}{gsc && !gsc.totals ? ` ${t.kwOff}` : ''}</p>
-        <div className="tw"><table><thead><tr><th>{t.kw}</th><th>{t.intent}</th><th>{t.target}</th><th>{t.status}</th><th>{t.pr}</th><th>{t.conv}</th><th>{t.measured}</th></tr></thead><tbody>
-          {KEYWORDS.map(k => { const g = gscQ.get(k.kw); return <tr key={k.kw}>
-            <td><b>{k.kw}</b>{k.note ? <div className="muted" style={{ fontSize: 11.5 }}>{en ? k.noteEn : k.note}</div> : null}</td><td>{en ? INTENT_EN[k.intent] || k.intent : k.intent}</td>
-            <td>{k.url ? <a className="ltr" href={k.status === 'draft' ? '/drafts' + k.url : k.url} target="_blank" rel="noopener noreferrer">{k.url}</a> : '—'}</td>
-            <td><span className={`chip ${k.status === 'live' ? 'ok' : k.status === 'draft' ? 'draft' : 'bad'}`}>{t.st[k.status]}</span></td>
-            <td>{t.prio[k.pr] || k.pr}</td><td>{en ? CONV_EN[k.conv] || k.conv : k.conv}</td>
-            <td className="num">{g ? `${fmt(g.impressions)}, ${g.position}` : <span className="muted">{t.notMeasured}</span>}</td>
-          </tr> })}
-        </tbody></table></div>
+        <Keywords list={KEYWORDS} measured={gscQ} lang={lang}/>
       </div>}
 
       {view === 'content' && <div className="card">
