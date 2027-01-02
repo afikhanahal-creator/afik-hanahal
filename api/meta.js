@@ -54,6 +54,7 @@ import { kickAssetSync, nextHop } from '../lib/asset-kick.js'
 import { parseSocialHook, threadId, parseThreadId, previewText, leadBodyFromThread, cleanSocialPages, inboxPageIds, accountLabels, conversationEvents, threadRowFrom, importJobs } from '../lib/social-hook.js'
 import { manualLeadRow, cleanTask, withTask } from '../lib/manual-lead.js'
 import { handleSeo } from '../lib/seo-server.js'
+import { pilotDue, pilotDeploy } from '../lib/seo-pilot-server.js'
 import * as Docs from '../lib/documents-server.js'
 import * as Assets from '../lib/asset-server.js'
 import * as Login from '../lib/admin-login.js'
@@ -2435,6 +2436,13 @@ const contactDeps = () => { let book = null; return { phoneBook: () => (book ||=
   projects: async () => cleanProjects((await Auto.getSetting('lead_projects').catch(() => ({ value: null }))).value || []),
   projectInName: async () => (await WaIntel.getSettings(sb())).projectInName } }
 /** a lead that just arrived → its Hebrew name (with the project) into the office phone's contacts at once, in the background */
+// a pass of its own request, so the tick's minute isn't spent on it
+async function kickPilot(host) {
+  const due = await pilotDue(sb())
+  if (due === 'deploy') return { deploy: await pilotDeploy(sb()).catch(() => 'error') }
+  if (due === 'run') waitUntil(fetch(`https://${String(host || 'www.afikhanahal.co.il').split(',')[0].trim()}/api/meta/seo-pilot`, { method: 'POST', headers: { Authorization: `Bearer ${internalToken()}`, 'Content-Type': 'application/json' }, body: '{"run":true}', signal: AbortSignal.timeout(55000) }).catch(() => null))
+  return { due: due || 'no' }
+}
 const contactNow = () => { if (SUPABASE_URL && SUPABASE_KEY) waitUntil(syncLeadContacts(sb(), contactDeps(), { hours: 1, max: 3, budgetMs: 12000 }).catch(() => null)) }   // one read of the phone's contacts per run, shared
 /** first the names into Hebrew, then those names into WhatsApp (in this order, so a Latin name is never written to the phone) */
 // a landing page's leads into their project (lib/source-project.js) — after the Hebrew names, before the phone's contacts
@@ -2933,6 +2941,7 @@ async function handleAutomations(req, res, action) {
       SUPABASE_URL && SUPABASE_KEY ? Renew.watch(sb(), { properties: () => propStore().list({ timeout: 8000 }), notify: text => Auto.notifyTeam(text), write: marketWrite }).catch(() => null) : null,   // Marketplace: texts for what waits, and a word to the office when the computer doesn't take it
       SUPABASE_URL && SUPABASE_KEY ? Mkt.autoGenerate(sb(), { budgetMs: 25000 }).catch(() => null) : null,   // marketing drafts for a new property, one platform a tick (lib/marketing-server.js)
       SUPABASE_URL && SUPABASE_KEY ? Agent.tick(sb(), agentDeps(), { budgetMs: 20000 }).catch(() => null) : null,   // the publishing agent's open jobs keep going with the screen closed (lib/publish-agent-server.js)
+      SUPABASE_URL && SUPABASE_KEY ? kickPilot(req.headers.host).catch(() => null) : null,   // "סוכן הקידום": a pass that GitHub missed, or an approved text that waits for a deploy (lib/seo-pilot-server.js)
       SUPABASE_URL && SUPABASE_KEY ? Ads.tick(sb(), adsDeps(), { budgetMs: 18000 }).catch(() => null) : null,   // the ads registry: refresh cycles, sold properties' ads, Meta's numbers (lib/ads-server.js)
     ])
     if (SUPABASE_URL && SUPABASE_KEY) await beat(sb(), 'tick', { ok: r.ok !== false, note: r.error || (r.sent?.length ? `${r.sent.length} הודעות נשלחו` : '') })
@@ -4306,7 +4315,7 @@ export default async function handler(req, res) {
     return res.status(200).json(await opsReport(sb(), { fresh: req.query?.fresh === '1' }))
   }
   if (path.startsWith('wa-intel')) return handleWaIntel(req, res, path)
-  if (path.startsWith('seo-')) return handleSeo(req, res, path, { client: sb(), isAdmin: checkAuth, keyOk: Auto.tickKeyValid })
+  if (path.startsWith('seo-')) return handleSeo(req, res, path, { client: sb(), isAdmin: checkAuth, keyOk: Auto.tickKeyValid, notify: text => Auto.notifyTeam(text), who: r => gate(r).who?.name || '' })
   if (path === 'supermetrics')   return handleSupermetrics(req, res)
   if (path === 'ga4')            return handleGA4(req, res)
   if (path === 'ga4-dash' || path === 'ga4-property') return handleGA4Dash(req, res, path)

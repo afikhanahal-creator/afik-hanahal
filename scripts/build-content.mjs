@@ -29,6 +29,18 @@ import { SECTION_ROUTES, sectionPath, sitemapEntries, applyRouteHead } from '../
 import { newest, pageDay, SECTIONS } from '../lib/sitemap-dates.js'
 import { renderHome } from '../lib/home-page.js'
 import { licenceLine, licenceNode, licenceText } from '../lib/broker.js'
+import { applyLive } from '../lib/seo-pilot.js'
+import { liveForBuild } from '../lib/seo-live.js'
+// "סוכן הקידום" (lib/seo-pilot-server.js): its titles, answers and links go onto the pages' data before anything is built. Only on
+// Vercel (or PILOT_LIVE=<file>, for a test), and never a reason for a build to fail
+const PILOT = await (async () => {
+  for (const [list, type] of [[SERVICES, 'service'], [AREAS, 'area'], [GUIDES, 'guide'], [GLOSSARY, 'glossary'], [TOOLS, 'tool']]) for (const p of list) p.type ||= type
+  const r = process.env.PILOT_LIVE ? { from: 'file', live: JSON.parse(fs.readFileSync(process.env.PILOT_LIVE, 'utf8')) }
+    : process.env.VERCEL ? await liveForBuild({ url: (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(/\/$/, ''), key: process.env.SUPABASE_SERVICE_KEY || '' }) : { from: 'not a Vercel build', live: {} }
+  const done = applyLive([...SERVICES, ...AREAS, ...GUIDES, ...GLOSSARY, ...TOOLS], r.live)
+  console.log(`[content] the SEO agent's changes (${r.from}): ${Object.keys(done.snippets).length} titles, ${done.faq} answers, ${done.links} links`)
+  return { ...done, live: r.live }
+})()
 // Rubik from our own server, the same rules as index.html (2026-12-06: no flash of the fallback font)
 // shown once Rubik (Hebrew + Latin) is in, never later than 700 ms — the same rule as index.html
 const REVEAL_JS = "(function(){var d=0;function r(){if(d)return;d=1;document.documentElement.style.opacity='1'}setTimeout(r,700);try{document.fonts.load?Promise.all(['400','700','800'].map(function(w){return document.fonts.load(w+' 16px Rubik','אבג Abc')})).then(r,r):r()}catch(e){r()}})();"
@@ -325,7 +337,7 @@ const NEWEST = pageDay(newest([SERVICES, AREAS, GUIDES, GLOSSARY, TOOLS].flat().
 const sitemap = []  // { he: url, en: url, lastmod }
 
 // Search-result snippets (content/search-snippets.mjs) for pages already on Google's first page: only what Google shows changes
-const snippetOf = (page, lang) => SEARCH_SNIPPETS[`${page.type}/${page.slug}/${lang}`] || null
+const snippetOf = (page, lang) => { const k = `${page.type}/${page.slug}/${lang}`; return PILOT.snippets[k] || SEARCH_SNIPPETS[k] || null }   // the agent's newer text first
 function snippetErrors(pages) {
   const known = new Set(pages.flatMap(p => LANGS.map(l => `${p.type}/${p.slug}/${l}`)))
   const errs = []
@@ -429,6 +441,7 @@ function buildGlossary() {
 
 // ── Run ──────────────────────────────────────────────────────────────────────
 if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error('dist/index.html missing — run `vite build` first'); process.exit(1) }
+fs.writeFileSync(path.join(DIST, 'seo-live.json'), JSON.stringify(PILOT.live))   // public text only; the next build's fallback
 { const errs = snippetErrors(ALL); if (errs.length) { console.error('[content] search snippets:\n  ' + errs.join('\n  ')); process.exit(1) } }
 
 // The homepage content (content/home.json, edited from the admin) must be complete and bilingual — never deploy a broken one

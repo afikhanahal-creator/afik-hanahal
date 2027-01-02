@@ -9,6 +9,8 @@ import { RULES } from '../lib/seo-audit.js'
 import SeoIndex from './SeoIndex.jsx'
 import SeoAsk from './SeoAsk.jsx'
 import SeoOverview, { OVERVIEW_CSS } from './SeoOverview.jsx'
+import Figures, { FIGURES_CSS, Legend } from './SeoFigures.jsx'
+import SeoPilot, { PILOT_CSS } from './SeoPilot.jsx'
 import { SearchTable, Keywords, AiAnswers, LISTS_CSS } from './SeoLists.jsx'
 import { BIcon } from './brandIcons.jsx'
 import { KEYWORDS, LINKS, OUTREACH_DRAFT } from './lib/seoPlan.js'
@@ -19,8 +21,8 @@ const WORKFLOW = 'https://github.com/afikhanahal-creator/afik-hanahal/actions/wo
 const TXT = {
   he: {
     title: 'SEO וחשיפה', sub: 'איך מוצאים אתכם בגוגל ובמנועי ה-AI, ומה כדאי לשפר',
-    main: { overview: 'סקירה', ask: 'שאלו את גוגל', google: 'גוגל ו-AI', site: 'בדיקת האתר', grow: 'תוכן ופניות' },
-    tabs: { overview: 'סקירה', ask: 'שאלו את גוגל', issues: 'בעיות', pages: 'עמודים', index: 'אינדוקס', changes: 'שינויים', gsc: 'חיפושים ועמודים', ai: 'תשובות ב-AI', kw: 'מילות מפתח', content: 'תוכן לאישור', links: 'קישורים', leads: 'פניות מהאתר' },
+    main: { overview: 'סקירה', pilot: 'סוכן הקידום', ask: 'שאלו את גוגל', google: 'גוגל ו-AI', site: 'בדיקת האתר', grow: 'תוכן ופניות' },
+    read: 'מה אומרים המספרים בטבלה', tabs: { overview: 'סקירה', pilot: 'סוכן הקידום', ask: 'שאלו את גוגל', issues: 'בעיות', pages: 'עמודים', index: 'אינדוקס', changes: 'שינויים', gsc: 'חיפושים ועמודים', ai: 'תשובות ב-AI', kw: 'מילות מפתח', content: 'תוכן לאישור', links: 'קישורים', leads: 'פניות מהאתר' },
     lastRun: 'בדיקה אחרונה', never: 'הסוכן עוד לא רץ', runNow: 'הרצה ב-GitHub', sev: { P0: 'דחוף', P1: 'חשוב', P2: 'כדאי', P3: 'קטן' }, prio: { P0: 'ראשונה', P1: 'גבוהה', P2: 'בינונית', P3: 'נמוכה' }, score: 'ציון האתר', pages: 'עמודים שנבדקו', broken: 'קישורים שבורים', avg: 'זמן תגובה ממוצע',
     history: 'הציון לאורך זמן', top: 'מה לתקן קודם', noIssues: 'לא נמצאו בעיות', drafts: 'עמודים מחכים לאישור', ai: 'נראות ב-AI (בדיקה אחרונה)', mentioned: 'הוזכרנו', cited: 'האתר צוטט', of: 'מתוך',
     issueCount: n => `${n} עמודים`, fix: 'מה עושים', pf: { all: 'הכול', fix: 'יש מה לשפר' }, allN: n => `להציג את כל ה-${n}`, search: 'חיפוש כתובת או כותרת', status: 'סטטוס', ttl: 'כותרת', desc: 'תיאור', words: 'מילים', ms: 'זמן', schema: 'נתונים מובנים',
@@ -45,8 +47,8 @@ const TXT = {
   },
   en: {
     title: 'SEO & visibility', sub: 'How people find you on Google and AI engines, and what to improve',
-    main: { overview: 'Overview', ask: 'Ask Google', google: 'Google and AI', site: 'Site check', grow: 'Content and inquiries' },
-    tabs: { overview: 'Overview', ask: 'Ask Google', issues: 'Issues', pages: 'Pages', index: 'Indexing', changes: 'Changes', gsc: 'Searches and pages', ai: 'AI answers', kw: 'Keywords', content: 'For approval', links: 'Links', leads: 'Site inquiries' },
+    main: { overview: 'Overview', pilot: 'Promotion agent', ask: 'Ask Google', google: 'Google and AI', site: 'Site check', grow: 'Content and inquiries' },
+    read: 'What the numbers in the table say', tabs: { overview: 'Overview', pilot: 'Promotion agent', ask: 'Ask Google', issues: 'Issues', pages: 'Pages', index: 'Indexing', changes: 'Changes', gsc: 'Searches and pages', ai: 'AI answers', kw: 'Keywords', content: 'For approval', links: 'Links', leads: 'Site inquiries' },
     lastRun: 'Last check', never: 'The agent has not run yet', runNow: 'Run on GitHub', sev: { P0: 'Urgent', P1: 'Important', P2: 'Worth doing', P3: 'Small' }, prio: { P0: 'First', P1: 'High', P2: 'Medium', P3: 'Low' }, score: 'Site score', pages: 'Pages checked', broken: 'Broken links', avg: 'Average response',
     history: 'Score over time', top: 'Fix first', noIssues: 'No issues found', drafts: 'Pages waiting for approval', ai: 'AI visibility (latest)', mentioned: 'Mentioned', cited: 'Site cited', of: 'of',
     issueCount: n => `${n} pages`, fix: 'What to do', pf: { all: 'All', fix: 'Can be improved' }, allN: n => `Show all ${n}`, search: 'Search an address or title', status: 'Status', ttl: 'Title', desc: 'Description', words: 'Words', ms: 'Time', schema: 'Structured data',
@@ -136,7 +138,7 @@ const CSS = `
 .seo .pg-tbl td:last-child{display:none}
 .seo .card{padding:16px}.seo input.q,.seo textarea{font-size:16px}
 }
-${OVERVIEW_CSS}${LISTS_CSS}`
+${OVERVIEW_CSS}${LISTS_CSS}${FIGURES_CSS}${PILOT_CSS}`
 
 function GaTable({ t, title, rows, k, link }) {
   if (!rows?.length) return null
@@ -157,7 +159,7 @@ function GaTable({ t, title, rows, k, link }) {
 }
 
 // five places; the last three hold several views
-const PLACES = [['overview', ['overview']], ['ask', ['ask']], ['google', ['gsc', 'index', 'ai', 'kw']], ['site', ['issues', 'pages', 'changes']], ['grow', ['content', 'links', 'leads']]]
+const PLACES = [['overview', ['overview']], ['pilot', ['pilot']], ['ask', ['ask']], ['google', ['gsc', 'index', 'ai', 'kw']], ['site', ['issues', 'pages', 'changes']], ['grow', ['content', 'links', 'leads']]]
 const groupOf = v => PLACES.find(([, l]) => l.includes(v))
 
 /** A row of tabs that scrolls sideways: the open one is brought into view, and the end fades only while there is more behind it */
@@ -182,6 +184,7 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
   const [gscBusy, setGscBusy] = useState(false)
   const [gsc, setGsc] = useState(null), [drafts, setDrafts] = useState(null), [gaLive, setGaLive] = useState(null)
   const [pf, setPf] = useState('all'), [pn, setPn] = useState(40), [q, setQ] = useState(''), [copied, setCopied] = useState(false), [editQ, setEditQ] = useState(null)
+  const [pilot, setPilot] = useState(null), [pilotErr, setPilotErr] = useState('')
   const [index, setIndex] = useState(null), [asked, setAsked] = useState(null)
   useEffect(() => {
     try { sessionStorage.setItem('afik_seo_view', view) } catch {}
@@ -194,6 +197,7 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
   useEffect(() => { if ((view === 'gsc' || view === 'kw' || view === 'overview') && !gsc) api('seo-gsc').then(setGsc, e => setGsc({ error: e.message })) }, [view, gsc])
   useEffect(() => { if ((view === 'gsc' || view === 'overview') && !gaLive) api('seo-ga').then(setGaLive, e => setGaLive({ error: e.message })) }, [view, gaLive])
   useEffect(() => { if (view === 'overview' && !index) api('seo-index').then(setIndex, () => setIndex({})) }, [view, index])
+  useEffect(() => { if ((view === 'overview' || view === 'pilot') && !pilot) api('seo-pilot').then(d => setPilot(d?.recs ? d : null), e => setPilotErr(e.message)) }, [view])   // eslint-disable-line react-hooks/exhaustive-deps
   // the live read when it works, else the agent's newest weekly snapshot
   const ga = gaLive?.configured ? gaLive : data?.ga?.[0]?.summary || null
 
@@ -233,7 +237,9 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
       {data?.missingTable && <div className="note">{t.noTable}</div>}
       {!data && !err && place[0] === 'site' && <div className="card" role="status" aria-label={t.loading}>{[70, 55, 62, 48].map(w => <span key={w} className="sk" style={{ height: 18, width: `${w}%`, margin: '12px 0' }}/>)}</div>}
 
-      {view === 'overview' && <SeoOverview lang={lang} latest={latest} history={data?.history || []} groups={groups} gsc={gsc} ga={ga} gaReady={!!gaLive && !!(data || err)} index={index} drafts={drafts} ai={aiDone} at={latest ? `${t.lastRun}: ${when(latest.at, lang)}` : ''} go={setView} onAsk={q => { setAsked(q); setView('ask') }}/>}
+      {view === 'overview' && <SeoOverview lang={lang} latest={latest} history={data?.history || []} groups={groups} gsc={gsc} ga={ga} gaReady={!!gaLive && !!(data || err)} index={index} drafts={drafts} ai={aiDone} pilot={pilot} at={latest ? `${t.lastRun}: ${when(latest.at, lang)}` : ''} go={setView} onAsk={q => { setAsked(q); setView('ask') }}/>}
+
+      {view === 'pilot' && <SeoPilot lang={lang} d={pilot} err={pilotErr} api={api} setD={setPilot} go={setView} when={when}/>}
 
       {data && view === 'issues' && <div className="card">
         {!groups.length ? <div className="muted">{latest ? t.noIssues : t.never}</div> : groups.map(g => (
@@ -285,10 +291,9 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
           <p className="muted" style={{ margin: '12px 0 0', fontSize: 12.5, lineHeight: 1.7 }}>{gsc.setup.oauthReady === false ? t.gscNoOauth : t.gscHow}</p>
         </> : gsc.error ? <div className="note" role="alert">{gsc.error}</div> : <>
           <div className="so-h"><h3>{t.gTitle}</h3><bdi dir="ltr">{dm(gsc.range?.startDate)} – {dm(gsc.range?.endDate)}</bdi></div>
-          <div className="kpis" style={{ marginBottom: 22 }}>
-            {[['clicks', t.clicks], ['impressions', t.impr], ['ctr', t.ctr], ['position', t.pos]].map(([k, l]) => <div key={k} className="kpi"><span>{l}</span><b>{k === 'ctr' ? `${gsc.totals[k]}%` : fmt(gsc.totals[k])}</b><small>{t.was} {k === 'ctr' ? `${gsc.prevTotals[k]}%` : fmt(gsc.prevTotals[k])}</small></div>)}
-          </div>
+          <div style={{ marginBottom: 22 }}><Figures lang={lang} items={[['clicks', t.clicks], ['impressions', t.impr], ['position', t.pos], ['ctr', t.ctr]].map(([k, l]) => ({ id: k, label: l, v: gsc.totals[k], prev: gsc.prevTotals?.[k], lower: k === 'position', ...(k === 'ctr' ? { show: `${gsc.totals[k]}%`, was: `${gsc.prevTotals?.[k]}%` } : k === 'position' ? { show: gsc.totals[k], was: gsc.prevTotals?.[k] } : {}) }))}/></div>
           <SearchTable gsc={gsc} lang={lang}/>
+          <Legend title={t.read} lang={lang} ids={['impressions', 'clicks', 'ctr', 'position']} labels={{ impressions: t.impr, clicks: t.clicks, ctr: t.ctr, position: t.pos }}/>
           <div className="gsc-from" style={{ margin: '18px 0 0' }}><span className="muted">{gsc.via === 'account' ? <>{t.gscFrom} <bdi dir="ltr">{gsc.account}</bdi></> : t.gscService}</span>
             {gsc.via === 'account' && <button type="button" className="btn" onClick={() => { if (window.confirm(t.gscOffAsk)) gscPost('disconnect').then(() => setGsc(null), e => setErr(e.message)) }}>{t.gscOff}</button>}</div>
         </>}
@@ -307,12 +312,8 @@ export default function SeoTab({ lang = 'he', leads = [] }) {
         <h3>{t.ga}</h3>
         {!ga ? <div className="muted">{gaLive || data ? t.gaNone : t.loading}</div> : <>
           <div className="muted" style={{ fontSize: 12.5, marginBottom: 10 }}>{t.gaNote(28)} <bdi dir="ltr">{dm(ga.range?.start)} – {dm(ga.range?.end)}</bdi></div>
-          <div className="kpis" style={{ marginBottom: 14 }}>
-            <div className="kpi"><span>{t.orgSessions}</span><b>{fmt(ga.organic?.sessions)}</b><small>{t.before}: {fmt(ga.organic?.prevSessions)}</small></div>
-            <div className="kpi"><span>{t.orgContacts}</span><b>{fmt(ga.organic?.contacts)}</b></div>
-            <div className="kpi"><span>{t.aiSessions}</span><b>{fmt(ga.aiTotal?.sessions)}</b><small>{t.before}: {fmt(ga.aiTotal?.prevSessions)}</small></div>
-            <div className="kpi"><span>{t.aiContacts}</span><b>{fmt(ga.aiTotal?.contacts)}</b></div>
-          </div>
+          <div style={{ marginBottom: 14 }}><Figures small lang={lang} items={[{ id: 'visits', label: t.orgSessions, v: ga.organic?.sessions ?? null, prev: ga.organic?.prevSessions }, { id: 'contacts', label: t.orgContacts, v: ga.organic?.contacts ?? null, of: ga.organic?.sessions },
+            { id: 'aiVisits', label: t.aiSessions, v: ga.aiTotal?.sessions ?? null, prev: ga.aiTotal?.prevSessions }, { id: 'aiContacts', label: t.aiContacts, v: ga.aiTotal?.contacts ?? null, of: ga.aiTotal?.sessions }]}/></div>
           <GaTable t={t} title={t.gaLanding} rows={ga.landing} k="path" link/>
           <div className="grid">
             <GaTable t={t} title={t.gaAi} rows={ga.ai} k="source"/>

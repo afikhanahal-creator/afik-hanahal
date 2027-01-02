@@ -3,23 +3,26 @@
 // The data is loaded by SeoTab; anything that wasn't read says so and is never drawn as 0.
 import { useRef, useState } from 'react'
 import { BIcon } from './brandIcons.jsx'
+import Figures from './SeoFigures.jsx'
 
 const TX = {
   he: {
     ph: 'מה תרצו לדעת? למשל: למה ירדו הכניסות החודש?', ask: 'לשאול', askL: 'שאלה לגוגל',
     google: 'החיפוש בגוגל', clicks: 'קליקים', impressions: 'הופעות', position: 'מיקום ממוצע', ctr: 'שיעור הקלקה', was: v => `היה ${v}`, perDay: { clicks: 'קליקים ביום', impressions: 'הופעות ביום' }, more: 'לכל החיפושים והעמודים',
     off: 'Search Console עוד לא מחובר, ולכן אין כאן נתונים מגוגל.', connect: 'לחיבור', fail: 'גוגל לא ענה כרגע.',
+    pilot: 'תשובות מחכות לאישור שלכם', pilotS: 'סוכן הקידום כתב אותן, ונשאר לקרוא ולאשר', recs: 'המלצות של סוכן הקידום', recsS: x => `הראשונה: ${x}`,
     now: 'מה כדאי לעשות עכשיו', clear: 'אין כרגע משהו שמחכה לכם.', wait: 'בודק מה מחכה…',
     urgent: 'תקלות חשובות באתר', urgentS: 'לתקן לפני הכול', broken: 'קישורים שבורים', brokenS: 'מי שלוחץ עליהם לא מגיע לשום מקום', index: 'עמודים שעוד לא בגוגל', indexS: 'אפשר לבקש עד 10 ביום',
     near: 'חיפושים קרובים לעמוד הראשון', nearS: (q, p) => <>הכי נפוץ: {q}, מיקום <bdi>{p}</bdi></>, low: 'חיפושים שרואים אותנו ולא לוחצים', lowS: 'כדאי לשפר כותרת ותיאור', draft: 'עמודים מחכים לאישור', draftS: 'כתובים ומוכנים לפרסום',
     ai: 'שאלות שה-AI לא הזכיר אותנו בהן', aiS: n => `מתוך ${n} שאלות במעקב`, small: 'שיפורים קטנים', smallS: 'בעיקר כותרות ותיאורים',
-    got: 'מה החיפוש הביא', gotS: '28 הימים האחרונים, לפי Google Analytics', s1: 'כניסות מחיפוש', s2: 'פניות מחיפוש', s3: 'כניסות מעוזרי AI', s4: 'פניות מעוזרי AI', gotNone: 'עוד אין נתוני Analytics.',
+    got: 'מה החיפוש הביא', gotS: '28 הימים האחרונים, לפי Google Analytics', s1: 'כניסות מחיפוש', s2: 'פניות מחיפוש', s3: 'כניסות מתשובות AI', s4: 'פניות מתשובות AI', gotNone: 'עוד אין נתוני Analytics.',
     check: 'בדיקת האתר', score: 'ציון מתוך 100', pages: 'עמודים נבדקו', links: 'קישורים שבורים', ms: 'זמן תגובה', never: 'הבדיקה עוד לא רצה.', hist: 'הציון לאורך זמן', issues: 'לכל הבעיות',
   },
   en: {
     ph: 'What would you like to know? For example: why did visits drop this month?', ask: 'Ask', askL: 'A question for Google',
     google: 'Google search', clicks: 'Clicks', impressions: 'Impressions', position: 'Average position', ctr: 'Click rate', was: v => `was ${v}`, perDay: { clicks: 'Clicks a day', impressions: 'Impressions a day' }, more: 'All searches and pages',
     off: 'Search Console is not connected yet, so there is no data from Google here.', connect: 'Connect', fail: 'Google did not answer just now.',
+    pilot: 'Answers waiting for your approval', pilotS: 'The promotion agent wrote them. Read and approve', recs: 'Recommendations of the promotion agent', recsS: x => `First: ${x}`,
     now: 'Worth doing now', clear: 'Nothing is waiting for you right now.', wait: 'Checking what is waiting…',
     urgent: 'Important problems on the site', urgentS: 'Fix these first', broken: 'Broken links', brokenS: 'A click on them leads nowhere', index: 'Pages not on Google yet', indexS: 'You can request up to 10 a day',
     near: 'Searches close to page one', nearS: (q, p) => <>Most frequent: {q}, position <bdi>{p}</bdi></>, low: 'Searches where we are seen, not clicked', lowS: 'A better title and description would help', draft: 'Pages waiting for approval', draftS: 'Written and ready to publish',
@@ -66,7 +69,7 @@ const dm = s => { const [, m, d] = String(s || '').split('-'); return d ? `${+d}
 /** The next round number above the busiest day, so the axis reads in whole steps */
 const top = v => { if (v <= 4) return 4; const p = 10 ** Math.floor(Math.log10(v)); for (const k of [1, 1.5, 2, 3, 4, 5, 6, 8, 10]) if (k * p >= v) return k * p; return v }
 
-function Days({ days, k, label }) {
+export function Days({ days, k, label }) {
   const box = useRef(null), [at, setAt] = useState(-1)
   const n = days.length, max = top(Math.max(...days.map(d => d[k]))), x = i => (i / (n - 1)) * 100, y = v => 100 - (v / max) * 100
   const move = e => { const r = box.current.getBoundingClientRect(); setAt(Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) / r.width) * (n - 1))))) }
@@ -83,18 +86,16 @@ function Days({ days, k, label }) {
   </div>
 }
 
-function Fig({ v, label, was, good, t }) {
-  return <div className="so-fig"><b><bdi>{v}</bdi></b><span>{label}</span>{was != null && <small className={good == null ? '' : good ? 'up' : 'down'}>{t.was(was)}</small>}</div>
-}
 const Wait = ({ h = 180 }) => <div role="status" aria-busy="true"><span className="sk" style={{ height: 34, width: '55%', marginBottom: 14 }}/><span className="sk" style={{ height: h }}/></div>
 
-export default function SeoOverview({ lang = 'he', latest, history = [], groups = [], gsc, ga, gaReady, index, drafts, ai = [], at, go, onAsk }) {
+export default function SeoOverview({ lang = 'he', latest, history = [], groups = [], gsc, ga, gaReady, index, drafts, ai = [], pilot, at, go, onAsk }) {
   const t = TX[lang === 'en' ? 'en' : 'he']
-  const [q, setQ] = useState(''), [k, setK] = useState('impressions')
+  const [q, setQ] = useState(''), [k, setK] = useState('clicks')
   const S = latest?.summary || {}, c = S.counts || {}, T = gsc?.totals, P = gsc?.prevTotals, near = gsc?.nearTop || [], low = gsc?.lowCtr || []
   const out = index?.counts?.checked ? index.counts.checked - index.counts.in : 0, aiNo = ai.filter(x => !x.run.summary?.mentioned).length, small = (c.P2 || 0) + (c.P3 || 0), urgent = (c.P0 || 0) + (c.P1 || 0)
+  const recs = (pilot?.recs || []).filter(r => r.who === 'you')
   const todo = [
-    [urgent, t.urgent, t.urgentS, 'issues', true], [S.broken || 0, t.broken, t.brokenS, 'issues', true], [drafts?.length || 0, t.draft, t.draftS, 'content'],
+    [urgent, t.urgent, t.urgentS, 'issues', true], [S.broken || 0, t.broken, t.brokenS, 'issues', true], [pilot?.waiting || 0, t.pilot, t.pilotS, 'pilot', true], [recs.length, t.recs, recs[0] && t.recsS((lang === 'en' ? recs[0].en : recs[0].he).t), 'pilot'], [drafts?.length || 0, t.draft, t.draftS, 'content'],
     [near.length, t.near, near[0] && t.nearS(near[0].key, near[0].position), 'gsc'], [out, t.index, t.indexS, 'index'], [low.length, t.low, t.lowS, 'gsc'],
     [aiNo, t.ai, t.aiS(ai.length), 'ai'], [small, t.small, t.smallS, 'issues'],
   ].filter(r => r[0] > 0).slice(0, 6)
@@ -112,15 +113,11 @@ export default function SeoOverview({ lang = 'he', latest, history = [], groups 
       <div className="card">
         <div className="so-h"><h3>{t.google}</h3>{gsc?.range && <bdi dir="ltr">{dm(gsc.range.startDate)} – {dm(gsc.range.endDate)}</bdi>}</div>
         {!gsc ? <Wait/> : !T ? <div className="so-none">{gsc.setup ? t.off : t.fail}{gsc.setup && <div style={{ marginTop: 12 }}><button type="button" className="btn pri" onClick={() => go('gsc')}>{t.connect}</button></div>}</div> : <>
-          <div className="so-figs">
-            <Fig t={t} v={num(T.clicks)} label={t.clicks} was={P && num(P.clicks)} good={P && P.clicks !== T.clicks ? T.clicks > P.clicks : null}/>
-            <Fig t={t} v={num(T.impressions)} label={t.impressions} was={P && num(P.impressions)} good={P && P.impressions !== T.impressions ? T.impressions > P.impressions : null}/>
-            <Fig t={t} v={T.position} label={t.position} was={P?.position || null} good={P?.position && P.position !== T.position ? T.position < P.position : null}/>
-            <Fig t={t} v={`${T.ctr}%`} label={t.ctr} was={P ? `${P.ctr}%` : null} good={P && P.ctr !== T.ctr ? T.ctr > P.ctr : null}/>
-          </div>
+          <Figures lang={lang} onPick={id => ['clicks', 'impressions'].includes(id) && setK(id)} items={[{ id: 'clicks', label: t.clicks, v: T.clicks, prev: P?.clicks }, { id: 'impressions', label: t.impressions, v: T.impressions, prev: P?.impressions },
+            { id: 'position', label: t.position, v: T.position, show: T.position, prev: P?.position || null, was: P?.position, lower: true }, { id: 'ctr', label: t.ctr, v: T.ctr, show: `${T.ctr}%`, prev: P?.ctr, was: P && `${P.ctr}%` }]}/>
           {gsc.days?.length > 2 && <div style={{ marginTop: 22 }}><Days days={gsc.days} k={k} label={t.perDay[k]}/></div>}
           <div className="so-foot">
-            <div className="seg">{['impressions', 'clicks'].map(x => <button key={x} type="button" aria-pressed={k === x} onClick={() => setK(x)}>{t.perDay[x]}</button>)}</div>
+            <div className="seg">{['clicks', 'impressions'].map(x => <button key={x} type="button" aria-pressed={k === x} onClick={() => setK(x)}>{t.perDay[x]}</button>)}</div>
             <button type="button" className="so-link" onClick={() => go('gsc')}>{t.more}</button>
           </div>
         </>}
@@ -137,20 +134,14 @@ export default function SeoOverview({ lang = 'he', latest, history = [], groups 
     <div className="so-two b">
       <div className="card">
         <div className="so-h"><h3>{t.got}</h3></div>
-        {ga ? <div className="so-figs sm">
-          <Fig t={t} v={num(ga.organic?.sessions)} label={t.s1} was={ga.organic?.prevSessions != null ? num(ga.organic.prevSessions) : null} good={ga.organic?.prevSessions != null && ga.organic.prevSessions !== ga.organic.sessions ? ga.organic.sessions > ga.organic.prevSessions : null}/>
-          <Fig t={t} v={num(ga.organic?.contacts)} label={t.s2}/>
-          <Fig t={t} v={num(ga.aiTotal?.sessions)} label={t.s3} was={ga.aiTotal?.prevSessions != null ? num(ga.aiTotal.prevSessions) : null}/>
-          <Fig t={t} v={num(ga.aiTotal?.contacts)} label={t.s4}/>
-        </div> : gaReady ? <div className="so-none">{t.gotNone}</div> : <Wait h={24}/>}
+        {ga ? <Figures small lang={lang} items={[{ id: 'visits', label: t.s1, v: ga.organic?.sessions ?? null, prev: ga.organic?.prevSessions }, { id: 'contacts', label: t.s2, v: ga.organic?.contacts ?? null, of: ga.organic?.sessions },
+          { id: 'aiVisits', label: t.s3, v: ga.aiTotal?.sessions ?? null, prev: ga.aiTotal?.prevSessions }, { id: 'aiContacts', label: t.s4, v: ga.aiTotal?.contacts ?? null, of: ga.aiTotal?.sessions }]}/> : gaReady ? <div className="so-none">{t.gotNone}</div> : <Wait h={24}/>}
         <p className="muted" style={{ margin: '14px 0 0', fontSize: 12.5 }}>{t.gotS}</p>
       </div>
       <div className="card">
         <div className="so-h"><h3>{t.check}</h3>{groups.length > 0 && <button type="button" className="so-link" onClick={() => go('issues')}>{t.issues}</button>}</div>
         {!latest ? <div className="so-none">{t.never}</div> : <>
-          <div className="so-figs sm">
-            <Fig t={t} v={num(S.score)} label={t.score}/><Fig t={t} v={num(S.pages)} label={t.pages}/><Fig t={t} v={num(S.broken)} label={t.links}/><Fig t={t} v={S.avgMs ? `${S.avgMs} ms` : '—'} label={t.ms}/>
-          </div>
+          <Figures small lang={lang} items={[{ id: 'score', label: t.score, v: S.score ?? null }, { id: 'pages', label: t.pages, v: S.pages ?? null }, { id: 'broken', label: t.links, v: S.broken ?? null }, { id: 'ms', label: t.ms, v: S.avgMs || null, show: S.avgMs ? `${S.avgMs} ms` : '—' }]}/>
           {pts.length > 1 && <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={`${t.hist}: ${pts[0]}, ${pts[pts.length - 1]}`} style={{ display: 'block', width: '100%', height: 28, marginTop: 14, overflow: 'visible' }}>
             <polyline fill="none" stroke="var(--au-brand-text)" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" points={pts.map((v, i) => `${(i / (pts.length - 1)) * 100},${100 - ((v - Math.min(...pts, 90)) / Math.max(1, 100 - Math.min(...pts, 90))) * 100}`).join(' ')}/></svg>}
           <p className="muted" style={{ margin: '14px 0 0', fontSize: 12.5 }}>{at}</p>
