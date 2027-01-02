@@ -7,49 +7,61 @@ import { BIcon } from './brandIcons.jsx'
 const ORIGIN = 'https://www.afikhanahal.co.il', KEEP = 'afik_seo_ask_v1', MAX = 500
 const TX = {
   he: {
-    title: 'שאלו את גוגל', sub: 'שואלים במילים שלכם, והתשובה נכתבת מהנתונים של האתר ב-Search Console.',
+    title: 'מה תרצו לדעת?', sub: 'שואלים במילים שלכם, והתשובה נכתבת מהנתונים של האתר בגוגל.', more: 'אפשר להמשיך לשאול',
     ph: 'למשל: למה ירדו הכניסות החודש?', ask: 'לשאול', asking: 'קורא את הנתונים…', slow: 'זה לוקח בין 10 ל-50 שניות.', clear: 'התחלה מחדש', label: 'השאלה',
     ideas: ['מה השתנה ב-28 הימים האחרונים לעומת התקופה שלפניהם?', 'אילו חיפושים על קרקעות ומגרשים קרובים לעמוד הראשון?', 'באילו עמודים רואים אותנו הרבה ולא לוחצים?', 'אילו עמודים מופיעים בתשובות ה-AI של גוגל?', 'על מה כדאי לעבוד השבוע?'],
     data: n => `המספרים שעליהם התשובה נשענת (${n})`, rows: (a, b) => (a < b ? `${a} מתוך ${b} שורות` : `${b} שורות`), aiOnly: 'רק תשובות ה-AI של גוגל',
     dim: { DATE: 'תאריך', QUERY: 'חיפוש', PAGE: 'עמוד', COUNTRY: 'מדינה', DEVICE: 'מכשיר', SEARCH_APPEARANCE: 'איך הופענו', BRANDED_CLASSIFICATION: 'עם השם שלנו או בלעדיו' }, total: 'סך הכול', col: ['קליקים', 'הופעות', 'שיעור הקלקה', 'מיקום'],
     v: { DESKTOP: 'מחשב', MOBILE: 'טלפון', TABLET: 'טאבלט', BRANDED: 'חיפשו את השם שלנו', NON_BRANDED: 'חיפשו בלי השם שלנו' },
     via: { mcp: 'נקרא דרך ה-MCP של גוגל', api: 'נקרא דרך ה-API הרשמי' },
-    err: { start: 'Search Console עוד לא מחובר. מחברים אותו למטה ואז שואלים.', expired: 'החיבור לחשבון Google פג. מחברים אותו מחדש למטה.', no_site: 'בחשבון שחובר אין גישה לאתר הזה.', budget: 'הגענו לתקרת ה-AI היומית. אפשר לשאול שוב מחר.', rate: 'יש עומס כרגע. נסו שוב בעוד דקה.', slow: 'הקריאה לקחה יותר מדי זמן. נסו שאלה ממוקדת יותר.', no_key: 'חסר מפתח ה-AI בהגדרות השרת.', x: 'לא הצלחנו לענות הפעם. נסו שוב.' },
+    err: { start: 'Search Console עוד לא מחובר. מחברים אותו למעלה ואז שואלים.', expired: 'החיבור לחשבון Google פג. מחברים אותו מחדש למעלה.', no_site: 'בחשבון שחובר אין גישה לאתר הזה.', budget: 'הגענו לתקרת ה-AI היומית. אפשר לשאול שוב מחר.', rate: 'יש עומס כרגע. נסו שוב בעוד דקה.', slow: 'הקריאה לקחה יותר מדי זמן. נסו שאלה ממוקדת יותר.', no_key: 'חסר מפתח ה-AI בהגדרות השרת.', x: 'לא הצלחנו לענות הפעם. נסו שוב.' },
     conn: 'החיבור לגוגל', check: 'בדיקה חוזרת', checking: 'בודק…', s1: 'חשבון Google של המשרד', s2: 'ה-MCP של Search Console', s3: 'גיבוי: ה-API הרשמי של גוגל',
-    s1ok: 'מחובר', s1no: 'לא מחובר. לוחצים על "חיבור Search Console" ובוחרים את החשבון שבו האתר רשום.', s2ok: n => `עובד. ${n === 1 ? 'כלי אחד' : `${n} כלים`}, לקריאה בלבד.`, s2no: 'לא עונה כרגע. התשובות מגיעות דרך ה-API הרשמי, ואין מה לעשות.', s2off: 'ייבדק אחרי שהחשבון מחובר.',
+    s1ok: 'מחובר', allOk: 'מחובר לגוגל', open: 'פרטי החיבור', s1no: 'לא מחובר. לוחצים על "חיבור Search Console" ובוחרים את החשבון שבו האתר רשום.', s2ok: n => `עובד. ${n === 1 ? 'כלי אחד' : `${n} כלים`}, לקריאה בלבד.`, s2no: 'לא עונה כרגע. התשובות מגיעות דרך ה-API הרשמי, ואין מה לעשות.', s2off: 'ייבדק אחרי שהחשבון מחובר.',
     s3ok: 'עובד. המערכת עוברת אליו לבד כשה-MCP לא עונה.', s3no: 'לא עונה כרגע.', connect: 'חיבור Search Console', enable: 'הפעלת ה-API',
     note: 'גוגל לא הכריזה על ה-MCP הזה באופן רשמי ועשויה להסיר אותו. אם זה יקרה, המסך ימשיך לעבוד דרך ה-API.',
   },
   en: {
-    title: 'Ask Google', sub: 'Ask in your own words; the answer is written from the site\'s data in Search Console.',
+    title: 'What would you like to know?', sub: 'Ask in your own words; the answer is written from the site\'s data at Google.', more: 'Keep asking',
     ph: 'For example: why did visits drop this month?', ask: 'Ask', asking: 'Reading the data…', slow: 'This takes 10 to 50 seconds.', clear: 'Start over', label: 'Your question',
     ideas: ['What changed in the last 28 days compared with the period before?', 'Which searches about land and plots are close to page one?', 'Which pages are seen a lot but rarely clicked?', 'Which pages appear in Google\'s AI answers?', 'What should we work on this week?'],
     data: n => `The numbers behind the answer (${n})`, rows: (a, b) => (a < b ? `${a} of ${b} rows` : `${b} rows`), aiOnly: 'Google\'s AI answers only',
     dim: { DATE: 'Date', QUERY: 'Search', PAGE: 'Page', COUNTRY: 'Country', DEVICE: 'Device', SEARCH_APPEARANCE: 'Appearance', BRANDED_CLASSIFICATION: 'With or without our name' }, total: 'Total', col: ['Clicks', 'Impressions', 'CTR', 'Position'],
     v: { DESKTOP: 'Computer', MOBILE: 'Phone', TABLET: 'Tablet', BRANDED: 'Searched our name', NON_BRANDED: 'Searched without our name' },
     via: { mcp: 'Read through Google\'s MCP', api: 'Read through the official API' },
-    err: { start: 'Search Console is not connected yet. Connect it below, then ask.', expired: 'The Google connection has expired. Connect it again below.', no_site: 'The connected account has no access to this site.', budget: 'Today\'s AI limit is reached. Ask again tomorrow.', rate: 'Busy right now. Try again in a minute.', slow: 'Reading took too long. Try a narrower question.', no_key: 'The AI key is missing on the server.', x: 'We could not answer this time. Try again.' },
+    err: { start: 'Search Console is not connected yet. Connect it above, then ask.', expired: 'The Google connection has expired. Connect it again above.', no_site: 'The connected account has no access to this site.', budget: 'Today\'s AI limit is reached. Ask again tomorrow.', rate: 'Busy right now. Try again in a minute.', slow: 'Reading took too long. Try a narrower question.', no_key: 'The AI key is missing on the server.', x: 'We could not answer this time. Try again.' },
     conn: 'The connection to Google', check: 'Check again', checking: 'Checking…', s1: 'The office\'s Google account', s2: 'Search Console MCP', s3: 'Backup: Google\'s official API',
-    s1ok: 'Connected', s1no: 'Not connected. Press "Connect Search Console" and choose the account that owns the site.', s2ok: n => `Working. ${n === 1 ? 'One tool' : `${n} tools`}, read only.`, s2no: 'Not answering right now. Answers come through the official API; nothing to do.', s2off: 'Checked once the account is connected.',
+    s1ok: 'Connected', allOk: 'Connected to Google', open: 'Connection details', s1no: 'Not connected. Press "Connect Search Console" and choose the account that owns the site.', s2ok: n => `Working. ${n === 1 ? 'One tool' : `${n} tools`}, read only.`, s2no: 'Not answering right now. Answers come through the official API; nothing to do.', s2off: 'Checked once the account is connected.',
     s3ok: 'Working. The system switches to it by itself when the MCP does not answer.', s3no: 'Not answering right now.', connect: 'Connect Search Console', enable: 'Enable the API',
     note: 'Google has not officially announced this MCP and may remove it. If that happens, this screen keeps working through the API.',
   },
 }
+const ICONS = ['trend', 'map', 'eye', 'spark', 'target']
 const CSS = `
-.seo-ask{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:1100px){.seo-ask{grid-template-columns:minmax(0,1fr) 340px;align-items:start}}
-.seo-ask form{display:flex;gap:8px;align-items:flex-end}.seo-ask form textarea{flex:1;min-width:0;resize:none;min-height:44px;max-height:140px;line-height:1.5;field-sizing:content}
-.seo-ask form .btn{height:44px;flex:none}.seo-ask .btn{flex:none;white-space:nowrap}.seo-ask .bar{flex-wrap:nowrap}.seo-ask .bar>div{min-width:0}.seo-ask .btn:disabled{opacity:.5;cursor:default}
-.seo-ask .ideas{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.seo-ask .ideas button{min-height:36px;padding:6px 12px;border-radius:10px;border:1px solid var(--au-line);background:transparent;color:var(--au-text2);font:inherit;font-size:13px;text-align:start;cursor:pointer}
-@media(hover:hover){.seo-ask .ideas button:hover{background:rgba(var(--brand-rgb),.07);color:var(--au-text)}}
-.seo-ask .qa{padding:16px 0;border-top:1px solid var(--au-line);margin-top:16px}.seo-ask .qa h4{margin:0 0 8px;font-size:15px;font-weight:700;overflow-wrap:anywhere}
-.seo-ask .ans{font-size:15px;line-height:1.7;max-width:68ch;overflow-wrap:anywhere}.seo-ask .ans p{margin:0 0 8px}.seo-ask .ans ul{margin:0 0 8px;padding-inline-start:20px}.seo-ask .ans li{margin-bottom:4px}
-.seo-ask .ev{margin-top:6px}.seo-ask .ev summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--au-brand-text);min-height:32px;display:flex;align-items:center}
-.seo-ask .ev .tw{max-height:280px;overflow:auto;border:1px solid var(--au-line);border-radius:10px;margin:6px 0 14px}.seo-ask .ev td{overflow-wrap:anywhere}.seo-ask .ev td.num{overflow-wrap:normal}
-.seo-ask .st{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--au-line)}.seo-ask .st>span:first-child{flex:none;margin-top:1px}.seo-ask .st b{display:block;font-size:14px}.seo-ask .st p{margin:2px 0 0;font-size:13px;line-height:1.55;color:var(--au-text2);overflow-wrap:anywhere}
-.seo-ask .wait{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:13.5px;color:var(--au-text2)}
-@media(max-width:640px){.seo-ask .ideas button{min-height:40px}}
+.seo-ask{width:100%;max-width:860px;margin:0 auto;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.seo-ask .top{padding-top:20px}.seo-ask .top h3{font-size:26px;line-height:1.25;margin:0 0 4px}.seo-ask .top p{margin:0;font-size:15px;color:var(--au-text2)}
+.seo-ask .box{background:var(--au-pop);border:1px solid var(--au-line2);border-radius:16px;padding:8px}
+.seo-ask .box:focus-within{border-color:var(--au-brand);box-shadow:0 0 0 3px rgba(var(--brand-rgb),.16)}
+.seo-ask .box{display:flex;gap:8px;align-items:flex-end}
+.seo.seo .seo-ask .box textarea{flex:1;min-width:0;resize:none;min-height:44px;max-height:160px;line-height:1.5;field-sizing:content;border:0;background:transparent;outline:none;box-shadow:none;font-size:16px;padding:10px 10px}
+.seo-ask .box .btn{height:44px;flex:none;padding:0 18px}.seo-ask .btn{flex:none;white-space:nowrap}
+.seo-ask .ideas{display:grid}
+.seo-ask .ideas button{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;padding:10px 4px;border:0;border-bottom:1px solid var(--au-line);background:none;color:var(--au-text);font:inherit;font-size:15px;line-height:1.45;text-align:start;cursor:pointer}
+.seo-ask .ideas button:last-child{border-bottom:0}.seo-ask .ideas button>svg{flex:none;color:var(--au-text3)}.seo-ask .ideas button>span{flex:1;min-width:0}.seo-ask .ideas button>svg:first-child{color:var(--au-brand-text)}
+.seo-ask button:focus-visible,.seo-ask summary:focus-visible{outline:2px solid var(--au-brand);outline-offset:2px;border-radius:8px}
+@media(hover:hover) and (pointer:fine){.seo-ask .ideas button:hover{background:rgba(var(--brand-rgb),.05)}}
+.seo-ask .more{display:flex;justify-content:space-between;align-items:center;gap:12px}.seo-ask .more h4{margin:0;font-size:15px;font-weight:700}
+.seo-ask .qa h4{margin:0 0 12px;font-size:18px;line-height:1.4;font-weight:700;overflow-wrap:anywhere}
+.seo-ask .ans{font-size:16px;line-height:1.7;max-width:68ch;overflow-wrap:anywhere}.seo-ask .ans p{margin:0 0 10px}.seo-ask .ans ul{margin:0 0 10px;padding-inline-start:20px}.seo-ask .ans li{margin-bottom:6px}
+.seo-ask .ev{margin-top:12px;border-top:1px solid var(--au-line);padding-top:6px}.seo-ask .ev summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--au-brand-text);min-height:40px;display:flex;align-items:center;gap:6px;list-style:none}.seo-ask .ev summary::-webkit-details-marker{display:none}
+.seo-ask .ev summary svg{transition:transform .16s var(--ease-out,ease-out)}.seo-ask .ev[open] summary svg{transform:rotate(180deg)}
+.seo-ask .ev .tw{max-height:320px;overflow:auto;margin:4px 0 18px}.seo-ask .ev td{overflow-wrap:anywhere}.seo-ask .ev td.num{overflow-wrap:normal}.seo-ask .ev th{position:sticky;top:0;background:var(--au-pop)}
+.seo-ask .conn{font-size:13.5px;color:var(--au-text2)}.seo-ask .conn .ln{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.seo-ask .conn .ln>span{display:inline-flex;gap:8px;align-items:center;min-width:0;overflow-wrap:anywhere}
+.seo-ask .lk{min-height:32px;padding:0;border:0;background:none;color:var(--au-brand-text);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.seo-ask .st{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--au-line)}.seo-ask .st>span:first-child{flex:none;margin-top:1px}.seo-ask .st b{display:block;font-size:14.5px;color:var(--au-text)}.seo-ask .st p{margin:2px 0 0;font-size:13.5px;line-height:1.55;color:var(--au-text2);overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.seo-ask .ev summary svg{transition:none}}
+@media(max-width:640px){.seo-ask{gap:16px}.seo-ask .top{padding-top:8px}.seo-ask .top h3{font-size:22px}.seo-ask .top p{font-size:14px}.seo-ask .box .btn{padding:0 14px}
+.seo-ask .ev thead{display:none}.seo-ask .ev tr{display:grid;grid-template-columns:repeat(4,auto);gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--au-line)}.seo-ask .ev td{border:0;padding:0;grid-column:1/-1}
+.seo-ask .ev td.num{grid-column:auto;font-size:13.5px}.seo-ask .ev td.num::before{content:attr(data-l);display:block;font-size:12px;color:var(--au-text3)}}
 `
 const load = () => { try { const v = JSON.parse(sessionStorage.getItem(KEEP)); return Array.isArray(v) ? v : [] } catch { return [] } }
 const num = n => Number(n || 0).toLocaleString('he-IL')
@@ -77,7 +89,7 @@ function Read({ r, t }) {
   return <div>
     <div className="muted" style={{ fontSize: 12.5 }}><bdi dir="ltr">{r.startDate} – {r.endDate}</bdi>, {t.rows(r.rows.length, r.found)}{r.ai ? `, ${t.aiOnly}` : ''}</div>
     <div className="tw"><table><thead><tr>{dims.length ? dims.map(d => <th key={d}>{t.dim[d] || d}</th>) : <th>{t.total}</th>}{t.col.map(c => <th key={c}>{c}</th>)}</tr></thead>
-      <tbody>{r.rows.map((x, i) => <tr key={i}>{dims.length ? dims.map((d, j) => <td key={d}>{cell(d, x.keys[j])}</td>) : <td>{t.total}</td>}<td className="num">{num(x.clicks)}</td><td className="num">{num(x.impressions)}</td><td className="num">{x.ctr}%</td><td className="num">{x.position}</td></tr>)}</tbody></table></div>
+      <tbody>{r.rows.map((x, i) => <tr key={i}>{dims.length ? dims.map((d, j) => <td key={d}>{cell(d, x.keys[j])}</td>) : <td>{t.total}</td>}{[num(x.clicks), num(x.impressions), `${x.ctr}%`, x.position].map((v, j) => <td key={`n${j}`} className="num" data-l={t.col[j]}>{v}</td>)}</tr>)}</tbody></table></div>
   </div>
 }
 
@@ -85,10 +97,12 @@ function Step({ ok, title, children }) {
   return <div className="st"><span style={{ color: ok ? 'var(--au-green-text)' : ok === false ? 'var(--au-amber-text)' : 'var(--au-text3)' }}><BIcon name={ok ? 'checkCircle' : ok === false ? 'alert' : 'clock'} size={20}/></span><div style={{ minWidth: 0 }}><b>{title}</b>{children}</div></div>
 }
 
-export default function SeoAsk({ lang = 'he', api }) {
+const Ideas = ({ list, all, en, send }) => <div className="ideas">{list.map(x => <button key={x} type="button" onClick={() => send(x)}><BIcon name={ICONS[all.indexOf(x)]} size={20}/><span>{x}</span><BIcon name={en ? 'chevronRight' : 'chevronLeft'} size={17}/></button>)}</div>
+
+export default function SeoAsk({ lang = 'he', api, first, onFirst }) {
   const t = TX[lang === 'en' ? 'en' : 'he']
   const [q, setQ] = useState(''), [list, setList] = useState(load), [busy, setBusy] = useState(''), [err, setErr] = useState('')
-  const [st, setSt] = useState(null), [going, setGoing] = useState(false)
+  const [st, setSt] = useState(null), [going, setGoing] = useState(false), [open, setOpen] = useState(false)
   const alive = useRef(true), newest = useRef(null)
   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
   const check = () => { setSt(null); api('seo-mcp').then(d => alive.current && setSt(d), e => alive.current && setSt({ failed: e.message })) }
@@ -107,40 +121,51 @@ export default function SeoAsk({ lang = 'he', api }) {
     } catch (e) { if (alive.current) { setErr(/^HTTP|fetch|JSON/i.test(e.message) ? t.err.x : e.message); setQ(s) } }
     if (alive.current) setBusy('')
   }
+  const sent = useRef(false)
+  useEffect(() => { if (first && !sent.current) { sent.current = true; onFirst?.(); send(first) } }, [first])   // eslint-disable-line react-hooks/exhaustive-deps
   const connect = () => { setGoing(true); api('seo-gsc-connect', { method: 'POST', body: '{}' }).then(d => { window.location.href = d.url }, e => { setErr(e.message); setGoing(false) }) }
-  const on = st?.connected
+  const on = st?.connected, bad = !!st && (st.failed || !on || !(st.mcp?.ok || st.api?.ok)), en = lang === 'en'
+  const left = t.ideas.filter(x => !list.some(y => y.q === x)).slice(0, 3)
+
+  const steps = <div className="card">
+    <div className="bar"><h3 style={{ margin: 0 }}>{t.conn}</h3><button type="button" className="btn" disabled={!st} onClick={check}>{st ? t.check : t.checking}</button></div>
+    {st?.failed ? <div className="note" role="alert" style={{ marginTop: 12 }}>{st.failed}</div> : <div>
+      <Step ok={st ? !!on : null} title={t.s1}><p>{!st ? t.checking : on ? <>{t.s1ok}{st.account ? <>: <bdi dir="ltr">{st.account}</bdi></> : null}</> : st.why === 'expired' ? t.err.expired : t.s1no}</p>
+        {st && !on && <button type="button" className="btn pri" style={{ marginTop: 8 }} disabled={going || st.oauthReady === false} onClick={connect}>{t.connect}</button>}</Step>
+      <Step ok={on ? !!st.mcp?.ok : null} title={t.s2}><p>{!st ? t.checking : !on ? t.s2off : st.mcp?.ok ? t.s2ok(st.mcp.tools.length) : t.s2no}</p></Step>
+      <Step ok={on ? !!st.api?.ok : null} title={t.s3}><p>{!st ? t.checking : !on ? t.s2off : st.api?.ok ? t.s3ok : t.s3no}</p>
+        {st?.api?.link ? <a className="btn" style={{ marginTop: 8 }} href={st.api.link} target="_blank" rel="noopener noreferrer">{t.enable}</a> : null}</Step>
+    </div>}
+    <p className="muted" style={{ margin: '12px 0 0', fontSize: 13, lineHeight: 1.6 }}>{t.note}</p>
+  </div>
 
   return <div className="seo-ask">
     <style>{CSS}</style>
-    <div className="card">
-      <div className="bar"><div><h3 style={{ marginBottom: 2 }}>{t.title}</h3><div className="muted" style={{ fontSize: 13 }}>{t.sub}</div></div>
-        {list.length > 0 && <button type="button" className="btn" disabled={!!busy} onClick={() => { keep([]); setErr('') }}>{t.clear}</button>}</div>
-      <form style={{ marginTop: 14 }} onSubmit={e => { e.preventDefault(); send(q) }}>
-        <textarea rows={1} dir={q ? 'auto' : undefined} value={q} maxLength={MAX} placeholder={t.ph} aria-label={t.label} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(q) } }}/>
-        <button type="submit" className="btn pri" disabled={!q.trim() || !!busy}><BIcon name="search" size={16}/>{t.ask}</button>
+    {bad && steps}
+    <div className="top"><h3>{t.title}</h3><p>{t.sub}</p></div>
+    <div>
+      <form className="box" onSubmit={e => { e.preventDefault(); send(q) }}>
+        <textarea rows={1} name="q" dir={q ? 'auto' : undefined} value={q} maxLength={MAX} placeholder={t.ph} aria-label={t.label} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(q) } }}/>
+        <button type="submit" className="btn pri" disabled={!!busy}>{t.ask}</button>
       </form>
-      {!busy && !list.length && <div className="ideas">{t.ideas.map(x => <button key={x} type="button" onClick={() => send(x)}>{x}</button>)}</div>}
-      <div aria-live="polite">
-        {busy && <div className="qa" style={{ paddingBottom: 0 }}><h4 dir="auto">{busy}</h4><div className="wait" style={{ marginTop: 0 }}><BIcon name="clock" size={17}/>{t.asking} {t.slow}</div></div>}
-        {err && <div className="note" role="alert" style={{ marginTop: 14 }}>{err}</div>}
-      </div>
-      {list.map((x, i) => <div key={x.at} className="qa" ref={i ? null : newest}>
-        <h4 dir="auto">{x.q}</h4><Answer text={x.answer}/>
-        {x.reads?.length ? <details className="ev"><summary>{t.data(x.reads.length)}</summary>{x.reads.map((r, j) => <Read key={j} r={r} t={t}/>)}<div className="muted" style={{ fontSize: 12.5 }}>{t.via[x.via]}</div></details> : null}
-      </div>)}
-      {!busy && list.length > 0 && <div className="ideas">{t.ideas.filter(x => !list.some(y => y.q === x)).slice(0, 3).map(x => <button key={x} type="button" onClick={() => send(x)}>{x}</button>)}</div>}
+      {err && <div className="note" role="alert" style={{ marginTop: 12 }}>{err}</div>}
     </div>
-
-    <div className="card">
-      <div className="bar"><h3 style={{ margin: 0 }}>{t.conn}</h3><button type="button" className="btn" disabled={!st} onClick={check}>{st ? t.check : t.checking}</button></div>
-      {st?.failed ? <div className="note" role="alert" style={{ marginTop: 12 }}>{st.failed}</div> : <div role="list">
-        <Step ok={st ? !!on : null} title={`1. ${t.s1}`}><p>{!st ? t.checking : on ? <>{t.s1ok}{st.account ? <>: <bdi dir="ltr">{st.account}</bdi></> : null}</> : st.why === 'expired' ? t.err.expired : t.s1no}</p>
-          {st && !on && <button type="button" className="btn pri" style={{ marginTop: 8 }} disabled={going || st.oauthReady === false} onClick={connect}>{t.connect}</button>}</Step>
-        <Step ok={on ? !!st.mcp?.ok : null} title={`2. ${t.s2}`}><p>{!st ? t.checking : !on ? t.s2off : st.mcp?.ok ? t.s2ok(st.mcp.tools.length) : t.s2no}</p></Step>
-        <Step ok={on ? !!st.api?.ok : null} title={`3. ${t.s3}`}><p>{!st ? t.checking : !on ? t.s2off : st.api?.ok ? t.s3ok : t.s3no}</p>
-          {st?.api?.link ? <a className="btn" style={{ marginTop: 8 }} href={st.api.link} target="_blank" rel="noopener noreferrer">{t.enable}</a> : null}</Step>
-      </div>}
-      <p className="muted" style={{ margin: '12px 0 0', fontSize: 12.5, lineHeight: 1.6 }}>{t.note}</p>
+    <div aria-live="polite" style={{ display: busy ? 'block' : 'none' }}>
+      {busy && <div className="card qa" aria-busy="true"><h4 dir="auto">{busy}</h4><p className="wait muted" style={{ margin: '0 0 14px', fontSize: 14 }}>{t.asking} {t.slow}</p>{[92, 78, 85].map(w => <span key={w} className="sk" style={{ height: 15, width: `${w}%`, margin: '10px 0' }}/>)}</div>}
     </div>
+    {!busy && !list.length && <Ideas list={t.ideas} all={t.ideas} en={en} send={send}/>}
+    {list.map((x, i) => <div key={x.at} className="card qa" ref={i ? null : newest}>
+      <h4 dir="auto">{x.q}</h4><Answer text={x.answer}/>
+      {x.reads?.length ? <details className="ev"><summary>{t.data(x.reads.length)}<BIcon name="chevronDown" size={16}/></summary>{x.reads.map((r, j) => <Read key={j} r={r} t={t}/>)}<div className="muted" style={{ fontSize: 13 }}>{t.via[x.via]}</div></details> : null}
+    </div>)}
+    {!busy && list.length > 0 && <div>
+      <div className="more"><h4>{t.more}</h4><button type="button" className="lk" onClick={() => { keep([]); setErr('') }}>{t.clear}</button></div>
+      <Ideas list={left} all={t.ideas} en={en} send={send}/>
+    </div>}
+    {!bad && <div className="conn">
+      <div className="ln" role="status"><span>{st ? <BIcon name="checkCircle" size={17} style={{ color: 'var(--au-green-text)' }}/> : <BIcon name="clock" size={17}/>}{st ? t.allOk : t.checking}</span>
+        {st && <button type="button" className="lk" aria-expanded={open} onClick={() => setOpen(!open)}>{t.open}</button>}</div>
+      {open && <div style={{ marginTop: 12 }}>{steps}</div>}
+    </div>}
   </div>
 }

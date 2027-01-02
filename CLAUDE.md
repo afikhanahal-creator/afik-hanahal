@@ -494,6 +494,10 @@ devices, and Google's AI answers (`scope: GENERATIVE_AI`; failed or identical to
 (`claude-sonnet-5-5`, effort low, feature `seo-ask`, ≤ 8 reads in ~50 s; numbers only from what it read) → the answer with the rows behind it. It reads through `lib/gsc-mcp.js`: Google's own address (`query`, `sites_list`, read only) with the office's
 existing Search Console login; the MCP fails → the official API answers and the MCP rests 5 minutes (Google never announced it and may remove it, so **nothing may depend on it alone**). The property is set by the server, never by the model. The same
 screen shows the three links measured live (`GET seo-mcp`: login · MCP · API). Live check, counts only: the SEO agent workflow with `mode` = `mcp`. QA: the scratchpad's `ask/shot.cjs`.
+**The screen, redesigned (2027-01-02, the office's `/hallmark`; replaces the older description of its twelve tabs):** five places (`PLACES` in `src/SeoTab.jsx`): סקירה · שאלו את גוגל · גוגל ו-AI (searches and pages, indexing, AI answers,
+keywords) · בדיקת האתר (issues, pages, changes) · תוכן ופניות; the open view is in the address (`?view=`). **The overview** (`src/SeoOverview.jsx`): a question that opens in "שאלו את גוגל", the 28 days of Google search with a line per day (one
+measure at a time, never two axes), **"מה כדאי לעשות עכשיו"** (every row counted from the data, hidden at 0, opens its own view), what the visits brought (Analytics) and the site check. Priorities are words (דחוף / חשוב / כדאי / קטן), never P0–P3. The
+Google connection is one line under the question and opens by itself, on top, when something is wrong. QA: the scratchpad's `ask/hm.cjs` (every view at 1440 / 1024 / 390 / 320, light and dark).
 **Indexing, page by page (2026-12-27 — the office: "index every page of the site and add the pages that aren't indexed"):** Google has no API that
 adds an ordinary page to its index (the Indexing API is for job ads / live streams), so: `lib/index-status.js` (tested) asks Search Console's URL
 Inspection API about every address of the last crawl (`runIndexCheck()`: new ones first, not indexed again after 2 days, indexed after 14; 40 s a pass,

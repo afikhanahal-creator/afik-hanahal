@@ -55,14 +55,14 @@ export default function SeoIndex({ lang = 'he', api, onConnect }) {
   const name = g => (g === 'none' ? t.never : GROUPS[g]?.[en ? 'en' : 'he'] || g)
   const shown = rows.filter(r => f === 'all' || (r.g || 'none') === f)
   return <>
-    <div className="kpis" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(140px,1fr))' }}>
+    <div className="kpis">
       <div className="kpi"><span>{t.total}</span><b>{c.total}</b></div>
       <div className="kpi"><span>{t.inIdx}</span><b>{c.checked ? c.in : '—'}</b></div>
       <div className="kpi"><span>{t.out}</span><b>{c.checked ? c.checked - c.in : '—'}</b></div>
       <div className="kpi"><span>{t.unk}</span><b>{c.total - c.checked}</b></div>
     </div>
     <div className="bar">
-      <span className="muted" style={{ fontSize: 12.5 }}>{d.at ? `${t.last}: ${day(d.at, en)} · ` : ''}{t.sm}: {d.sitemap?.ok ? `${t.smOk} (${day(d.sitemap.at, en)})` : t.smNo}</span>
+      <span className="muted" style={{ fontSize: 12.5 }}>{d.at ? `${t.last}: ${day(d.at, en)}. ` : ''}{t.sm}: {d.sitemap?.ok ? `${t.smOk} (${day(d.sitemap.at, en)})` : t.smNo}</span>
       <button type="button" className="btn" disabled={busy != null} onClick={check}>{busy != null ? t.checking(busy) : t.check}</button>
     </div>
     {err && <div className="note" role="alert">{t.err}: {err}</div>}
@@ -80,7 +80,7 @@ export default function SeoIndex({ lang = 'he', api, onConnect }) {
       <div className="seg" style={{ marginBottom: 10 }}>{[['all', rows.length], ...kinds].map(([k, n]) => <button key={k} type="button" aria-pressed={f === k} onClick={() => setF(k)}>{k === 'all' ? t.all : name(k)}<span className="n">{n}</span></button>)}</div>
       {shown.map(r => { const g = GROUPS[r.g]; return <div key={r.u} className="gsc-line">
         <div><a href={r.u} target="_blank" rel="noopener noreferrer"><bdi dir="ltr">{rel(r.u)}</bdi></a>
-          {(g?.fix || r.canon || r.asked) && <span className="gsc-pg">{[en ? g?.fixEn : g?.fix, r.canon && `${t.shows}: ${rel(r.canon)}`, r.asked && `${t.asked} ${day(r.asked, en)}`].filter(Boolean).join(' · ')}</span>}</div>
+          {(g?.fix || r.canon || r.asked) && <span className="gsc-pg">{[en ? g?.fixEn : g?.fix, r.canon && `${t.shows}: ${rel(r.canon)}`, r.asked && `${t.asked} ${day(r.asked, en)}`].filter(Boolean).join('. ')}</span>}</div>
         <span style={{ flex: 'none', textAlign: 'end' }}><span className={`chip ${g?.tone || ''}`} title={r.c || undefined}>{name(r.g || 'none')}</span>{r.crawl && <span className="gsc-pg">{t.crawl} {day(r.crawl, en)}</span>}</span>
       </div> })}
     </div>
