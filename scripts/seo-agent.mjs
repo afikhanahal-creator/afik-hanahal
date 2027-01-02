@@ -55,6 +55,14 @@ async function mcpCheck(ask) {
   console.log(`Ask: HTTP ${a.status} · ${JSON.stringify(a.body)} · ${Date.now() - t} ms`)
   return !!a.body?.ok
 }
+// "סוכן הקידום" (lib/seo-pilot-server.js): one pass a day; MODE=pilot runs only it, MODE=pilot-dry says what it would do
+async function pilot(dry = false, n = 1) {
+  const { status, body: b } = await api('seo-pilot', { run: true, dry }, 59000)
+  if (dry) console.log(`Pilot (dry): HTTP ${status} · ${JSON.stringify(b)}`)
+  else console.log(`Pilot: HTTP ${status} · ${b.ok ? `${Object.entries(b.did || {}).filter(([k]) => k !== 'errors').map(([k, v]) => `${k} ${v}`).join(' · ')} · deploy ${b.deploy || '-'} · waiting ${b.waiting ?? '-'} · measuring ${b.measuring ?? '-'} · queued ${b.queued ?? '-'} · recommendations ${b.recs ?? '-'}${b.did?.errors?.length ? ` · errors: ${b.did.errors.join(' | ')}` : ''}` : b.why || b.error || 'no answer'}`)
+  return b.more && n < 3 ? pilot(dry, n + 1) : status === 200 && b.ok
+}
+if (MODE === 'pilot' || MODE === 'pilot-dry') process.exit(await pilot(MODE === 'pilot-dry') ? 0 : 1)
 if (MODE === 'mcp') process.exit(await mcpCheck(true) ? 0 : 1)
 if (MODE === 'gsc') process.exit(await gscSnapshot() ? 0 : 1)
 
@@ -145,4 +153,5 @@ if (MODE === 'weekly' || MODE === 'ga') {
 }
 await gscSnapshot()
 await indexCheck()
+await pilot()
 if (saved.status !== 200) process.exit(1)
